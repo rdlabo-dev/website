@@ -2,24 +2,26 @@
 title: "Konfiguration"
 code: []
 scrollActiveLine: []
-sourceRevision: "729fb7404abc9329e7d47525d08466c4906b223fb426275d34a3b719f927b852"
+sourceRevision: "8621737db317654b2d0c1d7fff1d2e188899c5771c9170a25a23fa0aa195c5b9"
 ---
 Installieren Sie Stripe Terminal und synchronisieren Sie die nativen Capacitor-Projekte.
 
 ```bash
-npm install @capacitor-community/stripe-terminal
+npm install --save-exact @capacitor-community/stripe-terminal@9.0.0-0
 npx cap sync
 ```
 
-Diese Anleitung gilt für Version 8 des Plugins mit Capacitor 8. Die folgenden offiziellen Demos zeigen die Integration.
+Installieren Sie für eine Capacitor-8-App die Version 8 des Plugins mit `npm install @capacitor-community/stripe-terminal@8` und führen Sie anschließend denselben Synchronisierungsbefehl aus.
 
-- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v8.4.0/demo/angular)
-- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v8.4.0/demo/app-on-devices)
+Diese Anleitung gilt für Version 9 des Plugins mit Capacitor 9. Die folgenden offiziellen Demos zeigen die Integration.
+
+- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/angular)
+- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/app-on-devices)
 
 | Voraussetzung             | Minimum |
 | ----------------------- | ------- |
-| Capacitor               | 8       |
-| iOS                     | 15.0    |
+| Capacitor               | 9.0.0       |
+| iOS                     | 16.0    |
 | Android `minSdkVersion` | 26      |
 
 ## Plattformen und Verbindungstypen
@@ -36,6 +38,8 @@ Diese Anleitung gilt für Version 8 des Plugins mit Capacitor 8. Die folgenden o
 | `Simulated`            | Nein                                | Als Suchtyp nicht implementiert | Wird als Bluetooth-Suche behandelt |
 
 Übergeben Sie auf jeder Plattform `isTest: true` an `initialize`, wenn Sie simulierte Lesegeräte für einen **unterstützten** Verbindungstyp verwenden möchten. Verlassen Sie sich unter iOS oder im Web nicht auf `TerminalConnectTypes.Simulated`; verwenden Sie stattdessen `Internet`, `Bluetooth` oder `TapToPay` mit `isTest: true`.
+
+Mit Terminal SDK 6 gilt das über `setSimulatorConfiguration({ update })` festgelegte Szenario für die nächste simulierte Bluetooth- oder USB-Verbindung, unter iOS auch für Tap to Pay. Legen Sie das Szenario vor dem Verbindungsaufbau fest. Bei physischen Lesegeräten entfallen die Einstellungen für simulierte Updates. Unter Android verwendet Tap to Pay das Systemdesign, sofern Sie `darkMode` nicht setzen.
 
 Im Web weist `discoverReaders` alle Typen außer `Internet` mit einem Fehler wegen Nichtverfügbarkeit zurück.
 
@@ -70,13 +74,13 @@ Es sind keine weiteren Schritte erforderlich. Nur Internet-Lesegeräte sind verf
 
 ## iOS-Konfiguration
 
-Richten Sie die App gemäß den Anforderungen des [Stripe Terminal iOS SDK](https://github.com/stripe/stripe-terminal-ios/tree/5.8.0#configure-your-app) ein.
+Richten Sie die App gemäß den Anforderungen des [Stripe Terminal iOS SDK](https://github.com/stripe/stripe-terminal-ios/tree/6.0.0#configure-your-app) ein.
 
 - Fügen Sie `NSLocationWhenInUseUsageDescription` zu `Info.plist` hinzu und aktivieren Sie den Standortzugriff für die Zahlungsabwicklung.
 - Erklären Sie mit `NSBluetoothAlwaysUsageDescription`, warum die App Bluetooth für die Verbindung zum Lesegerät benötigt.
 - Soll die Verbindung zu einem Bluetooth-Lesegerät im Hintergrund bestehen bleiben, ergänzen Sie das Array `UIBackgroundModes` um `bluetooth-central`.
 
-Tap to Pay erfordert zusätzlich eine Berechtigung von Apple, ein unterstütztes physisches Gerät und Betriebssystem sowie ein unterstütztes Land und ein berechtigtes Stripe-Konto. Die Mindestversion iOS 15 allein gewährleistet die Verfügbarkeit von Tap to Pay nicht. Beachten Sie die [Anleitung zu Tap to Pay](/docs/tap-to-pay), bevor Sie ein physisches Gerät verwenden.
+Tap to Pay erfordert zusätzlich eine Berechtigung von Apple, ein unterstütztes physisches Gerät und Betriebssystem sowie ein unterstütztes Land und ein berechtigtes Stripe-Konto. Die Mindestversion iOS 16 allein gewährleistet die Verfügbarkeit von Tap to Pay nicht. Beachten Sie die [Anleitung zu Tap to Pay](/docs/tap-to-pay), bevor Sie ein physisches Gerät verwenden.
 
 USB, HandOff und `setTapToPayUxConfiguration` sind unter iOS nicht implementiert.
 

@@ -1,6 +1,6 @@
 ---
 title: "Drucken"
-sourceRevision: "3a23717d09f43712422a8a924c20cb22c300b35a199e9172a396a1d0ed0803c2"
+sourceRevision: "c85551486b1770461ea779061f08d54c6433e183fe4c02dd36c84d524427a0b8"
 ---
 # Drucken
 
@@ -33,7 +33,7 @@ const printImage = async (printer: BRLMChannelResult, encodedImage: string) => {
 
 Eine vollständige Seite finden Sie in der Demo:
 
-https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v8.2.3/demo/src/app/home/home.page.ts
+https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v9.0.0/demo/src/app/home/home.page.ts
 
 <!-- !::printImage:: -->
 

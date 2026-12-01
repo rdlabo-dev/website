@@ -7,7 +7,7 @@ scrollActiveLine: []
 Web では `stripe-pwa-elements` のカスタム要素を使用します。互換性のある peer dependency をインストールし、起動時に要素を一度だけ登録してから Stripe の UI を表示します。
 
 ```bash
-npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+npm install stripe-pwa-elements@^5.3.0
 ```
 
 ```ts

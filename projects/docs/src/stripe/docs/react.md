@@ -27,7 +27,7 @@ export default App;
 The provider initializes Payment only. Initialize Identity, Terminal, or Billing separately if your application uses them. For web builds, install the compatible peers:
 
 ```sh
-npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+npm install stripe-pwa-elements@^5.3.0
 ```
 
 ## Use the Stripe client
@@ -61,4 +61,4 @@ Register result listeners once during application startup, not inside a payment 
 
 Next: create a test Intent on your server ([Server Integration](/docs/server-integration)), then present [PaymentSheet](/docs/payment-sheet).
 
-The official React demo is at [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v8.4.0/demo/react).
+The official React demo is at [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/react).

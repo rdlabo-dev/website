@@ -2,9 +2,9 @@
 title: "API"
 code: []
 scrollActiveLine: []
-sourceRevision: "22bc9f975e3af0fb66880b451030f8ae7a781f2f8c024ba2b0e9d0657dd91115"
+sourceRevision: "954c71068d6a9683d847423cdc724b3a17cdf6c7fc1401d6989e65f22a2f88a2"
 ---
-Référence de `@capacitor-community/stripe-terminal` v8.4.0. Les plateformes compatibles avec les types de connexion et les API Tap to Pay sont décrites dans [Configuration](/docs/configuration).
+Référence de `@capacitor-community/stripe-terminal` v9.0.0-0. Les plateformes compatibles avec les types de connexion et les API Tap to Pay sont décrites dans [Configuration](/docs/configuration).
 
 ## Méthodes
 

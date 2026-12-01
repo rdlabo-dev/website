@@ -14,7 +14,7 @@ npm install @rdlabo/capacitor-brotherprint
 
 `ios/LocalPackages/BRLMPrinterKit`
 
-パスは `node_modules/@rdlabo/capacitor-brotherprint` から見て `../../../ios/LocalPackages/BRLMPrinterKit` です。下記のとおり Capacitor アプリの `ios` ツリーへ Brother iOS SDK を置き、`npx cap sync` を実行してください。このプラグインは **iOS 15** と **Swift Package Manager** のみです（CocoaPods / Podfile 手順はありません）。
+パスは `node_modules/@rdlabo/capacitor-brotherprint` から見て `../../../ios/LocalPackages/BRLMPrinterKit` です。下記のとおり Capacitor アプリの `ios` ツリーへ Brother iOS SDK を置き、`npx cap sync` を実行してください。このプラグインは **iOS 16** と **Swift Package Manager** のみです（CocoaPods / Podfile 手順はありません）。
 
 このプラグインは Brother SDK を再配布しません。各プラットフォーム向けの公式ページから取得してください。
 
@@ -52,7 +52,7 @@ project(':BrotherPrintLibrary').projectDir = new File('./BrotherPrintLibrary/')
 
 iOS SDK の入手先: https://support.brother.com/g/s/es/dev/en/mobilesdk/ios/index.html
 
-2. ローカルバイナリ用の `ios/LocalPackages/BRLMPrinterKit/Package.swift` を作成します（プラグインに合わせて最低 iOS 15）。
+2. ローカルバイナリ用の `ios/LocalPackages/BRLMPrinterKit/Package.swift` を作成します（プラグインに合わせて最低 iOS 16）。
 
 ```swift
 // swift-tools-version: 5.9
@@ -61,7 +61,7 @@ import PackageDescription
 let package = Package(
     name: "BRLMPrinterKit",
     platforms: [
-        .iOS(.v15)
+        .iOS(.v16)
     ],
     products: [
         .library(name: "BRLMPrinterKit", targets: ["BRLMPrinterKit"])

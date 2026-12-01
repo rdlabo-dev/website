@@ -104,7 +104,7 @@ vue({
 
 通常の HTML の `overflow: auto` コンテナ、または Ionic の `ion-content` を使ってください。Android ではスクロール専用のオプションは不要です。広告はスロットとそのクリッピング境界に追従しますが、高速スクロールでは遅れることがあります。新しい広告はスクロールが落ち着いてからロードされます。
 
-1つのフィードで保持できるネイティブ広告は、画面外の関連付け済みスロットも含めて最大3つです。それを超える可視スロットは空きができるまで待機します。同時に有効にできるフィードマネージャーは最大2つです。広告は自動更新されず、ロード失敗時の暗黙的な再試行もありません。`reload(slotKey)` は、プロダクト側で明示的に定めた再試行または更新のタイミングでのみ呼び出してください。
+1つのフィードで保持できるネイティブ広告は、画面外の関連付け済みスロットも含めて最大3つです。それを超える可視スロットは空きができるまで待機します。同時に有効にできるフィードマネージャーは最大2つです。広告は自動更新されず、ロード失敗時の暗黙的な再試行もありません。`reload(slotKey)` は、プロダクト側で明示的に定めた再試行または更新のタイミングでのみ呼び出してください。関連付けを解除したスロットは、空きが必要になるまでロード済みの広告を保持します。たとえば要素を新しくロードしたスロットへ移したあと、元の広告をすぐに破棄するには `release(slotKey)` を呼び出します。
 
 ## レイアウトとオーバーレイのライフサイクル
 
@@ -130,11 +130,12 @@ nativeAds.resume();
 | `addListener(event, listener)` | このフィードセッションだけを対象とするリスナーを追加します。 |
 | `attach(slotKey, element)` / `detach(element)` | 通常の要素を使う場合の高度なライフサイクル操作です。 |
 | `reload(slotKey)` | 登録済みスロットを1つ、明示的に削除して再ロードします。 |
+| `release(slotKey)` | 関連付けを解除したスロットの広告を破棄し、スロットの登録を削除します。 |
 | `pause(): Promise<void>` / `resume(): void` | Web オーバーレイの表示中やページが非アクティブな間、広告を非表示にします。 |
 | `invalidateLayout(): Promise<void>` | アプリ側のリフロー後に広告を非表示にし、再計測します。 |
 | `destroy()` | セッションのリスナーとすべてのネイティブリソースを解放します。 |
 
-`NativeAdFeedOptions` には `feedId`、`adId`、`template`、`style`、`isTesting`、`npa`、iOS 用の任意の `scrollElement`、および Android 用の `androidScrollSnapshot` が含まれます。Google のプラットフォーム別テスト広告ユニットを使うには `isTesting: true` を指定します。本番広告では、プラットフォームごとのネイティブ広告ユニット ID を `adId` に指定し、`isTesting` を省略するか `false` にします。`isTesting` が `true` でない限り、`adId` は必須です。`feedId` とすべての `slotKey` は空でない安定した値にしてください。古いネイティブセッションを安全に置き換えられるよう、WebView のリロード前後で同じフィード ID を再利用します。
+`NativeAdFeedOptions` には `feedId`、`adId`、`template`、`style`、`isTesting`、`npa`、iOS 用の任意の `scrollElement`、Android 用の `androidScrollSnapshot`、`visibleArea` が含まれます。Google のプラットフォーム別テスト広告ユニットを使うには `isTesting: true` を指定します。本番広告では、プラットフォームごとのネイティブ広告ユニット ID を `adId` に指定し、`isTesting` を省略するか `false` にします。`isTesting` が `true` でない限り、`adId` は必須です。`feedId` とすべての `slotKey` は空でない安定した値にしてください。古いネイティブセッションを安全に置き換えられるよう、WebView のリロード前後で同じフィード ID を再利用します。
 
 ## 描画とポリシーの責任範囲
 
@@ -175,6 +176,25 @@ const feed = await NativeAdFeed.create({
 ```
 
 開発中は `isTesting: true` を指定して Google のテスト広告をリクエストします。本番環境ではネイティブ広告ユニット ID を `adId` に指定し、`isTesting` を省略するか `false` にします。スナップショットはどちらのモードでも利用できます。このオプションは Android のみ対応しています。
+
+### アプリのバーと広告の重なりを防ぐ
+
+ネイティブ広告は WebView より手前に描画されるため、半透明のヘッダーやフローティングタブバーの下にページをスクロールすると、広告がバーの上に重なります。`visibleArea` にバーの間の表示領域を指定すると、フィード内の各広告がその範囲に収まるよう切り取られます。配置を更新するたびに CSS ピクセル単位で領域を取得し、領域の外にある広告は非表示になります。JavaScript による配置と iOS の `scrollElement` による追従の両方に対応します。Android では切り取り範囲を最新に保つため、`visibleArea` を設定するとスクロールスナップショットが無効になります。
+
+```ts
+const feed = await NativeAdFeed.create({
+  feedId: 'home',
+  adId: 'YOUR_NATIVE_AD_UNIT_ID',
+  visibleArea: () => {
+    const top = document.querySelector('ion-header')?.getBoundingClientRect().bottom ?? 0;
+    // 領域を制限するのは下端のバーだけ。側面や上端のタブバーは対象外。
+    const bar = document.querySelector('ion-tab-bar')?.getBoundingClientRect();
+    const alongBottom = bar && bar.width > bar.height && bar.top > window.innerHeight / 2;
+    const bottom = alongBottom ? bar.top : window.innerHeight;
+    return { x: 0, y: top, width: window.innerWidth, height: bottom - top };
+  },
+});
+```
 
 WebView Native UI Engine がスナップショットのキャプチャと、画像・ネイティブビュー間の切り替えを管理します。広告スロットごとに独立した投影が用意されます。広告の再ロード時やレイアウト変更時に画像が更新され、フィードを一時停止、関連付け解除、破棄すると、対応する投影が非表示になるか削除されます。
 

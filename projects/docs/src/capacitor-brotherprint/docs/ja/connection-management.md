@@ -43,7 +43,7 @@ const printers = await searchBrotherPrinters(
 3. 選んだチャネルの`port`・`channelInfo`と、モデル・用紙・画像を`session.printImage`へ渡します。[Print](/docs/print)で印刷オプションを確認できます。
 4. 画面を離れる処理で`dispose()`を呼びます。印刷処理を待ってから破棄する必要はありません。
 
-以下はセッションの作成と終了の例です。実際の選択・印刷を含む例は[TypeScriptサンプル](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v8.2.3/examples/plain-typescript.ts)を参照してください。
+以下はセッションの作成と終了の例です。実際の選択・印刷を含む例は[TypeScriptサンプル](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v9.0.0/examples/plain-typescript.ts)を参照してください。
 
 
 印刷画面ごとに1つの`BrotherPrinterSession`を使います。接続ヘルパーはCapacitorのプラットフォームを直接使い、セッションは探索結果、印刷通知、破棄を管理します。破棄済みのセッションは再利用しません。画面の寿命に紐付かない処理にはステートレスなヘルパーも利用できます。
@@ -128,4 +128,4 @@ const session = new BrotherPrinterSession({
 
 短い事前探索なら`searchDuration: 3`、通常の探索なら`10`を指定できます。これは呼び出し元の選択で、自動リトライではありません。既存のネイティブメソッドによるキャンセルは実行中の探索に作用し、待機中のヘルパー呼び出しを削除しません。コントローラーのインスタンスや別のリスナー削除呼び出しは不要です。
 
-[素のTypeScriptによる印刷例](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v8.2.3/examples/plain-typescript.ts)も参照してください。ソースのチェックアウトで`npm test`を実行すると、ヘルパーのテストとこの例の型検査を行います。
+[素のTypeScriptによる印刷例](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v9.0.0/examples/plain-typescript.ts)も参照してください。ソースのチェックアウトで`npm test`を実行すると、ヘルパーのテストとこの例の型検査を行います。

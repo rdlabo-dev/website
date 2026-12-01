@@ -8,7 +8,7 @@ export const PROJECT = {
   "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-printer",
   "category": "capacitor-plugins",
   "icon": "terminal",
-  "version": "8.0.1",
+  "version": "9.0.0",
   "description": "CapacitorアプリでファイルとWebView内容をネイティブ印刷するプラグイン。",
   "headline": "Capacitorからシステム印刷UIを表示する",
   "overview": "AndroidとiOSの印刷UIを通じて、ファイルまたは現在のWebViewを印刷します。",

@@ -1,12 +1,12 @@
 ---
 title: "Premiers pas"
-sourceRevision: "269d8523839fa56a47cb13d77356183b170e20982baa9e3275dc12f8e4e3a62b"
+sourceRevision: "1682162c16d5a1fd4fcd789ef8f469ba8c34c6c41d825c0abf58fc7026a36a37"
 ---
 # @rdlabo/capacitor-brotherprint
 
 Capacitor Brother Print relie le SDK natif Brother Print pour iOS et Android afin de rechercher des imprimantes d’étiquettes Brother compatibles et d’imprimer des images depuis une application Capacitor.
 
-**Ce plugin est encore en phase RC (release candidate).** iOS nécessite **Swift Package Manager** et au minimum **iOS 15**. Le SDK Brother Print n’est pas compatible avec CocoaPods pour ce plugin.
+**Ce plugin est encore en phase RC (release candidate).** iOS nécessite **Swift Package Manager** et au minimum **iOS 16**. Le SDK Brother Print n’est pas compatible avec CocoaPods pour ce plugin.
 
 <!-- rdlabo-docs-omit -->
 **Documentation :** [Lire la documentation complète](https://docs.rdlabo.dev/projects/capacitor-brotherprint)

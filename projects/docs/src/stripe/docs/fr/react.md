@@ -2,7 +2,7 @@
 title: "Démarrage rapide avec React"
 code: []
 scrollActiveLine: []
-sourceRevision: "c3e2440972492b56bc0a067f3c718c6e0497993a20ee110a6cb259641f85fcdd"
+sourceRevision: "32aa26135655398bbea731ceba51844e8bd7d532fd5fadf74345f4f546d53741"
 ---
 Enveloppez l’application dans `CapacitorStripeProvider`. Ce provider appelle `Stripe.initialize`, vérifie la disponibilité d’Apple Pay et de Google Pay et enregistre `stripe-pwa-elements` sur le Web.
 
@@ -27,7 +27,7 @@ export default App;
 Le fournisseur initialise uniquement Payment. Si votre application utilise Identity, Terminal ou Billing, initialisez-les séparément. Pour une compilation Web, installez les versions compatibles des dépendances paires.
 
 ```sh
-npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+npm install stripe-pwa-elements@^5.3.0
 ```
 
 ## Utiliser le client Stripe
@@ -59,4 +59,4 @@ Récupérez `paymentIntentClientSecret` auprès de votre backend après authenti
 
 Enregistrez les écouteurs de résultat une seule fois au démarrage de l’application, pas dans le gestionnaire d’un bouton de paiement. Consultez [Écouteurs d’événements](/docs/learn/event-listeners).
 
-La démonstration React officielle se trouve dans [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v8.4.0/demo/react).
+La démonstration React officielle se trouve dans [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/react).

@@ -2,7 +2,7 @@
 title: "Angular-Schnellstart"
 code: []
 scrollActiveLine: []
-sourceRevision: "a37044f2e08051cbf34bbb3d463daf12e54e1a59446e0fa7f75157ad306a79ae"
+sourceRevision: "31a13136a38d1d16ab987fa56969eae7f70c088171a1a00de6c6acdac6fb6fd7"
 ---
 Initialisieren Sie das Plugin einmal beim Anwendungsstart. In einer Angular-Standalone-Anwendung können Sie mit `provideAppInitializer` die Initialisierung abschließen, bevor die Stripe-Oberfläche angezeigt wird.
 
@@ -27,10 +27,10 @@ Registrieren Sie Ergebnis-Listener im selben Startablauf. Siehe [Ereignis-Listen
 
 ## Web
 
-Installieren Sie `@stripe/stripe-js@^9.17.0` und `stripe-pwa-elements@^4.1.0`. Rufen Sie nach dem Start von Angular einmal `defineCustomElements()` auf.
+Installieren Sie `stripe-pwa-elements@^5.3.0`. Rufen Sie nach dem Start von Angular einmal `defineCustomElements()` auf.
 
 ```bash
-npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+npm install stripe-pwa-elements@^5.3.0
 ```
 
 ```ts:src/main.ts

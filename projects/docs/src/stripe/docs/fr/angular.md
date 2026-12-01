@@ -2,7 +2,7 @@
 title: "Démarrage rapide avec Angular"
 code: []
 scrollActiveLine: []
-sourceRevision: "a37044f2e08051cbf34bbb3d463daf12e54e1a59446e0fa7f75157ad306a79ae"
+sourceRevision: "31a13136a38d1d16ab987fa56969eae7f70c088171a1a00de6c6acdac6fb6fd7"
 ---
 Initialisez le plugin une seule fois au démarrage. Dans une application Angular standalone, vous pouvez utiliser `provideAppInitializer` pour terminer l’initialisation avant d’afficher l’interface Stripe.
 
@@ -27,10 +27,10 @@ Enregistrez les écouteurs de résultat dans ce même parcours de démarrage. Co
 
 ## Web
 
-Installez `@stripe/stripe-js@^9.17.0` et `stripe-pwa-elements@^4.1.0`, puis appelez `defineCustomElements()` une seule fois après le démarrage d’Angular.
+Installez `stripe-pwa-elements@^5.3.0`, puis appelez `defineCustomElements()` une seule fois après le démarrage d’Angular.
 
 ```bash
-npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+npm install stripe-pwa-elements@^5.3.0
 ```
 
 ```ts:src/main.ts

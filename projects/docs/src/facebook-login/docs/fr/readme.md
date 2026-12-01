@@ -1,6 +1,6 @@
 ---
 title: "Premiers pas"
-sourceRevision: "b94cfb0b0be588f8e56e5070052f1dd0662314ba1086778ba79f5a3a15216d15"
+sourceRevision: "35b922be5c503326049f61275ee67acb082c0d1d8e4b274d0942ea0abd63c49e"
 ---
 <p align="center"><br><img src="https://user-images.githubusercontent.com/236501/85893648-1c92e880-b7a8-11ea-926d-95355b8175c7.png" width="128" height="128" /></p>
 <h3 align="center">Facebook Login</h3>
@@ -51,7 +51,7 @@ le SDK JavaScript Facebook sur le Web.
 
 ## Installation
 
-Ce plugin cible Capacitor 8, iOS 15 ou une version ultérieure, et Android API 24 ou une version ultérieure.
+Ce plugin cible Capacitor 9 (à partir de la version 9.0.0), iOS 16 ou une version ultérieure, et Android API 26 ou une version ultérieure.
 Il déclare les dépendances du SDK Facebook natif pour CocoaPods et Swift
 Package Manager.
 
@@ -312,7 +312,7 @@ Active ou désactive la collecte de l’identifiant publicitaire sur les platefo
 | **`appId`**            | <code>string</code>  | Identifiant de l’application Meta.                                                 |
 | **`autoLogAppEvents`** | <code>boolean</code> | Indique si le SDK Web enregistre automatiquement les App Events.                   |
 | **`xfbml`**            | <code>boolean</code> | Indique si le SDK Web analyse les plugins sociaux XFBML.                     |
-| **`version`**          | <code>string</code>  | Version de l’API Facebook Graph utilisée par le SDK Web. Valeur par défaut : `v26.0`. |
+| **`version`**          | <code>string</code>  | Version de l’API Facebook Graph utilisée par le SDK Web. Valeur par défaut : `v27.0`. |
 | **`locale`**           | <code>string</code>  | Locale utilisée pour charger le SDK Web. Valeur par défaut : `en_US`.                |
 
 

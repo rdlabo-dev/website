@@ -27,7 +27,7 @@ export default App;
 この Provider が初期化するのは Payment だけです。アプリで Identity、Terminal、Billing を使う場合は、それぞれ個別に初期化してください。Web 向けには次の互換バージョンをインストールします。
 
 ```sh
-npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+npm install stripe-pwa-elements@^5.3.0
 ```
 
 ## Stripe クライアントを使う
@@ -59,4 +59,4 @@ export const PaymentSheet: React.FC = () => {
 
 結果リスナーは支払いボタンのハンドラー内ではなく、アプリケーション起動時に一度だけ登録します。[イベントリスナー](/docs/learn/event-listeners)を参照してください。
 
-公式 React デモは [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v8.4.0/demo/react) にあります。
+公式 React デモは [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/react) にあります。

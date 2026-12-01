@@ -10,7 +10,7 @@ Android、iOS、Web向けのFacebook LoginとFacebook App Eventsを提供するC
 
 ## インストール
 
-このプラグインはCapacitor 8、iOS 15以降、Android API 24以降を対象としています。CocoaPodsとSwift Package Managerの両方で、ネイティブFacebook SDKへの依存関係を宣言します。
+このプラグインはCapacitor 9（9.0.0 以降）、iOS 16以降、Android API 26以降を対象としています。CocoaPodsとSwift Package Managerの両方で、ネイティブFacebook SDKへの依存関係を宣言します。
 
 ```bash
 npm install @capacitor-community/facebook-login

@@ -6,6 +6,17 @@ title: Stripe Billing で iOS のサブスクリプションを実装する
 
 このパッケージは [Stripe の実験的な BillingSDK](https://docs.stripe.com/billing/subscriptions/manage-ios) を利用します。プレビューが有効なアカウントを使用してください。購入手続きを有効にする前に、アプリと配信先のストアフロントで購入が認められる条件と、適用される App Store の要件を確認します。
 
+## iOS へのインストール
+
+Capacitor 9 と iOS 16 以降で Swift Package Manager を使用します。
+
+```sh
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
+npx cap sync ios
+```
+
+Capacitor 8 のアプリでは、`npm install @capacitor-community/stripe-billing@8` で v8 プラグインをインストールし、同じ同期コマンドを実行してください。
+
 ## バックエンドの役割
 
 アプリの利用者を認証し、サーバー側で対応する Stripe Customer を特定します。`customerSessionRequested` イベントを受けるたびに、**新しい Customer Session** を作成してください。信頼できないクライアントが指定した Customer ID をそのまま使わないでください。Stripe のシークレット API キーをアプリに埋め込むこと、返されたシークレットをログに記録すること、複数のリクエストで Customer Session のシークレットを使い回すことも避けてください。
@@ -135,4 +146,4 @@ async function signOutBilling(): Promise<void> {
 
 ## リポジトリのデモを試す
 
-[Angular Billing デモ](https://github.com/capacitor-community/stripe/blob/v8.4.0/demo/angular/README.md#billing-demo-on-ios)は、一時的なテスト用の顧客と認証情報を自動で作成します。[デモ用バックエンド](https://github.com/capacitor-community/stripe/blob/v8.4.0/demo/server/README.md#billing-demo-private-preview-test-mode-only)は匿名で使えるテスト専用の環境です。本番では先に説明したように、認証した利用者と Customer の対応をサーバーで管理してください。公開デモの認証情報は本番のログインには使用できません。
+[Angular Billing デモ](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/angular/README.md#billing-demo-on-ios)は、一時的なテスト用の顧客と認証情報を自動で作成します。[デモ用バックエンド](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/server/README.md#billing-demo-private-preview-test-mode-only)は匿名で使えるテスト専用の環境です。本番では先に説明したように、認証した利用者と Customer の対応をサーバーで管理してください。公開デモの認証情報は本番のログインには使用できません。

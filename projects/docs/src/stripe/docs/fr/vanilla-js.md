@@ -2,12 +2,12 @@
 title: "Démarrage rapide en JavaScript natif"
 code: []
 scrollActiveLine: []
-sourceRevision: "6b30155da6fe717905352f80435598c640bbb547d7cacc517779cdb9d57a3448"
+sourceRevision: "f0552f127c5436067c6c64745a9682837dc7ec06a915f2cde89a03f51cf8680c"
 ---
 Sur le Web, le plugin utilise les éléments personnalisés de `stripe-pwa-elements`. Installez des versions compatibles des dépendances paires et enregistrez les éléments une seule fois au démarrage, avant d’afficher l’interface Stripe.
 
 ```bash
-npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+npm install stripe-pwa-elements@^5.3.0
 ```
 
 ```ts

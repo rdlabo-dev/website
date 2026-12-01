@@ -3,6 +3,21 @@ title: '移行'
 code: []
 scrollActiveLine: []
 ---
+## Capacitor 9
+
+Capacitor 9 のアプリではプレリリース版をインストールし、ネイティブプロジェクトを同期します。
+
+```sh
+npm install --save-exact @capacitor-community/admob@9.0.0-0
+npx cap sync
+```
+
+Capacitor 8 を使い続ける場合は `npm install @capacitor-community/admob@8` で v8 をインストールし、`npx cap sync` を実行します。
+
+Android では Google Mobile Ads Next-Gen 1.2.1 を使用し、API 26 以降が必要です。アプリから従来の依存関係 `com.google.android.gms:play-services-ads` を削除し、メディエーションアダプターが Next-Gen に対応しているか確認してください。Next-Gen SDK はアプリ全体のミュートや音量調整に対応していません。Android でプラグインのミュート・音量メソッドを呼び出すと、再生音は変わらず Promise が解決します。iOS は Google Mobile Ads 13.13.0 を使用します。
+
+このプレリリースは WebView Native UI Engine 1.0.11 に固定されています。Engine が Capacitor 8 対応を宣言しているため、Capacitor 9 では npm の既定の設定でプラグインをインストールすると peer 依存関係の警告が表示されます。peer 依存関係を厳密に検証するプロジェクトでは、アプリ側で依存関係を上書きする必要があります。
+
 ## 8.2.0 の変更点
 
 ### Capacitor 8.5 以降が必要
@@ -43,15 +58,9 @@ Android ライブラリは `proguard-android-optimize.txt` を参照するよう
 
 「以前の版からの破壊的変更」にある版ごとの手順は、v8 より前のリリースが対象です。
 
-## Google Mobile Ads SDK の版
+### v8 の Google Mobile Ads SDK のバージョン
 
-このメジャーでは、非推奨だがまだサポートされている Google Mobile Ads SDK API を維持しています。置き換えるとバナーサイズや年齢制限の扱いが変わることがあるため、次のメジャーまで待ちます。
-
-Google の [Android 向け Next-Gen SDK](https://developers.google.com/admob/android/next-gen) も次のメジャーまで待ちます。SDK 初期化、広告リクエスト、メディエーションが変わります。
-
-固定版: Android 25.4.x、iOS 13.11.0（Swift Package Manager と CocoaPods）。CocoaPods 対応は次のメジャーで外す予定です。
-
-Android は、[SDK 25.5.0 で最低 Android API レベルが引き上げられる](https://developers.google.com/admob/android/rel-notes)ため、25.4.x を維持します。iOS の 13.6.0 から 13.11.0 への更新では、プラグインの既存のプラットフォーム要件とツールチェーン要件を維持します。プラグインの公開 API を変更する必要はありません。
+v8 は Android を 25.4.x、iOS を 13.11.0 に固定していました。Android では [SDK 25.5 の最小 API レベル](https://developers.google.com/admob/android/rel-notes)を下回る端末にも対応するためです。
 
 ## 以前の版からの破壊的変更
 

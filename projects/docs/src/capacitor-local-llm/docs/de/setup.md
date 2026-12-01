@@ -1,6 +1,6 @@
 ---
 title: "Einrichtung"
-sourceRevision: "fe423815dc126915a0ef7a7673e4b6997a2926dd0f77704bb29ca5f7e48e1a26"
+sourceRevision: "84df27a3d072c3eec23420b5dbb09638e9b1554062f3edd1be0c41c520167bfc"
 ---
 # Einrichtung
 
@@ -17,7 +17,7 @@ Plattformanforderungen und native Projekteinrichtung für iOS und Android. Verwa
 
 CocoaPods-Nutzer benötigen keine zusätzliche Konfiguration. Foundation Models und Image Playground sind Systemframeworks, die auf unterstützten Geräten mit aktiviertem Apple Intelligence automatisch verfügbar sind.
 
-Bei Capacitor-Projekten mit Swift Package Manager erzeugt die aktuelle Capacitor CLI `CapApp-SPM/Package.swift` mit einem iOS-18.0-Deployment-Target und erhält die erforderliche Minor-Version nicht. Ändern Sie nach jedem `npx cap sync ios` die Plattformdeklaration in `platforms: [.iOS("18.4")]`. Die enthaltene Beispielanwendung automatisiert dies mit `npm run cap:sync`. Den kleinen Wrapper mit sofortigem Abbruch bei Fehlern finden Sie unter [`example-app/scripts/sync-capacitor.mjs`](https://github.com/rdlabo-dev/capacitor-local-llm/blob/v2.2.0/example-app/scripts/sync-capacitor.mjs).
+Bei Capacitor-Projekten mit Swift Package Manager erzeugt die aktuelle Capacitor CLI `CapApp-SPM/Package.swift` mit einem iOS-18.0-Deployment-Target und erhält die erforderliche Minor-Version nicht. Ändern Sie nach jedem `npx cap sync ios` die Plattformdeklaration in `platforms: [.iOS("18.4")]`. Die enthaltene Beispielanwendung automatisiert dies mit `npm run cap:sync`. Den kleinen Wrapper mit sofortigem Abbruch bei Fehlern finden Sie unter [`example-app/scripts/sync-capacitor.mjs`](https://github.com/rdlabo-dev/capacitor-local-llm/blob/v3.0.0/example-app/scripts/sync-capacitor.mjs).
 
 Rufen Sie zur Laufzeit [`getAvailability()`](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/api#getavailability) auf, um vor dem Erstellen von Chats oder der Textgenerierung die Bereitschaft des Textmodells zu prüfen. Prüfen Sie vor der Übergabe von Bildern separat [`getImageAnalysisAvailability()`](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/api#getimageanalysisavailability), da Text- und Bildverfügbarkeit abweichen können. Einzelheiten zur Bildanalyse finden Sie unter [Bilder](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/images).
 

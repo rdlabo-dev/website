@@ -8,7 +8,7 @@ export const PROJECT = {
   "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-screenshot-event",
   "category": "capacitor-plugins",
   "icon": "app",
-  "version": "8.0.0",
+  "version": "9.0.0",
   "description": "Informez les applications Capacitor lorsque l’utilisateur fait une capture d’écran.",
   "headline": "Réagir aux captures d’écran des utilisateurs",
   "overview": "Commencez à surveiller les captures d’écran et gérez les callbacks userDidTakeScreenshot de Capacitor.",

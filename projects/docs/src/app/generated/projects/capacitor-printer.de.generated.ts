@@ -8,7 +8,7 @@ export const PROJECT = {
   "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-printer",
   "category": "capacitor-plugins",
   "icon": "terminal",
-  "version": "8.0.1",
+  "version": "9.0.0",
   "description": "Natives Drucken von Dateien und WebView-Inhalten in Capacitor-Apps.",
   "headline": "Den Systemdruckdialog über Capacitor anzeigen",
   "overview": "Eine Datei oder die aktuelle WebView über die Druckschnittstelle der Plattform unter Android und iOS drucken.",

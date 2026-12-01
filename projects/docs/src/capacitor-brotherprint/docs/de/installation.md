@@ -1,6 +1,6 @@
 ---
 title: "Installation"
-sourceRevision: "63fea17549a0e04d66abf569879ba2582e0b0b4eaccdc4fe19fba114157d7748"
+sourceRevision: "bcab6d9ff6386e3fa93664b442e74cbbfd2b91c82632395847a2f39427cc905f"
 ---
 # Installation
 
@@ -14,7 +14,7 @@ Das veröffentlichte Plugin-Paket deklariert eine SPM-Abhängigkeit von einem **
 
 `ios/LocalPackages/BRLMPrinterKit`
 
-Dieser Pfad ist relativ zu `node_modules/@rdlabo/capacitor-brotherprint` (`../../../ios/LocalPackages/BRLMPrinterKit`). Legen Sie das Brother iOS SDK wie unten gezeigt im `ios`-Verzeichnis Ihrer Capacitor-App ab und führen Sie anschließend `npx cap sync` aus. Dieses Plugin erfordert **iOS 15** und ausschließlich **Swift Package Manager**; Schritte für CocoaPods oder eine Podfile sind nicht erforderlich.
+Dieser Pfad ist relativ zu `node_modules/@rdlabo/capacitor-brotherprint` (`../../../ios/LocalPackages/BRLMPrinterKit`). Legen Sie das Brother iOS SDK wie unten gezeigt im `ios`-Verzeichnis Ihrer Capacitor-App ab und führen Sie anschließend `npx cap sync` aus. Dieses Plugin erfordert **iOS 16** und ausschließlich **Swift Package Manager**; Schritte für CocoaPods oder eine Podfile sind nicht erforderlich.
 
 Dieses Plugin verteilt das Brother SDK nicht mit. Laden Sie es von den offiziellen Brother-Seiten für Ihre Plattform herunter.
 
@@ -52,7 +52,7 @@ project(':BrotherPrintLibrary').projectDir = new File('./BrotherPrintLibrary/')
 
 Laden Sie das iOS SDK von Brother herunter: https://support.brother.com/g/s/es/dev/en/mobilesdk/ios/index.html
 
-2. Erstellen Sie für dieses lokale Binärpaket `ios/LocalPackages/BRLMPrinterKit/Package.swift`, mit mindestens iOS 15 entsprechend den Anforderungen des Plugins:
+2. Erstellen Sie für dieses lokale Binärpaket `ios/LocalPackages/BRLMPrinterKit/Package.swift`, mit mindestens iOS 16 entsprechend den Anforderungen des Plugins:
 
 ```swift
 // swift-tools-version: 5.9
@@ -61,7 +61,7 @@ import PackageDescription
 let package = Package(
     name: "BRLMPrinterKit",
     platforms: [
-        .iOS(.v15)
+        .iOS(.v16)
     ],
     products: [
         .library(name: "BRLMPrinterKit", targets: ["BRLMPrinterKit"])

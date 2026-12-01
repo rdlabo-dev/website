@@ -1,6 +1,6 @@
 ---
 title: "Utilitaires JavaScript pour imprimantes"
-sourceRevision: "f4d2eec4a5b3fcaa66053453f5868e9804e60109352f81f6b8dddf8ffbb8cbc6"
+sourceRevision: "a47430363f95bb9adeaae2a0268af55c3261e3615bc3290b092bfc7ee76718a4"
 ---
 # Utilitaires JavaScript pour imprimantes
 
@@ -49,7 +49,7 @@ const printers = await searchBrotherPrinters(
 3. Transmettez le `port` et le `channelInfo` du canal choisi, ainsi que le modèle, le papier et l’image, à `session.printImage`. Consultez [Impression](/docs/print) pour les options d’impression natives.
 4. Appelez `dispose()` dans le gestionnaire de sortie de l’écran. Il n’est pas nécessaire d’attendre la fin de l’impression pour fermer l’écran.
 
-L’exemple suivant montre la création et le nettoyage d’une session. Pour combiner sélection et impression, consultez l’[exemple TypeScript](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v8.2.3/examples/plain-typescript.ts).
+L’exemple suivant montre la création et le nettoyage d’une session. Pour combiner sélection et impression, consultez l’[exemple TypeScript](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v9.0.0/examples/plain-typescript.ts).
 
 
 Utilisez un `BrotherPrinterSession` par écran d’impression. Les utilitaires de connexion utilisent directement la plateforme Capacitor ; la session gère les résultats de recherche, les notifications d’impression et la fermeture. Ne réutilisez pas une session fermée. Les utilitaires sans état restent disponibles pour les opérations indépendantes de la durée de vie d’un écran.
@@ -134,4 +134,4 @@ Avec les fonctions sans état, l’application gère les indicateurs de chargeme
 
 Utilisez `searchDuration: 3` pour une recherche préliminaire courte ou `10` pour une recherche normale ; il s’agit de choix de l’appelant, pas de nouvelles tentatives automatiques. L’annulation par les méthodes natives existantes affecte la recherche active ; elle ne retire pas les appels aux utilitaires en attente. Aucune instance de contrôleur ni aucun appel séparé de nettoyage des écouteurs n’est requis.
 
-Consultez l’[exemple d’impression en TypeScript simple](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v8.2.3/examples/plain-typescript.ts). Dans une copie des sources, `npm test` teste les utilitaires et vérifie les types de cet exemple.
+Consultez l’[exemple d’impression en TypeScript simple](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v9.0.0/examples/plain-typescript.ts). Dans une copie des sources, `npm test` teste les utilitaires et vérifie les types de cet exemple.

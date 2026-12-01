@@ -1,10 +1,21 @@
 ---
 title: "iOS-Abonnements mit Stripe Billing"
-sourceRevision: "6a78acb1cdfdbdabfb15ca12160f8b089f40ee1787ca6ce3a177739f5097eec2"
+sourceRevision: "1f8e25abf48586cb6e2bdde6a811593d3a61ca97aa92c5e0dbcd7a7cb9cf3799"
 ---
 # iOS-Abonnements mit Stripe Billing
 
 Dieses Paket bindet das [experimentelle BillingSDK von Stripe](https://docs.stripe.com/billing/subscriptions/manage-ios) ein. Verwenden Sie ein Konto mit Freigabe für die Preview. Prüfen Sie vor der Aktivierung des Checkouts, ob Ihre App diese Käufe in der jeweiligen Storefront anbieten darf und welche App-Store-Vorgaben dort gelten.
+
+## Installation unter iOS
+
+Verwenden Sie den Swift Package Manager mit Capacitor 9 und iOS 16 oder neuer.
+
+```sh
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
+npx cap sync ios
+```
+
+Installieren Sie für eine Capacitor-8-App die Version 8 des Plugins mit `npm install @capacitor-community/stripe-billing@8` und führen Sie anschließend denselben Synchronisierungsbefehl aus.
 
 ## Aufgaben des Backends
 
@@ -135,4 +146,4 @@ Warten Sie vor jedem Benutzerwechsel auf den Abschluss von `reset`. Der Aufruf b
 
 ## Demo aus dem Repository ausprobieren
 
-Die [Angular-Demo für Billing](https://github.com/capacitor-community/stripe/blob/v8.4.0/demo/angular/README.md#billing-demo-on-ios) erstellt automatisch temporäre Testkunden und Zugangsdaten. Das [Demo-Backend](https://github.com/capacitor-community/stripe/blob/v8.4.0/demo/server/README.md#billing-demo-private-preview-test-mode-only) dient ausschließlich anonymen Tests. Produktive Apps müssen den angemeldeten Nutzer wie oben beschrieben einem Stripe Customer zuordnen. Die öffentlich verfügbaren Zugangsdaten der Demo eignen sich nicht für die Anmeldung in einer produktiven App.
+Die [Angular-Demo für Billing](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/angular/README.md#billing-demo-on-ios) erstellt automatisch temporäre Testkunden und Zugangsdaten. Das [Demo-Backend](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/server/README.md#billing-demo-private-preview-test-mode-only) dient ausschließlich anonymen Tests. Produktive Apps müssen den angemeldeten Nutzer wie oben beschrieben einem Stripe Customer zuordnen. Die öffentlich verfügbaren Zugangsdaten der Demo eignen sich nicht für die Anmeldung in einer produktiven App.

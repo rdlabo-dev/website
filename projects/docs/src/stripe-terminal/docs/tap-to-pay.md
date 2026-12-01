@@ -15,7 +15,7 @@ scrollActiveLine:
 
 Tap to Pay collects contactless payments on a compatible phone or tablet without a separate card reader. Use `TerminalConnectTypes.TapToPay` after [configuration](/docs/configuration) and a working [connection token](/docs/collect-a-payment).
 
-The official demo exercises Tap to Pay, Internet, and Bluetooth in [demo/angular](https://github.com/capacitor-community/stripe/tree/v8.4.0/demo/angular).
+The official demo exercises Tap to Pay, Internet, and Bluetooth in [demo/angular](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/angular).
 
 ## Platform prerequisites
 

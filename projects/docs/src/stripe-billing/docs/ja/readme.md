@@ -4,14 +4,16 @@ title: はじめに
 
 # @capacitor-community/stripe-billing
 
-**iOS 15 以降 / Capacitor 8** 向けに、Stripe BillingSDK を任意で追加できる実験的なプラグインです。サブスクリプションの購入ボタン、Customer Sessions、有効な利用権限（entitlements）、Customer Portal に対応します。Payment、Identity、Terminal の各パッケージに BillingSDK が追加されることはありません。
+**iOS 16 以降 / Capacitor 9** 向けに、Stripe BillingSDK を任意で追加できる実験的なプラグインです。サブスクリプションの購入ボタン、Customer Sessions、有効な利用権限（entitlements）、Customer Portal に対応します。Payment、Identity、Terminal の各パッケージに BillingSDK が追加されることはありません。
 
 ## インストール
 
 ```sh
-npm install @capacitor-community/stripe-billing
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
 npx cap sync ios
 ```
+
+Capacitor 8 のアプリでは、`npm install @capacitor-community/stripe-billing@8` で v8 プラグインをインストールし、同じ同期コマンドを実行してください。
 
 **Swift Package Manager** を使用してください。上流の SDK は CocoaPods 用の仕様ファイルを配布しておらず、このパッケージも CocoaPods、Android、Web には対応していません。呼び出す前に `Capacitor.getPlatform() === 'ios'` でプラットフォームを確認してください。未対応のプラットフォームで呼び出すと、未実装として Promise が拒否されます。
 
@@ -19,7 +21,7 @@ npx cap sync ios
 
 バックエンドでは利用者を認証し、対応する Customer の特定、Customer Session の発行、商品カタログの設定、機能へのアクセス制御を行います。アプリではリスナーとネイティブ UI の操作、利用権限の表示を管理し、アカウント切り替え時に `reset` を呼びます。購入画面が表示された段階では、決済はまだ確定していません。
 
-ワンタップで動作を試すには [Angular Billing デモ](https://github.com/capacitor-community/stripe/blob/v8.4.0/demo/angular/README.md#billing-demo-on-ios)を使えます。デモで使う匿名のテスト認証情報は、本番アプリの利用者認証とは別のものです。
+ワンタップで動作を試すには [Angular Billing デモ](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/angular/README.md#billing-demo-on-ios)を使えます。デモで使う匿名のテスト認証情報は、本番アプリの利用者認証とは別のものです。
 
 ## API
 
@@ -44,7 +46,7 @@ npx cap sync ios
 <docgen-api>
 <!-- 以下の API 文書を更新するには、ソースの JSDoc コメントを編集して docgen を再実行してください。 -->
 
-実験的な API です。Swift Package Manager を使用する iOS 15 以降のアプリに対応します。Android と Web では使用できません。
+実験的な API です。Swift Package Manager を使用する iOS 16 以降のアプリに対応します。Android と Web では使用できません。
 
 ### initialize(...)
 

@@ -2,22 +2,24 @@
 title: "Configuration"
 code: []
 scrollActiveLine: []
-sourceRevision: "8fac0886d3e943adf1624e14a570235fadea7c8f532dfc2023f691b844bc0b70"
+sourceRevision: "85eb32a4b9bae70859021c1395fe16d74a29165de6cbab4c133027855716e9ef"
 ---
 Installez Stripe Identity et synchronisez les projets Capacitor natifs.
 
 ```bash
-npm install @capacitor-community/stripe-identity
+npm install --save-exact @capacitor-community/stripe-identity@9.0.0-0
 npx cap sync
 ```
 
-`@capacitor-community/stripe-identity` v8 présente Stripe Identity Verification Sheet sur iOS, Android et le Web.
+Pour une application Capacitor 8, installez la version 8 du plugin avec `npm install @capacitor-community/stripe-identity@8`, puis exécutez la même commande de synchronisation.
+
+`@capacitor-community/stripe-identity` v9 présente Stripe Identity Verification Sheet sur iOS, Android et le Web.
 
 | Prérequis | Minimum |
 | --- | --- |
-| Capacitor | 8 |
-| iOS | 15.0 |
-| `minSdkVersion` Android | 24 |
+| Capacitor | 9.0.0 |
+| iOS | 16.0 |
+| `minSdkVersion` Android | 26 |
 
 ## Configuration Web
 

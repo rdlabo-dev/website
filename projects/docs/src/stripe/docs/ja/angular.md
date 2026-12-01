@@ -27,10 +27,10 @@ export const appConfig: ApplicationConfig = {
 
 ## Web
 
-`@stripe/stripe-js@^9.17.0` と `stripe-pwa-elements@^4.1.0` をインストールし、Angular の起動後に `defineCustomElements()` を一度だけ呼び出します。
+`stripe-pwa-elements@^5.3.0` をインストールし、Angular の起動後に `defineCustomElements()` を一度だけ呼び出します。
 
 ```bash
-npm install @stripe/stripe-js@^9.17.0 stripe-pwa-elements@^4.1.0
+npm install stripe-pwa-elements@^5.3.0
 ```
 
 ```ts:src/main.ts

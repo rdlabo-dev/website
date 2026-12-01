@@ -8,10 +8,10 @@ export const PROJECT = {
   "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-codescanner",
   "category": "capacitor-plugins",
   "icon": "app",
-  "version": "8.0.3",
+  "version": "9.0.0",
   "description": "Lecture de codes-barres et de codes QR pour Capacitor dans une fenêtre modale native.",
   "headline": "Lire des codes QR et des codes-barres dans une fenêtre modale native",
-  "overview": "Lisez un code dans votre application ou laissez l’appareil photo ouvert pour des lectures consécutives. Configurez la zone de détection, l’éclairage et le retour utilisateur.",
+  "overview": "Lisez un code dans votre application ou laissez l’appareil photo ouvert pour des lectures consécutives. Configurez la zone de détection, l’éclairage et le retour utilisateur. En v9, utilisez CodeTypes pour sélectionner les formats à reconnaître.",
   "featuresHeading": "Ce que vous pouvez faire",
   "features": [
     {

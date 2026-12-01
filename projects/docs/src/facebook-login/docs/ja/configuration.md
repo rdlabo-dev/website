@@ -6,7 +6,7 @@ scrollActiveLine: []
 
 [Meta App Dashboard](https://developers.facebook.com/apps/)でアプリを作成または選択し、Facebook Loginを有効にして、Capacitorアプリが対応する各プラットフォームを設定します。
 
-このプラグインはCapacitor 8、iOS 15以降、Android API 24以降を対象としています。ネイティブFacebook SDKへの依存関係はプラグインが宣言するため、別のFacebook SDK依存関係を追加しないでください。
+このプラグインはCapacitor 9、iOS 16以降、Android API 26以降を対象としています。ネイティブFacebook SDKへの依存関係はプラグインが宣言するため、別のFacebook SDK依存関係を追加しないでください。
 
 ## Android
 
@@ -32,51 +32,27 @@ scrollActiveLine: []
 
 | Variable             | Artifact                              | Default  |
 | -------------------- | ------------------------------------- | -------- |
-| `facebookSDKVersion` | `com.facebook.android:facebook-login` | `18.3.0` |
+| `facebookSDKVersion` | `com.facebook.android:facebook-login` | `19.0.1` |
 
 ## iOS
 
 プラグインはCocoaPodsとSwift Package Managerの依存関係として`FBSDKCoreKit`と`FBSDKLoginKit`を宣言します。Facebook iOS SDKを別途追加しないでください。
 
-CocoaPodsの依存関係は`~> 18.1`を使用し、Swift Package Managerは`18.1.0`以上、次のメジャーバージョン未満を解決します。
+CocoaPodsの依存関係は`~> 19.0`を使用し、Swift Package Managerは`19.0.1`以上、次のメジャーバージョン未満を解決します。
 
-`ios/App/App/AppDelegate.swift`でSDKを初期化し、ログインcallback URLを転送します。
+既存のアプリデリゲートの `application(_:didFinishLaunchingWithOptions:)` で SDK を初期化します。このファイルで `FBSDKCoreKit` をインポートしてください。
 
 ```swift
-import UIKit
-import Capacitor
-import FBSDKCoreKit
+FBSDKCoreKit.ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+return true
+```
 
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
+SwiftUI アプリの既存の `.onOpenURL` ハンドラーで、URL を Facebook SDK と Capacitor の両方へ渡します。`App.swift` で `Capacitor` と併せて `FBSDKCoreKit` をインポートしてください。
 
-    func application(
-        _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
-        ApplicationDelegate.shared.application(
-            application,
-            didFinishLaunchingWithOptions: launchOptions
-        )
-        return true
-    }
-
-    func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey: Any] = [:]
-    ) -> Bool {
-        if ApplicationDelegate.shared.application(
-            app,
-            open: url,
-            sourceApplication: options[.sourceApplication] as? String,
-            annotation: options[.annotation]
-        ) {
-            return true
-        }
-        return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
-    }
+```swift
+.onOpenURL { url in
+    _ = FBSDKCoreKit.ApplicationDelegate.shared.application(UIApplication.shared, open: url, options: [:])
+    SceneDelegateProxy.shared.handle(openURL: url)
 }
 ```
 
@@ -133,7 +109,7 @@ await FacebookLogin.initialize({
 });
 ```
 
-AndroidとiOSではSDKをネイティブ側で設定するため、`initialize`は何も行いません。Webでoptionを省略した場合、Graph APIは`v26.0`、localeは`en_US`が既定値です。詳しくはMetaの[Webログインガイド](https://developers.facebook.com/docs/facebook-login/web)を参照してください。
+AndroidとiOSではSDKをネイティブ側で設定するため、`initialize`は何も行いません。Webでoptionを省略した場合、Graph APIは`v27.0`、localeは`en_US`が既定値です。詳しくはMetaの[Webログインガイド](https://developers.facebook.com/docs/facebook-login/web)を参照してください。
 
 ## 次のステップ
 

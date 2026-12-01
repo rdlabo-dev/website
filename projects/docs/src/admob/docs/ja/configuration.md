@@ -10,11 +10,7 @@ scrollActiveLine: []
 
 ## CocoaPods
 
-Swift Package Manager は WebView Native UI Engine を自動で解決します。CocoaPods を使う場合は npm パッケージ内のローカル Pod を登録します。Engine 1.0.10 または互換性のある後続の 1.x を直接依存としてインストールしてください。
-
-```sh
-npm install '@webview-native-ui/engine@^1.0.10'
-```
+Swift Package Manager は WebView Native UI Engine を自動で解決します。CocoaPods では AdMob の npm パッケージとともにインストールされる Engine 1.0.11 を使用してください。
 
 `ios/App/Podfile` のアプリターゲット内で、生成された `def capacitor_pods` ブロックの外に次のように追記します。
 

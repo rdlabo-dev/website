@@ -1,6 +1,6 @@
 ---
 title: "Premiers pas"
-sourceRevision: "d921281192149a6b472b0a26e7762cc6b1d142b1e8177893aaac41c0d08ce72a"
+sourceRevision: "26d75407980ebb8e1d9c9dac422c492ea132d382edce5080700e3b3c054b4f25"
 ---
 # @rdlabo/capacitor-local-llm
 
@@ -15,7 +15,7 @@ npm install @rdlabo/capacitor-local-llm
 npx cap sync
 ```
 
-Nécessite Capacitor 8 ou une version ultérieure. La génération de texte fonctionne aussi dans les navigateurs Chrome compatibles sur ordinateur via la Prompt API intégrée. Consultez [Configuration Web](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/web) pour les prérequis et les limites.
+Nécessite Capacitor 9 (à partir de la version 9.0.0). La génération de texte fonctionne aussi dans les navigateurs Chrome compatibles sur ordinateur via la Prompt API intégrée. Consultez [Configuration Web](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/web) pour les prérequis et les limites.
 
 ## Résumé des plateformes
 

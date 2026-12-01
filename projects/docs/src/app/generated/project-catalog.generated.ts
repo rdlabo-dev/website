@@ -988,7 +988,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Integrate Stripe PaymentSheet, Apple Pay, and Google Pay in Capacitor apps with @capacitor-community/stripe for iOS, Android, and web.",
     "path": "/projects/capacitor-stripe",
     "pages": [
@@ -1086,7 +1086,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Stripe Billing subscriptions for Capacitor apps on iOS.",
     "path": "/projects/capacitor-stripe-billing",
     "pages": [
@@ -1121,7 +1121,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Stripe Identity SDK bindings for Capacitor applications.",
     "path": "/projects/capacitor-stripe-identity",
     "pages": [
@@ -1156,7 +1156,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Stripe Terminal SDK bindings for Capacitor applications.",
     "path": "/projects/capacitor-stripe-terminal",
     "pages": [
@@ -1205,7 +1205,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/admob",
     "category": "capacitor-plugins",
     "icon": "ads",
-    "version": "8.4.2",
+    "version": "9.0.0-0",
     "description": "Native Google AdMob ads for Capacitor applications.",
     "path": "/projects/capacitor-admob",
     "pages": [
@@ -1303,7 +1303,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/facebook-login",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "8.1.0",
+    "version": "9.0.0",
     "description": "Native Facebook Login and App Events for Capacitor applications.",
     "path": "/projects/capacitor-facebook-login",
     "pages": [
@@ -1352,7 +1352,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-local-llm",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "2.2.0",
+    "version": "3.0.0",
     "description": "On-device text generation for Capacitor iOS, Android, and supported desktop Chrome, plus native image features.",
     "path": "/projects/capacitor-local-llm",
     "pages": [
@@ -1443,7 +1443,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-codescanner",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "8.0.3",
+    "version": "9.0.0",
     "description": "Barcode and QR scanning for Capacitor through a native modal.",
     "path": "/projects/capacitor-codescanner",
     "pages": [
@@ -1478,7 +1478,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-screenshot-event",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "8.0.0",
+    "version": "9.0.0",
     "description": "Notify Capacitor apps when the user takes a screenshot.",
     "path": "/projects/capacitor-screenshot-event",
     "pages": [
@@ -1513,7 +1513,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-printer",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.0.1",
+    "version": "9.0.0",
     "description": "Native printing for files and WebView content in Capacitor apps.",
     "path": "/projects/capacitor-printer",
     "pages": [
@@ -1555,7 +1555,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-brotherprint",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.2.3",
+    "version": "9.0.0",
     "description": "Native Brother Print SDK bindings for Capacitor on iOS and Android.",
     "path": "/projects/capacitor-brotherprint",
     "pages": [
@@ -2608,7 +2608,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Capacitorアプリに@capacitor-community/stripeを導入し、iOS・Android・WebでPaymentSheet、Apple Pay、Google Payを実装するためのドキュメント。",
     "path": "/projects/capacitor-stripe",
     "pages": [
@@ -2706,7 +2706,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Capacitor の iOS アプリに Stripe Billing のサブスクリプションを追加します。",
     "path": "/projects/capacitor-stripe-billing",
     "pages": [
@@ -2741,7 +2741,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Capacitor アプリで Stripe Identity の本人確認を表示するプラグイン。",
     "path": "/projects/capacitor-stripe-identity",
     "pages": [
@@ -2776,7 +2776,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Capacitor アプリで Stripe Terminal の対面決済を利用するプラグイン。",
     "path": "/projects/capacitor-stripe-terminal",
     "pages": [
@@ -2825,7 +2825,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/capacitor-community/admob",
     "category": "capacitor-plugins",
     "icon": "ads",
-    "version": "8.4.2",
+    "version": "9.0.0-0",
     "description": "Capacitor アプリで Google AdMob のネイティブ広告を表示するプラグイン。",
     "path": "/projects/capacitor-admob",
     "pages": [
@@ -2923,7 +2923,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/capacitor-community/facebook-login",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "8.1.0",
+    "version": "9.0.0",
     "description": "CapacitorアプリでFacebook LoginとApp Eventsを利用するためのプラグイン。",
     "path": "/projects/capacitor-facebook-login",
     "pages": [
@@ -2972,7 +2972,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-local-llm",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "2.2.0",
+    "version": "3.0.0",
     "description": "CapacitorのiOS・Android・対応デスクトップChromeでオンデバイステキスト生成。ネイティブの画像機能も提供します。",
     "path": "/projects/capacitor-local-llm",
     "pages": [
@@ -3063,7 +3063,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-codescanner",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "8.0.3",
+    "version": "9.0.0",
     "description": "ネイティブモーダルでバーコード・QRコードをスキャンするCapacitorプラグイン。",
     "path": "/projects/capacitor-codescanner",
     "pages": [
@@ -3098,7 +3098,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-screenshot-event",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "8.0.0",
+    "version": "9.0.0",
     "description": "ユーザーがスクリーンショットを撮ったことをCapacitorアプリへ通知するプラグイン。",
     "path": "/projects/capacitor-screenshot-event",
     "pages": [
@@ -3133,7 +3133,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-printer",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.0.1",
+    "version": "9.0.0",
     "description": "CapacitorアプリでファイルとWebView内容をネイティブ印刷するプラグイン。",
     "path": "/projects/capacitor-printer",
     "pages": [
@@ -3175,7 +3175,7 @@ export const PROJECTS_JA = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-brotherprint",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.2.3",
+    "version": "9.0.0",
     "description": "iOS・Android向けのネイティブBrother Print SDKをCapacitorから利用するプラグイン。",
     "path": "/projects/capacitor-brotherprint",
     "pages": [
@@ -4228,7 +4228,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Intégrez Stripe PaymentSheet, Apple Pay et Google Pay aux applications Capacitor avec @capacitor-community/stripe pour iOS, Android et le Web.",
     "path": "/projects/capacitor-stripe",
     "pages": [
@@ -4326,7 +4326,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Abonnements Stripe Billing pour les applications Capacitor sur iOS.",
     "path": "/projects/capacitor-stripe-billing",
     "pages": [
@@ -4361,7 +4361,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Liaisons du SDK Stripe Identity pour les applications Capacitor.",
     "path": "/projects/capacitor-stripe-identity",
     "pages": [
@@ -4396,7 +4396,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Liaisons du SDK Stripe Terminal pour les applications Capacitor.",
     "path": "/projects/capacitor-stripe-terminal",
     "pages": [
@@ -4445,7 +4445,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/capacitor-community/admob",
     "category": "capacitor-plugins",
     "icon": "ads",
-    "version": "8.4.2",
+    "version": "9.0.0-0",
     "description": "Annonces Google AdMob natives pour les applications Capacitor.",
     "path": "/projects/capacitor-admob",
     "pages": [
@@ -4543,7 +4543,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/capacitor-community/facebook-login",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "8.1.0",
+    "version": "9.0.0",
     "description": "Facebook Login et App Events natifs pour les applications Capacitor.",
     "path": "/projects/capacitor-facebook-login",
     "pages": [
@@ -4592,7 +4592,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-local-llm",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "2.2.0",
+    "version": "3.0.0",
     "description": "Génération de texte sur l’appareil pour Capacitor sur iOS, Android et les versions de Chrome de bureau compatibles, ainsi que fonctions natives de traitement d’images.",
     "path": "/projects/capacitor-local-llm",
     "pages": [
@@ -4683,7 +4683,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-codescanner",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "8.0.3",
+    "version": "9.0.0",
     "description": "Lecture de codes-barres et de codes QR pour Capacitor dans une fenêtre modale native.",
     "path": "/projects/capacitor-codescanner",
     "pages": [
@@ -4718,7 +4718,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-screenshot-event",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "8.0.0",
+    "version": "9.0.0",
     "description": "Informez les applications Capacitor lorsque l’utilisateur fait une capture d’écran.",
     "path": "/projects/capacitor-screenshot-event",
     "pages": [
@@ -4753,7 +4753,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-printer",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.0.1",
+    "version": "9.0.0",
     "description": "Impression native de fichiers et de contenu WebView dans les applications Capacitor.",
     "path": "/projects/capacitor-printer",
     "pages": [
@@ -4795,7 +4795,7 @@ export const PROJECTS_FR = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-brotherprint",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.2.3",
+    "version": "9.0.0",
     "description": "Liaisons natives du SDK Brother Print pour Capacitor sur iOS et Android.",
     "path": "/projects/capacitor-brotherprint",
     "pages": [
@@ -5848,7 +5848,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Stripe PaymentSheet, Apple Pay und Google Pay mit @capacitor-community/stripe in Capacitor-Apps für iOS, Android und Web integrieren.",
     "path": "/projects/capacitor-stripe",
     "pages": [
@@ -5946,7 +5946,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Stripe Billing-Abonnements für Capacitor-Apps unter iOS.",
     "path": "/projects/capacitor-stripe-billing",
     "pages": [
@@ -5981,7 +5981,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Anbindung des Stripe Identity SDK für Capacitor-Anwendungen.",
     "path": "/projects/capacitor-stripe-identity",
     "pages": [
@@ -6016,7 +6016,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.4.0",
+    "version": "9.0.0-0",
     "description": "Anbindung des Stripe Terminal SDK für Capacitor-Anwendungen.",
     "path": "/projects/capacitor-stripe-terminal",
     "pages": [
@@ -6065,7 +6065,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/capacitor-community/admob",
     "category": "capacitor-plugins",
     "icon": "ads",
-    "version": "8.4.2",
+    "version": "9.0.0-0",
     "description": "Native Google-AdMob-Anzeigen für Capacitor-Anwendungen.",
     "path": "/projects/capacitor-admob",
     "pages": [
@@ -6163,7 +6163,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/capacitor-community/facebook-login",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "8.1.0",
+    "version": "9.0.0",
     "description": "Natives Facebook Login und App Events für Capacitor-Anwendungen.",
     "path": "/projects/capacitor-facebook-login",
     "pages": [
@@ -6212,7 +6212,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-local-llm",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "2.2.0",
+    "version": "3.0.0",
     "description": "Textgenerierung auf dem Gerät für Capacitor unter iOS, Android und unterstützten Chrome-Desktopversionen sowie native Bildfunktionen.",
     "path": "/projects/capacitor-local-llm",
     "pages": [
@@ -6303,7 +6303,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-codescanner",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "8.0.3",
+    "version": "9.0.0",
     "description": "Barcodes und QR-Codes in Capacitor über einen nativen modalen Dialog scannen.",
     "path": "/projects/capacitor-codescanner",
     "pages": [
@@ -6338,7 +6338,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-screenshot-event",
     "category": "capacitor-plugins",
     "icon": "app",
-    "version": "8.0.0",
+    "version": "9.0.0",
     "description": "Capacitor-Apps benachrichtigen, wenn Nutzer einen Screenshot erstellen.",
     "path": "/projects/capacitor-screenshot-event",
     "pages": [
@@ -6373,7 +6373,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-printer",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.0.1",
+    "version": "9.0.0",
     "description": "Natives Drucken von Dateien und WebView-Inhalten in Capacitor-Apps.",
     "path": "/projects/capacitor-printer",
     "pages": [
@@ -6415,7 +6415,7 @@ export const PROJECTS_DE = [
     "repositoryUrl": "https://github.com/rdlabo-dev/capacitor-brotherprint",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "8.2.3",
+    "version": "9.0.0",
     "description": "Native Anbindung des Brother Print SDK für Capacitor auf iOS und Android.",
     "path": "/projects/capacitor-brotherprint",
     "pages": [

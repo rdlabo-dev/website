@@ -1,6 +1,6 @@
 ---
 title: "Native Ads"
-sourceRevision: "3e8af95a4eb81da66ce9b7f9c76fb695ddfb566cb3ec15f9ce7b4389779a4e8f"
+sourceRevision: "8d030867fc679a87a306193b2bd883afa7e3ca628a534f6a168d9e877ce4e580"
 ---
 # Native Ads
 
@@ -106,7 +106,7 @@ vue({
 
 Verwenden Sie einen normalen HTML-Container mit `overflow: auto` oder Ionic `ion-content`. Android benötigt keine spezielle Scrolloption. Anzeigen folgen dem Platz und dessen Beschneidungsgrenzen, können beim schnellen Scrollen aber hinterherhinken. Neue Anzeigen werden geladen, sobald das Scrollen zur Ruhe kommt.
 
-Ein Feed hält höchstens drei native Anzeigen vor, einschließlich angebundener Plätze außerhalb des sichtbaren Bereichs. Weitere sichtbare Plätze warten auf freie Kapazität. Höchstens zwei Feed-Manager dürfen gleichzeitig aktiv sein. Anzeigen werden nicht automatisch aktualisiert und fehlgeschlagene Ladevorgänge nicht unbemerkt wiederholt. Rufen Sie `reload(slotKey)` nur an einem ausdrücklich im Produkt vorgesehenen Punkt für einen erneuten Versuch oder eine Aktualisierung auf.
+Ein Feed hält höchstens drei native Anzeigen vor, einschließlich angebundener Plätze außerhalb des sichtbaren Bereichs. Weitere sichtbare Plätze warten auf freie Kapazität. Höchstens zwei Feed-Manager dürfen gleichzeitig aktiv sein. Anzeigen werden nicht automatisch aktualisiert und fehlgeschlagene Ladevorgänge nicht unbemerkt wiederholt. Rufen Sie `reload(slotKey)` nur an einem ausdrücklich im Produkt vorgesehenen Punkt für einen erneuten Versuch oder eine Aktualisierung auf. Ein gelöster Anzeigenplatz behält seine geladene Anzeige, bis die Kapazität benötigt wird. Mit `release(slotKey)` können Sie sie sofort verwerfen, etwa nachdem Sie ein Element einem frisch geladenen Anzeigenplatz zugeordnet haben.
 
 ## Lebenszyklus von Layout und Overlays
 
@@ -132,11 +132,12 @@ Rufen Sie beim Verlassen eines Bildschirms `destroy()` auf. Warten Sie vor dem A
 | `addListener(event, listener)` | Fügt einen auf diese Feed-Sitzung gefilterten Listener hinzu. |
 | `attach(slotKey, element)` / `detach(element)` | Erweiterte Lebenszyklussteuerung für ein gewöhnliches Element. |
 | `reload(slotKey)` | Entfernt einen registrierten Platz ausdrücklich und lädt ihn erneut. |
+| `release(slotKey)` | Verwirft die Anzeige eines gelösten Platzes und entfernt den Platz. |
 | `pause(): Promise<void>` / `resume(): void` | Blendet Platzierungen während Web-Overlays oder inaktiver Seitenzustände aus. |
 | `invalidateLayout(): Promise<void>` | Blendet nach einem anwendungsgesteuerten Reflow aus und misst erneut. |
 | `destroy()` | Entfernt Listener und alle nativen Ressourcen der Sitzung. |
 
-`NativeAdFeedOptions` enthält `feedId`, `adId`, `template`, `style`, `isTesting`, `npa`, das optionale iOS-`scrollElement` und Android-`androidScrollSnapshot`. Setzen Sie `isTesting: true`, um den plattformspezifischen Testanzeigenblock von Google zu verwenden. Geben Sie für produktive Anzeigen die plattformspezifische ID Ihres nativen Anzeigenblocks in `adId` an und lassen Sie `isTesting` weg oder setzen Sie es auf `false`. `adId` ist erforderlich, sofern `isTesting` nicht `true` ist. `feedId` und jeder `slotKey` müssen nicht leer und stabil sein. Verwenden Sie nach dem Neuladen der WebView dieselben Feed-IDs, damit veraltete native Sitzungen sicher ersetzt werden können.
+`NativeAdFeedOptions` enthält `feedId`, `adId`, `template`, `style`, `isTesting`, `npa`, das optionale iOS-`scrollElement`, Android-`androidScrollSnapshot` sowie `visibleArea`. Setzen Sie `isTesting: true`, um den plattformspezifischen Testanzeigenblock von Google zu verwenden. Geben Sie für produktive Anzeigen die plattformspezifische ID Ihres nativen Anzeigenblocks in `adId` an und lassen Sie `isTesting` weg oder setzen Sie es auf `false`. `adId` ist erforderlich, sofern `isTesting` nicht `true` ist. `feedId` und jeder `slotKey` müssen nicht leer und stabil sein. Verwenden Sie nach dem Neuladen der WebView dieselben Feed-IDs, damit veraltete native Sitzungen sicher ersetzt werden können.
 
 ## Darstellung und Richtlinien
 
@@ -177,6 +178,25 @@ const feed = await NativeAdFeed.create({
 ```
 
 Verwenden Sie während der Entwicklung `isTesting: true`, um Testanzeigen von Google anzufordern. Geben Sie im Produktivbetrieb die ID Ihres nativen Anzeigenblocks in `adId` an und lassen Sie `isTesting` weg oder setzen Sie es auf `false`. Snapshots stehen in beiden Modi zur Verfügung. Die Option wird nur unter Android unterstützt.
+
+### Anzeigen außerhalb der App-Leisten halten
+
+Native Anzeigen werden über der WebView gezeichnet. Eine durchscheinende Kopfzeile oder eine schwebende Tableiste, unter der der Seiteninhalt scrollt, verdeckt die Anzeigen daher nicht. Mit `visibleArea` beschneiden Sie jede Anzeige im Feed auf den sichtbaren Bereich zwischen den Leisten. Der Bereich wird bei jeder Aktualisierung der Platzierung in CSS-Pixeln ausgelesen. Liegt eine Anzeige vollständig außerhalb, wird sie ausgeblendet. Dies funktioniert sowohl mit der JavaScript-Platzierung als auch mit der iOS-Scrollverfolgung über `scrollElement`. Unter Android deaktiviert `visibleArea` Scroll-Snapshots, damit der Ausschnitt aktuell bleibt.
+
+```ts
+const feed = await NativeAdFeed.create({
+  feedId: 'home',
+  adId: 'YOUR_NATIVE_AD_UNIT_ID',
+  visibleArea: () => {
+    const top = document.querySelector('ion-header')?.getBoundingClientRect().bottom ?? 0;
+    // Nur eine Leiste am unteren Rand begrenzt den Bereich. Seitliche oder obere Tableisten bleiben unberücksichtigt.
+    const bar = document.querySelector('ion-tab-bar')?.getBoundingClientRect();
+    const alongBottom = bar && bar.width > bar.height && bar.top > window.innerHeight / 2;
+    const bottom = alongBottom ? bar.top : window.innerHeight;
+    return { x: 0, y: top, width: window.innerWidth, height: bottom - top };
+  },
+});
+```
 
 WebView Native UI Engine verwaltet die Snapshot-Aufnahme und den Wechsel zwischen Bild und nativer Ansicht. Jeder Anzeigenplatz hat eine eigene Projektion. Bilder werden aktualisiert, wenn die Anzeige neu geladen wird oder sich ihr Layout ändert. Beim Pausieren, Lösen der Zuordnung oder Zerstören des Feeds werden die zugehörigen Projektionen ausgeblendet oder entfernt.
 

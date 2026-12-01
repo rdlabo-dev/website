@@ -1,6 +1,6 @@
 ---
 title: "Configuration"
-sourceRevision: "fe423815dc126915a0ef7a7673e4b6997a2926dd0f77704bb29ca5f7e48e1a26"
+sourceRevision: "84df27a3d072c3eec23420b5dbb09638e9b1554062f3edd1be0c41c520167bfc"
 ---
 # Configuration
 
@@ -17,7 +17,7 @@ Prérequis des plateformes et configuration des projets natifs pour iOS et Andro
 
 Les utilisateurs de CocoaPods n’ont besoin d’aucune configuration supplémentaire. Foundation Models et Image Playground sont des frameworks système disponibles automatiquement sur les appareils compatibles où Apple Intelligence est activé.
 
-Pour les projets Capacitor utilisant Swift Package Manager, la CLI Capacitor actuelle génère `CapApp-SPM/Package.swift` avec une cible de déploiement iOS 18.0 et ne conserve pas la version mineure requise. Après chaque `npx cap sync ios`, modifiez la déclaration de plateforme en `platforms: [.iOS("18.4")]`. L’application d’exemple fournie automatise cette opération avec `npm run cap:sync` ; consultez [`example-app/scripts/sync-capacitor.mjs`](https://github.com/rdlabo-dev/capacitor-local-llm/blob/v2.2.0/example-app/scripts/sync-capacitor.mjs) pour ce petit script qui échoue immédiatement en cas d’anomalie.
+Pour les projets Capacitor utilisant Swift Package Manager, la CLI Capacitor actuelle génère `CapApp-SPM/Package.swift` avec une cible de déploiement iOS 18.0 et ne conserve pas la version mineure requise. Après chaque `npx cap sync ios`, modifiez la déclaration de plateforme en `platforms: [.iOS("18.4")]`. L’application d’exemple fournie automatise cette opération avec `npm run cap:sync` ; consultez [`example-app/scripts/sync-capacitor.mjs`](https://github.com/rdlabo-dev/capacitor-local-llm/blob/v3.0.0/example-app/scripts/sync-capacitor.mjs) pour ce petit script qui échoue immédiatement en cas d’anomalie.
 
 Appelez [`getAvailability()`](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/api#getavailability) à l’exécution pour vérifier que le modèle textuel est prêt avant de créer des conversations ou de générer du texte. Vérifiez séparément [`getImageAnalysisAvailability()`](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/api#getimageanalysisavailability) avant de fournir des images, car la disponibilité du texte et de la vision peut différer. Consultez [Images](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/images) pour les détails de l’analyse d’images.
 

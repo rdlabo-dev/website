@@ -401,6 +401,25 @@ async function resolvePageSource(
   };
 }
 
+const capacitor9ReleaseNote: Record<Locale, string> = {
+  en: 'Once the dependencies support Capacitor 9, we will integrate their updates and release this plugin under the `latest` tag.',
+  ja: '依存パッケージの Capacitor 9 対応が完了次第、その更新を取り込み、このプラグインを `latest` としてリリースします。',
+  fr: 'Dès que les dépendances prendront en charge Capacitor 9, nous intégrerons leurs mises à jour et publierons ce plugin sous le tag `latest`.',
+  de: 'Sobald die Abhängigkeiten Capacitor 9 unterstützen, übernehmen wir ihre Updates und veröffentlichen dieses Plugin unter dem Tag `latest`.',
+};
+
+// Keep the portal release note beside the install example while preserving the pinned upstream source.
+function addCapacitor9ReleaseNote(markdown: string, version: string, locale: Locale): string {
+  if (!version.startsWith('9.0.0-')) return markdown;
+  return markdown.replace(
+    /^npm (?:install|i) (?:--save-exact )?@capacitor-community\/(?:admob|stripe(?:-billing|-identity|-terminal)?)@(next|9\.0\.0-[\w.-]+)\n(?:npx cap sync[^\n]*\n)?```$/gm,
+    (example, tag) =>
+      tag === 'next' || tag === version
+        ? `${example}\n\n:::message\n${capacitor9ReleaseNote[locale]}\n:::`
+        : example,
+  );
+}
+
 async function generateProject(
   project: ProjectDefinition,
   locale: Locale,
@@ -639,7 +658,9 @@ async function generateProject(
     if (page.demo && codes.length) {
       throw new Error(`${context} cannot combine an interactive demo with scroll-synced code`);
     }
-    const preparedDocgen = prepareDocgenMarkdown(expanded);
+    const preparedDocgen = prepareDocgenMarkdown(
+      addCapacitor9ReleaseNote(expanded, packageJson.version, locale),
+    );
     let html = rewriteInternalLinks(
       await markdownToHtml(preparedDocgen.markdown),
       project,

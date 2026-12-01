@@ -69,7 +69,11 @@ test('Stripe Billing links its installation guide to the localized integration a
         return new JSDOM(html, { url: `https://docs.rdlabo.dev${base}/${slug}` }).window.document;
       }),
     );
-    assert.ok(readme.body.textContent?.includes('npm install @capacitor-community/stripe-billing'));
+    assert.ok(
+      readme.body.textContent?.includes(
+        `npm install --save-exact @capacitor-community/stripe-billing@${pkg.version}`,
+      ),
+    );
     assert.ok(readme.querySelector(`a[href="${base}/integration"]`));
     assert.ok(
       guide.querySelector(

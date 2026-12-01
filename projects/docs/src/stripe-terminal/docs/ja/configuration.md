@@ -7,19 +7,21 @@ scrollActiveLine: []
 Stripe Terminal をインストールし、Capacitor のネイティブプロジェクトを同期します。
 
 ```bash
-npm install @capacitor-community/stripe-terminal
+npm install --save-exact @capacitor-community/stripe-terminal@9.0.0-0
 npx cap sync
 ```
 
-このガイドでは Capacitor 8 とプラグイン v8 を使用します。以下の公式デモで動作を確認できます。
+Capacitor 8 のアプリでは、`npm install @capacitor-community/stripe-terminal@8` で v8 プラグインをインストールし、同じ同期コマンドを実行してください。
 
-- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v8.4.0/demo/angular)
-- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v8.4.0/demo/app-on-devices)
+このガイドでは Capacitor 9 とプラグイン v9 を使用します。以下の公式デモで動作を確認できます。
+
+- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/angular)
+- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/app-on-devices)
 
 | 要件                    | 最小バージョン |
 | ----------------------- | -------------- |
-| Capacitor               | 8              |
-| iOS                     | 15.0           |
+| Capacitor               | 9.0.0              |
+| iOS                     | 16.0           |
 | Android `minSdkVersion` | 26             |
 
 ## プラットフォームと接続方式
@@ -36,6 +38,8 @@ npx cap sync
 | `Simulated`            | 非対応                 | discover方式として未実装 | Bluetooth探索として扱う |
 
 対応する接続方式でシミュレーションリーダーを使う場合は、すべてのプラットフォームで `initialize` に `isTest: true` を渡します。iOS や Web で `TerminalConnectTypes.Simulated` に依存せず、`Internet`、`Bluetooth`、`TapToPay` と `isTest: true` を組み合わせてください。
+
+Terminal SDK 6 では、`setSimulatorConfiguration({ update })` で指定したシナリオが次の Bluetooth または USB の模擬接続に適用されます。iOS では Tap to Pay の模擬接続にも適用されます。接続前に設定してください。実機のリーダーでは更新シナリオの設定は省略されます。Android の Tap to Pay は、`darkMode` を指定しない限りシステムのテーマに従います。
 
 Web の `discoverReaders` は `Internet` 以外を指定すると unavailable エラーで拒否されます。
 
@@ -70,13 +74,13 @@ Web の Internet リーダーでは、`initialize`、`discoverReaders`、`connec
 
 ## iOS の設定
 
-[Stripe Terminal iOS SDK](https://github.com/stripe/stripe-terminal-ios/tree/5.8.0#configure-your-app) の要件に従ってアプリを設定します。
+[Stripe Terminal iOS SDK](https://github.com/stripe/stripe-terminal-ios/tree/6.0.0#configure-your-app) の要件に従ってアプリを設定します。
 
 - `Info.plist` に `NSLocationWhenInUseUsageDescription` を追加し、決済に必要な位置情報へのアクセスを有効にします。
 - `NSBluetoothAlwaysUsageDescription` に、リーダーとの接続に Bluetooth を使う理由を記載します。
 - アプリがバックグラウンドでも Bluetooth リーダーとの接続を維持する場合は、`UIBackgroundModes` 配列に `bluetooth-central` を追加します。
 
-Tap to Pay には、Apple のエンタイトルメントに加え、対応する実機、OS、国、Stripe アカウントが必要です。プラグインの最低要件である iOS 15 を満たしていても、Tap to Pay が利用できるとは限りません。実機で試す前に [Tap to Pay ガイド](/docs/tap-to-pay)を確認してください。
+Tap to Pay には、Apple のエンタイトルメントに加え、対応する実機、OS、国、Stripe アカウントが必要です。プラグインの最低要件である iOS 16 を満たしていても、Tap to Pay が利用できるとは限りません。実機で試す前に [Tap to Pay ガイド](/docs/tap-to-pay)を確認してください。
 
 iOS では USB、HandOff、`setTapToPayUxConfiguration` は未実装です。
 

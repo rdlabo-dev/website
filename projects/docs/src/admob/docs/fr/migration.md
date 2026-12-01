@@ -1,8 +1,23 @@
 ---
 title: "Migration"
-sourceRevision: "0b4de25ac8e740c51af9d08ff9da0198defaaefcb9aa8f0530ce68be52520247"
+sourceRevision: "c67f5323e990632822147bd6331f132176ec37d8d957bb7f84a0750e69d4688a"
 ---
 # Guide de migration
+
+## Capacitor 9
+
+Pour une application Capacitor 9, installez la préversion et synchronisez les projets natifs.
+
+```sh
+npm install --save-exact @capacitor-community/admob@9.0.0-0
+npx cap sync
+```
+
+Si votre application reste sur Capacitor 8, installez le plugin v8 avec `npm install @capacitor-community/admob@8`, puis exécutez `npx cap sync`.
+
+Android utilise désormais Google Mobile Ads Next-Gen 1.2.1 et exige le niveau d’API 26 ou ultérieur. Supprimez l’ancienne dépendance `com.google.android.gms:play-services-ads` de votre application et vérifiez la compatibilité des adaptateurs de médiation avec Next-Gen. Ce SDK ne propose aucun réglage global du volume ou de la coupure du son. Sur Android, les promesses des méthodes correspondantes du plugin se résolvent sans modifier la lecture. iOS utilise Google Mobile Ads 13.13.0.
+
+Cette préversion fixe WebView Native UI Engine à la version 1.0.11. Avec Capacitor 9, npm installe le plugin avec ses réglages par défaut mais signale un conflit de dépendance pair, car Engine déclare prendre en charge Capacitor 8. Les projets qui imposent une résolution stricte des dépendances pairs doivent redéfinir la dépendance dans l’application pour installer cette combinaison.
 
 ## Changements dans la version 8.2.0
 
@@ -44,15 +59,9 @@ La bibliothèque Android référence désormais `proguard-android-optimize.txt`,
 
 Les étapes par version de la section « Changements incompatibles des versions précédentes » s’appliquent aux versions antérieures à v8.
 
-## Versions du SDK Google Mobile Ads
+### Versions du SDK Google Mobile Ads dans la v8
 
-Cette version majeure conserve des API du SDK Google Mobile Ads obsolètes mais encore prises en charge. Leur remplacement peut modifier les dimensions des bannières et le traitement des restrictions d’âge ; ce travail attend donc la prochaine version majeure.
-
-Le [SDK Next-Gen pour Android](https://developers.google.com/admob/android/next-gen) de Google attend également la prochaine version majeure : il modifie l’initialisation du SDK, les demandes d’annonces et la médiation.
-
-Versions fixées : Android 25.4.x, iOS 13.11.0 (Swift Package Manager et CocoaPods). La prise en charge de CocoaPods devrait être supprimée dans la prochaine version majeure.
-
-Android reste sur la version 25.4.x, car le [SDK 25.5.0 augmente le niveau d’API Android minimal](https://developers.google.com/admob/android/rel-notes). La mise à jour iOS de la version 13.6.0 à la version 13.11.0 conserve les exigences actuelles du plugin en matière de plateforme et de chaîne d’outils ; aucune modification de l’API publique du plugin n’est nécessaire.
+La v8 fixait le SDK Android à 25.4.x et le SDK iOS à 13.11.0. Ce choix permettait de prendre en charge les applications Android ciblant des appareils sous le [niveau d’API minimal du SDK 25.5](https://developers.google.com/admob/android/rel-notes).
 
 ## Changements incompatibles des versions précédentes
 

@@ -1945,7 +1945,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
             'Configure @capacitor-community/stripe with a publishable key and platform settings before presenting PaymentSheet, Apple Pay, or Google Pay.',
             '@capacitor-community/stripeに公開可能キーと各Platformの設定を追加し、PaymentSheet、Apple Pay、Google Payを利用する準備をします。',
           ),
-          updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
+          updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
         },
       ),
       page(
@@ -1955,13 +1955,13 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'vanilla-js.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' } },
+        { updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' } },
       ),
       page('Angular', 'Angular', 'angular', 'angular.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
       page('React', 'React', 'react', 'react.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
       page(
         'Event Listeners',
@@ -2025,7 +2025,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
       }),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
-        updatedAt: { en: '2026-10-05', ja: '2026-10-05', fr: '2026-10-05', de: '2026-10-05' },
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
         localEnglishSource: true,
       }),
     ],
@@ -2041,7 +2041,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     category: 'capacitor-plugins',
     icon: 'payments',
     sourceHeadingAliases: ['ja'],
-    docgenApiUpdatedAt: { en: '2026-11-23', ja: '2026-11-23', fr: '2026-11-23', de: '2026-11-23' },
+    docgenApiUpdatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
     description: text(
       'Stripe Billing subscriptions for Capacitor apps on iOS.',
       'Capacitor の iOS アプリに Stripe Billing のサブスクリプションを追加します。',
@@ -2051,8 +2051,8 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'iOS で Stripe Billing のサブスクリプションを提供する',
     ),
     overview: text(
-      'Connect a Capacitor 8 app to the experimental Stripe BillingSDK on iOS 15 or later. Installation requires Swift Package Manager and access to the Stripe private preview.',
-      'iOS 15 以降の Capacitor 8 アプリに、試験提供中の Stripe BillingSDK を組み込みます。利用には Swift Package Manager と Stripe のプライベートプレビューへのアクセスが必要です。',
+      'Connect a Capacitor 9 app to the experimental Stripe BillingSDK on iOS 16 or later. Installation requires Swift Package Manager and access to the Stripe private preview.',
+      'iOS 16 以降の Capacitor 9 アプリに、試験提供中の Stripe BillingSDK を組み込みます。利用には Swift Package Manager と Stripe のプライベートプレビューへのアクセスが必要です。',
     ),
     featuresHeading: text('What you can do', 'できること'),
     features: [
@@ -2083,7 +2083,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     ],
     pages: [
       page('Getting Started', 'はじめに', 'readme', 'readme.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: { en: '2026-11-23', ja: '2026-11-23', fr: '2026-11-23', de: '2026-11-23' },
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
       page(
         'iOS subscription integration',
@@ -2093,7 +2093,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Guides',
         'ガイド',
         {
-          updatedAt: { en: '2026-11-23', ja: '2026-11-23', fr: '2026-11-23', de: '2026-11-23' },
+          updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
         },
       ),
     ],
@@ -2155,7 +2155,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'configuration.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' } },
+        { updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' } },
       ),
       page(
         'Identity Verification Sheet',
@@ -2167,7 +2167,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         { updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' } },
       ),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
-        updatedAt: { en: '2026-10-05', ja: '2026-10-05', fr: '2026-10-05', de: '2026-10-05' },
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
         localEnglishSource: true,
       }),
     ],
@@ -2237,7 +2237,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'configuration.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' } },
+        { updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' } },
       ),
       page(
         'Collect a Payment',
@@ -2262,7 +2262,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       }),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
         localEnglishSource: true,
-        updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
     ],
   },
@@ -2338,7 +2338,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
           'Install and configure @capacitor-community/admob to initialize Google Mobile Ads and display native ads in Capacitor apps on iOS and Android.',
           '@capacitor-community/admobを導入し、iOS・AndroidのCapacitorアプリでGoogle Mobile Adsを初期化してネイティブ広告を表示します。',
         ),
-        updatedAt: { en: '2026-11-01', ja: '2026-11-01', fr: '2026-11-01', de: '2026-11-01' },
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
       page(
         'Initialize',
@@ -2347,7 +2347,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'configuration.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' } },
+        { updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' } },
       ),
       page('Consent', '同意管理', 'consent', 'consent.md', 'Guides', 'ガイド', {
         updatedAt: { en: '2026-10-05', ja: '2026-10-05', fr: '2026-10-05', de: '2026-10-05' },
@@ -2366,7 +2366,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Ad formats',
         '広告フォーマット',
         {
-          updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
+          updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
         },
       ),
       page(
@@ -2410,7 +2410,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         updatedAt: { en: '2026-10-05', ja: '2026-10-05', fr: '2026-10-05', de: '2026-10-05' },
       }),
       page('Migration', '移行', 'migration', 'migration.md', 'Guides', 'ガイド', {
-        updatedAt: { en: '2026-10-07', ja: '2026-10-07', fr: '2026-10-07', de: '2026-10-07' },
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
     ],
   },
@@ -2421,8 +2421,8 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     name: 'Capacitor Community Facebook Login',
     shortName: 'Facebook Login',
     packageName: '@capacitor-community/facebook-login',
+    docgenApiUpdatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
     repositoryUrl: 'https://github.com/capacitor-community/facebook-login',
-    englishDocsRef: '2c44cd5cc9dc34f254ac3941c172e03c99af149a',
     category: 'capacitor-plugins',
     icon: 'identity',
     adapter: 'markdown',
@@ -2475,9 +2475,11 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     ],
     pages: [
       page('Getting Started', 'はじめに', 'readme', 'readme.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: text('2026-09-06', '2026-09-06'),
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
-      page('Configuration', '設定', 'configuration', 'configuration.md', 'Guides', 'ガイド'),
+      page('Configuration', '設定', 'configuration', 'configuration.md', 'Guides', 'ガイド', {
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+      }),
       page('Authentication', '認証', 'authentication', 'authentication.md', 'Guides', 'ガイド', {
         updatedAt: text('2026-09-06', '2026-10-01'),
       }),
@@ -2492,7 +2494,6 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     shortName: 'Local LLM',
     packageName: '@rdlabo/capacitor-local-llm',
     repositoryUrl: 'https://github.com/rdlabo-dev/capacitor-local-llm',
-    englishDocsRef: 'baa34363b142f8224467b1d964d502e340d8d05e',
     seoTitle: text(
       'Capacitor Local LLM for iOS, Android and Chrome | rdlabo',
       'Capacitor Local LLM：iOS・Android・ChromeでAIを実行 | rdlabo',
@@ -2545,10 +2546,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     ],
     pages: [
       page('Getting Started', 'はじめに', 'readme', 'readme.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: text('2026-09-06', '2026-09-06'),
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
       page('Setup', 'セットアップ', 'setup', 'setup.md', 'Guides', 'ガイド', {
-        updatedAt: text('2026-09-06', '2026-10-01'),
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
       page('Web (Chrome)', 'Web（Chrome）', 'web', 'web.md', 'Guides', 'ガイド', {
         seoTitle: text(
@@ -2594,8 +2595,6 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     shortName: 'Code Scanner',
     packageName: '@rdlabo/capacitor-codescanner',
     repositoryUrl: 'https://github.com/rdlabo-dev/capacitor-codescanner',
-    // v8.0.3 predates the portal guide; pin the reviewed immutable docs revision.
-    englishDocsRef: 'c892241e308bdafad9c043c25f9b7f4b74cc1149',
     category: 'capacitor-plugins',
     icon: 'app',
     adapter: 'markdown',
@@ -2608,8 +2607,8 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'QR・バーコードをネイティブモーダルで読み取る',
     ),
     overview: text(
-      'Read a code into your app, or keep the camera open for consecutive scans. Configure the detection area, light, and feedback.',
-      '読み取ったコードをアプリで受け取り、連続スキャンにも対応。検出エリア、ライト、読み取り時のフィードバックを設定できます。',
+      'Read a code into your app, or keep the camera open for consecutive scans. Configure the detection area, light, and feedback. In v9, set CodeTypes to choose which formats to recognize.',
+      '読み取ったコードをアプリで受け取り、連続スキャンにも対応。検出エリア、ライト、読み取り時のフィードバックを設定できます。v9 では CodeTypes で読み取るコードの種類を指定できます。',
     ),
     featuresHeading: text('What you can do', 'できること'),
     features: [
@@ -2653,8 +2652,6 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     shortName: 'Screenshot Event',
     packageName: '@rdlabo/capacitor-screenshot-event',
     repositoryUrl: 'https://github.com/rdlabo-dev/capacitor-screenshot-event',
-    // v8.0.0 predates the portal guide; pin the reviewed immutable docs revision.
-    englishDocsRef: '2b6c185faade51cc5cae3eb569ad12288d3bb6ac',
     category: 'capacitor-plugins',
     icon: 'app',
     adapter: 'markdown',
@@ -2703,8 +2700,6 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     shortName: 'Printer',
     packageName: '@rdlabo/capacitor-printer',
     repositoryUrl: 'https://github.com/rdlabo-dev/capacitor-printer',
-    // v8.0.1 predates the portal guides; pin the reviewed immutable docs revision.
-    englishDocsRef: 'c3e2ed59b345207d3c451cc656fecdf2bb084685',
     category: 'capacitor-plugins',
     icon: 'terminal',
     adapter: 'markdown',
@@ -2811,7 +2806,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     ],
     pages: [
       page('Getting Started', 'はじめに', 'readme', 'readme.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: { en: '2026-10-19', ja: '2026-10-19', fr: '2026-10-19', de: '2026-10-19' },
+        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
       page(
         'Installation',
@@ -2821,7 +2816,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Quickstart',
         'クイックスタート',
         {
-          updatedAt: text('2026-09-10', '2026-10-01'),
+          updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
         },
       ),
       page(

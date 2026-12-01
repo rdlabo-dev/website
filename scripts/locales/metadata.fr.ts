@@ -4,8 +4,8 @@ export const METADATA_FR: Readonly<Record<string, string>> = {
     'Abonnements Stripe Billing pour les applications Capacitor sur iOS.',
   'Offer subscriptions with Stripe Billing on iOS':
     'Proposer des abonnements avec Stripe Billing sur iOS',
-  'Connect a Capacitor 8 app to the experimental Stripe BillingSDK on iOS 15 or later. Installation requires Swift Package Manager and access to the Stripe private preview.':
-    'Intégrez le SDK expérimental Stripe BillingSDK à une application Capacitor 8 sous iOS 15 ou version ultérieure. Vous devez utiliser Swift Package Manager et disposer d’un accès à la préversion privée de Stripe.',
+  'Connect a Capacitor 9 app to the experimental Stripe BillingSDK on iOS 16 or later. Installation requires Swift Package Manager and access to the Stripe private preview.':
+    'Intégrez le SDK expérimental Stripe BillingSDK à une application Capacitor 9 sous iOS 16 ou version ultérieure. Vous devez utiliser Swift Package Manager et disposer d’un accès à la préversion privée de Stripe.',
   'Subscription checkout': 'Souscription à un abonnement',
   'Present a native buy button that opens Stripe Checkout in the browser.':
     'Affichez un bouton d’achat natif qui ouvre Stripe Checkout dans le navigateur.',
@@ -577,8 +577,8 @@ export const METADATA_FR: Readonly<Record<string, string>> = {
   React: 'React',
   'React after a capture': 'Réagir après une capture',
   'React when users take screenshots': 'Réagir aux captures d’écran des utilisateurs',
-  'Read a code into your app, or keep the camera open for consecutive scans. Configure the detection area, light, and feedback.':
-    'Lisez un code dans votre application ou laissez l’appareil photo ouvert pour des lectures consécutives. Configurez la zone de détection, l’éclairage et le retour utilisateur.',
+  'Read a code into your app, or keep the camera open for consecutive scans. Configure the detection area, light, and feedback. In v9, set CodeTypes to choose which formats to recognize.':
+    'Lisez un code dans votre application ou laissez l’appareil photo ouvert pour des lectures consécutives. Configurez la zone de détection, l’éclairage et le retour utilisateur. En v9, utilisez CodeTypes pour sélectionner les formats à reconnaître.',
   'Reader Lifecycle': 'Cycle de vie du lecteur',
   'Reader discovery': 'Découverte de lecteurs',
   'Reader events': 'Événements du lecteur',

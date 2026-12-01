@@ -1,6 +1,6 @@
 ---
 title: "Erste Schritte"
-sourceRevision: "b94cfb0b0be588f8e56e5070052f1dd0662314ba1086778ba79f5a3a15216d15"
+sourceRevision: "35b922be5c503326049f61275ee67acb082c0d1d8e4b274d0942ea0abd63c49e"
 ---
 <p align="center"><br><img src="https://user-images.githubusercontent.com/236501/85893648-1c92e880-b7a8-11ea-926d-95355b8175c7.png" width="128" height="128" /></p>
 <h3 align="center">Facebook Login</h3>
@@ -49,7 +49,7 @@ Capacitor-Community-Plugin für Facebook Login und Facebook App Events unter And
 
 ## Installation
 
-Dieses Plugin richtet sich an Capacitor 8, iOS ab 15 und Android API ab 24. Es deklariert die nativen Facebook-SDK-Abhängigkeiten sowohl für CocoaPods als auch für Swift Package Manager.
+Dieses Plugin richtet sich an Capacitor 9 (ab Version 9.0.0), iOS ab 16 und Android API ab 26. Es deklariert die nativen Facebook-SDK-Abhängigkeiten sowohl für CocoaPods als auch für Swift Package Manager.
 
 ```bash
 npm install @capacitor-community/facebook-login
@@ -301,7 +301,7 @@ Aktiviert oder deaktiviert die Erfassung der Werbe-ID auf nativen Plattformen.
 | **`appId`**            | <code>string</code>  | Kennung der Meta-Anwendung.                                                 |
 | **`autoLogAppEvents`** | <code>boolean</code> | Ob das Web SDK App Events automatisch protokolliert.                   |
 | **`xfbml`**            | <code>boolean</code> | Ob das Web SDK XFBML-Social-Plugins verarbeitet.                     |
-| **`version`**          | <code>string</code>  | Vom Web SDK verwendete Version der Facebook Graph API. Standardwert: `v26.0`. |
+| **`version`**          | <code>string</code>  | Vom Web SDK verwendete Version der Facebook Graph API. Standardwert: `v27.0`. |
 | **`locale`**           | <code>string</code>  | Gebietsschema für das Laden des Web SDK. Standardwert: `en_US`.                |
 
 

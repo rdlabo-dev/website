@@ -1,17 +1,19 @@
 ---
 title: "Prise en main"
-sourceRevision: "42c29e164e0fdf08f342929d6ca447a93dbf9b292a7c2a55a97698f87a3e3e46"
+sourceRevision: "581be77a0007f95eb13194fc5d2956b83eed08fbef436b7e0cd93f4b45ff5723"
 ---
 # @capacitor-community/stripe-billing
 
-Ce plugin propose une intégration facultative et expérimentale du BillingSDK de Stripe pour **iOS 15 ou ultérieur avec Capacitor 8**. Il prend en charge les boutons d’achat d’abonnements, les Customer Sessions, les droits d’accès actifs et le Customer Portal. Les packages Payment, Identity et Terminal restent indépendants de BillingSDK.
+Ce plugin propose une intégration facultative et expérimentale du BillingSDK de Stripe pour **iOS 16 ou ultérieur avec Capacitor 9**. Il prend en charge les boutons d’achat d’abonnements, les Customer Sessions, les droits d’accès actifs et le Customer Portal. Les packages Payment, Identity et Terminal restent indépendants de BillingSDK.
 
 ## Installation
 
 ```sh
-npm install @capacitor-community/stripe-billing
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
 npx cap sync ios
 ```
+
+Pour une application Capacitor 8, installez la version 8 du plugin avec `npm install @capacitor-community/stripe-billing@8`, puis exécutez la même commande de synchronisation.
 
 Pour intégrer le SDK natif, utilisez **Swift Package Manager**. Le SDK ne fournit pas de spécification CocoaPods. Ce package ne prend en charge ni CocoaPods, ni Android, ni le Web. Avant tout appel, vérifiez que `Capacitor.getPlatform() === 'ios'`. Sur les plateformes non prises en charge, les appels sont rejetés comme non implémentés.
 
@@ -19,7 +21,7 @@ Le [BillingSDK](https://github.com/stripe-samples/billing-ios-sdk) est expérime
 
 Le serveur authentifie l’utilisateur, l’associe à son Customer Stripe, crée une Customer Session pour chaque demande, configure le catalogue et contrôle les droits d’accès. L’application gère les écouteurs, les actions dans l’interface native et l’affichage des droits d’accès. Elle appelle `reset` à chaque changement de compte. L’affichage de l’interface d’achat ne confirme pas le paiement.
 
-Pour essayer cette intégration d’un seul geste, utilisez la [démo Angular de Billing](/docs/demo/angular/README#billing-demo-on-ios). Les identifiants de test anonymes de la démo sont distincts des identifiants utilisés pour l’authentification en production.
+Pour essayer cette intégration d’un seul geste, utilisez la [démo Angular de Billing](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/angular/README.md#billing-demo-on-ios). Les identifiants de test anonymes de la démo sont distincts des identifiants utilisés pour l’authentification en production.
 
 ## API
 
@@ -44,7 +46,7 @@ Pour essayer cette intégration d’un seul geste, utilisez la [démo Angular de
 <docgen-api>
 <!-- Pour actualiser cette référence, modifiez les commentaires JSDoc du fichier source puis relancez docgen. -->
 
-Intégration expérimentale réservée à iOS 15 ou ultérieur avec Swift Package Manager. Android et le Web ne sont pas pris en charge.
+Intégration expérimentale réservée à iOS 16 ou ultérieur avec Swift Package Manager. Android et le Web ne sont pas pris en charge.
 
 ### initialize(...)
 

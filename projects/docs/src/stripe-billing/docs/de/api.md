@@ -1,6 +1,6 @@
 ---
 title: "API"
-sourceRevision: "a9313d4df07823513328d6a473e1c199d2cbea41774f94a39433b187a38c871e"
+sourceRevision: "99e755f6a0b27adfc265ac58ae39a0dc39254bc39e1f5b0995ab5d930d655011"
 ---
 * [`initialize(...)`](#initialize)
 * [`setCustomerSession(...)`](#setcustomersession)
@@ -18,7 +18,7 @@ sourceRevision: "a9313d4df07823513328d6a473e1c199d2cbea41774f94a39433b187a38c871
 
 <!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
 
-Experimentelle API für iOS ab Version 15 mit Swift Package Manager. Android und Web werden nicht unterstützt.
+Experimentelle API für iOS ab Version 16 mit Swift Package Manager. Android und Web werden nicht unterstützt.
 
 ### initialize(...)
 

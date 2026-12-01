@@ -6,7 +6,7 @@ scrollActiveLine: []
 
 Capacitor Brother Print は、iOS と Android 向けのネイティブ Brother Print SDK をバインドし、対応する Brother ラベルプリンターの探索と画像印刷を Capacitor アプリから行います。
 
-**このプラグインはまだ RC（リリース候補）段階です。** iOS は **Swift Package Manager** と最低 **iOS 15** が必要です。このプラグインでは Brother Print SDK を CocoaPods では使えません。
+**このプラグインはまだ RC（リリース候補）段階です。** iOS は **Swift Package Manager** と最低 **iOS 16** が必要です。このプラグインでは Brother Print SDK を CocoaPods では使えません。
 
 ## インストール
 

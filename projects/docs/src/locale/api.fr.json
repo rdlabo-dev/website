@@ -199,7 +199,7 @@
   "Error-state color. Use a hex string or `default`.": "Couleur de l’état d’erreur. Utilisez une chaîne hexadécimale ou `default`.",
   "Estimated duration of the update.": "Durée estimée de la mise à jour.",
   "Explicit chat identifier to prewarm on iOS or use as context for Web warmup.": "Identifiant explicite du chat à préchauffer sur iOS ou à utiliser comme contexte du préchauffage Web.",
-  "Facebook Graph API version used by the Web SDK. Defaults to `v26.0`.": "Version de l’API Facebook Graph utilisée par le SDK Web. Valeur par défaut : `v26.0`.",
+  "Facebook Graph API version used by the Web SDK. Defaults to `v27.0`.": "Version de l’API Facebook Graph utilisée par le SDK Web. Valeur par défaut : `v27.0`.",
   "Facebook user ID associated with the token.": "Identifiant de l’utilisateur Facebook associé au jeton.",
   "Failed to connect to the printer.\nex: Bluetooth is off, Printer is off, etc.": "Échec de la connexion à l’imprimante.\nExemples : Bluetooth désactivé, imprimante éteinte, etc.",
   "Failed to print.": "Échec de l’impression.",
@@ -533,7 +533,7 @@
   "Value": "Valeur",
   "Warms model resources. Web creates and destroys a temporary text session; `promptPrefix` is iOS-only.": "Préchauffe les ressources du modèle. Le Web crée puis détruit une session textuelle temporaire ; `promptPrefix` est réservé à iOS.",
   "Warmup options. Android performs global model warmup; iOS can prewarm a chat.\nWeb creates and releases a temporary session, optionally using a chat's context.": "Options de préchauffage. Android effectue un préchauffage global du modèle ; iOS peut préchauffer un chat.\nLe Web crée puis libère une session temporaire, éventuellement avec le contexte d’un chat.",
-  "Web only. Requires stripe-pwa-elements ^4.1.0.": "Web uniquement. Nécessite stripe-pwa-elements ^4.1.0.",
+  "Web only. Requires stripe-pwa-elements ^5.3.0.": "Web uniquement. Nécessite stripe-pwa-elements ^5.3.0.",
   "When using this feature,\na Tag For Users under the Age of Consent in Europe (TFUA) parameter will be included in all future ad requests.": "Lorsque cette fonction est utilisée, un paramètre Tag For Users under the Age of Consent in Europe (TFUA), destiné aux utilisateurs n’ayant pas atteint l’âge du consentement en Europe, est inclus dans toutes les demandes d’annonces suivantes.",
   "Whether the Web SDK automatically logs App Events.": "Indique si le SDK Web enregistre automatiquement les App Events.",
   "Whether the Web SDK parses XFBML social plugins.": "Indique si le SDK Web analyse les plugins sociaux XFBML.",
@@ -564,5 +564,7 @@
   "Register customerSessionRequested before initialization. Call reset before changing users.": "Enregistrez l’écouteur customerSessionRequested avant l’initialisation. Appelez reset avant de changer d’utilisateur.",
   "SDK refresh notifications; not a server push subscription.": "Signale que le SDK a actualisé les droits d’accès. Cet événement ne constitue pas un abonnement aux notifications du serveur.",
   "Set true on backend/network failure. Do not silently fall back to anonymous checkout.": "Passez la valeur true en cas d’échec du serveur ou du réseau pour éviter de basculer silencieusement vers un achat anonyme.",
-  "Unix timestamp in seconds, as returned by your authenticated backend.": "Horodatage Unix en secondes, tel que le renvoie votre serveur après authentification."
+  "Unix timestamp in seconds, as returned by your authenticated backend.": "Horodatage Unix en secondes, tel que le renvoie votre serveur après authentification.",
+  "Height of the detection area relative to the detection width.\nDefault is 1 on iOS; 0.15–0.2 is typical on Android.": "Hauteur de la zone de détection par rapport à sa largeur.\nLa valeur par défaut est 1 sous iOS. Sous Android, les valeurs usuelles vont de 0,15 à 0,2.",
+  "Width of the detection area relative to the available width (0–1).\nDefault is 0.4.": "Largeur de la zone de détection exprimée en fraction de la largeur disponible (0 à 1).\nValeur par défaut : 0,4."
 }

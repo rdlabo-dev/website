@@ -2,9 +2,9 @@
 title: "API"
 code: []
 scrollActiveLine: []
-sourceRevision: "f35f7343343d9142b5aef790bd3175bc5a90bab32ed785b86a87f28f3315a831"
+sourceRevision: "663a5eba77e9e0c13e91df867bd795acd50e0f2a5561992403411d4d95582986"
 ---
-Référence générée à partir des métadonnées de l’API publique de `@capacitor-community/stripe` v8.4.0. Les limites des plateformes, les champs d’options hérités, le cycle de vie des écouteurs de résultat et les responsabilités du serveur sont documentés sur les pages des méthodes.
+Référence générée à partir des métadonnées de l’API publique de `@capacitor-community/stripe` v9.0.0-0. Les limites des plateformes, les champs d’options hérités, le cycle de vie des écouteurs de résultat et les responsabilités du serveur sont documentés sur les pages des méthodes.
 
 ## Méthodes
 

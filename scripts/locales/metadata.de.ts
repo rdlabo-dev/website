@@ -4,8 +4,8 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
     'Stripe Billing-Abonnements für Capacitor-Apps unter iOS.',
   'Offer subscriptions with Stripe Billing on iOS':
     'Abonnements mit Stripe Billing unter iOS anbieten',
-  'Connect a Capacitor 8 app to the experimental Stripe BillingSDK on iOS 15 or later. Installation requires Swift Package Manager and access to the Stripe private preview.':
-    'Binden Sie das experimentelle Stripe BillingSDK unter iOS 15 oder neuer in eine Capacitor 8-App ein. Sie benötigen Swift Package Manager und Zugang zur privaten Vorschau von Stripe.',
+  'Connect a Capacitor 9 app to the experimental Stripe BillingSDK on iOS 16 or later. Installation requires Swift Package Manager and access to the Stripe private preview.':
+    'Binden Sie das experimentelle Stripe BillingSDK unter iOS 16 oder neuer in eine Capacitor 9-App ein. Sie benötigen Swift Package Manager und Zugang zur privaten Vorschau von Stripe.',
   'Subscription checkout': 'Abonnement abschließen',
   'Present a native buy button that opens Stripe Checkout in the browser.':
     'Zeigen Sie eine native Kaufschaltfläche an, die Stripe Checkout im Browser öffnet.',
@@ -569,8 +569,8 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   React: 'React',
   'React after a capture': 'Nach der Aufnahme reagieren',
   'React when users take screenshots': 'Auf Screenshots reagieren',
-  'Read a code into your app, or keep the camera open for consecutive scans. Configure the detection area, light, and feedback.':
-    'Einen Code in die App einlesen oder die Kamera für aufeinanderfolgende Scans geöffnet lassen. Erkennungsbereich, Licht und Rückmeldung konfigurieren.',
+  'Read a code into your app, or keep the camera open for consecutive scans. Configure the detection area, light, and feedback. In v9, set CodeTypes to choose which formats to recognize.':
+    'Einen Code in die App einlesen oder die Kamera für aufeinanderfolgende Scans geöffnet lassen. Erkennungsbereich, Licht und Rückmeldung konfigurieren. Ab v9 lassen sich die zu erkennenden Formate mit CodeTypes auswählen.',
   'Reader Lifecycle': 'Lesegeräte-Lebenszyklus',
   'Reader discovery': 'Lesegerätesuche',
   'Reader events': 'Lesegeräteereignisse',

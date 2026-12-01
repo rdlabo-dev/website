@@ -1,6 +1,6 @@
 ---
 title: "JavaScript-Druckhilfen"
-sourceRevision: "f4d2eec4a5b3fcaa66053453f5868e9804e60109352f81f6b8dddf8ffbb8cbc6"
+sourceRevision: "a47430363f95bb9adeaae2a0268af55c3261e3615bc3290b092bfc7ee76718a4"
 ---
 # JavaScript-Druckhilfen
 
@@ -49,7 +49,7 @@ const printers = await searchBrotherPrinters(
 3. Übergeben Sie `port` und `channelInfo` des ausgewählten Kanals sowie Modell, Papier und Bild an `session.printImage`. Native Druckoptionen finden Sie unter [Drucken](/docs/print).
 4. Rufen Sie im Handler zum Verlassen der Ansicht `dispose()` auf. Sie müssen nicht warten, bis der Druck abgeschlossen ist, um die Ansicht freizugeben.
 
-Das folgende Beispiel zeigt die Einrichtung und Bereinigung einer Sitzung. Ein Beispiel, das Auswahl und Drucken verbindet, finden Sie im [TypeScript-Beispiel](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v8.2.3/examples/plain-typescript.ts).
+Das folgende Beispiel zeigt die Einrichtung und Bereinigung einer Sitzung. Ein Beispiel, das Auswahl und Drucken verbindet, finden Sie im [TypeScript-Beispiel](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v9.0.0/examples/plain-typescript.ts).
 
 
 Verwenden Sie pro Druckansicht eine `BrotherPrinterSession`. Verbindungshilfen verwenden direkt die Capacitor-Plattform; die Sitzung verwaltet Suchergebnisse, Druckbenachrichtigungen und Freigabe. Verwenden Sie eine freigegebene Sitzung nicht erneut. Für Vorgänge, die nicht an die Lebensdauer einer Ansicht gebunden sind, bleiben die zustandslosen Hilfsfunktionen verfügbar.
@@ -134,4 +134,4 @@ Bei zustandslosen Funktionen verantwortet die App Ladeanzeigen, Auswahloberfläc
 
 Verwenden Sie `searchDuration: 3` für eine kurze Vorabsuche oder `10` für eine normale Suche. Dies sind Entscheidungen des Aufrufers, keine automatischen Wiederholungen. Ein Abbruch über die vorhandenen nativen Methoden betrifft die aktive Suche; eingereihte Hilfsfunktionsaufrufe werden dadurch nicht entfernt. Es werden weder eine Controller-Instanz noch ein separater Aufruf zur Listener-Bereinigung benötigt.
 
-Siehe das [Druckbeispiel in reinem TypeScript](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v8.2.3/examples/plain-typescript.ts). In einem Quellcode-Checkout testet `npm test` die Hilfsfunktionen und prüft die Typen dieses Beispiels.
+Siehe das [Druckbeispiel in reinem TypeScript](https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v9.0.0/examples/plain-typescript.ts). In einem Quellcode-Checkout testet `npm test` die Hilfsfunktionen und prüft die Typen dieses Beispiels.

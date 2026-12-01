@@ -1,17 +1,19 @@
 ---
 title: "Erste Schritte"
-sourceRevision: "42c29e164e0fdf08f342929d6ca447a93dbf9b292a7c2a55a97698f87a3e3e46"
+sourceRevision: "581be77a0007f95eb13194fc5d2956b83eed08fbef436b7e0cd93f4b45ff5723"
 ---
 # @capacitor-community/stripe-billing
 
-Optionale, experimentelle Integration des Stripe BillingSDK für **iOS ab Version 15 mit Capacitor 8**. Sie unterstützt Kaufschaltflächen für Abonnements, Customer Sessions, aktive Berechtigungen und das Customer Portal. Die Pakete für Payment, Identity und Terminal lassen sich weiterhin ohne das BillingSDK verwenden.
+Optionale, experimentelle Integration des Stripe BillingSDK für **iOS ab Version 16 mit Capacitor 9**. Sie unterstützt Kaufschaltflächen für Abonnements, Customer Sessions, aktive Berechtigungen und das Customer Portal. Die Pakete für Payment, Identity und Terminal lassen sich weiterhin ohne das BillingSDK verwenden.
 
 ## Installation
 
 ```sh
-npm install @capacitor-community/stripe-billing
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
 npx cap sync ios
 ```
+
+Installieren Sie für eine Capacitor-8-App die Version 8 des Plugins mit `npm install @capacitor-community/stripe-billing@8` und führen Sie anschließend denselben Synchronisierungsbefehl aus.
 
 Verwenden Sie den **Swift Package Manager**. Für das zugrunde liegende SDK gibt es keine CocoaPods-Spezifikation. Das Plugin unterstützt CocoaPods, Android und Web nicht. Prüfen Sie vor jedem Aufruf mit `Capacitor.getPlatform() === 'ios'`, ob die App unter iOS läuft. Auf anderen Plattformen werden die Aufrufe als nicht implementiert zurückgewiesen.
 
@@ -19,7 +21,7 @@ Das [BillingSDK](https://github.com/stripe-samples/billing-ios-sdk) ist experime
 
 Das Backend authentifiziert die Nutzer, ordnet ihnen den jeweiligen Stripe Customer zu, erstellt für jede Anfrage eine neue Customer Session, verwaltet den Katalog und prüft die Zugriffsberechtigungen. Die App verwaltet die Listener, zeigt die native Oberfläche und die Berechtigungen an und ruft bei einem Kontowechsel `reset` auf. Das Anzeigen der Kaufoberfläche bestätigt noch keine Zahlung.
 
-Mit der [Angular-Demo für Billing](https://github.com/capacitor-community/stripe/blob/v8.4.0/demo/angular/README.md#billing-demo-on-ios) können Sie die Integration mit einem Fingertipp testen. Die anonymen Testzugangsdaten sind ausschließlich für die Demo vorgesehen. In der Produktion benötigt die App eine eigene Authentifizierung.
+Mit der [Angular-Demo für Billing](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/angular/README.md#billing-demo-on-ios) können Sie die Integration mit einem Fingertipp testen. Die anonymen Testzugangsdaten sind ausschließlich für die Demo vorgesehen. In der Produktion benötigt die App eine eigene Authentifizierung.
 
 ## API
 
@@ -44,7 +46,7 @@ Mit der [Angular-Demo für Billing](https://github.com/capacitor-community/strip
 <docgen-api>
 <!--Update the source file JSDoc comments and rerun docgen to update the docs below-->
 
-Experimentelle API für iOS ab Version 15 mit Swift Package Manager. Android und Web werden nicht unterstützt.
+Experimentelle API für iOS ab Version 16 mit Swift Package Manager. Android und Web werden nicht unterstützt.
 
 ### initialize(...)
 

@@ -1,6 +1,6 @@
 ---
 title: "API"
-sourceRevision: "7286515899c0ee98f4b38a8dbe9c1061cb5773025827d2e2d2deca5c36dee034"
+sourceRevision: "c85b743c3cb08458ae4bb74a8ec71e381931fde215c8d549953d641db079f6e8"
 ---
 * [`initialize(...)`](#initialize)
 * [`login(...)`](#login)
@@ -166,7 +166,7 @@ Aktiviert oder deaktiviert die Erfassung der Werbe-ID auf nativen Plattformen.
 | **`appId`**            | <code>string</code>  | Kennung der Meta-Anwendung.                                                 |
 | **`autoLogAppEvents`** | <code>boolean</code> | Ob das Web SDK App Events automatisch protokolliert.                   |
 | **`xfbml`**            | <code>boolean</code> | Ob das Web SDK XFBML-Social-Plugins verarbeitet.                     |
-| **`version`**          | <code>string</code>  | Vom Web SDK verwendete Version der Facebook Graph API. Standardwert: `v26.0`. |
+| **`version`**          | <code>string</code>  | Vom Web SDK verwendete Version der Facebook Graph API. Standardwert: `v27.0`. |
 | **`locale`**           | <code>string</code>  | Gebietsschema für das Laden des Web SDK. Standardwert: `en_US`.                |
 
 #### FacebookLoginResponse

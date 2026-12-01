@@ -1,6 +1,6 @@
 ---
 title: "API"
-sourceRevision: "cc36c0a2164800571e55f2d938a2b49214bb4f4e80f2ddb3efc5f224d845a124"
+sourceRevision: "8df38a0f82a40427561ea517d78c0d33f5deff34539ebb398e16591449231128"
 ---
 * [`initialize(...)`](#initialize)
 * [`trackingAuthorizationStatus()`](#trackingauthorizationstatus)

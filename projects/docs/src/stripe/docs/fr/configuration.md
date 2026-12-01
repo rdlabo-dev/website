@@ -2,22 +2,24 @@
 title: "Configuration des plateformes"
 code: []
 scrollActiveLine: []
-sourceRevision: "0a886c42b3baeaba6577ffc9f3040c7e9a39f6e91d6b4677730c2f8f780e3d4a"
+sourceRevision: "29fac196c23b682dd4df54a3aaf1a5dd209f04893c915ae35ac14f89b0d891fc"
 ---
-Installez `@capacitor-community/stripe` et synchronisez les projets natifs. Capacitor 8 enregistre automatiquement le plugin : vous n’avez pas à modifier `MainActivity` ni à ajouter un appel manuel à `registerPlugin`.
+Installez `@capacitor-community/stripe` et synchronisez les projets natifs. Capacitor 9 enregistre automatiquement le plugin : vous n’avez pas à modifier `MainActivity` ni à ajouter un appel manuel à `registerPlugin`.
 
 ```bash
-npm install @capacitor-community/stripe
+npm install --save-exact @capacitor-community/stripe@9.0.0-0
 npx cap sync
 ```
 
-Ce guide concerne la version 8 du plugin avec Capacitor 8. Sur le Web, installez aussi des versions compatibles des dépendances paires `@stripe/stripe-js` et `stripe-pwa-elements`. Conservez la clé secrète Stripe uniquement sur le serveur. Consultez le guide [Intégration serveur](/docs/server-integration).
+Pour une application Capacitor 8, installez la version 8 du plugin avec `npm install @capacitor-community/stripe@8`, puis exécutez la même commande de synchronisation. Pour les paiements Web, Payment 8.4.0 utilise `stripe-pwa-elements@^4.1.0` et `@stripe/stripe-js@^9.17.0`.
+
+Ce guide concerne la version du plugin pour Capacitor 9. Sur le Web, installez la dépendance paire `stripe-pwa-elements`. Conservez la clé secrète Stripe uniquement sur le serveur. Consultez le guide [Intégration serveur](/docs/server-integration).
 
 | Prérequis | Minimum |
 | --- | --- |
-| Capacitor | 8 |
-| iOS | 15.0 |
-| `minSdkVersion` Android | 24 |
+| Capacitor | 9 |
+| iOS | 16.0 |
+| `minSdkVersion` Android | 26 |
 
 ## Configuration Android
 
@@ -42,7 +44,7 @@ Pour PayPal, 3D Secure et les autres moyens de paiement avec redirection, enregi
 
 ## Configuration Web
 
-Installez `@stripe/stripe-js@^9.17.0` et `stripe-pwa-elements@^4.1.0`, puis appelez `defineCustomElements()` une seule fois au démarrage. Servez l’application en HTTPS en développement et en production.
+Installez `stripe-pwa-elements@^5.3.0`, puis appelez `defineCustomElements()` une seule fois au démarrage. Servez l’application en HTTPS en développement et en production.
 
 - [Démarrage rapide en JavaScript natif](/docs/vanilla-js)
 - [Démarrage rapide avec Angular](/docs/angular)

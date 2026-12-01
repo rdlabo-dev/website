@@ -1,6 +1,6 @@
 ---
 title: "Premiers pas"
-sourceRevision: "2ace82b941c10feb5c2f8f034b8f56a1881792ab172bf19264d9e024586b31cf"
+sourceRevision: "5ac3663e915cbc6f24f3461a35493af5838fc0c1a21beb914eb9cfb998afc5cc"
 ---
 <!-- rdlabo-docs-omit -->
 <p align="center"><br><img src="https://user-images.githubusercontent.com/236501/85893648-1c92e880-b7a8-11ea-926d-95355b8175c7.png" width="128" height="128" /></p>
@@ -41,7 +41,7 @@ Créé avec [contributors-img](https://contrib.rocks).
 
 ## Démonstration
 
-[Code de la démonstration.](https://github.com/capacitor-community/admob/tree/v8.4.2/demo)
+[Code de la démonstration.](https://github.com/capacitor-community/admob/tree/v9.0.0-0/demo)
 
 ### Captures d’écran
 
@@ -71,18 +71,18 @@ Plugin de la communauté Capacitor pour AdMob natif. Il encapsule le SDK Google 
 
 Ce plugin inclut déjà le SDK Google Mobile Ads. Installez le package, puis ajoutez votre identifiant d’**application** AdMob dans AndroidManifest / Info.plist. Les guides de démarrage Google pour [Android](https://developers.google.com/admob/android/quick-start) et [iOS](https://developers.google.com/admob/ios/quick-start) expliquent les identifiants d’application et les identifiants SKAdNetwork (identifiants de conversion publicitaire d’Apple) ; n’ajoutez pas une seconde dépendance Mobile Ads.
 
-Ce plugin vise `@capacitor-community/admob` **v8.2.0** et Capacitor 8.5 ou ultérieur dans la version majeure v8. Il prend en charge iOS 15 ou ultérieur et Android API 24 ou ultérieur.
+La préversion `9.0.0-0` cible Capacitor 9, iOS 16 ou ultérieur et Android à partir du niveau d’API 26. Le tag `next` permet de suivre les préversions suivantes.
 
 ```bash
-npm install @capacitor-community/admob
+npm install --save-exact @capacitor-community/admob@9.0.0-0
 npx cap sync
 ```
 
-Si vous utilisez encore Capacitor 7, installez `@capacitor-community/admob@7`.
+Pour une application Capacitor 8, exécutez `npm install @capacitor-community/admob@8`, puis `npx cap sync`. Avec Capacitor 7, installez `@capacitor-community/admob@7`. Le [guide de migration](/docs/migration) détaille le changement de SDK Android et l’avertissement lié à la dépendance pair d’Engine.
 
 ### Versions du SDK Google Mobile Ads
 
-Cette version majeure fixe le SDK Google Mobile Ads à **25.4.x** sur Android et **13.11.0** sur iOS (Swift Package Manager et CocoaPods). Conservez ces versions sauf besoin particulier. Le [SDK Next-Gen pour Android](https://developers.google.com/admob/android/next-gen) de Google attendra la prochaine version majeure du plugin. Consultez [Migration](https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration) pour connaître la politique de fixation des versions.
+Cette préversion utilise Google Mobile Ads Next-Gen **1.2.1** sur Android et Google Mobile Ads **13.13.0** sur iOS (Swift Package Manager et CocoaPods). Le [guide de migration](/docs/migration) explique le choix des versions.
 
 ### Configuration Android
 
@@ -108,7 +108,7 @@ Vous pouvez laisser ces valeurs non définies. Redéfinissez-les dans le fichier
 
 | Variable                       | Artefact                                         | Valeur par défaut  |
 | ------------------------------ | ------------------------------------------------ | -------- |
-| `playServicesAdsVersion`       | `com.google.android.gms:play-services-ads`       | `25.4.+` |
+| `mobileAdsNextGenVersion` | `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` | `1.2.1` |
 | `userMessagingPlatformVersion` | `com.google.android.ump:user-messaging-platform` | `4.0.0`  |
 | `androidxCoreKTXVersion`       | `androidx.core:core-ktx`                         | `1.15.0` |
 

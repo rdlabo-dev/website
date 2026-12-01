@@ -1,6 +1,6 @@
 ---
 title: "Native Ads"
-sourceRevision: "3e8af95a4eb81da66ce9b7f9c76fb695ddfb566cb3ec15f9ce7b4389779a4e8f"
+sourceRevision: "8d030867fc679a87a306193b2bd883afa7e3ca628a534f6a168d9e877ce4e580"
 ---
 # Native Ads
 
@@ -106,7 +106,7 @@ vue({
 
 Utilisez un conteneur HTML classique avec `overflow: auto` ou `ion-content` d’Ionic ; Android ne nécessite aucune option propre au défilement. Les annonces suivent l’emplacement et ses limites de découpage, mais peuvent prendre du retard lors d’un défilement rapide. Les nouvelles annonces se chargent une fois le défilement stabilisé.
 
-Un flux conserve au maximum trois annonces natives, y compris celles des emplacements attachés hors écran ; les emplacements visibles supplémentaires attendent qu’une place se libère. Au maximum deux gestionnaires de flux peuvent être actifs. Les annonces ne sont pas actualisées automatiquement et les chargements échoués ne sont pas relancés silencieusement. Appelez `reload(slotKey)` uniquement à un moment explicite de nouvelle tentative ou d’actualisation défini par votre produit.
+Un flux conserve au maximum trois annonces natives, y compris celles des emplacements attachés hors écran ; les emplacements visibles supplémentaires attendent qu’une place se libère. Au maximum deux gestionnaires de flux peuvent être actifs. Les annonces ne sont pas actualisées automatiquement et les chargements échoués ne sont pas relancés silencieusement. Appelez `reload(slotKey)` uniquement à un moment explicite de nouvelle tentative ou d’actualisation défini par votre produit. Un emplacement détaché conserve son annonce chargée jusqu’à ce qu’une place soit nécessaire. Appelez `release(slotKey)` pour la détruire immédiatement, par exemple après avoir déplacé un élément vers un emplacement dont l’annonce vient d’être chargée.
 
 ## Cycle de vie de la mise en page et des vues superposées
 
@@ -132,11 +132,12 @@ Appelez `destroy()` lorsque vous quittez un écran. Attendez la résolution de `
 | `addListener(event, listener)`                 | Ajoute un écouteur filtré pour cette session de flux.                 |
 | `attach(slotKey, element)` / `detach(element)` | Cycle de vie avancé pour un élément ordinaire.                    |
 | `reload(slotKey)`                              | Supprime et recharge explicitement un emplacement enregistré.            |
+| `release(slotKey)` | Détruit l’annonce d’un emplacement détaché et supprime cet emplacement. |
 | `pause(): Promise<void>` / `resume(): void`    | Masque les placements pendant l’affichage de vues Web superposées ou lorsque la page est inactive.  |
 | `invalidateLayout(): Promise<void>`            | Masque et mesure à nouveau après un recalcul de la mise en page déclenché par l’application.       |
 | `destroy()`                                    | Supprime les écouteurs et toutes les ressources natives de la session.    |
 
-`NativeAdFeedOptions` contient `feedId`, `adId`, `template`, `style`, `isTesting`, `npa`, l’option iOS facultative `scrollElement` et l’option Android `androidScrollSnapshot`. Définissez `isTesting: true` pour utiliser le bloc d’annonces de test Google de la plateforme. Pour les annonces de production, définissez l’identifiant de votre bloc d’annonces natives propre à la plateforme dans `adId` et omettez `isTesting` ou définissez-le à `false`. `adId` est obligatoire sauf si `isTesting` vaut `true`. `feedId` et chaque `slotKey` doivent être non vides et stables ; réutilisez les mêmes identifiants de flux lors des rechargements de la WebView afin de remplacer les sessions natives obsolètes en toute sécurité.
+`NativeAdFeedOptions` contient `feedId`, `adId`, `template`, `style`, `isTesting`, `npa`, l’option iOS facultative `scrollElement`, l’option Android `androidScrollSnapshot` et `visibleArea`. Définissez `isTesting: true` pour utiliser le bloc d’annonces de test Google de la plateforme. Pour les annonces de production, définissez l’identifiant de votre bloc d’annonces natives propre à la plateforme dans `adId` et omettez `isTesting` ou définissez-le à `false`. `adId` est obligatoire sauf si `isTesting` vaut `true`. `feedId` et chaque `slotKey` doivent être non vides et stables ; réutilisez les mêmes identifiants de flux lors des rechargements de la WebView afin de remplacer les sessions natives obsolètes en toute sécurité.
 
 ## Périmètre du rendu et des règles publicitaires
 
@@ -177,6 +178,25 @@ const feed = await NativeAdFeed.create({
 ```
 
 Utilisez `isTesting: true` pendant le développement pour demander les annonces de test de Google. En production, indiquez l’identifiant de votre bloc d’annonces natives dans `adId` et omettez `isTesting` ou définissez-le à `false`. Les instantanés sont disponibles dans les deux modes. Cette option est prise en charge uniquement sur Android.
+
+### Éviter le chevauchement des annonces et des barres de l’application
+
+Les annonces natives sont dessinées au-dessus de la WebView. Un en-tête translucide ou une barre d’onglets flottante sous lesquels défile la page ne les recouvrent donc pas. Avec `visibleArea`, limitez chaque annonce du flux à la partie de la fenêtre comprise entre ces barres. Cette zone, exprimée en pixels CSS, est lue à chaque mise à jour du placement. Une annonce entièrement en dehors de la zone est masquée. Ce réglage fonctionne avec le placement JavaScript et le suivi iOS par `scrollElement`. Sur Android, définir `visibleArea` désactive les instantanés de défilement afin de maintenir le découpage à jour.
+
+```ts
+const feed = await NativeAdFeed.create({
+  feedId: 'home',
+  adId: 'YOUR_NATIVE_AD_UNIT_ID',
+  visibleArea: () => {
+    const top = document.querySelector('ion-header')?.getBoundingClientRect().bottom ?? 0;
+    // Seule une barre située en bas limite la zone. Les barres latérales ou supérieures sont ignorées.
+    const bar = document.querySelector('ion-tab-bar')?.getBoundingClientRect();
+    const alongBottom = bar && bar.width > bar.height && bar.top > window.innerHeight / 2;
+    const bottom = alongBottom ? bar.top : window.innerHeight;
+    return { x: 0, y: top, width: window.innerWidth, height: bottom - top };
+  },
+});
+```
 
 WebView Native UI Engine gère la capture des instantanés et le basculement entre l’image et la vue native. Chaque emplacement publicitaire dispose de sa propre projection. Les images sont actualisées lorsque l’annonce est rechargée ou que sa mise en page change ; la mise en pause, le détachement ou la destruction du flux masque ou supprime les projections correspondantes.
 

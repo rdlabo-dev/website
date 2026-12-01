@@ -13,7 +13,7 @@ npm install @rdlabo/capacitor-local-llm
 npx cap sync
 ```
 
-Capacitor 8 以降が必要です。対応デスクトップ Chrome では組み込み Prompt API によるテキスト生成も利用できます。要件と制限は [Web（Chrome）](/docs/web) を参照してください。
+Capacitor 9（9.0.0 以降）が必要です。対応デスクトップ Chrome では組み込み Prompt API によるテキスト生成も利用できます。要件と制限は [Web（Chrome）](/docs/web) を参照してください。
 
 ## プラットフォーム概要
 

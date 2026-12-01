@@ -4,20 +4,22 @@ code: []
 scrollActiveLine: []
 ---
 
-`@capacitor-community/stripe` をインストールし、ネイティブプロジェクトを同期します。Capacitor 8 ではプラグインが自動登録されるため、`MainActivity` の編集や `registerPlugin` の手動呼び出しは不要です。
+`@capacitor-community/stripe` をインストールし、ネイティブプロジェクトを同期します。Capacitor 9 ではプラグインが自動登録されるため、`MainActivity` の編集や `registerPlugin` の手動呼び出しは不要です。
 
 ```bash
-npm install @capacitor-community/stripe
+npm install --save-exact @capacitor-community/stripe@9.0.0-0
 npx cap sync
 ```
 
-このガイドはプラグイン v8 と Capacitor 8 を対象とします。Web では互換性のある `@stripe/stripe-js` と `stripe-pwa-elements` を peer dependency としてインストールします。Stripe のシークレットキーはサーバーだけで管理してください。[サーバー連携](/docs/server-integration)を参照してください。
+Capacitor 8 のアプリでは、`npm install @capacitor-community/stripe@8` で v8 プラグインをインストールし、同じ同期コマンドを実行してください。Web 決済には、Payment 8.4.0 に対応する `stripe-pwa-elements@^4.1.0` と `@stripe/stripe-js@^9.17.0` を使います。
+
+このガイドは Capacitor 9 版のプラグインを対象とします。Web では peer dependency として `stripe-pwa-elements` が必要です。Stripe のシークレットキーはサーバーだけで管理してください。[サーバー連携](/docs/server-integration)を参照してください。
 
 | 要件 | 最小バージョン |
 | --- | --- |
-| Capacitor | 8 |
-| iOS | 15.0 |
-| Android `minSdkVersion` | 24 |
+| Capacitor | 9 |
+| iOS | 16.0 |
+| Android `minSdkVersion` | 26 |
 
 ## Android の設定
 
@@ -42,7 +44,7 @@ PayPal、3D Secure などのリダイレクト型の支払い方法には、カ�
 
 ## Web の設定
 
-`@stripe/stripe-js@^9.17.0` と `stripe-pwa-elements@^4.1.0` をインストールし、起動時に `defineCustomElements()` を一度だけ呼び出します。開発環境・本番環境ともに HTTPS で配信してください。
+`stripe-pwa-elements@^5.3.0` をインストールし、起動時に `defineCustomElements()` を一度だけ呼び出します。開発環境・本番環境ともに HTTPS で配信してください。
 
 - [Vanilla JS クイックスタート](/docs/vanilla-js)
 - [Angular クイックスタート](/docs/angular)

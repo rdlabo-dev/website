@@ -51,7 +51,7 @@ const removePrintListeners = async () => {
 
 完全なページはデモを見てください:
 
-https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v8.2.3/demo/src/app/home/home.page.ts
+https://github.com/rdlabo-dev/capacitor-brotherprint/blob/v9.0.0/demo/src/app/home/home.page.ts
 
 !::addListener.BrotherPrintEventsEnum::
 

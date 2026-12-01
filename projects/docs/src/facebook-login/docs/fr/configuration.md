@@ -1,12 +1,12 @@
 ---
 title: "Configuration"
-sourceRevision: "f91020c0aecbbf4326f438baff28443ae1ea811fc61cc8f7c04d2359cbe81603"
+sourceRevision: "4dd8a2872026bb139d6eadafbde420aaf32c366a48408dcc2c6d2b73ddf6ad56"
 ---
 # Configuration
 
 Créez ou sélectionnez une application dans le [tableau de bord Meta](https://developers.facebook.com/apps/), activez Facebook Login et configurez chaque plateforme prise en charge par votre application Capacitor.
 
-Le plugin cible Capacitor 8, iOS 15 ou une version ultérieure, et Android API 24 ou une version ultérieure. Il déclare les dépendances du SDK Facebook natif ; n’ajoutez donc pas une deuxième dépendance à ce SDK.
+Le plugin cible Capacitor 9, iOS 16 ou une version ultérieure, et Android API 26 ou une version ultérieure. Il déclare les dépendances du SDK Facebook natif ; n’ajoutez donc pas une deuxième dépendance à ce SDK.
 
 ## Android
 
@@ -32,52 +32,28 @@ Remplacez les valeurs suivantes dans le `variables.gradle` de votre application 
 
 | Variable             | Artefact                              | Valeur par défaut  |
 | -------------------- | ------------------------------------- | -------- |
-| `facebookSDKVersion` | `com.facebook.android:facebook-login` | `18.3.0` |
+| `facebookSDKVersion` | `com.facebook.android:facebook-login` | `19.0.1` |
 
 ## iOS
 
 Le plugin déclare `FBSDKCoreKit` et `FBSDKLoginKit` comme dépendances pour CocoaPods et Swift Package Manager. N’ajoutez pas séparément le SDK Facebook iOS.
 
-Les dépendances CocoaPods utilisent `~> 18.1`, et Swift Package Manager résout les versions
-de `18.1.0` jusqu’à la prochaine version majeure exclue.
+Les dépendances CocoaPods utilisent `~> 19.0`, et Swift Package Manager résout les versions
+de `19.0.1` jusqu’à la prochaine version majeure exclue.
 
-Dans `ios/App/App/AppDelegate.swift`, initialisez le SDK et transmettez l’URL de callback de connexion :
+Initialisez le SDK dans la méthode `application(_:didFinishLaunchingWithOptions:)` du délégué d’application existant. Importez `FBSDKCoreKit` dans ce fichier.
 
 ```swift
-import UIKit
-import Capacitor
-import FBSDKCoreKit
+FBSDKCoreKit.ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)
+return true
+```
 
-@UIApplicationMain
-class AppDelegate: UIResponder, UIApplicationDelegate {
-    var window: UIWindow?
+Dans le gestionnaire `.onOpenURL` existant de l’application SwiftUI, transmettez l’URL au SDK Facebook et à Capacitor. Dans `App.swift`, importez `FBSDKCoreKit` en plus de `Capacitor`.
 
-    func application(
-        _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
-        ApplicationDelegate.shared.application(
-            application,
-            didFinishLaunchingWithOptions: launchOptions
-        )
-        return true
-    }
-
-    func application(
-        _ app: UIApplication,
-        open url: URL,
-        options: [UIApplication.OpenURLOptionsKey: Any] = [:]
-    ) -> Bool {
-        if ApplicationDelegate.shared.application(
-            app,
-            open: url,
-            sourceApplication: options[.sourceApplication] as? String,
-            annotation: options[.annotation]
-        ) {
-            return true
-        }
-        return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
-    }
+```swift
+.onOpenURL { url in
+    _ = FBSDKCoreKit.ApplicationDelegate.shared.application(UIApplication.shared, open: url, options: [:])
+    SceneDelegateProxy.shared.handle(openURL: url)
 }
 ```
 
@@ -134,7 +110,7 @@ await FacebookLogin.initialize({
 });
 ```
 
-`initialize` est sans effet sur Android et iOS, car leurs SDK sont configurés nativement. Sur le Web, les valeurs par défaut sont Graph API `v26.0` et la locale `en_US` lorsque ces options sont omises. Consultez le [guide de connexion Web](https://developers.facebook.com/docs/facebook-login/web) de Meta.
+`initialize` est sans effet sur Android et iOS, car leurs SDK sont configurés nativement. Sur le Web, les valeurs par défaut sont Graph API `v27.0` et la locale `en_US` lorsque ces options sont omises. Consultez le [guide de connexion Web](https://developers.facebook.com/docs/facebook-login/web) de Meta.
 
 ## Étapes suivantes
 

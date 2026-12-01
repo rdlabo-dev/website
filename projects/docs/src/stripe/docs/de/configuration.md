@@ -2,22 +2,24 @@
 title: "Plattformkonfiguration"
 code: []
 scrollActiveLine: []
-sourceRevision: "0a886c42b3baeaba6577ffc9f3040c7e9a39f6e91d6b4677730c2f8f780e3d4a"
+sourceRevision: "29fac196c23b682dd4df54a3aaf1a5dd209f04893c915ae35ac14f89b0d891fc"
 ---
-Installieren Sie `@capacitor-community/stripe` und synchronisieren Sie die nativen Projekte. Capacitor 8 registriert das Plugin automatisch. Sie müssen daher weder `MainActivity` bearbeiten noch einen manuellen Aufruf `registerPlugin` hinzufügen.
+Installieren Sie `@capacitor-community/stripe` und synchronisieren Sie die nativen Projekte. Capacitor 9 registriert das Plugin automatisch. Sie müssen daher weder `MainActivity` bearbeiten noch einen manuellen Aufruf `registerPlugin` hinzufügen.
 
 ```bash
-npm install @capacitor-community/stripe
+npm install --save-exact @capacitor-community/stripe@9.0.0-0
 npx cap sync
 ```
 
-Diese Anleitung gilt für Plugin v8 mit Capacitor 8. Im Web benötigen Sie zusätzlich kompatible Versionen der Peer-Abhängigkeiten `@stripe/stripe-js` und `stripe-pwa-elements`. Bewahren Sie den geheimen Stripe-Schlüssel ausschließlich auf dem Server auf. Siehe [Serverintegration](/docs/server-integration).
+Installieren Sie für eine Capacitor-8-App die Version 8 des Plugins mit `npm install @capacitor-community/stripe@8` und führen Sie anschließend denselben Synchronisierungsbefehl aus. Für Webzahlungen verwendet Payment 8.4.0 `stripe-pwa-elements@^4.1.0` und `@stripe/stripe-js@^9.17.0`.
+
+Diese Anleitung gilt für die Capacitor-9-Version des Plugins. Im Web wird die Peer-Abhängigkeit `stripe-pwa-elements` benötigt. Bewahren Sie den geheimen Stripe-Schlüssel ausschließlich auf dem Server auf. Siehe [Serverintegration](/docs/server-integration).
 
 | Anforderung | Mindestwert |
 | --- | --- |
-| Capacitor | 8 |
-| iOS | 15.0 |
-| Android-`minSdkVersion` | 24 |
+| Capacitor | 9 |
+| iOS | 16.0 |
+| Android-`minSdkVersion` | 26 |
 
 ## Android-Konfiguration
 
@@ -42,7 +44,7 @@ Registrieren Sie für PayPal, 3D Secure und andere weiterleitungsbasierte Zahlun
 
 ## Web-Konfiguration
 
-Installieren Sie `@stripe/stripe-js@^9.17.0` und `stripe-pwa-elements@^4.1.0`. Rufen Sie beim Start einmal `defineCustomElements()` auf. Stellen Sie die Anwendung in Entwicklung und Produktion über HTTPS bereit.
+Installieren Sie `stripe-pwa-elements@^5.3.0`. Rufen Sie beim Start einmal `defineCustomElements()` auf. Stellen Sie die Anwendung in Entwicklung und Produktion über HTTPS bereit.
 
 - [Vanilla-JS-Schnellstart](/docs/vanilla-js)
 - [Angular-Schnellstart](/docs/angular)

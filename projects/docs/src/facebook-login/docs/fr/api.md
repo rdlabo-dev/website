@@ -1,6 +1,6 @@
 ---
 title: "API"
-sourceRevision: "7286515899c0ee98f4b38a8dbe9c1061cb5773025827d2e2d2deca5c36dee034"
+sourceRevision: "c85b743c3cb08458ae4bb74a8ec71e381931fde215c8d549953d641db079f6e8"
 ---
 * [`initialize(...)`](#initialize)
 * [`login(...)`](#login)
@@ -164,7 +164,7 @@ Active ou désactive la collecte de l’identifiant publicitaire sur les platefo
 | **`appId`**            | <code>string</code>  | Identifiant de l’application Meta.                                                 |
 | **`autoLogAppEvents`** | <code>boolean</code> | Indique si le SDK Web enregistre automatiquement les App Events.                   |
 | **`xfbml`**            | <code>boolean</code> | Indique si le SDK Web analyse les plugins sociaux XFBML.                     |
-| **`version`**          | <code>string</code>  | Version de l’API Facebook Graph utilisée par le SDK Web. Valeur par défaut : `v26.0`. |
+| **`version`**          | <code>string</code>  | Version de l’API Facebook Graph utilisée par le SDK Web. Valeur par défaut : `v27.0`. |
 | **`locale`**           | <code>string</code>  | Locale utilisée pour charger le SDK Web. Valeur par défaut : `en_US`.                |
 
 #### FacebookLoginResponse

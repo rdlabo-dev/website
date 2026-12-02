@@ -2,7 +2,7 @@
 title: "Photo Editor"
 sourceRevision: "a0592d194ebd215bfa5979ccb5ebb8f6d29b0d023d4f39d9b650fe0fa1c9bf99"
 ---
-通过 Ionic 模态框，从按钮或现有页面方法中调用`PhotoEditorPage`。请在[安装步骤](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/readme#installation)之后执行此操作。
+通过 Ionic Modal，从按钮或现有页面方法中调用`PhotoEditorPage`。请在[安装步骤](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/readme#installation)之后执行此操作。
 
 ```typescript
 import { Component, inject } from '@angular/core';

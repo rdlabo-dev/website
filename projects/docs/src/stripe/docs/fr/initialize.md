@@ -20,7 +20,7 @@ export async function initialize(): Promise<void> {
 
 <!-- !::StripeInitializationOptions:: -->
 
-Créez une clé publique dans le [Dashboard Stripe](https://dashboard.stripe.com/register). Ne transmettez jamais la clé secrète au client.
+Créez une clé publique dans le [Stripe Dashboard](https://dashboard.stripe.com/register). Ne transmettez jamais la clé secrète au client.
 
 ## Stripe Connect
 

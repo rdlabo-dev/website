@@ -54,7 +54,7 @@ Aus den öffentlichen API-Metadaten von `@capacitor-community/stripe` v9.0.0-0 e
 | `enableApplePay` | `boolean` | Natives PaymentSheet |
 | `applePayMerchantId` | `string` | Erforderlich bei aktiviertem Apple Pay |
 | `enableGooglePay` | `boolean` | Natives PaymentSheet |
-| `GooglePayIsTesting` | `boolean` | Android-Google-Pay-Testmodus |
+| `GooglePayIsTesting` | `boolean` | Testmodus für Google Pay unter Android |
 | `countryCode` | `string` | Wallet-Land, Standard `US` |
 | `merchantDisplayName` | `string` | PaymentSheet-Händlername |
 | `returnURL` | `string` | Weiterleitungsbasierte iOS-Authentifizierung |

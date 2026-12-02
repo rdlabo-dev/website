@@ -1,8 +1,8 @@
 ---
-title: "Annonces interstitielles"
+title: "Interstitial Ads"
 sourceRevision: "d253aee1b5385f45627b88da3a943947028df5bf356333e74ae92abe4240e79d"
 ---
-# Annonces interstitielles
+# Interstitial Ads
 
 Les annonces interstitielles occupent tout l’écran et recouvrent l’application hôte. Affichez-les lors d’une transition naturelle, par exemple entre activités ou niveaux de jeu. L’utilisateur peut suivre l’annonce ou la fermer pour revenir à l’application. Les guides Google sur les interstitielles pour [Android](https://developers.google.com/admob/android/interstitial) et [iOS](https://developers.google.com/admob/ios/interstitial) expliquent ce format.
 
@@ -54,7 +54,7 @@ Les annonces interstitielles préparées expirent au bout d’une heure. Si l’
 
 ## Mode immersif sur Android
 
-Pour masquer les barres système d’Android pendant l’annonce, passez `immersiveMode: true` à `prepareInterstitial()`. Le SDK Google Mobile Ads affiche l’annonce dans une activité distincte, qui ne reprend pas ce réglage de l’activité de l’application.
+Pour masquer les barres système d’Android pendant l’annonce, passez `immersiveMode: true` à `prepareInterstitial()`. Le Google Mobile Ads SDK affiche l’annonce dans une activité distincte, qui ne reprend pas ce réglage de l’activité de l’application.
 
 ```ts
 await AdMob.prepareInterstitial({ adId: 'YOUR_AD_UNIT_ID', immersiveMode: true });

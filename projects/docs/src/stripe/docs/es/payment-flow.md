@@ -82,7 +82,7 @@ Trata `Canceled` como cancelación y `Failed` como error. Ninguno de los dos res
 
 ## 4. addListener
 
-Registra los listeners de resultados una sola vez, al iniciar la aplicación. Cuando Android vuelva a crear la Activity, da prioridad a los eventos, incluido `Created`, sobre la promesa. Consulta [Listeners de eventos](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/learn/event-listeners).
+Registra los listeners de resultados una sola vez, al iniciar la aplicación. Cuando Android vuelva a crear la Activity, da prioridad a los eventos, incluido `Created`, sobre la Promise. Consulta [Listeners de eventos](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/learn/event-listeners).
 
 ```ts
 await Promise.all([

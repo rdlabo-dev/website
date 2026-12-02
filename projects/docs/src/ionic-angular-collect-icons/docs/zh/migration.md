@@ -71,7 +71,7 @@ addIcons(useIcons);
 
 ## 迁移至 Ionic Angular 9
 
-此版本针对 Ionic Angular 9，并遵循[Ionic 框架 9 的破坏性变更](https://github.com/ionic-team/ionic-framework/blob/main/BREAKING.md#version-9x)。
+此版本针对 Ionic Angular 9，并遵循[Ionic Framework 9 的破坏性变更](https://github.com/ionic-team/ionic-framework/blob/main/BREAKING.md#version-9x)。
 
 ### 要求
 

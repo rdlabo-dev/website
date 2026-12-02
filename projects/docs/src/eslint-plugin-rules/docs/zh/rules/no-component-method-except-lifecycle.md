@@ -6,7 +6,7 @@ sourceRevision: "91dfbf9d247faa8bc6876225074b25038093474901c019dac8012a7a7c7001c
 
 > 禁止在`@Component`上调用非生命周期方法。允许使用的生命周期方法必须是通过`implements`关键字定义的（属性方法也是允许的）。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 
 这条规则要求组件必须简洁明了。一个组件应包含生命周期相关的方法、委托的事件处理程序，以及只读视图属性。所有复杂的业务逻辑应放在 ViewModel 中，通过组件的`vm`属性来访问这些逻辑。
 

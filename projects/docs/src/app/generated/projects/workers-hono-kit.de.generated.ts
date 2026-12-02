@@ -28,7 +28,7 @@ export const PROJECT = {
     {
       "icon": "sync",
       "title": "Echtzeit und Offline",
-      "description": "Durable-Object-WebSocket-Muster und tabellenunabhängige Verträge für Offline-Replikate gemeinsam nutzen."
+      "description": "WebSocket-Muster für Durable Objects und tabellenunabhängige Verträge für Offline-Replikate gemeinsam nutzen."
     },
     {
       "icon": "check",
@@ -208,7 +208,7 @@ export const PROJECT = {
       "title": "Echtzeit und Offline",
       "navTitle": "Echtzeit und Offline",
       "seoTitle": "Hono auf Cloudflare Workers: WebSockets und Offline-Synchronisierung | rdlabo",
-      "seoDescription": "Durable-Object-WebSocket-Muster und Verträge für Offline-Replikate mit workers-hono-kit für Cloudflare-Workers-Anwendungen verwenden.",
+      "seoDescription": "WebSocket-Muster für Durable Objects und Verträge für Offline-Replikate mit workers-hono-kit für Anwendungen für Cloudflare Workers verwenden.",
       "slug": "realtime-offline",
       "file": "realtime-offline.md",
       "section": "Anleitung",

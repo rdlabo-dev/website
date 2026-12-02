@@ -6,8 +6,8 @@ sourceRevision: "18a3bb6bc91a7ae9b021dbc841cfef9a1b670d7a548f4ef1b679e0b829688dd
 
 > Se requiere que los elementos de tipo “ion-item” en un listado de tipo “ion-list” estén enmarcados por un grupo de elementos de tipo “ion-item” que sea compatible con Ionic.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
-> - La opción `--fix` en la [linda de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - La opción `--fix` en la [línea de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
 
 En Ionic, con iOS 26 y Material Design 3, se espera que los elementos de la lista estén organizados mediante la comprensión de la estructura de los grupos. Esta regla evita que los elementos `ion-item` se muestren directamente debajo de `ion-list`.
 

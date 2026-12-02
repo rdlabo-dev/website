@@ -6,7 +6,7 @@ sourceRevision: "bf76807958489fc2814887796606cf9f043ec69331351cfa7d64884ea3e528c
 
 > Desplazamiento virtual de Angular CDK con elementos de altura variable o dinámica.
 
-`@rdlabo/ngx-cdk-scroll-strategies` es una estrategia de desplazamiento virtual del CDK de Angular, diseñada para listas en las que las alturas de los elementos varían. Permite indicar el tamaño exacto en píxeles de cada elemento, en lugar de utilizar un único valor fijo como `[itemSize]` para toda la lista.
+`@rdlabo/ngx-cdk-scroll-strategies` es una estrategia de desplazamiento virtual de Angular CDK, diseñada para listas en las que las alturas de los elementos varían. Permite indicar el tamaño exacto en píxeles de cada elemento, en lugar de utilizar un único valor fijo como `[itemSize]` para toda la lista.
 
 Se debe utilizar `[itemDynamicSizes]` cuando las alturas de los elementos son conocidas o pueden medirse. A diferencia de la estrategia `[autosize]` experimental, esta biblioteca no estima las dimensiones de los elementos que no se han medido. Funciona con `@angular/cdk/scrolling` y no depende de Ionic.
 
@@ -18,7 +18,7 @@ npm install @rdlabo/ngx-cdk-scroll-strategies
 
 Luego, siga las instrucciones de [Uso Sencillo](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/simple) para obtener un diseño completo con las alturas conocidas de cada elemento.
 
-Cada elemento de datos debe tener una entrada correspondiente en el campo `itemDynamicSizes`, y esta entrada debe estar en el mismo orden. Cada `itemSize` debe ser un número finito, mayor que cero. Si Angular actualiza los datos y las señales de tamaño en etapas separadas, la estrategia mantiene la geometría completa hasta que las longitudes coincidan; nunca se estiman las alturas desconocidas.
+Cada elemento de datos debe tener una entrada correspondiente en el campo `itemDynamicSizes`, y esta entrada debe estar en el mismo orden. Cada `itemSize` debe ser un número finito, mayor que cero. Si Angular actualiza los signals de los datos y de los tamaños en turnos distintos, la estrategia mantiene la geometría completa hasta que las longitudes coincidan; nunca se estiman las alturas desconocidas.
 
 ## Cuándo utilizar esta estrategia
 

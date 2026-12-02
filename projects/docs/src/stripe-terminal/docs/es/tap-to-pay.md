@@ -12,8 +12,8 @@ La demo oficial incluye ejemplos de Tap to Pay, Internet y Bluetooth en [demo/an
 
 | Plataforma | Compatible | Notas                                                                                                      |
 | -------- | --------- | ---------------------------------------------------------------------------------------------------------- |
-| Android  | Sí       | Dispositivo con NFC, permiso de ubicación y cumplimiento de los requisitos de Stripe Tap to Pay en Android. `minSdkVersion` 26.     |
-| iOS      | Sí       | Se puede utilizar la función “Tap to Pay” en el iPhone, con iOS 16.4 o superior, para verificar la conexión entre las cuentas. La opción `setTapToPayUxConfiguration` aún no está implementada. |
+| Android  | Sí       | Dispositivo con NFC, permiso de ubicación y cumplimiento de los requisitos de Stripe Tap to Pay on Android. `minSdkVersion` 26.     |
+| iOS      | Sí       | Se puede utilizar la función Tap to Pay on iPhone, con iOS 16.4 o superior, para verificar la conexión entre las cuentas. La opción `setTapToPayUxConfiguration` aún no está implementada. |
 | Web      | No        | `discoverReaders({ type: TapToPay })` no está disponible.                                                      |
 
 Cumplir los requisitos mínimos de la plataforma no garantiza que el dispositivo admita Tap to Pay. Para la versión del SDK que uses, consulta en Stripe los [requisitos de iPhone y la configuración del entitlement de Apple](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay?platform=ios) o los [requisitos de los dispositivos Android](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay?platform=android). Para probar Tap to Pay de verdad necesitas hardware físico compatible. Un lector simulado no permite validar pagos NFC ni la elegibilidad de la cuenta.
@@ -79,7 +79,7 @@ Tras conectar, usa `collectPaymentMethod` y `confirmPaymentIntent` con un Paymen
 ## Limitaciones
 
 - En la web no se puede detectar ni conectar un lector Tap to Pay.
-- Los colores de la interfaz y el modo oscuro solo se configuran en Android. iOS utiliza la interfaz del sistema de Tap to Pay en el iPhone.
+- Los colores de la interfaz y el modo oscuro solo se configuran en Android. iOS utiliza la interfaz del sistema de Tap to Pay on iPhone.
 - El estado de vinculación de la cuenta solo está disponible en iOS y debe consultarse en Apple cada vez.
 - `tapZone` se declara en la API de TypeScript, pero la versión instalada del SDK de Android todavía no lo aplica.
 - Las actualizaciones opcionales del software de los lectores siguen las reglas de [Ciclo de vida del lector](https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/reader-lifecycle). No las instales durante un cobro.

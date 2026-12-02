@@ -17,7 +17,7 @@ Diese Regel untersucht mit `@Component` dekorierte Klassen und meldet Klassenpro
 - Alias- und Namespace-Imports aus `@angular/core` und `@angular/forms/signals` werden erkannt.
 - Gleichnamige lokale Hilfsfunktionen werden ignoriert, da die Regel die Herkunft des Imports prüft.
 
-Die Signal-Forms-Ausnahme erkennt nur einen Komponentenproperty-Initialisierer wie `readonly pageForm = form(this.model)`. Wird das Signal innerhalb einer Methode an `form()` übergeben, entsteht keine Ausnahme; die veränderliche Signal-Property wird daher weiterhin gemeldet.
+Die Ausnahme für Signal Forms erkennt nur einen Komponentenproperty-Initialisierer wie `readonly pageForm = form(this.model)`. Wird das Signal innerhalb einer Methode an `form()` übergeben, entsteht keine Ausnahme; die veränderliche Signal-Property wird daher weiterhin gemeldet.
 
 ## Beispiele
 
@@ -68,7 +68,7 @@ import { form as signalForm } from '@angular/forms/signals';
 @Component({ template: '' })
 class Page {
   readonly data = writable({ name: '' });
-  readonly pageForm = signalForm(this.data); // data ist das Signal-Forms-Modell
+  readonly pageForm = signalForm(this.data); // data ist das Modell für Signal Forms
 }
 ```
 

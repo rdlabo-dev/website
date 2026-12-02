@@ -6,7 +6,7 @@ sourceRevision: "18a3bb6bc91a7ae9b021dbc841cfef9a1b670d7a548f4ef1b679e0b829688dd
 
 > 在 Ionic 列表中的项目元素需要被一个可自定义的 Ionic 项目组所包裹。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 > - ✒️ 在[命令行](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems)中使用`--fix`选项可以自动解决该规则所报告的一些问题。
 
 Ionic 的 iOS 26 和 Material Design 3 列表样式要求根据列表项的行为，使用对应的分组组件组织它们。此规则禁止将独立的 `ion-item` 直接渲染为 `ion-list` 的子元素。

@@ -4,7 +4,7 @@ sourceRevision: "a94e05c74443cfc8ea6e072bf44de0b92e19f89efbcd45e46492e0f544e2a94
 ---
 # @rdlabo/ionic-angular-kit
 
-`@rdlabo/ionic-angular-kit` stellt typisierten Speicher, typisierte Overlays und Ionic-Signal-Forms-Adapter für Ionic-Angular-Anwendungen bereit. Produktspezifische Bildschirme, Fachregeln und Übersetzungen verbleiben in der nutzenden App.
+`@rdlabo/ionic-angular-kit` stellt typisierten Speicher, typisierte Overlays und Adapter für Ionic Signal Forms für Anwendungen mit Ionic Angular bereit. Produktspezifische Bildschirme, Fachregeln und Übersetzungen verbleiben in der nutzenden App.
 
 ```sh
 npm install @rdlabo/ionic-angular-kit
@@ -12,7 +12,7 @@ npm install @rdlabo/ionic-angular-kit
 
 ## Erster Versuch: eine Einstellung speichern
 
-Ergänzen Sie in einer vorhandenen Ionic-Angular-Anwendung den Ionic-Storage-Provider in Ihrer bestehenden App-Konfiguration. Ersetzen Sie dabei keine anderen Provider.
+Ergänzen Sie in einer vorhandenen Anwendung mit Ionic Angular den Provider für Ionic Storage in Ihrer bestehenden App-Konfiguration. Ersetzen Sie dabei keine anderen Provider.
 
 ```ts
 import { importProvidersFrom, type ApplicationConfig } from '@angular/core';

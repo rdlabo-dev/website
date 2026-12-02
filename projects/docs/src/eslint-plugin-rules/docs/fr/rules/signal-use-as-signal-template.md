@@ -4,11 +4,11 @@ sourceRevision: "ffaf0feb66ec1a4c08453cdd3ae11e185d8864fe62d661f0267739fca7c4b25
 ---
 # @rdlabo/rules/signal-use-as-signal-template
 
-> Exiger () lors de l’accès aux Signals Angular dans les modèles
+> Exiger () lors de l’accès aux Angular Signals dans les modèles
 >
 > - ⭐️ Cette règle figure dans le Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
-Les Signals Angular sont des fonctions. Dans un modèle, un Signal doit être appelé avec `()` pour lire sa valeur actuelle. Oublier les parenthèses est une erreur fréquente lors d’une migration depuis `BehaviorSubject` de RxJS ou depuis des entrées `model()`. Cette règle détecte les identifiants Signal dans les modèles Angular et signale les lectures directes comme `{{ count }}` ou `[hidden]="count"`.
+Les Angular Signals sont des fonctions. Dans un modèle, un Signal doit être appelé avec `()` pour lire sa valeur actuelle. Oublier les parenthèses est une erreur fréquente lors d’une migration depuis `BehaviorSubject` de RxJS ou depuis des entrées `model()`. Cette règle détecte les identifiants Signal dans les modèles Angular et signale les lectures directes comme `{{ count }}` ou `[hidden]="count"`.
 
 ## Détails de la règle
 

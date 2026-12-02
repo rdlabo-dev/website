@@ -42,7 +42,7 @@ npm install --save-dev @rdlabo/eslint-plugin-rules
 | `workers/recommended`          | `@rdlabo/eslint-plugin-rules/typescript` | 按需启用的 Workers `try/catch` 策略                      |
 | `workers-timezone/recommended` | `@rdlabo/eslint-plugin-rules/typescript` | 针对 `@rdlabo/workers-timezone` 的可选配套策略 |
 
-Angular 的`recommended`预设随 package root 一起提供。两个 Workers 预设是独立的选项，分别位于`/typescript`目录下；它们互不包含对方的功能。对于时区转换和检查，建议使用[`@rdlabo/workers-timezone`](https://docs.rdlabo.dev/projects/workers-timezone/docs/readme)。扁平配置选择器与 Ionic 列表结构位于[Configuration](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)中。
+Angular 的`recommended`预设随 package root 一起提供。两个 Workers 预设是独立的选项，分别位于`/typescript`目录下；它们互不包含对方的功能。对于时区转换和检查，建议使用[`@rdlabo/workers-timezone`](https://docs.rdlabo.dev/projects/workers-timezone/docs/readme)。Flat Config 的选择方式与 Ionic 列表结构位于[Configuration](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)中。
 
 ## 文档
 

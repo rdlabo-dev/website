@@ -6,7 +6,7 @@ sourceRevision: "45b82441f56f83eac4ac2ab1424b2b591d51448727383b87d51c2f851fa5c0e
 
 > 要求在 `launch*` 启动函数中调用 `presentModal`。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 
 模态窗口和页面应通过目标页面中提供的专用启动功能来显示。这样，调用点就可以与模态窗口的构造细节分离，同时还能确保应用中模态窗口的接口风格保持一致。这条规则意味着，`presentModal`函数以及其他配置好的展示方法，只能在被命名为符合特定启动模式的函数内部被调用。
 

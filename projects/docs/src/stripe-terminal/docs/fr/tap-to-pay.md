@@ -16,9 +16,9 @@ La démo officielle présente Tap to Pay, Internet et Bluetooth dans [demo/angul
 | iOS      | Oui       | Tap to Pay on iPhone ; iOS 16.4+ pour la vérification de l’association du compte. `setTapToPayUxConfiguration` n’est pas implémenté. |
 | Web      | Non        | `discoverReaders({ type: TapToPay })` est indisponible.                                                      |
 
-La version minimale du système ne garantit pas qu’un appareil peut accepter Tap to Pay. Pour la version du SDK utilisée, consultez les [exigences pour iPhone et la procédure d’obtention de l’autorisation Apple](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay?platform=ios) ou les [critères applicables aux appareils Android](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay?platform=android). Un paiement réel exige un appareil physique compatible. Un lecteur simulé ne permet de vérifier ni les paiements NFC ni l’éligibilité du compte.
+La version minimale du système ne garantit pas qu’un appareil peut accepter Tap to Pay. Pour la version du SDK utilisée, consultez les [exigences de Stripe pour iPhone et la procédure d’obtention de l’autorisation Apple](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay?platform=ios) ou les [critères applicables aux appareils Android](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay?platform=android). Un paiement réel exige un appareil physique compatible. Un lecteur simulé ne permet de vérifier ni les paiements NFC ni l’éligibilité du compte.
 
-Terminez la configuration Terminal dans le Dashboard Stripe et créez un [emplacement](https://docs.stripe.com/terminal/fleet/locations). Transmettez ce `locationId` à `discoverReaders` ; le plugin l’utilise pour connecter le lecteur Tap to Pay.
+Terminez la configuration Terminal dans le Stripe Dashboard et créez un [emplacement](https://docs.stripe.com/terminal/fleet/locations). Transmettez ce `locationId` à `discoverReaders` ; le plugin l’utilise pour connecter le lecteur Tap to Pay.
 
 Sur Android, `initialize` demande l’autorisation de localisation indiquée dans [Configuration](/docs/configuration). Les autorisations Bluetooth ne sont demandées que lors de la recherche de lecteurs `Bluetooth` ou `Simulated` ; la recherche Tap to Pay elle-même ne les demande pas.
 

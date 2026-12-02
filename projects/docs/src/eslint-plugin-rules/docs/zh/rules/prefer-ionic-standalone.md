@@ -6,7 +6,7 @@ sourceRevision: "8b3b82fe714e620b65d64a5fdcdaf20773d4b8ba55aee5e2f50e037fc23005f
 
 > 建议使用 Ionic 9 独立的 API，并禁止使用 IonicModule 以及基于 NgModule 的入口点。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 > - ✒️ 在[命令行](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems)中使用`--fix`选项可以自动解决该规则所报告的一些问题。
 
 Ionic 9 从 `@ionic/angular` 导出 Angular 独立组件。为确保应用使用此 API，此规则禁止使用已废弃的 `@ionic/angular/standalone` 入口、基于 NgModule 的 `@ionic/angular/lazy` 入口以及 `IonicModule` 本身。

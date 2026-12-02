@@ -21,7 +21,7 @@ npx cap sync ios
 
 验证应用用户的身份，在服务端查找对应的 Stripe Customer，并在每次触发 `customerSessionRequested` 时创建**新的 Customer Session**。切勿接受不可信客户端提供的 Customer ID，不要将 Stripe 私密 API 密钥嵌入应用、记录返回的密钥或跨请求复用 Customer Session 密钥。
 
-在客户会话中启用`buy_button`、`active_entitlements`以及`customer_portal`功能。返回结果：
+在 Customer Session 上启用 `buy_button`、`active_entitlements` 和 `customer_portal`，然后返回：
 
 ```json
 {

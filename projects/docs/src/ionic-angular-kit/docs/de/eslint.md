@@ -1,8 +1,10 @@
 ---
 title: "Die Kit-Integration mit ESLint prüfen"
 sourceRevision: "9c53bb3945b16d41d6a229b13c9ebd026478c74e33cf090409f9b1771b91adbf"
+headingAliases:
+  "den-signal-forms-adapter-ber%C3%BCcksichtigen": "den-adapter-f%C3%BCr-signal-forms-ber%C3%BCcksichtigen"
 ---
-Halten Sie modale Starter, asynchrone Aktionshandler und Formularfehler einheitlich, während Ihre Ionic-Angular-App wächst. `@rdlabo/eslint-plugin-rules` prüft die Aufrufmuster, die zu `@rdlabo/ionic-angular-kit` passen.
+Halten Sie modale Starter, asynchrone Aktionshandler und Formularfehler einheitlich, während Ihre App mit Ionic Angular wächst. `@rdlabo/eslint-plugin-rules` prüft die Aufrufmuster, die zu `@rdlabo/ionic-angular-kit` passen.
 
 ## Benötigte Prüfungen aktivieren
 
@@ -83,7 +85,7 @@ readonly disableHandler = disableHandler;
 
 Die Regel prüft den Aufruf der Hüllfunktion, nicht das Verhalten des asynchronen Vorgangs. Lassen Sie Sendeaktionen beim `(submit)` des Formulars mit `ion-button type="submit"`.
 
-## Den Signal-Forms-Adapter berücksichtigen
+## Den Adapter für Signal Forms berücksichtigen
 
 Standardmäßig verlangt `require-ion-error-text` an Ionic-Eingabeelementen mit `[formField]` eine Quelle für Fehlertexte.
 

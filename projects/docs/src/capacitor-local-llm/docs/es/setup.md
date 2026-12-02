@@ -70,4 +70,4 @@ await progressListener.remove();
 
 ## Configuración web
 
-Los navegadores de escritorio compatibles con Chrome permiten la generación de texto mediante la API Prompt incorporada. Para más información, vea [Configuración web y limitaciones](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/web). Ejecute `npm run dev` en `example-app` para probar en localhost.
+Los navegadores de escritorio compatibles con Chrome permiten la generación de texto mediante la Prompt API integrada. Para más información, vea [Configuración web y limitaciones](https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/web). Ejecute `npm run dev` en `example-app` para probar en localhost.

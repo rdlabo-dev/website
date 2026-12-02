@@ -4,7 +4,7 @@ sourceRevision: "1f8e25abf48586cb6e2bdde6a811593d3a61ca97aa92c5e0dbcd7a7cb9cf379
 ---
 # iOS-Abonnements mit Stripe Billing
 
-Dieses Paket bindet das [experimentelle BillingSDK von Stripe](https://docs.stripe.com/billing/subscriptions/manage-ios) ein. Verwenden Sie ein Konto mit Freigabe für die Preview. Prüfen Sie vor der Aktivierung des Checkouts, ob Ihre App diese Käufe in der jeweiligen Storefront anbieten darf und welche App-Store-Vorgaben dort gelten.
+Dieses Paket bindet das [experimentelle BillingSDK von Stripe](https://docs.stripe.com/billing/subscriptions/manage-ios) ein. Verwenden Sie ein Konto mit Freigabe für die Preview. Prüfen Sie vor der Aktivierung des Checkouts, ob Ihre App diese Käufe in der jeweiligen Storefront anbieten darf und welche Vorgaben des App Store dort gelten.
 
 ## Installation unter iOS
 

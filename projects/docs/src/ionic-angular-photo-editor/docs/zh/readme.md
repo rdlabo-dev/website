@@ -61,7 +61,7 @@ export class PhotoPickPage {
 }
 ```
 
-点击“选择照片”，然后选择一张图片——此时会显示预览画面。原生相机/相册设置则可以在[PhotoFileService](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/photo-file)中进一步进行配置。
+点击“Select photo”（选择照片）并选取图像，即可看到预览。原生相机和相册的设置见后面的 [PhotoFileService](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/photo-file)。
 
 ## 添加查看器或原生相机
 

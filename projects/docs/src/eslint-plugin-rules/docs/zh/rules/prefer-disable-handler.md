@@ -6,7 +6,7 @@ sourceRevision: "110a1351c225fb78a521e4d92a58877b800abc4a56f5a417c204369e3f96dfa
 
 > 需要在配置的元素/事件绑定上添加一个包装方法（默认情况下为 disableHandler($event, work）），以防止在异步操作进行期间发生重复点击的情况。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 
 当用户点击触发异步操作的按钮时，该控件应被禁用，直到异步操作完成。如果再次点击该按钮，则操作可以再次触发。这条规则确保了对于配置好的`(event)`绑定，能够遵循正确的调用顺序。具体的实现方式是由包装层来负责禁用用户界面，并正确处理异步操作返回的值。
 

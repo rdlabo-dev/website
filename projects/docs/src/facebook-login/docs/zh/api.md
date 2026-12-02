@@ -75,7 +75,7 @@ reauthorize() => Promise<FacebookLoginResponse>
 getCurrentAccessToken() => Promise<FacebookCurrentAccessTokenResponse>
 ```
 
-返回当前的令牌。在 iOS 平台上，有限登录模式会返回一个 OIDC 认证令牌。而在原生平台上，如果已注销账户，则无需令牌即可完成登录流程；如果未连接 Facebook 会话，则 Web 平台会拒绝授权。
+返回当前令牌。iOS 的 Limited Login 返回 OIDC 身份验证令牌。原生平台在用户退出登录后会正常完成调用，但不返回令牌。Web 上如果没有已连接的 Facebook 会话，调用会被拒绝。
 
 **返回值：** <code>Promise&lt;<a href="#facebookcurrentaccesstokenresponse">FacebookCurrentAccessTokenResponse</a>&gt;</code>
 
@@ -183,7 +183,7 @@ setAdvertiserIDCollectionEnabled(options: { enabled: boolean; }) => Promise<void
 | **`isExpired`**           | <code>boolean</code>  | 令牌是否已过期。                                                                                                            |
 | **`lastRefresh`**         | <code>string</code>   | 令牌上次刷新日期，采用 ISO 8601 格式。                                                                                         |
 | **`permissions`**         | <code>string[]</code> | 授予该令牌的权限。                                                                                                        |
-| **`token`**               | <code>string</code>   | 该平台返回的令牌字符串。在 iOS 有限登录模式下，此令牌属于 OIDC 认证令牌（JWT 格式），而非 Graph API 访问令牌。 |
+| **`token`**               | <code>string</code>   | 该平台返回的令牌字符串。在 iOS 的 Limited Login 下，此令牌为 OIDC 身份验证令牌（JWT），并非 Graph API 访问令牌。 |
 | **`userId`**              | <code>string</code>   | 与令牌关联的 Facebook 用户 ID。                                                                                              |
 
 #### FacebookCurrentAccessTokenResponse

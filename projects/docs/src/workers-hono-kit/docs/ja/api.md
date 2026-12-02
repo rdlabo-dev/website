@@ -46,7 +46,7 @@ workers-timezoneを必要とする非推奨の互換export
 
 #### `module` @rdlabo/workers-hono-kit/offline
 
-テーブル非依存の変換・Replica wire helper
+テーブルに依存しない REST/DB メソッドの変換と、レプリカの通信形式を扱うヘルパー
 
 #### `module` @rdlabo/workers-hono-kit/realtime
 

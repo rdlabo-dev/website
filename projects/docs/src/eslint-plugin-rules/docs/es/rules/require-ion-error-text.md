@@ -6,7 +6,7 @@ sourceRevision: "d2ec141ec0ea6921ec7f21f54f463ad29d2564658baf246850fb87492568505
 
 > Exige que los controles con validación de Ionic proporcionen una fuente para errorText.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 Se requiere que los controladores de tipo Ionic participen en la validación de formularios Angular Signal Forms, para que puedan tener una fuente de información para el campo `errorText`.
 

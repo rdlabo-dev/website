@@ -71,7 +71,7 @@ Los nombres de los elementos que están permitidos para utilizar `ngModel`. Esto
 
 ## Cuándo habilitar la regla
 
-Haga que esta regla se active cuando un proyecto se está migrando a Angular Signal Forms, pero aún se necesitan conexiones limitadas de tipo `ngModel` para ciertos componentes de la vista de Ionic. Deje de activarla solo cuando el proyecto ya haya adoptado completamente las formas reactivas y no tenga intención de utilizar Angular Signal Forms.
+Haga que esta regla se active cuando un proyecto se está migrando a Angular Signal Forms, pero aún se necesitan conexiones limitadas de tipo `ngModel` para ciertos componentes de la vista de Ionic. Deje de activarla solo cuando el proyecto ya haya adoptado completamente Reactive Forms y no tenga intención de utilizar Angular Signal Forms.
 
 ## Consulta también
 

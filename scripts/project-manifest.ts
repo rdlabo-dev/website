@@ -220,6 +220,9 @@ const eslintRulePages = eslintRuleNames.map((ruleName) =>
     ].includes(ruleName)
       ? { updatedAt: text('2026-09-06', '2026-10-01') }
       : { updatedAt: { ja: '2026-10-01' } }),
+    ...(ruleName === 'no-component-writable-signal'
+      ? { updatedAt: { ja: '2026-10-01', zh: '2026-12-02' } }
+      : {}),
     ...(ruleName === 'ionic-list-structure'
       ? { updatedAt: { en: '2026-11-17', ja: '2026-11-17', fr: '2026-11-17', de: '2026-11-17' } }
       : {}),
@@ -334,6 +337,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Quickstart',
         'クイックスタート',
         {
+          updatedAt: { zh: '2026-12-02' },
           headingAliases: {
             '2-install-capacitor-and-this-package': '2.-install-capacitor-and-this-package',
             '3-configure-and-build-the-native-application':
@@ -356,8 +360,11 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'opennext.md',
         'Guides',
         'ガイド',
+        { updatedAt: { zh: '2026-12-02' } },
       ),
-      page('Runtime behavior', 'ランタイムの動作', 'runtime', 'runtime.md', 'Guides', 'ガイド'),
+      page('Runtime behavior', 'ランタイムの動作', 'runtime', 'runtime.md', 'Guides', 'ガイド', {
+        updatedAt: { zh: '2026-12-02' },
+      }),
       page(
         'Cloudflare bindings',
         'Cloudflareバインディング',
@@ -390,6 +397,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'remote-service-bindings.md',
         'Guides',
         'ガイド',
+        { updatedAt: { zh: '2026-12-02' } },
       ),
       page(
         'Native rendering API',
@@ -398,6 +406,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'native-rendering-api.md',
         'Reference',
         'リファレンス',
+        { updatedAt: { zh: '2026-12-02' } },
       ),
       page(
         'Compatibility and limitations',
@@ -406,6 +415,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'compatibility.md',
         'Reference',
         'リファレンス',
+        { updatedAt: { zh: '2026-12-02' } },
       ),
       page(
         'Runtime contracts',
@@ -425,16 +435,19 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       ),
     ].map((guide) => ({
       ...guide,
-      updatedAt: [
-        'readme',
-        'native-embedding',
-        'integration',
-        'build-setup',
-        'compatibility',
-        'development',
-      ].includes(guide.slug)
-        ? { en: '2026-10-28', ja: '2026-10-28', fr: '2026-10-28', de: '2026-10-28' }
-        : { en: '2026-10-22', ja: '2026-10-22', fr: '2026-10-22', de: '2026-10-22' },
+      updatedAt: {
+        ...([
+          'readme',
+          'native-embedding',
+          'integration',
+          'build-setup',
+          'compatibility',
+          'development',
+        ].includes(guide.slug)
+          ? { en: '2026-10-28', ja: '2026-10-28', fr: '2026-10-28', de: '2026-10-28' }
+          : { en: '2026-10-22', ja: '2026-10-22', fr: '2026-10-22', de: '2026-10-22' }),
+        ...guide.updatedAt,
+      },
     })),
   },
   {
@@ -667,7 +680,15 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'offline-realtime.md',
         'Guide',
         'ガイド',
-        { updatedAt: { en: '2026-10-19', ja: '2026-10-19', fr: '2026-10-19', de: '2026-10-19' } },
+        {
+          updatedAt: {
+            en: '2026-10-19',
+            ja: '2026-10-19',
+            fr: '2026-10-19',
+            de: '2026-10-19',
+            zh: '2026-12-02',
+          },
+        },
       ),
       page(
         'Optional Features',
@@ -1618,7 +1639,13 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
             'Build Hono APIs on Cloudflare Workers with validation, Firebase authentication, consistent JSON errors, and response finalization helpers.',
             'Cloudflare WorkersのHono APIでバリデーション、Firebase認証、共通JSONエラー、レスポンス確定のヘルパーを利用する方法を解説します。',
           ),
-          updatedAt: { en: '2026-10-19', ja: '2026-10-19', fr: '2026-10-19', de: '2026-10-19' },
+          updatedAt: {
+            en: '2026-10-19',
+            ja: '2026-10-19',
+            fr: '2026-10-19',
+            de: '2026-10-19',
+            zh: '2026-12-02',
+          },
         },
       ),
       page('Data Layer', 'データ層', 'data-layer', 'data-layer.md', 'Guide', 'ガイド', {
@@ -1716,7 +1743,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         title: text('Angular Signals', 'Angular Signals'),
         description: text(
           'Catch Signals used as plain values in TypeScript and templates.',
-          'TypeScriptとテンプレートでSignalを通常値として誤用するケースを検出します。',
+          'TypeScript とテンプレートで Signals を通常の値として誤用するケースを検出します。',
         ),
       },
       {
@@ -1783,7 +1810,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         ),
         seoDescription: text(
           'Browse every @rdlabo/eslint-plugin-rules rule for Angular Signals, Ionic components, component boundaries, forms, and safe asynchronous code.',
-          'Angular Signal、Ionic Component、Component境界、フォーム、安全な非同期処理を検査する@rdlabo/eslint-plugin-rulesのルール一覧です。',
+          'Angular Signals、Ionic コンポーネント、コンポーネントの境界、フォーム、安全な非同期処理を検査する@rdlabo/eslint-plugin-rulesのルール一覧です。',
         ),
         updatedAt: { en: '2026-11-17', ja: '2026-11-17', fr: '2026-11-17', de: '2026-11-17' },
       }),
@@ -2122,7 +2149,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     ),
     overview: text(
       "Present Stripe's identity verification sheet on native platforms and the web. Your app listens for result events; Stripe performs the verification.",
-      'ネイティブとWebでStripeの本人確認シートを表示します。アプリは結果イベントを受け取り、本人確認はStripeが実行します。',
+      'ネイティブとWebでStripe の Identity Verification Sheet を表示します。アプリは結果イベントを受け取り、本人確認はStripeが実行します。',
     ),
     featuresHeading: text('What you can do', 'できること'),
     features: [
@@ -2259,10 +2286,18 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reader-lifecycle.md',
         'Guides',
         'ガイド',
-        { updatedAt: { en: '2026-10-05', ja: '2026-10-05', fr: '2026-10-05', de: '2026-10-05' } },
+        {
+          updatedAt: {
+            en: '2026-10-05',
+            ja: '2026-10-05',
+            fr: '2026-10-05',
+            de: '2026-10-05',
+            zh: '2026-12-02',
+          },
+        },
       ),
       page('Tap to Pay', 'Tap to Pay', 'tap-to-pay', 'tap-to-pay.md', 'Guides', 'ガイド', {
-        updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
+        updatedAt: { en: '2026-11-22', ja: '2026-12-02', fr: '2026-11-22', de: '2026-11-22' },
       }),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
         localEnglishSource: true,
@@ -2403,7 +2438,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       ),
       page(
         'App Open Ads',
-        'アプリ起動時広告',
+        'App Open Ads',
         'app-open',
         'app-open.md',
         'Ad formats',
@@ -2425,7 +2460,13 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     name: 'Capacitor Community Facebook Login',
     shortName: 'Facebook Login',
     packageName: '@capacitor-community/facebook-login',
-    docgenApiUpdatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+    docgenApiUpdatedAt: {
+      en: '2026-12-01',
+      ja: '2026-12-01',
+      fr: '2026-12-01',
+      de: '2026-12-01',
+      zh: '2026-12-02',
+    },
     repositoryUrl: 'https://github.com/capacitor-community/facebook-login',
     category: 'capacitor-plugins',
     icon: 'identity',
@@ -2479,13 +2520,25 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     ],
     pages: [
       page('Getting Started', 'はじめに', 'readme', 'readme.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+        updatedAt: {
+          en: '2026-12-01',
+          ja: '2026-12-01',
+          fr: '2026-12-01',
+          de: '2026-12-01',
+          zh: '2026-12-02',
+        },
       }),
       page('Configuration', '設定', 'configuration', 'configuration.md', 'Guides', 'ガイド', {
-        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+        updatedAt: {
+          en: '2026-12-01',
+          ja: '2026-12-01',
+          fr: '2026-12-01',
+          de: '2026-12-01',
+          zh: '2026-12-02',
+        },
       }),
       page('Authentication', '認証', 'authentication', 'authentication.md', 'Guides', 'ガイド', {
-        updatedAt: text('2026-09-06', '2026-10-01'),
+        updatedAt: { en: '2026-09-06', ja: '2026-10-01', zh: '2026-12-02' },
       }),
       page('App Events', 'App Events', 'app-events', 'app-events.md', 'Guides', 'ガイド'),
     ],
@@ -2564,10 +2617,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
           'Set up Chrome Prompt API text generation with Capacitor Local LLM: model availability, downloads, streaming, cancellation, and Web limitations.',
           'Capacitor Local LLMでChrome Prompt APIを利用。モデルの利用可否・ダウンロード、ストリーミング、キャンセル、Webの制約を解説します。',
         ),
-        updatedAt: text('2026-09-06', '2026-10-01'),
+        updatedAt: { en: '2026-09-06', ja: '2026-10-01', zh: '2026-12-02' },
       }),
       page('Availability', '利用可否', 'availability', 'availability.md', 'Guides', 'ガイド', {
-        updatedAt: text('2026-09-06', '2026-10-01'),
+        updatedAt: { en: '2026-09-06', ja: '2026-12-02' },
       }),
       page('Chat', 'チャット', 'chat', 'chat.md', 'Guides', 'ガイド', {
         updatedAt: text('2026-09-06', '2026-10-01'),

@@ -6,7 +6,7 @@ sourceRevision: "b3f3ff36f90d424011ed70385a6400a325d335fbc8bf42f72cdd44c49941b6f
 
 > Se debe implementar la componente `new ViewModel(this)`. También, se debe utilizar la herencia `ViewModelStore<ComponentType, Keys>`. Además, se debe evitar el uso de las API de la vista dentro del ViewModel.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 Esta regla impone el patrón de arquitectura ViewModel. Una componente Angular debe tener un ViewModel inicializado con `new ViewModel(this)`. La regla exige que haya al menos una propiedad que coincida con el ViewModel; no rechaza la existencia de instancias adicionales de ViewModel. El ViewModel debe extender a `ViewModelStore<ComponentType>`. Además, no se debe declarar nuevamente el atributo `host`, ni se deben incluir API específicos para la vista, como `viewChild`, `effect`, `computed` o `afterNextRender`.
 

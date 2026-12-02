@@ -31,7 +31,7 @@ sourceRevision: "e8df09a9540897b1f2bbcf1723aaff57c7ba0b748c7be636bb990c88c2ab54e
 | [`ionic-list-structure`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/ionic-list-structure)                                 | 禁止只包含备注的行，以及位于列表项之后的列表标题。                               | 否  |  是   |
 | [`require-viewmodel`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/require-viewmodel)                                       | 强制执行组件所有权与 `ViewModelStore` 的职责边界。                     | 否  |  是   |
 | [`restrict-try-block`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/restrict-try-block)                                     | 尽量保持`try`块的简短，并依据策略避免使用 Promise、RxJS 以及 Signal 相关的上下文。  | 否  | 是，W |
-| [`signal-use-as-signal-template`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template)               | 要求在模板中读取 Angular Signal 时使用 `()`。                            | 否  |  是   |
+| [`signal-use-as-signal-template`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template)               | 要求在模板中读取 Angular Signals 时使用 `()`。                            | 否  |  是   |
 | [`signal-use-as-signal`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal)                                 | 要求在 TypeScript 中正确读写 Signal。                             | 是 |  是   |
 
 ## 规则文档

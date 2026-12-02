@@ -54,7 +54,7 @@ Los anuncios intersticiales preparados caducan después de una hora. Una llamada
 
 ## Modo inmersivo de Android
 
-Se debe establecer el valor `immersiveMode: true` en la función `prepareInterstitial()`, para que las barras del sistema Android se oculten mientras se muestra el anuncio. El hecho de ocultar las barras en la actividad de la aplicación por sí sola no configura la actividad de anuncios del SDK de Google Mobile Ads.
+Se debe establecer el valor `immersiveMode: true` en la función `prepareInterstitial()`, para que las barras del sistema Android se oculten mientras se muestra el anuncio. El hecho de ocultar las barras en la actividad de la aplicación por sí sola no configura la actividad de anuncios del Google Mobile Ads SDK.
 
 ```ts
 await AdMob.prepareInterstitial({ adId: 'YOUR_AD_UNIT_ID', immersiveMode: true });

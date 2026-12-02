@@ -18,7 +18,7 @@ Effectuez la [configuration](https://docs.rdlabo.dev/projects/capacitor-facebook
 
 L’option de connexion `tracking` est propre à iOS et vaut `limited` par défaut. Avec Limited Login, iOS renvoie un jeton d’authentification OIDC (JWT), et non un jeton d’accès à l’API Graph. Le plugin ne renvoie actuellement pas le jeton d’accès Graph obtenu avec `tracking: 'enabled'`.
 
-L’option `nonce` est utilisée sur Android et iOS, et ignorée sur le Web. Transmettez le nonce brut ; les implémentations natives le hachent avant de le fournir au SDK Facebook.
+L’option `nonce` est utilisée sur Android et iOS, et ignorée sur le Web. Transmettez le nonce brut ; les implémentations natives le hachent avant de le fournir au Facebook SDK.
 
 ## Connexion
 

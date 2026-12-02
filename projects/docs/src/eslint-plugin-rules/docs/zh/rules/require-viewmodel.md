@@ -6,7 +6,7 @@ sourceRevision: "b3f3ff36f90d424011ed70385a6400a325d335fbc8bf42f72cdd44c49941b6f
 
 > 请执行以下代码：`new ViewModel(this)`，同时确保 ViewModel 继承了`ViewModelStore<ComponentType, Keys>`这一接口。此外，请避免使用与视图相关的 API，因为它们应该由视图模型来管理。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 
 这条规则遵循了 ViewModel 架构模式。每个 Angular 组件都必须拥有一个通过`new ViewModel(this)`初始化的 ViewModel。该规则要求至少有一个符合要求的属性；不过，它并不排斥使用其他 ViewModel 实例。ViewModel 必须继承自`ViewModelStore<ComponentType>`，并且不得重新声明`host`属性，也不得包含与视图相关的 API，如`viewChild`、`effect`、`computed`或`afterNextRender`等。
 

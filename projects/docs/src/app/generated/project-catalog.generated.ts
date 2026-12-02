@@ -2331,7 +2331,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "広告フォーマット"
       },
       "app-open": {
-        "title": "アプリ起動時広告",
+        "title": "App Open Ads",
         "section": "広告フォーマット"
       },
       "events": {
@@ -3219,7 +3219,7 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "Guides"
       },
       "banner": {
-        "title": "Bannières publicitaires",
+        "title": "Banner Ads",
         "section": "Formats publicitaires"
       },
       "native-ads": {
@@ -3227,15 +3227,15 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "Formats publicitaires"
       },
       "interstitial": {
-        "title": "Annonces interstitielles",
+        "title": "Interstitial Ads",
         "section": "Formats publicitaires"
       },
       "rewarded": {
-        "title": "Annonces récompensées",
+        "title": "Rewarded Ads",
         "section": "Formats publicitaires"
       },
       "app-open": {
-        "title": "Annonces à l’ouverture de l’application",
+        "title": "App Open Ads",
         "section": "Formats publicitaires"
       },
       "events": {
@@ -3450,7 +3450,7 @@ export const PROJECT_CATEGORIES_DE = [
   {
     "id": "developer-tools",
     "label": "Entwicklungswerkzeuge",
-    "description": "Cloudflare-Workers-Bibliotheken und Werkzeuge für Codequalität in TypeScript.",
+    "description": "Bibliotheken für Cloudflare Workers und Werkzeuge für Codequalität in TypeScript.",
     "order": 30
   }
 ] as const;
@@ -3464,7 +3464,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
   },
   "cf-workers-native": {
     "shortName": "cf-workers-native",
-    "description": "Integrieren Sie Cloudflare-Workers-Anwendungen in bestehende iOS- und Android-Apps oder erstellen Sie mit Capacitor eine neue mobile App.",
+    "description": "Integrieren Sie Anwendungen für Cloudflare Workers in bestehende iOS- und Android-Apps oder erstellen Sie mit Capacitor eine neue mobile App.",
     "pages": {
       "readme": {
         "title": "Erste Schritte",
@@ -3520,7 +3520,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
       },
       "remote-service-bindings": {
         "title": "Dispatch entfernter Service Bindings",
-        "navTitle": "Remote-Service-Bindings",
+        "navTitle": "entfernte Service Bindings",
         "section": "Anleitungen"
       },
       "native-rendering-api": {
@@ -3557,7 +3557,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
   },
   "ionic-angular-kit": {
     "shortName": "Ionic Angular Kit",
-    "description": "Gemeinsame Anwendungsinfrastruktur für Ionic-Angular-Projekte.",
+    "description": "Gemeinsame Anwendungsinfrastruktur für Projekt mit Ionic Angulare.",
     "pages": {
       "getting-started": {
         "title": "Erste Schritte",
@@ -3625,7 +3625,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
   },
   "ionic-angular-scroll-header": {
     "shortName": "Ionic Angular Scroll Header",
-    "description": "Scrollabhängige Header-Direktiven für Ionic- und Angular-CDK-Viewports.",
+    "description": "Scrollabhängige Header-Direktiven für Ionic-Viewports und Viewports des Angular CDK.",
     "pages": {
       "readme": {
         "title": "Erste Schritte",
@@ -3636,7 +3636,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "Anleitungen"
       },
       "virtual-scroll": {
-        "title": "Virtuelles Scrollen",
+        "title": "Virtual Scroll",
         "section": "Anleitungen"
       },
       "safe-area": {
@@ -3699,13 +3699,13 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
   },
   "ionic-theme-md3": {
     "shortName": "Ionic Theme MD3",
-    "description": "Material-Design-3-Gestaltung für Ionic-Anwendungen.",
+    "description": "Gestaltung mit Material Design 3 für Ionic-Anwendungen.",
     "hostedUrl": "https://webview-native-ui.com/de/projects/ionic-theme-md3",
     "pages": {}
   },
   "ionic-angular-collect-icons": {
     "shortName": "Ionic Angular Collect Icons",
-    "description": "Das Sammeln und Exportieren von ionIcons in Ionic-Angular-Projekten automatisieren.",
+    "description": "Das Sammeln und Exportieren von ionIcons in Projekt mit Ionic Angularen automatisieren.",
     "pages": {
       "readme": {
         "title": "Erste Schritte",
@@ -4141,7 +4141,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "Anzeigenformate"
       },
       "app-open": {
-        "title": "App-Open-Anzeigen",
+        "title": "App Open Ads",
         "section": "Anzeigenformate"
       },
       "events": {
@@ -5331,7 +5331,7 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "指南"
       },
       "remote-service-bindings": {
-        "title": "远程服务绑定",
+        "title": "远程 Service Bindings",
         "section": "指南"
       },
       "native-rendering-api": {

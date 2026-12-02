@@ -12,7 +12,7 @@ sourceRevision: "5e84a48a22fa4c38f507893039a06f294e477df21d9fcd00ddec1537901d911
 
 ### 安装并提供运行时
 
-该工具需要一次性配置 Ionic 存储功能，作为其存储基础设施的一部分。网页读取缓存功能也会使用此存储系统进行离线存储。对于支持同步功能的原生应用来说，还需要使用该工具所连接的 Community SQLite 数据库。不过，对于支持同步功能的 iOS 和 Android 应用来说，仅需要配置 SQLite 存储功能和原生同步功能即可。
+为工具包的存储基础设施配置一次 Ionic Storage 即可。Web 端的读取缓存也会用它作为离线存储库。对需要同步的原生应用，Community SQLite 连接由应用管理并传给工具包。只有需要同步的 iOS 和 Android 应用才需执行下文的 SQLite 安装和原生同步步骤：
 
 ```sh
 npm install @ionic/storage-angular @capacitor-community/sqlite@^8
@@ -144,7 +144,7 @@ const remoteId = await offlineSync.sendGeneratedCommandNow(commandId, locator);
 
 ### 仓储层的一致性边界
 
-将`OfflineSyncService`视为负责处理产品变更的组件。对于产品的读取、修改或写入操作，应使用`runSerializedReplicaMutation()`方法。在其回调函数中，仅使用所提供的存储库，并使用该存储库的`transactReplica()`方法来完成写入操作；不要启动任何嵌套的`OfflineSyncService`变更或其他协调任务。将复制行、输出箱中的命令、游标以及其他相关变更一起纳入同一事务中进行处理。
+将 `OfflineSyncService` 作为业务数据变更的统一入口。需要读取、推导并写入数据时，请使用 `runSerializedReplicaMutation()`。其回调中只使用传入的存储库，并调用该存储库的 `transactReplica()` 完成写入。不要在回调中嵌套启动 `OfflineSyncService` 变更或另一个协调任务。将副本行、Outbox 命令、游标以及拉取待办状态的更改一并提交到该事务。
 
 对于只读的多查询快照，可以使用`repository.runReadSnapshot()`方法来获取数据。所有数据的读取操作都应通过提供的读取接口来完成。切勿对仓库进行任何修改，也不得在该回调函数中再次调用`runReadSnapshot()`方法。直接调用`replaceCommand()`、`removeCommand()`、`putPullAttention()`和`removePullAttention()`等仓库方法已不再被推荐使用；应改用`transactReplica()`中的相应方法，如`putCommands`、`removeCommandIds`、`putPullAttentions`和`removePullAttentions`。
 
@@ -186,7 +186,7 @@ export const routes: Routes = [
 
 ### 待需登录的内容可见后再执行远程操作
 
-基于路由的应用只能打开激活路径上的本地资源，在首次获得有用的内容后才会继续进行数据传输。而现有的应用则仍然会保持阻塞状态，除非它们同时启用了上述两种设置。
+在路由作用域内，应用可以在激活过程中先只打开本地存储，等到首批有用内容渲染后再恢复拉取和 Outbox 传输。现有应用默认仍使用阻塞模式，只有同时启用下述两项设置才会改变该行为。
 
 ```ts
 const offlineReadyGuard: CanActivateFn = async () => {
@@ -213,7 +213,7 @@ createOfflineAuthBridge({
 
 ## 可释放的存储代际
 
-`OfflineStorageLifecycle`是一种替代方案，用于处理增量式本地数据迁移操作。它不会改变网络协议，也不会因一般错误而重置存储资源。相关产品必须设置为`discardPendingCommands: true`；这样，所有已配置的副本、游标、本地快照以及未发送出的数据都将可以被丢弃。认证信息及相关偏好设置则仍然保持在清理范围之外。重新生成数据则需要网络连接。
+如果不保留增量式本地数据迁移逻辑，可以显式采用 `OfflineStorageLifecycle`。它不会更改传输协议，也不会因一般错误而重置存储。产品必须通过 `discardPendingCommands: true` 显式同意丢弃整个已配置的副本、游标、本地快照以及尚未发送的 Outbox 数据。身份验证数据和无关的偏好设置不在清理范围内。重新填充数据需要网络连接。
 
 为启动过程创建一个生命周期实例，并将该实例作为`storageLifecycle`参数传递给`provideOffline`或`provideRouteScopedOffline`方法。在构建需要访问数据库的产品服务之前，需要先调用`prepare()`方法。Kit 还通过这个实例来初始化仓库操作。`reload-required`权限并不允许直接访问仓库：需要渲染产品的重置/更新界面，调用`requestRebuildAfterBootstrap(waitUntilReady, location)`方法，并且只有在冷重启之后才能恢复操作。`beforeCleanup`钩子可以在较慢的本地文件删除操作之前确认更新是否准备就绪。Kit 并不依赖于 Live Update 插件，也不负责提供产品相关的消息或导航功能。
 
@@ -221,7 +221,7 @@ createOfflineAuthBridge({
 
 原生目标仅列出与现有重置连接生命周期兼容的数据库；其他数据库或媒体文件由 `additionalCleanup` 负责。即使删除失败、完成标记写入失败或清理中断，待处理的重置仍会保留。只有在所有清理成功后才记录完成。没有目标数据库时，延迟模式可接管全新安装而无需重新加载。原有的手动重置与加密迁移 API 仍可使用，行为保持原样。
 
-基于 Web 的目标环境需要使用 Web 锁来确保数据安全。所有协作的运行时都会使用一种适用于整个源域的锁机制来管理`offline:`命名空间：对数据的读写操作是独占式的，而生成和重置版本则会在锁的保护下进行。如果运行时出现故障，系统会抛出`OfflineStorageGenerationChangedError`异常，此时无法访问已重建的数据，包括经过手动重置后的数据。此时，需要重新加载该运行时环境。如果没有使用 Web 锁机制，那么在数据被删除之前，系统就会崩溃；此外，也没有任何不安全的替代方案来应对这种情况。那些尚未采用此协议的客户端无法被新库所支持；在推广过程中，需要重新加载旧的客户端环境。
+Web 平台需要在安全上下文中使用 Web Locks。所有参与协作的运行时为现有的 `offline:` 命名空间共用一个覆盖整个源的锁：准备和写入使用排他锁，读取使用共享锁。存储库会在持锁期间检查当前代次和重置版本。过期的运行时会在访问重建后的数据之前抛出 `OfflineStorageGenerationChangedError`，同一代次经过手动重置也适用。应用应重新加载该运行时。如果 Web Locks 不可用，操作会在删除任何数据之前失败，没有按标签页加锁的回退方案。现已发布且未使用此协议的旧客户端无法受到新库的锁保护，上线时需要替换或重新加载旧标签页。
 
 验证命令：
 

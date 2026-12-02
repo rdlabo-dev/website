@@ -17,7 +17,7 @@ sourceRevision: "2357b493290fdb744be853e0c02e37b0396b5ef743513ffb685fdeaf737cccc
 - 来自`@angular/core`和`@angular/forms/signals`的别名引用以及命名空间引用都是被认可的。
 - 同名的地方辅助工具会被忽略，因为该规则旨在验证导入来源的有效性。
 
-“Signal Forms”异常仅适用于组件属性初始化器，例如`readonly pageForm = form(this.model)`。将信号传递给`form()`方法时并不会引发异常，因此可编辑的信号属性仍然会被识别出来。
+Signal Forms 的这项例外只适用于组件属性的初始化表达式，例如 `readonly pageForm = form(this.model)`。如果在方法内部将 Signal 传给 `form()`，则不符合例外条件，规则仍会报告这个可写的 Signal 属性。
 
 ## 示例
 

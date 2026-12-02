@@ -136,8 +136,8 @@ export const METADATA_FR: Readonly<Record<string, string>> = {
     'Règles ESLint pour Angular, Ionic et TypeScript | rdlabo',
   Animation: 'Animation',
   'App Events': 'Événements de l’application',
-  'App Open Ads': 'Annonces à l’ouverture de l’application',
-  'App open ads': 'Annonces à l’ouverture de l’application',
+  'App Open Ads': 'App Open Ads',
+  'App open ads': 'App Open Ads',
   'Apple Pay': 'Apple Pay',
   'Application infrastructure': 'Infrastructure applicative',
   'Apply Material Design 3 styling to Ionic while keeping markup compatible with the iOS 26 theme and shared transition animations.':
@@ -166,9 +166,9 @@ export const METADATA_FR: Readonly<Record<string, string>> = {
     'Évitez les estimations de taille moyenne lors du calcul des plages et des décalages d’index.',
   'Await printFile until the OS no longer needs the source, then delete it safely.':
     'Attendez la fin de printFile, jusqu’à ce que le système n’ait plus besoin du fichier source, puis supprimez-le en toute sécurité.',
-  'Banner Ads': 'Bannières publicitaires',
+  'Banner Ads': 'Banner Ads',
   'Native Ads': 'Native Ads',
-  'Banner ads': 'Bannières publicitaires',
+  'Banner ads': 'Banner Ads',
   'Barcode and QR scanning for Capacitor through a native modal.':
     'Lecture de codes-barres et de codes QR pour Capacitor dans une fenêtre modale native.',
   'Bring Material Design 3 to Ionic apps': 'Apporter Material Design 3 aux applications Ionic',
@@ -197,7 +197,7 @@ export const METADATA_FR: Readonly<Record<string, string>> = {
   'Calendar building blocks': 'Briques de construction du calendrier',
   'Camera and album': 'Appareil photo et galerie',
   'Capacitor AdMob Interstitial Ads Guide | rdlabo':
-    'Guide des annonces interstitielles Capacitor AdMob | rdlabo',
+    'Guide des Interstitial Ads de Capacitor AdMob | rdlabo',
   'Capacitor AdMob Plugin Documentation | rdlabo':
     'Documentation du plugin Capacitor AdMob | rdlabo',
   'Capacitor AdMob Plugin Setup Guide | rdlabo':
@@ -441,7 +441,7 @@ export const METADATA_FR: Readonly<Record<string, string>> = {
   'Interactive virtual scroll header demo':
     'Démonstration interactive d’en-tête avec défilement virtuel',
   'Interface inheritance': 'Héritage d’interfaces',
-  'Interstitial Ads': 'Annonces interstitielles',
+  'Interstitial Ads': 'Interstitial Ads',
   IonContent: 'IonContent',
   'IonContent scrolling': 'Défilement IonContent',
   'Ionic Docs Japanese': 'Documentation Ionic en japonais',
@@ -604,7 +604,7 @@ export const METADATA_FR: Readonly<Record<string, string>> = {
     'Réutilisez les jeux de données de test, les faux services, la journalisation des performances, les files d’attente et les CLI d’exploitation.',
   'Reverse Scroll': 'Défilement inversé',
   'Reverse virtual scroll': 'Défilement virtuel inversé',
-  'Rewarded Ads': 'Annonces récompensées',
+  'Rewarded Ads': 'Rewarded Ads',
   Rules: 'Règles',
   'Run AI on the device': 'Exécuter l’IA sur l’appareil',
   'Run Node.js migration and database test tooling for Cloudflare Workers MySQL projects. Keep these tools separate from the Worker runtime.':

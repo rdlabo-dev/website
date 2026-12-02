@@ -1,5 +1,5 @@
 ---
-title: "Virtuelles Scrollen"
+title: "Virtual Scroll"
 sourceRevision: "1e1ce356aa8493ea86422b4277256885fddce87d5fad87ecc98c54e5895046fd"
 ---
 Erweitern Sie einen vorhandenen virtuellen CDK-Scroll-Viewport um scrollabhängige Header. Beginnen Sie mit [IonContent](/docs/ion-content) für das Header-/Safe-Area-Muster und ersetzen Sie anschließend den Scroll-Host durch einen Viewport. Verwenden Sie dies nach der [Installation](/docs/readme#installation).

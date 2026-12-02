@@ -41,7 +41,7 @@ Proporcione las plataformas objetivo, el ID/nombre de la aplicación, y si está
 
 Siga los pasos de seguridad y verificación indicados a continuación. Las implementaciones en la nube y la publicación de aplicaciones requieren la autorización explícita del usuario.
 
-1. Examina la aplicación y elige entre renderizado HTML nativo e integración limitada a fetch.
+1. Examina la aplicación y elige entre renderizado HTML nativo e integración limitada a Fetch.
 2. Instale Capacitor y este paquete en la aplicación.
 3. Configurar la construcción nativa y conectar el Worker existente.
 4. Verifique que el comportamiento siga siendo el mismo; solucione únicamente las incompatibilidades que se han identificado.
@@ -64,7 +64,7 @@ Se debe preservar la versión de la aplicación que ya existe en la nube. Solo s
 
 Elija la integración más pequeña que permita mantener la funcionalidad de la aplicación.
 
-- **Frontend existente que llama a las API del Worker:** conserva el frontend e inicializa el entorno limitado a fetch antes de montarlo. No hace falta migrar el renderizado.
+- **Frontend existente que llama a las API del Worker:** conserva el frontend e inicializa el entorno limitado a Fetch antes de montarlo. No hace falta migrar el renderizado.
 - **Workers que devuelven HTML (Hono/TSX, Workers Express, OpenNext):** Utilice la renderización nativa del documento con `render`. Preserve el mecanismo de enrutamiento y la forma en que se realiza la renderización, siempre que sea posible.
 - **Solicitudes que dependen de la nube:** configura la ejecución remota e inspecciona el informe de compilación. Conserva el controlador existente. Enviar todo el Worker a ejecución remota es una alternativa de compatibilidad: los recursos del cliente aún pueden servirse en local. Cuando sea seguro, empaqueta la salida pública del cliente que genere el framework y verifica por separado las solicitudes de recursos.
 
@@ -179,7 +179,7 @@ Para rutas remotas o ejecución remota de todo el trabajo, el destino predetermi
 
 La ruta de `baseURL` delimita las solicitudes que se interceptan. No se añade como prefijo a cada solicitud. Las compilaciones exclusivamente locales siguen ejecutándose en el dispositivo. Los destinos remotos deben usar HTTPS. Si `baseURL` contiene una URL ficticia, sustitúyela por la URL desplegada o conserva un valor explícito para `remote.origin`. Ahora, si se omite esta opción, se utiliza el origen de `baseURL`. Un valor explícito no válido produce un error. El origen de la aplicación sigue siendo `capacitor://localhost` en iOS y, normalmente, `https://localhost` en Android. Consulta el [contrato de las URL](runtime.md#url-contract).
 
-`render` activa el renderizado nativo del documento, incluidos los enlaces y los formularios. Si ya tienes un frontend que se compila por separado, omite `render`, inicializa el entorno limitado a fetch antes de montar la interfaz y utiliza una `baseURL` restringida a la API, como `https://your-worker.example.com/api/`. El frontend debe quedar fuera de ese ámbito. El punto de entrada del plugin debe ser el Worker de la API correspondiente. Revisa también su informe de ejecución remota.
+`render` activa el renderizado nativo del documento, incluidos los enlaces y los formularios. Si ya tienes un frontend que se compila por separado, omite `render`, inicializa el entorno limitado a Fetch antes de montar la interfaz y utiliza una `baseURL` restringida a la API, como `https://your-worker.example.com/api/`. El frontend debe quedar fuera de ese ámbito. El punto de entrada del plugin debe ser el Worker de la API correspondiente. Revisa también su informe de ejecución remota.
 
 Construir e instalar (agregar cada plataforma nativa solo una vez):
 

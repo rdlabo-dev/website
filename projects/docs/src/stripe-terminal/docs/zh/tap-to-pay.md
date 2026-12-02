@@ -12,7 +12,7 @@ Tap to Pay 功能可以在兼容的手机或平板电脑上进行非接触式支
 
 | 平台 | 支持情况 | 备注                                                                                                      |
 | -------- | --------- | ---------------------------------------------------------------------------------------------------------- |
-| Android  | 是       | 设备必须支持 NFC、已授予位置权限，并满足 Stripe Tap to Pay 在 Android 上的使用条件。`minSdkVersion` 为 26。     |
+| Android  | 是       | 设备必须支持 NFC、已授予位置权限，并满足 Stripe Tap to Pay on Android 的使用条件。`minSdkVersion` 为 26。     |
 | iOS      | 是       | 支持 Tap to Pay on iPhone。检查账户关联状态需要 iOS 16.4 或更高版本。`setTapToPayUxConfiguration` 尚未实现。 |
 | Web      | 否        | `discoverReaders({ type: TapToPay })` 不可用。                                                      |
 
@@ -79,7 +79,7 @@ Android 和 Web 会拒绝此调用（`unimplemented` / `unavailable`）。请先
 ## 限制
 
 - Web 无法发现或连接 Tap to Pay。
-- 仅 Android 支持配置界面颜色和深色模式；iOS 使用 iPhone Tap to Pay 的系统界面。
+- 仅 Android 可以自定义界面颜色与深色模式；iOS 使用 Tap to Pay on iPhone 的系统界面。
 - 仅 iOS 支持查询账户关联状态，每次都必须重新向 Apple 获取。
 - `tapZone` 属于 TypeScript API，但当前安装的 Android SDK 尚未接入该字段。
 - 读卡器的可选软件更新仍遵循[读卡器生命周期](https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/reader-lifecycle)规则。不要在结账过程中安装更新。

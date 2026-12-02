@@ -12,7 +12,7 @@ npm install @rdlabo/ionic-angular-kit
 
 ## Primera prueba: guarda una preferencia
 
-En una aplicación Ionic Angular ya existente, integre el proveedor de almacenamiento de Ionic en la configuración de la aplicación. No reemplace a los demás proveedores.
+En una aplicación Ionic Angular existente, añade el proveedor de Ionic Storage a la configuración y conserva los demás proveedores.
 
 ```ts
 import { importProvidersFrom, type ApplicationConfig } from '@angular/core';

@@ -6,7 +6,7 @@ sourceRevision: "0a73d73e966fd70ce8bcb54735698b8809c69eee70519df10d9f0b4a6587645
 
 > 对于支持的非字符串 Ionic 属性，需要启用属性绑定功能；同时，字符串类型的属性也需要经过验证。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 > - ✒️ 在[命令行](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems)中使用`--fix`选项可以自动解决该规则所报告的一些问题。
 
 Ionic 组件的属性可以是布尔值、数字、对象或字符串。将字符串如`button="true"`传递给布尔属性是一种常见的错误，可能会导致意外的行为。此规则会读取来自`@ionic/core`的 Ionic 类型定义，并报告任何不匹配的情况。

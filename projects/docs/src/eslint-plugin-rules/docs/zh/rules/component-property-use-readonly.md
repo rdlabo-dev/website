@@ -6,7 +6,7 @@ sourceRevision: "60b6a5babc9a496a37e6b08e77a8d550eed210736549c7acbe82869180371b8
 
 > 属性应为只读时发出警告
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 > - ✒️ 在[命令行](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems)中使用`--fix`选项可以自动解决该规则所报告的一些问题。
 
 此规则要求，由 Angular 组件声明的非功能属性必须使用`readonly`修饰符。该规则适用于已初始化的、未初始化的、静态的、计算得出的、经过装饰的、具有软私有属性的以及具有硬私有属性的属性。同时，该规则能够自动为这些属性添加`readonly`修饰符。
@@ -95,7 +95,7 @@ export class ExampleComponent {
 
 ## 何时启用
 
-当组件的属性需要显示稳定的引用值，而状态则通过信号或 ViewModel 来管理时，应启用此规则。
+若组件属性应公开稳定的引用，而可写状态由 Signals 或 ViewModel 管理，请启用此规则。
 
 ## 实现
 

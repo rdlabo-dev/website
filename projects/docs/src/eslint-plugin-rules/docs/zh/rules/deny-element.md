@@ -6,7 +6,7 @@ sourceRevision: "40a87083505a6d5b25dee74eaa03af25c46114e26f2d1c9a6ae4a7bfd32b0ac
 
 > 此插件禁止使用某些 HTML 标签。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 
 这条规则禁止在 Angular 模板中使用某些特定元素。它通常用于禁止使用诸如`<ion-modal>`、`<ion-popover>`、`<ion-toast>`、`<ion-alert>`、`<ion-loading>`、`<ion-picker>`和`<ion-action-sheet>`等内嵌组件，因为这些组件应该通过专门的接口或方法来展示，而不应该直接定义在模板中。
 

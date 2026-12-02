@@ -6,7 +6,7 @@ sourceRevision: "01a7e4e54c7be8dccd3c476e7d60d06d23fc0c84b07f196421479f9821e7fe5
 
 > Prohíbe `.create()` en ModalController y PopoverController. Abre los elementos superpuestos mediante funciones de lanzamiento.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 Esta regla evita la creación directa de superposiciones de tipo Ionic, a través de llamadas al método `.create()` del controlador. En la arquitectura rdlabo, las superposiciones deben abrirse mediante funciones de lanzamiento y utilizando herramientas compartidas como `presentModal` y `presentPopover`. Esto permite centralizar la lógica de las superposiciones, y separar el lugar donde se realizan dichas operaciones de la API del controlador.
 

@@ -6,7 +6,7 @@ sourceRevision: "4c1fb062c585d8c159cda16294cfe2ae245bcfa09ac55cc7bc30841ad42f6d2
 
 > 此插件建议为 Ionic 生命周期方法实现对应接口。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 > - ✒️ 在[命令行](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems)中使用`--fix`选项可以自动解决该规则所报告的一些问题。
 
 Ionic 提供了一些框架级别的生命周期方法，例如`ionViewWillEnter`和`ionViewDidLeave`。当某个组件声明了这些方法时，它还需要实现相应的接口，比如`ViewWillEnter`、`ViewDidEnter`、`ViewWillLeave`和`ViewDidLeave`，这样 TypeScript 就能进行类型检查了。这条规则确保了这些方法的正确配对，并且可以自动修复`implements`声明中的错误。

@@ -20,7 +20,7 @@ if (status !== 'available') {
 
 const { id: chatId } = await LocalLLM.createChat({
   instructions: 'You are a helpful assistant.',
-  history: { maxMessages: 20, maxCharacters: 12000 }, // Alle Plattformen; iOS kürzt das Foundation-Models-Transkript
+  history: { maxMessages: 20, maxCharacters: 12000 }, // Alle Plattformen; iOS kürzt das Transkript von Foundation Models
 });
 
 const { text } = await LocalLLM.generateText({

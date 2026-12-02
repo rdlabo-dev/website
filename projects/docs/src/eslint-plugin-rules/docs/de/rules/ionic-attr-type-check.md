@@ -72,7 +72,7 @@ Diese Regel besitzt keine Optionen.
 
 ## Wann die Regel aktiviert werden sollte
 
-Aktivieren Sie diese Regel in jedem Ionic-Angular-Projekt. Sie ist besonders nützlich bei der Migration älterer Ionic-Syntax oder beim Einarbeiten von Entwicklern, die gewöhnliche HTML-Attribute gewohnt sind.
+Aktivieren Sie diese Regel in jedem Projekt mit Ionic Angular. Sie ist besonders nützlich bei der Migration älterer Ionic-Syntax oder beim Einarbeiten von Entwicklern, die gewöhnliche HTML-Attribute gewohnt sind.
 
 ## Voraussetzungen
 

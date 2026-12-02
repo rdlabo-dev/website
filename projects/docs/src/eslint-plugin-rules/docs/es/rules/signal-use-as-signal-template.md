@@ -4,20 +4,20 @@ sourceRevision: "ffaf0feb66ec1a4c08453cdd3ae11e185d8864fe62d661f0267739fca7c4b25
 ---
 # @rdlabo/rules/signal-use-as-signal-template
 
-> Exige () al leer Signals de Angular en las plantillas
+> Exige () al leer Angular Signals en las plantillas
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
-Los señales angulares son funciones. En un plantilla, se debe llamar a una señal con `()` para leer su valor actual. Olvidar los paréntesis es un error común cuando se migra de RxJS `BehaviorSubject` o de las entradas de `model()`. Esta regla detecta los identificadores de señales en las plantillas de Angular y reporta la lectura de valores sin usar paréntesis, como `{{ count }}` o `[hidden]="count"`.
+Angular Signals son funciones. En una plantilla, llama a un Signal con `()` para leer su valor actual. Olvidar los paréntesis es un error común cuando se migra de RxJS `BehaviorSubject` o de las entradas de `model()`. Esta regla detecta los identificadores de Signal en las plantillas de Angular y reporta la lectura de valores sin usar paréntesis, como `{{ count }}` o `[hidden]="count"`.
 
 ## Detalles de la regla
 
-La regla analiza el plantilla Angular de cada `@Component`. Recopila los identificadores de Signal provenientes de:
+La regla analiza la plantilla de Angular de cada `@Component`. Recopila los identificadores de Signal provenientes de:
 
 - Las propiedades de la clase se inicializan mediante una llamada cuyo nombre es `signal`, `model`, `computed`, `linkedSignal`, `input` o `toSignal`.
-- Propiedades de señales anidadas dentro de los literales de objetos (por ejemplo, `count = { first: signal(0) }`).
+- Propiedades de tipo Signal anidadas dentro de los literales de objetos (por ejemplo, `count = { first: signal(0) }`).
 
-La detección se realiza basándose en el nombre del componente, y no se determina la procedencia de las importaciones. Las importaciones realizadas desde fábricas anónimas no son reconocidas. En cambio, una función local que no tenga relación con dichas fábricas, pero que tenga uno de esos nombres, puede ser tratada como una fábrica de señales. El método `toSignal` suele ser importado desde `@angular/core/rxjs-interop`. La regla de reconocimiento se basa en el nombre del componente, y no en el módulo desde el cual se realiza la importación.
+La detección se basa en el nombre de la función y no comprueba el origen de las importaciones. Si se importa una fábrica con un alias, no se reconoce. Una función local distinta con uno de los nombres anteriores puede tratarse como una fábrica de Signal. Aunque `toSignal` suele importarse desde `@angular/core/rxjs-interop`, la regla lo reconoce por su nombre.
 
 Luego, se indica cualquier lugar en la plantilla donde se lee Signal sin usar `()`. Esto incluye:
 

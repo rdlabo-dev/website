@@ -2,7 +2,7 @@
 title: lintの検出と修正を試す
 ---
 
-コード規約を実行できる検査にします。TypeScriptのprivateメンバーを検査し、診断を確認して、JavaScriptのprivate fieldへ自動修正する流れを試します。汎用TypeScriptの1ルールを使うため、Angular・Ionicアプリを作る必要はありません。
+コード規約を実行できる検査にします。TypeScriptのprivateメンバーを検査し、診断を確認して、ESLint で JavaScript の private field へ自動修正する流れを試します。汎用TypeScriptの1ルールを使うため、Angular・Ionicアプリを作る必要はありません。
 
 ## 1. 小さなlint用プロジェクトを作る
 

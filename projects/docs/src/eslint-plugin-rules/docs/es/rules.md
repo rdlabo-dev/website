@@ -31,7 +31,7 @@ El paquete incluye 23 reglas. “Sí” indica que la configuración predetermin
 | [`ionic-list-structure`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/ionic-list-structure)                                 | Impide filas que solo contienen notas y cabeceras de lista situadas después de los elementos.                               | No  |  Sí   |
 | [`require-viewmodel`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/require-viewmodel)                                       | Exige que el componente sea responsable del ViewModel y respete los límites de `ViewModelStore`.                     | No  |  Sí   |
 | [`restrict-try-block`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/restrict-try-block)                                     | Mantenga los bloques `try` de tamaño reducido y excluya los contextos de Promise, RxJS y Signal según las políticas establecidas.  | No  | Sí, W |
-| [`signal-use-as-signal-template`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template)               | Exige `()` para leer Signals de Angular en las plantillas.                            | No  |  Sí   |
+| [`signal-use-as-signal-template`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template)               | Exige `()` para leer Angular Signals en las plantillas.                            | No  |  Sí   |
 | [`signal-use-as-signal`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal)                                 | Exige lecturas y escrituras correctas de Signal en TypeScript.                             | Sí |  Sí   |
 
 ## Documentación de las reglas

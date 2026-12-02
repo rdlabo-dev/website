@@ -43,7 +43,7 @@ Installieren Sie für Angular- und Ionic-Regeln auch die unten aufgeführten ent
 | `workers/recommended`          | `@rdlabo/eslint-plugin-rules/typescript` | Ausdrücklich aktivierbare Workers-Richtlinie für `try/catch`                      |
 | `workers-timezone/recommended` | `@rdlabo/eslint-plugin-rules/typescript` | Ausdrücklich aktivierbare ergänzende Richtlinie für `@rdlabo/workers-timezone` |
 
-Das Angular-Preset `recommended` wird mit dem Paketwurzelpfad ausgeliefert. Die beiden Workers-Presets auf `/typescript` müssen unabhängig aktiviert werden; keines enthält das andere. Kombinieren Sie für Zeitzonenkonvertierungen und -prüfungen mit [`@rdlabo/workers-timezone`](https://docs.rdlabo.dev/projects/workers-timezone/docs/readme). Flat-Config-Selektoren und Ionic-Listenstruktur beschreibt [Konfiguration](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+Das Angular-Preset `recommended` wird mit dem Paketwurzelpfad ausgeliefert. Die beiden Workers-Presets auf `/typescript` müssen unabhängig aktiviert werden; keines enthält das andere. Kombinieren Sie für Zeitzonenkonvertierungen und -prüfungen mit [`@rdlabo/workers-timezone`](https://docs.rdlabo.dev/projects/workers-timezone/docs/readme). Selektoren für Flat Config und Ionic-Listenstruktur beschreibt [Konfiguration](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 ## Dokumentation
 

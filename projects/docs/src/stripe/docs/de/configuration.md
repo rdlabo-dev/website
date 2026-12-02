@@ -27,7 +27,7 @@ Für das Plugin selbst sind keine zusätzlichen Gradle-Einstellungen oder Regist
 
 Google Pay unter Android muss vor dem Laden des Plugins über Anwendungsmetadaten konfiguriert werden. Folgen Sie [Google Pay](/docs/google-pay).
 
-Optionales Stripe Connect: Ergänzen Sie die Metadaten `com.getcapacitor.community.stripe.stripe_account`, wenn Android-Google-Pay gegen ein verbundenes Konto arbeiten soll. Native und Web-Versionen von PaymentSheet, PaymentFlow, Apple Pay und Google Pay akzeptieren außerdem `stripeAccount` an `initialize`.
+Optionales Stripe Connect: Ergänzen Sie die Metadaten `com.getcapacitor.community.stripe.stripe_account`, wenn Google Pay unter Android gegen ein verbundenes Konto arbeiten soll. Native und Web-Versionen von PaymentSheet, PaymentFlow, Apple Pay und Google Pay akzeptieren außerdem `stripeAccount` an `initialize`.
 
 ## iOS-Konfiguration
 

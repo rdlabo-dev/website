@@ -50,7 +50,7 @@ Créé avec [contributors-img](https://contrib.rocks).
 | Bannière | Annonce interstitielle | Annonce avec récompense |
 | :----: | :----------: | :----: |
 | <img src="demo/screenshots/ios_banner.webp" alt="Annonce de test (bannière) sur iOS" width="240" /> | <img src="demo/screenshots/ios_interstitial.webp" alt="Annonce de test (interstitielle) sur iOS" width="240" /> | <img src="demo/screenshots/ios_reward.webp" alt="Annonce de test (avec récompense) sur iOS" width="240" /> |
-| **Annonce à l’ouverture** | **Annonces natives** | |
+| **App Open** | **Native Ads** | |
 | <img src="demo/screenshots/ios_open.webp" alt="Annonce de test (à l’ouverture) sur iOS" width="240" /> | <img src="demo/screenshots/ios_native.webp" alt="Annonce native de test dans le flux de démonstration sur iOS" width="240" /> | |
 
 #### Android
@@ -58,18 +58,18 @@ Créé avec [contributors-img](https://contrib.rocks).
 | Bannière | Annonce interstitielle | Annonce avec récompense |
 | :----: | :----------: | :----: |
 | <img src="demo/screenshots/md_banner.webp" alt="Annonce de test (bannière) sur Android" width="240" /> | <img src="demo/screenshots/md_interstitial.webp" alt="Annonce de test (interstitielle) sur Android" width="240" /> | <img src="demo/screenshots/md_reward.webp" alt="Annonce de test (avec récompense) sur Android" width="240" /> |
-| **Annonce à l’ouverture** | **Annonces natives** | |
+| **App Open** | **Native Ads** | |
 | <img src="demo/screenshots/md_open.webp" alt="Annonce de test (à l’ouverture) sur Android" width="240" /> | <img src="demo/screenshots/md_native.webp" alt="Annonce native de test dans le flux de démonstration sur Android" width="240" /> | |
 
 <!-- /rdlabo-docs-omit -->
 
 ## Vue d’ensemble
 
-Plugin de la communauté Capacitor pour AdMob natif. Il encapsule le SDK Google Mobile Ads pour iOS et Android afin d’afficher des bannières, des annonces interstitielles, récompensées, interstitielles récompensées et à l’ouverture dans les applications Capacitor. Il prend également en charge le consentement Google User Messaging Platform (UMP) et les utilitaires App Tracking Transparency sur iOS.
+Plugin de la communauté Capacitor pour AdMob natif. Il encapsule le Google Mobile Ads SDK pour iOS et Android afin d’afficher des bannières, des annonces interstitielles, récompensées, interstitielles récompensées et à l’ouverture dans les applications Capacitor. Il prend également en charge le consentement Google User Messaging Platform (UMP) et les utilitaires App Tracking Transparency sur iOS.
 
 ## Installation
 
-Ce plugin inclut déjà le SDK Google Mobile Ads. Installez le package, puis ajoutez votre identifiant d’**application** AdMob dans AndroidManifest / Info.plist. Les guides de démarrage Google pour [Android](https://developers.google.com/admob/android/quick-start) et [iOS](https://developers.google.com/admob/ios/quick-start) expliquent les identifiants d’application et les identifiants SKAdNetwork (identifiants de conversion publicitaire d’Apple) ; n’ajoutez pas une seconde dépendance Mobile Ads.
+Ce plugin inclut déjà le Google Mobile Ads SDK. Installez le package, puis ajoutez votre identifiant d’**application** AdMob dans AndroidManifest / Info.plist. Les guides de démarrage Google pour [Android](https://developers.google.com/admob/android/quick-start) et [iOS](https://developers.google.com/admob/ios/quick-start) expliquent les identifiants d’application et les identifiants SKAdNetwork (identifiants de conversion publicitaire d’Apple) ; n’ajoutez pas une seconde dépendance Mobile Ads.
 
 La préversion `9.0.0-0` cible Capacitor 9, iOS 16 ou ultérieur et Android à partir du niveau d’API 26. Le tag `next` permet de suivre les préversions suivantes.
 
@@ -185,17 +185,17 @@ async function startAdMob() {
 }
 ```
 
-Résultat attendu : lorsque `canRequestAds` vaut true, une bannière de test Google apparaît en bas de l’écran natif. Lorsque `canRequestAds` vaut false, la fonction se termine sans afficher de bannière. Celle-ci se place au-dessus de la WebView et peut masquer du HTML — consultez [Bannières](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner) pour réserver l’espace dans votre disposition. Détails : [Configuration](https://docs.rdlabo.dev/projects/capacitor-admob/docs/configuration), [Consentement](https://docs.rdlabo.dev/projects/capacitor-admob/docs/consent) et [Tests](https://docs.rdlabo.dev/projects/capacitor-admob/docs/testing).
+Résultat attendu : lorsque `canRequestAds` vaut true, une bannière de test Google apparaît en bas de l’écran natif. Lorsque `canRequestAds` vaut false, la fonction se termine sans afficher de bannière. Celle-ci se place au-dessus de la WebView et peut masquer du HTML — consultez [Banner Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner) pour réserver l’espace dans votre disposition. Détails : [Configuration](https://docs.rdlabo.dev/projects/capacitor-admob/docs/configuration), [Consentement](https://docs.rdlabo.dev/projects/capacitor-admob/docs/consent) et [Tests](https://docs.rdlabo.dev/projects/capacitor-admob/docs/testing).
 
 ## Choisir selon l’objectif publicitaire
 
 | Objectif                                                              | Format d’annonce                 | Guide                                      |
 | ----------------------------------------------------------------- | ------------------------- | ------------------------------------------ |
-| Garder une annonce visible à côté du contenu de l’application                          | Bannière                    | [Bannières](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner)             |
-| Afficher une annonce plein écran à une interruption naturelle, sans attribuer de récompense | Interstitielle              | [Annonces interstitielles](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial) |
-| Proposer une expérience spécifiquement récompensée                             | Récompensée                  | [Annonces récompensées](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
-| Proposer une récompense lors d’une transition naturelle                            | Interstitielle récompensée     | [Annonces récompensées](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
-| Monétiser l’ouverture de l’application                                   | À l’ouverture de l’application                  | [Annonces à l’ouverture](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)         |
+| Garder une annonce visible à côté du contenu de l’application                          | Bannière                    | [Banner Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner)             |
+| Afficher une annonce plein écran à une interruption naturelle, sans attribuer de récompense | Interstitielle              | [Interstitial Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial) |
+| Proposer une expérience spécifiquement récompensée                             | Récompensée                  | [Rewarded Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
+| Proposer une récompense lors d’une transition naturelle                            | Interstitielle récompensée     | [Rewarded Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
+| Monétiser l’ouverture de l’application                                   | À l’ouverture de l’application                  | [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)         |
 
 ## Documentation
 
@@ -204,12 +204,12 @@ Commencez par [Installation](/docs/readme#installation) ci-dessus, puis [Configu
 - [Configuration](https://docs.rdlabo.dev/projects/capacitor-admob/docs/configuration) — `AdMob.initialize` et options du SDK.
 - [Consentement](https://docs.rdlabo.dev/projects/capacitor-admob/docs/consent) — consentement relatif à la confidentialité et autorisation de suivi iOS.
 - [Tests](https://docs.rdlabo.dev/projects/capacitor-admob/docs/testing) — blocs d’annonces de démonstration, appareils de test et tests de consentement.
-- [Bannières](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner) — options, cycle de vie et événements des bannières.
+- [Banner Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner) — options, cycle de vie et événements des bannières.
 - [Native Ads](/docs/native-ads) — placement dans le flux, style, cycle de vie et événements.
 - Annonces plein écran :
-  - [Annonces interstitielles](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial) — chargement, affichage et préparation de plusieurs annonces.
-  - [Annonces récompensées](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded) — vidéo récompensée, interstitielle récompensée et vérification côté serveur.
-- [Annonces à l’ouverture](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open) — chargement et présentation lors du passage au premier plan.
+  - [Interstitial Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial) — chargement, affichage et préparation de plusieurs annonces.
+  - [Rewarded Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded) — vidéo récompensée, interstitielle récompensée et vérification côté serveur.
+- [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open) — chargement et présentation lors du passage au premier plan.
 - [Événements publicitaires](https://docs.rdlabo.dev/projects/capacitor-admob/docs/events) — événements de cycle de vie communs, erreurs et données de revenus.
 - [Guide de migration](https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration) — étapes de mise à niveau et changements de comportement dans la version v8.2.0 et les versions antérieures.
 
@@ -294,7 +294,7 @@ Commencez par [Installation](/docs/readme#installation) ci-dessus, puis [Configu
 initialize(options?: AdMobInitializationOptions | undefined) => Promise<void>
 ```
 
-Initialise le SDK Google Mobile Ads.
+Initialise le Google Mobile Ads SDK.
 
 | Paramètre         | Type                                                                              | Description                           |
 | ------------- | --------------------------------------------------------------------------------- | ------------------------------------- |
@@ -341,7 +341,7 @@ Se résout sans action sur les versions antérieures d’iOS, Android et le Web.
 setApplicationMuted(options: ApplicationMutedOptions) => Promise<void>
 ```
 
-Indique au SDK Google Mobile Ads si le son de l’application est coupé.
+Indique au Google Mobile Ads SDK si le son de l’application est coupé.
 
 | Paramètre         | Type                                                                        |
 | ------------- | --------------------------------------------------------------------------- |
@@ -358,7 +358,7 @@ Indique au SDK Google Mobile Ads si le son de l’application est coupé.
 setApplicationVolume(options: ApplicationVolumeOptions) => Promise<void>
 ```
 
-Transmet le volume audio de l’application au SDK Google Mobile Ads.
+Transmet le volume audio de l’application au Google Mobile Ads SDK.
 
 | Paramètre         | Type                                                                          |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -375,7 +375,7 @@ Transmet le volume audio de l’application au SDK Google Mobile Ads.
 loadAppOpen(options: AppOpenAdOptions) => Promise<AdLoadInfo>
 ```
 
-Charge une annonce à l’ouverture de l’application et renvoie l’identifiant du bloc d’annonces chargé.
+Charge une annonce App Open et renvoie l’identifiant du bloc d’annonces chargé.
 
 | Paramètre         | Type                                                          |
 | ------------- | ------------------------------------------------------------- |
@@ -392,7 +392,7 @@ Charge une annonce à l’ouverture de l’application et renvoie l’identifian
 showAppOpen(options?: AdShowOptions | undefined) => Promise<void>
 ```
 
-Affiche une annonce à l’ouverture de l’application déjà chargée.
+Affiche une annonce App Open déjà chargée.
 
 | Paramètre         | Type                                                    | Description                                                                            |
 | ------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -407,7 +407,7 @@ Affiche une annonce à l’ouverture de l’application déjà chargée.
 isAppOpenLoaded(options?: AdShowOptions | undefined) => Promise<{ value: boolean; }>
 ```
 
-Vérifie si une annonce à l’ouverture de l’application est chargée.
+Vérifie si une annonce App Open est chargée.
 
 | Paramètre         | Type                                                    | Description                                                                            |
 | ------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -424,7 +424,7 @@ Vérifie si une annonce à l’ouverture de l’application est chargée.
 addListener(eventName: AppOpenAdPluginEvents.Loaded, listenerFunc: (info: AdLoadInfo) => void) => Promise<PluginListenerHandle>
 ```
 
-Écoute les événements de chargement des annonces à l’ouverture de l’application.
+Écoute les événements de chargement des annonces App Open.
 
 | Paramètre              | Type                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -442,7 +442,7 @@ addListener(eventName: AppOpenAdPluginEvents.Loaded, listenerFunc: (info: AdLoad
 addListener(eventName: AppOpenAdPluginEvents.FailedToLoad, listenerFunc: (error: AdMobError) => void) => Promise<PluginListenerHandle>
 ```
 
-Écoute les échecs de chargement des annonces à l’ouverture de l’application.
+Écoute les échecs de chargement des annonces App Open.
 
 | Paramètre              | Type                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -460,7 +460,7 @@ addListener(eventName: AppOpenAdPluginEvents.FailedToLoad, listenerFunc: (error:
 addListener(eventName: AppOpenAdPluginEvents.Opened, listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Écoute les événements d’ouverture des annonces à l’ouverture de l’application.
+Écoute les événements d’ouverture des annonces App Open.
 
 | Paramètre              | Type                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -478,7 +478,7 @@ addListener(eventName: AppOpenAdPluginEvents.Opened, listenerFunc: () => void) =
 addListener(eventName: AppOpenAdPluginEvents.Closed, listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Écoute les événements de fermeture des annonces à l’ouverture de l’application.
+Écoute les événements de fermeture des annonces App Open.
 
 | Paramètre              | Type                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -496,7 +496,7 @@ addListener(eventName: AppOpenAdPluginEvents.Closed, listenerFunc: () => void) =
 addListener(eventName: AppOpenAdPluginEvents.FailedToShow, listenerFunc: (error: AdMobError) => void) => Promise<PluginListenerHandle>
 ```
 
-Écoute les échecs d’affichage des annonces à l’ouverture de l’application.
+Écoute les échecs d’affichage des annonces App Open.
 
 | Paramètre              | Type                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -514,7 +514,7 @@ addListener(eventName: AppOpenAdPluginEvents.FailedToShow, listenerFunc: (error:
 addListener(eventName: AppOpenAdPluginEvents.AdImpression, listenerFunc: (data: AdMobRevenueData) => void) => Promise<PluginListenerHandle>
 ```
 
-Écoute les événements de revenus par impression des annonces à l’ouverture de l’application.
+Écoute les événements de revenus par impression des annonces App Open.
 
 | Paramètre              | Type                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -1359,7 +1359,7 @@ addListener(eventName: RewardInterstitialAdPluginEvents.AdImpression, listenerFu
 
 | Propriété         | Type                                                                               | Description                                                                                                                                                                                                                                               | Depuis |
 | ------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`volume`** | <code>0 \| 1 \| 0.1 \| 0.2 \| 0.3 \| 0.4 \| 0.5 \| 0.6 \| 0.7 \| 0.8 \| 0.9</code> | Si votre application possède ses propres réglages de volume, par exemple pour la musique ou les effets sonores, transmettre son volume au SDK Google Mobile Ads permet aux annonces vidéo de respecter ces réglages. Utilisez une valeur prise en charge comprise entre 0.0 (silencieux) et 1.0 (volume maximal). | 4.1.1 |
+| **`volume`** | <code>0 \| 1 \| 0.1 \| 0.2 \| 0.3 \| 0.4 \| 0.5 \| 0.6 \| 0.7 \| 0.8 \| 0.9</code> | Si votre application possède ses propres réglages de volume, par exemple pour la musique ou les effets sonores, transmettre son volume au Google Mobile Ads SDK permet aux annonces vidéo de respecter ces réglages. Utilisez une valeur prise en charge comprise entre 0.0 (silencieux) et 1.0 (volume maximal). | 4.1.1 |
 
 
 #### AdLoadInfo
@@ -1373,11 +1373,11 @@ Informations renvoyées après le chargement réussi d’une annonce.
 
 #### AppOpenAdOptions
 
-Options de chargement d’une annonce à l’ouverture de l’application.
+Options de chargement d’une annonce App Open.
 
 | Propriété       | Type                | Description                      |
 | ---------- | ------------------- | -------------------------------- |
-| **`adId`** | <code>string</code> | Identifiant du bloc d’annonces à l’ouverture de l’application à charger. |
+| **`adId`** | <code>string</code> | Identifiant du bloc d’annonces App Open à charger. |
 
 
 #### AdShowOptions
@@ -1398,7 +1398,7 @@ Options de sélection d’une annonce déjà chargée à afficher ou à examiner
 
 #### AdMobError
 
-Erreur renvoyée par le SDK Google Mobile Ads.
+Erreur renvoyée par le Google Mobile Ads SDK.
 
 | Propriété          | Type                | Description                            |
 | ------------- | ------------------- | -------------------------------------- |
@@ -1562,11 +1562,11 @@ Récompense obtenue par l’utilisateur après avoir regardé une annonce inters
 
 | Membres            | Valeur                                | Description                                                           |
 | ------------------ | ------------------------------------ | --------------------------------------------------------------------- |
-| **`Loaded`**       | <code>'appOpenAdLoaded'</code>       | Émis lorsqu’une annonce à l’ouverture de l’application est chargée.                                 |
-| **`FailedToLoad`** | <code>'appOpenAdFailedToLoad'</code> | Émis lorsque le chargement d’une annonce à l’ouverture de l’application échoue.                              |
-| **`Opened`**       | <code>'appOpenAdOpened'</code>       | Émis lorsqu’une annonce à l’ouverture de l’application est affichée.                                   |
-| **`Closed`**       | <code>'appOpenAdClosed'</code>       | Émis lorsqu’une annonce à l’ouverture de l’application est fermée.                               |
-| **`FailedToShow`** | <code>'appOpenAdFailedToShow'</code> | Émis lorsque l’affichage d’une annonce à l’ouverture de l’application déjà chargée échoue.                        |
+| **`Loaded`**       | <code>'appOpenAdLoaded'</code>       | Émis lorsqu’une annonce App Open est chargée.                                 |
+| **`FailedToLoad`** | <code>'appOpenAdFailedToLoad'</code> | Émis lorsque le chargement d’une annonce App Open échoue.                              |
+| **`Opened`**       | <code>'appOpenAdOpened'</code>       | Émis lorsqu’une annonce App Open est affichée.                                   |
+| **`Closed`**       | <code>'appOpenAdClosed'</code>       | Émis lorsqu’une annonce App Open est fermée.                               |
+| **`FailedToShow`** | <code>'appOpenAdFailedToShow'</code> | Émis lorsque l’affichage d’une annonce App Open déjà chargée échoue.                        |
 | **`AdImpression`** | <code>'appOpenAdImpression'</code>   | Émet les données de revenus publicitaires par impression lorsqu’un événement de paiement est enregistré. |
 
 

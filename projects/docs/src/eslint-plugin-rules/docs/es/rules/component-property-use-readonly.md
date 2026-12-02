@@ -6,8 +6,8 @@ sourceRevision: "60b6a5babc9a496a37e6b08e77a8d550eed210736549c7acbe82869180371b8
 
 > Avisa cuando una propiedad debería ser de solo lectura
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
-> - La opción `--fix` en la [linda de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - La opción `--fix` en la [línea de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
 
 Esta regla exige que las propiedades no funcionales declaradas por los componentes de Angular utilicen el modificador `readonly`. Se refiere a propiedades inicializadas, no inicializadas, estáticas, calculadas, decoradas, privadas y reservadas. Además, puede agregar automáticamente el modificador `readonly` a dichas propiedades.
 
@@ -95,7 +95,7 @@ export class ExampleComponent {
 
 ## Cuándo habilitar la regla
 
-Haga que esta regla se active cuando las propiedades del componente deben exponer referencias estables, y cuando el estado puede ser modificado mediante señales o un ViewModel.
+Haga que esta regla se active cuando las propiedades del componente deben exponer referencias estables y el estado modificable se gestiona mediante Signals o un ViewModel.
 
 ## Implementación
 

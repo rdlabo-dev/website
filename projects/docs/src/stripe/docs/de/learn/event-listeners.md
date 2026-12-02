@@ -3,6 +3,9 @@ title: "Ereignis-Listener"
 code: []
 scrollActiveLine: []
 sourceRevision: "0654fb38a5aa55cb46f4574a2420fdad5a451ddd4a7fa1e7b6cc3cd7e5b337a3"
+headingAliases:
+  "apple-pay-ereignisse": "ereignisse-von-apple-pay"
+  "google-pay-ereignisse": "ereignisse-von-google-pay"
 ---
 Verwenden Sie Ergebnisereignisse als standardmäßigen Ergebnisweg. Registrieren Sie Ergebnis-Listener auf Anwendungsebene einmal pro Start der JavaScript-Anwendung, so früh wie möglich beim Bootstrap, beispielsweise aus `main.ts`, einem Anwendungsinitialisierer oder einem beim Start initialisierten Singleton-Dienst, und vor dem Anzeigen der Stripe-UI.
 
@@ -66,7 +69,7 @@ Typischer PaymentFlow-Ablauf:
 6. Rufen Sie `confirmPaymentFlow()` auf.
 7. Empfangen Sie eines der Ereignisse `Completed`, `Canceled` oder `Failed`.
 
-## Apple-Pay-Ereignisse
+## Ereignisse von Apple Pay
 
 <!-- !::addListener.ApplePayEventsEnum:: -->
 
@@ -76,7 +79,7 @@ Typischer PaymentFlow-Ablauf:
 
 `DidCreatePaymentMethod` enthält den Versand-`contact`. Apple gibt die vollständige Adresse erst nach einer erfolgreichen Zahlung zurück.
 
-## Google-Pay-Ereignisse
+## Ereignisse von Google Pay
 
 <!-- !::addListener.GooglePayEventsEnum:: -->
 

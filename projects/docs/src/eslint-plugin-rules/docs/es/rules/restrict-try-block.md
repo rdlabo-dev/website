@@ -6,7 +6,7 @@ sourceRevision: "339ae73450814e78b105cc6ba4b355848f17ee387c72fa34b74a53529388989
 
 > Restricciones relacionadas con Promise, RxJS, Angular Signal; contextos de ejecución de Promise; métodos como `Promise.resolve()`; y líneas de código que se encuentran dentro de bloques try.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 El uso de `try/catch` debe proteger operaciones sincrónicas de pequeña envergadura, que en realidad pueden generar errores. Al colocar operaciones asincrónicas, bloques largos o llamadas de retorno reactivas dentro de un bloque `try`, se ocultan los límites de control de errores, y los errores pueden ser ignorados o redirigidos de forma incorrecta. Esta regla asegura que se cumplan esos requisitos.
 

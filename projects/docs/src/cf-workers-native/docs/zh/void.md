@@ -1,6 +1,8 @@
 ---
 title: "Void"
 sourceRevision: "95de7c234db503cdd1ba352d442e207d89418332047b8da48ad67fe26da4dcfb"
+headingAliases:
+  "%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%B8%B2%E6%9F%93%E4%B8%8E%E7%BA%AF%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%A1%B5%E9%9D%A2": "%E6%9C%8D%E5%8A%A1%E7%AB%AF%E6%B8%B2%E6%9F%93%EF%BC%88ssr%EF%BC%89%E4%B8%8E%E7%BA%AF%E5%AE%A2%E6%88%B7%E7%AB%AF%E9%A1%B5%E9%9D%A2"
 ---
 # Void React Pages
 
@@ -56,7 +58,7 @@ await runtime.ready;
 
 ## 公开 GET 路由的执行位置
 
-这些插件能够识别在`execution`中包含明确 GET 路由权限的情况下所生成的输出，这些输出完全符合 Void 1.1.12 版本的要求。该插件能够独立处理静态公开的 HTTP 处理程序以及 React 页面，而无需依赖任何服务器组件。不过，基于 D1 的路由、 mutations、带有 Cookie 或 Authorization 头信息的请求、动态路径以及框架内部路径仍然会被视为远程资源。自定义中间件、布局以及头部配置则会阻止这种优化效果。对于未知的路径注册，系统会直接拒绝处理，而不是忽略其相关的中间件。
+这些插件能够识别在`execution`中包含明确 GET 路由权限的情况下所生成的输出，这些输出完全符合 Void 1.1.12 版本的要求。该插件能够独立处理静态公开的 HTTP 处理程序以及 React Pages，而无需依赖任何服务器组件。不过，基于 D1 的路由、 mutations、带有 Cookie 或 Authorization 头信息的请求、动态路径以及框架内部路径仍然会被视为远程资源。自定义中间件、布局以及头部配置则会阻止这种优化效果。对于未知的路径注册，系统会直接拒绝处理，而不是忽略其相关的中间件。
 
 为 Capacitor 构建插件添加权限，例如 `execution: [{ method: "GET", path: "/about" }, { method: "GET", path: "/api/hello" }]`。查看 `workers-capacitor-server.json`：`mode: "routes"` 和各路由的 `remote` 标记说明最终执行方式。授予权限允许分发指定的处理程序及其保留的固定数据，但不会证明这些数据可以公开。其他请求使用已部署的 HTTPS Worker URL 作为 `baseURL`；可以用显式的 `remote.origin` 覆盖目标地址。
 
@@ -69,7 +71,7 @@ VOID_ROUTES=1 UPSTREAM_PLATFORM=android UPSTREAM_DEVICE=<emulator-serial> node -
 
 此配置适用于特定的生成路由，无法保证任意 Void 应用均可在本地运行。无法识别的生成器或不受支持的路由配置会继续使用远程 Worker。
 
-## 服务端渲染与纯客户端页面
+## 服务端渲染（SSR）与纯客户端页面
 
 `export const ssr = false` 禁用页面组件的服务端 HTML 渲染，**不会**让使用 D1 的加载器可以安全地在设备上执行。该请求应留在远端：Void 在 Worker 上取得加载器数据，由浏览器渲染组件。普通 SSR 页面先收到初始 HTML，再使用 Void 的客户端资源完成水合。两种情况都无需将现有应用改为 SPA，也无需用自定义 API 调用替换表单。
 

@@ -40,7 +40,7 @@ Android では Stripe の UI が開いている間に Activity と JavaScript �
 
 <!-- !::PaymentSheetEventsEnum:: -->
 
-標準的な流れは次のとおりです。
+PaymentSheet の標準的な流れは次のとおりです。
 
 1. 起動時に結果リスナーを登録する。
 2. `createPaymentSheet()` を呼ぶ。

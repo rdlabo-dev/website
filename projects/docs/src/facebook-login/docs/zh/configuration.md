@@ -4,7 +4,7 @@ sourceRevision: "4dd8a2872026bb139d6eadafbde420aaf32c366a48408dcc2c6d2b73ddf6ad5
 ---
 # 配置
 
-在[Meta 应用仪表板](https://developers.facebook.com/apps/)中创建或选择一款应用，启用 Facebook 登录功能，并配置你的 Capacitor 应用能够支持的每个平台。
+在 [Meta App Dashboard](https://developers.facebook.com/apps/) 中创建或选择一个应用，启用 Facebook Login，并为 Capacitor 应用支持的每个平台进行配置。
 
 该插件适用于 Capacitor 9、iOS 16 及更高版本，以及 Android API 26 及更高版本。该插件已经包含了必要的 Facebook 原生 SDK 依赖项，因此无需再添加额外的 Facebook SDK 依赖项。
 
@@ -24,7 +24,7 @@ sourceRevision: "4dd8a2872026bb139d6eadafbde420aaf32c366a48408dcc2c6d2b73ddf6ad5
 <string name="facebook_client_token">[CLIENT_TOKEN]</string>
 ```
 
-请将 `[APP_ID]` 和 `[CLIENT_TOKEN]` 替换为来自您自己的 Meta 应用的值。在 Meta 应用控制面板中输入您的 Android 应用包名、活动类代码以及发布/调试密钥的哈希值。更多详细信息，请参考 Meta 提供的[Android 入门指南](https://developers.facebook.com/docs/android/getting-started)。
+请将 `[APP_ID]` 和 `[CLIENT_TOKEN]` 替换为来自您自己的 Meta 应用的值。在 Meta App Dashboard 中输入您的 Android 应用包名、活动类代码以及发布/调试密钥的哈希值。更多详细信息，请参考 Meta 提供的[Android 入门指南](https://developers.facebook.com/docs/android/getting-started)。
 
 ### Android 变量
 
@@ -94,11 +94,11 @@ return true
 </array>
 ```
 
-请将所有占位符替换为来自你的 Meta 应用中的相应值。将 bundle ID 添加到 Meta 应用控制台的 iOS 平台相关设置中。详情请参阅 Meta 的[iOS 登录指南](https://developers.facebook.com/docs/facebook-login/ios)。
+请将所有占位符替换为来自你的 Meta 应用中的相应值。将 bundle ID 添加到 Meta App Dashboard 的 iOS 平台相关设置中。详情请参阅 Meta 的[iOS 登录指南](https://developers.facebook.com/docs/facebook-login/ios)。
 
 ## Web
 
-在 DOM 元素可用之后，但在调用其他插件方法之前，需要初始化 Facebook 的 JavaScript SDK。
+待 DOM 可用后，请先初始化 Facebook JavaScript SDK，再调用其他插件方法：
 
 ```ts
 import { FacebookLogin } from '@capacitor-community/facebook-login';

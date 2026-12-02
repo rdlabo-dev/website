@@ -6,7 +6,7 @@ sourceRevision: "01a7e4e54c7be8dccd3c476e7d60d06d23fc0c84b07f196421479f9821e7fe5
 
 > 禁止在 ModalController 和 PopoverController 中使用 `.create()` 方法；应通过启动器来打开覆盖层。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 
 这条规则禁止通过控制器中的`.create()`方法直接创建 Ionic 覆盖层。在 rdlabo 架构中，应该通过启动器函数来打开这些覆盖层，并使用统一的`presentModal`或`presentPopover`辅助函数来处理相关逻辑。这样可以将覆盖层的逻辑集中处理，同时使调用点与控制器 API 分离。
 

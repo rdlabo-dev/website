@@ -7,7 +7,7 @@ sourceRevision: "39d275048a99df10f9e12c55c650bfd7b3bbb66b878298a3836a5074ac26066
 
 > Ionic-Zeilen mit ausschließlich einer Notiz und Listenüberschriften nach Listenelementen verhindern.
 >
-> - ⭐️ Diese Regel ist im Flat-Config-Preset enthalten: [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Diese Regel ist im Preset für Flat Config enthalten: [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 ## Regeldetails
 

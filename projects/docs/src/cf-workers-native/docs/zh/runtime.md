@@ -33,7 +33,7 @@ const response = await fetch("/api/hello");
 
 安装时会同步拦截 fetch。Worker 模式下的请求会等待启动。在加载直接执行模块时，匹配的请求会被显式拒绝，以防顶层 await 死锁。请先等待 `runtime.ready` 再发送 UI 请求。运行时无法区分来自模块初始化的请求和并发的 UI 请求，所以直接加载期间两者均会被拒绝。`await runtime.ready` 可以在渲染 UI 前获知启动结果；`await workersCapacitor(...)` **不会**等待 Worker 启动。
 
-仅支持一次安装操作；使用 `await runtime.dispose()` 可以恢复对资源的访问，终止专用 Worker，并在必要时进行异步清理操作。在终止操作过程中，所有未完成的本地调用或数据读取操作都会被暂停，同时后台跟踪功能也会被释放。
+一个运行时只能安装一次。`await runtime.dispose()` 会还原 fetch、终止 Dedicated Worker，并按需等待异步清理完成。终止时，尚未完成的本地调用和响应体读取会被拒绝，后台跟踪也会停止。
 
 ## 显式指定 Worker 源码
 
@@ -76,7 +76,7 @@ const response = await fetch("/api/hello");
 | `/outside.txt`                      | `https://localhost/outside.txt`            | 原始 fetch 调用 |
 | `https://other.example/api/hello`   | `https://other.example/api/hello`          | 原始 fetch 调用 |
 
-在本地执行的情况下，端点地址指的是 Worker 的 Fetch 处理器所接收到的 URL 地址；实际上并不会向该服务器发送任何 HTTP 请求。
+在本地执行的情况下，端点地址指的是 Worker 的 Fetch Handler 所接收到的 URL 地址；实际上并不会向该服务器发送任何 HTTP 请求。
 
 `baseURL` 中的路径用于界定拦截范围，**不会附加**到请求路径中。相对路径首先基于 `document.baseURI`（包括 `<base href>`）解析，没有文档时则使用当前位置。属于该范围的同一应用 URL（包括 iOS 的 `capacitor://localhost`）会映射到基准源站。只有需要拦截同一应用的所有 fetch 请求时，才将基准 URL 设为根路径。本地返回 404、500 或抛出异常时，均不会改走网络重试。在 Fetch-only 模式下，此适配器不会拦截 UI 导航、XHR、图片或其他 WebView 的请求。使用 `render` 时，独立的[原生文档桥接层](native-rendering-api.md)负责支持的文档导航、表单和资源请求。
 

@@ -6,7 +6,7 @@ sourceRevision: "91819009cf29ac96d7cc27cc186fc9046aa7fa91ea2a9a8a4a4c58e574f572b
 
 Das User Messaging Platform (UMP) SDK von Google ist das Datenschutz- und Messaging-Werkzeug zum Einholen der Einwilligung vor Anzeigenanfragen. Googles UMP-Anleitungen für [Android](https://developers.google.com/admob/android/privacy) und [iOS](https://developers.google.com/admob/ios/privacy) erklären den Ablauf.
 
-Dieses Plugin stellt UMP und iOS App Tracking Transparency über eine gemeinsame API bereit. [Erstellen Sie vor der UMP-Nutzung Ihre DSGVO-Nachrichten](https://support.google.com/admob/answer/10113207) in AdMob. Sie können außerdem [Nachrichten für Identifier for Advertisers (IDFA) einrichten](https://support.google.com/admob/answer/10115027). Sind IDFA-Nachrichten veröffentlicht, zeigt UMP sie und die App-Tracking-Transparency-Abfrage an. Rufen Sie dann nicht zusätzlich `requestTrackingAuthorization()` auf.
+Dieses Plugin stellt UMP und iOS App Tracking Transparency über eine gemeinsame API bereit. [Erstellen Sie vor der UMP-Nutzung Ihre DSGVO-Nachrichten](https://support.google.com/admob/answer/10113207) in AdMob. Sie können außerdem [Nachrichten für Identifier for Advertisers (IDFA) einrichten](https://support.google.com/admob/answer/10115027). Sind IDFA-Nachrichten veröffentlicht, zeigt UMP sie und die Abfrage für App Tracking Transparency an. Rufen Sie dann nicht zusätzlich `requestTrackingAuthorization()` auf.
 
 ## Empfohlene Reihenfolge
 

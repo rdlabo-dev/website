@@ -43,7 +43,7 @@ app.get('/items', validate('query', querySchema), async (c) => {
 
 ## 延迟执行的工作与可观测性
 
-`createWaitUntilDefer(ctx)` 通过 `waitUntil` 方法注册后台工作，并记录被拒绝的工作。`perfLog()` 会输出每个请求的应用延迟、颜色、冷/热状态、路由以及状态信息到 Workers 日志中，并可选地向 Analytics 引擎发送数据。
+`createWaitUntilDefer(ctx)` 通过 `waitUntil` 注册后台任务，并记录任务拒绝时的错误。`perfLog()` 将每个请求的应用延迟、机房（colo）、冷启动或热启动状态、路由及响应状态写入 Workers Logs，也可选择写入 Analytics Engine。
 
 ## 下一步
 

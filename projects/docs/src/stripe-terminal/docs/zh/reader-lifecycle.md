@@ -4,7 +4,7 @@ code: ["reader-lifecycle/reader-lifecycle.ts.md"]
 scrollActiveLine: [{"id":"","activeLine":{"reader-lifecycle.ts":[1,1]}},{"id":"监听软件更新","activeLine":{"reader-lifecycle.ts":[2,35]}},{"id":"监听状态变化和输入请求","activeLine":{"reader-lifecycle.ts":[35,63]}},{"id":"设置读卡器显示内容","activeLine":{"reader-lifecycle.ts":[63,78]}},{"id":"取消发现","activeLine":{"reader-lifecycle.ts":[78,80]}},{"id":"断开与重连","activeLine":{"reader-lifecycle.ts":[80,112]}},{"id":"错误处理","activeLine":{"reader-lifecycle.ts":[112,119]}}]
 sourceRevision: "c0445e582e658702f633046abd82122b3502fad7909f9f90e9125a4537ad1fd7"
 ---
-请确保读者软件的最新更新、状态信息以及显示内容都能得到妥善管理，这样就能避免终端操作过程中出现中断的情况。
+妥善处理读卡器软件更新、状态和屏幕提示，以免 Terminal 操作打断结账流程。
 
 ## 监听软件更新
 
@@ -80,4 +80,4 @@ iOS 上的 Bluetooth 发现可能持续很久，并不断触发 `DiscoveredReade
 
 收款或确认失败时会发出 `Failed` 事件。如果原生 SDK 提供了 `message` / `code` / `declineCode`，相应的 Promise 也会携带这些相同的字段被拒绝。
 
-`UnexpectedReaderDisconnect`表示终端在调用`disconnectReader()`之后仍然继续使用读取器。对于蓝牙和 USB 连接，可以通过检查`DisconnectedReader`中的`DisconnectReason`字段来了解具体原因，可能的取值包括`POWERED_OFF`、`BLUETOOTH_DISABLED`、`CRITICALLY_LOW_BATTERY`等。
+`UnexpectedReaderDisconnect` 表示 Terminal 与读卡器意外断开，而非主动调用 `disconnectReader()` 的结果。对于蓝牙和 USB 读卡器，请检查 `DisconnectedReader` 中的 `DisconnectReason`，可能的原因包括 `POWERED_OFF`、`BLUETOOTH_DISABLED` 和 `CRITICALLY_LOW_BATTERY` 等。

@@ -20,7 +20,7 @@ https://stripe.com/docs/stripe-js/elements/payment-request-button?platform=html-
 | iOS | Nicht implementiert |
 | Web | Payment Request Button (`stripe-pwa-elements`) |
 
-iOS weist `isGooglePayAvailable`, `createGooglePay` und `presentGooglePay` zurück. Android liest die Google-Pay-Konfiguration beim Laden des Plugins aus Metadaten. `initialize` allein reicht unter Android deshalb nicht aus.
+iOS weist `isGooglePayAvailable`, `createGooglePay` und `presentGooglePay` zurück. Android liest die Konfiguration für Google Pay beim Laden des Plugins aus Metadaten. `initialize` allein reicht unter Android deshalb nicht aus.
 
 ## Einstellungen vorbereiten
 
@@ -42,7 +42,7 @@ Ergänzen Sie in `android/app/src/main/res/values/strings.xml`:
 <bool name="google_pay_is_testing">true</bool>
 ```
 
-Optionales Stripe Connect für Android-Google-Pay:
+Optionales Stripe Connect für Google Pay unter Android:
 
 ```xml
 <string name="stripe_account">acct_xxxxxxxxxxxxx</string>
@@ -115,7 +115,7 @@ Optionales verbundenes Konto:
 
 #### Optional 2: Wenn Sie keine vorhandene Zahlungsmethode in Google Pay verlangen:
 
-Bei false gilt Google Pay auch dann als bereit, wenn die Google-Pay-Wallet des Kunden keine vorhandenen Zahlungsmethoden enthält. Der Standard ist true.
+Bei false gilt Google Pay auch dann als bereit, wenn die Wallet des Kunden in Google Pay keine vorhandenen Zahlungsmethoden enthält. Der Standard ist true.
 
 ```xml
 <bool name="google_pay_existing_payment_method_required">false</bool>

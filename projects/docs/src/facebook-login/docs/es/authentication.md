@@ -18,7 +18,7 @@ Complete la [configuración](https://docs.rdlabo.dev/projects/capacitor-facebook
 
 La opción de inicio de sesión `tracking` solo se aplica en iOS. Su valor predeterminado es `limited`. Con Limited Login, iOS devuelve un token de autenticación OIDC (JWT) en lugar de un token de acceso a Graph API. Actualmente el plugin tampoco devuelve el token de acceso a Graph obtenido con `tracking: 'enabled'`.
 
-La opción `nonce` se utiliza en Android e iOS y se omite en la web. Pasa el nonce original: las implementaciones nativas calculan su hash antes de enviarlo al SDK de Facebook.
+La opción `nonce` se utiliza en Android e iOS y se omite en la web. Pasa el nonce original: las implementaciones nativas calculan su hash antes de enviarlo al Facebook SDK.
 
 ## Inicio de sesión
 

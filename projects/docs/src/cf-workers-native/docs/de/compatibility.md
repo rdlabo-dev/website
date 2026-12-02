@@ -72,7 +72,7 @@ Nicht funktionale Workers-Module erhalten keine Gerätefähigkeiten: VM-Isolate,
 ## Workers-APIs und Bindings
 
 - `passThroughOnException`, lokales WorkerEntrypoint/RPC, Cache API und HTMLRewriter werden nicht unterstützt. Scheduled-/Queue-/Workflow-Lebenszyklen werden nicht lokal simuliert.
-- `cloudflare:workers` ist partiell. Der isolierte Dispatcher aktualisiert einen realmweiten `env`-Proxy; direkte Ausführung befüllt ihn nicht. Er ist nicht anfragegebunden und wird vor dem ersten Dispatch nicht befüllt. Bevorzugen Sie das Fetch-Handler-Argument. DurableObject ist eine Konstruktorhülle, keine lokale Durable-Objects-Laufzeit.
+- `cloudflare:workers` ist partiell. Der isolierte Dispatcher aktualisiert einen realmweiten `env`-Proxy; direkte Ausführung befüllt ihn nicht. Er ist nicht anfragegebunden und wird vor dem ersten Dispatch nicht befüllt. Bevorzugen Sie das Fetch-Handler-Argument. DurableObject ist eine Konstruktorhülle, keine lokale Laufzeit für Durable Objects.
 - `Request.cf` bewahrt übergebene Werte; es erzeugt keine Cloudflare-Metadaten.
 - [Lokales KV](kv.md) verwendet Gerätespeicher ohne Cloud-Replikation oder Binding-RPC.
 - D1, Hyperdrive, R2, Service Bindings, Queue-Produzenten und [andere Cloud-Dienste](cloudflare-bindings.md) werden entfernt über den HTTP-Handler des bereitgestellten Workers ausgeführt. Sie sind keine lokalen Dienstimplementierungen. Lokales ASSETS wird nicht unterstützt; verwenden Sie die explizite entfernte Asset-Richtlinie.

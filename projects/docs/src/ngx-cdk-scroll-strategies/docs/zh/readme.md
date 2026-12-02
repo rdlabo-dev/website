@@ -18,7 +18,7 @@ npm install @rdlabo/ngx-cdk-scroll-strategies
 
 然后按照[简单使用说明](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/simple)来配置具有已知高度的完整视口。
 
-每个数据项必须按相同顺序对应一个 `itemDynamicSizes` 条目；每个 `itemSize` 都必须是大于零的有限数。如果 Angular 在不同轮次更新数据和尺寸信号，策略会在二者长度一致前保留上一次完整的布局信息，不会估算未知高度。
+每个数据项必须按相同顺序对应一个 `itemDynamicSizes` 条目；每个 `itemSize` 都必须是大于零的有限数。如果 Angular 在不同轮次更新数据和尺寸对应的 signals，策略会在二者长度一致前保留上一次完整的布局信息，不会估算未知高度。
 
 ## 何时使用此策略
 

@@ -28,7 +28,7 @@ sourceRevision: "d2281b85316376b091f522dc4555cec2c9a9be37939842b2f06daac4bb56a69
 | 电子邮件发送                                    | `send_email[].name`                                     |
 | Workers for Platforms                            | `dispatch_namespaces[].binding`                         |
 
-支持 JSON、JSONC、TOML 等多种格式的数据交换方式。与现有的服务绑定方式类似，所有环境中的资源名称都会被谨慎地考虑进来；实际执行的资源则取决于部署在云端的 Worker 所处的环境。Wrangler 的`remote: false`开发模式并不会使云服务在 Capacitor 中被视为本地资源。资源 ID、模型/索引名称、证书以及秘密值都不会从 Wrangler 复制到客户端中。
+支持 JSON、JSONC、TOML 和命名环境。与既有的 Service Bindings 一样，分析会保守地考虑所有环境中的名称；实际执行使用已部署 Worker 所在环境的资源。Wrangler 的 `remote: false` 开发选项不会让云服务在 Capacitor 中本地运行。资源 ID、模型和索引名称、证书及密钥值都不会从 Wrangler 复制到客户端。
 
 ```ts
 workersCapacitorPlugin({

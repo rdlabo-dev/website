@@ -10,7 +10,7 @@ sourceRevision: "a9c87326afacb24e8ea47feb71dc0c55f41d9234448e6bf9ac8a0280685d695
 
 ## CocoaPods
 
-Swift Package Manager 会自动处理 WebView 原生 UI 引擎的集成工作。对于 CocoaPods 来说，可以使用随 AdMob npm 包一起安装的 1.0.11 版本引擎。
+Swift Package Manager 会自动解析 WebView Native UI Engine 依赖。使用 CocoaPods 时，请使用 AdMob npm 包随附的 1.0.11 版引擎。
 
 将以下内容添加到 `ios/App/Podfile` 文件中的 target 部分，具体位置在生成的 `def capacitor_pods` 块之外：
 

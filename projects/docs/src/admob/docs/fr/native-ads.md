@@ -4,7 +4,7 @@ sourceRevision: "8d030867fc679a87a306193b2bd883afa7e3ca628a534f6a168d9e877ce4e58
 ---
 # Native Ads
 
-Les annonces natives sont affichées à l’aide de vues du SDK Google Mobile Ads gérées par ce plugin. Votre application réserve un emplacement HTML et fournit une clé stable ; elle n’implémente pas de `NativeAdView` en Kotlin ou Swift et n’affiche pas les éléments de l’annonce en JavaScript.
+Les annonces natives sont affichées à l’aide de vues du Google Mobile Ads SDK gérées par ce plugin. Votre application réserve un emplacement HTML et fournit une clé stable ; elle n’implémente pas de `NativeAdView` en Kotlin ou Swift et n’affiche pas les éléments de l’annonce en JavaScript.
 
 Native Ads est disponible sur iOS et Android. Le défilement virtuel n’est pas encore pris en charge. Une annonce native est placée au-dessus de la WebView : un geste de déplacement commencé sur l’annonce peut donc ne pas parvenir au conteneur de défilement de la WebView. L’implémentation met à jour les coordonnées de la vue superposée pendant le défilement de la WebView, mais cela ne résout pas le problème initial d’acheminement du geste.
 

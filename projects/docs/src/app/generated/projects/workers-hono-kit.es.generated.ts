@@ -42,7 +42,7 @@ export const PROJECT = {
       "title": "Prueba una API de Hono en local",
       "navTitle": "Probar una API de Hono en el entorno local",
       "seoTitle": "Inicio rápido local de una API de Hono en Cloudflare Workers | rdlabo",
-      "seoDescription": "Prueba workers-hono-kit para Cloudflare Workers de forma local con app.request de Hono. Comprueba una respuesta de salud del servicio, los ETag débiles y los errores en JSON.",
+      "seoDescription": "Prueba workers-hono-kit para Cloudflare Workers de forma local con app.request de Hono. Comprueba una respuesta de salud del servicio, los ETags débiles y los errores en JSON.",
       "slug": "quickstart",
       "file": "quickstart.md",
       "section": "Inicio rápido",

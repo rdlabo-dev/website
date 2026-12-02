@@ -19,7 +19,7 @@ Banner-Demo-Anzeigenblöcke dieses Plugins und seiner Demo:
 | Android | `ca-app-pub-3940256099942544/6300978111` |
 | iOS | `ca-app-pub-3940256099942544/2934735716` |
 
-Demo-IDs anderer Formate stehen in den oben verlinkten Google-Testanzeigen-Anleitungen. Sie können außerdem `isTesting: true` für Banner-, Interstitial-, belohnte und belohnte Interstitial-Anfragen setzen. App-Open-Anzeigen besitzen keine Option `isTesting`; übergeben Sie einen Demo-Anzeigenblock als `adId`.
+Demo-IDs anderer Formate stehen in den oben verlinkten Google-Testanzeigen-Anleitungen. Sie können außerdem `isTesting: true` für Banner-, Interstitial-, belohnte und belohnte Interstitial-Anfragen setzen. Anzeigen im Format App Open besitzen keine Option `isTesting`; übergeben Sie einen Demo-Anzeigenblock als `adId`.
 
 ## Testgeräte
 

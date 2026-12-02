@@ -51,7 +51,7 @@ const result = await FacebookLogin.login({
 });
 ```
 
-有限的登录令牌应该被后端系统验证为 OIDC 令牌。请不要将其视为 Graph API 的访问令牌。
+后端应以 OIDC 令牌的方式验证 Limited Login 令牌。请勿将其用作 Graph API 访问令牌。
 
 ## 当前令牌
 
@@ -77,7 +77,7 @@ const profile = await FacebookLogin.getProfile<{
 }>({ fields: ['id', 'email'] });
 ```
 
-这些字段必须被您的 Meta 应用允许使用，并且需要得到用户的授权。返回的对象中仅包含由 Graph API 返回的字段。在 iOS 平台上，这需要使用一个 Graph 访问令牌；使用默认的有限登录令牌则无法使用此功能。
+这些字段必须既在 Meta 应用允许的范围内，也已获得用户授权。结果对象仅包含 Graph API 返回的字段。在 iOS 上，此操作需要 Graph 访问令牌，默认的 Limited Login 令牌无法使用。
 
 ## 重新授权数据访问
 

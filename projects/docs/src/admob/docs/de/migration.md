@@ -35,7 +35,7 @@ Behandeln Sie Initialisierungsfehler, ohne den App-Start zu blockieren. Versuche
 
 ### iOS-Einnahmen werden nun in Mikroeinheiten angegeben
 
-Das Feld `valueMicros` meldet nun für Banner, Interstitial-, belohnte, belohnte Interstitial- und App-Open-Anzeigen korrekt Millionstel einer Währungseinheit. Beispielsweise ergab ein Wert von `0.0012` Währungseinheiten zuvor `0`, jetzt ergibt er `1200`. Android-Werte und Ereignisnamen bleiben unverändert.
+Das Feld `valueMicros` meldet nun für Banneranzeigen, Interstitials, Anzeigen mit Prämie, Interstitials mit Prämie und Anzeigen im Format App Open korrekt Millionstel einer Währungseinheit. Beispielsweise ergab ein Wert von `0.0012` Währungseinheiten zuvor `0`, jetzt ergibt er `1200`. Android-Werte und Ereignisnamen bleiben unverändert.
 
 Teilen Sie `valueMicros` auf beiden Plattformen durch `1_000_000`, um Währungseinheiten zu erhalten. Überprüfen Sie iOS-spezifische Korrekturen in Ihrer Analysepipeline. Frühere iOS-Werte wurden vor der Umrechnung abgeschnitten. Durch Multiplikation dieser gespeicherten Werte lassen sich die verlorenen Nachkommabeträge daher nicht wiederherstellen.
 

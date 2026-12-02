@@ -4,7 +4,7 @@ title: require-ion-error-text
 
 # @rdlabo/rules/require-ion-error-text
 
-Ionicの検証対象コントロールに `errorText` の供給元を要求します。Flat Configの `rdlabo.configs.recommended` に含まれます。
+Angular Signal Forms の検証に使う Ionic コントロールには、`errorText` の供給元が必要です。Flat Configの `rdlabo.configs.recommended` に含まれます。
 
 ## 検査対象
 

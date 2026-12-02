@@ -4,7 +4,7 @@ sourceRevision: "85f32ffe2725385a47b97cde37216eb654bd283d4e8c7c5466ce73cdd18ed3b
 ---
 ## 类型安全的存储
 
-只需一次性调用 Ionic 存储功能即可。`KitStorageService`会延迟初始化存储功能，所有公共操作都会等待该初始化完成后再进行。因此，在服务创建后立即进行的写入操作不会被丢弃。
+只需配置一次 Ionic Storage。`KitStorageService` 会按需初始化存储，所有公开操作都会等待初始化完成，因此即使在服务创建后立即写入，数据也不会丢失。
 
 ```ts
 import { importProvidersFrom, type ApplicationConfig } from '@angular/core';

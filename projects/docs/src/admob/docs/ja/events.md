@@ -54,7 +54,7 @@ await handle.remove();
 
 ## 形式ごとのガイド
 
-- [アプリ起動時広告](/docs/app-open)
+- [App Open Ads](/docs/app-open)
 - [バナー広告](/docs/banner)
 - [インタースティシャル広告](/docs/interstitial)
 - [リワード広告](/docs/rewarded)

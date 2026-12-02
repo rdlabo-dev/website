@@ -8,7 +8,7 @@ sourceRevision: "cfcf373aa24fcbb427525bd1e3ee2e765ce568a77b0577dddff91eb9df8d6b7
 
 Esta regla facilita la migración de Angular Reactive Forms a `@angular/forms/signals`. Reactive Forms requiere que `FormControl` y `FormGroup` mantengan un estado mutable, que a menudo se comparte entre componentes y servicios. Esto dificulta identificar dónde se origina un cambio. Signal Forms conserva el estado del formulario en Signals, de modo que el grafo de dependencias es explícito y reactivo por defecto.
 
-Utilice esta regla cuando quiera evitar que se introduzca nuevo código de formularios reactivos mientras el proyecto está adoptando Signal Forms.
+Utilice esta regla cuando quiera evitar que se introduzca nuevo código de Reactive Forms mientras el proyecto está adoptando Signal Forms.
 
 ## Detalles de la regla
 
@@ -66,7 +66,7 @@ Esta regla no tiene opciones.
 
 ## Cuándo habilitar la regla
 
-Se puede habilitar esta regla en proyectos Angular que hayan adoptado Signal Forms, o en proyectos que están migrando de los formularios reactivos. Es seguro habilitarla junto con `@rdlabo/rules/no-template-driven-forms`, para abarcar ambos estilos de formularios.
+Se puede habilitar esta regla en proyectos Angular que hayan adoptado Signal Forms, o en proyectos que están migrando desde Reactive Forms. Es seguro habilitarla junto con `@rdlabo/rules/no-template-driven-forms`, para abarcar ambos estilos de formularios.
 
 ## Consulta también
 

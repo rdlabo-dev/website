@@ -42,9 +42,9 @@
       <trans-unit id="webIntegrationTitle"><source>Web integration</source><target>Web連携</target></trans-unit>
       <trans-unit id="webIntegrationFeature"><source>Use the same plugin APIs with web frameworks and browsers alongside native apps.</source><target>ネイティブアプリと同じプラグインAPIをWebフレームワークやブラウザでも利用します。</target></trans-unit>
       <trans-unit id="identityHeadline"><source>Present Stripe Identity verification in Capacitor apps</source><target>CapacitorアプリでStripe Identityの本人確認を表示する</target></trans-unit>
-      <trans-unit id="identityOverview"><source>Use @capacitor-community/stripe-identity to present Stripe&apos;s identity verification sheet on native platforms and the web. Your app listens for result events; Stripe performs the verification.</source><target>@capacitor-community/stripe-identityを使い、ネイティブとWebでStripeの本人確認シートを表示します。アプリは結果イベントを受け取り、本人確認はStripeが実行します。</target></trans-unit>
+      <trans-unit id="identityOverview"><source>Use @capacitor-community/stripe-identity to present Stripe&apos;s identity verification sheet on native platforms and the web. Your app listens for result events; Stripe performs the verification.</source><target>@capacitor-community/stripe-identityを使い、ネイティブとWebでStripe の Identity Verification Sheet を表示します。アプリは結果イベントを受け取り、本人確認はStripeが実行します。</target></trans-unit>
       <trans-unit id="whatYouCanDo"><source>What you can do</source><target>できること</target></trans-unit>
-      <trans-unit id="identitySheetTitle"><source>Identity Verification Sheet</source><target>本人確認シート</target></trans-unit>
+      <trans-unit id="identitySheetTitle"><source>Identity Verification Sheet</source><target>Identity Verification Sheet</target></trans-unit>
       <trans-unit id="identitySheetFeature"><source>Create and present the verification sheet from Capacitor after your backend supplies the required session credentials.</source><target>バックエンドから必要なセッション認証情報を受け取り、Capacitorから本人確認シートを作成・表示します。</target></trans-unit>
       <trans-unit id="nativeWebTitle"><source>Native and web</source><target>ネイティブとWeb</target></trans-unit>
       <trans-unit id="nativeWebFeature"><source>Use one API across platforms. On the web, call initialize before creating and presenting the sheet.</source><target>プラットフォーム共通のAPIを使用します。Webではシート作成・表示前にinitializeを呼びます。</target></trans-unit>
@@ -67,7 +67,7 @@
       <trans-unit id="bannerAdsFeature"><source>Place adaptive or fixed-size banners at the top or bottom of the native view.</source><target>ネイティブビューの上部または下部に、アダプティブまたは固定サイズのバナーを表示します。</target></trans-unit>
       <trans-unit id="fullScreenAdsTitle"><source>Full-screen ads</source><target>フルスクリーン広告</target></trans-unit>
       <trans-unit id="fullScreenAdsFeature"><source>Prepare and show interstitial, rewarded, and rewarded interstitial ads.</source><target>インタースティシャル、リワード、リワード付きインタースティシャル広告を準備して表示します。</target></trans-unit>
-      <trans-unit id="appOpenAdsTitle"><source>App open ads</source><target>アプリ起動時広告</target></trans-unit>
+      <trans-unit id="appOpenAdsTitle"><source>App open ads</source><target>App Open Ads</target></trans-unit>
       <trans-unit id="appOpenAdsFeature"><source>Load and present ads when users bring your app to the foreground.</source><target>ユーザーがアプリをフォアグラウンドに戻したときに広告をロードして表示します。</target></trans-unit>
       <trans-unit id="consentControlsTitle"><source>Consent controls</source><target>同意管理</target></trans-unit>
       <trans-unit id="consentControlsFeature"><source>Use Google UMP and iOS tracking authorization APIs before requesting ads.</source><target>広告のリクエスト前にGoogle UMPとiOSのトラッキング許可APIを使います。</target></trans-unit>

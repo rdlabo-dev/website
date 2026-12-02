@@ -6,7 +6,7 @@ sourceRevision: "45b82441f56f83eac4ac2ab1424b2b591d51448727383b87d51c2f851fa5c0e
 
 > Exige que las llamadas a `presentModal` estén dentro de una función de lanzamiento `launch*`.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 Los modales y las hojas de datos deben presentarse a través de una función especializada que se exporta desde la página objetivo. Esto permite que los sitios de llamada estén separados de los detalles de construcción del modal, y también garantiza que la API de modal sea consistente en toda la aplicación. Esta regla asegura que `presentModal` (u otros métodos de presentación configurados) solo se utilicen dentro de funciones cuyos nombres coincidan con un patrón específico.
 

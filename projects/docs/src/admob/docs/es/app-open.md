@@ -56,4 +56,4 @@ Utiliza el evento `Closed` para reanudar el flujo de la aplicación y empezar a 
 
 Cuando no se pasa ningún `adId` a `showAppOpen()` o `isAppOpenLoaded()`, se selecciona el anuncio que se haya cargado recientemente. Para obtener una lista de los eventos relacionados con los anuncios, consulte [Ad Events](https://docs.rdlabo.dev/projects/capacitor-admob/docs/events).
 
-Los anuncios de apertura de aplicación caducan cuatro horas después de su carga. Si el anuncio ha caducado, `isAppOpenLoaded()` devuelve `{ value: false }`. Vuelve a llamar a `loadAppOpen()` para cargar uno nuevo antes de mostrarlo.
+Los anuncios App Open caducan cuatro horas después de su carga. Si el anuncio ha caducado, `isAppOpenLoaded()` devuelve `{ value: false }`. Vuelve a llamar a `loadAppOpen()` para cargar uno nuevo antes de mostrarlo.

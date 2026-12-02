@@ -90,7 +90,7 @@ Initialisiert das Google Mobile Ads SDK.
 trackingAuthorizationStatus() => Promise<TrackingAuthorizationStatusInterface>
 ```
 
-Liefert unter iOS 14 und neuer den aktuellen App-Tracking-Transparency-Autorisierungsstatus.
+Liefert unter iOS 14 und neuer den aktuellen Autorisierungsstatus für App Tracking Transparency.
 Auf älteren iOS-Versionen, Android und im Web wird `authorized` zurückgegeben.
 
 **Rückgabe:** <code>Promise&lt;<a href="#trackingauthorizationstatusinterface">TrackingAuthorizationStatusInterface</a>&gt;</code>
@@ -106,7 +106,7 @@ Auf älteren iOS-Versionen, Android und im Web wird `authorized` zurückgegeben.
 requestTrackingAuthorization() => Promise<void>
 ```
 
-Fordert unter iOS 14 und neuer die App-Tracking-Transparency-Autorisierung an.
+Fordert unter iOS 14 und neuer die Autorisierung für App Tracking Transparency an.
 Auf älteren iOS-Versionen, Android und im Web wird der Aufruf ohne Aktion aufgelöst.
 
 **Seit:** 5.2.0
@@ -154,7 +154,7 @@ Teilt dem Google Mobile Ads SDK die Audiolautstärke der Anwendung mit.
 loadAppOpen(options: AppOpenAdOptions) => Promise<AdLoadInfo>
 ```
 
-Lädt eine App-Open-Anzeige und gibt die Kennung des geladenen Anzeigenblocks zurück.
+Lädt eine Anzeige im Format App Open und gibt die Kennung des geladenen Anzeigenblocks zurück.
 
 | Parameter         | Typ                                                          |
 | ------------- | ------------------------------------------------------------- |
@@ -171,7 +171,7 @@ Lädt eine App-Open-Anzeige und gibt die Kennung des geladenen Anzeigenblocks zu
 showAppOpen(options?: AdShowOptions | undefined) => Promise<void>
 ```
 
-Zeigt eine geladene App-Open-Anzeige an.
+Zeigt eine geladene Anzeige im Format App Open an.
 
 | Parameter         | Typ                                                    | Beschreibung                                                                            |
 | ------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -186,7 +186,7 @@ Zeigt eine geladene App-Open-Anzeige an.
 isAppOpenLoaded(options?: AdShowOptions | undefined) => Promise<{ value: boolean; }>
 ```
 
-Prüft, ob eine App-Open-Anzeige geladen ist.
+Prüft, ob eine Anzeige im Format App Open geladen ist.
 
 | Parameter         | Typ                                                    | Beschreibung                                                                            |
 | ------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -203,7 +203,7 @@ Prüft, ob eine App-Open-Anzeige geladen ist.
 addListener(eventName: AppOpenAdPluginEvents.Loaded, listenerFunc: (info: AdLoadInfo) => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für das Laden von App-Open-Anzeigen.
+Registriert einen Listener für das Laden von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -221,7 +221,7 @@ Registriert einen Listener für das Laden von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.FailedToLoad, listenerFunc: (error: AdMobError) => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für Ladefehler von App-Open-Anzeigen.
+Registriert einen Listener für Ladefehler von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -239,7 +239,7 @@ Registriert einen Listener für Ladefehler von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.Opened, listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für das Öffnen von App-Open-Anzeigen.
+Registriert einen Listener für das Öffnen von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -257,7 +257,7 @@ Registriert einen Listener für das Öffnen von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.Closed, listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für das Schließen von App-Open-Anzeigen.
+Registriert einen Listener für das Schließen von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -275,7 +275,7 @@ Registriert einen Listener für das Schließen von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.FailedToShow, listenerFunc: (error: AdMobError) => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für Anzeigefehler von App-Open-Anzeigen.
+Registriert einen Listener für Anzeigefehler von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -293,7 +293,7 @@ Registriert einen Listener für Anzeigefehler von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.AdImpression, listenerFunc: (data: AdMobRevenueData) => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für Erlösereignisse auf Impressionsebene bei App-Open-Anzeigen.
+Registriert einen Listener für Erlösereignisse auf Impressionsebene bei Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -1120,7 +1120,7 @@ Registriert einen Listener für Erlösereignisse auf Impressionsebene bei Reward
 
 #### TrackingAuthorizationStatusInterface
 
-Aktueller App-Tracking-Transparency-Autorisierungsstatus unter iOS.
+Aktueller Autorisierungsstatus für App Tracking Transparency unter iOS.
 
 | Eigenschaft         | Typ                                                                     | Beschreibung                                                     |
 | ------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------- |
@@ -1152,11 +1152,11 @@ Nach dem erfolgreichen Laden einer Anzeige zurückgegebene Informationen.
 
 #### AppOpenAdOptions
 
-Optionen zum Laden einer App-Open-Anzeige.
+Optionen zum Laden einer Anzeige im Format App Open.
 
 | Eigenschaft       | Typ                | Beschreibung                      |
 | ---------- | ------------------- | -------------------------------- |
-| **`adId`** | <code>string</code> | Kennung des zu ladenden App-Open-Anzeigenblocks. |
+| **`adId`** | <code>string</code> | Kennung des zu ladenden Anzeigenblocks für App Open. |
 
 
 #### AdShowOptions
@@ -1341,11 +1341,11 @@ Wählt aus T eine Menge von Properties, deren Schlüssel in der Union K enthalte
 
 | Member            | Wert                                | Beschreibung                                                           |
 | ------------------ | ------------------------------------ | --------------------------------------------------------------------- |
-| **`Loaded`**       | <code>'appOpenAdLoaded'</code>       | Wird ausgelöst, wenn eine App-Open-Anzeige geladen wurde.                                 |
-| **`FailedToLoad`** | <code>'appOpenAdFailedToLoad'</code> | Wird ausgelöst, wenn eine App-Open-Anzeige nicht geladen werden kann.                              |
-| **`Opened`**       | <code>'appOpenAdOpened'</code>       | Wird ausgelöst, wenn eine App-Open-Anzeige angezeigt wird.                                   |
-| **`Closed`**       | <code>'appOpenAdClosed'</code>       | Wird ausgelöst, wenn eine App-Open-Anzeige geschlossen wird.                               |
-| **`FailedToShow`** | <code>'appOpenAdFailedToShow'</code> | Wird ausgelöst, wenn eine geladene App-Open-Anzeige nicht angezeigt werden kann.                        |
+| **`Loaded`**       | <code>'appOpenAdLoaded'</code>       | Wird ausgelöst, wenn eine Anzeige im Format App Open geladen wurde.                                 |
+| **`FailedToLoad`** | <code>'appOpenAdFailedToLoad'</code> | Wird ausgelöst, wenn eine Anzeige im Format App Open nicht geladen werden kann.                              |
+| **`Opened`**       | <code>'appOpenAdOpened'</code>       | Wird ausgelöst, wenn eine Anzeige im Format App Open angezeigt wird.                                   |
+| **`Closed`**       | <code>'appOpenAdClosed'</code>       | Wird ausgelöst, wenn eine Anzeige im Format App Open geschlossen wird.                               |
+| **`FailedToShow`** | <code>'appOpenAdFailedToShow'</code> | Wird ausgelöst, wenn eine geladene Anzeige im Format App Open nicht angezeigt werden kann.                        |
 | **`AdImpression`** | <code>'appOpenAdImpression'</code>   | Liefert Erlösdaten auf Impressionsebene, wenn ein bezahltes Anzeigenereignis erfasst wird. |
 
 

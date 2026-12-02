@@ -4,12 +4,12 @@ sourceRevision: "634df1ca463476c9a36b8f7943cb84cea739f3681507aed15fefa839a5357ae
 ---
 # @rdlabo/rules/signal-use-as-signal
 
-> Ce plugin vérifie que les Signals sont utilisés comme des Signals.
+> Ce plugin vérifie que chaque signal est utilisé en tant que signal.
 >
 > - ⭐️ Cette règle figure dans le Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 > - ✒️ L’option `--fix` de la [ligne de commande](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) peut corriger automatiquement certains problèmes signalés par cette règle.
 
-Les Signals Angular sont des fonctions de lecture. Leur lecture exige `()` et leur écriture doit passer par `.set()` ou `.update()`. Cette règle détecte le code qui traite une variable Signal comme une valeur ordinaire et peut corriger automatiquement de nombreuses erreurs courantes.
+Les Angular Signals sont des fonctions de lecture. Leur lecture exige `()` et leur écriture doit passer par `.set()` ou `.update()`. Cette règle détecte le code qui traite une variable Signal comme une valeur ordinaire et peut corriger automatiquement de nombreuses erreurs courantes.
 
 ## Détails de la règle
 

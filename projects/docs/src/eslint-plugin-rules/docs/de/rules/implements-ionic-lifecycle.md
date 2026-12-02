@@ -84,7 +84,7 @@ Diese Regel besitzt keine Optionen.
 
 ## Wann die Regel aktiviert werden sollte
 
-Aktivieren Sie diese Regel in jedem Ionic-Angular-Projekt. Sie hält die `implements`-Klausel beim Hinzufügen, Umbenennen oder Entfernen von Lebenszyklusmethoden korrekt und eignet sich gut für `--fix`.
+Aktivieren Sie diese Regel in jedem Projekt mit Ionic Angular. Sie hält die `implements`-Klausel beim Hinzufügen, Umbenennen oder Entfernen von Lebenszyklusmethoden korrekt und eignet sich gut für `--fix`.
 
 ## Implementierung
 

@@ -6,7 +6,7 @@ sourceRevision: "91dfbf9d247faa8bc6876225074b25038093474901c019dac8012a7a7c7001c
 
 > No se permiten métodos que no pertenezcan al ciclo de vida en `@Component`. Los métodos permitidos dentro del ciclo de vida provienen de `implements` (las propiedades sí son permitidas).
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 Esta regla limita las responsabilidades del componente a los hooks del ciclo de vida, los controladores que delegan los eventos y las propiedades de vista de solo lectura. La lógica de negocio debe residir en un ViewModel accesible desde la propiedad `vm` del componente.
 

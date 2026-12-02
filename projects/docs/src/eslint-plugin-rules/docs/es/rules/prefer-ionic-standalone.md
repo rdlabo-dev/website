@@ -6,8 +6,8 @@ sourceRevision: "8b3b82fe714e620b65d64a5fdcdaf20773d4b8ba55aee5e2f50e037fc23005f
 
 > Se recomienda utilizar la API independiente de Ionic 9. Se prohíbe el uso de IonicModule y de los puntos de entrada basados en NgModule, ya que estos son obsoletos.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
-> - La opción `--fix` en la [linda de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - La opción `--fix` en la [línea de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
 
 Ionic 9 exporta componentes Angular independientes desde `@ionic/angular`. Esta regla permite que las aplicaciones sigan funcionando a través de esa API, al rechazar los puntos de entrada obsoletos como `@ionic/angular/standalone`, el punto de entrada basado en NgModule, `@ionic/angular/lazy`, y también a `IonicModule` en sí.
 

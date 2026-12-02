@@ -4,11 +4,11 @@ sourceRevision: "ffaf0feb66ec1a4c08453cdd3ae11e185d8864fe62d661f0267739fca7c4b25
 ---
 # @rdlabo/rules/signal-use-as-signal-template
 
-> Verlangt () beim Zugriff auf Angular-Signals in Templates
+> Verlangt () beim Zugriff auf Angular Signals in Templates
 >
 > - ⭐️ Diese Regel ist in der Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) enthalten.
 
-Angular-Signals sind Funktionen. In einem Template muss ein Signal mit `()` aufgerufen werden, um seinen aktuellen Wert zu lesen. Das Vergessen der Klammern ist ein häufiger Fehler bei der Migration von RxJS-`BehaviorSubject` oder von `model()`-Inputs. Diese Regel erkennt Signal-Bezeichner in Angular-Templates und meldet direkte Lesezugriffe wie `{{ count }}` oder `[hidden]="count"`.
+Angular Signals sind Funktionen. In einem Template muss ein Signal mit `()` aufgerufen werden, um seinen aktuellen Wert zu lesen. Das Vergessen der Klammern ist ein häufiger Fehler bei der Migration von RxJS-`BehaviorSubject` oder von `model()`-Inputs. Diese Regel erkennt Signal-Bezeichner in Angular-Templates und meldet direkte Lesezugriffe wie `{{ count }}` oder `[hidden]="count"`.
 
 ## Einzelheiten der Regel
 

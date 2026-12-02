@@ -87,7 +87,7 @@ Guarde cualquier otro tipo que su proyecto ya utilice. Se trata de una entrada q
 
 Esta integración está pendiente de verificación. Su objetivo es llevar a Capacitor una **aplicación Angular SSR que ya esté desplegada en Cloudflare Workers**, conservando su renderizado, enrutamiento e hidratación. Antes de poder anunciar la compatibilidad hacen falta una configuración específica del punto de entrada del Worker y un ejemplo que supere las pruebas de aceptación.
 
-El soporte de Vite o Esbuild por sí solo no garantiza el soporte para Angular SSR. La integración de un frontend separado, que solo utiliza la función Fetch, representa un caso de uso diferente.
+El soporte de Vite o esbuild por sí solo no garantiza el soporte para Angular SSR. La integración de un frontend separado, que solo utiliza la función Fetch, representa un caso de uso diferente.
 
 ## Herramientas
 

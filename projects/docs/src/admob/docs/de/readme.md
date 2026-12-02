@@ -50,7 +50,7 @@ Erstellt mit [contributors-img](https://contrib.rocks).
 | Banner | Interstitial | Anzeige mit Prämie |
 | :----: | :----------: | :----: |
 | <img src="demo/screenshots/ios_banner.webp" alt="Testanzeige (Banner) unter iOS" width="240" /> | <img src="demo/screenshots/ios_interstitial.webp" alt="Testanzeige (Interstitial) unter iOS" width="240" /> | <img src="demo/screenshots/ios_reward.webp" alt="Testanzeige (mit Prämie) unter iOS" width="240" /> |
-| **App Open** | **Native Anzeigen** | |
+| **App Open** | **Native Ads** | |
 | <img src="demo/screenshots/ios_open.webp" alt="Testanzeige (App Open) unter iOS" width="240" /> | <img src="demo/screenshots/ios_native.webp" alt="Native Testanzeige im Demo-Feed unter iOS" width="240" /> | |
 
 #### Android
@@ -58,14 +58,14 @@ Erstellt mit [contributors-img](https://contrib.rocks).
 | Banner | Interstitial | Anzeige mit Prämie |
 | :----: | :----------: | :----: |
 | <img src="demo/screenshots/md_banner.webp" alt="Testanzeige (Banner) unter Android" width="240" /> | <img src="demo/screenshots/md_interstitial.webp" alt="Testanzeige (Interstitial) unter Android" width="240" /> | <img src="demo/screenshots/md_reward.webp" alt="Testanzeige (mit Prämie) unter Android" width="240" /> |
-| **App Open** | **Native Anzeigen** | |
+| **App Open** | **Native Ads** | |
 | <img src="demo/screenshots/md_open.webp" alt="Testanzeige (App Open) unter Android" width="240" /> | <img src="demo/screenshots/md_native.webp" alt="Native Testanzeige im Demo-Feed unter Android" width="240" /> | |
 
 <!-- /rdlabo-docs-omit -->
 
 ## Überblick
 
-Capacitor-Community-Plugin für natives AdMob. Dieses Plugin kapselt das Google Mobile Ads SDK für iOS und Android, sodass Sie Banner-, Interstitial-, belohnte, belohnte Interstitial- und App-Open-Anzeigen in Capacitor-Anwendungen darstellen können. Es deckt außerdem die Einwilligung über Google User Messaging Platform (UMP) und Hilfsfunktionen für App Tracking Transparency unter iOS ab.
+Capacitor-Community-Plugin für natives AdMob. Dieses Plugin kapselt das Google Mobile Ads SDK für iOS und Android, sodass Sie Banneranzeigen, Interstitials, Anzeigen mit Prämie, Interstitials mit Prämie und Anzeigen im Format App Open in Capacitor-Anwendungen darstellen können. Es deckt außerdem die Einwilligung über Google User Messaging Platform (UMP) und Hilfsfunktionen für App Tracking Transparency unter iOS ab.
 
 ## Installation
 
@@ -195,7 +195,7 @@ Erwartetes Ergebnis: Bei `canRequestAds` true erscheint ein Google-Testbanner am
 | Eine Vollbildanzeige an einer natürlichen Unterbrechung ohne Belohnung zeigen | Interstitial              | [Interstitial-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial) |
 | Eine gezielte Erfahrung mit Belohnung anbieten                             | Belohnte Anzeige                  | [Rewarded-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
 | Eine Belohnung an einem natürlichen Übergang anbieten                            | Belohntes Interstitial     | [Rewarded-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
-| Das Öffnen der Anwendung monetarisieren                                   | App Open                  | [App-Open-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)         |
+| Das Öffnen der Anwendung monetarisieren                                   | App Open                  | [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)         |
 
 ## Dokumentation
 
@@ -209,7 +209,7 @@ Beginnen Sie mit der obigen [Installation](/docs/readme#installation), dann mit 
 - Vollbildanzeigen:
   - [Interstitial-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial) — Laden, Anzeigen und mehrere vorbereitete Anzeigen.
   - [Belohnte Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded) — belohnte Videos, belohnte Interstitials und serverseitige Verifizierung.
-- [App-Open-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open) — Laden und Anzeigen beim Wechsel in den Vordergrund.
+- [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open) — Laden und Anzeigen beim Wechsel in den Vordergrund.
 - [Anzeigenereignisse](https://docs.rdlabo.dev/projects/capacitor-admob/docs/events) — gemeinsame Lebenszyklusereignisse, Fehler und Umsatzdaten.
 - [Migrationsleitfaden](https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration) — Aktualisierungsschritte und Verhaltensänderungen in v8.2.0 und früheren Versionen.
 
@@ -311,7 +311,7 @@ Initialisiert das Google Mobile Ads SDK.
 trackingAuthorizationStatus() => Promise<TrackingAuthorizationStatusInterface>
 ```
 
-Liefert unter iOS 14 und neuer den aktuellen App-Tracking-Transparency-Autorisierungsstatus.
+Liefert unter iOS 14 und neuer den aktuellen Autorisierungsstatus für App Tracking Transparency.
 Auf älteren iOS-Versionen, Android und im Web wird `authorized` zurückgegeben.
 
 **Rückgabe:** <code>Promise&lt;<a href="#trackingauthorizationstatusinterface">TrackingAuthorizationStatusInterface</a>&gt;</code>
@@ -327,7 +327,7 @@ Auf älteren iOS-Versionen, Android und im Web wird `authorized` zurückgegeben.
 requestTrackingAuthorization() => Promise<void>
 ```
 
-Fordert unter iOS 14 und neuer die App-Tracking-Transparency-Autorisierung an.
+Fordert unter iOS 14 und neuer die Autorisierung für App Tracking Transparency an.
 Auf älteren iOS-Versionen, Android und im Web wird der Aufruf ohne Aktion aufgelöst.
 
 **Seit:** 5.2.0
@@ -375,7 +375,7 @@ Teilt dem Google Mobile Ads SDK die Audiolautstärke der Anwendung mit.
 loadAppOpen(options: AppOpenAdOptions) => Promise<AdLoadInfo>
 ```
 
-Lädt eine App-Open-Anzeige und gibt die Kennung des geladenen Anzeigenblocks zurück.
+Lädt eine Anzeige im Format App Open und gibt die Kennung des geladenen Anzeigenblocks zurück.
 
 | Parameter         | Typ                                                          |
 | ------------- | ------------------------------------------------------------- |
@@ -392,7 +392,7 @@ Lädt eine App-Open-Anzeige und gibt die Kennung des geladenen Anzeigenblocks zu
 showAppOpen(options?: AdShowOptions | undefined) => Promise<void>
 ```
 
-Zeigt eine geladene App-Open-Anzeige an.
+Zeigt eine geladene Anzeige im Format App Open an.
 
 | Parameter         | Typ                                                    | Beschreibung                                                                            |
 | ------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -407,7 +407,7 @@ Zeigt eine geladene App-Open-Anzeige an.
 isAppOpenLoaded(options?: AdShowOptions | undefined) => Promise<{ value: boolean; }>
 ```
 
-Prüft, ob eine App-Open-Anzeige geladen ist.
+Prüft, ob eine Anzeige im Format App Open geladen ist.
 
 | Parameter         | Typ                                                    | Beschreibung                                                                            |
 | ------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -424,7 +424,7 @@ Prüft, ob eine App-Open-Anzeige geladen ist.
 addListener(eventName: AppOpenAdPluginEvents.Loaded, listenerFunc: (info: AdLoadInfo) => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für das Laden von App-Open-Anzeigen.
+Registriert einen Listener für das Laden von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -442,7 +442,7 @@ Registriert einen Listener für das Laden von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.FailedToLoad, listenerFunc: (error: AdMobError) => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für Ladefehler von App-Open-Anzeigen.
+Registriert einen Listener für Ladefehler von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -460,7 +460,7 @@ Registriert einen Listener für Ladefehler von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.Opened, listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für das Öffnen von App-Open-Anzeigen.
+Registriert einen Listener für das Öffnen von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -478,7 +478,7 @@ Registriert einen Listener für das Öffnen von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.Closed, listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für das Schließen von App-Open-Anzeigen.
+Registriert einen Listener für das Schließen von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -496,7 +496,7 @@ Registriert einen Listener für das Schließen von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.FailedToShow, listenerFunc: (error: AdMobError) => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für Anzeigefehler von App-Open-Anzeigen.
+Registriert einen Listener für Anzeigefehler von Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -514,7 +514,7 @@ Registriert einen Listener für Anzeigefehler von App-Open-Anzeigen.
 addListener(eventName: AppOpenAdPluginEvents.AdImpression, listenerFunc: (data: AdMobRevenueData) => void) => Promise<PluginListenerHandle>
 ```
 
-Registriert einen Listener für Erlösereignisse auf Impressionsebene bei App-Open-Anzeigen.
+Registriert einen Listener für Erlösereignisse auf Impressionsebene bei Anzeigen im Format App Open.
 
 | Parameter              | Typ                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -1341,7 +1341,7 @@ Registriert einen Listener für Erlösereignisse auf Impressionsebene bei Reward
 
 #### TrackingAuthorizationStatusInterface
 
-Aktueller App-Tracking-Transparency-Autorisierungsstatus unter iOS.
+Aktueller Autorisierungsstatus für App Tracking Transparency unter iOS.
 
 | Eigenschaft         | Typ                                                                     | Beschreibung                                                     |
 | ------------ | ------------------------------------------------------------------------ | --------------------------------------------------------------- |
@@ -1373,11 +1373,11 @@ Nach dem erfolgreichen Laden einer Anzeige zurückgegebene Informationen.
 
 #### AppOpenAdOptions
 
-Optionen zum Laden einer App-Open-Anzeige.
+Optionen zum Laden einer Anzeige im Format App Open.
 
 | Eigenschaft       | Typ                | Beschreibung                      |
 | ---------- | ------------------- | -------------------------------- |
-| **`adId`** | <code>string</code> | Kennung des zu ladenden App-Open-Anzeigenblocks. |
+| **`adId`** | <code>string</code> | Kennung des zu ladenden Anzeigenblocks für App Open. |
 
 
 #### AdShowOptions
@@ -1562,11 +1562,11 @@ Wählt aus T eine Menge von Properties, deren Schlüssel in der Union K enthalte
 
 | Member            | Wert                                | Beschreibung                                                           |
 | ------------------ | ------------------------------------ | --------------------------------------------------------------------- |
-| **`Loaded`**       | <code>'appOpenAdLoaded'</code>       | Wird ausgelöst, wenn eine App-Open-Anzeige geladen wurde.                                 |
-| **`FailedToLoad`** | <code>'appOpenAdFailedToLoad'</code> | Wird ausgelöst, wenn eine App-Open-Anzeige nicht geladen werden kann.                              |
-| **`Opened`**       | <code>'appOpenAdOpened'</code>       | Wird ausgelöst, wenn eine App-Open-Anzeige angezeigt wird.                                   |
-| **`Closed`**       | <code>'appOpenAdClosed'</code>       | Wird ausgelöst, wenn eine App-Open-Anzeige geschlossen wird.                               |
-| **`FailedToShow`** | <code>'appOpenAdFailedToShow'</code> | Wird ausgelöst, wenn eine geladene App-Open-Anzeige nicht angezeigt werden kann.                        |
+| **`Loaded`**       | <code>'appOpenAdLoaded'</code>       | Wird ausgelöst, wenn eine Anzeige im Format App Open geladen wurde.                                 |
+| **`FailedToLoad`** | <code>'appOpenAdFailedToLoad'</code> | Wird ausgelöst, wenn eine Anzeige im Format App Open nicht geladen werden kann.                              |
+| **`Opened`**       | <code>'appOpenAdOpened'</code>       | Wird ausgelöst, wenn eine Anzeige im Format App Open angezeigt wird.                                   |
+| **`Closed`**       | <code>'appOpenAdClosed'</code>       | Wird ausgelöst, wenn eine Anzeige im Format App Open geschlossen wird.                               |
+| **`FailedToShow`** | <code>'appOpenAdFailedToShow'</code> | Wird ausgelöst, wenn eine geladene Anzeige im Format App Open nicht angezeigt werden kann.                        |
 | **`AdImpression`** | <code>'appOpenAdImpression'</code>   | Liefert Erlösdaten auf Impressionsebene, wenn ein bezahltes Anzeigenereignis erfasst wird. |
 
 

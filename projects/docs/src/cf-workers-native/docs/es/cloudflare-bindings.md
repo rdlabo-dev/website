@@ -161,12 +161,12 @@ El nivel de aplicación “worker” es Miniflare `5.20261012.0-beta`. La fecha 
 - `npm run test:cloudflare-bindings`, en `demo`, comprueba HTTP, RPC y el almacenamiento con un Durable Object real en workerd, el rechazo de solicitudes no autorizadas sin cambios de estado, ASSETS remoto, los artefactos de Vite y esbuild, los modos directo y Worker en Chromium y WebKit, el enrutamiento con prioridad al Worker o a los recursos y el arranque de Vite en desarrollo. Las solicitudes llegan a un servidor HTTPS local real. El servidor de prueba deshabilita la caché HTTP del navegador para observar respuestas condicionales 304. Las respuestas a solicitudes Range se comparan con las de la misma solicitud enviada directamente a workerd. Se comprueba el reenvío sin reproducir la caché de Cloudflare en el cliente.
 - Cloud AI, los índices y Workflows se verifican como nombres de servicios para el envío por HTTP. Las pruebas no emulan sus API ni utilizan servicios de pago reales. Los contratos del transporte nativo se comparten con los servicios remotos existentes.
 
-La API de Cache, HTMLRewriter y los archivos ASSETS son componentes incompletos y no completamente desarrollados. El paquete no los activa en las alias ni en las exportaciones utilizadas en la producción.
+Cache API, HTMLRewriter y los archivos ASSETS son componentes incompletos y no completamente desarrollados. El paquete no los activa en las alias ni en las exportaciones utilizadas en la producción.
 
 ## Referencias
 
 - [Configuración Wrangler](https://developers.cloudflare.com/workers/wrangler/configuration/)
 - [Activos vinculados y enrutados](https://developers.cloudflare.com/workers/static-assets/binding/)
 - [Durable Objects](https://developers.cloudflare.com/durable-objects/)
-- [Enlaces de búsqueda con IA](https://developers.cloudflare.com/workers/runtime-apis/bindings/ai-search/)
+- [Bindings de AI Search](https://developers.cloudflare.com/workers/runtime-apis/bindings/ai-search/)
 - [Rate Limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)

@@ -11,9 +11,9 @@ Complete la [configuración](https://docs.rdlabo.dev/projects/capacitor-facebook
 | Método                             | Android                 | iOS       | Web       |
 | ---------------------------------- | ----------------------- | --------- | --------- |
 | `logEvent`                         | Compatible               | Compatible | Compatible |
-| `setAutoLogAppEventsEnabled`       | La promesa permanece pendiente | Compatible | Sin efecto     |
+| `setAutoLogAppEventsEnabled`       | La Promise permanece pendiente | Compatible | Sin efecto     |
 | `setAdvertiserTrackingEnabled`     | Sin implementar         | Compatible | Sin efecto     |
-| `setAdvertiserIDCollectionEnabled` | La promesa permanece pendiente | Compatible | Sin efecto     |
+| `setAdvertiserIDCollectionEnabled` | La Promise permanece pendiente | Compatible | Sin efecto     |
 
 ## Registra un evento
 

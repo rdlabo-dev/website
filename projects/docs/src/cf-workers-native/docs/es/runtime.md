@@ -6,7 +6,7 @@ sourceRevision: "3d5fb004c7011cd527e3a2e1bce736421505572bfb659489f3ed289a083bb45
 
 El despacho según los enlaces de la nube determina si una solicitud se ejecuta en local o en remoto. La opción `prefer` elige qué entorno JavaScript local utilizar. Un Dedicated Web Worker local se ejecuta en el dispositivo, fuera de Cloudflare.
 
-## Integración limitada a fetch
+## Integración limitada a Fetch
 
 Para un frontend ya existente que utiliza las API de Worker, configure el Worker en la versión [Capacitor](build-setup.md). Deje de lado la opción `render`. Inicialice el Worker antes de montar la interfaz del usuario.
 
@@ -25,7 +25,7 @@ La interfaz mantiene sus llamadas habituales a Fetch. Las solicitudes coincident
 
 ## Preferencia de ejecución
 
-El valor predeterminado `prefer: "worker"` activa el uso del Worker dedicado cuando este esté disponible. En este caso, el `env` contiene solo datos simples. Si el Worker no está disponible, su constructor genera un error de tipo SecurityError/NotSupportedError. De lo contrario, si el `env` contiene métodos/prototipos/accessadores personalizados (como enlaces de tipo KV locales), se seleccionará la ejecución directa antes de procesar cualquier solicitud. El valor `prefer: "direct"` carga el módulo directamente, sin crear un Worker. La ejecución directa siempre es la opción disponible; un error en un módulo o en la aplicación no significa que el módulo no esté disponible.
+El valor predeterminado `prefer: "worker"` inicia un Dedicated Web Worker si está disponible y el `env` inicial solo contiene datos simples. Si Worker no existe, si su constructor devuelve SecurityError o NotSupportedError, o si `env` contiene métodos, prototipos personalizados o accesores (como los bindings locales de KV), se elige la ejecución directa antes de gestionar la primera solicitud. Con `prefer: "direct"` se carga el módulo directo sin crear un Worker. La ejecución directa siempre está disponible como base. Un error del módulo o de la aplicación no indica que ese modo no esté disponible.
 
 Espera a `runtime.ready` y consulta `runtime.execution` (`"worker"` o `"direct"`) para conocer el modo elegido. El código de ejecución directa solo se importa dinámicamente cuando se selecciona ese modo. La selección se hace una vez. Los fallos del script de arranque y los errores de las solicitudes se notifican sin repetir la operación en el otro entorno. No se detectan automáticamente todas las API de Workers incompatibles. Los cambios posteriores en `env` no alteran la selección. El modo Worker acepta de forma conservadora valores primitivos, objetos ordinarios y arrays, incluso con ciclos, sin propiedades personalizadas no enumerables ni prototipos nulos. Otros tipos compatibles con la clonación estructurada también seleccionan actualmente el modo directo.
 
@@ -33,7 +33,7 @@ Espera a `runtime.ready` y consulta `runtime.execution` (`"worker"` o `"direct"`
 
 Durante la instalación se intercepta fetch de forma síncrona. En modo Worker las solicitudes esperan el arranque. Las solicitudes coincidentes que lleguen mientras se carga el módulo directo se rechazan explícitamente para evitar interbloqueos por un await en el nivel superior. Espera a `runtime.ready` antes de iniciar las solicitudes de la interfaz. Mientras se carga el módulo directo, se rechazan tanto las llamadas de inicialización como las simultáneas de la interfaz: el entorno no puede distinguirlas. `await runtime.ready` permite saber si el arranque ha funcionado antes de mostrar la interfaz. `await workersCapacitor(...)` **no** espera al arranque del Worker.
 
-Se admite solo una instalación; `await runtime.dispose()` restaura la operación de búsqueda, termina el Worker Dedicado y espera a que se realice la limpieza asincrónica cuando sea necesario. La terminación rechaza las llamadas locales o la lectura de datos que aún no se han completado, y libera el seguimiento en segundo plano.
+Se admite solo una instalación; `await runtime.dispose()` restaura la operación de búsqueda, termina el Dedicated Worker y espera a que se realice la limpieza asincrónica cuando sea necesario. La terminación rechaza las llamadas locales o la lectura de datos que aún no se han completado, y libera el seguimiento en segundo plano.
 
 ## Fuentes explícitas del Worker
 
@@ -78,7 +78,7 @@ Para `baseURL: "https://api.example.com/api/"` y una aplicación alojada en `htt
 
 Para la ejecución local, el punto final es la URL que recibe el Handler de obtención de datos del Worker. No se envía ninguna solicitud HTTP al servidor correspondiente.
 
-La ruta de `baseURL` delimita la interceptación. **No se añade** a las rutas solicitadas. Las rutas relativas se resuelven primero respecto de `document.baseURI` (incluido `<base href>`). Sin un documento, se usa location. Las URL de la misma aplicación que quedan dentro del ámbito, incluido `capacitor://localhost` en iOS, se reasignan al origen base. Un error local 404, 500 o una excepción no se reintentan a través de la red. En el modo limitado a fetch, el adaptador no intercepta la navegación de la interfaz, XHR, imágenes ni otros WebView. Con `render`, un [puente nativo de documentos](native-rendering-api.md) independiente gestiona la navegación, los formularios y las solicitudes de recursos admitidos.
+La ruta de `baseURL` delimita la interceptación. **No se añade** a las rutas solicitadas. Las rutas relativas se resuelven primero respecto de `document.baseURI` (incluido `<base href>`). Sin un documento, se usa location. Las URL de la misma aplicación que quedan dentro del ámbito, incluido `capacitor://localhost` en iOS, se reasignan al origen base. Un error local 404, 500 o una excepción no se reintentan a través de la red. En el modo limitado a Fetch, el adaptador no intercepta la navegación de la interfaz, XHR, imágenes ni otros WebView. Con `render`, un [puente nativo de documentos](native-rendering-api.md) independiente gestiona la navegación, los formularios y las solicitudes de recursos admitidos.
 
 ## Compatibilidad y limitaciones
 
@@ -106,7 +106,7 @@ Consulte [compatibilidades y limitaciones](compatibility.md) para obtener inform
 
 Consulte las [instrucciones de seguridad de integración](integration.md) para obtener información sobre los límites entre el cliente y el servidor, así como sobre los controles relacionados con la migración.
 
-Con una importación directa de un Worker, las sub-solicitudes correspondientes a ese Worker pueden volver a entrar en el controlador de UI. En Capacitor, las solicitudes HTTP(S) salientes utilizan el transporte nativo empaquetado, incluso cuando se envían desde un Worker dedicado. Este transporte maneja encabezados, redirecciones y bytes de respuesta, sin tener que recurrir a las restricciones de CORS del navegador. En un navegador tradicional, las solicitudes salientes utilizan Fetch del navegador y quedan sujetas a sus restricciones de CORS y de encabezados. Ninguno de los modos de ejecución es capaz de aislarse de otro Workerd.
+Con una importación directa de un Worker, las sub-solicitudes correspondientes a ese Worker pueden volver a entrar en el controlador de UI. En Capacitor, las solicitudes HTTP(S) salientes utilizan el transporte nativo empaquetado, incluso cuando se envían desde un Dedicated Worker. Este transporte maneja encabezados, redirecciones y bytes de respuesta, sin tener que recurrir a las restricciones de CORS del navegador. En un navegador tradicional, las solicitudes salientes utilizan Fetch del navegador y quedan sujetas a sus restricciones de CORS y de encabezados. Ninguno de los modos de ejecución es un entorno aislado de workerd.
 
 ### Transporte del Worker y ciclo de vida de los recursos
 
@@ -118,4 +118,4 @@ El controlador original del Worker sigue siendo el punto de entrada de Cloudflar
 
 Las compilaciones de Capacitor transforman las funciones asíncronas y los generadores y conservan `await` en el nivel del módulo. Así se restauran inmediatamente los ámbitos de AsyncLocalStorage y las continuaciones de Promise conservan sus propios almacenes. No es necesario modificar los controladores. Se rechazan como callbacks de ámbito ALS los callbacks asíncronos nativos creados fuera de este proceso de compilación, por ejemplo mediante `eval`. Cloudflare sigue usando su implementación nativa del contexto asíncrono.
 
-En iOS y Android se obtienen las respuestas de documentos de forma incremental. Las cargas de documentos nativos siguen pasando por un búfer y se rechazan antes de la concatenación si superan 8 MiB. Para transmitir cargas por flujo, utiliza el entorno limitado a fetch. Las lecturas por flujo de KV basado en localStorage decodifican de forma diferida fragmentos de tamaño limitado. La propia API de almacenamiento devuelve necesariamente el registro codificado completo. Siguen aplicándose sus límites de almacenamiento síncrono y de cuota.
+En iOS y Android se obtienen las respuestas de documentos de forma incremental. Las cargas de documentos nativos siguen pasando por un búfer y se rechazan antes de la concatenación si superan 8 MiB. Para transmitir cargas por flujo, utiliza el entorno limitado a Fetch. Las lecturas por flujo de KV basado en LocalStorage decodifican de forma diferida fragmentos de tamaño limitado. La propia API de almacenamiento devuelve necesariamente el registro codificado completo. Siguen aplicándose sus límites de almacenamiento síncrono y de cuota.

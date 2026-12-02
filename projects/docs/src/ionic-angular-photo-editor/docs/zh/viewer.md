@@ -2,7 +2,7 @@
 title: "Photo Viewer"
 sourceRevision: "8dfb575e465baa0e04ea2b999f132d3c845299ced3ba680de485f505dd36a4ad"
 ---
-通过 Ionic 模态框，从按钮或现有页面方法中调用`PhotoViewerPage`组件。请在[安装步骤](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/readme#installation)之后执行此操作。在使用查看器时，需要安装`swiper`组件。
+通过 Ionic Modal，从按钮或现有页面方法中调用`PhotoViewerPage`组件。请在[安装步骤](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/readme#installation)之后执行此操作。在使用查看器时，需要安装`swiper`组件。
 
 ```typescript
 import { Component, inject } from '@angular/core';

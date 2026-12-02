@@ -6,7 +6,7 @@ sourceRevision: "7157fca56da588fc0c845a939d3aa524d4a027d2db0cb9c75ec95cae819a128
 
 > 此插件禁止使用仅在类型系统中生效的私有修饰符。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 > - ✒️ 在[命令行](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems)中使用`--fix`选项可以自动解决该规则所报告的一些问题。
 
 TypeScript 只在编译时检查 `private` 修饰符。运行时仍可通过方括号或类型断言 `any` 访问这些成员。JavaScript 私有字段（`#`）的访问限制由运行时强制执行，无法从类外部绕过。此规则将 `private` 属性和方法改为使用 `#` 的私有成员，并将 `this.x` 引用更新为 `this.#x`。

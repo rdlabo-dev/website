@@ -23,7 +23,7 @@ https://stripe.com/docs/apple-pay
 ## Einstellungen vorbereiten
 
 - Eine Apple Merchant ID registrieren
-- Ein Apple-Pay-Zertifikat erstellen
+- Ein Zertifikat für Apple Pay erstellen
 - Apple Pay in Xcode aktivieren
 
 https://stripe.com/docs/apple-pay#merchantid
@@ -144,4 +144,4 @@ Stripe.addListener(ApplePayEventsEnum.DidSelectShippingContact, async (data) => 
 ## Referenz
 
 - [Apple Pay (iOS)](https://stripe.com/docs/apple-pay)
-- [Händlername auf dem Apple-Pay-Sheet](https://github.com/capacitor-community/stripe/issues/115)
+- [Händlername auf dem Sheet von Apple Pay](https://github.com/capacitor-community/stripe/issues/115)

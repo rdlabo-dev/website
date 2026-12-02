@@ -4,12 +4,12 @@ title: signal-use-as-signal
 
 # @rdlabo/rules/signal-use-as-signal
 
-> SignalがSignalとして正しく使われているか検査する。
+> signal が正しく使われているか検査する。
 >
 > - ⭐️ このルールは Flat Config の [`rdlabo.configs.recommended`](/docs/configuration) に含まれます。
 > - ✒️ [コマンドライン](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems)の `--fix` オプションで、このルールが報告する問題の一部を自動修正できます。
 
-Angular Signalはgetter関数です。読み取りには `()` が必要で、書き込みには `.set()` または `.update()` を使う必要があります。このルールは、Signal変数を通常の値のように扱うコードを検出し、一般的な誤りの多くを自動修正できます。
+Angular Signals は getter 関数です。読み取りには `()` が必要で、書き込みには `.set()` または `.update()` を使う必要があります。このルールは、Signal変数を通常の値のように扱うコードを検出し、一般的な誤りの多くを自動修正できます。
 
 ## ルール詳細
 
@@ -139,7 +139,7 @@ export class SigninPage {
 
 ## 有効にする場合
 
-Signalを使用するすべてのAngularプロジェクトで有効にしてください。テンプレート内のSignal使用を検査する [`@rdlabo/rules/signal-use-as-signal-template`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template) と相互補完します。
+Signals を使用するすべての Angular プロジェクトで有効にしてください。テンプレート内のSignal使用を検査する [`@rdlabo/rules/signal-use-as-signal-template`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template) と相互補完します。
 
 ## 関連項目
 

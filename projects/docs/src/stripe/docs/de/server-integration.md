@@ -8,7 +8,7 @@ sourceRevision: "79c27e0252cc6f0589f6711196ce3f772b75ef998763acfd35cd67689ba3872
 
 ## Den geheimen Schlüssel auf den Server beschränken
 
-Belassen Sie `sk_live_...` und `sk_test_...` auf dem Server. Liefern Sie ausschließlich den veröffentlichbaren Schlüssel an die Anwendung aus, über `Stripe.initialize` oder Android-Google-Pay-Metadaten. Betten Sie den geheimen Schlüssel nicht in Capacitor-Konfiguration, Versionsverwaltung oder Client-Protokolle ein.
+Belassen Sie `sk_live_...` und `sk_test_...` auf dem Server. Liefern Sie ausschließlich den veröffentlichbaren Schlüssel an die Anwendung aus, über `Stripe.initialize` oder die Metadaten für Google Pay unter Android. Betten Sie den geheimen Schlüssel nicht in Capacitor-Konfiguration, Versionsverwaltung oder Client-Protokolle ein.
 
 ## Anfragen authentifizieren und Bestellungen prüfen
 

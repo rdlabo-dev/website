@@ -10,7 +10,7 @@ export const PROJECT = {
   "category": "frontend-tools",
   "icon": "app",
   "version": "22.0.8",
-  "seoTitle": "Virtuelles Scrollen mit Angular CDK: variable Elementhöhen | rdlabo",
+  "seoTitle": "Angular CDK Virtual Scroll: variable Elementhöhen | rdlabo",
   "description": "Virtuelles Scrollen mit Angular CDK und variablen oder dynamischen Elementhöhen verwenden. Exakte Größen pro Element für stabile Listen, Chat-Oberflächen und umgekehrtes Scrollen angeben.",
   "headline": "Virtuelles Scrollen mit Angular CDK und variablen Elementhöhen",
   "overview": "Für jedes Element eine bekannte oder gemessene Höhe angeben, statt eine feste itemSize oder eine Autosize-Schätzung zu verwenden. So entstehen exakte Scrollgeometrie, programmatisches Scrollen und umgekehrte Chat-Layouts.",
@@ -37,12 +37,12 @@ export const PROJECT = {
     {
       "title": "Erste Schritte",
       "navTitle": "Erste Schritte",
-      "seoTitle": "Virtuelles Scrollen mit Angular CDK und variabler Höhe einrichten | rdlabo",
+      "seoTitle": "Angular CDK Virtual Scroll für variable Elementhöhen einrichten | rdlabo",
       "slug": "readme",
       "file": "readme.md",
       "section": "Schnellstart",
       "path": "/projects/ngx-cdk-scroll-strategies/docs/readme",
-      "html": "<blockquote>\n<p>Virtuelles Scrollen mit Angular CDK und variablen oder dynamischen Elementhöhen.</p>\n</blockquote>\n<p><code>@rdlabo/ngx-cdk-scroll-strategies</code> ist eine virtuelle Angular-CDK-Scrollstrategie für Listen mit variablen Elementhöhen. Sie erlaubt die Angabe der exakten Pixelgröße jedes Elements, statt einen einzigen festen Wert <code>[itemSize]</code> für die gesamte Liste zu verlangen.</p>\n<p>Verwenden Sie <code>[itemDynamicSizes]</code> mit bekannten oder gemessenen Elementhöhen. Anders als die experimentelle Strategie <code>[autosize]</code> schätzt diese Bibliothek ungemessene Elemente nicht anhand einer Durchschnittsgröße. Sie arbeitet mit <code>@angular/cdk/scrolling</code> und hängt nicht von Ionic ab.</p>\n<h2 id=\"installation\"><a class=\"header-anchor-link\" href=\"#installation\" aria-hidden=\"true\"></a> Installation</h2>\n<div class=\"code-block-container\"><pre class=\"shiki github-dark\" style=\"background-color:#151e2c;color:#e1e4e8\"><code><span class=\"line\"><span style=\"color:#B392F0\">npm</span><span style=\"color:#9ECBFF\"> install</span><span style=\"color:#9ECBFF\"> @rdlabo/ngx-cdk-scroll-strategies</span></span>\n<span class=\"line\"></span></code></pre></div><p>Folgen Sie anschließend <a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/simple\">Einfache Verwendung</a>, um einen vollständigen Viewport mit bekannten Höhen zu erstellen.</p>\n<p>Jedes Datenelement benötigt einen entsprechenden Eintrag in <code>itemDynamicSizes</code> in derselben Reihenfolge. Jeder Wert <code>itemSize</code> muss eine endliche Zahl größer als null sein. Aktualisiert Angular Daten- und Größensignals in getrennten Durchläufen, behält die Strategie die letzte vollständige Geometrie bei, bis ihre Längen übereinstimmen. Unbekannte Höhen werden niemals geschätzt.</p>\n<h2 id=\"wann-diese-strategie-geeignet-ist\"><span id=\"when-to-use-this-strategy\" data-docs-heading-alias=\"\" aria-hidden=\"true\"></span><a class=\"header-anchor-link\" href=\"#wann-diese-strategie-geeignet-ist\" aria-hidden=\"true\"></a> Wann diese Strategie geeignet ist</h2>\n<p>Verwenden Sie diese Bibliothek, wenn:</p>\n<ul>\n<li>Listenelemente oder Zeilen unterschiedliche Höhen haben;</li>\n<li>dynamische Elementhöhen aus Daten berechnet oder an gerenderten Komponenten gemessen werden können;</li>\n<li><code>scrollToIndex</code> und Scrollpositionen die exakte Geometrie variabler Höhen verwenden müssen; oder</li>\n<li>eine Chat-Oberfläche umgekehrtes virtuelles Scrollen benötigt.</li>\n</ul>\n<p>Wenn eine Elementhöhe nicht im Voraus bekannt ist, messen Sie sie und übergeben Sie das Ergebnis wie unter <a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/advanced\">Erweiterte Verwendung</a> gezeigt. Die Strategie kann nicht einfach eingesetzt werden, um jede unbekannte DOM-Höhe automatisch zu ermitteln.</p>\n<p>Diese Bibliothek basiert zu einem großen Teil auf <a href=\"https://dev.to/georgii/virtual-scrolling-of-content-with-variable-height-with-angular-3a52\" target=\"_blank\" rel=\"nofollow noopener noreferrer\">Virtuelles Scrollen von Inhalten mit variabler Höhe in Angular</a>.</p>\n<h2 id=\"nach-scrollziel-ausw%C3%A4hlen\"><span id=\"choose-by-scrolling-goal\" data-docs-heading-alias=\"\" aria-hidden=\"true\"></span><a class=\"header-anchor-link\" href=\"#nach-scrollziel-ausw%C3%A4hlen\" aria-hidden=\"true\"></a> Nach Scrollziel auswählen</h2>\n<table>\n<thead>\n<tr>\n<th>Ziel</th>\n<th>Anleitung</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Die Höhe jedes Elements angeben</td>\n<td><a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/simple\">Einfache Verwendung</a></td>\n</tr>\n<tr>\n<td>Elementkomponenten messen</td>\n<td><a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/advanced\">Erweiterte Verwendung</a></td>\n</tr>\n<tr>\n<td>Umgekehrtes Scrollen im Chat-Stil</td>\n<td><a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/reverse\">Umgekehrtes Scrollen</a></td>\n</tr>\n</tbody>\n</table>\n",
+      "html": "<blockquote>\n<p>Virtuelles Scrollen mit Angular CDK und variablen oder dynamischen Elementhöhen.</p>\n</blockquote>\n<p><code>@rdlabo/ngx-cdk-scroll-strategies</code> stellt für Angular CDK eine virtuelle Scrollstrategie für Listen mit variablen Elementhöhen bereit. Sie erlaubt die Angabe der exakten Pixelgröße jedes Elements, statt einen einzigen festen Wert <code>[itemSize]</code> für die gesamte Liste zu verlangen.</p>\n<p>Verwenden Sie <code>[itemDynamicSizes]</code> mit bekannten oder gemessenen Elementhöhen. Anders als die experimentelle Strategie <code>[autosize]</code> schätzt diese Bibliothek ungemessene Elemente nicht anhand einer Durchschnittsgröße. Sie arbeitet mit <code>@angular/cdk/scrolling</code> und hängt nicht von Ionic ab.</p>\n<h2 id=\"installation\"><a class=\"header-anchor-link\" href=\"#installation\" aria-hidden=\"true\"></a> Installation</h2>\n<div class=\"code-block-container\"><pre class=\"shiki github-dark\" style=\"background-color:#151e2c;color:#e1e4e8\"><code><span class=\"line\"><span style=\"color:#B392F0\">npm</span><span style=\"color:#9ECBFF\"> install</span><span style=\"color:#9ECBFF\"> @rdlabo/ngx-cdk-scroll-strategies</span></span>\n<span class=\"line\"></span></code></pre></div><p>Folgen Sie anschließend <a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/simple\">Einfache Verwendung</a>, um einen vollständigen Viewport mit bekannten Höhen zu erstellen.</p>\n<p>Jedes Datenelement benötigt einen entsprechenden Eintrag in <code>itemDynamicSizes</code> in derselben Reihenfolge. Jeder Wert <code>itemSize</code> muss eine endliche Zahl größer als null sein. Aktualisiert Angular die signals für Daten und Größen in getrennten Durchläufen, behält die Strategie die letzte vollständige Geometrie bei, bis ihre Längen übereinstimmen. Unbekannte Höhen werden niemals geschätzt.</p>\n<h2 id=\"wann-diese-strategie-geeignet-ist\"><span id=\"when-to-use-this-strategy\" data-docs-heading-alias=\"\" aria-hidden=\"true\"></span><a class=\"header-anchor-link\" href=\"#wann-diese-strategie-geeignet-ist\" aria-hidden=\"true\"></a> Wann diese Strategie geeignet ist</h2>\n<p>Verwenden Sie diese Bibliothek, wenn:</p>\n<ul>\n<li>Listenelemente oder Zeilen unterschiedliche Höhen haben;</li>\n<li>dynamische Elementhöhen aus Daten berechnet oder an gerenderten Komponenten gemessen werden können;</li>\n<li><code>scrollToIndex</code> und Scrollpositionen die exakte Geometrie variabler Höhen verwenden müssen; oder</li>\n<li>eine Chat-Oberfläche umgekehrtes virtuelles Scrollen benötigt.</li>\n</ul>\n<p>Wenn eine Elementhöhe nicht im Voraus bekannt ist, messen Sie sie und übergeben Sie das Ergebnis wie unter <a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/advanced\">Erweiterte Verwendung</a> gezeigt. Die Strategie kann nicht einfach eingesetzt werden, um jede unbekannte DOM-Höhe automatisch zu ermitteln.</p>\n<p>Diese Bibliothek basiert zu einem großen Teil auf <a href=\"https://dev.to/georgii/virtual-scrolling-of-content-with-variable-height-with-angular-3a52\" target=\"_blank\" rel=\"nofollow noopener noreferrer\">Virtuelles Scrollen von Inhalten mit variabler Höhe in Angular</a>.</p>\n<h2 id=\"nach-scrollziel-ausw%C3%A4hlen\"><span id=\"choose-by-scrolling-goal\" data-docs-heading-alias=\"\" aria-hidden=\"true\"></span><a class=\"header-anchor-link\" href=\"#nach-scrollziel-ausw%C3%A4hlen\" aria-hidden=\"true\"></a> Nach Scrollziel auswählen</h2>\n<table>\n<thead>\n<tr>\n<th>Ziel</th>\n<th>Anleitung</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>Die Höhe jedes Elements angeben</td>\n<td><a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/simple\">Einfache Verwendung</a></td>\n</tr>\n<tr>\n<td>Elementkomponenten messen</td>\n<td><a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/advanced\">Erweiterte Verwendung</a></td>\n</tr>\n<tr>\n<td>Umgekehrtes Scrollen im Chat-Stil</td>\n<td><a href=\"/de/projects/ngx-cdk-scroll-strategies/docs/reverse\">Umgekehrtes Scrollen</a></td>\n</tr>\n</tbody>\n</table>\n",
       "headings": [
         {
           "id": "installation",
@@ -67,7 +67,7 @@ export const PROJECT = {
     {
       "title": "Einfache Verwendung",
       "navTitle": "Einfache Verwendung",
-      "seoTitle": "Virtuelles Scrollen mit Angular CDK: Beispiel mit variabler Höhe | rdlabo",
+      "seoTitle": "Angular CDK Virtual Scroll: Beispiel mit variabler Höhe | rdlabo",
       "demo": {
         "url": "https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/simple",
         "title": "Interaktive Demo für einfaches virtuelles Scrollen"
@@ -85,7 +85,7 @@ export const PROJECT = {
     {
       "title": "Erweiterte Verwendung",
       "navTitle": "Erweiterte Verwendung",
-      "seoTitle": "Virtuelles Scrollen mit Angular CDK: dynamische Elementhöhe | rdlabo",
+      "seoTitle": "Angular CDK Virtual Scroll: dynamische Elementhöhe | rdlabo",
       "demo": {
         "url": "https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/advanced",
         "title": "Interaktive Demo für erweitertes virtuelles Scrollen"
@@ -103,7 +103,7 @@ export const PROJECT = {
     {
       "title": "Umgekehrtes Scrollen",
       "navTitle": "Umgekehrtes Scrollen",
-      "seoTitle": "Umgekehrtes virtuelles Scrollen mit Angular CDK für Chat-Oberflächen | rdlabo",
+      "seoTitle": "Angular CDK Reverse Virtual Scroll für Chat-Oberflächen | rdlabo",
       "demo": {
         "url": "https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/reverse",
         "title": "Interaktive Demo für umgekehrtes virtuelles Scrollen"
@@ -127,7 +127,7 @@ export const PROJECT = {
     {
       "title": "FAQ",
       "navTitle": "FAQ",
-      "seoTitle": "Virtuelles Scrollen mit Angular CDK: Autosize oder variable Höhe",
+      "seoTitle": "Angular CDK Virtual Scroll: Autosize oder variable Höhe",
       "slug": "faq",
       "file": "faq.md",
       "section": "Anleitungen",

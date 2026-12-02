@@ -12,7 +12,7 @@ npm install @rdlabo/ionic-angular-kit
 
 ## 首次尝试：保存偏好设置
 
-在现有的 Ionic Angular 应用中，将 Ionic 存储提供者整合到现有的应用配置中。不要替换其他现有的提供者。
+在现有的 Ionic Angular 应用中，请将 Ionic Storage 的 provider 并入现有的应用配置，并保留其他 provider。
 
 ```ts
 import { importProvidersFrom, type ApplicationConfig } from '@angular/core';
@@ -48,7 +48,7 @@ export class PreferencesDemo {
 }
 ```
 
-在现有页面上渲染`<app-preferences-demo>`模块（将`PreferencesDemo`导入到该页面的`imports`中）。点击“保存偏好设置”后，会出现`dark`主题。`KitStorageService`会自动初始化存储功能，无需手动进行任何初始化操作。
+在现有页面渲染 `<app-preferences-demo>`（将 `PreferencesDemo` 添加到该独立页面的 `imports`）。点击“Save preference”（保存偏好设置）后，会显示 `dark`。`KitStorageService` 会自动初始化存储，无需手动初始化。
 
 ## 要求
 
@@ -62,7 +62,7 @@ export class PreferencesDemo {
 
 核心包中声明了`@ionic/storage-angular`以及 Capacitor Core、App、Haptics、Keyboard 和 Network 这些依赖模块。即使应用仅使用核心包中的部分功能，也仍需安装与之兼容的版本。使用 `/offline` 功能的原生应用还必须额外安装并配置`@capacitor-community/sqlite`模块，该模块需要与 Capacitor 的主版本保持一致；该模块由应用自行管理，并非由工具包自动安装。
 
-Firebase、社交登录功能、实时更新系统、偏好设置功能、状态栏显示功能、应用内评论功能，以及打印机/PDF 处理相关依赖项，都是可选的功能组件。只需安装那些被选中作为次要功能点所依赖的组件即可；各个插件的具体兼容要求请参考其说明；有些可选插件仅支持 Capacitor 8 版本。
+Firebase、社交登录、Live Update、Preferences、Status Bar、应用内评分以及打印和 PDF 功能所用的包都是可选的对等依赖。只需安装所选次级入口用到的依赖，并遵循对应插件各自的兼容版本范围。部分可选插件仅支持 Capacitor 8。
 
 `/auth-firebase/google`这个入口点使用了`@capawesome/capacitor-google-sign-in` 0.1.x 版本，因此需要使用 Capacitor 8 版本来运行。那些仍然使用 Capacitor 7 版本的应用可以继续使用核心的 Kit 模块以及其他兼容的入口点，但无法使用这个针对 Google 服务的入口点。
 

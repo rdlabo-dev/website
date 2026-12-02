@@ -1,10 +1,10 @@
 ---
-title: "Annonces à l’ouverture de l’application"
+title: "App Open Ads"
 sourceRevision: "f51fbbaeae898550f5341aa74b1a943b2691f175f965fad7c99a774dd439de04"
 ---
-# Annonces à l’ouverture de l’application
+# App Open Ads
 
-Les annonces à l’ouverture monétisent les écrans de chargement de l’application et sont conçues pour s’afficher lorsque l’utilisateur ramène celle-ci au premier plan. Il peut les fermer à tout moment. Les guides Google sur les annonces à l’ouverture pour [Android](https://developers.google.com/admob/android/app-open) et [iOS](https://developers.google.com/admob/ios/app-open) expliquent ce format.
+Les annonces App Open monétisent les écrans de chargement de l’application et sont conçues pour s’afficher lorsque l’utilisateur ramène celle-ci au premier plan. Il peut les fermer à tout moment. Les guides Google sur les annonces App Open pour [Android](https://developers.google.com/admob/android/app-open) et [iOS](https://developers.google.com/admob/ios/app-open) expliquent ce format.
 
 Appelez cette méthode après [l’initialisation](https://docs.rdlabo.dev/projects/capacitor-admob/docs/configuration) et [le consentement](https://docs.rdlabo.dev/projects/capacitor-admob/docs/consent). Chargez l’annonce à l’avance et confirmez sa disponibilité avant de la présenter. Ne bloquez pas indéfiniment le démarrage de l’application en attendant le chargement d’une annonce.
 
@@ -50,10 +50,10 @@ if (isLoaded) {
 
 <!-- !::AppOpenAdOptions:: -->
 
-Il n’existe pas d’indicateur `isTesting` ; pendant le développement, définissez `adId` sur le [bloc de démonstration d’annonce à l’ouverture](https://developers.google.com/admob/android/test-ads#demo_ad_units) de Google.
+Il n’existe pas d’indicateur `isTesting` ; pendant le développement, définissez `adId` sur le [bloc de démonstration d’annonce App Open](https://developers.google.com/admob/android/test-ads#demo_ad_units) de Google.
 
 Utilisez l’événement `Closed` pour reprendre le parcours de votre application et commencer à charger l’annonce suivante.
 
 Sans `adId` passé à `showAppOpen()` ou `isAppOpenLoaded()`, l’opération vise l’annonce chargée le plus récemment. Consultez [Événements publicitaires](https://docs.rdlabo.dev/projects/capacitor-admob/docs/events) pour la liste des événements.
 
-Les annonces à l’ouverture expirent quatre heures après leur chargement. À l’expiration, `isAppOpenLoaded()` renvoie `{ value: false }`. Rappelez `loadAppOpen()` pour charger une nouvelle annonce avant de l’afficher.
+Les annonces App Open expirent quatre heures après leur chargement. À l’expiration, `isAppOpenLoaded()` renvoie `{ value: false }`. Rappelez `loadAppOpen()` pour charger une nouvelle annonce avant de l’afficher.

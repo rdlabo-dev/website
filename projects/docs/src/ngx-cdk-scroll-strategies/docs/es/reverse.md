@@ -4,7 +4,7 @@ sourceRevision: "ef4e725f6124dcfbdd6102b56e7f38d031aa66fce40220520acf1476f5fef71
 ---
 Realiza esta llamada después de la [instalación](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/readme#installation).
 
-> Reutiliza el modelo de datos, la señal calculada `dynamicSize`, `trackBy` y las importaciones del viewport de la sección [Uso básico](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/simple). En esta página se añaden el CSS para invertir el orden y `[isReverse]="true"` para crear una lista de estilo chat.
+> Reutiliza el modelo de datos, el valor computed `dynamicSize`, `trackBy` y las importaciones del viewport de la sección [Uso básico](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/simple). En esta página se añaden el CSS para invertir el orden y `[isReverse]="true"` para crear una lista de estilo chat.
 
 - Demo: https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/reverse
 - Fuente: https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.8/projects/demo/src/app/scroll-strategies/pages/scroll-reverse

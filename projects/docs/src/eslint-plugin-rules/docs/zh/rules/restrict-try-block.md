@@ -6,7 +6,7 @@ sourceRevision: "339ae73450814e78b105cc6ba4b355848f17ee387c72fa34b74a53529388989
 
 > 限制 Promise 的使用，使用 RxJS 和 Angular Signal 来处理异步操作，`Promise.resolve()`方法的应用，以及避免在 try 块内部使用过多的代码行。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 
 `try/catch`机制应该用于保护那些可能会抛出异常的小型同步操作。而将异步操作、长阻塞代码或响应式回调放在`try`块中，会模糊错误处理的边界，可能导致错误被忽略或错误地路由到错误的处理环节。这条规则就是为了强化这些约束条件而制定的。
 

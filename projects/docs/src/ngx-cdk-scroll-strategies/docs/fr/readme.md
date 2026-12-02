@@ -18,7 +18,7 @@ npm install @rdlabo/ngx-cdk-scroll-strategies
 
 Suivez ensuite [Utilisation simple](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/simple) pour créer un viewport complet avec des hauteurs connues.
 
-Chaque élément de données doit avoir une entrée `itemDynamicSizes` correspondante, dans le même ordre. Chaque `itemSize` doit être un nombre fini strictement positif. Si Angular met à jour les signaux des données et des tailles dans des tours d’exécution différents, la stratégie conserve la dernière géométrie complète jusqu’à ce que leurs longueurs correspondent ; elle n’estime jamais les hauteurs inconnues.
+Chaque élément de données doit avoir une entrée `itemDynamicSizes` correspondante, dans le même ordre. Chaque `itemSize` doit être un nombre fini strictement positif. Si Angular met à jour les signals des données et des tailles dans des tours d’exécution différents, la stratégie conserve la dernière géométrie complète jusqu’à ce que leurs longueurs correspondent ; elle n’estime jamais les hauteurs inconnues.
 
 ## Quand utiliser cette stratégie
 

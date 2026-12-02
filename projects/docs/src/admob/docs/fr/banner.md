@@ -1,8 +1,8 @@
 ---
-title: "Bannières publicitaires"
+title: "Banner Ads"
 sourceRevision: "dbd546c88aa906f24dde2fae4f4173227d5019e2f095f6b50a3df5dad0e13b3c"
 ---
-# Bannières publicitaires
+# Banner Ads
 
 Les bannières sont des annonces rectangulaires qui occupent une partie de la disposition de l’application. Elles peuvent rester à l’écran pendant que l’utilisateur interagit avec l’application, généralement ancrées en haut ou en bas. Les guides Google sur les bannières pour [Android](https://developers.google.com/admob/android/banner) et [iOS](https://developers.google.com/admob/ios/banner) expliquent ce format.
 

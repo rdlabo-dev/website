@@ -4,11 +4,11 @@ title: signal-use-as-signal-template
 
 # @rdlabo/rules/signal-use-as-signal-template
 
-> テンプレートでAngular Signalにアクセスするとき `()` を要求する
+> テンプレートで Angular Signals にアクセスするとき `()` を要求する
 >
 > - ⭐️ このルールは Flat Config の [`rdlabo.configs.recommended`](/docs/configuration) に含まれます。
 
-Angular Signalは関数です。テンプレートで現在値を読み取るには、Signalを `()` 付きで呼び出す必要があります。RxJSの `BehaviorSubject` や `model()` inputから移行するとき、括弧の付け忘れはよくあるミスです。このルールはAngularテンプレート内のSignal識別子を検出し、`{{ count }}` や `[hidden]="count"` のような裸の読み取りを報告します。
+Angular Signals は関数です。テンプレートで現在値を読み取るには、Signalを `()` 付きで呼び出す必要があります。RxJSの `BehaviorSubject` や `model()` inputから移行するとき、括弧の付け忘れはよくあるミスです。このルールはAngularテンプレート内のSignal識別子を検出し、`{{ count }}` や `[hidden]="count"` のような裸の読み取りを報告します。
 
 ## ルール詳細
 
@@ -88,7 +88,7 @@ Angular Signalは関数です。テンプレートで現在値を読み取るに
 
 ## 有効にする場合
 
-Signalを使用するすべてのAngularプロジェクトで有効にしてください。`Observable` ベースのコードから移行するときや、テンプレート内で呼び出す必要のあるSignal風objectを返す `model()` と `input()` を導入するときに特に有効です。
+Signals を使用するすべての Angular プロジェクトで有効にしてください。`Observable` ベースのコードから移行するときや、テンプレート内で呼び出す必要のあるSignal風objectを返す `model()` と `input()` を導入するときに特に有効です。
 
 ## 関連項目
 

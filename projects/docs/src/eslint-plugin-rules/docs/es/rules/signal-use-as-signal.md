@@ -4,12 +4,12 @@ sourceRevision: "634df1ca463476c9a36b8f7943cb84cea739f3681507aed15fefa839a5357ae
 ---
 # @rdlabo/rules/signal-use-as-signal
 
-> Este plugin comprueba que los Signals se utilicen correctamente.
+> Este plugin comprueba si cada signal se utiliza correctamente.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
-> - La opción `--fix` en la [linda de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - La opción `--fix` en la [línea de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
 
-Las Signals de Angular son funciones de lectura. Para leer su valor hay que llamarlas con `()`. Para escribirlo se usa `.set()` o `.update()`. Esta regla detecta cuándo se usa una variable de tipo Signal como si contuviera directamente su valor y puede corregir automáticamente muchos errores habituales.
+Angular Signals proporciona funciones de lectura. Para leer su valor hay que llamarlas con `()`. Para escribirlo se usa `.set()` o `.update()`. Esta regla detecta cuándo se usa una variable de tipo Signal como si contuviera directamente su valor y puede corregir automáticamente muchos errores habituales.
 
 ## Detalles de la regla
 

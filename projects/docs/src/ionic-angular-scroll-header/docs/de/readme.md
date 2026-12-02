@@ -34,14 +34,14 @@ cdk-virtual-scroll-viewport {
 
 Erstellen Sie eine Seite mit ausreichend scrollbaren Zeilen und einem Header, der den Viewport verlassen kann. Das vollständige Beispiel finden Sie unter [IonContent](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/ion-content).
 
-Scrollen Sie nach unten: Der Inhaltsheader wird ausgeblendet. Scrollen Sie nach oben: Er erscheint wieder. Safe-Area-Header und dauerhaft sichtbare native Header werden unter [Sicherer Bereich](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/safe-area) beschrieben. CDK-Viewports verwenden [Virtuelles Scrollen](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/virtual-scroll).
+Scrollen Sie nach unten: Der Inhaltsheader wird ausgeblendet. Scrollen Sie nach oben: Er erscheint wieder. Safe-Area-Header und dauerhaft sichtbare native Header werden unter [Sicherer Bereich](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/safe-area) beschrieben. CDK-Viewports verwenden [Virtual Scroll](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/virtual-scroll).
 
 ## Nach Header-Layout auswählen
 
 | Ziel | Anleitung |
 | --- | --- |
 | Header auf IonContent ausblenden und einblenden | [IonContent](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/ion-content) |
-| Header mit virtuellem Scrollen über CDK abstimmen | [Virtuelles Scrollen](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/virtual-scroll) |
+| Header mit virtuellem Scrollen über CDK abstimmen | [Virtual Scroll](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/virtual-scroll) |
 | Einen nativen Header dauerhaft sichtbar halten | [Sicherer Bereich](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/safe-area) |
 
 <!-- rdlabo-docs-omit -->

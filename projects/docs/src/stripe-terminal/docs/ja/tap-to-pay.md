@@ -21,7 +21,7 @@ Tap to Pay は、対応するスマートフォンやタブレットだけで非
 
 | プラットフォーム | 対応   | 補足                                                            |
 | ---------------- | ------ | --------------------------------------------------------------- |
-| Android          | 対応   | NFC対応端末、位置情報権限、Stripeの利用資格。`minSdkVersion` 26 |
+| Android          | 対応   | NFC 対応端末、位置情報の権限、Stripe の Tap to Pay on Android の利用条件を満たすこと。`minSdkVersion` 26 |
 | iOS              | 対応   | Tap to Pay on iPhone。アカウント確認は iOS 16.4以降             |
 | Web              | 非対応 | TapToPay の探索は利用不可                                       |
 

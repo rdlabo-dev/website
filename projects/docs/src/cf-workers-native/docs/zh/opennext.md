@@ -12,7 +12,7 @@ OpenNext 和 vinext 都使用了 Workers 的兼容性配置文件。支持机制
 
 ### 路由的执行方式
 
-对于 OpenNext 1.20.12 版本，使用 Next.js 16.4.2 时，应用路由器的输出是通过`next build --webpack`生成的。在这种情况下，Vite 和 esbuild 插件可以明确区分那些被单独选中的静态 GET 路由。只需将`worker`指向普通生成的 Worker 文件即可；无需额外的准备脚本或 Worker 包装器。
+对于 OpenNext 1.20.12 版本，使用 Next.js 16.4.2 时，App Router 的构建产物是通过`next build --webpack`生成的。在这种情况下，Vite 和 esbuild 插件可以明确区分那些被单独选中的静态 GET 路由。只需将`worker`指向普通生成的 Worker 文件即可；无需额外的准备脚本或 Worker 包装器。
 
 ```ts
 workersCapacitorPlugin({
@@ -27,7 +27,7 @@ workersCapacitorPlugin({
 
 插件利用现有的 `.next` 和 `.open-next` 输出生成独立的本地入口，不会运行 `next build`，也不会覆盖已部署的 Worker。权限作用于路由注册路径，通配符和 RegExp 的选择规则与 Hono 权限相同。实际请求仍会精确匹配受支持的静态路由。
 
-那些由中间件处理的路由、动态/分组路由、未选中的路径、非 GET 方法、需要凭证的请求以及 Next 协议请求仍然会被视为远程资源。这种路由分割方式不支持 RSC 导航、服务器操作以及本地中间件的执行功能。构建报告会说明哪些资源仍然会被视为远程资源。如果所选的输出结果仍然需要 Cloudflare 环境支持，那么整个选择结果都将被视为远程资源。
+那些由中间件处理的路由、动态/分组路由、未选中的路径、非 GET 方法、需要凭证的请求以及 Next 协议请求仍然会被视为远程资源。这种路由分割方式不支持 RSC 导航、Server Actions 以及本地中间件的执行功能。构建报告会说明哪些资源仍然会被视为远程资源。如果所选的输出结果仍然需要 Cloudflare 环境支持，那么整个选择结果都将被视为远程资源。
 
 此集成方式采用标准的`defineCloudflareConfig`配置，其中`incrementalCache`、`tagCache`和`queue`参数被设置为`"dummy"`。其他版本、自定义的 OpenNext 配置、Next 的重写规则/头部信息/自定义重定向路径以及非公开生成的环境数据仍保持远程传输方式。请保持原有的 Worker 组件运行，并像往常一样配置运行环境的`remote.origin`参数。生成的运行环境文件必须继续保存在 Worker 组件的相关目录中。
 
@@ -106,7 +106,7 @@ VFS 查询功能能够规范化分隔符的处理方式，并优化后缀匹配�
 
 ## 验证上游应用
 
-[官方的应用路由测试夹具](../demo/tests/upstream/opennext/README.md)用于保存上游的 OpenNext 应用，同时保留其应用源代码和配置信息。该测试夹具涵盖了 hydrated Server Actions 功能、带有重定向/查询参数的表单操作，以及带有延迟 SSR 功能的 Suspense 加载机制。本地测试则通过公共 API 来模拟远程 Worker 的执行情况以及 WebView 的 hydration 过程；不过，这些测试并未验证本地 Server Action 功能的支持情况。浏览器基准测试则在持续集成过程中单独进行。有关如何重现测试结果的说明，请参阅该测试夹具中的相关说明，同时也要注意关于代理/流式传输测试边界的说明。
+[官方 App Router 验收测试用例](../demo/tests/upstream/opennext/README.md)用于保存上游的 OpenNext 应用，同时保留其应用源代码和配置信息。该测试夹具涵盖了 hydrated Server Actions 功能、带有重定向/查询参数的表单操作，以及带有延迟 SSR 功能的 Suspense 加载机制。本地测试则通过公共 API 来模拟远程 Worker 的执行情况以及 WebView 的 hydration 过程；不过，这些测试并未验证本地 Server Action 功能的支持情况。浏览器基准测试则在持续集成过程中单独进行。有关如何重现测试结果的说明，请参阅该测试夹具中的相关说明，同时也要注意关于代理/流式传输测试边界的说明。
 
 ## 当前的不足
 

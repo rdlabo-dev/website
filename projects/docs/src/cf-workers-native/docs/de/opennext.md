@@ -13,7 +13,7 @@ Das Standardbeispiel verwendet Next.js 16.4.2. Routenaufteilung behält außerde
 
 ### Routenausführung
 
-Für OpenNext 1.20.12 mit Next.js-16.4.2-App-Router-Ausgabe aus `next build --webpack` können Vite- und esbuild-Plugins ausdrücklich ausgewählte statische GET-Routen trennen. Richten Sie `worker` auf den gewöhnlichen generierten Worker; ein zusätzliches Vorbereitungsskript oder Worker-Wrapper ist nicht erforderlich:
+Für OpenNext 1.20.12 mit Ausgabe des App Router von Next.js 16.4.2 aus `next build --webpack` können Vite- und esbuild-Plugins ausdrücklich ausgewählte statische GET-Routen trennen. Richten Sie `worker` auf den gewöhnlichen generierten Worker; ein zusätzliches Vorbereitungsskript oder Worker-Wrapper ist nicht erforderlich:
 
 ```ts
 workersCapacitorPlugin({
@@ -107,7 +107,7 @@ VFS-Abfragen normalisieren Trennzeichen und gleichen Suffixe ab, sodass absolute
 
 ## Abnahme der Upstream-Anwendung
 
-Die [offizielle App-Router-Abnahme-Fixture](../demo/tests/upstream/opennext/README.md) pinnt eine Upstream-OpenNext-Anwendung und bewahrt deren Anwendungsquellcode und Konfiguration. Sie deckt hydrierte Server Actions, Formularaktionen mit Weiterleitungen/Query-Parametern und verzögertes SSR mit Suspense-Lade-Fallback ab. Native Tests prüfen entfernte Worker-Ausführung und WebView-Hydration über die öffentliche API; sie weisen keine lokale Unterstützung von Server Actions nach. Die Browser-Basis läuft separat in CI. Befehle zur Reproduktion sowie Grenzen der Proxy-/Streaming-Tests finden Sie in der Fixture.
+Die [offizielle Abnahme-Fixture für den App Router](../demo/tests/upstream/opennext/README.md) pinnt eine Upstream-OpenNext-Anwendung und bewahrt deren Anwendungsquellcode und Konfiguration. Sie deckt hydrierte Server Actions, Formularaktionen mit Weiterleitungen/Query-Parametern und verzögertes SSR mit Suspense-Lade-Fallback ab. Native Tests prüfen entfernte Worker-Ausführung und WebView-Hydration über die öffentliche API; sie weisen keine lokale Unterstützung von Server Actions nach. Die Browser-Basis läuft separat in CI. Befehle zur Reproduktion sowie Grenzen der Proxy-/Streaming-Tests finden Sie in der Fixture.
 
 ## Aktuelle Lücken
 

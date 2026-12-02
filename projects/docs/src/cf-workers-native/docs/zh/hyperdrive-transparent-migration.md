@@ -54,7 +54,7 @@ const response = await fetch("/api/orders", {
 
 默认的`execution: "network"`设置是让整个 Worker 进程都在远程进行运行。如果希望允许独立的 Hono 路由规则也能被发送到设备上，那么需要在构建插件中设置`execution`数组，例如：`execution: [{ method: "GET", path: "/" }]`。这样一来，该组件及其依赖项就可以被分发到设备上。以下分析适用于这种明确指定的情况。更多详细信息请参考[执行配置](cloudflare-bindings.md#choosing-execution)。
 
-那些能够进行静态分析的 Hono 路由方式，只要满足[分配规则](cloudflare-bindings.md#what-can-move-to-the-device)，就可以在本地运行。当某个操作需要使用 Hyperdrive 时，整个请求会被发送到现有的 Worker，而不会在本地应用中间件执行之前就进行任何处理。导入的辅助工具和服务器驱动程序会在生成客户端 JavaScript 和源映射之前被移除其相关处理程序。直接模式与专用模式使用的是相同的生成边界。
+那些能够进行静态分析的 Hono 路由方式，只要满足[分配规则](cloudflare-bindings.md#what-can-move-to-the-device)，就可以在本地运行。当某个操作需要使用 Hyperdrive 时，整个请求会被发送到现有的 Worker，而不会在本地应用中间件执行之前就进行任何处理。导入的辅助工具和服务器驱动程序会在生成客户端 JavaScript 和源映射之前被移除其相关处理程序。直接执行模式与 Dedicated Worker 模式使用的是相同的生成边界。
 
 顶级连接池、共享的可变状态、Cookie 依赖项、未知的初始化过程或不确定的路由设置等情况，都可能导致整个 Worker 需要保持远程状态。一般的获取处理程序会使用全 Worker 代理方式来处理任务。构建工具会提示相关的决策，并生成包含模式、原因以及路由注册信息的`workers-capacitor-server.json`文件。仅支持 D1 版本的构建工具会保留`workers-capacitor-d1.json`文件，以实现兼容性。Hyperdrive 绑定无法在`localBindings`中声明。
 

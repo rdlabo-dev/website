@@ -4,9 +4,9 @@ sourceRevision: "4dd8a2872026bb139d6eadafbde420aaf32c366a48408dcc2c6d2b73ddf6ad5
 ---
 # Configuración
 
-Cree o seleccione una aplicación en el [Panel de Control de Aplicaciones de Meta](https://developers.facebook.com/apps/). Habilite el inicio de sesión en Facebook y configure cada plataforma que su aplicación Capacitor soporta.
+Crea o selecciona una aplicación en el [Meta App Dashboard](https://developers.facebook.com/apps/). Activa Facebook Login y configura cada plataforma compatible con tu aplicación Capacitor.
 
-El plugin está diseñado para Capacitor 9, iOS 16 o versiones posteriores, y Android API 26 o versiones posteriores. El plugin incluye las dependencias nativas del SDK de Facebook. Por lo tanto, no es necesario agregar otra dependencia relacionada con el SDK de Facebook.
+El plugin está diseñado para Capacitor 9, iOS 16 o versiones posteriores, y Android API 26 o versiones posteriores. El plugin incluye las dependencias nativas del Facebook SDK. Por lo tanto, no es necesario agregar otra dependencia relacionada con el Facebook SDK.
 
 ## Android
 
@@ -36,7 +36,7 @@ Cambia los siguientes valores en el archivo `variables.gradle` de tu aplicación
 
 ## iOS
 
-El plugin declara `FBSDKCoreKit` y `FBSDKLoginKit` como dependencias de CocoaPods y Swift Package Manager. No añadas el SDK de Facebook para iOS por separado.
+El plugin declara `FBSDKCoreKit` y `FBSDKLoginKit` como dependencias de CocoaPods y Swift Package Manager. No añadas el Facebook SDK para iOS por separado.
 
 Las dependencias de CocoaPods usan `~> 19.0`. Swift Package Manager admite desde `19.0.1` hasta la siguiente versión principal, sin incluirla.
 
@@ -47,7 +47,7 @@ FBSDKCoreKit.ApplicationDelegate.shared.application(application, didFinishLaunch
 return true
 ```
 
-En el manejarador `.onOpenURL` que ya existe en la aplicación SwiftUI, reenvíe la URL tanto al SDK de Facebook como a Capacitor. Importe `FBSDKCoreKit` junto con `Capacitor` en el archivo `App.swift`.
+En el manejarador `.onOpenURL` que ya existe en la aplicación SwiftUI, reenvíe la URL tanto al Facebook SDK como a Capacitor. Importe `FBSDKCoreKit` junto con `Capacitor` en el archivo `App.swift`.
 
 ```swift
 .onOpenURL { url in

@@ -6,7 +6,7 @@ sourceRevision: "bf76807958489fc2814887796606cf9f043ec69331351cfa7d64884ea3e528c
 
 > Virtuelles Scrollen mit Angular CDK und variablen oder dynamischen Elementhöhen.
 
-`@rdlabo/ngx-cdk-scroll-strategies` ist eine virtuelle Angular-CDK-Scrollstrategie für Listen mit variablen Elementhöhen. Sie erlaubt die Angabe der exakten Pixelgröße jedes Elements, statt einen einzigen festen Wert `[itemSize]` für die gesamte Liste zu verlangen.
+`@rdlabo/ngx-cdk-scroll-strategies` stellt für Angular CDK eine virtuelle Scrollstrategie für Listen mit variablen Elementhöhen bereit. Sie erlaubt die Angabe der exakten Pixelgröße jedes Elements, statt einen einzigen festen Wert `[itemSize]` für die gesamte Liste zu verlangen.
 
 Verwenden Sie `[itemDynamicSizes]` mit bekannten oder gemessenen Elementhöhen. Anders als die experimentelle Strategie `[autosize]` schätzt diese Bibliothek ungemessene Elemente nicht anhand einer Durchschnittsgröße. Sie arbeitet mit `@angular/cdk/scrolling` und hängt nicht von Ionic ab.
 
@@ -18,7 +18,7 @@ npm install @rdlabo/ngx-cdk-scroll-strategies
 
 Folgen Sie anschließend [Einfache Verwendung](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/simple), um einen vollständigen Viewport mit bekannten Höhen zu erstellen.
 
-Jedes Datenelement benötigt einen entsprechenden Eintrag in `itemDynamicSizes` in derselben Reihenfolge. Jeder Wert `itemSize` muss eine endliche Zahl größer als null sein. Aktualisiert Angular Daten- und Größensignals in getrennten Durchläufen, behält die Strategie die letzte vollständige Geometrie bei, bis ihre Längen übereinstimmen. Unbekannte Höhen werden niemals geschätzt.
+Jedes Datenelement benötigt einen entsprechenden Eintrag in `itemDynamicSizes` in derselben Reihenfolge. Jeder Wert `itemSize` muss eine endliche Zahl größer als null sein. Aktualisiert Angular die signals für Daten und Größen in getrennten Durchläufen, behält die Strategie die letzte vollständige Geometrie bei, bis ihre Längen übereinstimmen. Unbekannte Höhen werden niemals geschätzt.
 
 ## Wann diese Strategie geeignet ist
 

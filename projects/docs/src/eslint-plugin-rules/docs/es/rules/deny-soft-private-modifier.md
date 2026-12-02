@@ -6,8 +6,8 @@ sourceRevision: "7157fca56da588fc0c845a939d3aa524d4a027d2db0cb9c75ec95cae819a128
 
 > Este plugin prohíbe el modificador de privacidad de TypeScript.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
-> - La opción `--fix` en la [linda de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - La opción `--fix` en la [línea de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
 
 TypeScript solo comprueba el modificador `private` durante la compilación. En tiempo de ejecución aún se puede acceder al miembro con la notación de corchetes o mediante una aserción de tipo a `any`. JavaScript sí impone la privacidad de los campos `#` en tiempo de ejecución e impide el acceso desde fuera de la clase. Esta regla sustituye las propiedades y los métodos `private` por miembros `#` y actualiza las referencias de `this.x` a `this.#x`.
 

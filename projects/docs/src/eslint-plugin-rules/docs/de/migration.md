@@ -36,7 +36,7 @@ npx @ionic/migrate
 
 Das Migrationstool erkennt die installierte Ionic-Hauptversion, aktualisiert `@ionic/angular` und `@ionic/core` gemeinsam, wendet sichere Änderungen von v8 auf v9 an und gibt eine Checkliste für Änderungen mit manuellen Entscheidungen aus. Prüfen und testen Sie den Diff, bevor Sie fortfahren. Version 22 dieses Plugins unterstützt Angular und Angular ESLint 21 bis 22.
 
-### Ionic-Angular-Imports
+### Imports aus Ionic Angular
 
 Ersetzen Sie die entfernte Regel `deny-import-from-ionic-module` durch `prefer-ionic-standalone`:
 

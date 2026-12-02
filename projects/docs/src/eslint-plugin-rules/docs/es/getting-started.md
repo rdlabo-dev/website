@@ -42,7 +42,7 @@ En cuanto a las reglas de Angular e Ionic, instale también los framework corres
 | `workers/recommended`          | `@rdlabo/eslint-plugin-rules/typescript` | Política opcional de `try/catch` para Workers                      |
 | `workers-timezone/recommended` | `@rdlabo/eslint-plugin-rules/typescript` | Política complementaria opcional para `@rdlabo/workers-timezone` |
 
-El preset `recommended` de Angular se incluye junto con el paquete root. Los dos preset Workers son opciones independientes en `/typescript`; ninguno incluye al otro. Para conversiones de zona horaria y verificaciones, utilice [`@rdlabo/workers-timezone`](https://docs.rdlabo.dev/projects/workers-timezone/docs/readme). Los selectores de configuración plana y la estructura de listas de Ionic se encuentran en [Configuration](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+El preset `recommended` de Angular se incluye junto con el paquete root. Los dos preset Workers son opciones independientes en `/typescript`; ninguno incluye al otro. Para conversiones de zona horaria y verificaciones, utilice [`@rdlabo/workers-timezone`](https://docs.rdlabo.dev/projects/workers-timezone/docs/readme). Consulta los selectores de Flat Config y la estructura de listas de Ionic en [Configuración](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 ## Documentación
 

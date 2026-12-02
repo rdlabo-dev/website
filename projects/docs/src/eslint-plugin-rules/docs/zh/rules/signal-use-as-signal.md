@@ -4,12 +4,12 @@ sourceRevision: "634df1ca463476c9a36b8f7943cb84cea739f3681507aed15fefa839a5357ae
 ---
 # @rdlabo/rules/signal-use-as-signal
 
-> 此插件检查是否正确使用 Signal。
+> 此插件检查是否正确使用 signal。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 > - ✒️ 在[命令行](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems)中使用`--fix`选项可以自动解决该规则所报告的一些问题。
 
-Angular Signal 是 getter 函数。读取时必须使用 `()`，写入时必须调用 `.set()` 或 `.update()`。此规则会找出把 Signal 变量当作普通值使用的代码，并可自动修复许多常见错误。
+Angular Signals 是 getter 函数。读取时必须使用 `()`，写入时必须调用 `.set()` 或 `.update()`。此规则会找出把 Signal 变量当作普通值使用的代码，并可自动修复许多常见错误。
 
 ## 规则详情
 
@@ -139,7 +139,7 @@ export class SigninPage {
 
 ## 何时启用
 
-在任何使用 Signal 的 Angular 项目中都可以启用此规则。它与检查模板中 Signal 用法的 [`@rdlabo/rules/signal-use-as-signal-template`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template) 配合使用。
+在任何使用 Signals 的 Angular 项目中都可以启用此规则。它与检查模板中 Signal 用法的 [`@rdlabo/rules/signal-use-as-signal-template`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template) 配合使用。
 
 ## 另请参阅
 

@@ -54,10 +54,10 @@ Les formats plein écran émettent `AdMobRevenueData` via leur événement `AdIm
 
 ## Guides par format
 
-- [Annonces à l’ouverture](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)
-- [Bannières](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner)
-- [Annonces interstitielles](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial)
-- [Annonces récompensées](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)
+- [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)
+- [Banner Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner)
+- [Interstitial Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial)
+- [Rewarded Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)
 
 <!-- !::addListener.AppOpenAdPluginEvents:: -->
 

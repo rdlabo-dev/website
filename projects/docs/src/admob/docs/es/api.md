@@ -73,7 +73,7 @@ sourceRevision: "8df38a0f82a40427561ea517d78c0d33f5deff34539ebb398e1659144923112
 initialize(options?: AdMobInitializationOptions | undefined) => Promise<void>
 ```
 
-Inicializa el SDK de Google Mobile Ads.
+Inicializa el Google Mobile Ads SDK.
 
 | Parámetro         | Tipo                                                                              | Descripción                           |
 | ------------- | --------------------------------------------------------------------------------- | ------------------------------------- |
@@ -118,7 +118,7 @@ Solicita la autorización de App Tracking Transparency en iOS 14 o posterior. En
 setApplicationMuted(options: ApplicationMutedOptions) => Promise<void>
 ```
 
-Comunica al SDK de Google Mobile Ads si el audio de la aplicación está silenciado.
+Comunica al Google Mobile Ads SDK si el audio de la aplicación está silenciado.
 
 | Parámetro         | Tipo                                                                        |
 | ------------- | --------------------------------------------------------------------------- |
@@ -135,7 +135,7 @@ Comunica al SDK de Google Mobile Ads si el audio de la aplicación está silenci
 setApplicationVolume(options: ApplicationVolumeOptions) => Promise<void>
 ```
 
-Comunica el volumen de audio de la aplicación al SDK de Google Mobile Ads.
+Comunica el volumen de audio de la aplicación al Google Mobile Ads SDK.
 
 | Parámetro         | Tipo                                                                          |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -152,7 +152,7 @@ Comunica el volumen de audio de la aplicación al SDK de Google Mobile Ads.
 loadAppOpen(options: AppOpenAdOptions) => Promise<AdLoadInfo>
 ```
 
-Carga un anuncio de apertura de la aplicación y devuelve el ID de la unidad publicitaria cargada.
+Carga un anuncio App Open y devuelve el ID de la unidad publicitaria cargada.
 
 | Parámetro         | Tipo                                                          |
 | ------------- | ------------------------------------------------------------- |
@@ -169,7 +169,7 @@ Carga un anuncio de apertura de la aplicación y devuelve el ID de la unidad pub
 showAppOpen(options?: AdShowOptions | undefined) => Promise<void>
 ```
 
-Muestra el anuncio de apertura de la aplicación cargado.
+Muestra el anuncio App Open cargado.
 
 | Parámetro         | Tipo                                                    | Descripción                                                                            |
 | ------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -184,7 +184,7 @@ Muestra el anuncio de apertura de la aplicación cargado.
 isAppOpenLoaded(options?: AdShowOptions | undefined) => Promise<{ value: boolean; }>
 ```
 
-Comprueba si se ha cargado un anuncio de apertura de la aplicación.
+Comprueba si se ha cargado un anuncio App Open.
 
 | Parámetro         | Tipo                                                    | Descripción                                                                            |
 | ------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -201,7 +201,7 @@ Comprueba si se ha cargado un anuncio de apertura de la aplicación.
 addListener(eventName: AppOpenAdPluginEvents.Loaded, listenerFunc: (info: AdLoadInfo) => void) => Promise<PluginListenerHandle>
 ```
 
-Escucha los eventos de carga correcta del anuncio de apertura de la aplicación.
+Escucha los eventos de carga correcta del anuncio App Open.
 
 | Parámetro              | Tipo                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -219,7 +219,7 @@ Escucha los eventos de carga correcta del anuncio de apertura de la aplicación.
 addListener(eventName: AppOpenAdPluginEvents.FailedToLoad, listenerFunc: (error: AdMobError) => void) => Promise<PluginListenerHandle>
 ```
 
-Escucha los eventos de fallo de carga del anuncio de apertura de la aplicación.
+Escucha los eventos de fallo de carga del anuncio App Open.
 
 | Parámetro              | Tipo                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -237,7 +237,7 @@ Escucha los eventos de fallo de carga del anuncio de apertura de la aplicación.
 addListener(eventName: AppOpenAdPluginEvents.Opened, listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Escucha los eventos de presentación del anuncio de apertura de la aplicación.
+Escucha los eventos de presentación del anuncio App Open.
 
 | Parámetro              | Tipo                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -255,7 +255,7 @@ Escucha los eventos de presentación del anuncio de apertura de la aplicación.
 addListener(eventName: AppOpenAdPluginEvents.Closed, listenerFunc: () => void) => Promise<PluginListenerHandle>
 ```
 
-Escucha los eventos de cierre del anuncio de apertura de la aplicación.
+Escucha los eventos de cierre del anuncio App Open.
 
 | Parámetro              | Tipo                                                                           |
 | ------------------ | ------------------------------------------------------------------------------ |
@@ -273,7 +273,7 @@ Escucha los eventos de cierre del anuncio de apertura de la aplicación.
 addListener(eventName: AppOpenAdPluginEvents.FailedToShow, listenerFunc: (error: AdMobError) => void) => Promise<PluginListenerHandle>
 ```
 
-Escucha los eventos de fallo de presentación del anuncio de apertura de la aplicación.
+Escucha los eventos de fallo de presentación del anuncio App Open.
 
 | Parámetro              | Tipo                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -291,7 +291,7 @@ Escucha los eventos de fallo de presentación del anuncio de apertura de la apli
 addListener(eventName: AppOpenAdPluginEvents.AdImpression, listenerFunc: (data: AdMobRevenueData) => void) => Promise<PluginListenerHandle>
 ```
 
-Escucha los eventos de ingresos por impresión del anuncio de apertura de la aplicación.
+Escucha los eventos de ingresos por impresión del anuncio App Open.
 
 | Parámetro              | Tipo                                                                                 |
 | ------------------ | ------------------------------------------------------------------------------------ |
@@ -1132,7 +1132,7 @@ Estado actual de autorización de App Tracking Transparency en iOS.
 
 | Propiedad         | Tipo                                                                               | Descripción                                                                                                                                                                                                                                               | Desde la versión |
 | ------------ | ---------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`volume`** | <code>0 \| 1 \| 0.1 \| 0.2 \| 0.3 \| 0.4 \| 0.5 \| 0.6 \| 0.7 \| 0.8 \| 0.9</code> | Si tu aplicación tiene controles propios de volumen para la música o los efectos de sonido, comunica el volumen de la aplicación al SDK de Google Mobile Ads. Los anuncios de vídeo podrán respetar ese ajuste. Usa un valor entre 0.0 (silencio) y 1.0 (volumen máximo). | 4.1.1 |
+| **`volume`** | <code>0 \| 1 \| 0.1 \| 0.2 \| 0.3 \| 0.4 \| 0.5 \| 0.6 \| 0.7 \| 0.8 \| 0.9</code> | Si tu aplicación tiene controles propios de volumen para la música o los efectos de sonido, comunica el volumen de la aplicación al Google Mobile Ads SDK. Los anuncios de vídeo podrán respetar ese ajuste. Usa un valor entre 0.0 (silencio) y 1.0 (volumen máximo). | 4.1.1 |
 
 
 #### AdLoadInfo
@@ -1146,11 +1146,11 @@ Información devuelta cuando se carga correctamente un anuncio.
 
 #### AppOpenAdOptions
 
-Opciones para cargar el anuncio de apertura de la aplicación.
+Opciones para cargar el anuncio App Open.
 
 | Propiedad       | Tipo                | Descripción                      |
 | ---------- | ------------------- | -------------------------------- |
-| **`adId`** | <code>string</code> | ID de la unidad de anuncio de apertura de la aplicación que se va a cargar. |
+| **`adId`** | <code>string</code> | ID de la unidad de anuncio App Open que se va a cargar. |
 
 
 #### AdShowOptions
@@ -1171,7 +1171,7 @@ Opciones para seleccionar un anuncio cargado previamente y mostrarlo o inspeccio
 
 #### AdMobError
 
-Error devuelto por el SDK de Google Mobile Ads.
+Error devuelto por el Google Mobile Ads SDK.
 
 | Propiedad          | Tipo                | Descripción                            |
 | ------------- | ------------------- | -------------------------------------- |
@@ -1334,11 +1334,11 @@ Selecciona de T las propiedades cuyas claves pertenecen a la unión K
 
 | Miembros            | Valor                                | Descripción                                                           |
 | ------------------ | ------------------------------------ | --------------------------------------------------------------------- |
-| **`Loaded`**       | <code>'appOpenAdLoaded'</code>       | Se emite cuando se ha cargado el anuncio de apertura de la aplicación.                                 |
-| **`FailedToLoad`** | <code>'appOpenAdFailedToLoad'</code> | Se emite cuando no se puede cargar el anuncio de apertura de la aplicación.                              |
-| **`Opened`**       | <code>'appOpenAdOpened'</code>       | Se emite cuando se muestra el anuncio de apertura de la aplicación.                                   |
-| **`Closed`**       | <code>'appOpenAdClosed'</code>       | Se emite cuando se cierra el anuncio de apertura de la aplicación.                               |
-| **`FailedToShow`** | <code>'appOpenAdFailedToShow'</code> | Se emite cuando no se puede mostrar el anuncio de apertura de la aplicación ya cargado.                        |
+| **`Loaded`**       | <code>'appOpenAdLoaded'</code>       | Se emite cuando se ha cargado el anuncio App Open.                                 |
+| **`FailedToLoad`** | <code>'appOpenAdFailedToLoad'</code> | Se emite cuando no se puede cargar el anuncio App Open.                              |
+| **`Opened`**       | <code>'appOpenAdOpened'</code>       | Se emite cuando se muestra el anuncio App Open.                                   |
+| **`Closed`**       | <code>'appOpenAdClosed'</code>       | Se emite cuando se cierra el anuncio App Open.                               |
+| **`FailedToShow`** | <code>'appOpenAdFailedToShow'</code> | Se emite cuando no se puede mostrar el anuncio App Open ya cargado.                        |
 | **`AdImpression`** | <code>'appOpenAdImpression'</code>   | Emite los ingresos publicitarios por impresión cuando se registra un evento de pago. |
 
 

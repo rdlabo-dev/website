@@ -8,7 +8,7 @@ Angular・Ionicアプリ向けの共有コード規約と、Cloudflare Workers�
 
 ## インストール
 
-開発依存関係としてプラグインをインストールします。
+ESLint プロジェクトに開発依存関係としてプラグインをインストールします。
 
 ```sh
 npm install --save-dev @rdlabo/eslint-plugin-rules

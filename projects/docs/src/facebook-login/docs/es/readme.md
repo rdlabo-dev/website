@@ -49,7 +49,7 @@ Es un complemento para la comunidad de Capacitor, diseñado para el inicio de se
 
 ## Instalación
 
-Este plugin requiere Capacitor 9 (9.0.0 o posterior), iOS 16 o posterior y Android API 26 o posterior. Declara las dependencias nativas del SDK de Facebook tanto para CocoaPods como para Swift Package Manager.
+Este plugin requiere Capacitor 9 (9.0.0 o posterior), iOS 16 o posterior y Android API 26 o posterior. Declara las dependencias nativas del Facebook SDK tanto para CocoaPods como para Swift Package Manager.
 
 ```bash
 npm install @capacitor-community/facebook-login

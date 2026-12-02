@@ -212,7 +212,7 @@ The workflow also uses `--provenance`, so the npm package records which source r
 
 The 👀 reaction and the publication-complete comment serve different purposes.
 
-The completion-comment job declares both authorization and publication as dependencies, and runs only if `publish-candidate` succeeds.
+The completion-comment job lists both the authorization and publication jobs under `needs`. It runs only if `publish-candidate` succeeds.
 
 ```yaml
 comment-candidate:

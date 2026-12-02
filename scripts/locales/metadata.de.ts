@@ -47,7 +47,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Projection behavior and advanced integration': 'Projektionsverhalten und erweiterte Integration',
   'Development and releases': 'Entwicklung und Veröffentlichungen',
   'Bring Cloudflare Workers apps to existing iOS and Android apps, or create a new mobile app with Capacitor.':
-    'Integrieren Sie Cloudflare-Workers-Anwendungen in bestehende iOS- und Android-Apps oder erstellen Sie mit Capacitor eine neue mobile App.',
+    'Integrieren Sie Anwendungen für Cloudflare Workers in bestehende iOS- und Android-Apps oder erstellen Sie mit Capacitor eine neue mobile App.',
   'Reuse your pages, routes, and application logic in UIKit, SwiftUI, Android, or Capacitor apps. Keep your backend and secrets on Workers, and choose which supported public routes run on the device.':
     'Verwenden Sie Ihre Seiten, Routen und Anwendungslogik in UIKit-, SwiftUI-, Android- oder Capacitor-Apps weiter. Belassen Sie Ihr Backend und Ihre Geheimnisse auf Workers und wählen Sie aus, welche unterstützten öffentlichen Routen auf dem Gerät ausgeführt werden.',
   'Embed a Workers screen in an existing native app without Capacitor CLI setup, or use Capacitor to create a new mobile app.':
@@ -55,9 +55,9 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Native embedding': 'Einbettung in eine native App',
   'Capacitor integration': 'Integration mit Capacitor',
   'Bring Cloudflare Workers apps to iOS and Android with Capacitor. Version 0.1.0 is a Preview release.':
-    'Bringen Sie Cloudflare-Workers-Apps mit Capacitor auf iOS und Android. Version 0.1.0 ist eine Preview.',
+    'Bringen Sie Apps für Cloudflare Workers mit Capacitor auf iOS und Android. Version 0.1.0 ist eine Preview.',
   'Bring your Cloudflare Workers app to mobile':
-    'Bringen Sie Ihre Cloudflare-Workers-App auf Mobilgeräte',
+    'Bringen Sie Ihre App für Cloudflare Workers auf Mobilgeräte',
   'Reuse existing pages, routes, and application logic in a Capacitor app. Run supported code on the device and keep cloud services and secrets on your deployed Worker. Follow the integration guide and verify the Preview on your target platforms.':
     'Verwenden Sie vorhandene Seiten, Routen und Anwendungslogik in einer Capacitor-App weiter. Führen Sie unterstützten Code auf dem Gerät aus und belassen Sie Cloud-Dienste und Geheimnisse auf Ihrem bereitgestellten Worker. Folgen Sie der Integrationsanleitung und prüfen Sie die Preview auf Ihren Zielplattformen.',
   'Reuse your Workers app': 'Workers-App weiterverwenden',
@@ -78,7 +78,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Workers KV': 'Workers KV',
   'D1 transparent migration': 'Transparente D1-Migration',
   'Hyperdrive transparent migration': 'Transparente Hyperdrive-Migration',
-  'Remote service bindings': 'Remote-Service-Bindings',
+  'Remote service bindings': 'entfernte Service Bindings',
   'Native rendering API': 'API für natives Rendering',
   'Compatibility and limitations': 'Kompatibilität und Einschränkungen',
   'Runtime contracts': 'Laufzeitverträge',
@@ -95,7 +95,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'API reference for workers-hono-kit on Cloudflare Workers: HTTP, Firebase auth, database adapters, queues, realtime, and testing helpers.':
     'API-Referenz für workers-hono-kit auf Cloudflare Workers: HTTP, Firebase-Authentifizierung, Datenbankadapter, Queues, Echtzeitfunktionen und Testhilfen.',
   'API reference for workers-mysql: Cloudflare Workers Hyperdrive connections, transactions, retries, Drizzle integration, and Node.js tooling.':
-    'API-Referenz für workers-mysql: Cloudflare-Workers-Verbindungen über Hyperdrive, Transaktionen, Wiederholungsversuche, Drizzle-Integration und Node.js-Werkzeuge.',
+    'API-Referenz für workers-mysql: Hyperdrive-Verbindungen auf Cloudflare Workers, Transaktionen, Wiederholungsversuche, Drizzle-Integration und Node.js-Werkzeuge.',
   'API reference for workers-timezone on Cloudflare Workers: initialization, IANA timezones, local date conversion, and calendar helpers.':
     'API-Referenz für workers-timezone auf Cloudflare Workers: Initialisierung, IANA-Zeitzonen, Umrechnung lokaler Datumswerte und Kalenderhilfen.',
   'Accept Stripe payments in Capacitor apps': 'Stripe-Zahlungen in Capacitor-Apps annehmen',
@@ -113,17 +113,17 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Android fallback model': 'Android-Fallback-Modell',
   Angular: 'Angular',
   'Angular CDK Reverse Virtual Scroll for Chat UIs | rdlabo':
-    'Umgekehrtes virtuelles Scrollen mit Angular CDK für Chat-Oberflächen | rdlabo',
+    'Angular CDK Reverse Virtual Scroll für Chat-Oberflächen | rdlabo',
   'Angular CDK Variable Height Virtual Scroll Setup | rdlabo':
-    'Virtuelles Scrollen mit Angular CDK und variabler Höhe einrichten | rdlabo',
+    'Angular CDK Virtual Scroll für variable Elementhöhen einrichten | rdlabo',
   'Angular CDK Virtual Scroll: Autosize vs Variable Height':
-    'Virtuelles Scrollen mit Angular CDK: Autosize oder variable Höhe',
+    'Angular CDK Virtual Scroll: Autosize oder variable Höhe',
   'Angular CDK Virtual Scroll: Dynamic Item Height | rdlabo':
-    'Virtuelles Scrollen mit Angular CDK: dynamische Elementhöhe | rdlabo',
+    'Angular CDK Virtual Scroll: dynamische Elementhöhe | rdlabo',
   'Angular CDK Virtual Scroll: Variable Height Example | rdlabo':
-    'Virtuelles Scrollen mit Angular CDK: Beispiel mit variabler Höhe | rdlabo',
+    'Angular CDK Virtual Scroll: Beispiel mit variabler Höhe | rdlabo',
   'Angular CDK Virtual Scroll: Variable Item Heights | rdlabo':
-    'Virtuelles Scrollen mit Angular CDK: variable Elementhöhen | rdlabo',
+    'Angular CDK Virtual Scroll: variable Elementhöhen | rdlabo',
   'Angular CDK virtual scroll with variable item heights':
     'Virtuelles Scrollen mit Angular CDK und variablen Elementhöhen',
   'Angular Signal Forms for Ionic Controls | rdlabo':
@@ -133,14 +133,14 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
     'ESLint-Regeln für Angular, Ionic und TypeScript | rdlabo',
   Animation: 'Animation',
   'App Events': 'App-Ereignisse',
-  'App Open Ads': 'App-Open-Anzeigen',
-  'App open ads': 'App-Open-Anzeigen',
+  'App Open Ads': 'App Open Ads',
+  'App open ads': 'Anzeigen im Format App Open',
   'Apple Pay': 'Apple Pay',
   'Application infrastructure': 'Anwendungsinfrastruktur',
   'Apply Material Design 3 styling to Ionic while keeping markup compatible with the iOS 26 theme and shared transition animations.':
     'Ionic mit Material Design 3 gestalten und dabei das Markup mit dem iOS-26-Theme und den gemeinsamen Übergangsanimationen kompatibel halten.',
   'Apply iOS 26 CSS, transitions, and Liquid Glass interactions to Ionic components, with dark mode and selective migration support.':
-    'CSS, Übergänge und Liquid-Glass-Interaktionen von iOS 26 auf Ionic-Komponenten anwenden, einschließlich Dark Mode und schrittweiser Migration.',
+    'CSS, Übergänge und Interaktionen mit Liquid Glass unter iOS 26 auf Ionic-Komponenten anwenden, einschließlich Dark Mode und schrittweiser Migration.',
   'Attach scroll-aware behavior directly to Ionic content.':
     'Scrollabhängiges Verhalten direkt an Ionic-Inhalte anbinden.',
   Authentication: 'Authentifizierung',
@@ -156,7 +156,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Authorized Japanese translations linked from the official open-source project websites.':
     'Autorisierte japanische Übersetzungen, die von den offiziellen Websites der Open-Source-Projekte verlinkt werden.',
   'Automate ionIcons collection and export for Ionic Angular projects.':
-    'Das Sammeln und Exportieren von ionIcons in Ionic-Angular-Projekten automatisieren.',
+    'Das Sammeln und Exportieren von ionIcons in Projekt mit Ionic Angularen automatisieren.',
   Availability: 'Verfügbarkeit',
   'Availability first': 'Verfügbarkeit zuerst prüfen',
   'Avoid average-size estimation when calculating ranges and index offsets.':
@@ -182,7 +182,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Build Hono APIs on Cloudflare Workers with validation, Firebase authentication, consistent JSON errors, and response finalization helpers.':
     'Hono-APIs auf Cloudflare Workers mit Validierung, Firebase-Authentifizierung, einheitlichen JSON-Fehlern und Hilfen zur abschließenden Antwortverarbeitung erstellen.',
   'Build consistent, resilient Ionic Angular applications':
-    'Einheitliche, robuste Ionic-Angular-Anwendungen erstellen',
+    'Einheitliche, robuste Anwendungen mit Ionic Angular erstellen',
   'Build headers that respond to content scrolling':
     'Header erstellen, die auf das Scrollen des Inhalts reagieren',
   'Build performant mobile UX with HTML, CSS, and JavaScript components.':
@@ -203,9 +203,9 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Capacitor Local LLM for iOS, Android and Chrome | rdlabo':
     'Lokale LLMs mit Capacitor für iOS, Android und Chrome | rdlabo',
   'Capacitor Stripe Apple Pay Integration | rdlabo':
-    'Apple-Pay-Integration mit Capacitor Stripe | rdlabo',
+    'Integration von Apple Pay mit Capacitor Stripe | rdlabo',
   'Capacitor Stripe Google Pay Integration | rdlabo':
-    'Google-Pay-Integration mit Capacitor Stripe | rdlabo',
+    'Integration von Google Pay mit Capacitor Stripe | rdlabo',
   'Capacitor Stripe PaymentSheet API | rdlabo': 'PaymentSheet-API von Capacitor Stripe | rdlabo',
   'Capacitor Stripe Plugin Documentation | rdlabo':
     'Dokumentation des Capacitor-Stripe-Plugins | rdlabo',
@@ -224,7 +224,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Check Ionic Angular Kit integration with ESLint | rdlabo':
     'Die Integration von Ionic Angular Kit mit ESLint prüfen | rdlabo',
   'Check Ionic Angular list grouping for the Material Design 3 theme with ESLint, locally and in CI.':
-    'Die Gruppierung von Ionic-Angular-Listen für das Material-Design-3-Theme mit ESLint prüfen, lokal und in CI.',
+    'Die Gruppierung von Listen in Ionic Angular für das Theme für Material Design 3 mit ESLint prüfen, lokal und in CI.',
   'Check Ionic Material Design 3 lists with ESLint | rdlabo':
     'Ionic-Listen für Material Design 3 mit ESLint prüfen | rdlabo',
   'Check Ionic iOS 26 list markup with ESLint | rdlabo':
@@ -265,7 +265,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Cloudflare Workers MySQL: migrations and testing | rdlabo':
     'MySQL auf Cloudflare Workers: Migrationen und Tests | rdlabo',
   'Cloudflare Workers libraries and code-quality tools for TypeScript.':
-    'Cloudflare-Workers-Bibliotheken und Werkzeuge für Codequalität in TypeScript.',
+    'Bibliotheken für Cloudflare Workers und Werkzeuge für Codequalität in TypeScript.',
   'Cloudflare Workers timezone + ESLint quickstart | rdlabo':
     'Zeitzonen auf Cloudflare Workers und ESLint: Schnellstart | rdlabo',
   'Cloudflare Workers timezone API reference | rdlabo':
@@ -298,7 +298,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Configure @capacitor-community/stripe with a publishable key and platform settings before presenting PaymentSheet, Apple Pay, or Google Pay.':
     '@capacitor-community/stripe vor der Anzeige von PaymentSheet, Apple Pay oder Google Pay mit einem veröffentlichbaren Schlüssel und den Plattformeinstellungen konfigurieren.',
   'Configure @rdlabo/eslint-plugin-rules with flat config presets for Angular, Ionic, or framework-independent TypeScript projects.':
-    '@rdlabo/eslint-plugin-rules mit Flat-Config-Presets für Angular-, Ionic- oder frameworkunabhängige TypeScript-Projekte konfigurieren.',
+    '@rdlabo/eslint-plugin-rules mit Preset für Flat Configs für Angular-, Ionic- oder frameworkunabhängige TypeScript-Projekte konfigurieren.',
   'Configure Angular and Ionic ESLint Rules | rdlabo':
     'ESLint-Regeln für Angular und Ionic konfigurieren | rdlabo',
   'Configure Capacitor Stripe for iOS, Android, and Web | rdlabo':
@@ -327,15 +327,15 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Convert dates with explicit IANA timezones. Pair with @rdlabo/eslint-plugin-rules to catch implicit timezone dependencies in Date and Intl.':
     'Datumswerte mit ausdrücklich angegebenen IANA-Zeitzonen umrechnen. Zusammen mit @rdlabo/eslint-plugin-rules verwenden, um implizite Zeitzonenabhängigkeiten in Date und Intl zu erkennen.',
   'Coordinate headers with Angular CDK virtual viewports.':
-    'Header mit virtuellen Angular-CDK-Viewports abstimmen.',
+    'Header mit virtuellen Viewports des Angular CDK abstimmen.',
   'Create and present the verification sheet after your backend supplies the required session credentials.':
     'Das Verifizierungsdialogfenster erstellen und anzeigen, nachdem das Backend die erforderlichen Sitzungszugangsdaten bereitgestellt hat.',
   'Create chats, stream responses, observe generation state, and cancel work.':
     'Chats erstellen, Antworten streamen, den Generierungszustand beobachten und Vorgänge abbrechen.',
   'Create, present, and confirm Apple Pay payments in a Capacitor app with @capacitor-community/stripe on supported Apple devices.':
-    'Apple-Pay-Zahlungen in einer Capacitor-App mit @capacitor-community/stripe auf unterstützten Apple-Geräten erstellen, anzeigen und bestätigen.',
+    'Zahlungen mit Apple Pay in einer Capacitor-App mit @capacitor-community/stripe auf unterstützten Apple-Geräten erstellen, anzeigen und bestätigen.',
   'Create, present, and confirm Google Pay payments in a Capacitor app with @capacitor-community/stripe on supported Android devices.':
-    'Google-Pay-Zahlungen in einer Capacitor-App mit @capacitor-community/stripe auf unterstützten Android-Geräten erstellen, anzeigen und bestätigen.',
+    'Zahlungen mit Google Pay in einer Capacitor-App mit @capacitor-community/stripe auf unterstützten Android-Geräten erstellen, anzeigen und bestätigen.',
   'Crop and edit images with configurable square requirements and labels.':
     'Bilder mit konfigurierbarer Vorgabe für quadratische Zuschnitte und anpassbaren Beschriftungen zuschneiden und bearbeiten.',
   'Cross-platform': 'Plattformübergreifend',
@@ -471,9 +471,9 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
     'Anmelden, abmelden, den aktuellen Token prüfen und den Datenzugriff erneuern.',
   'Manage Cloudflare Workers MySQL connections with Hyperdrive, primary/replica routing, transactions, and deadlock retries using workers-mysql.':
     'MySQL-Verbindungen in Cloudflare Workers mit Hyperdrive, Primary-/Replica-Routing, Transaktionen und Wiederholungsversuchen bei Deadlocks über workers-mysql verwalten.',
-  'Material Design 3 styling': 'Material-Design-3-Gestaltung',
+  'Material Design 3 styling': 'Gestaltung mit Material Design 3',
   'Material Design 3 styling for Ionic applications.':
-    'Material-Design-3-Gestaltung für Ionic-Anwendungen.',
+    'Gestaltung mit Material Design 3 für Ionic-Anwendungen.',
   Methods: 'Methoden',
   'Migrate Cloudflare Workers date handling to workers-timezone. Update imports and review changes to historical offsets, invalid dates, and DST behavior.':
     'Datumsverarbeitung auf Cloudflare Workers zu workers-timezone migrieren. Importe aktualisieren und Änderungen an historischen Zeitzonenversätzen, ungültigen Datumswerten und dem Sommerzeitverhalten prüfen.',
@@ -600,7 +600,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   Rules: 'Regeln',
   'Run AI on the device': 'KI auf dem Gerät ausführen',
   'Run Node.js migration and database test tooling for Cloudflare Workers MySQL projects. Keep these tools separate from the Worker runtime.':
-    'Node.js-Werkzeuge für Migrationen und Datenbanktests in Cloudflare-Workers-MySQL-Projekten ausführen. Diese Werkzeuge von der Worker-Laufzeit getrennt halten.',
+    'Node.js-Werkzeuge für Migrationen und Datenbanktests in MySQL-Projekten auf Cloudflare Workers ausführen. Diese Werkzeuge von der Worker-Laufzeit getrennt halten.',
   'Run a local MySQL query with workers-mysql, then use a Hyperdrive binding in Cloudflare Workers. Includes setup, code, and expected output.':
     'Eine lokale MySQL-Abfrage mit workers-mysql ausführen und anschließend ein Hyperdrive-Binding in Cloudflare Workers verwenden. Mit Einrichtung, Code und erwarteter Ausgabe.',
   'Run modern web apps natively on iOS, Android, and beyond.':
@@ -618,7 +618,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
     'Templates durchsuchen und vor Produktionsbuilds einen Export eindeutiger ionIcons generieren.',
   ScreenshotEvent: 'ScreenshotEvent',
   'Scroll-aware header directives for Ionic and Angular CDK viewports.':
-    'Scrollabhängige Header-Direktiven für Ionic- und Angular-CDK-Viewports.',
+    'Scrollabhängige Header-Direktiven für Ionic-Viewports und Viewports des Angular CDK.',
   Search: 'Suche',
   'Search Brother printers over USB, Wi-Fi, Bluetooth, or BLE and print images to supported QL and TD models.':
     'Brother-Drucker über USB, WLAN, Bluetooth oder BLE suchen und Bilder auf unterstützten QL- und TD-Modellen drucken.',
@@ -635,13 +635,13 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
     'workers-timezone für Cloudflare Workers einrichten: eine IANA-Zeitzone initialisieren, UTC- und lokale Datumswerte umrechnen und das zugehörige ESLint-Preset aktivieren.',
   Setup: 'Einrichtung',
   'Share Durable Object WebSocket patterns and table-agnostic offline replica contracts.':
-    'Durable-Object-WebSocket-Muster und tabellenunabhängige Verträge für Offline-Replikate gemeinsam nutzen.',
+    'WebSocket-Muster für Durable Objects und tabellenunabhängige Verträge für Offline-Replikate gemeinsam nutzen.',
   'Share one HTML structure with `@rdlabo/ionic-theme-ios26` across platforms.':
     'Plattformübergreifend dieselbe HTML-Struktur mit `@rdlabo/ionic-theme-ios26` verwenden.',
   'Share route guards, access capability state, auth headers, safe retries, and error hooks.':
     'Route Guards, Zustände für Zugriffsberechtigungen, Authentifizierungsheader, sichere Wiederholungsversuche und Fehler-Hooks gemeinsam nutzen.',
   'Shared application infrastructure for Ionic Angular projects.':
-    'Gemeinsame Anwendungsinfrastruktur für Ionic-Angular-Projekte.',
+    'Gemeinsame Anwendungsinfrastruktur für Projekt mit Ionic Angulare.',
   'Ship one codebase to iOS, Android, and the mobile web.':
     'Eine gemeinsame Codebasis auf iOS, Android und im mobilen Web veröffentlichen.',
   'Show a message or update app UI when a screenshot event arrives.':
@@ -714,7 +714,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Use Drizzle with MySQL on Cloudflare Workers. Configure ORM integration and fixed +09:00 storage helpers separately from IANA display timezones.':
     'Drizzle mit MySQL auf Cloudflare Workers verwenden. ORM-Integration und Speicherhilfen mit festem +09:00-Versatz getrennt von IANA-Zeitzonen für die Anzeige konfigurieren.',
   'Use Durable Object WebSocket patterns and offline replica contracts with workers-hono-kit for Cloudflare Workers applications.':
-    'Durable-Object-WebSocket-Muster und Verträge für Offline-Replikate mit workers-hono-kit für Cloudflare-Workers-Anwendungen verwenden.',
+    'WebSocket-Muster für Durable Objects und Verträge für Offline-Replikate mit workers-hono-kit für Anwendungen für Cloudflare Workers verwenden.',
   'Use Google UMP and iOS tracking authorization APIs before requesting ads.':
     'Google UMP und die iOS-APIs für Tracking-Autorisierung vor dem Anfordern von Anzeigen verwenden.',
   'Use Ionic with Angular, React, Vue, or as standalone Web Components.':
@@ -722,7 +722,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Use automatic light control, vibration, and visible detection highlighting.':
     'Automatische Lichtsteuerung, Vibration und sichtbare Hervorhebung erkannter Codes verwenden.',
   'Use iOS-oriented navigation animations and Liquid Glass interaction effects.':
-    'iOS-orientierte Navigationsanimationen und Liquid-Glass-Interaktionseffekte verwenden.',
+    'iOS-orientierte Navigationsanimationen und Interaktionseffekte von Liquid Glass verwenden.',
   'Use invocation-scoped connections and explicit primary/replica read paths.':
     'Aufrufgebundene Verbindungen und ausdrücklich gewählte Primary-/Replica-Lesepfade verwenden.',
   'Use one API across platforms, including supported browser integrations.':
@@ -743,7 +743,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Variable-height virtual scrolling': 'Virtuelles Scrollen mit variabler Höhe',
   'Vertical Bars (preview)': 'Vertical Bars (Vorschau)',
   'Viewer modal': 'Betrachter-Dialog',
-  'Virtual Scroll': 'Virtuelles Scrollen',
+  'Virtual Scroll': 'Virtual Scroll',
   'Watch while a screen is open': 'Überwachen, solange ein Bildschirm geöffnet ist',
   'Web (Chrome)': 'Web (Chrome)',
   'Web UI toolkit': 'Web-UI-Toolkit',

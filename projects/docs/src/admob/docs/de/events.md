@@ -54,7 +54,7 @@ Vollbildformate liefern `AdMobRevenueData` über ihr Ereignis `AdImpression`. Ba
 
 ## Anleitungen nach Format
 
-- [App-Open-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)
+- [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)
 - [Banneranzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner)
 - [Interstitial-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial)
 - [Rewarded-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)

@@ -1,5 +1,5 @@
 ---
-title: 'アプリ起動時広告'
+title: 'App Open Ads'
 code: []
 scrollActiveLine: []
 ---

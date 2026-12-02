@@ -28,9 +28,9 @@ await Promise.all([
 
 Esto es especialmente importante en Android, donde la Activity y el entorno de JavaScript pueden volver a crearse mientras la interfaz de Stripe está abierta. El nuevo entorno de JavaScript debe registrar sus listeners durante el arranque.
 
-La promesa de JavaScript original y el `PluginCall` de Capacitor no se pueden restaurar. Si Stripe entrega el resultado nativo después de la recreación, el complemento conserva el evento correspondiente hasta que haya un listener disponible. Esto se aplica a los eventos `Completed`, `Canceled` y `Failed` de PaymentSheet, PaymentFlow y Google Pay, y al evento `Created` de PaymentFlow.
+La Promise de JavaScript original y el `PluginCall` de Capacitor no se pueden restaurar. Si Stripe entrega el resultado nativo después de la recreación, el complemento conserva el evento correspondiente hasta que haya un listener disponible. Esto se aplica a los eventos `Completed`, `Canceled` y `Failed` de PaymentSheet, PaymentFlow y Google Pay, y al evento `Created` de PaymentFlow.
 
-Si la llamada original sigue disponible, la promesa se completa normalmente y el evento se entrega sin retenerse. El mecanismo alternativo conserva el resultado nativo únicamente en memoria. No lo almacena de forma persistente ni garantiza su recuperación si el sistema operativo termina el proceso.
+Si la llamada original sigue disponible, la Promise se completa normalmente y el evento se entrega sin retenerse. El mecanismo alternativo conserva el resultado nativo únicamente en memoria. No lo almacena de forma persistente ni garantiza su recuperación si el sistema operativo termina el proceso.
 
 Mantén los listeners de resultados de la aplicación durante toda la vida del entorno de JavaScript. Si necesitas recibir el resultado tras la recreación en Android, no registres los listeners en el manejador de un botón para después eliminarlos al desmontar la página.
 

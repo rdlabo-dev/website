@@ -23,11 +23,11 @@ title: ルール一覧
 | [`prefer-ionic-standalone`](/eslint-plugin-rules/docs/rules/prefer-ionic-standalone)                           | Ionic 9 standalone importを優先し、`IonicModule` を禁止する。         | Yes | Yes  |
 | [`prefer-modal-launcher`](/eslint-plugin-rules/docs/rules/prefer-modal-launcher)                               | `presentModal` 呼び出しを `launch*` 関数に限定する。                  | No  | Yes  |
 | [`require-ion-error-text`](/eslint-plugin-rules/docs/rules/require-ion-error-text) | Signal FormsのIonic検証コントロールにerrorTextの供給元を要求する。 | No | Yes |
-| [`require-ion-item-group`](/eslint-plugin-rules/docs/rules/require-ion-item-group)                             | iOS 26・MD3向けにIonic list itemのgroup化を要求する。                 | Yes | Yes  |
+| [`require-ion-item-group`](/eslint-plugin-rules/docs/rules/require-ion-item-group)                             | iOS 26・Material Design 3 向けに Ionic のリスト項目のgroup化を要求する。                 | Yes | Yes  |
 | [`ionic-list-structure`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/ionic-list-structure) | 注記だけの行と、項目の後に置かれたリストヘッダーを防ぐ。 | No | Yes |
 | [`require-viewmodel`](/eslint-plugin-rules/docs/rules/require-viewmodel)                                       | Component所有と `ViewModelStore` 境界を検査する。                     | No  | Yes  |
 | [`restrict-try-block`](/eslint-plugin-rules/docs/rules/restrict-try-block)                                     | `try` を短く保ち、Promise・RxJS・Signal contextをポリシーで制限する。 | No  | Yes, W |
-| [`signal-use-as-signal-template`](/eslint-plugin-rules/docs/rules/signal-use-as-signal-template)               | テンプレートでSignalを読むときに `()` を要求する。                    | No  | Yes  |
+| [`signal-use-as-signal-template`](/eslint-plugin-rules/docs/rules/signal-use-as-signal-template)               | テンプレートで Angular Signals を読むときに `()` を要求する。                    | No  | Yes  |
 | [`signal-use-as-signal`](/eslint-plugin-rules/docs/rules/signal-use-as-signal)                                 | TypeScriptで正しいSignalの読み書きを要求する。                        | Yes | Yes  |
 
 ## ルール別ドキュメント

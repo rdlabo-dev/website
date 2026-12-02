@@ -6,8 +6,8 @@ sourceRevision: "4c1fb062c585d8c159cda16294cfe2ae245bcfa09ac55cc7bc30841ad42f6d2
 
 > Este plugin recomienda implementar las interfaces del ciclo de vida de Ionic.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
-> - La opción `--fix` en la [linda de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - La opción `--fix` en la [línea de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
 
 Ionic proporciona métodos de ciclo de vida a nivel del framework, como `ionViewWillEnter` y `ionViewDidLeave`. Cuando un componente declara estos métodos, también debe implementar las interfaces correspondientes (`ViewWillEnter`, `ViewDidEnter`, `ViewWillLeave`, `ViewDidLeave`). De esta manera, TypeScript puede verificar el cumplimiento de dichos requisitos. Esta regla asegura que los componentes cumplan con los requisitos establecidos y que la cláusula `implements` se corrija automáticamente.
 

@@ -8,7 +8,7 @@ Google Pay 可在一次支付交互中确认 PaymentIntent。Android 实现也�
 
 https://stripe.com/docs/google-pay
 
-在网页上，Google Pay 使用的是“支付请求按钮”来进行支付操作。在开发和生产环境中，该应用都通过 HTTPS 协议进行传输。
+在 Web 上，Google Pay 使用 Payment Request Button。开发和生产环境都应通过 HTTPS 提供应用。
 
 https://stripe.com/docs/stripe-js/elements/payment-request-button?platform=html-js-testing-google-pay#html-js-prerequisites
 

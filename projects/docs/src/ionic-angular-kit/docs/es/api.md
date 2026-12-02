@@ -60,7 +60,7 @@ Inicio de sesión nativo en Google, vinculación de sesiones en Firebase, y herr
 
 #### `module` @rdlabo/ionic-angular-kit/live-update
 
-Se necesita definir la propiedad `provideLiveUpdateReadiness`, con el fin de coordinar el estado de preparación para el inicio del proceso de actualización en vivo.
+`provideLiveUpdateReadiness` coordina cuándo está lista la aplicación durante el arranque de Live Update.
 
 #### `module` @rdlabo/ionic-angular-kit/printer
 

@@ -64,7 +64,7 @@ Google 的弹出式登录功能/原生登录方式、Firebase 的会话链接功
 
 #### `module` @rdlabo/ionic-angular-kit/printer
 
-PDF 格式布局设置、从 DOM 格式转换为 PNG 格式、预览功能、下载功能、旋转功能、纸张尺寸设置，以及 Brother 打印机的相关设置辅助工具。
+PDF 布局、DOM 转 PNG、预览、下载、旋转、纸张尺寸和 Brother Print 设置的辅助函数。
 
 #### `module` @rdlabo/ionic-angular-kit/review
 

@@ -79,7 +79,7 @@ Weder Korrektur noch Vorschlag werden angeboten, wenn die Liste gruppierte und u
 
 ## Wann die Regel aktiviert werden sollte
 
-Aktivieren Sie diese Regel in Ionic-Angular-Anwendungen mit den Listendesigns von iOS 26 und Material Design 3. Sie ist im empfohlenen Preset enthalten und hat keine Wirkung, wenn ein Template kein `ion-item` innerhalb einer `ion-list` enthält.
+Aktivieren Sie diese Regel in Anwendungen mit Ionic Angular mit den Listendesigns von iOS 26 und Material Design 3. Sie ist im empfohlenen Preset enthalten und hat keine Wirkung, wenn ein Template kein `ion-item` innerhalb einer `ion-list` enthält.
 
 ## Implementierung
 

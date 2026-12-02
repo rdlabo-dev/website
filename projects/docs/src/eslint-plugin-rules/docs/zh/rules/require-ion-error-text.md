@@ -6,7 +6,7 @@ sourceRevision: "d2ec141ec0ea6921ec7f21f54f463ad29d2564658baf246850fb87492568505
 
 > 要求 Ionic 表单验证控件提供 errorText 的来源。
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 
 要求使用 Ionic 框架进行控制的 Angular 项目，在 Angular Signal Forms 验证过程中，必须提供`errorText`的来源。
 

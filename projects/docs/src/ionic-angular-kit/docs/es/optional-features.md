@@ -72,4 +72,4 @@ El helper de Apple utiliza el inicio de sesión nativo en iOS, y el pop-up de Fi
 
 `provideLiveUpdateReadiness()`, de `/live-update`, espera a que Angular se estabilice, a que se complete la primera ruta y a que transcurra un fotograma de animación antes de llamar a `LiveUpdate.ready()` de Capawesome. No tiene efecto en la web.
 
-La actualización en vivo solo reemplaza la capa web de un binario nativo existente. Los cambios en el código nativo, en la configuración de Capacitor o en la versión de los plugins requieren una nueva compilación del software, además de un canal específico para esa nueva versión.
+Live Update solo reemplaza la capa web de un binario nativo existente. Los cambios en el código nativo, en la configuración de Capacitor o en la versión de los plugins requieren una nueva compilación del software, además de un canal específico para esa nueva versión.

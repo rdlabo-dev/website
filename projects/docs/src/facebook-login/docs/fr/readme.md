@@ -52,7 +52,7 @@ le SDK JavaScript Facebook sur le Web.
 ## Installation
 
 Ce plugin cible Capacitor 9 (à partir de la version 9.0.0), iOS 16 ou une version ultérieure, et Android API 26 ou une version ultérieure.
-Il déclare les dépendances du SDK Facebook natif pour CocoaPods et Swift
+Il déclare les dépendances du Facebook SDK natif pour CocoaPods et Swift
 Package Manager.
 
 ```bash

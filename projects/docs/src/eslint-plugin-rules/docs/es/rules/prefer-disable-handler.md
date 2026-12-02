@@ -6,7 +6,7 @@ sourceRevision: "110a1351c225fb78a521e4d92a58877b800abc4a56f5a417c204369e3f96dfa
 
 > Se requiere que se utilice un método de envoltorio (por defecto: disableHandler($event, work)) en los enlaces de elementos/eventos configurados, a fin de evitar que se produzcan dobles pulsaciones mientras se ejecuta el trabajo asincrónico.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 Cuando un usuario toca un botón que activa una tarea asincrónica, el control debe quedar desactivado hasta que la tarea se complete. De lo contrario, un segundo toque podría activar nuevamente la acción. Esta regla asegura que se siga la sintaxis de llamada al “wrapper” para las asociaciones configuradas con `(event)`. La implementación del “wrapper” es responsable de desactivar la interfaz de usuario y de manejar correctamente el valor de la tarea.
 

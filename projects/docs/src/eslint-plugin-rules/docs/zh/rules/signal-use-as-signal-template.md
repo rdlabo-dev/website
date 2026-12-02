@@ -4,11 +4,11 @@ sourceRevision: "ffaf0feb66ec1a4c08453cdd3ae11e185d8864fe62d661f0267739fca7c4b25
 ---
 # @rdlabo/rules/signal-use-as-signal-template
 
-> 要求在模板中访问 Angular Signal 时使用 ()
+> 要求在模板中访问 Angular Signals 时使用 ()
 >
-> - ⭐️ 这条规则包含在“扁平化配置”文件中，具体位置为 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration)。
+> - ⭐️ 此规则包含在 Flat Config 的 [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) 预设中。
 
-Angular Signal 是函数，在模板中读取当前值时必须用 `()` 调用。从 RxJS 的 `BehaviorSubject` 或 `model()` 输入迁移时，经常会漏写括号。此规则识别 Angular 模板中的 Signal 标识符，并报告 `{{ count }}` 或 `[hidden]="count"` 等直接读取引用的写法。
+Angular Signals 是函数，在模板中读取当前值时必须用 `()` 调用。从 RxJS 的 `BehaviorSubject` 或 `model()` 输入迁移时，经常会漏写括号。此规则识别 Angular 模板中的 Signal 标识符，并报告 `{{ count }}` 或 `[hidden]="count"` 等直接读取引用的写法。
 
 ## 规则详情
 
@@ -88,7 +88,7 @@ Angular Signal 是函数，在模板中读取当前值时必须用 `()` 调用�
 
 ## 何时启用
 
-在所有使用 Signal 机制的 Angular 项目中，都应该启用这条规则。在从基于`Observable`的代码进行迁移时，或者当引入`model()`和`input()`这些方法时，这条规则尤为有用，因为这两种方法返回的是类似 Signal 的对象，而这些对象必须在模板中调用。
+在所有使用 Signals 的 Angular 项目中，都应该启用这条规则。在从基于`Observable`的代码进行迁移时，或者当引入`model()`和`input()`这些方法时，这条规则尤为有用，因为这两种方法返回的是类似 Signal 的对象，而这些对象必须在模板中调用。
 
 ## 另请参阅
 

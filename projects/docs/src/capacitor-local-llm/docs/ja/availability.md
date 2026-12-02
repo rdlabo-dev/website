@@ -12,7 +12,7 @@ title: 利用可否とプラットフォームの動作
 | --- | --- |
 | `available` | テキストモデルが生成可能です。 |
 | `device-not-eligible` | デバイスまたはOSがテキストモデル非対応です。iOSはこの理由を返しますが、Androidの `FeatureStatus.UNAVAILABLE` は理由を公開しないため `unavailable` に対応します。 |
-| `not-enabled` | 対応デバイスですが利用者がオンデバイスAIを有効にしていません。主にiOSで報告されます。 |
+| `not-enabled` | 対応デバイスですが、利用者がオンデバイス AI を有効にしていません（例：Apple Intelligence がオフ）。主にiOSで報告されます。 |
 | `downloadable` | モデルをダウンロードできます（Android/Chrome）。 |
 | `downloading` | モデルのダウンロード中です（Android/Chrome）。 |
 | `not-ready` | モデルは存在しますが初期化中です。 |

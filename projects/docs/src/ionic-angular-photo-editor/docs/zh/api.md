@@ -138,11 +138,11 @@ sourceRevision: "5f74cb85b9aa62aaadfda42ab457b47ea4b26ca639d9f6798715bf267cc14f5
 
 #### `function` createTuiImageEditor
 
-该模块源自 `@rdlabo/ionic-angular-photo-editor/editor/tui` 项目。它提供了一个 `PhotoImageEditorFactory` 类，能够以一种懒加载的方式将 TUI 图片编辑器的实现加载到项目中，从而方便在 bundler 环境中使用。
+从 `@rdlabo/ionic-angular-photo-editor/editor/tui` 导入。此 `PhotoImageEditorFactory` 通过打包工具可解析的独立代码块按需加载 TUI Image Editor。
 
 #### `function` loadCapacitorPhotoCamera
 
-该模块源自 `@rdlabo/ionic-angular-photo-editor/file/capacitor`。它提供了一个`PhotoCameraLoader`组件，能够异步加载 Capacitor 框架中的相机功能，这些功能会以懒加载的方式被包含在 bundler 中。
+从 `@rdlabo/ionic-angular-photo-editor/file/capacitor` 导入。此 `PhotoCameraLoader` 适配器会动态加载 Capacitor Camera，以便打包器按需加载该插件。
 
 #### `type alias` PhotoImageEditorFactory
 

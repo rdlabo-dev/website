@@ -43,7 +43,7 @@ Die Regel verwendet keine Typinformationen; sie arbeitet ausschließlich mit dem
 ### Korrekt
 
 ```html
-<!-- Signal-Forms-Feldbindung -->
+<!-- Feldbindung mit Signal Forms -->
 <input [formField]="userForm.name" />
 
 <!-- ngModel ist an ion-searchbar für eine View-Bindung erlaubt -->

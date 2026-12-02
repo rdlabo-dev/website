@@ -19,7 +19,7 @@ Blocs de démonstration de bannières utilisés par ce plugin et sa démonstrati
 | Android | `ca-app-pub-3940256099942544/6300978111` |
 | iOS | `ca-app-pub-3940256099942544/2934735716` |
 
-Les identifiants de démonstration des autres formats figurent dans les guides Google sur les annonces de test cités ci-dessus. Vous pouvez aussi définir `isTesting: true` sur les demandes de bannières, d’interstitielles, d’annonces récompensées et d’interstitielles récompensées. Les annonces à l’ouverture n’ont pas d’option `isTesting` ; passez un bloc de démonstration dans `adId`.
+Les identifiants de démonstration des autres formats figurent dans les guides Google sur les annonces de test cités ci-dessus. Vous pouvez aussi définir `isTesting: true` sur les demandes de bannières, d’interstitielles, d’annonces récompensées et d’interstitielles récompensées. Les annonces App Open n’ont pas d’option `isTesting` ; passez un bloc de démonstration dans `adId`.
 
 ## Appareils de test
 
@@ -68,4 +68,4 @@ Si vous refusez le consentement dans le formulaire de test (Manage → Confirm C
 
 ## Vérification côté serveur
 
-Les callbacks de vérification côté serveur (SSV) sont déclenchés uniquement pour les annonces de production. Les annonces de test n’appellent pas votre endpoint SSV. Pour un exemple de demande simulée, consultez [Annonces récompensées](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded).
+Les callbacks de vérification côté serveur (SSV) sont déclenchés uniquement pour les annonces de production. Les annonces de test n’appellent pas votre endpoint SSV. Pour un exemple de demande simulée, consultez [Rewarded Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded).

@@ -18,7 +18,7 @@ Die offizielle Demo zeigt Tap to Pay, Internet und Bluetooth in [demo/angular](h
 
 Die Mindestversion des Betriebssystems garantiert nicht, dass ein Gerät Tap to Pay unterstützt. Prüfen Sie für die verwendete SDK-Version die [iPhone-Anforderungen und die Einrichtung der Apple-Berechtigung](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay?platform=ios) oder die [Geräteanforderungen für Android](https://docs.stripe.com/terminal/payments/setup-reader/tap-to-pay?platform=android). Für echte Zahlungen benötigen Sie ein geeignetes physisches Gerät. Mit einem simulierten Lesegerät lassen sich weder NFC-Zahlungen noch die Berechtigung des Kontos prüfen.
 
-Schließen Sie die Terminal-Einrichtung im Stripe-Dashboard ab und erstellen Sie einen [Standort](https://docs.stripe.com/terminal/fleet/locations). Übergeben Sie dessen `locationId` an `discoverReaders`; das Plugin verwendet sie beim Verbinden des Lesegeräts für Tap to Pay.
+Schließen Sie die Terminal-Einrichtung im Stripe Dashboard ab und erstellen Sie einen [Standort](https://docs.stripe.com/terminal/fleet/locations). Übergeben Sie dessen `locationId` an `discoverReaders`; das Plugin verwendet sie beim Verbinden des Lesegeräts für Tap to Pay.
 
 Unter Android fordert `initialize` die unter [Konfiguration](/docs/configuration) angegebene Standortberechtigung an. Bluetooth-Berechtigungen werden nur bei der Suche nach `Bluetooth`- oder `Simulated`-Lesegeräten angefordert; die Suche nach Tap to Pay selbst fordert sie nicht an.
 

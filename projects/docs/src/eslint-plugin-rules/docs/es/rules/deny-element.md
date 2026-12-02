@@ -6,7 +6,7 @@ sourceRevision: "40a87083505a6d5b25dee74eaa03af25c46114e26f2d1c9a6ae4a7bfd32b0ac
 
 > Este plugin prohíbe el uso de determinadas etiquetas HTML.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
 
 Esta regla evita que se utilicen elementos específicos en las plantillas de Angular. Se utiliza comúnmente para prohibir el uso de componentes de tipo “inline overlay”, como `<ion-modal>`, `<ion-popover>`, `<ion-toast>`, `<ion-alert>`, `<ion-loading>`, `<ion-picker>` y `<ion-action-sheet>`. Estos componentes deberían ser presentados a través de métodos de lanzamiento o servicios dedicados, en lugar de ser declarados directamente en la plantilla.
 

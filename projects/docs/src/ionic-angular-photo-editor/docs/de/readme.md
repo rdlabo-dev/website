@@ -4,7 +4,7 @@ sourceRevision: "a1d101515bda4cbd14b6e243001ea8f7742d339813003b87c20ab9de7120354
 ---
 # @rdlabo/ionic-angular-photo-editor
 
-Modale Fotoeditor- und Betrachterseiten für Ionic-Angular-Anwendungen mit Dateiauswahl im Browser und optionaler Kamera-/Album-Unterstützung über Capacitor.
+Modale Fotoeditor- und Betrachterseiten für Anwendungen mit Ionic Angular mit Dateiauswahl im Browser und optionaler Kamera-/Album-Unterstützung über Capacitor.
 
 ## Installation
 

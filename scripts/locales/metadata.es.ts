@@ -118,7 +118,7 @@ export const METADATA_ES: Readonly<Record<string, string>> = {
   'Calendar building blocks': 'Utilidades de calendario',
   'Camera and album': 'Cámara y álbum',
   'Capacitor AdMob Interstitial Ads Guide | rdlabo':
-    'Guía de anuncios intersticiales de Capacitor AdMob | rdlabo',
+    'Guía de Interstitial Ads de Capacitor AdMob | rdlabo',
   'Capacitor AdMob Plugin Documentation | rdlabo':
     'Documentación del complemento Capacitor AdMob | rdlabo',
   'Capacitor AdMob Plugin Setup Guide | rdlabo':
@@ -646,7 +646,7 @@ export const METADATA_ES: Readonly<Record<string, string>> = {
   'Try conversions and lint': 'Probar las conversiones y el análisis con ESLint',
   'Try detection and autofix': 'Probar la detección y la corrección automática',
   'Try workers-hono-kit for Cloudflare Workers locally with Hono app.request. Verify a health response, weak ETags, and JSON errors.':
-    'Prueba workers-hono-kit para Cloudflare Workers de forma local con app.request de Hono. Comprueba una respuesta de salud del servicio, los ETag débiles y los errores en JSON.',
+    'Prueba workers-hono-kit para Cloudflare Workers de forma local con app.request de Hono. Comprueba una respuesta de salud del servicio, los ETags débiles y los errores en JSON.',
   'UI tools': 'Herramientas de interfaz',
   'Update Ionic components to follow Material Design 3 guidelines.':
     'Actualiza los componentes de Ionic para seguir las directrices de Material Design 3.',

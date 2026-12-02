@@ -4,9 +4,9 @@ sourceRevision: "8d030867fc679a87a306193b2bd883afa7e3ca628a534f6a168d9e877ce4e58
 ---
 # Native Ads
 
-Los anuncios nativos se renderizan con vistas del SDK de Google Mobile Ads gestionadas por el plugin. Tu aplicación reserva un espacio HTML y proporciona una clave estable. No implementa `NativeAdView` en Kotlin o Swift ni renderiza en JavaScript los recursos del anuncio.
+Los anuncios nativos se renderizan con vistas del Google Mobile Ads SDK gestionadas por el plugin. Tu aplicación reserva un espacio HTML y proporciona una clave estable. No implementa `NativeAdView` en Kotlin o Swift ni renderiza en JavaScript los recursos del anuncio.
 
-Los anuncios nativos están disponibles en iOS y Android. El desplazamiento virtual aún no está soportado. Un anuncio nativo se coloca encima de WebView; por lo tanto, si se desplaza el cursor sobre el anuncio, es posible que el contenido del anuncio no se muestre en el contenedor de desplazamiento de WebView. La implementación actualiza las coordenadas de la sobreimpresión a medida que WebView se desplaza, pero esto no resuelve el problema relacionado con la dirección de los gestos.
+Native Ads está disponible en iOS y Android. Todavía no admite el desplazamiento virtual. Los anuncios nativos se sitúan por encima de la WebView, por lo que un gesto de arrastre que comienza sobre el anuncio puede no llegar al contenedor de desplazamiento de la WebView. La implementación actualiza las coordenadas de la capa superpuesta cuando la WebView se desplaza, pero no puede cambiar qué vista recibe el gesto inicial.
 
 No se admiten navegadores ni aplicaciones web progresivas (PWAs). `NativeAdFeed.create()` rechaza la promesa para evitar que quede un espacio publicitario vacío.
 

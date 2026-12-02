@@ -2,7 +2,7 @@
 title: "Zeitzonenfehler mit ESLint erkennen"
 sourceRevision: "2dae856cd947f479ad8f712fd2d54aa3d17bcf4a37e7ffe431835fa4c0a0145e"
 ---
-Halten Sie neuen Cloudflare-Workers-Code an derselben Zeitzonenstrategie fest. Kombinieren Sie `@rdlabo/workers-timezone` mit `@rdlabo/eslint-plugin-rules`, um hostlokale `Date`- / `Intl`-Operationen und Initialisierungen innerhalb von Anfragen zu erkennen.
+Halten Sie neuen Code für Cloudflare Workers an derselben Zeitzonenstrategie fest. Kombinieren Sie `@rdlabo/workers-timezone` mit `@rdlabo/eslint-plugin-rules`, um hostlokale `Date`- / `Intl`-Operationen und Initialisierungen innerhalb von Anfragen zu erkennen.
 
 Beginnen Sie für eine ausführbare Demo beider Pakete mit [Konvertierungen und Lint ausprobieren](https://docs.rdlabo.dev/projects/workers-timezone/docs/quickstart).
 

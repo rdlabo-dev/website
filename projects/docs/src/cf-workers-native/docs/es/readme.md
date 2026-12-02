@@ -39,12 +39,12 @@ Empieza ejecutando las solicitudes en el Worker que ya tienes desplegado. Las p�
 
 | Aplicación de Workers    | Qué puedes reutilizar                                                                   | Guía                                                |
 | ---------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| **Hono**               | Controladores de fetch y páginas HTML, incluidos enlaces y formularios                             | [Configuración de Hono](/docs/build-setup#hono)               |
+| **Hono**               | Controladores de Fetch y páginas HTML, incluidos enlaces y formularios                             | [Configuración de Hono](/docs/build-setup#hono)               |
 | **Workers Express**    | Controladores de API y respuestas HTML que utilizan el punto de entrada de Workers                              | [Configuración de Express](/docs/build-setup#workers-express) |
 | **Void React Pages**   | Páginas renderizadas en el Worker, hidratación y formularios respaldados por D1                                 | [Configuración de Void](/docs/void)                           |
 | **Next.js / OpenNext** | Páginas servidas por el Worker desplegado, con selección de rutas locales en las compilaciones compatibles | [Configuración de OpenNext](/docs/opennext)                   |
 
-Cada guía detalla las versiones probadas y sus limitaciones. Si ya tienes un frontend independiente que llama a las API del Worker, consérvalo y utiliza la [integración limitada a fetch](/docs/runtime#fetch-only-integration).
+Cada guía detalla las versiones probadas y sus limitaciones. Si ya tienes un frontend independiente que llama a las API del Worker, consérvalo y utiliza la [integración limitada a Fetch](/docs/runtime#fetch-only-integration).
 
 ## Pruébalo con tu aplicación
 

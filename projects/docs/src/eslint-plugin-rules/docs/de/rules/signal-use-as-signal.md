@@ -4,12 +4,12 @@ sourceRevision: "634df1ca463476c9a36b8f7943cb84cea739f3681507aed15fefa839a5357ae
 ---
 # @rdlabo/rules/signal-use-as-signal
 
-> Dieses Plugin prüft die korrekte Verwendung von Signals als Signals.
+> Dieses Plugin prüft die korrekte Verwendung von signal in Angular.
 >
 > - ⭐️ Diese Regel ist in der Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) enthalten.
 > - ✒️ Die Option `--fix` auf der [Befehlszeile](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) kann einige der von dieser Regel gemeldeten Probleme automatisch korrigieren.
 
-Angular-Signals sind Getter-Funktionen. Das Lesen verlangt `()`, das Schreiben muss über `.set()` oder `.update()` erfolgen. Diese Regel erkennt Code, der eine Signal-Variable wie einen gewöhnlichen Wert verwendet, und kann viele häufige Fehler automatisch korrigieren.
+Angular Signals sind Getter-Funktionen. Das Lesen verlangt `()`, das Schreiben muss über `.set()` oder `.update()` erfolgen. Diese Regel erkennt Code, der eine Signal-Variable wie einen gewöhnlichen Wert verwendet, und kann viele häufige Fehler automatisch korrigieren.
 
 ## Einzelheiten der Regel
 

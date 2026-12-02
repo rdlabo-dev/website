@@ -4,7 +4,7 @@ sourceRevision: "3b4b847955673ba439a6c4a0b83b02524468e1e6b8136843f085e3418c45eac
 ---
 # Web (Chrome)
 
-El plugin utiliza la API `LanguageModel` integrada en Chrome para realizar inferencias de texto en el dispositivo, sin necesidad de utilizar servidores o claves de API. La descarga de los modelos está gestionada por Chrome, y requiere una conexión a Internet para que se realice esa operación. El plugin no introduce ninguna dependencia relacionada con el servicio de los modelos.
+El plugin utiliza la Prompt API integrada en Chrome (`LanguageModel`) para realizar inferencias de texto en el dispositivo, sin necesidad de utilizar servidores o claves de API. La descarga de los modelos está gestionada por Chrome, y requiere una conexión a Internet para que se realice esa operación. El plugin no introduce ninguna dependencia relacionada con el servicio de los modelos.
 
 Utiliza Chrome de escritorio con la Prompt API disponible en un contexto seguro (HTTPS o localhost). La documentación de Google menciona compatibilidad web desde Chrome 148. La exposición de la API y la disponibilidad del modelo siguen dependiendo de la versión del navegador, el hardware, el almacenamiento, las políticas y el estado del modelo. Este backend web no admite Chrome en Android ni en iOS. Consulta los requisitos vigentes en la [documentación de la Prompt API de Chrome](https://developer.chrome.com/docs/ai/prompt-api). Las versiones experimentales anteriores pueden requerir opciones de Chrome o la participación en una prueba de origen. El plugin no modifica la configuración del navegador.
 
@@ -33,14 +33,14 @@ El plugin conserva en memoria los turnos de texto completados con éxito. Descar
 
 ## Limitaciones
 
-- Se omite `GenerationOptions` en Web. La API de prompt web normal no proporciona los controles numéricos como `temperature`, `topK` o `maxOutputTokens` del plugin. La especificación de estos controles resulta en un error de tipo `LOCAL_LLM_INVALID_OPTIONS`. Los controles únicos para la extensión de Chrome no se utilizan.
+- Se omite `GenerationOptions` en Web. La Prompt API web estándar no proporciona los controles numéricos como `temperature`, `topK` o `maxOutputTokens` del plugin. La especificación de estos controles resulta en un error de tipo `LOCAL_LLM_INVALID_OPTIONS`. Los controles únicos para la extensión de Chrome no se utilizan.
 - Este adaptador solo admite entradas de texto. `getImageAnalysisAvailability()` devuelve `unavailable`. Si se incluye `images` o `imagePaths`, la llamada se rechaza con `LOCAL_LLM_UNSUPPORTED`. Chrome ofrece otras funciones multimodales que el adaptador todavía no expone.
 - `generateImage()` y `configureFallbackModel()`, que es exclusivo de Android, rechazan las llamadas con `LOCAL_LLM_UNSUPPORTED`.
 - Los eventos de disponibilidad se emiten cuando el plugin detecta un cambio en el estado del modelo, así como durante la descarga del mismo. La web no realiza consultas en segundo plano.
 
 ## Verificación
 
-Ejecute `npm run verify:web` para realizar las pruebas de construcción del paquete, las comprobaciones de tipo de publicación y las pruebas de regresión del adaptador de navegador. Estas pruebas simulan el API Prompt; la inferencia del modelo real también debe comprobarse en un navegador Chrome compatible, utilizando la aplicación de ejemplo (`cd example-app` y luego `npm run dev`).
+Ejecute `npm run verify:web` para realizar las pruebas de construcción del paquete, las comprobaciones de tipo de publicación y las pruebas de regresión del adaptador de navegador. Estas pruebas simulan la Prompt API; la inferencia del modelo real también debe comprobarse en un navegador Chrome compatible, utilizando la aplicación de ejemplo (`cd example-app` y luego `npm run dev`).
 
 ### Prueba de aceptación manual con texto
 

@@ -114,7 +114,7 @@ export default defineConfig({
 });
 ```
 
-`src/worker.ts`是你现有应用中的入口文件，它负责导出 Fetch 处理器（例如，Hono 的 `export default app`）。该文件并非任何库级别的传输模块。插件的 `worker` 路径应该是相对于 Vite 根目录的；也可以使用绝对路径。插件会将这个入口文件与常规的包导入方式连接起来；在应用代码中无需进行特殊的导入操作，也无需生成任何源文件。
+`src/worker.ts`是你现有应用中的入口文件，它负责导出 Fetch Handler（例如，Hono 的 `export default app`）。该文件并非任何库级别的传输模块。插件的 `worker` 路径应该是相对于 Vite 根目录的；也可以使用绝对路径。插件会将这个入口文件与常规的包导入方式连接起来；在应用代码中无需进行特殊的导入操作，也无需生成任何源文件。
 
 ### esbuild
 
@@ -164,4 +164,4 @@ import worker from "./worker.js";
 serve(worker);
 ```
 
-`worker.js`文件负责导出现有的 Fetch 处理模块。该模块的所有依赖项都必须采用与浏览器兼容的 ES 模块格式，并且这些依赖项的 URL 必须是可以解析的。该路径不会涉及到 TypeScript 代码的转换、npm 直接导入、Node API 的调用，也不涉及`cloudflare:*`相关模块的导入。在公共打包文件中，`lib/browser/isolated/transport.js`对应的文件名为`cf-workers-native/browser/isolated`。
+`worker.js`文件负责导出现有的 Fetch Handler。该模块的所有依赖项都必须采用与浏览器兼容的 ES 模块格式，并且这些依赖项的 URL 必须是可以解析的。该路径不会涉及到 TypeScript 代码的转换、npm 直接导入、Node API 的调用，也不涉及`cloudflare:*`相关模块的导入。在公共打包文件中，`lib/browser/isolated/transport.js`对应的文件名为`cf-workers-native/browser/isolated`。

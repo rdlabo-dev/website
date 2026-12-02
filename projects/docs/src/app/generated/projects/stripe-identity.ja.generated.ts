@@ -11,7 +11,7 @@ export const PROJECT = {
   "version": "9.0.0-0",
   "description": "Capacitor アプリで Stripe Identity の本人確認を表示するプラグイン。",
   "headline": "CapacitorアプリでStripe Identityの本人確認を表示する",
-  "overview": "ネイティブとWebでStripeの本人確認シートを表示します。アプリは結果イベントを受け取り、本人確認はStripeが実行します。",
+  "overview": "ネイティブとWebでStripe の Identity Verification Sheet を表示します。アプリは結果イベントを受け取り、本人確認はStripeが実行します。",
   "featuresHeading": "できること",
   "features": [
     {

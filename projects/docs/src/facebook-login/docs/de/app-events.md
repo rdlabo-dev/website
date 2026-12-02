@@ -41,6 +41,6 @@ await FacebookLogin.setAdvertiserIDCollectionEnabled({ enabled: true });
 await FacebookLogin.setAdvertiserTrackingEnabled({ enabled: true });
 ```
 
-Fordern Sie die App-Tracking-Transparency-Berechtigung separat an, bevor Sie Werbetreibenden-Tracking aktivieren, sofern Ihre iOS-Anwendung dies benötigt.
+Fordern Sie die Berechtigung für App Tracking Transparency separat an, bevor Sie Werbetreibenden-Tracking aktivieren, sofern Ihre iOS-Anwendung dies benötigt.
 
 Unter Android wenden `setAutoLogAppEventsEnabled` und `setAdvertiserIDCollectionEnabled` den angeforderten Wert an, ihre zurückgegebenen Promises bleiben derzeit jedoch ausstehend. `setAdvertiserTrackingEnabled` ist unter Android nicht implementiert. Alle drei Methoden haben im Web keine Wirkung.

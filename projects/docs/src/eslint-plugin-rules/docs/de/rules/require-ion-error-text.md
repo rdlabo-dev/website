@@ -121,7 +121,7 @@ Nicht unterstützte Bedienelemente wie `ion-searchbar` liegen außerhalb des Reg
 
 ## Wann die Regel aktiviert werden sollte
 
-Aktivieren Sie diese Regel in Ionic-Angular-Anwendungen, die die Ionic-API `errorText` für Validierungsrückmeldungen verwenden. Der Standardumfang eignet sich für Angular-Signal-Forms-Anwendungen, da er validierungsgebundene Bedienelemente prüft, ohne unbeteiligten UI-Bedienelementen Fehlermeldungen vorzuschreiben.
+Aktivieren Sie diese Regel in Anwendungen mit Ionic Angular, die die Ionic-API `errorText` für Validierungsrückmeldungen verwenden. Der Standardumfang eignet sich für Anwendungen mit Angular Signal Forms, da er validierungsgebundene Bedienelemente prüft, ohne unbeteiligten UI-Bedienelementen Fehlermeldungen vorzuschreiben.
 
 Verwenden Sie `formFieldProvidesErrorText`, wenn die Anwendung allgemeine Validierungsmeldungen an `@rdlabo/ionic-angular-kit` delegiert. Verwenden Sie `checkAll` nur, wenn jedes unterstützte Ionic-Bedienelement eine Fehlertextquelle deklarieren soll.
 
@@ -129,7 +129,7 @@ Die Regel meldet lediglich und korrigiert weder die Validierungsrichtlinie der A
 
 ## Siehe auch
 
-- [Signal-Forms-Integration von `@rdlabo/ionic-angular-kit`](https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/forms)
+- [Integration von Signal Forms in `@rdlabo/ionic-angular-kit`](https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/forms)
 
 ## Implementierung
 

@@ -6,8 +6,8 @@ sourceRevision: "0a73d73e966fd70ce8bcb54735698b8809c69eee70519df10d9f0b4a6587645
 
 > Se requiere que los atributos no de tipo cadena que se utilicen en Ionic estén vinculados a propiedades específicas. Además, los atributos de tipo cadena deben ser validados adecuadamente.
 >
-> - ⭐️ Esta regla está incluida en la configuración básica [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
-> - La opción `--fix` en la [linda de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
+> - ⭐️ Esta regla está incluida en Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration).
+> - La opción `--fix` en la [línea de comandos](https://eslint.org/docs/user-guide/command-line-interface#fixing-problems) puede solucionar automáticamente algunos de los problemas reportados por esta regla.
 
 Los atributos de los componentes de Ionic pueden ser booleanos, números, objetos o cadenas. Pasar una cadena como `button="true"` a una propiedad booleana es un error frecuente que puede producir resultados inesperados. Esta regla lee las definiciones de tipos de Ionic en `@ionic/core` y señala las discrepancias.
 

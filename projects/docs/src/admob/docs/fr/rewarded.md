@@ -1,8 +1,8 @@
 ---
-title: "Annonces récompensées"
+title: "Rewarded Ads"
 sourceRevision: "75b07af03f55314dc39c157e67ce1d9da91a5a6d455a0f80796e0e15bf6f81d1"
 ---
-# Annonces récompensées
+# Rewarded Ads
 
 Les annonces récompensées permettent d’attribuer des éléments dans l’application en échange d’interactions avec des vidéos publicitaires, des annonces jouables ou des sondages. Les guides Google sur les annonces récompensées pour [Android](https://developers.google.com/admob/android/rewarded) et [iOS](https://developers.google.com/admob/ios/rewarded) expliquent ce format.
 

@@ -73,7 +73,7 @@ Web 上取消操作时，Promise 会以 `paymentResult: PaymentSheetEventsEnum.C
 
 ## 3. addListener
 
-在应用启动时、展示支付界面之前注册一次结果监听器。Android Activity 重建后，优先使用事件获取结果。详见[事件监听器](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/learn/event-listeners)。
+在应用启动时、展示支付界面之前注册一次结果监听器。Android Activity 重建后，请优先通过事件获取结果，而非依赖 Promise。详见[事件监听器](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/learn/event-listeners)。
 
 ```ts
 await Promise.all([

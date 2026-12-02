@@ -503,7 +503,7 @@ export const METADATA_ZH: Readonly<Record<string, string>> = {
     '开发期间用 addIcons 注册全部图标，方便快速迭代。',
   'Register listeners before presenting the sheet so verification outcomes are not missed.':
     '在展示面板前注册监听器，以免遗漏验证结果。',
-  'Remote service bindings': '远程服务绑定',
+  'Remote service bindings': '远程 Service Bindings',
   'Request permitted profile fields from the Facebook Graph API.':
     '从 Facebook Graph API 请求已获授权的个人资料字段。',
   'Resolve TypeScript extends clauses and append inherited methods and properties, including on the primary API.':

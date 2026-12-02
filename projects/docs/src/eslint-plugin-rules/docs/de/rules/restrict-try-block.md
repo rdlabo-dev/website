@@ -4,7 +4,7 @@ sourceRevision: "339ae73450814e78b105cc6ba4b355848f17ee387c72fa34b74a53529388989
 ---
 # @rdlabo/rules/restrict-try-block
 
-> Beschränkt Promise-, RxJS- und Angular-Signal-Kontexte, Umgehungen über `Promise.resolve()` und physische Codezeilen innerhalb von try-Blöcken.
+> Beschränkt Promise-, RxJS- und Kontexte mit Angular Signal, Umgehungen über `Promise.resolve()` und physische Codezeilen innerhalb von try-Blöcken.
 >
 > - ⭐️ Diese Regel ist in der Flat Config [`rdlabo.configs.recommended`](https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration) enthalten.
 
@@ -22,7 +22,7 @@ Die Regel prüft jeden `try`-Block und meldet standardmäßig Folgendes:
 
 Bei auf `try` beschränkten Prüfungen wird ausschließlich der `try`-Rumpf untersucht. `catch`- und `finally`-Klauseln sind ausgeschlossen. Verschachtelte Funktionen, Klassen und `try`-Anweisungen sind eigene Ausführungsgrenzen und werden nicht dem äußeren Block zugerechnet. Die Prüfung von `Promise.resolve()` gilt für die gesamte Datei.
 
-Die Erkennung Promise-artiger Werte und von RxJS verwendet verfügbare TypeScript-Typinformationen. Ohne typgestütztes Linting werden diese Prüfungen übersprungen, statt ESLint zu stoppen. Syntaxbasierte Prüfungen für `await`, `Promise.resolve()`, Angular-Signal-Kontexte und Zeilenzahl laufen weiterhin. Konfigurieren Sie `parserOptions.projectService` für vollständige Durchsetzung.
+Die Erkennung Promise-artiger Werte und von RxJS verwendet verfügbare TypeScript-Typinformationen. Ohne typgestütztes Linting werden diese Prüfungen übersprungen, statt ESLint zu stoppen. Syntaxbasierte Prüfungen für `await`, `Promise.resolve()`, Kontexte mit Angular Signal und Zeilenzahl laufen weiterhin. Konfigurieren Sie `parserOptions.projectService` für vollständige Durchsetzung.
 
 ## Optionen
 
@@ -179,7 +179,7 @@ of(1)
 
 ## Wann die Regel aktiviert werden sollte
 
-Aktivieren Sie diese Regel in Projekten, in denen `try/catch` eine kleine ausdrückliche Fehlergrenze bilden soll. Sie ist besonders nützlich in Angular-Signal-Code und bei der Abkehr von Promise-/RxJS-lastiger Fehlerbehandlung.
+Aktivieren Sie diese Regel in Projekten, in denen `try/catch` eine kleine ausdrückliche Fehlergrenze bilden soll. Sie ist besonders nützlich in Code mit Angular Signal und bei der Abkehr von Promise-/RxJS-lastiger Fehlerbehandlung.
 
 Die Prüfung von `Promise.resolve()` erkennt das nicht überschattene globale `Promise` und ausdrückliches `globalThis.Promise`, einschließlich statischer Klammernotation. Sie folgt bewusst keinen Aliasen. Ein lokal deklariertes oder importiertes `Promise` oder ein überschattetes `globalThis` wird nicht als eingebaute API behandelt.
 

@@ -1,6 +1,8 @@
 ---
 title: "Migration"
 sourceRevision: "c67f5323e990632822147bd6331f132176ec37d8d957bb7f84a0750e69d4688a"
+headingAliases:
+  "versions-du-sdk-google-mobile-ads-dans-la-v8": "versions-du-google-mobile-ads-sdk-dans-la-v8"
 ---
 # Guide de migration
 
@@ -51,7 +53,7 @@ Mettez à jour les gestionnaires d’erreurs qui recherchent le message iOS `Loa
 
 ### Événement de clic sur les annonces récompensées
 
-`RewardAdPluginEvents.adClicked` est un nouvel écouteur facultatif pour les annonces récompensées sur Android et iOS. Sa chaîne d’événement est `onRewardedVideoAdClicked`. Les clics sont distincts des récompenses obtenues : continuez à attribuer les récompenses uniquement à partir de l’événement `Rewarded` ou du résultat de l’affichage, une seule fois. Consultez [Annonces récompensées](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded).
+`RewardAdPluginEvents.adClicked` est un nouvel écouteur facultatif pour les annonces récompensées sur Android et iOS. Sa chaîne d’événement est `onRewardedVideoAdClicked`. Les clics sont distincts des récompenses obtenues : continuez à attribuer les récompenses uniquement à partir de l’événement `Rewarded` ou du résultat de l’affichage, une seule fois. Consultez [Rewarded Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded).
 
 ### Compatibilité de compilation avec AGP 9
 
@@ -59,7 +61,7 @@ La bibliothèque Android référence désormais `proguard-android-optimize.txt`,
 
 Les étapes par version de la section « Changements incompatibles des versions précédentes » s’appliquent aux versions antérieures à v8.
 
-### Versions du SDK Google Mobile Ads dans la v8
+### Versions du Google Mobile Ads SDK dans la v8
 
 La v8 fixait le SDK Android à 25.4.x et le SDK iOS à 13.11.0. Ce choix permettait de prendre en charge les applications Android ciblant des appareils sous le [niveau d’API minimal du SDK 25.5](https://developers.google.com/admob/android/rel-notes).
 

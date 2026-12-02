@@ -9,7 +9,7 @@ export const PROJECT = {
   "category": "frontend-tools",
   "icon": "app",
   "version": "3.0.2",
-  "description": "Das Sammeln und Exportieren von ionIcons in Projekt mit Ionic Angularen automatisieren.",
+  "description": "Das Sammeln und Exportieren von ionIcons in Projekten mit Ionic Angular automatisieren.",
   "headline": "Verwendete ionIcons vor Produktionsbuilds sammeln",
   "overview": "Eindeutige ionIcons in einem Projekt bündeln und eine Exportdatei generieren: während der Entwicklung alle Icons registrieren, vor Produktionsbuilds die in Templates verwendeten Icons sammeln.",
   "featuresHeading": "Icon-Arbeitsablauf",

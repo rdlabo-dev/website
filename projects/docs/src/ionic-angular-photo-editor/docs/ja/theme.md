@@ -1,10 +1,12 @@
 ---
-title: Theme
+title: テーマ
+headingAliases:
+  "toolbar-color-scheme": "%E3%83%84%E3%83%BC%E3%83%AB%E3%83%90%E3%83%BC%E3%81%AE%E9%85%8D%E8%89%B2"
 ---
 
-[Installation](/docs/readme#installation)の後に、Editorの色を上書きします。
+[インストール](/docs/readme#installation)後、エディターの配色を変更できます。
 
-Default colorはlibrary stylesheetで定義されています。CSS variableで上書きします。
+既定の配色はライブラリのスタイルシートで定義されています。変更したい色の CSS カスタムプロパティを上書きしてください。
 
 ```scss
 :root {
@@ -23,13 +25,13 @@ Default colorはlibrary stylesheetで定義されています。CSS variableで�
 }
 ```
 
-Source reference: [`core.scss`](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/photo-editor/src/lib/pages/core.scss)
+定義元は [`core.scss`](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/photo-editor/src/lib/pages/core.scss) です。
 
-## Toolbar color scheme
+## ツールバーの配色
 
-`PhotoEditorPage` と `PhotoViewerPage` では、Modalの `componentProps` に `toolbarColorScheme: 'light' | 'dark'` を指定する必要があります。暗色・黒色の `ion-toolbar` には `dark`、明色・白色のToolbarには `light` を選択してください。最終的なToolbarの外観はCSS、translucency、runtime theme overrideによって変わるため、Library側では確実に判定できません。利用側で明示的に選択する必要があります。
+`PhotoEditorPage` と `PhotoViewerPage` では、モーダルの `componentProps` に `toolbarColorScheme: 'light' | 'dark'` を指定してください。`ion-toolbar` の背景が暗色・黒なら `dark`、明色・白なら `light` を使います。CSS、半透明表示、実行時のテーマ変更が最終的な配色に影響するため、アプリ側で明示します。
 
-`@rdlabo/ionic-theme-ios26` v3では、iOS 26 ThemeとDark Mode styleより後に、任意のintegration stylesheetをimportします。
+`@rdlabo/ionic-theme-ios26` v3 を使う場合は、iOS 26 テーマとダークモードのスタイルを読み込んだ後に、必要に応じて次の連携用スタイルシートをインポートします。
 
 ```scss
 @import '@rdlabo/ionic-theme-ios26/dist/css/ionic-theme-ios26.css';
@@ -38,4 +40,4 @@ Source reference: [`core.scss`](https://github.com/rdlabo-dev/ionic-angular-libr
 @import '@rdlabo/ionic-angular-photo-editor/css/ios26-header-button-color-scheme.css';
 ```
 
-必要に応じて、対応するAlwaysまたはSystem Dark Mode用のimportへ置き換えてください。Photo Editor integration stylesheetは、local header schemeがアプリ全体のschemeを上書きできるよう、必ず最後に読み込みます。iOS 26 Themeを使わないアプリでは、この任意stylesheetをimportしないでください。その場合は通常のIonic Button foreground color switchだけが適用されます。
+必要に応じて、ダークモードのインポートを Always または System 用に置き換えてください。ヘッダー部分の配色をアプリ全体の配色より優先するため、Photo Editor の連携用スタイルシートは最後に読み込みます。iOS 26 テーマを使わないアプリではこのスタイルシートを読み込まず、Ionic のボタンの前景色だけが通常どおり切り替わります。

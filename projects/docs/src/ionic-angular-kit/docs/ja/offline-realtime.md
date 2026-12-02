@@ -1,25 +1,34 @@
 ---
-title: Offline・Realtime
+title: オフラインとリアルタイム通信
+headingAliases:
+  "%E3%82%B9%E3%82%B3%E3%83%BC%E3%83%97%E4%BB%98%E3%81%8Doffline-runtime": "%E3%82%B9%E3%82%B3%E3%83%BC%E3%83%97%E5%88%A5%E3%81%AE%E3%82%AA%E3%83%95%E3%83%A9%E3%82%A4%E3%83%B3%E3%83%A9%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0"
+  "runtime%E3%82%92install%E3%81%97%E3%81%A6provide%E3%81%99%E3%82%8B": "%E3%83%A9%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%A8%E3%83%97%E3%83%AD%E3%83%90%E3%82%A4%E3%83%80%E3%83%BC%E3%81%AE%E7%99%BB%E9%8C%B2"
+  "read-request-strategy": "%E8%AA%AD%E3%81%BF%E5%8F%96%E3%82%8A%E3%83%AA%E3%82%AF%E3%82%A8%E3%82%B9%E3%83%88%E3%81%AE%E5%87%A6%E7%90%86%E6%96%B9%E5%BC%8F"
+  "durable-mutation%E3%81%A8generated-create%E3%81%AE%E5%8D%B3%E6%99%82%E9%80%81%E4%BF%A1": "%E6%9B%B4%E6%96%B0%E6%93%8D%E4%BD%9C%E3%81%AE%E6%B0%B8%E7%B6%9A%E5%8C%96%E3%81%A8%E6%96%B0%E8%A6%8F%E4%BD%9C%E6%88%90%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%81%AE%E5%8D%B3%E6%99%82%E9%80%81%E4%BF%A1"
+  "repository-consistency-boundary": "%E3%83%AA%E3%83%9D%E3%82%B8%E3%83%88%E3%83%AA%E3%81%AE%E6%95%B4%E5%90%88%E6%80%A7%E3%82%92%E4%BF%9D%E3%81%A4"
+  "%E8%AA%8D%E8%A8%BC%E6%B8%88%E3%81%BFroute%E3%81%AElazy%E5%8C%96": "%E8%AA%8D%E8%A8%BC%E5%BE%8C%E3%81%AE%E3%83%AB%E3%83%BC%E3%83%88%E3%81%A7%E9%81%85%E5%BB%B6%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E3%81%99%E3%82%8B"
+  "%E8%AA%8D%E8%A8%BC%E6%B8%88%E3%81%BFcontent%E3%81%8C%E8%A1%A8%E7%A4%BA%E3%81%95%E3%82%8C%E3%82%8B%E3%81%BE%E3%81%A7remote%E5%87%A6%E7%90%86%E3%82%92%E9%81%85%E5%BB%B6%E3%81%99%E3%82%8B": "%E8%AA%8D%E8%A8%BC%E5%BE%8C%E3%81%AE%E3%82%B3%E3%83%B3%E3%83%86%E3%83%B3%E3%83%84%E3%81%8C%E8%A1%A8%E7%A4%BA%E3%81%95%E3%82%8C%E3%82%8B%E3%81%BE%E3%81%A7%E9%80%9A%E4%BF%A1%E3%82%92%E9%81%85%E3%82%89%E3%81%9B%E3%82%8B"
+  "realtime%E6%8E%A5%E7%B6%9A": "%E3%83%AA%E3%82%A2%E3%83%AB%E3%82%BF%E3%82%A4%E3%83%A0%E6%8E%A5%E7%B6%9A"
 ---
 
-## スコープ付きOffline Runtime
+## スコープ別のオフラインランタイム
 
-> **Experimental:** `@rdlabo/ionic-angular-kit/offline` entry point全体はExperimentalで、KitのSemVer互換性保証の対象外です。安定化するまでは、public API、永続化schema、同期動作がminorまたはpatch releaseで互換性なく変更される可能性があります。採用時はKitをexact versionに固定し、upgradeのたびにmigration guideを確認してください。
+> **実験的機能。** `@rdlabo/ionic-angular-kit/offline` 全体は Kit のセマンティックバージョニングによる互換性保証の対象外です。安定版になるまで、マイナーリリースやパッチリリースでも公開 API、永続化スキーマ、同期の挙動に互換性のない変更が入ることがあります。使用時は Kit のバージョンを固定し、更新のたびに移行ガイドを確認してください。
 
-`/offline` entry pointはuser・partition単位のLocal Replica、Durable Outbox、cursor-based delta pull、aggregate順のreplay、optimistic mutation policy、request-policy interceptorを提供します。
+`/offline` は、ユーザーとパーティションごとのローカルレプリカ、未送信の操作を永続化する Outbox、カーソルを使った差分取得、集約ごとに順序を保った再送、楽観的更新のポリシー、リクエストポリシーを適用するインターセプターを提供します。
 
-外部sourceやHTTP cacheには `mode: 'readCacheOnly'` を使います。Synchronized modeはiOS・Androidで暗号化された `@capacitor-community/sqlite` を使います。現在のruntimeにはcross-tab同期lockがないため、Webではfail fastします。
+外部のデータソースや HTTP キャッシュには `mode: 'readCacheOnly'` を使います。同期モードでは iOS・Android ともに `@capacitor-community/sqlite` でデータを暗号化します。現在のランタイムはタブをまたぐ同期ロックに対応していないため、Web で同期モードを指定すると直ちにエラーになります。
 
-### Runtimeをinstallしてprovideする
+### ランタイムのインストールとプロバイダーの登録
 
-KitのStorage基盤としてIonic Storageを一度provideします。Webのread-cache構成では、Offline Repositoryとしても使います。Nativeのsynchronized applicationは、Kitへ渡すCommunity SQLite接続もアプリ側で所有します。次のSQLite installとNative syncが必要なのは、synchronized iOS・Androidアプリだけです。
+Kit のストレージ基盤として Ionic Storage のプロバイダーを一度登録します。Web の読み取りキャッシュ構成では、これがオフラインリポジトリにもなります。ネイティブの同期モードでは、Kit に渡す Community SQLite の接続もアプリ側で管理します。以下の SQLite のインストールとネイティブプロジェクトの同期が必要なのは、同期モードの iOS・Android アプリだけです。
 
 ```sh
 npm install @ionic/storage-angular @capacitor-community/sqlite@^8
 npx cap sync
 ```
 
-SQLite pluginのmajorはCapacitorに合わせます。Capacitor 7アプリでは `@capacitor-community/sqlite@^7`、Capacitor 8アプリでは `@^8` を使ってください。
+SQLite プラグインのメジャーバージョンを Capacitor に合わせます。Capacitor 7 では `@capacitor-community/sqlite@^7`、Capacitor 8 では `@^8` を指定します。
 
 ```ts
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -50,9 +59,9 @@ export const appConfig = {
 };
 ```
 
-`offlineInterceptor` は `kitAuthInterceptor` より前に登録します。Product adapterはURL・DTO mapping、Replica schema、encryption key storage、server pull/command protocol、optimistic projectionを所有します。Kitは永続化、session分離、FIFO順序、retry、reconciliationを所有します。`databaseEncryption: false` を設定するのは、意図的にplaintextのNative Databaseを使う場合だけです。それ以外では暗号化がdefaultで、初回open時に `createEncryptionKey` が必要です。
+`offlineInterceptor` を `kitAuthInterceptor` より前に登録してください。アプリ側のアダプターは、URL と DTO の対応付け、レプリカのスキーマ、暗号鍵の保存、サーバーからの取得やコマンド送信のプロトコル、楽観的更新の反映を担当します。Kit は永続化、セッション間の分離、FIFO 順序の保証、再試行、整合性の回復を担当します。ネイティブのデータベースに意図して平文で保存する場合のみ `databaseEncryption: false` を指定します。既定では暗号化が有効で、最初に開くときに `createEncryptionKey` が必要です。
 
-`mode: 'readCacheOnly'` では、mutation policy、command executor、replica puller、aggregate intent projectorを省略します。WebはIonic Storageを通じてこのread-cache modeをサポートします。Repositoryがcross-context lockを提供できるまでは、Web synchronized modeは拒否されます。
+`mode: 'readCacheOnly'` では、更新ポリシー、コマンド実行、レプリカの差分取得、集約に対する操作の反映を担う実装を省略します。Web は Ionic Storage を使ってこの読み取りキャッシュモードに対応します。リポジトリが複数の実行コンテキスト間でロックを共有できるようになるまで、Web の同期モードは利用できません。
 
 ```ts
 provideOffline({
@@ -64,15 +73,15 @@ provideOffline({
 });
 ```
 
-Web read-cache構成ではCommunity SQLiteをimportも指定もしません。SQLCipherはNative Repositoryだけに適用されるため、`databaseEncryption: false` を明示します。
+Web の読み取りキャッシュ構成では Community SQLite をインポートしたり設定に渡したりする必要はありません。SQLCipher はネイティブのリポジトリ専用なので、`databaseEncryption: false` を明示します。
 
-Cold start時のOffline Accessは、nullでない認証provider subjectに紐づくmanifestだけを復元します。Remote処理は次の順で開始します。
+コールドスタート時にオフラインアクセス用に復元できるのは、認証プロバイダーによる識別子（subject）が null でないユーザーに結び付いたマニフェストだけです。リモート処理は次の順序で開始します。
 
-1. 検証済みRemote Sessionを準備する。
-2. `remote` accessを公開する。
-3. Pull、Outbox Replay、Realtime処理を再開する。
+1. 検証済みのリモートセッションを準備する。
+2. アクセス状態を `remote` にする。
+3. 差分の取得、Outbox の再送、リアルタイム通信を再開する。
 
-`createOfflineAuthBridge()` はこの順序を `provideKitAuth()` へ接続し、consent、error UI、credential交換をアプリ側に残します。
+`createOfflineAuthBridge()` は、この手順を `provideKitAuth()` と連携させます。同意の取得、エラー画面、認証情報の交換はアプリ側で実装します。
 
 ```ts
 import { provideKitAuth } from '@rdlabo/ionic-angular-kit';
@@ -90,26 +99,26 @@ provideKitAuth(() => ({
 }));
 ```
 
-明示的なsign-outでは、先に `KitAuthAccessService` をclearし、その後Offline Session cleanupをawaitします。これにより永続user dataを削除する前に処理中のleaseを無効化します。
+明示的にサインアウトする場合は、先に `KitAuthAccessService` の状態を消去し、それからオフラインセッションの後始末が終わるのを待ちます。これにより、保存済みのユーザーデータを削除する前に、使用中のリースが無効になります。
 
-### Read request strategy
+### 読み取りリクエストの処理方式
 
-`OfflineRequestPolicy` は一致するGETを `kind: 'read'`、`readLocal()` function、任意の共有 `projectResponse()` functionへ解決します。`readStrategy` がsettlementを制御します。
+`OfflineRequestPolicy` は、条件に一致する GET リクエストに `kind: 'read'` と `readLocal()` 関数、必要に応じて共通の `projectResponse()` 関数を割り当てます。どの結果をいつ返すかは `readStrategy` で指定します。
 
-| Strategy        | 動作                                                                                                                                                  |
+| 処理方式 | 動作 |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `network-first` | Default。最初にtransportを使い、Offlineまたは利用不能なtransport errorではLocal responseへfallbackします。                                            |
-| `local-first`   | LocalとRemote処理を同時に開始し、利用可能なLocal responseを先にemitしてからRemote revalidationをemitします。                                           |
-| `fastest-first` | 利用可能なresponseのうち先にsettleした方をemitします。Localが勝てばRemote revalidationが続き、Remoteが勝てば遅いLocal readをcancelします。              |
-| `local-only`    | HTTP transportを開始しません。Remoteに存在できないprovisional identityで使います。                                                                    |
+| `network-first` | 既定の方式。最初にネットワークに接続し、オフラインなどで通信できない場合はローカルの結果を返します。 |
+| `local-first` | ローカルの読み取りと通信を同時に開始し、利用できるローカルの結果を先に通知してから、リモートで再検証した結果を通知します。 |
+| `fastest-first` | 先に利用可能になった結果を通知します。ローカルが先ならリモートで再検証した結果も通知し、リモートが先なら実行中のローカルの読み取りを取り消します。 |
+| `local-only` | HTTP 通信を開始しません。サーバー側にまだ存在しえない仮の識別子に使います。 |
 
-`local-first` とLocalが勝った `fastest-first` は2回emitすることがあります。Revalidationが終わるまでHTTP Observableをsubscribeしたままにしてください。`firstValueFrom()` と `take(1)` は最初のemit後にtransportをcancelします。UI stateで完全なRemote collectionと不完全で空のLocal snapshotを区別する必要がある場合は、`offlineReadEmission()` と `shouldCommitOfflineCollection()` を使います。
+`local-first` と、ローカルの結果が先に得られた `fastest-first` は、結果を二回通知することがあります。再検証が終わるまで HTTP の Observable を購読し続けてください。`firstValueFrom()` と `take(1)` は、最初の通知後に通信を取り消します。画面上でリモートの完全なコレクションと、不完全で空のローカルスナップショットを区別するには、`offlineReadEmission()` と `shouldCommitOfflineCollection()` を使います。
 
-`projectResponse(response, source)` はRemote・Local両方のresponseで実行されます。永続化するのは `source === 'remote'` の場合だけにしてください。ProjectorがReplica mutationの後ろで待つ必要があるread-only derivationを行う場合は、`serializeResponseProjection: true` を設定します。Projector自体がReplica mutationを開始する場合は有効にせず、read/derive/write sequenceには `OfflineSyncService.runSerializedReplicaMutation()` を使います。
+`projectResponse(response, source)` はリモートとローカル両方の結果に対して実行されます。永続化は `source === 'remote'` のときだけ行ってください。レプリカの更新を待ってから読み取り専用の計算を行う場合は、`serializeResponseProjection: true` を指定します。計算処理自体がレプリカの更新を始める場合はこの設定を無効にし、読み取り、計算、書き込みの一連の処理には `OfflineSyncService.runSerializedReplicaMutation()` を使用してください。
 
-### Durable mutationとgenerated createの即時送信
+### 更新操作の永続化と新規作成コマンドの即時送信
 
-Mutation policyはoptimisticな `HttpResponse` を準備します。Product実装はresponseを返す前に、対応するDurable Intentをenqueueしてください。`enqueue()` はdefaultでUUIDを生成します。Product codeがDurable Intentを周辺処理と関連付ける場合や、新しく作成したgenerated identityをすぐ送信する場合は、安定した `commandId` を指定します。Kitはtransport retryをまたいでそのIDを保持します。
+更新ポリシーはサーバーの応答に先立って `HttpResponse` を作ります。アプリ側では、応答を返す前に対応する操作を永続キューに登録してください。`enqueue()` は既定で UUID を生成します。操作を関連する別の処理と対応付ける場合や、新規作成した仮の識別子を直ちに送る場合は、固定の `commandId` を渡します。Kit は通信を再試行しても同じ ID を使います。
 
 ```ts
 import type { OfflineGeneratedCommandLocator } from '@rdlabo/ionic-angular-kit/offline';
@@ -138,19 +147,19 @@ const locator = {
 const remoteId = await offlineSync.sendGeneratedCommandNow(commandId, locator);
 ```
 
-第2引数の型は `OfflineGeneratedCommandLocator` です。`sendGeneratedCommandNow()` は、confirmed baselineもRemote IDもない新しいgenerated aggregateの最初のpending intentだけに意図的に制限されています。通常のpre-send pullをskipしてLocal acknowledgementをcommitします。Confirmed Remote IDを取得すると、authoritative pull reconciliationをbackgroundでscheduleします。Transportが利用できない場合やConfirmed IDが生成されない場合は `null` を返します。Terminalな `blocked_auth`、`rejected`、`conflict` の結果では `OfflineImmediateCommandRejectedError` をthrowします。既存aggregateと後続intentは、pre-pull conflict barrierを維持するため `flush()` を使う必要があります。
+第2引数の型は `OfflineGeneratedCommandLocator` です。`sendGeneratedCommandNow()` の対象は、確定済みの基準状態もリモート ID もない新しい集約について、保留中の最初の操作だけです。通常は送信前に行う差分取得を省略し、サーバーからの応答をローカルに記録します。リモート ID が確定した場合は、サーバー上の正本と照合するための差分取得をバックグラウンドで予約します。通信できない場合や ID が確定しない場合は `null` を返します。結果が `blocked_auth`、`rejected`、`conflict` のいずれかで確定すると、`OfflineImmediateCommandRejectedError` をスローします。既存の集約や後続の操作には、送信前に差分を取得して競合を検出できるよう `flush()` を使用してください。
 
-Command payloadはlosslessにJSON serializeできなければなりません。Caller所有のCommand IDは1〜255文字で、アプリ・serverのidempotency retention期間中に再利用してはいけません。Kitが拒否できるのはLocalに残っているCommandとのcollisionだけです。Local Commandがreconcileされて削除された後でも、serverは再利用されたIDをdeduplicateする可能性があります。
+コマンドのデータは、情報を失わずに JSON に変換できる必要があります。呼び出し元が指定するコマンド ID は1〜255文字です。アプリやサーバーが冪等性の判定に使う記録を保持している間は再利用しないでください。Kit が検出できるのは、ローカルに残るコマンドとの ID の重複だけです。照合後にローカルのコマンドが消えても、サーバーは再利用された ID を重複として扱うことがあります。
 
-### Repository consistency boundary
+### リポジトリの整合性を保つ
 
-`OfflineSyncService` をProduct mutationのownerとして扱ってください。Productのread/derive/write操作には `runSerializedReplicaMutation()` を使います。Callback内では指定されたRepositoryだけを使い、そのRepositoryの `transactReplica()` でwriteを完了します。Nestedした `OfflineSyncService` mutationや別のcoordinator laneを開始しないでください。Replica row、Outbox command、cursor、pull-attentionの変更を同じtransactionでcommitします。
+アプリによる更新は `OfflineSyncService` に集約します。読み取り、計算、書き込みを続けて行うには `runSerializedReplicaMutation()` を使います。コールバック内では引数のリポジトリだけを使用し、その `transactReplica()` で書き込みを完了してください。そこから別の `OfflineSyncService` の更新や、コーディネーターの別の処理を開始しないでください。レプリカの行、Outbox のコマンド、カーソル、差分取得時の要確認項目は、同じトランザクションでまとめてコミットします。
 
-Read-onlyのmulti-query snapshotには `repository.runReadSnapshot()` を使い、すべてのreadを指定されたreaderから行います。そのcallback内でRepositoryをmutationしたり、別の `runReadSnapshot()` をnestedしたりしないでください。Repositoryの `replaceCommand()`、`removeCommand()`、`putPullAttention()`、`removePullAttention()` methodはdeprecatedです。`transactReplica()` の対応する `putCommands`、`removeCommandIds`、`putPullAttentions`、`removePullAttentions` fieldを使ってください。
+複数のクエリで一貫した読み取り専用スナップショットを得るには、`repository.runReadSnapshot()` を使い、コールバックに渡された読み取り用オブジェクトを通じてすべてのクエリを実行します。コールバック内ではリポジトリを更新したり、別の `runReadSnapshot()` を呼び出したりしないでください。リポジトリの `replaceCommand()`、`removeCommand()`、`putPullAttention()`、`removePullAttention()` は非推奨です。`transactReplica()` の `putCommands`、`removeCommandIds`、`putPullAttentions`、`removePullAttentions` をそれぞれ使用してください。
 
-### 認証済みRouteのLazy化
+### 認証後のルートで遅延読み込みする
 
-Offline RuntimeとProduct schemaを未認証のapplication graphへ入れたくない場合は、`provideRouteScopedOffline()` を使います。Rootの `provideOffline()` APIと異なり、route-scoped providerは分離されたKit service instanceを作成し、自動では開始しません。そのため、SQLiteまたはIndexedDBをopenする前に、Product側のNative reset recoveryを完了できます。
+認証前にオフラインランタイムとアプリのスキーマを読み込まずに済ませるには、`provideRouteScopedOffline()` を使います。ルート単位のプロバイダーは、アプリ全体に登録する `provideOffline()` と異なり、独立した Kit サービスのインスタンスを作成し、自動では開始しません。このため、SQLite や IndexedDB を開く前にアプリ側でネイティブストレージのリセットからの復旧を完了できます。
 
 ```ts
 import { inject } from '@angular/core';
@@ -180,13 +189,13 @@ export const routes: Routes = [
 ];
 ```
 
-Authorizationが初期化済みOffline Bridgeに依存する場合は、parent/child route boundaryを使います。同じ `canActivate` arrayに宣言したGuard間の順序には依存しないでください。
+認可に初期化済みのオフラインブリッジが必要な場合は、初期化と認可を親子のルートに分けます。同じ `canActivate` 配列に並べたガードの実行順には依存しないでください。
 
-既存のroot構成には `provideOffline()` を使い続けます。Providerの移動はアプリ設計上の選択であり、新しいAPIを採用するための必須migrationではありません。
+既存のアプリ全体の構成では `provideOffline()` を使い続けられます。プロバイダーをルートに移すかは、アプリの設計に応じて選択できます。
 
-### 認証済みContentが表示されるまでRemote処理を遅延する
+### 認証後のコンテンツが表示されるまで通信を遅らせる
 
-Route-scoped applicationはactivation pathでLocal substrateだけをopenし、最初の有用なcontentをrenderした後にPull・Outbox transportを再開できます。既存アプリは、次の2つの設定を両方opt-inしない限り、blocking動作を維持します。
+プロバイダーをルートごとに登録したアプリでは、ルートの有効化時にローカルの基盤だけを開き、最初のコンテンツが画面に表示されてから差分取得と Outbox の送信を再開できます。既存のアプリでは、次の二つの設定を両方有効にするまで、起動時に処理の完了を待つ動作が維持されます。
 
 ```ts
 const offlineReadyGuard: CanActivateFn = async () => {
@@ -203,29 +212,29 @@ createOfflineAuthBridge({
 });
 ```
 
-`activate` は、Guardがaccessを許可する前にRemote検証済みidentityをinstallしてlease checkします。遅延されるのは `resumeRemoteSession()` だけです。Routeが安全にrenderする前に最初のPullまたはOutbox Replayを必要とする場合は、`resumeMode: 'blocking'` を維持してください。Deep LinkでPrimary Contentがrenderされなくてもtransportを無期限に停止しないよう、readiness promiseには時間制限付きfallbackを含めます。同じboundaryの後では、credential exchangeがLocal Accessへfallbackした場合も含め、必ず `startRemoteRuntime()` を呼びます。これによりNetwork Discoveryがinstallされ、Offline start後も接続回復時にすぐ復帰できます。Fallback timerはLocal Accessが許可された後にだけ開始してください。Local initializerで開始すると、遅いcredential exchangeの途中でRemote Runtimeが起動する可能性があります。
+`activate` は、ガードがアクセスを許可する前に、リモートで検証済みのユーザー情報を設定し、リースが有効か確認します。遅延するのは `resumeRemoteSession()` だけです。最初の差分取得や Outbox の再送を終えてから安全に画面を表示できるルートでは、`resumeMode: 'blocking'` のままにしてください。準備完了を待つ Promise には待機時間の上限と代替処理を用意し、メインコンテンツを表示しないディープリンクで通信が止まり続けるのを防ぎます。認証情報の交換に失敗してローカルアクセスに切り替えた場合も、同じ準備条件または代替条件を満たした時点で `startRemoteRuntime()` を呼び出します。ネットワークの検出が有効になり、オフラインで起動したアプリは接続の復帰時に通信を再開できます。代替処理のタイマーはローカルアクセスの許可後に開始してください。ローカル初期化処理の中で開始すると、時間がかかっている認証情報の交換中にリモートランタイムが起動することがあります。
 
-## Realtime接続
+## リアルタイム接続
 
-`KitRealtimeConnection` を継承し、接続意図と `{ url, protocols }` targetを指定します。Kitがforeground・network suspension、target単位のreconnect、exponential backoff、ping/pong検出、self-echo annotation、`reconnected$` による再同期通知を所有します。
+`KitRealtimeConnection` を継承し、いつ接続するかと、接続先の `{ url, protocols }` を指定します。Kit はフォアグラウンド状態とネットワークの状態に応じた接続の一時停止、接続先ごとの再接続、指数バックオフ、ping/pong による疎通確認、自分が送信したメッセージの識別、`reconnected$` による再同期の通知を担当します。
 
-認証情報と安定した `KIT_REALTIME_CLIENT_ID` はURL parameterでなく `kitRealtimeProtocols()` によるWebSocket subprotocolで渡します。Offline対応の認証clientは `requireRemoteAccess: true` を指定し、`none`・`local` modeではsocketを閉じたままにします。
+認証情報と固定の `KIT_REALTIME_CLIENT_ID` は、`kitRealtimeProtocols()` を使い、WebSocket のサブプロトコルで渡します。オフライン対応の認証済みクライアントでは `requireRemoteAccess: true` を指定し、`none` と `local` のモードではソケットを閉じたままにします。
 
 ## 破棄可能なストレージ世代
 
-`OfflineStorageLifecycle` は、ローカルデータの段階的なmigrationを保持する方法に代わる明示的な選択肢です。Wire protocolは変更せず、一般的なエラーに反応してストレージをリセットすることもありません。製品側で `discardPendingCommands: true` を指定してopt-inする必要があります。設定したreplica全体、cursor、ローカルsnapshot、未送信Outboxを破棄可能とします。認証情報と、このクリーンアップに関係のない設定は対象外に置きます。データの再取得には通信が必要です。
+ローカルデータを段階的に移行する仕組みを維持しない場合は、`OfflineStorageLifecycle` を明示的に選べます。通信プロトコルには影響せず、通常のエラーでストレージがリセットされることもありません。利用するには、アプリが `discardPendingCommands: true` を設定し、対象のレプリカ全体、カーソル、ローカルのスナップショット、未送信の Outbox データの破棄を許可します。認証情報と、オフラインストレージに関係しない設定は、どちらも削除対象から外してください。データの再取得にはネットワーク接続が必要です。
 
-起動用のlifecycleインスタンスを1つ作り、同じインスタンスを `provideOffline` / `provideRouteScopedOffline` の `storageLifecycle` に渡します。DBを開く製品serviceを構築する前に `prepare()` を待ってください。Kitもこのインスタンスを通じてrepositoryの初期化を制御します。`reload-required` はrepositoryを開いてよいという意味ではありません。製品のリセット／更新UIを描画し、`requestRebuildAfterBootstrap(waitUntilReady, location)` を呼び、コールドリスタート後にのみ再開します。`beforeCleanup` hookでは、時間のかかるNativeファイル削除より前にLive Updateの準備完了を通知できます。KitはLive Update pluginに依存せず、製品のメッセージやナビゲーションも提供しません。
+起動用のライフサイクルを一つ作り、同じインスタンスを `provideOffline`／`provideRouteScopedOffline` の `storageLifecycle` に渡します。データベースを開くサービスを作成する前に、`prepare()` の完了を待ってください。Kit もこのインスタンスを通じてリポジトリを初期化できる状態か確認します。`reload-required` が返った場合はリポジトリを開かず、リセット・更新用の画面を表示して `requestRebuildAfterBootstrap(waitUntilReady, location)` を呼び、コールドスタート後に再開します。`beforeCleanup` フックでは、時間のかかるネイティブファイルの削除より前に Live Update の準備完了を通知できます。Kit は Live Update プラグインに依存せず、画面の文言や遷移はアプリが担当します。
 
-軽量な `@rdlabo/ionic-angular-kit/offline/storage-generation` entry pointは `inspectOfflineStorageGeneration` をexportし、offline runtimeを先行ロードせずに起動guardで使用できます。世代値とmarker keyは製品が管理します。SeatKeepは `OFFLINE_SCHEMA_VERSION:schemaHash` のidentityを、Winecodeは世代 `4` と既存keyを維持します。Markerが一致すればデータを削除せず、migrationだけのためにリセットを強制しません。ローカルschemaを変えた場合は設定した世代を変更してください。サーバー契約自体に非互換性がない限り `wireProtocol` を変更してはいけません。明示的な数値の世代を維持する製品は、ローカルストレージの構造が変わるたびに値を上げる必要があります。
+軽量な `@rdlabo/ionic-angular-kit/offline/storage-generation` の `inspectOfflineStorageGeneration` は、オフラインランタイムを読み込む前に起動ガードで使えます。世代の値とマーカーのキーはアプリ側が決めます。SeatKeep は `OFFLINE_SCHEMA_VERSION:schemaHash`、Winecode は世代 `4` と既存のキーで識別します。マーカーが一致している場合はデータを保持し、移行のためだけにリセットを要求しません。ローカルスキーマが変わったら設定した世代を変更してください。通信仕様の互換性が失われる場合に限り `wireProtocol` も変更します。世代に固定の数値を使うアプリは、ローカルストレージの構造を変えるたびにその値を増やします。
 
-Nativeの対象には、既存のリセット接続lifecycleと互換性のあるDBだけを列挙します。他のDBやメディアファイルは `additionalCleanup` が管理します。保留中のリセットは、削除失敗、完了markerの書き込み失敗、クリーンアップ中断後も維持されます。全クリーンアップの成功後にのみ完了を記録します。遅延モードでは対象DBが存在しない新規installをリロードなしで受け入れられます。既存の手動リセットと暗号化migration APIは引き続き使用でき、動作も変わりません。
+ネイティブの削除対象には、既存のリセット時の接続管理に対応するデータベースだけを指定します。それ以外のデータベースやメディアファイルは `additionalCleanup` で処理します。削除や完了マーカーの書き込みに失敗した場合、または後始末が中断された場合は、リセットを保留状態のまま維持します。すべての処理が成功した時点で完了を記録します。遅延モードでは、対象のデータベースが存在しない新規インストール時は再読み込みせずに利用を始められます。既存の手動リセットと暗号化移行の API も引き続き同じ動作で利用できます。
 
-Webの対象にはWeb Locks（セキュアコンテキスト）が必要です。協調するすべてのruntimeは既存の `offline:` namespaceに対してorigin全体のlockを1つ使います。準備と書き込みは排他的、読み込みは共有です。Repositoryはlock内で世代とreset revisionを検証します。古いruntimeは、同じ世代の手動リセット後も含め、再構築済みデータに触れる前に `OfflineStorageGenerationChangedError` をthrowします。製品側でそのruntimeをリロードしてください。Web Locksがなければ削除前に失敗し、安全でないタブ単位のfallbackはありません。このprotocolを持たない出荷済みclientを新しいlibraryから隔離することはできないため、rollout時に古いタブを置き換えるかリロードする必要があります。
+Web ではセキュアコンテキストで Web Locks を使います。協調するすべてのランタイムが、既存の `offline:` 名前空間に対してオリジン全体で一つのロックを共用します。準備と書き込みは排他、読み取りは共有です。リポジトリはロックの保持中に世代とリセットのリビジョンを検証します。古いランタイムは、同じ世代が手動リセットされた場合も、再構築後のデータに触れる前に `OfflineStorageGenerationChangedError` をスローします。そのランタイムをアプリ側で再読み込みしてください。Web Locks を利用できない場合、データを削除する前に処理が失敗します。タブ単位のロックに切り替えることはありません。この仕組みに対応していない配布済みのクライアントは、新しいライブラリによる排他制御の対象外です。導入時に古いタブを開き直すか再読み込みしてください。
 
 検証コマンド：
 
 - `npm test -- --project kit --include='../offline/src/lib/offline-storage-lifecycle.spec.ts'`
-- `npm run test:storage-lifecycle:browser`（headless Chromium、同じoriginの2ページ）
+- `npm run test:storage-lifecycle:browser`（ヘッドレス Chromium を使用し、同一オリジンの2ページで実行）
 
-ブラウザテストはWeb Locksと小さなlocalStorage adapterで実際のlifecycleを実行します。Repositoryの統合テストではKitStorageService境界と古いrepositoryの読み書きを別途検証します。
+ブラウザーテストでは、Web Locks と小さな localStorage アダプターを使って実際のライフサイクルを実行します。リポジトリの統合テストでは、KitStorageService を介した処理と、古いリポジトリからの読み書きを別途検証します。

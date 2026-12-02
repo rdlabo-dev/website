@@ -28,7 +28,7 @@ Dado que `/testing` reexporta estáticamente las ayudas de DB, todos los consumi
 
 ## CLI de operaciones
 
-El Hono kit publica comandos para sincronizar las credenciales de desarrollo en AWS, verificar la distribución de subpeticiones, monitorear los paquetes en tiempo real y consultar las métricas de los objetos duraderos. El ajuste de base de datos está gestionado por el comando `workers-mysql-db-baseline`; el antiguo comando `workers-hono-kit-db-baseline` se delegó a este comando durante el período de compatibilidad. Es necesario ejecutar el comando CLI que viene con la versión instalada antes de cambiar la infraestructura.
+El kit de Hono incluye comandos para sincronizar las credenciales de desarrollo de AWS, comprobar cuántas subsolicitudes se generan por solicitud, verificar los paquetes de tiempo real y consultar las métricas de Durable Objects. El comando `workers-mysql-db-baseline` se encarga de establecer la línea base de la base de datos. Durante el periodo de compatibilidad, el antiguo comando `workers-hono-kit-db-baseline` delega en él. Antes de modificar la infraestructura, ejecuta la CLI distribuida con la versión instalada.
 
 ## Límites de confianza
 

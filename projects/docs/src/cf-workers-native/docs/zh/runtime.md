@@ -4,7 +4,7 @@ sourceRevision: "3d5fb004c7011cd527e3a2e1bce736421505572bfb659489f3ed289a083bb45
 ---
 # 运行时行为
 
-这里有两个独立的决策：关于云绑定调度，可以选择本地或远程执行请求；而`prefer`选项则倾向于使用本地 JavaScript 环境进行执行。本地专用的 Web Worker 会在设备上运行，而不是在 Cloudflare 服务器上运行。
+云绑定调度决定请求在本地还是远程执行。`prefer` 则选择本地使用的 JavaScript 执行环境。本地 Dedicated Web Worker 在设备上运行。
 
 ## 仅使用 fetch 的集成方式
 

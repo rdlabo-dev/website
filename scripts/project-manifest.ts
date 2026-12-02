@@ -360,10 +360,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'opennext.md',
         'Guides',
         'ガイド',
-        { updatedAt: { zh: '2026-12-02' } },
+        { updatedAt: { zh: '2026-12-02', es: '2026-12-02' } },
       ),
       page('Runtime behavior', 'ランタイムの動作', 'runtime', 'runtime.md', 'Guides', 'ガイド', {
-        updatedAt: { zh: '2026-12-02' },
+        updatedAt: { zh: '2026-12-02', es: '2026-12-02' },
       }),
       page(
         'Cloudflare bindings',
@@ -372,6 +372,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'cloudflare-bindings.md',
         'Guides',
         'ガイド',
+        { updatedAt: { es: '2026-12-02' } },
       ),
       page('Workers KV', 'Workers KV', 'kv', 'kv.md', 'Guides', 'ガイド'),
       page(
@@ -579,16 +580,16 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     ),
     overview: text(
       'Save typed preferences, open modals with typed results, and connect Ionic controls to Angular Signal Forms. Add authentication and native features as your app grows.',
-      '型安全な設定の保存、戻り値に型が付くモーダル、IonicとAngular Signal Formsの連携から始められます。認証やNative機能は必要に応じて追加できます。',
+      '型付きの設定を保存し、モーダルの戻り値を型安全に扱い、Ionic の入力欄を Angular Signal Forms に接続できます。認証やネイティブ機能は必要に応じて追加できます。',
     ),
     featuresHeading: text('Application infrastructure', '提供するアプリケーション基盤'),
     features: [
       {
         icon: 'layers',
-        title: text('Storage and overlays', 'Storage・Overlay'),
+        title: text('Storage and overlays', 'ストレージとオーバーレイ'),
         description: text(
           'Prevent lost writes and present typed Ionic modals, popovers, toasts, and alerts.',
-          '書き込み損失を防ぎ、型安全なIonic Modal、Popover、Toast、Alertを表示します。',
+          'ストレージへの書き込みが失われるのを防ぎ、型付きのモーダル、ポップオーバー、トースト、アラートを Ionic で表示します。',
         ),
       },
       {
@@ -596,7 +597,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         title: text('Authentication and HTTP', '認証・HTTP'),
         description: text(
           'Share route guards, access capability state, auth headers, safe retries, and error hooks.',
-          'Route Guard、アクセス権限状態、認証Header、安全なretry、error hookを共有します。',
+          'ルートガード、アクセス権限の状態、認証ヘッダー、安全な再試行処理、エラー通知フックを共有します。',
         ),
       },
       {
@@ -609,10 +610,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       },
       {
         icon: 'phone',
-        title: text('Optional native features', '任意のNative機能'),
+        title: text('Optional native features', '任意で追加するネイティブ機能'),
         description: text(
           'Add theme, review, printing, Firebase authentication, and Live Update support by subpath.',
-          'Theme、Review、印刷、Firebase認証、Live Updateをsubpath単位で追加します。',
+          'テーマ、アプリ内レビュー、印刷、Firebase 認証、Live Update のうち、必要な機能を専用のパスから読み込めます。',
         ),
       },
     ],
@@ -624,18 +625,19 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'getting-started.md',
         'Guide',
         'ガイド',
-        { updatedAt: { en: '2026-10-19', ja: '2026-10-19', fr: '2026-10-19', de: '2026-10-19' } },
+        { updatedAt: { en: '2026-10-19', ja: '2026-12-02', fr: '2026-10-19', de: '2026-10-19' } },
       ),
       page(
         'Storage and Overlays',
-        'Storage・Overlay',
+        'ストレージとオーバーレイ',
         'storage-overlays',
         'storage-overlays.md',
         'Guide',
         'ガイド',
+        { updatedAt: { ja: '2026-12-02' } },
       ),
       page('Forms', 'フォーム', 'forms', 'forms.md', 'Guide', 'ガイド', {
-        updatedAt: text('2026-09-06', '2026-09-06'),
+        updatedAt: { en: '2026-09-06', ja: '2026-12-02', zh: '2026-12-02' },
         seoTitle: text(
           'Angular Signal Forms for Ionic Controls | rdlabo',
           'Ionic向けAngular Signal Forms | rdlabo',
@@ -661,7 +663,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
             'Configure ESLint checks for Ionic Angular Kit modal launchers, async action handlers, and Signal Forms error text.',
             'Ionic Angular Kitのモーダル起動、非同期操作、Signal Formsのエラー表示をESLintで検査する設定と例を紹介します。',
           ),
-          updatedAt: text('2026-09-06', '2026-09-06'),
+          updatedAt: { en: '2026-09-06', ja: '2026-12-02' },
         },
       ),
       page(
@@ -671,11 +673,11 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'auth-http.md',
         'Guide',
         'ガイド',
-        { updatedAt: { en: '2026-11-09', ja: '2026-11-09', fr: '2026-11-09', de: '2026-11-09' } },
+        { updatedAt: { en: '2026-11-09', ja: '2026-12-02', fr: '2026-11-09', de: '2026-11-09' } },
       ),
       page(
         'Offline and Realtime',
-        'Offline・Realtime',
+        'オフラインとリアルタイム通信',
         'offline-realtime',
         'offline-realtime.md',
         'Guide',
@@ -683,7 +685,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         {
           updatedAt: {
             en: '2026-10-19',
-            ja: '2026-10-19',
+            ja: '2026-12-02',
             fr: '2026-10-19',
             de: '2026-10-19',
             zh: '2026-12-02',
@@ -697,11 +699,27 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'optional-features.md',
         'Reference',
         'リファレンス',
-        { updatedAt: { en: '2026-10-19', ja: '2026-10-19', fr: '2026-10-19', de: '2026-10-19' } },
+        {
+          updatedAt: {
+            en: '2026-10-19',
+            ja: '2026-12-02',
+            fr: '2026-12-02',
+            de: '2026-12-02',
+            zh: '2026-12-02',
+            es: '2026-12-02',
+          },
+        },
       ),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
         localEnglishSource: true,
-        updatedAt: { en: '2026-11-09', ja: '2026-11-09', fr: '2026-11-09', de: '2026-11-09' },
+        updatedAt: {
+          en: '2026-11-09',
+          ja: '2026-12-02',
+          fr: '2026-11-09',
+          de: '2026-11-09',
+          zh: '2026-12-02',
+          es: '2026-12-02',
+        },
       }),
     ],
   },
@@ -721,10 +739,13 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'Photo editing and viewing flows for Ionic Angular and Capacitor applications.',
       'Ionic Angular・Capacitorアプリ向けの写真編集・閲覧フロー。',
     ),
-    headline: text('Edit and review photos in Ionic modals', 'Ionic Modalで写真を編集・確認する'),
+    headline: text(
+      'Edit and review photos in Ionic modals',
+      'Ionic のモーダルで写真を編集・確認する',
+    ),
     overview: text(
       'Load photos from camera or album, crop and edit images, and present a configurable photo viewer from one Ionic Angular package.',
-      'カメラやアルバムから写真を読み込み、切り抜き・編集し、設定可能な写真Viewerを1つのIonic Angularパッケージから利用できます。',
+      '一つの Ionic Angular パッケージで、カメラやアルバムから写真を読み込み、切り抜きや編集を行い、表示方法を選べるビューアーで閲覧できます。',
     ),
     featuresHeading: text('Photo workflow', '写真ワークフロー'),
     features: [
@@ -738,24 +759,24 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       },
       {
         icon: 'edit',
-        title: text('Editor modal', 'Editor Modal'),
+        title: text('Editor modal', '写真編集用のモーダル'),
         description: text(
           'Crop and edit images with configurable square requirements and labels.',
-          '正方形切り抜き要件やラベルを設定して画像を編集します。',
+          '編集時に正方形への切り抜きを必須にするかを選び、ボタンなどの文言を設定できます。',
         ),
       },
       {
         icon: 'eye',
-        title: text('Viewer modal', 'Viewer Modal'),
+        title: text('Viewer modal', '写真閲覧用のモーダル'),
         description: text(
           'Browse multiple images with optional deletion, circular display, and safe-area support.',
-          '削除、円形表示、Safe Area対応を設定して複数画像を閲覧します。',
+          '複数の画像を閲覧できます。削除ボタン、円形表示、セーフエリアへの対応は必要に応じて有効にします。',
         ),
       },
     ],
     pages: [
       page('Getting Started', 'はじめに', 'readme', 'readme.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: text('2026-09-06', '2026-09-06'),
+        updatedAt: { en: '2026-09-06', ja: '2026-12-02' },
       }),
       page(
         'PhotoFileService',
@@ -764,7 +785,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'photo-file.md',
         'Guides',
         'ガイド',
-        { updatedAt: text('2026-09-06', '2026-09-06') },
+        { updatedAt: { en: '2026-09-06', ja: '2026-12-02' } },
       ),
       page('Photo Editor', 'Photo Editor', 'editor', 'editor.md', 'Guides', 'ガイド', {
         demo: interactiveDemo(
@@ -772,7 +793,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
           'Interactive Photo Editor demo',
           'Photo Editorの操作デモ',
         ),
-        updatedAt: text('2026-09-06', '2026-09-06'),
+        updatedAt: { en: '2026-09-06', ja: '2026-12-02' },
       }),
       page('Photo Viewer', 'Photo Viewer', 'viewer', 'viewer.md', 'Guides', 'ガイド', {
         demo: interactiveDemo(
@@ -780,12 +801,20 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
           'Interactive Photo Viewer demo',
           'Photo Viewerの操作デモ',
         ),
-        updatedAt: text('2026-09-06', '2026-09-06'),
+        updatedAt: { en: '2026-09-06', ja: '2026-12-02' },
       }),
-      page('Theme', 'テーマ', 'theme', 'theme.md', 'Guides', 'ガイド'),
+      page('Theme', 'テーマ', 'theme', 'theme.md', 'Guides', 'ガイド', {
+        updatedAt: { ja: '2026-12-02' },
+      }),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
         localEnglishSource: true,
-        updatedAt: { en: '2026-10-19', ja: '2026-10-19', fr: '2026-10-19', de: '2026-10-19' },
+        updatedAt: {
+          en: '2026-10-19',
+          ja: '2026-12-02',
+          fr: '2026-10-19',
+          de: '2026-10-19',
+          es: '2026-12-02',
+        },
       }),
     ],
   },
@@ -1675,7 +1704,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
             'Use Durable Object WebSocket patterns and offline replica contracts with workers-hono-kit for Cloudflare Workers applications.',
             'Cloudflare Workers向けworkers-hono-kitのDurable Object WebSocketパターンと、オフラインレプリカ・同期の契約を解説します。',
           ),
-          updatedAt: text('2026-09-06', '2026-10-01'),
+          updatedAt: { en: '2026-09-06', ja: '2026-10-01', es: '2026-12-02' },
         },
       ),
       page(
@@ -1694,7 +1723,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
             'Test and operate Hono APIs on Cloudflare Workers with service fakes, database fixtures, Queue error logging, and operational CLIs.',
             'Cloudflare WorkersのHono APIをテスト・運用。service fake、DB fixture、Queueのエラーログ、運用CLIの使い方を紹介します。',
           ),
-          updatedAt: text('2026-09-06', '2026-10-01'),
+          updatedAt: { en: '2026-09-06', ja: '2026-10-01', es: '2026-12-02' },
         },
       ),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
@@ -2195,7 +2224,15 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'identity-verification-sheet.md',
         'Guide',
         'ガイド',
-        { updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' } },
+        {
+          updatedAt: {
+            en: '2026-11-22',
+            ja: '2026-11-22',
+            fr: '2026-11-22',
+            de: '2026-11-22',
+            es: '2026-12-02',
+          },
+        },
       ),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
         updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
@@ -2405,7 +2442,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Ad formats',
         '広告フォーマット',
         {
-          updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+          updatedAt: {
+            en: '2026-12-01',
+            ja: '2026-12-01',
+            fr: '2026-12-01',
+            de: '2026-12-01',
+            es: '2026-12-02',
+            zh: '2026-12-02',
+          },
         },
       ),
       page(
@@ -2449,7 +2493,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         updatedAt: { en: '2026-10-05', ja: '2026-10-05', fr: '2026-10-05', de: '2026-10-05' },
       }),
       page('Migration', '移行', 'migration', 'migration.md', 'Guides', 'ガイド', {
-        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+        updatedAt: {
+          en: '2026-12-01',
+          ja: '2026-12-01',
+          fr: '2026-12-01',
+          de: '2026-12-01',
+          es: '2026-12-02',
+          zh: '2026-12-02',
+        },
       }),
     ],
   },

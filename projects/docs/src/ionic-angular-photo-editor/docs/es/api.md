@@ -138,11 +138,11 @@ El contrato `componentProps` contiene los mismos campos que se muestran en `Phot
 
 #### `function` createTuiImageEditor
 
-Importado de `@rdlabo/ionic-angular-photo-editor/editor/tui`. Se trata de una clase `PhotoImageEditorFactory`, que carga la implementación del editor de imágenes TUI, de manera que pueda ser utilizada en el framework Bundler.
+Se importa desde `@rdlabo/ionic-angular-photo-editor/editor/tui`. Es una `PhotoImageEditorFactory` que carga la implementación de TUI Image Editor en un fragmento de carga diferida que el empaquetador puede resolver.
 
 #### `function` loadCapacitorPhotoCamera
 
-Importado de `@rdlabo/ionic-angular-photo-editor/file/capacitor`. Se trata de un `PhotoCameraLoader`, que carga la implementación de Capacitor Camera de manera lazy, de forma que pueda ser utilizada en el bundler.
+Se importa desde `@rdlabo/ionic-angular-photo-editor/file/capacitor`. Es un `PhotoCameraLoader` que carga la implementación de Capacitor Camera en un fragmento de carga diferida que el empaquetador puede resolver.
 
 #### `type alias` PhotoImageEditorFactory
 

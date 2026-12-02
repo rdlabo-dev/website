@@ -207,7 +207,7 @@ createOfflineAuthBridge({
 
 ## 实时连接
 
-子类`KitRealtimeConnection`负责提供连接意图以及 `{ url, protocols }` 相关配置。该子类支持前台处理机制、网络中断后的自动恢复、目标范围内的重新连接功能、指数式的延迟重试机制、ping/pong 检测功能、自回传标记功能，以及`reconnected$`类型的同步信号功能。
+继承 `KitRealtimeConnection`，在子类中指定何时连接以及目标的 `{ url, protocols }`。Kit 负责在应用离开前台或网络不可用时暂停连接、按目标重连、指数退避、ping/pong 检测和自身消息回送标记，并通过 `reconnected$` 通知客户端重新同步。
 
 可以使用`kitRealtimeProtocols()`函数在 WebSocket 子协议中传递认证信息以及固定的`KIT_REALTIME_CLIENT_ID`值，而无需通过 URL 参数进行传递。具备离线功能的认证客户端应设置为`requireRemoteAccess: true`；在这种情况下，无论是在`none`模式还是`local`模式下，WebSocket 连接都将保持关闭状态。
 
@@ -215,9 +215,9 @@ createOfflineAuthBridge({
 
 如果不保留增量式本地数据迁移逻辑，可以显式采用 `OfflineStorageLifecycle`。它不会更改传输协议，也不会因一般错误而重置存储。产品必须通过 `discardPendingCommands: true` 显式同意丢弃整个已配置的副本、游标、本地快照以及尚未发送的 Outbox 数据。身份验证数据和无关的偏好设置不在清理范围内。重新填充数据需要网络连接。
 
-为启动过程创建一个生命周期实例，并将该实例作为`storageLifecycle`参数传递给`provideOffline`或`provideRouteScopedOffline`方法。在构建需要访问数据库的产品服务之前，需要先调用`prepare()`方法。Kit 还通过这个实例来初始化仓库操作。`reload-required`权限并不允许直接访问仓库：需要渲染产品的重置/更新界面，调用`requestRebuildAfterBootstrap(waitUntilReady, location)`方法，并且只有在冷重启之后才能恢复操作。`beforeCleanup`钩子可以在较慢的本地文件删除操作之前确认更新是否准备就绪。Kit 并不依赖于 Live Update 插件，也不负责提供产品相关的消息或导航功能。
+应用启动时创建一个生命周期实例，并将同一实例作为 `storageLifecycle` 传给 `provideOffline` 或 `provideRouteScopedOffline`。等待 `prepare()` 完成后，再构造会打开数据库的业务服务。Kit 也通过该实例控制存储库何时可以初始化。收到 `reload-required` 后，请先显示产品的重置或更新界面，调用 `requestRebuildAfterBootstrap(waitUntilReady, location)`，等到冷启动后再打开存储库。`beforeCleanup` 钩子可在耗时的原生文件删除操作前确认 Live Update 已就绪。Kit 不依赖 Live Update 插件；提示和导航由应用提供。
 
-轻量级的`@rdlabo/ionic-angular-kit/offline/storage-generation`模块提供了`inspectOfflineStorageGeneration`函数，用于在没有立即加载离线运行时环境的情况下进行启动检查。生成的值和标记键属于该产品的专有属性。SeatKeep 保留其`OFFLINE_SCHEMA_VERSION:schemaHash`标识；Winecode 则保留生成编号`4`以及现有的标记键。可以接受与现有标记匹配的更新，而无需删除数据或强制进行迁移操作。如果本地模式发生变化，必须相应地调整生成的数值；除非服务器协议本身发生了不兼容的变化，否则不得更改`wireProtocol`配置。如果希望保留明确的生成编号，那么当本地存储结构发生变化时，产品需要手动更新该编号。
+轻量级入口 `@rdlabo/ionic-angular-kit/offline/storage-generation` 导出 `inspectOfflineStorageGeneration`，供启动守卫检查存储代次，无需提前加载离线运行时。代次值和标记键由产品定义。SeatKeep 保留 `OFFLINE_SCHEMA_VERSION:schemaHash` 作为标识，Winecode 保留代次 `4` 和原有的键。标记匹配时直接接受现有数据，无需删除数据或专为迁移执行重置。本地存储结构变化时，必须更新配置的代次；只有服务端契约不兼容时才应更改 `wireProtocol`。使用显式数字代次的产品须在本地存储结构变化时递增该数值。
 
 原生目标仅列出与现有重置连接生命周期兼容的数据库；其他数据库或媒体文件由 `additionalCleanup` 负责。即使删除失败、完成标记写入失败或清理中断，待处理的重置仍会保留。只有在所有清理成功后才记录完成。没有目标数据库时，延迟模式可接管全新安装而无需重新加载。原有的手动重置与加密迁移 API 仍可使用，行为保持原样。
 
@@ -226,6 +226,6 @@ Web 平台需要在安全上下文中使用 Web Locks。所有参与协作的运
 验证命令：
 
 - `npm test -- --project kit --include='../offline/src/lib/offline-storage-lifecycle.spec.ts'`
-- `npm run test:storage-lifecycle:browser`（无界面版 Chromium 浏览器，两个来自同一域的页面）
+- `npm run test:storage-lifecycle:browser`（无头 Chromium，两个同源页面）
 
-浏览器测试会模拟实际的使用场景，包括使用 Web Locks 以及小型的 localStorage 适配器。而仓库集成测试则分别针对 KitStorageService 的功能进行验证，同时也会检查仓库数据读取/写入方面的问题。
+浏览器测试使用 Web Locks 和一个小型 localStorage 适配器运行实际的存储生命周期。存储库集成测试单独验证 KitStorageService 的接口边界，以及过期存储库的读写行为。

@@ -132,7 +132,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Angular, Ionic, and TypeScript ESLint Rules | rdlabo':
     'ESLint-Regeln für Angular, Ionic und TypeScript | rdlabo',
   Animation: 'Animation',
-  'App Events': 'App-Ereignisse',
+  'App Events': 'App Events',
   'App Open Ads': 'App Open Ads',
   'App open ads': 'Anzeigen im Format App Open',
   'Apple Pay': 'Apple Pay',
@@ -156,7 +156,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Authorized Japanese translations linked from the official open-source project websites.':
     'Autorisierte japanische Übersetzungen, die von den offiziellen Websites der Open-Source-Projekte verlinkt werden.',
   'Automate ionIcons collection and export for Ionic Angular projects.':
-    'Das Sammeln und Exportieren von ionIcons in Projekt mit Ionic Angularen automatisieren.',
+    'Das Sammeln und Exportieren von ionIcons in Projekten mit Ionic Angular automatisieren.',
   Availability: 'Verfügbarkeit',
   'Availability first': 'Verfügbarkeit zuerst prüfen',
   'Avoid average-size estimation when calculating ranges and index offsets.':
@@ -298,7 +298,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Configure @capacitor-community/stripe with a publishable key and platform settings before presenting PaymentSheet, Apple Pay, or Google Pay.':
     '@capacitor-community/stripe vor der Anzeige von PaymentSheet, Apple Pay oder Google Pay mit einem veröffentlichbaren Schlüssel und den Plattformeinstellungen konfigurieren.',
   'Configure @rdlabo/eslint-plugin-rules with flat config presets for Angular, Ionic, or framework-independent TypeScript projects.':
-    '@rdlabo/eslint-plugin-rules mit Preset für Flat Configs für Angular-, Ionic- oder frameworkunabhängige TypeScript-Projekte konfigurieren.',
+    '@rdlabo/eslint-plugin-rules mit Presets für die Flat Config in Angular-, Ionic- oder frameworkunabhängigen TypeScript-Projekten konfigurieren.',
   'Configure Angular and Ionic ESLint Rules | rdlabo':
     'ESLint-Regeln für Angular und Ionic konfigurieren | rdlabo',
   'Configure Capacitor Stripe for iOS, Android, and Web | rdlabo':
@@ -641,7 +641,7 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'Share route guards, access capability state, auth headers, safe retries, and error hooks.':
     'Route Guards, Zustände für Zugriffsberechtigungen, Authentifizierungsheader, sichere Wiederholungsversuche und Fehler-Hooks gemeinsam nutzen.',
   'Shared application infrastructure for Ionic Angular projects.':
-    'Gemeinsame Anwendungsinfrastruktur für Projekt mit Ionic Angulare.',
+    'Gemeinsame Anwendungsinfrastruktur für Projekte mit Ionic Angular.',
   'Ship one codebase to iOS, Android, and the mobile web.':
     'Eine gemeinsame Codebasis auf iOS, Android und im mobilen Web veröffentlichen.',
   'Show a message or update app UI when a screenshot event arrives.':

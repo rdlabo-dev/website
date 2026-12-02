@@ -48,7 +48,7 @@ Se importa la función `kitRequestReview()` desde la ruta `/review`. Esta funci�
 
 ## Impresora
 
-El punto de entrada `/printer` ofrece funciones puras para renderizar el DOM como PNG, rotar imágenes, configurar la impresión con Brother, distribuir etiquetas en varias páginas y generar PDF. La aplicación que consume el paquete se encarga de la interfaz de selección de papel, los indicadores de carga superpuestos, el almacenamiento, el transporte y la política de copias.
+El punto de entrada `/printer` ofrece funciones puras para renderizar el DOM como PNG, rotar imágenes, configurar la impresión con Brother, distribuir etiquetas en varias páginas y generar PDF. La aplicación que consume el paquete se encarga de la interfaz de selección de papel, los indicadores de carga superpuestos, el almacenamiento, el transporte y el número de copias que se imprimen.
 
 ## Autenticación con Firebase
 

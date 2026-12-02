@@ -10,7 +10,7 @@ Los IDs de aplicaciones nativas deben estar en el archivo AndroidManifest.xml y 
 
 ## CocoaPods
 
-El Swift Package Manager resuelve automáticamente el motor de interfaz de usuario nativo de WebView. En el caso de CocoaPods, se debe utilizar la versión 1.0.11 del motor, que está instalado junto con el paquete AdMob.
+Swift Package Manager resuelve automáticamente la dependencia de WebView Native UI Engine. Si usas CocoaPods, utiliza la versión 1.0.11 del motor que se instala con el paquete npm de AdMob.
 
 En `ios/App/Podfile`, añade lo siguiente dentro del target de la aplicación y fuera del bloque `def capacitor_pods` generado:
 

@@ -1,8 +1,8 @@
 ---
-title: "App-Ereignisse"
+title: "App Events"
 sourceRevision: "92118b9740e77979d9542bc5f63c871412067c2e3887dbc762ef4fdbca28468c"
 ---
-# App-Ereignisse
+# App Events
 
 Schließen Sie [Konfiguration](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/configuration) ab, bevor Sie Facebook App Events protokollieren.
 

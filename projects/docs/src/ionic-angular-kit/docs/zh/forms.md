@@ -41,7 +41,7 @@ export class ProfilePage {
 
 对于未知的自定义错误类型，默认消息为 `Enter a valid value.`。业务规则错误应在字段验证之外处理。为兼容现有行为，显式指定的验证消息仍然优先。如果显式设置 `errorText` 或绑定 `[errorText]`，适配器不会实例化。
 
-这些应用可以在不更改验证器定义的情况下，替代默认的本地化解析器使用。
+应用可以替换后备错误消息解析器来本地化验证消息，无需修改验证器定义：
 
 ```ts
 import type { ValidationError } from '@angular/forms/signals';
@@ -58,6 +58,6 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Angular 不会合并多个`provideSignalFormsConfig`类的配置。如果应用提供了自己的配置，那么应该将所有必要的类映射合并到一个提供者中，而不是分别注册两个提供者，然后再依赖它们的顺序。
+Angular 不会合并通过 `provideSignalFormsConfig` 注册的多组 CSS 类配置。如果应用提供自己的配置，请在同一个提供者中列出所有需要的 CSS 类映射。
 
 关于匹配的 lint 配置信息，请参考[检查您的工具集成情况与 ESLint 的搭配使用](https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/eslint)。

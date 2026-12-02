@@ -135,7 +135,7 @@ export const METADATA_FR: Readonly<Record<string, string>> = {
   'Angular, Ionic, and TypeScript ESLint Rules | rdlabo':
     'Règles ESLint pour Angular, Ionic et TypeScript | rdlabo',
   Animation: 'Animation',
-  'App Events': 'Événements de l’application',
+  'App Events': 'App Events',
   'App Open Ads': 'App Open Ads',
   'App open ads': 'App Open Ads',
   'Apple Pay': 'Apple Pay',

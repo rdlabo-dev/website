@@ -4,11 +4,11 @@ title: 認証・HTTP
 
 ## アクセス権限
 
-`provideKitAuth()` は `user`、`confirm`、`required`、`anonymous`、`unavailable` の認証状態に対応するfunctional Route Guardを設定します。Redirect routeとアプリ固有の副作用は利用側に残します。以下の例の `AuthService` はアプリ所有です。`authState` Observableと任意のlifecycle callbackはアプリ側で用意します。
+`provideKitAuth()` は `user`、`confirm`、`required`、`anonymous`、`unavailable` の認証状態に対応する関数形式のルートガードを設定します。リダイレクト先とアプリ固有の副作用はアプリ側で指定します。次の例の `AuthService` はアプリ側のサービスです。`authState` の Observable と、必要に応じてライフサイクルコールバックを用意してください。
 
-`KitAuthAccessService` は現在のsessionが実行できる操作を公開します。
+`KitAuthAccessService` は現在のセッションで実行できる操作を公開します。
 
-| Mode     | Local Replica・Outbox | 認証HTTP・Realtime・Sync |
+| モード | ローカルレプリカ・Outbox | 認証付き HTTP・リアルタイム通信・同期 |
 | -------- | --------------------- | ------------------------ |
 | `none`   | 不可                  | 不可                     |
 | `local`  | 可                    | 不可                     |
@@ -47,7 +47,7 @@ export const routes: Routes = [
 ];
 ```
 
-Route定義では `kitRequiredUnauthorizedGuard`、`kitRequireConfirmingGuard`、`kitRequireAuthorizedGuard` を使います。保護対象の非同期判定開始時には、現在のauthorization leaseが成功するまで以前のremote権限を一時停止します。
+ルート定義では `kitRequiredUnauthorizedGuard`、`kitRequireConfirmingGuard`、`kitRequireAuthorizedGuard` を使います。保護されたルートの非同期認可を開始すると、新たな認可リースの検証が成功するまで、以前のリモートアクセス権は一時停止されます。
 
 ## 起動時のログインリクエストを共有する
 
@@ -59,7 +59,7 @@ Route定義では `kitRequiredUnauthorizedGuard`、`kitRequireConfirmingGuard`�
 
 ## HTTPポリシー
 
-`provideKitHttp()` はcredential付与、bypass規則、一時障害処理、アプリのerror hookを備えた `kitAuthInterceptor` を設定します。Interceptor自体は `provideHttpClient` で別途登録します。必須なのは `getAuthHeaders` だけで、他のhookはすべて任意でアプリ所有です。
+`provideKitHttp()` は、認証情報の付与、介入を省略する条件、一時障害の処理、アプリのエラー通知フックを備えた `kitAuthInterceptor` を設定します。インターセプター自体は `provideHttpClient` で別途登録します。必須なのは `getAuthHeaders` だけで、ほかのフックはアプリが必要に応じて実装します。
 
 ```ts
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -94,9 +94,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-自動retryは `GET`、`HEAD`、`OPTIONS` または `Idempotency-Key` を持つrequestだけです。通常のwriteは自動retryしません。一時status `0`、`408`、`429`、`502`、`503`、`504` を対象にし、`Retry-After` を尊重します。
+自動再試行の対象は `GET`、`HEAD`、`OPTIONS`、または `Idempotency-Key` を持つリクエストです。それ以外の書き込みは自動で再試行しません。対象のステータスは `0`、`408`、`429`、`502`、`503`、`504` で、待ち時間は `Retry-After` に従います。
 
-Offline対応時は `offlineInterceptor` を `kitAuthInterceptor` より前に登録します。Local modeではcredential生成とnetwork transportを止めながら、一致するread policyがスコープ付きReplicaを返せます。
+オフライン対応時は `offlineInterceptor` を `kitAuthInterceptor` より前に登録します。ローカルモードでは、認証情報を生成したりネットワークに接続したりせずに、読み取りポリシーに一致したリクエストに対して対象スコープのレプリカを返せます。
 
 ### リクエストの呼び出し元で管理するエラー通知
 

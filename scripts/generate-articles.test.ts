@@ -104,7 +104,7 @@ test('normalizes random Zenn footnote ids to stable article-scoped ids', () => {
   );
 });
 
-test('writes sitemap lastmod only when article front matter declares updatedAt', async () => {
+test('applies editorial heading aliases and explicit lastmod from article front matter', async () => {
   const root = await mkdtemp(join(tmpdir(), 'article-lastmod-'));
   const articlesRoot = join(root, 'projects/web-site/src/articles');
   const publicRoot = join(root, 'projects/web-site/public');
@@ -120,8 +120,12 @@ test('writes sitemap lastmod only when article front matter declares updatedAt',
 title: Example translation
 description: Example description
 updatedAt: 2024-06-15
+headingAliases:
+  original-heading: revised-heading
 zennSlug: example
 ---
+## Revised heading
+
 Translated body.
 `,
       'utf8',
@@ -142,6 +146,18 @@ Translated body.
         throw new Error('note fetch must not run in this test');
       },
     });
+
+    const articleModule = await readFile(
+      join(root, 'projects/web-site/src/app/generated/articles/example.generated.ts'),
+      'utf8',
+    );
+    const article = JSON.parse(articleModule.split('export default ')[1].split(' as const;')[0]);
+    const document = JSDOM.fragment(article.html);
+    assert.equal(document.getElementById('original-heading')?.closest('h2')?.id, 'revised-heading');
+    assert.deepEqual(
+      article.headings.map((heading: { id: string }) => heading.id),
+      ['revised-heading'],
+    );
 
     const sitemap = await readFile(join(publicRoot, 'sitemap.xml'), 'utf8');
     assert.match(

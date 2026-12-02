@@ -1758,7 +1758,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "ガイド"
       },
       "storage-overlays": {
-        "title": "Storage・Overlay",
+        "title": "ストレージとオーバーレイ",
         "section": "ガイド"
       },
       "forms": {
@@ -1774,7 +1774,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "ガイド"
       },
       "offline-realtime": {
-        "title": "Offline・Realtime",
+        "title": "オフラインとリアルタイム通信",
         "section": "ガイド"
       },
       "optional-features": {
@@ -1808,8 +1808,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "ガイド"
       },
       "theme": {
-        "title": "Theme",
-        "navTitle": "テーマ",
+        "title": "テーマ",
         "section": "ガイド"
       },
       "api": {
@@ -3269,7 +3268,7 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "Guides"
       },
       "app-events": {
-        "title": "Événements de l’application",
+        "title": "App Events",
         "section": "Guides"
       },
       "api": {
@@ -3557,7 +3556,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
   },
   "ionic-angular-kit": {
     "shortName": "Ionic Angular Kit",
-    "description": "Gemeinsame Anwendungsinfrastruktur für Projekt mit Ionic Angulare.",
+    "description": "Gemeinsame Anwendungsinfrastruktur für Projekte mit Ionic Angular.",
     "pages": {
       "getting-started": {
         "title": "Erste Schritte",
@@ -3705,7 +3704,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
   },
   "ionic-angular-collect-icons": {
     "shortName": "Ionic Angular Collect Icons",
-    "description": "Das Sammeln und Exportieren von ionIcons in Projekt mit Ionic Angularen automatisieren.",
+    "description": "Das Sammeln und Exportieren von ionIcons in Projekten mit Ionic Angular automatisieren.",
     "pages": {
       "readme": {
         "title": "Erste Schritte",
@@ -4175,7 +4174,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "Anleitungen"
       },
       "app-events": {
-        "title": "App-Ereignisse",
+        "title": "App Events",
         "section": "Anleitungen"
       },
       "api": {

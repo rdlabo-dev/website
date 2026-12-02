@@ -2,9 +2,9 @@
 title: フォーム
 ---
 
-このentry pointはAngular 22 Signal Formsを対象にしています。
+このエントリーポイントは Angular 22 の Signal Forms に対応します。
 
-Application bootstrapでadapterを一度登録し、Angularの `FormField` と `KitIonicFormField` でSignal FormsをIonic controlへbindします。
+アプリの起動時に一度だけアダプターを登録し、`FormField` と `KitIonicFormField` で Signal Forms を Ionic のフォームコントロールにバインドします。
 
 ```ts
 import { Component, signal } from '@angular/core';
@@ -35,11 +35,11 @@ export class ProfilePage {
 }
 ```
 
-必須fieldを空のままblurすると、Ionicが `errorText` を表示し、controlはinvalidかつtouchedになります。Adapterは、最初の空でない明示的なvalidation messageを、`ion-input`、`ion-textarea`、`ion-select`、`ion-checkbox`、`ion-radio-group`、`ion-toggle` のIonic `errorText` propertyへcopyします。Angular validatorがmessageを提供しない場合は、validation errorの `kind` とconstraint metadataから汎用の英語messageを生成します。そのため、built-in validatorではmessage設定が不要です。
+必須フィールドが空のままフォーカスを外すと、Ionic が `errorText` を表示し、コントロールは invalid かつ touched の状態になります。`ion-input`、`ion-textarea`、`ion-select`、`ion-checkbox`、`ion-radio-group`、`ion-toggle` では、明示した検証メッセージのうち最初の空でないものをアダプターが `errorText` に設定します。Angular のバリデーターがメッセージを返さない場合は、エラーの `kind` と入力制約のメタデータから汎用の英語メッセージを生成します。組み込みのバリデーターには個別のメッセージ設定が不要です。
 
-未知のcustom error kindは `Enter a valid value.` へfallbackします。Business ruleの失敗はfield validationの外で扱ってください。互換性のため、明示的なvalidation messageは引き続き優先されます。また、明示的な `errorText` または `[errorText]` bindingがあるとadapterはinstantiateされません。
+未知のカスタムエラーには `Enter a valid value.` が使われます。業務ルールに関するエラーはフィールドの検証とは別に処理してください。互換性を保つため、明示した検証メッセージが引き続き優先されます。`errorText` を明示するか `[errorText]` をバインドした場合、アダプターは生成されません。
 
-アプリはvalidator定義を変えずに、localization用のfallback resolverを置き換えられます。
+バリデーターの定義を変えずにメッセージを翻訳するには、既定のメッセージを返す関数を差し替えます。
 
 ```ts
 import type { ValidationError } from '@angular/forms/signals';
@@ -56,6 +56,6 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Angularは複数の `provideSignalFormsConfig` class設定をmergeしません。アプリが独自設定を提供する場合は、両方のproviderを登録して順序に依存せず、必要なclass mappingを1つのproviderへまとめてください。
+Angular は、複数の `provideSignalFormsConfig` で指定した CSS クラス設定を統合しません。アプリでも独自に設定する場合は、必要なクラスの対応付けを一つのプロバイダーにまとめてください。
 
 検査の設定は [ESLintでKitの使い方をチェック](/docs/eslint) を参照してください。

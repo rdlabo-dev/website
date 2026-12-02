@@ -1,6 +1,7 @@
 ---
 title: "Why You Should Write Custom ESLint Rules — Generic Rules Won't Tame AI Coding"
 description: "When AI writes your code, generic ESLint rules are not enough. Custom rules turn repeated review comments into CI guardrails that enforce your project's architecture and error-handling style."
+updatedAt: "2026-12-02"
 zennSlug: custom-eslint-rules-for-ai-coding
 emoji: "🚧"
 ---
@@ -179,5 +180,5 @@ With the cost of writing rules this low, there is no reason for a human to repea
 
 See you next time.
 
-[^typed-linting]: Detecting Promise-like and RxJS types requires ESLint settings that use TypeScript type information, such as `projectService`. Without type information, `await`, `Promise.resolve()`, `try` inside Signals, and line count are still detected.
+[^typed-linting]: Detecting Promise-like and RxJS types requires ESLint settings that use TypeScript type information, such as `projectService`. Without type information, the rule still detects `await`, `Promise.resolve()`, and `try` inside Angular `computed()` and `effect()` callbacks. It also checks the length of each `try` block.
 [^component-method]: What is forbidden is ordinary class methods. constructor, getter / setter, and properties are excluded; arrow-function fields are allowed.

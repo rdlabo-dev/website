@@ -4,7 +4,7 @@ sourceRevision: "4dd8a2872026bb139d6eadafbde420aaf32c366a48408dcc2c6d2b73ddf6ad5
 ---
 # Configuration
 
-Créez ou sélectionnez une application dans le [tableau de bord Meta](https://developers.facebook.com/apps/), activez Facebook Login et configurez chaque plateforme prise en charge par votre application Capacitor.
+Créez ou sélectionnez une application dans le [Meta App Dashboard](https://developers.facebook.com/apps/), activez Facebook Login et configurez chaque plateforme prise en charge par votre application Capacitor.
 
 Le plugin cible Capacitor 9, iOS 16 ou une version ultérieure, et Android API 26 ou une version ultérieure. Il déclare les dépendances du Facebook SDK natif ; n’ajoutez donc pas une deuxième dépendance à ce SDK.
 
@@ -24,7 +24,7 @@ Dans `android/app/src/main/res/values/strings.xml` :
 <string name="facebook_client_token">[CLIENT_TOKEN]</string>
 ```
 
-Remplacez `[APP_ID]` et `[CLIENT_TOKEN]` par les valeurs de votre application Meta. Ajoutez le nom du package Android, la classe d’activité et les empreintes de clés de production et de débogage dans le tableau de bord Meta. Consultez le [guide de démarrage Android](https://developers.facebook.com/docs/android/getting-started) de Meta.
+Remplacez `[APP_ID]` et `[CLIENT_TOKEN]` par les valeurs de votre application Meta. Ajoutez le nom du package Android, la classe d’activité et les empreintes de clés de production et de débogage dans le Meta App Dashboard. Consultez le [guide de démarrage Android](https://developers.facebook.com/docs/android/getting-started) de Meta.
 
 ### Variables Android
 
@@ -95,7 +95,7 @@ Ajoutez ce qui suit dans le `<dict>` le plus externe de `ios/App/App/Info.plist`
 </array>
 ```
 
-Remplacez tous les placeholders par les valeurs de votre application Meta. Ajoutez le bundle ID à la plateforme iOS dans le tableau de bord Meta. Consultez le [guide de connexion iOS](https://developers.facebook.com/docs/facebook-login/ios) de Meta.
+Remplacez tous les placeholders par les valeurs de votre application Meta. Ajoutez le bundle ID à la plateforme iOS dans le Meta App Dashboard. Consultez le [guide de connexion iOS](https://developers.facebook.com/docs/facebook-login/ios) de Meta.
 
 ## Web
 
@@ -115,4 +115,4 @@ await FacebookLogin.initialize({
 ## Étapes suivantes
 
 - [Authentification](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/authentication)
-- [Événements de l’application](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/app-events)
+- [App Events](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/app-events)

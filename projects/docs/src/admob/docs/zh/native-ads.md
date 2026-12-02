@@ -165,9 +165,9 @@ const feed = await NativeAdFeed.create({
 
 ## Android 滚动快照
 
-那些以原生广告形式出现的广告，是通过 Engine 的滚动机制传递给 WebView 的。而点击操作则仍然由 Google SDK 负责处理。
+从原生广告上开始的拖动手势会经由 WebView Native UI Engine 的滚动容器传给 WebView。轻点仍由 Google SDK 处理。
 
-将`androidScrollSnapshot: true`设置为 true 后，在滚动网页时，系统会显示缓存的图像；而当滚动停止时，又会恢复原生广告的显示效果。该功能在 Android 设备上默认是启用的。
+设置 `androidScrollSnapshot: true` 后，网页信息流在滚动时显示缓存的广告快照，滚动停止后恢复原生广告视图。演示应用在 Android 上默认启用这一选项。
 
 ```ts
 const feed = await NativeAdFeed.create({
@@ -200,4 +200,4 @@ const feed = await NativeAdFeed.create({
 
 WebView Native UI Engine 负责捕获快照并在快照与原生视图之间切换。每个广告位都有自己的投影视图。广告重新加载或布局改变时会刷新图像；暂停、分离或销毁信息流时，会隐藏或移除对应的投影视图。
 
-视频素材以及半透明的背景层仍然能够保持原有的追踪功能。如果某个视频片段无法被显示，或者尺寸不符合要求，那么原有的追踪功能依然会持续生效。原生 SDK 界面可以处理广告相关的交互操作；而视频片段则无法传递点击信息或计算展示次数。
+对于视频广告素材和半透明背景，原生视图会在滚动时跟随广告位移动。如果快照不可用、尚未就绪或超出尺寸限制，原生视图也会继续跟随广告位。广告交互由原生 SDK 视图处理；快照不转发点击，也不模拟广告展示。

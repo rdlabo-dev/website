@@ -1,8 +1,11 @@
 ---
 title: Photo Editor
+headingAliases:
+  "modal-result": "%E3%83%A2%E3%83%BC%E3%83%80%E3%83%AB%E3%81%AE%E6%88%BB%E3%82%8A%E5%80%A4"
+  "options": "%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3"
 ---
 
-Buttonまたは既存pageのmethodから、Ionic Modalで `PhotoEditorPage` を表示します。[Installation](/docs/readme#installation)の後に呼び出してください。
+[インストール](/docs/readme#installation)後、ボタンを押したときや既存ページのメソッドから、Ionic のモーダルで `PhotoEditorPage` を表示できます。
 
 ```typescript
 import { Component, inject } from '@angular/core';
@@ -46,9 +49,9 @@ export class EditPhotoPage {
 }
 ```
 
-## Modal result
+## モーダルの戻り値
 
-SaveするとModalは次のdataでdismissします。
+保存するとモーダルが閉じ、次のデータが返ります。
 
 ```typescript
 interface PhotoEditorResult {
@@ -57,27 +60,27 @@ interface PhotoEditorResult {
 }
 ```
 
-Saveせずに閉じると、dataなしでdismissします。
+保存せずに閉じると、データは返りません。
 
-## Options
+## オプション
 
 ### requireSquare: boolean
 
-`true` の場合、編集を続ける前に画像を正方形へcropする必要があります。
+`true` の場合、ユーザーは画像を正方形に切り抜いてから編集を続けます。
 
 ### value: string
 
-編集するImage URLまたはdata URL。
+編集する画像の URL または data URL。
 
 ### toolbarColorScheme: 'light' | 'dark'
 
-**必須。** 暗い／黒い `ion-toolbar` には `dark`、明るい／白いtoolbarには `light` を使います。LibraryはCSS、translucency、runtime theme overrideからtoolbarの見た目を推測できません。[Theme](/docs/theme)を参照してください。
+**必須。** `ion-toolbar` の背景が暗色・黒なら `dark`、明色・白なら `light` を指定します。CSS、半透明表示、実行時のテーマ変更が最終的な配色に影響するため、ライブラリでは自動判定できません。[テーマ](/docs/theme)も参照してください。
 
 ### labels: Partial&lt;PhotoEditorLabels&gt;
 
-DefaultのUI文言を上書きします。未指定のkeyは組み込みの日本語defaultのままです。
+ボタンなどの文言を上書きします。指定しなかったキーには既定の日本語が使われます。
 
-| Key        | Default (ja)   |
+| キー | 既定値（日本語） |
 | ---------- | -------------- |
 | save       | 保存           |
 | close      | 閉じる         |

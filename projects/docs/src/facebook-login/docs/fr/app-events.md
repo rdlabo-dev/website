@@ -1,8 +1,8 @@
 ---
-title: "Événements de l’application"
+title: "App Events"
 sourceRevision: "92118b9740e77979d9542bc5f63c871412067c2e3887dbc762ef4fdbca28468c"
 ---
-# Événements de l’application
+# App Events
 
 Effectuez la [configuration](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/configuration) avant d’enregistrer les Facebook App Events.
 

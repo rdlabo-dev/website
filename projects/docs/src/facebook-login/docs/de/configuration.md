@@ -114,4 +114,4 @@ await FacebookLogin.initialize({
 ## Nächste Schritte
 
 - [Authentifizierung](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/authentication)
-- [App-Ereignisse](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/app-events)
+- [App Events](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/app-events)

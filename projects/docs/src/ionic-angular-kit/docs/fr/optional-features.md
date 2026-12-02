@@ -49,7 +49,7 @@ Importez `kitRequestReview()` depuis `/review` pour demander la fenêtre native 
 
 ## Imprimante
 
-Le point d’entrée `/printer` contient des utilitaires purs pour le rendu DOM-vers-PNG, la rotation d’images, les réglages d’impression Brother, la mise en page d’étiquettes multipages et la génération de PDF. L’application qui utilise le kit gère l’interface de choix du papier, les overlays de chargement, le stockage, le transport et les règles relatives aux textes.
+Le point d’entrée `/printer` contient des utilitaires purs pour le rendu DOM-vers-PNG, la rotation d’images, les réglages d’impression Brother, la mise en page d’étiquettes multipages et la génération de PDF. L’application qui utilise le kit gère l’interface de choix du papier, les overlays de chargement, le stockage, le transfert et le nombre d’exemplaires à imprimer.
 
 ## Authentification Firebase
 

@@ -22,9 +22,9 @@ Puntos de entrada públicos de `@rdlabo/ionic-angular-kit` v22.0.8. Las guías e
 
 #### `module` @rdlabo/ionic-angular-kit/offline
 
-Repositorio fuera de línea, réplica sincronizada, área de envío de solicitudes, políticas de solicitud, esquema, identidad y API de recuperación. Se puede utilizar `provideOffline` o sus variantes relacionadas como raíz de composición.
+API para el repositorio sin conexión, la réplica sincronizada, la cola de operaciones pendientes de envío (Outbox), las políticas de solicitudes, el esquema, la identidad y la recuperación. Usa `provideOffline` o sus variantes especializadas para configurar estas dependencias.
 
-`OfflineStorageLifecycle` y `OfflineStorageGenerationChangedError` gestionan las generaciones de almacenamiento que pueden utilizarse de forma explícita. Consulte [Almacenamiento fuera de línea y en tiempo real](/docs/offline-realtime).
+`OfflineStorageLifecycle` y `OfflineStorageGenerationChangedError` gestionan las generaciones de almacenamiento que la aplicación declara descartables. Consulta [Almacenamiento sin conexión y en tiempo real](/docs/offline-realtime).
 
 #### `module` @rdlabo/ionic-angular-kit/offline/storage-generation
 
@@ -40,7 +40,7 @@ Proveedores de autenticación de Firebase y funciones tipadas para iniciar sesi�
 
 #### `module` @rdlabo/ionic-angular-kit/auth-firebase/apple
 
-Ayudas para el inicio de sesión en Apple, así como para vincular los tipos de respuestas y opciones.
+Funciones auxiliares para iniciar sesión con Apple y vincular la cuenta, con sus tipos de respuesta y opciones.
 
 #### `module` @rdlabo/ionic-angular-kit/auth-firebase/facebook
 
@@ -48,7 +48,7 @@ Ayudas para el inicio de sesión en Facebook, la vinculación y el cierre de ses
 
 #### `module` @rdlabo/ionic-angular-kit/auth-firebase/google
 
-Inicio de sesión nativo en Google, vinculación de sesiones en Firebase, y herramientas para cerrar sesiones, junto con los tipos de respuestas y opciones disponibles.
+Funciones para iniciar sesión en Google mediante una ventana emergente o el flujo nativo, vincular la sesión de Firebase y cerrar sesión, con sus tipos de respuesta y opciones.
 
 #### `module` @rdlabo/ionic-angular-kit/auth-firebase/social
 
@@ -56,7 +56,7 @@ Inicio de sesión nativo en Google, vinculación de sesiones en Firebase, y herr
 
 #### `module` @rdlabo/ionic-angular-kit/app-update
 
-`provideKitAppUpdate` y `KitAppUpdateService` son servicios que permiten la coordinación de las actualizaciones en el servicio Angular.
+`provideKitAppUpdate` y `KitAppUpdateService` coordinan las actualizaciones del Service Worker de Angular.
 
 #### `module` @rdlabo/ionic-angular-kit/live-update
 
@@ -68,8 +68,8 @@ Diseño en formato PDF, conversión de DOM a PNG, vista previa, descarga, rotaci
 
 #### `module` @rdlabo/ionic-angular-kit/review
 
-`kitRequestReview` y `KitRequestReviewOptions`: para los prompts de revisión nativos.
+Usa `kitRequestReview` para solicitar el diálogo nativo de valoración de la aplicación. `KitRequestReviewOptions` define sus opciones.
 
 #### `module` @rdlabo/ionic-angular-kit/theme
 
-`provideKitTheme`, `KitThemeController`, `KitThemeConfig` y `KitThemeMode` son componentes que se utilizan para manejar la selección de temas. Estos componentes permiten que los temas sean almacenados de manera persistente.
+`provideKitTheme` y `KitThemeController` permiten guardar la selección de tema. `KitThemeConfig` y `KitThemeMode` definen los tipos de configuración y modo.

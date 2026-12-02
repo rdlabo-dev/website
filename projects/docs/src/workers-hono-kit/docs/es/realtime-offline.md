@@ -4,7 +4,7 @@ sourceRevision: "ab96a23cfcd7d0663dd1f46c33da9392b5ff8b062c135aec0d095509a839fc4
 ---
 # Trabajo en tiempo real y sin conexión
 
-Ayudas para WebSocket para objetos duraderos y contratos de réplica en línea que no dependen de la tabla. Los esquemas de productos, las formas Zod y las políticas del dominio permanecen en la aplicación.
+Utilidades WebSocket para Durable Objects y contratos para réplicas sin conexión que no dependen de ninguna tabla concreta. Los esquemas del producto, las estructuras de Zod y las reglas del dominio se definen en la aplicación.
 
 ## Tiempo real con Durable Object
 

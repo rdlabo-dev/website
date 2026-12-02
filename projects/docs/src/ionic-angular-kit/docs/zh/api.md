@@ -22,9 +22,9 @@ sourceRevision: "d179539904ee32dc277d263f4f01a6f54bd3a81ba0b386d6f2fbb05f61b11ad
 
 #### `module` @rdlabo/ionic-angular-kit/offline
 
-离线存储库、同步副本、待发送邮件列表、请求策略、模式设置、身份识别相关接口以及恢复功能接口。可以使用`provideOffline`或其相关接口作为组件的根节点。
+提供离线存储库、同步副本、保存待发送操作的 Outbox、请求策略、数据模式、身份与恢复 API。在应用的依赖组装入口，使用 `provideOffline` 或其按功能拆分的提供者注册这些依赖。
 
-`OfflineStorageLifecycle`和`OfflineStorageGenerationChangedError`用于管理可一次性使用的存储资源。详情请参阅[离线和实时存储](/docs/offline-realtime)。
+`OfflineStorageLifecycle` 和 `OfflineStorageGenerationChangedError` 管理显式配置为可丢弃的存储代次。参见[离线与实时功能](/docs/offline-realtime)。
 
 #### `module` @rdlabo/ionic-angular-kit/offline/storage-generation
 
@@ -36,19 +36,19 @@ sourceRevision: "d179539904ee32dc277d263f4f01a6f54bd3a81ba0b386d6f2fbb05f61b11ad
 
 #### `module` @rdlabo/ionic-angular-kit/auth-firebase
 
-Firebase 认证服务支持多种类型的登录、注册、链接账户、重新认证、验证、密码管理以及账户更新功能。
+提供 Firebase 身份验证提供者，以及用于登录、注册、关联账号、重新认证、验证、密码管理和更新账号的类型化函数。
 
 #### `module` @rdlabo/ionic-angular-kit/auth-firebase/apple
 
-Apple 的登录功能以及用于关联用户信息和选项类型的工具。
+提供 Apple 登录及账号关联的辅助函数，以及对应的响应类型和选项类型。
 
 #### `module` @rdlabo/ionic-angular-kit/auth-firebase/facebook
 
-Facebook 登录、关联账户以及注销功能的辅助工具，包括相应的响应机制和选项类型。
+提供 Facebook 登录、关联账号和退出登录的辅助函数，以及对应的响应类型和选项类型。
 
 #### `module` @rdlabo/ionic-angular-kit/auth-firebase/google
 
-Google 的弹出式登录功能/原生登录方式、Firebase 的会话链接功能，以及用于处理用户注销操作的辅助功能，还包括相关的响应类型和选项类型说明。
+提供 Google 弹窗登录和原生登录、Firebase 会话关联及退出登录的辅助函数，以及对应的响应类型和选项类型。
 
 #### `module` @rdlabo/ionic-angular-kit/auth-firebase/social
 
@@ -56,11 +56,11 @@ Google 的弹出式登录功能/原生登录方式、Firebase 的会话链接功
 
 #### `module` @rdlabo/ionic-angular-kit/app-update
 
-`provideKitAppUpdate`和`KitAppUpdateService`用于协调 Angular 的缓存更新工作。
+使用 `provideKitAppUpdate` 和 `KitAppUpdateService` 协调 Angular Service Worker 更新。
 
 #### `module` @rdlabo/ionic-angular-kit/live-update
 
-设置`provideLiveUpdateReadiness`参数，以协调 Live Update 功能的启动准备过程。
+通过 `provideLiveUpdateReadiness` 注册提供者，协调 Live Update 的启动就绪状态。
 
 #### `module` @rdlabo/ionic-angular-kit/printer
 
@@ -68,8 +68,8 @@ PDF 布局、DOM 转 PNG、预览、下载、旋转、纸张尺寸和 Brother Pr
 
 #### `module` @rdlabo/ionic-angular-kit/review
 
-用于原生审核提示的`kitRequestReview`和`KitRequestReviewOptions`接口。
+使用 `kitRequestReview` 请求显示原生应用内评分提示。`KitRequestReviewOptions` 是它的选项类型。
 
 #### `module` @rdlabo/ionic-angular-kit/theme
 
-用于保存主题选择的参数包括：`provideKitTheme`、`KitThemeController`、`KitThemeConfig`以及`KitThemeMode`。
+`provideKitTheme` 提供主题配置，`KitThemeController` 管理并持久化主题选择，`KitThemeConfig` 和 `KitThemeMode` 分别是配置与模式的类型。

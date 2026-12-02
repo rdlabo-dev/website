@@ -61,7 +61,7 @@ SDK 加载失败时，`prepareInterstitial()`、`prepareRewardVideoAd()` 和 `pr
 
 ### v8 使用的 Google Mobile Ads SDK 版本
 
-版本 8 支持 Android 25.4.x 和 iOS 13.11.0 操作系统。支持 Android 系统的应用需满足[至少使用 SDK 25.5 版本及以上版本的要求](https://developers.google.com/admob/android/rel-notes)。
+插件 v8 将 Android 版 Google Mobile Ads SDK 固定为 25.4.x，将 iOS 版固定为 13.11.0。固定 Android SDK 版本使应用仍可支持低于 [SDK 25.5 所要求的最低 API 级别](https://developers.google.com/admob/android/rel-notes)的设备。
 
 ## 早期版本的不兼容变更
 

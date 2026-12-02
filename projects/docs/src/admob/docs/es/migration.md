@@ -19,7 +19,7 @@ Para las aplicaciones que permanecen en Capacitor 8, instale el complemento v8 c
 
 Android utiliza ahora Google Mobile Ads Next-Gen 1.2.1 y requiere API 26 o posterior. Elimina de tu aplicación la dependencia anterior `com.google.android.gms:play-services-ads` y comprueba que tus adaptadores de mediación sean compatibles con Next-Gen. Este SDK no admite ajustes globales de silencio ni volumen. En Android, los métodos de silencio y volumen del plugin se resuelven sin modificar la reproducción. iOS utiliza Google Mobile Ads 13.13.0.
 
-Esta versión preliminar utiliza el motor de interfaz de usuario nativo de WebView, versión 1.0.11. Con Capacitor 9, el parche se instala automáticamente debido a que el motor declara su compatibilidad con Capacitor 8. Los proyectos que requieren una resolución de pares estricta no pueden instalar esta combinación sin que se haga un ajuste en el lado de la aplicación.
+Esta versión preliminar fija WebView Native UI Engine en la versión 1.0.11. Con Capacitor 9, npm instala el plugin con su configuración predeterminada y muestra una advertencia sobre las dependencias entre pares porque el motor declara compatibilidad con Capacitor 8. Los proyectos que exigen una resolución estricta de estas dependencias deben configurar una excepción en la aplicación para instalar esta combinación.
 
 ## Cambios en la versión 8.2.0
 
@@ -33,7 +33,7 @@ Las versiones antiguas de Capacitor pueden consumir los márgenes de ventana de 
 
 Ahora `AdMob.initialize()` espera a que aparezca la vista nativa que contendrá el banner. Si transcurren 5 segundos sin que aparezca, la inicialización se rechaza. Si la Activity o la vista de contenido no están disponibles, puede fallar de inmediato. Esto también afecta a las aplicaciones que solo usan anuncios a pantalla completa. Antes, si faltaba una vista hija, la inicialización podía resolverse y una solicitud posterior de banner podía provocar un cierre inesperado.
 
-Errores en la inicialización de los manejos, pero sin bloquear el inicio de la aplicación. Se puede intentar nuevamente cuando la vista nativa esté disponible. Para ver un ejemplo, consulte [Configuración](https://docs.rdlabo.dev/projects/capacitor-admob/docs/configuration).
+Gestiona los errores de inicialización sin bloquear el arranque de la aplicación. Puedes volver a intentarlo cuando la vista nativa esté disponible. Consulta el ejemplo en [Configuración](https://docs.rdlabo.dev/projects/capacitor-admob/docs/configuration).
 
 ### Los ingresos en iOS ahora se expresan en millonésimas
 
@@ -63,7 +63,7 @@ Los pasos detallados relacionados con cada versión, que se encuentran en la sec
 
 ### Versiones del Google Mobile Ads SDK en la serie v8
 
-La versión 8 está compatible con Android 25.4.x y iOS 13.11.0. Las aplicaciones que soportan el bloqueo de Android deben tener un nivel de API mínimo de [SDK 25.5](https://developers.google.com/admob/android/rel-notes).
+La versión 8 del plugin fijaba Google Mobile Ads SDK en la versión 25.4.x para Android y en la 13.11.0 para iOS. La versión fijada para Android permitía admitir dispositivos por debajo del [nivel de API mínimo exigido por el SDK 25.5](https://developers.google.com/admob/android/rel-notes).
 
 ## Cambios incompatibles con versiones anteriores
 

@@ -183,6 +183,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/opennext</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/opennext</loc>
@@ -206,6 +207,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/runtime</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/runtime</loc>
@@ -229,6 +231,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/cloudflare-bindings</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/cloudflare-bindings</loc>
@@ -436,7 +439,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-kit/docs/getting-started</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-kit/docs/getting-started</loc>
@@ -457,6 +460,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-kit/docs/storage-overlays</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-kit/docs/storage-overlays</loc>
@@ -476,7 +480,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-kit/docs/forms</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-kit/docs/forms</loc>
@@ -489,6 +493,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/forms</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/eslint</loc>
@@ -496,7 +501,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-kit/docs/eslint</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-kit/docs/eslint</loc>
@@ -516,7 +521,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-kit/docs/auth-http</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-kit/docs/auth-http</loc>
@@ -538,7 +543,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-kit/docs/offline-realtime</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-kit/docs/offline-realtime</loc>
@@ -561,21 +566,23 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-kit/docs/optional-features</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-kit/docs/optional-features</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-kit/docs/optional-features</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/optional-features</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/optional-features</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/api</loc>
@@ -583,7 +590,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-kit/docs/api</loc>
-    <lastmod>2026-11-09</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-kit/docs/api</loc>
@@ -595,9 +602,11 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/api</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/api</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-photo-editor</loc>
@@ -623,7 +632,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-photo-editor/docs/readme</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-photo-editor/docs/readme</loc>
@@ -643,7 +652,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-photo-editor/docs/photo-file</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-photo-editor/docs/photo-file</loc>
@@ -663,7 +672,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-photo-editor/docs/editor</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-photo-editor/docs/editor</loc>
@@ -683,7 +692,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-photo-editor/docs/viewer</loc>
-    <lastmod>2026-09-06</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-photo-editor/docs/viewer</loc>
@@ -702,6 +711,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-photo-editor/docs/theme</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-photo-editor/docs/theme</loc>
@@ -721,7 +731,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/ionic-angular-photo-editor/docs/api</loc>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/ionic-angular-photo-editor/docs/api</loc>
@@ -733,6 +743,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-photo-editor/docs/api</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-photo-editor/docs/api</loc>
@@ -1560,6 +1571,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit/docs/realtime-offline</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit/docs/realtime-offline</loc>
@@ -1580,6 +1592,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit/docs/testing-operations</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit/docs/testing-operations</loc>
@@ -2691,6 +2704,7 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-identity/docs/identity-verification-sheet</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-identity/docs/identity-verification-sheet</loc>
@@ -2990,9 +3004,11 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/native-ads</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/native-ads</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial</loc>
@@ -3100,9 +3116,11 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/migration</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/migration</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/api</loc>

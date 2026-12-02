@@ -1,6 +1,7 @@
 ---
-title: "Building a DI Container on Every Request Was Slow in Hono on Cloudflare Workers"
+title: "A DI Container per Request Was Slow in Hono: Designing Its Lifecycle for Cloudflare Workers"
 description: "Split Hono app, secrets, and DB connections across isolate and invocation scopes so Workers reuse what is safe to reuse without mixing request state."
+updatedAt: "2026-12-02"
 zennSlug: workers-hono-container-lifecycle
 emoji: "📦"
 ---

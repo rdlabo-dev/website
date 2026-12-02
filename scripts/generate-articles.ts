@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import fm from 'front-matter';
 import markdownToHtml from 'zenn-markdown-html';
 import { JSDOM } from 'jsdom';
+import { addHeadingAliases } from './markdown-headings';
 import { enforceGeneratedHtmlPolicy } from './html-policy';
 import { fetchNoteArticle } from './note-articles';
 import { fetchZennArticleFeed } from './zenn-articles';
@@ -20,6 +21,7 @@ interface ArticleFrontMatter {
   title: string;
   description: string;
   updatedAt?: string;
+  headingAliases?: Record<string, string>;
   zennSlug?: string;
   sourceVerification?: 'pending';
   sourceUrl?: string;
@@ -47,6 +49,7 @@ interface ArticleTranslation {
   title: string;
   description: string;
   updatedAt?: string;
+  headingAliases?: Record<string, string>;
   emoji: string;
   image?: string;
   relatedLibraries: {
@@ -378,6 +381,7 @@ async function loadTranslations(sourceRoot: string): Promise<ArticleTranslation[
           title: required(parsed.attributes.title, 'title', file),
           description: required(parsed.attributes.description, 'description', file),
           updatedAt: optionalUpdatedAt(parsed.attributes.updatedAt, file),
+          headingAliases: parsed.attributes.headingAliases,
           image: optionalHttpsUrl(parsed.attributes.image, 'image', file),
           relatedLibraries: relatedLibraries(parsed.attributes.relatedLibraries, file),
           emoji:
@@ -398,6 +402,7 @@ async function loadTranslations(sourceRoot: string): Promise<ArticleTranslation[
         title: required(parsed.attributes.title, 'title', file),
         description: required(parsed.attributes.description, 'description', file),
         updatedAt: optionalUpdatedAt(parsed.attributes.updatedAt, file),
+        headingAliases: parsed.attributes.headingAliases,
         image: optionalHttpsUrl(parsed.attributes.image, 'image', file),
         relatedLibraries: relatedLibraries(parsed.attributes.relatedLibraries, file),
         emoji:
@@ -477,6 +482,7 @@ export async function generateArticles(options: GenerateArticlesOptions = {}): P
       replacement.innerHTML = heading.innerHTML;
       heading.replaceWith(replacement);
     }
+    addHeadingAliases(rendered.window.document, translation.headingAliases, translation.file);
     renderArticleLinkCards(rendered.window.document);
     renderEmbeddedFrames(rendered.window.document);
     normalizeFootnoteIds(rendered.window.document, slug);

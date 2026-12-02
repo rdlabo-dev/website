@@ -1,10 +1,13 @@
 ---
-title: Storage・Overlay
+title: ストレージとオーバーレイ
+headingAliases:
+  "%E5%9E%8B%E4%BB%98%E3%81%8Dstorage": "%E5%9E%8B%E4%BB%98%E3%81%8D%E3%82%B9%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B8"
+  "%E5%9E%8B%E4%BB%98%E3%81%8Doverlay": "%E5%9E%8B%E4%BB%98%E3%81%8D%E3%82%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%83%AC%E3%82%A4"
 ---
 
-## 型付きStorage
+## 型付きストレージ
 
-Ionic Storageを一度provideします。`KitStorageService` は遅延初期化し、すべてのpublic操作が完了を待つため、service作成直後のwriteも失われません。
+Ionic Storage のプロバイダーを一度登録します。`KitStorageService` は最初の利用時に初期化され、すべての公開メソッドがその完了を待ちます。サービスの生成直後に書き込んでもデータは失われません。
 
 ```ts
 import { importProvidersFrom, type ApplicationConfig } from '@angular/core';
@@ -37,11 +40,11 @@ export class TokenStore {
 }
 ```
 
-存在しないkeyに対して `get<T>()` は `null` を返します。`kitClearStoragePreservingKeys()` はアプリデータをclearしながら、最後に入力した認証emailやthemeなど、指定した値を復元します。
+指定したキーが存在しない場合、`get<T>()` は `null` を返します。`kitClearStoragePreservingKeys()` はアプリのデータを消去した後、直近のログイン用メールアドレスやテーマなど、指定したキーの値を復元します。
 
-## 型付きOverlay
+## 型付きオーバーレイ
 
-`provideKitOverlay()` でアプリ所有のlabelを設定し、`KitOverlayController` をinjectします。Kitは翻訳文言をhard-codeしません。
+`provideKitOverlay()` でアプリの表示文言を設定し、`KitOverlayController` を注入します。翻訳はアプリ側で指定できます。
 
 ```ts
 provideKitOverlay({
@@ -62,6 +65,6 @@ export const launchDetailPage = (overlay: KitOverlayController, props: { item: I
   overlay.presentModal(DetailPage, props, { backdropDismiss: false });
 ```
 
-Component propsはAngularの `input()` fieldから、dismiss dataはcomponentのstatic `modalReturn` 宣言から推論されます。Ionic controllerをinlineで呼ばず、各Modal・Popoverの隣に型付きlauncherを置いてください。
+コンポーネントに渡すプロパティの型は Angular の `input()` フィールドから、閉じたときの戻り値の型はコンポーネントの静的な `modalReturn` 宣言から推論されます。各モーダルやポップオーバーの近くに、Ionic のコントローラーを呼び出す型付きの起動関数を用意してください。
 
-同じcontrollerが `presentPopover()`、`presentToast()`、`alertClose()`、`alertConfirm()` を提供します。Modal optionの `watchKeyboard: true` はNative Keyboard表示中にBottom Sheetを全高へ広げます。
+同じコントローラーで `presentPopover()`、`presentToast()`、`alertClose()`、`alertConfirm()` も利用できます。モーダルのオプションに `watchKeyboard: true` を指定すると、ネイティブのキーボードを表示している間はボトムシートが画面の高さまで広がります。

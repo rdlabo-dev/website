@@ -4,7 +4,7 @@ sourceRevision: "92118b9740e77979d9542bc5f63c871412067c2e3887dbc762ef4fdbca28468
 ---
 # App Events
 
-Complete la [configuración](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/configuration) antes de registrar los eventos de la aplicación de Facebook.
+Completa la [configuración](https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/configuration) antes de registrar eventos con Facebook App Events.
 
 ## Comportamiento por plataforma
 

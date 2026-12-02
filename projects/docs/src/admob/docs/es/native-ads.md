@@ -165,7 +165,7 @@ Si el contenedor especificado no puede ser identificado de manera inequívoca, l
 
 ## Instantáneas del desplazamiento en Android
 
-Los elementos que comienzan con un “native ad” se pasan a WebView a través del mecanismo de desplazamiento del Engine. Los detalles relacionados con la visualización de los elementos se manejan por parte del Google SDK.
+Si un gesto de arrastre empieza sobre el anuncio nativo, el contenedor de desplazamiento de WebView Native UI Engine lo pasa a la WebView. El SDK de Google sigue gestionando los toques.
 
 Se puede establecer el valor `androidScrollSnapshot: true` para que se muestre una imagen almacenada en caché en el feed web durante el desplazamiento, y también para que se restaure el anuncio nativo cuando el desplazamiento se detiene. La demostración habilita esta opción de forma predeterminada en Android.
 
@@ -198,6 +198,6 @@ const feed = await NativeAdFeed.create({
 });
 ```
 
-El motor de IU nativo de WebView gestiona la captura de imágenes y el cambio entre la vista de imagen y la vista nativa. Cada espacio publicitario tiene su propia proyección. Las imágenes se actualizan cuando la publicidad se vuelve a cargar o cuando cambia su diseño. Al pausar, separar o eliminar el feed, las proyecciones correspondientes se ocultan o se eliminan.
+WebView Native UI Engine captura la imagen del anuncio y alterna entre ella y la vista nativa. Cada espacio publicitario tiene su propia proyección. Las imágenes se actualizan cuando se vuelve a cargar el anuncio o cambia su diseño. Al pausar, separar o destruir el feed, las proyecciones correspondientes se ocultan o se eliminan.
 
-Los contenidos de video y los fondos translúcidos mantienen el seguimiento nativo de los usuarios. Si una imagen de captura no está disponible, no está lista para su uso, o supera las dimensiones permitidas, la vista nativa continúa realizando el seguimiento de los usuarios. Las vistas del SDK nativo manejan las interacciones con los anuncios; las imágenes de captura, en cambio, no transmiten los clics ni sintetizan las impresiones.
+En los anuncios con vídeo o fondo translúcido, la vista nativa sigue la posición del anuncio durante el desplazamiento. También lo hace si la captura no está disponible, aún no está lista o supera las dimensiones permitidas. Las vistas nativas del SDK gestionan las interacciones con el anuncio. Las capturas no reenvían clics ni generan impresiones artificiales.

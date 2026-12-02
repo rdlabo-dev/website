@@ -89,7 +89,7 @@ Renvoie le jeton courant. Sur iOS, renvoie un jeton d’authentification OIDC po
 getProfile<T extends Record<string, unknown>>(options: { fields: readonly string[]; }) => Promise<T>
 ```
 
-Demande les champs sélectionnés à l’endpoint `/me` de l’API Facebook Graph.
+Demande les champs sélectionnés à l’endpoint `/me` de la Graph API de Facebook.
 
 | Paramètre         | Type                                        |
 | ------------- | ------------------------------------------- |
@@ -164,7 +164,7 @@ Active ou désactive la collecte de l’identifiant publicitaire sur les platefo
 | **`appId`**            | <code>string</code>  | Identifiant de l’application Meta.                                                 |
 | **`autoLogAppEvents`** | <code>boolean</code> | Indique si le SDK Web enregistre automatiquement les App Events.                   |
 | **`xfbml`**            | <code>boolean</code> | Indique si le SDK Web analyse les plugins sociaux XFBML.                     |
-| **`version`**          | <code>string</code>  | Version de l’API Facebook Graph utilisée par le SDK Web. Valeur par défaut : `v27.0`. |
+| **`version`**          | <code>string</code>  | Version de la Graph API de Facebook utilisée par le SDK Web. Valeur par défaut : `v27.0`. |
 | **`locale`**           | <code>string</code>  | Locale utilisée pour charger le SDK Web. Valeur par défaut : `en_US`.                |
 
 #### FacebookLoginResponse

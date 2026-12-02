@@ -78,7 +78,7 @@ Pasa los campos del backend a `create` y llama después a `present()`.
 
 ## Gestiona FailedToLoad
 
-La excepción `FailedToLoad` se genera cuando la función `create` no puede crear la hoja. La promesa `create` también devuelve una respuesta con el mismo texto.
+Si `create` no puede crear la hoja de verificación, el plugin emite el evento `FailedToLoad`. La Promise que devuelve `create` también se rechaza con el mismo mensaje.
 
 Las plataformas nativas lo emiten si falta `verificationId` o `ephemeralKeySecret`. En Android, el mensaje es `Invalid Params. This method require verificationId or ephemeralKeySecret.`. iOS utiliza la misma frase con `this` en minúscula. iOS también emite el evento cuando faltan las claves del icono principal de la aplicación en `Info.plist`.
 

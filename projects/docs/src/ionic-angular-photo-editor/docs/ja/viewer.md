@@ -1,8 +1,11 @@
 ---
 title: Photo Viewer
+headingAliases:
+  "modal-result": "%E3%83%A2%E3%83%BC%E3%83%80%E3%83%AB%E3%81%AE%E6%88%BB%E3%82%8A%E5%80%A4"
+  "options": "%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3"
 ---
 
-Buttonまたは既存pageのmethodから、Ionic Modalで `PhotoViewerPage` を表示します。[Installation](/docs/readme#installation)の後に呼び出してください。Viewerを使う場合は `swiper` をinstallします。
+[インストール](/docs/readme#installation)後、ボタンを押したときや既存ページのメソッドから、Ionic のモーダルで `PhotoViewerPage` を表示できます。ビューアーには `swiper` もインストールしてください。
 
 ```typescript
 import { Component, inject } from '@angular/core';
@@ -43,9 +46,9 @@ export class ViewPhotosPage {
 }
 ```
 
-## Modal result
+## モーダルの戻り値
 
-UserがDeleteをtapすると、Modalは次のdataでdismissします。
+削除ボタンをタップするとモーダルが閉じ、次のデータが返ります。
 
 ```typescript
 interface PhotoViewerResult {
@@ -55,17 +58,17 @@ interface PhotoViewerResult {
 }
 ```
 
-閉じる、または下へswipeすると、dataなしでdismissします。
+閉じるボタンや下方向へのスワイプで閉じると、データは返りません。
 
-## Options
+## オプション
 
 ### imageUrls: string[]
 
-**必須。** 表示するImage URLまたはdata URL。
+**必須。** 表示する画像の URL または data URL。
 
 ### index: number
 
-初期slide index。Defaultは `0`。
+最初に表示するスライドのインデックス。既定値は `0` です。
 
 ### isCircle: boolean
 
@@ -73,27 +76,27 @@ interface PhotoViewerResult {
 
 ### enableDelete: boolean
 
-`true` の場合、Delete buttonを表示します。
+`true` の場合、削除ボタンを表示します。
 
 ### enableFooterSafeArea: boolean
 
-`true` の場合、iOSでfooterのsafe-area paddingを追加します。
+`true` の場合、iOS でフッターにセーフエリア分の余白を追加します。
 
 ### toolbarColorScheme: 'light' | 'dark'
 
-**必須。** 暗い／黒い `ion-toolbar` には `dark`、明るい／白いtoolbarには `light` を使います。[Theme](/docs/theme)を参照してください。
+**必須。** `ion-toolbar` の背景が暗色・黒なら `dark`、明色・白なら `light` を指定します。[テーマ](/docs/theme)も参照してください。
 
 ### imageAlt: string | ((url: string, index: number) => string)
 
-各slide画像のaccessibleな `alt` 文言。Defaultは空文字です。URLまたはindexに依存する場合はfunctionを渡します。
+各スライドの画像の代替テキスト（`alt`）。既定値は空文字列です。画像の URL やインデックスに応じて文言を変える場合は関数を渡します。
 
 ### labels: Partial&lt;PhotoViewerLabels&gt;
 
-DefaultのUI文言を上書きします。未指定のkeyは組み込みの日本語defaultのままです。
+ボタンなどの文言を上書きします。指定しなかったキーには既定の日本語が使われます。
 
-| Key    | Default (ja) |
+| キー | 既定値（日本語） |
 | ------ | ------------ |
 | close  | 閉じる       |
 | delete | 削除         |
 
-Close buttonの `aria-label` にも `close` labelが使われます。
+閉じるボタンの `aria-label` にも `close` の文言が使われます。

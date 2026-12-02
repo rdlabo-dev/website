@@ -1,10 +1,14 @@
 ---
 title: はじめに
+headingAliases:
+  "installation": "%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB"
+  "viewer%E3%83%BB%E3%83%8D%E3%82%A4%E3%83%86%E3%82%A3%E3%83%96%E3%82%AB%E3%83%A1%E3%83%A9%E3%82%92%E8%BF%BD%E5%8A%A0%E3%81%99%E3%82%8B": "%E3%83%93%E3%83%A5%E3%83%BC%E3%82%A2%E3%83%BC%E3%81%A8%E3%83%8D%E3%82%A4%E3%83%86%E3%82%A3%E3%83%96%E3%82%AB%E3%83%A1%E3%83%A9%E3%82%92%E8%BF%BD%E5%8A%A0%E3%81%99%E3%82%8B"
+  "package-entry-point": "%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%81%AE%E3%82%A8%E3%83%B3%E3%83%88%E3%83%AA%E3%83%BC%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88"
 ---
 
-Ionic Angularアプリ向けのPhoto Editor・Viewer Modal Pageです。Browserのfile選択に対応し、任意でCapacitorのCamera・Albumも使えます。
+Ionic Angular アプリのモーダルで写真を編集・閲覧できます。ブラウザーでのファイル選択に対応し、Capacitor アプリではカメラやアルバムも利用できます。
 
-## Installation
+## インストール
 
 ```bash
 npm install @rdlabo/ionic-angular-photo-editor tui-image-editor
@@ -12,7 +16,7 @@ npm install @rdlabo/ionic-angular-photo-editor tui-image-editor
 
 ## ブラウザで写真を選んで表示する
 
-TUIのresize adapterを登録し（`loadPhoto` のresizeに必須）、fileを選んで返されたdata URLを表示します。
+`loadPhoto` が画像のサイズ調整に使う TUI のアダプターを登録します。次の例では、ファイルを選ぶと、戻り値の data URL を使って画像を表示します。
 
 ```typescript
 import { Component, inject, signal } from '@angular/core';
@@ -59,9 +63,9 @@ export class PhotoPickPage {
 }
 ```
 
-Select photoをクリックして画像を選ぶと、previewが表示されます。NativeのCamera・Album設定は後段の[PhotoFileService](/docs/photo-file)です。
+「Select photo」をクリックして画像を選ぶと、プレビューが表示されます。ネイティブのカメラやアルバムを使うための設定は [PhotoFileService](/docs/photo-file) を参照してください。
 
-## Viewer・ネイティブカメラを追加する
+## ビューアーとネイティブカメラを追加する
 
 追加する機能に合わせて依存をインストールします。
 
@@ -73,27 +77,27 @@ npm install swiper
 npm install @capacitor/camera
 ```
 
-ネイティブカメラを使う場合は、[カメラ権限](https://capacitorjs.com/docs/apis/camera#android-configuration)と[PhotoFileService](/docs/photo-file)のadapterを設定します。iOSアプリの対象はiOS/iPadOS 16.4以降です。
+ネイティブカメラを使う場合は、[カメラの権限](https://capacitorjs.com/docs/apis/camera#android-configuration)と [PhotoFileService](/docs/photo-file) のアダプターを設定します。iOS アプリは iOS／iPadOS 16.4 以降が対象です。
 
-## Package entry point
+## パッケージのエントリーポイント
 
-| Import path                                         | Export                                                               |
+| インポートパス | エクスポートする項目 |
 | --------------------------------------------------- | -------------------------------------------------------------------- |
 | `@rdlabo/ionic-angular-photo-editor`                | 型、`providePhotoEditor`、`PHOTO_EDITOR_CONFIG`、`PhotoLoadError` |
 | `@rdlabo/ionic-angular-photo-editor/editor`         | `PhotoEditorPage`                                                    |
-| `@rdlabo/ionic-angular-photo-editor/editor/tui`     | opt-inの `createTuiImageEditor` adapter                              |
+| `@rdlabo/ionic-angular-photo-editor/editor/tui` | 必要に応じて追加する `createTuiImageEditor` アダプター |
 | `@rdlabo/ionic-angular-photo-editor/viewer`         | `PhotoViewerPage`                                                    |
 | `@rdlabo/ionic-angular-photo-editor/file`           | `PhotoFileService`                                                   |
-| `@rdlabo/ionic-angular-photo-editor/file/capacitor` | opt-inの `loadCapacitorPhotoCamera` adapter                          |
+| `@rdlabo/ionic-angular-photo-editor/file/capacitor` | 必要に応じて追加する `loadCapacitorPhotoCamera` アダプター |
 
-ComponentとServiceは、そのentry pointからだけimportしてください。共有型と設定はroot packageからimportします。
+コンポーネントとサービスは、それぞれの専用エントリーポイントからインポートしてください。共有の型と設定はパッケージのルートからインポートします。
 
 ## 編集目的から選ぶ
 
 | 目的                                   | ガイド                                  |
 | -------------------------------------- | --------------------------------------- |
-| CameraまたはAlbumから写真を読み込む    | [PhotoFileService](/docs/photo-file)    |
-| Modalで切り抜き・編集する              | [Photo Editor](/docs/editor)            |
-| Modalで画像を閲覧する                  | [Photo Viewer](/docs/viewer)            |
-| Editorの色を上書きする                 | [Theme](/docs/theme)                    |
-| 以前のreleaseからupgradeする           | [Migration guide](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/docs/migration.md#rdlaboionic-angular-photo-editor) |
+| カメラまたはアルバムから写真を読み込む | [PhotoFileService](/docs/photo-file) |
+| モーダルで写真を切り抜く・編集する | [Photo Editor](/docs/editor) |
+| モーダルで画像を閲覧する | [Photo Viewer](/docs/viewer) |
+| エディターの色を変更する | [テーマ](/docs/theme) |
+| 以前のバージョンから更新する | [移行ガイド](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/docs/migration.md#rdlaboionic-angular-photo-editor) |

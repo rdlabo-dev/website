@@ -8,7 +8,7 @@ El despacho según los enlaces de la nube determina si una solicitud se ejecuta 
 
 ## Integración limitada a Fetch
 
-Para un frontend ya existente que utiliza las API de Worker, configure el Worker en la versión [Capacitor](build-setup.md). Deje de lado la opción `render`. Inicialice el Worker antes de montar la interfaz del usuario.
+Si tu frontend ya llama a las API del Worker, configura el Worker en la [compilación de Capacitor](build-setup.md), omite `render` e inicializa el runtime antes de montar la interfaz.
 
 ```ts
 import { workersCapacitor } from "cf-workers-native/capacitor";

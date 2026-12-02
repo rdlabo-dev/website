@@ -49,7 +49,7 @@ Importieren Sie `kitRequestReview()` aus `/review`, um den nativen Bewertungsdia
 
 ## Drucker
 
-Der Einstiegspunkt `/printer` enthält reine Hilfsfunktionen für DOM-zu-PNG-Rendering, Bildrotation, Brother-Druckeinstellungen, mehrseitige Etikettenlayouts und PDF-Generierung. Die nutzende App ist für die Papierauswahloberfläche, Lade-Overlays, Speicher, Transport und Kopierrichtlinien zuständig.
+Der Einstiegspunkt `/printer` enthält reine Hilfsfunktionen für DOM-zu-PNG-Rendering, Bildrotation, Brother-Druckeinstellungen, mehrseitige Etikettenlayouts und PDF-Generierung. Die nutzende App ist für die Papierauswahloberfläche, Lade-Overlays, Speicherung und Übertragung zuständig und legt die Anzahl der Druckexemplare fest.
 
 ## Firebase-Authentifizierung
 

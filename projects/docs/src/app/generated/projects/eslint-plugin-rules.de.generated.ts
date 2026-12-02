@@ -109,7 +109,7 @@ export const PROJECT = {
       "title": "Konfiguration",
       "navTitle": "Konfiguration",
       "seoTitle": "ESLint-Regeln für Angular und Ionic konfigurieren | rdlabo",
-      "seoDescription": "@rdlabo/eslint-plugin-rules mit Preset für Flat Configs für Angular-, Ionic- oder frameworkunabhängige TypeScript-Projekte konfigurieren.",
+      "seoDescription": "@rdlabo/eslint-plugin-rules mit Presets für die Flat Config in Angular-, Ionic- oder frameworkunabhängigen TypeScript-Projekten konfigurieren.",
       "slug": "configuration",
       "file": "configuration.md",
       "section": "Anleitung",

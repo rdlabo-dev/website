@@ -1,6 +1,8 @@
 import type { DocsLocale } from '../shared/docs-locales';
 import { METADATA_FR } from './locales/metadata.fr';
 import { METADATA_DE } from './locales/metadata.de';
+import { METADATA_ES } from './locales/metadata.es';
+import { METADATA_ZH } from './locales/metadata.zh';
 
 export type Locale = DocsLocale;
 
@@ -9,6 +11,8 @@ export interface LocalizedText {
   ja: string;
   fr?: string;
   de?: string;
+  es?: string;
+  zh?: string;
 }
 
 export interface ProjectPageDefinition {
@@ -2854,6 +2858,8 @@ export function localize(value: LocalizedText, locale: Locale): string {
   const metadata: Partial<Record<Locale, Readonly<Record<string, string>>>> = {
     fr: METADATA_FR,
     de: METADATA_DE,
+    es: METADATA_ES,
+    zh: METADATA_ZH,
   };
   const translated = value[locale] ?? metadata[locale]?.[value.en];
   if (!translated?.trim()) {

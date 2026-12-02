@@ -525,8 +525,8 @@ test('builds bounded search indexes for every published language with the compon
   );
   assert.ok(
     // Aggregate budget across all published locales; external documentation is not indexed.
-    sizes.reduce((total, size) => total + size, 0) < 6.1 * 1024 * 1024,
-    'Search bundle must remain under 6.10 MiB across all published locales',
+    sizes.reduce((total, size) => total + size, 0) < 7.25 * 1024 * 1024,
+    'Search bundle must remain under 7.25 MiB across all published locales',
   );
 });
 

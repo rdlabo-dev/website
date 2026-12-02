@@ -77,6 +77,8 @@ npm start              # ng serve docs (runs docs:generate first)
 npm run start:ja        # Japanese
 npm run start:fr        # French
 npm run start:de        # German
+npm run start:es        # Spanish
+npm run start:zh        # Simplified Chinese
 npm run docs:generate
 npm run docs:stage-translations
 npm run docs:validate-translations
@@ -150,7 +152,8 @@ normalizes those entries and Capacitor docgen output into the same API-card pres
 
 Generated project modules live under `projects/docs/src/app/generated/projects` and must not be edited by hand.
 
-French and German Markdown lives under each project's `docs/fr/` and `docs/de/` directories.
+Reviewed French, German, Spanish, and Simplified Chinese guides live under each project's
+`docs/fr/`, `docs/de/`, `docs/es/`, and `docs/zh/` directories.
 Stage the pinned English originals with `docs:stage-translations`, translate the prose and
 supported explanatory code comments, and preserve all executable code, identifiers, and URLs.
 Each translation declares the reviewed English `sourceRevision`; update it only after checking
@@ -176,9 +179,7 @@ Documentation bodies remain lazy-loaded. Initial bundles warn at 600kB and fail 
 component styles warn at 6kB and fail at 8kB. The generator removes unused editor annotations
 and redundant syntax-highlighting wrappers while preserving code text, colors, and heading anchors.
 
-The build-output tests also bound the combined search index for all four languages at 6.10 MiB.
-That aggregate includes the new Engine, Cordova, and color guides; individual script and initial
-bundle limits remain separate checks.
+The build-output tests bound the combined Pagefind search index for all six documentation languages at 7.25 MiB.
 
 ## Top site (`projects/web-site`)
 

@@ -8,6 +8,7 @@ import {
   webviewDocsRedirect,
 } from '../workers/webview-docs-redirect.mjs';
 import docsWorker from '../workers/docs-worker.mjs';
+import { projectsForLocale } from '../projects/docs/src/app/docs/docs-data';
 
 test('all migrated projects become external cards without duplicated documentation sources', async () => {
   for (const id of WEBVIEW_PROJECT_IDS) {
@@ -15,6 +16,19 @@ test('all migrated projects become external cards without duplicated documentati
     assert.equal(project.hostedUrl, `${WEBVIEW_DOCS_ORIGIN}/projects/${id}`);
     assert.deepEqual(project.pages, []);
     await assert.rejects(access(`projects/docs/src/${id}`));
+  }
+});
+
+test('localized project cards link to a language published by the external site', () => {
+  for (const language of ['en', 'ja', 'fr', 'de', 'es', 'zh']) {
+    const destinationPrefix = ['ja', 'fr', 'de'].includes(language) ? `/${language}` : '';
+    const cards = projectsForLocale(language);
+    for (const id of WEBVIEW_PROJECT_IDS) {
+      assert.equal(
+        cards.find((card) => card.id === id)?.hostedUrl,
+        `${WEBVIEW_DOCS_ORIGIN}${destinationPrefix}/projects/${id}`,
+      );
+    }
   }
 });
 

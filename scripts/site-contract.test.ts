@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import ts from 'typescript';
 import { normalizeTranslationCode } from './translation-code';
+import { PUBLISHED_DOCS_LOCALES } from '../shared/docs-locales';
 import { projectDefinitions } from './project-manifest';
 import {
   extractPackageReadme,
@@ -75,7 +76,7 @@ test('cf-workers-native is an independent project with native and Capacitor entr
   assert.ok(
     !projectDefinitions.some(({ id }) => id === 'workers-capacitor' || id === 'cf-workers-mobile'),
   );
-  for (const locale of ['en', 'ja', 'fr', 'de']) {
+  for (const { code: locale } of PUBLISHED_DOCS_LOCALES) {
     await access(
       `projects/docs/src/app/generated/projects/cf-workers-native.${locale}.generated.ts`,
     );

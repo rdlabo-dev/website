@@ -1,8 +1,9 @@
 import { posix } from 'node:path';
 import { splitDocgenReadme } from './docgen-readme';
 
-const LANDING_START = /^## (?:Overview|Vue d[’']ensemble|Überblick)[ \t]*$/m;
-const LANDING_END = /^## (?:Index|Sommaire|Inhaltsverzeichnis)[ \t]*$/m;
+const LANDING_START =
+  /^## (?:Overview|Vue d[’']ensemble|Überblick|Descripción general|概览)[ \t]*$/m;
+const LANDING_END = /^## (?:Index|Sommaire|Inhaltsverzeichnis|Índice|索引)[ \t]*$/m;
 
 function extractMarkedRegions(
   markdown: string,

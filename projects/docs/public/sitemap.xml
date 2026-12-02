@@ -13,6 +13,12 @@
     <loc>https://docs.rdlabo.dev/de</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/support</loc>
   </url>
   <url>
@@ -25,6 +31,12 @@
     <loc>https://docs.rdlabo.dev/de/support</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/support</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/support</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native</loc>
   </url>
   <url>
@@ -35,6 +47,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/cf-workers-native</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/readme</loc>
@@ -53,6 +71,12 @@
     <lastmod>2026-10-28</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/native-embedding</loc>
     <lastmod>2026-10-28</lastmod>
   </url>
@@ -67,6 +91,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/cf-workers-native/docs/native-embedding</loc>
     <lastmod>2026-10-28</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/native-embedding</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/native-embedding</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/integration</loc>
@@ -85,6 +115,12 @@
     <lastmod>2026-10-28</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/integration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/integration</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/void</loc>
     <lastmod>2026-10-22</lastmod>
   </url>
@@ -99,6 +135,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/cf-workers-native/docs/void</loc>
     <lastmod>2026-10-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/void</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/void</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/build-setup</loc>
@@ -117,6 +159,12 @@
     <lastmod>2026-10-28</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/build-setup</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/build-setup</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/opennext</loc>
     <lastmod>2026-10-22</lastmod>
   </url>
@@ -131,6 +179,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/cf-workers-native/docs/opennext</loc>
     <lastmod>2026-10-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/opennext</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/opennext</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/runtime</loc>
@@ -149,6 +203,12 @@
     <lastmod>2026-10-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/runtime</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/runtime</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/cloudflare-bindings</loc>
     <lastmod>2026-10-22</lastmod>
   </url>
@@ -163,6 +223,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/cf-workers-native/docs/cloudflare-bindings</loc>
     <lastmod>2026-10-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/cloudflare-bindings</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/cloudflare-bindings</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/kv</loc>
@@ -181,6 +247,12 @@
     <lastmod>2026-10-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/kv</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/kv</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/d1-transparent-migration</loc>
     <lastmod>2026-10-22</lastmod>
   </url>
@@ -195,6 +267,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/cf-workers-native/docs/d1-transparent-migration</loc>
     <lastmod>2026-10-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/d1-transparent-migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/d1-transparent-migration</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/hyperdrive-transparent-migration</loc>
@@ -213,6 +291,12 @@
     <lastmod>2026-10-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/hyperdrive-transparent-migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/hyperdrive-transparent-migration</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/remote-service-bindings</loc>
     <lastmod>2026-10-22</lastmod>
   </url>
@@ -227,6 +311,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/cf-workers-native/docs/remote-service-bindings</loc>
     <lastmod>2026-10-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/remote-service-bindings</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/remote-service-bindings</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/native-rendering-api</loc>
@@ -245,6 +335,12 @@
     <lastmod>2026-10-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/native-rendering-api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/native-rendering-api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/compatibility</loc>
     <lastmod>2026-10-28</lastmod>
   </url>
@@ -259,6 +355,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/cf-workers-native/docs/compatibility</loc>
     <lastmod>2026-10-28</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/compatibility</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/compatibility</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/contracts</loc>
@@ -277,6 +379,12 @@
     <lastmod>2026-10-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/contracts</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/contracts</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native/docs/development</loc>
     <lastmod>2026-10-28</lastmod>
   </url>
@@ -293,6 +401,12 @@
     <lastmod>2026-10-28</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/cf-workers-native/docs/development</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/cf-workers-native/docs/development</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit</loc>
   </url>
   <url>
@@ -303,6 +417,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-kit</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/getting-started</loc>
@@ -321,6 +441,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/getting-started</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/getting-started</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/storage-overlays</loc>
   </url>
   <url>
@@ -331,6 +457,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-kit/docs/storage-overlays</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/storage-overlays</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/storage-overlays</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/forms</loc>
@@ -347,6 +479,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-kit/docs/forms</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/forms</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/forms</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/eslint</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -359,6 +497,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-kit/docs/eslint</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/eslint</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/eslint</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/auth-http</loc>
@@ -377,6 +521,12 @@
     <lastmod>2026-11-09</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/auth-http</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/auth-http</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/offline-realtime</loc>
     <lastmod>2026-10-19</lastmod>
   </url>
@@ -391,6 +541,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-kit/docs/offline-realtime</loc>
     <lastmod>2026-10-19</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/offline-realtime</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/offline-realtime</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/optional-features</loc>
@@ -409,6 +565,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/optional-features</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/optional-features</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-kit/docs/api</loc>
     <lastmod>2026-11-09</lastmod>
   </url>
@@ -425,6 +587,12 @@
     <lastmod>2026-11-09</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-kit/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-kit/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-photo-editor</loc>
   </url>
   <url>
@@ -435,6 +603,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-photo-editor</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-photo-editor</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-photo-editor</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/readme</loc>
@@ -451,6 +625,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-photo-editor/docs/readme</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-photo-editor/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-photo-editor/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/photo-file</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -463,6 +643,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-photo-editor/docs/photo-file</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-photo-editor/docs/photo-file</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-photo-editor/docs/photo-file</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/editor</loc>
@@ -479,6 +665,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-photo-editor/docs/editor</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-photo-editor/docs/editor</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-photo-editor/docs/editor</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/viewer</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -493,6 +685,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-photo-editor/docs/viewer</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-photo-editor/docs/viewer</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-photo-editor/docs/viewer</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/theme</loc>
   </url>
   <url>
@@ -503,6 +701,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-photo-editor/docs/theme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-photo-editor/docs/theme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-photo-editor/docs/theme</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/api</loc>
@@ -521,6 +725,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-photo-editor/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-photo-editor/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-scroll-header</loc>
   </url>
   <url>
@@ -531,6 +741,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-scroll-header</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-scroll-header</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-scroll-header</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/readme</loc>
@@ -547,6 +763,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-scroll-header/docs/readme</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-scroll-header/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-scroll-header/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/ion-content</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -559,6 +781,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-scroll-header/docs/ion-content</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-scroll-header/docs/ion-content</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-scroll-header/docs/ion-content</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/virtual-scroll</loc>
@@ -575,6 +803,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-scroll-header/docs/virtual-scroll</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-scroll-header/docs/virtual-scroll</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-scroll-header/docs/virtual-scroll</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/safe-area</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -587,6 +821,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-scroll-header/docs/safe-area</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-scroll-header/docs/safe-area</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-scroll-header/docs/safe-area</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/api</loc>
@@ -605,6 +845,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-scroll-header/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-scroll-header/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies</loc>
   </url>
   <url>
@@ -615,6 +861,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ngx-cdk-scroll-strategies</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ngx-cdk-scroll-strategies</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ngx-cdk-scroll-strategies</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/readme</loc>
@@ -631,6 +883,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ngx-cdk-scroll-strategies/docs/readme</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ngx-cdk-scroll-strategies/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ngx-cdk-scroll-strategies/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/simple</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -643,6 +901,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ngx-cdk-scroll-strategies/docs/simple</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ngx-cdk-scroll-strategies/docs/simple</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ngx-cdk-scroll-strategies/docs/simple</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/advanced</loc>
@@ -659,6 +923,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ngx-cdk-scroll-strategies/docs/advanced</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ngx-cdk-scroll-strategies/docs/advanced</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ngx-cdk-scroll-strategies/docs/advanced</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/reverse</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -673,6 +943,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ngx-cdk-scroll-strategies/docs/reverse</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ngx-cdk-scroll-strategies/docs/reverse</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ngx-cdk-scroll-strategies/docs/reverse</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/faq</loc>
     <lastmod>2026-08-25</lastmod>
   </url>
@@ -685,6 +961,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ngx-cdk-scroll-strategies/docs/faq</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ngx-cdk-scroll-strategies/docs/faq</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ngx-cdk-scroll-strategies/docs/faq</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/api</loc>
@@ -703,6 +985,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ngx-cdk-scroll-strategies/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ngx-cdk-scroll-strategies/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-collect-icons</loc>
   </url>
   <url>
@@ -713,6 +1001,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-collect-icons</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-collect-icons</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-collect-icons</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-collect-icons/docs/readme</loc>
@@ -729,6 +1023,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-collect-icons/docs/readme</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-collect-icons/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-collect-icons/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-collect-icons/docs/initialize</loc>
     <lastmod>2026-10-19</lastmod>
   </url>
@@ -741,6 +1041,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-collect-icons/docs/initialize</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-collect-icons/docs/initialize</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-collect-icons/docs/initialize</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-collect-icons/docs/usage</loc>
@@ -757,6 +1063,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-collect-icons/docs/usage</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-collect-icons/docs/usage</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-collect-icons/docs/usage</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-collect-icons/docs/options</loc>
     <lastmod>2026-10-19</lastmod>
   </url>
@@ -769,6 +1081,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-collect-icons/docs/options</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-collect-icons/docs/options</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-collect-icons/docs/options</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-collect-icons/docs/faq</loc>
@@ -785,6 +1103,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-collect-icons/docs/faq</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-collect-icons/docs/faq</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-collect-icons/docs/faq</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-collect-icons/docs/migration</loc>
     <lastmod>2026-10-19</lastmod>
   </url>
@@ -797,6 +1121,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-collect-icons/docs/migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-collect-icons/docs/migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-collect-icons/docs/migration</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/ionic-angular-collect-icons/docs/api</loc>
@@ -813,6 +1143,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/ionic-angular-collect-icons/docs/api</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/ionic-angular-collect-icons/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/ionic-angular-collect-icons/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-timezone</loc>
   </url>
   <url>
@@ -823,6 +1159,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-timezone</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-timezone</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-timezone</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-timezone/docs/quickstart</loc>
@@ -839,6 +1181,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-timezone/docs/quickstart</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-timezone/docs/quickstart</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-timezone/docs/quickstart</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-timezone/docs/readme</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -851,6 +1199,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-timezone/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-timezone/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-timezone/docs/readme</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-timezone/docs/eslint</loc>
@@ -867,6 +1221,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-timezone/docs/eslint</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-timezone/docs/eslint</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-timezone/docs/eslint</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-timezone/docs/timezones</loc>
   </url>
   <url>
@@ -878,6 +1238,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-timezone/docs/timezones</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-timezone/docs/timezones</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-timezone/docs/timezones</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-timezone/docs/migration</loc>
@@ -893,6 +1259,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-timezone/docs/migration</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-timezone/docs/migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-timezone/docs/migration</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-timezone/docs/api</loc>
   </url>
   <url>
@@ -905,6 +1277,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-timezone/docs/api</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-timezone/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-timezone/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-mysql</loc>
   </url>
   <url>
@@ -915,6 +1293,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-mysql</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-mysql</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-mysql</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-mysql/docs/quickstart</loc>
@@ -931,6 +1315,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-mysql/docs/quickstart</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-mysql/docs/quickstart</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-mysql/docs/quickstart</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-mysql/docs/readme</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -943,6 +1333,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-mysql/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-mysql/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-mysql/docs/readme</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-mysql/docs/runtime</loc>
@@ -959,6 +1355,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-mysql/docs/runtime</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-mysql/docs/runtime</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-mysql/docs/runtime</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-mysql/docs/drizzle</loc>
   </url>
   <url>
@@ -971,6 +1373,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-mysql/docs/drizzle</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-mysql/docs/drizzle</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-mysql/docs/drizzle</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-mysql/docs/tooling</loc>
   </url>
   <url>
@@ -981,6 +1389,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-mysql/docs/tooling</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-mysql/docs/tooling</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-mysql/docs/tooling</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-mysql/docs/migration</loc>
@@ -997,6 +1411,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-mysql/docs/migration</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-mysql/docs/migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-mysql/docs/migration</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-mysql/docs/api</loc>
   </url>
   <url>
@@ -1007,6 +1427,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-mysql/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-mysql/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-mysql/docs/api</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-hono-kit</loc>
@@ -1021,6 +1447,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-hono-kit</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-hono-kit/docs/quickstart</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -1033,6 +1465,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-hono-kit/docs/quickstart</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit/docs/quickstart</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit/docs/quickstart</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-hono-kit/docs/getting-started</loc>
@@ -1051,6 +1489,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit/docs/getting-started</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit/docs/getting-started</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-hono-kit/docs/http-auth</loc>
     <lastmod>2026-10-19</lastmod>
   </url>
@@ -1067,6 +1511,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit/docs/http-auth</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit/docs/http-auth</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-hono-kit/docs/data-layer</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -1079,6 +1529,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-hono-kit/docs/data-layer</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit/docs/data-layer</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit/docs/data-layer</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-hono-kit/docs/realtime-offline</loc>
@@ -1095,6 +1551,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/workers-hono-kit/docs/realtime-offline</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit/docs/realtime-offline</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit/docs/realtime-offline</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/workers-hono-kit/docs/testing-operations</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -1107,6 +1569,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/workers-hono-kit/docs/testing-operations</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit/docs/testing-operations</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit/docs/testing-operations</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/workers-hono-kit/docs/api</loc>
@@ -1125,6 +1593,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/workers-hono-kit/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/workers-hono-kit/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules</loc>
   </url>
   <url>
@@ -1135,6 +1609,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/quickstart</loc>
@@ -1151,6 +1631,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/quickstart</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/quickstart</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/quickstart</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/getting-started</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -1165,6 +1651,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/getting-started</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/getting-started</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/getting-started</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/configuration</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -1177,6 +1669,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/configuration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/configuration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/configuration</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules</loc>
@@ -1195,6 +1693,12 @@
     <lastmod>2026-11-17</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/migration</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -1207,6 +1711,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/migration</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/api</loc>
@@ -1223,6 +1733,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/api</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/component-property-use-readonly</loc>
   </url>
   <url>
@@ -1234,6 +1750,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/component-property-use-readonly</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/component-property-use-readonly</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/component-property-use-readonly</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/deny-constructor-di</loc>
@@ -1249,6 +1771,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/deny-constructor-di</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/deny-constructor-di</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/deny-constructor-di</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/deny-element</loc>
   </url>
   <url>
@@ -1260,6 +1788,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/deny-element</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/deny-element</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/deny-element</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/deny-overlay-create</loc>
@@ -1275,6 +1809,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/deny-overlay-create</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/deny-overlay-create</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/deny-overlay-create</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/deny-soft-private-modifier</loc>
   </url>
   <url>
@@ -1288,6 +1828,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/deny-soft-private-modifier</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/deny-soft-private-modifier</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/deny-soft-private-modifier</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/implements-ionic-lifecycle</loc>
   </url>
   <url>
@@ -1299,6 +1845,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/implements-ionic-lifecycle</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/implements-ionic-lifecycle</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/implements-ionic-lifecycle</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/initialize-timezone-at-module-scope</loc>
@@ -1315,6 +1867,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/initialize-timezone-at-module-scope</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/initialize-timezone-at-module-scope</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/initialize-timezone-at-module-scope</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/ionic-attr-type-check</loc>
   </url>
   <url>
@@ -1326,6 +1884,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/ionic-attr-type-check</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/ionic-attr-type-check</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/ionic-attr-type-check</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/ionic-list-structure</loc>
@@ -1344,6 +1908,12 @@
     <lastmod>2026-11-17</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/ionic-list-structure</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/ionic-list-structure</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/no-component-method-except-lifecycle</loc>
   </url>
   <url>
@@ -1357,6 +1927,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/no-component-method-except-lifecycle</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/no-component-method-except-lifecycle</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/no-component-method-except-lifecycle</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/no-component-writable-signal</loc>
   </url>
   <url>
@@ -1368,6 +1944,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/no-component-writable-signal</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/no-component-writable-signal</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/no-component-writable-signal</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/no-implicit-timezone</loc>
@@ -1384,6 +1966,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/no-implicit-timezone</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/no-implicit-timezone</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/no-implicit-timezone</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/no-reactive-forms</loc>
   </url>
   <url>
@@ -1395,6 +1983,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/no-reactive-forms</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/no-reactive-forms</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/no-reactive-forms</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/no-template-driven-forms</loc>
@@ -1410,6 +2004,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/no-template-driven-forms</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/no-template-driven-forms</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/no-template-driven-forms</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/prefer-disable-handler</loc>
   </url>
   <url>
@@ -1421,6 +2021,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/prefer-disable-handler</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/prefer-disable-handler</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/prefer-disable-handler</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/prefer-ionic-standalone</loc>
@@ -1436,6 +2042,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/prefer-ionic-standalone</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/prefer-ionic-standalone</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/prefer-ionic-standalone</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/prefer-modal-launcher</loc>
   </url>
   <url>
@@ -1447,6 +2059,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/prefer-modal-launcher</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/prefer-modal-launcher</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/prefer-modal-launcher</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/require-ion-error-text</loc>
@@ -1461,6 +2079,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/require-ion-error-text</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/require-ion-error-text</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/require-ion-error-text</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/require-ion-item-group</loc>
@@ -1479,6 +2103,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/require-ion-item-group</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/require-ion-item-group</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/require-viewmodel</loc>
   </url>
   <url>
@@ -1490,6 +2120,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/require-viewmodel</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/require-viewmodel</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/require-viewmodel</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/restrict-try-block</loc>
@@ -1505,6 +2141,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/restrict-try-block</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/restrict-try-block</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/restrict-try-block</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template</loc>
   </url>
   <url>
@@ -1516,6 +2158,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal</loc>
@@ -1531,6 +2179,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-docgen</loc>
   </url>
   <url>
@@ -1541,6 +2195,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-docgen</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-docgen</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-docgen</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-docgen/docs/getting-started</loc>
@@ -1557,6 +2217,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-docgen/docs/getting-started</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-docgen/docs/getting-started</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-docgen/docs/getting-started</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-docgen/docs/upstream-differences</loc>
   </url>
   <url>
@@ -1567,6 +2233,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-docgen/docs/upstream-differences</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-docgen/docs/upstream-differences</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-docgen/docs/upstream-differences</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-docgen/docs/api</loc>
@@ -1581,6 +2253,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-docgen/docs/api</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-docgen/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-docgen/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe</loc>
   </url>
   <url>
@@ -1591,6 +2269,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/configuration</loc>
@@ -1609,6 +2293,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/configuration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/configuration</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/vanilla-js</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -1623,6 +2313,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/vanilla-js</loc>
     <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/vanilla-js</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/vanilla-js</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/angular</loc>
@@ -1641,6 +2337,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/angular</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/angular</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/react</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -1655,6 +2357,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/react</loc>
     <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/react</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/react</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/learn/event-listeners</loc>
@@ -1673,6 +2381,12 @@
     <lastmod>2026-10-05</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/learn/event-listeners</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/learn/event-listeners</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/server-integration</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
@@ -1687,6 +2401,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/server-integration</loc>
     <lastmod>2026-11-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/server-integration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/server-integration</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/initialize</loc>
@@ -1705,6 +2425,12 @@
     <lastmod>2026-11-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/initialize</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/initialize</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/payment-sheet</loc>
     <lastmod>2026-10-05</lastmod>
   </url>
@@ -1719,6 +2445,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/payment-sheet</loc>
     <lastmod>2026-10-05</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/payment-sheet</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/payment-sheet</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/payment-flow</loc>
@@ -1737,6 +2469,12 @@
     <lastmod>2026-10-05</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/payment-flow</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/payment-flow</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/apple-pay</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
@@ -1751,6 +2489,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/apple-pay</loc>
     <lastmod>2026-11-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/apple-pay</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/apple-pay</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/google-pay</loc>
@@ -1769,6 +2513,12 @@
     <lastmod>2026-11-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/google-pay</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/google-pay</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/api</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -1785,6 +2535,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-billing</loc>
   </url>
   <url>
@@ -1795,6 +2551,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-billing</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-billing</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-billing</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-billing/docs/readme</loc>
@@ -1813,6 +2575,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-billing/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-billing/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-billing/docs/integration</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -1827,6 +2595,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-billing/docs/integration</loc>
     <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-billing/docs/integration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-billing/docs/integration</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-billing/docs/api</loc>
@@ -1845,6 +2619,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-billing/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-billing/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-identity</loc>
   </url>
   <url>
@@ -1855,6 +2635,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-identity</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-identity</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-identity</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-identity/docs/configuration</loc>
@@ -1873,6 +2659,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-identity/docs/configuration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-identity/docs/configuration</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-identity/docs/identity-verification-sheet</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
@@ -1887,6 +2679,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-identity/docs/identity-verification-sheet</loc>
     <lastmod>2026-11-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-identity/docs/identity-verification-sheet</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-identity/docs/identity-verification-sheet</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-identity/docs/api</loc>
@@ -1905,6 +2703,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-identity/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-identity/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal</loc>
   </url>
   <url>
@@ -1915,6 +2719,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-terminal</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-terminal</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-terminal</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/configuration</loc>
@@ -1933,6 +2743,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-terminal/docs/configuration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-terminal/docs/configuration</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/collect-a-payment</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
@@ -1947,6 +2763,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-terminal/docs/collect-a-payment</loc>
     <lastmod>2026-11-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-terminal/docs/collect-a-payment</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-terminal/docs/collect-a-payment</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/reader-lifecycle</loc>
@@ -1965,6 +2787,12 @@
     <lastmod>2026-10-05</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-terminal/docs/reader-lifecycle</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-terminal/docs/reader-lifecycle</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
@@ -1979,6 +2807,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
     <lastmod>2026-11-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/api</loc>
@@ -1997,6 +2831,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-terminal/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-terminal/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob</loc>
   </url>
   <url>
@@ -2007,6 +2847,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/readme</loc>
@@ -2025,6 +2871,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/configuration</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -2039,6 +2891,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob/docs/configuration</loc>
     <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/configuration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/configuration</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/consent</loc>
@@ -2057,6 +2915,12 @@
     <lastmod>2026-10-05</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/consent</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/consent</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/testing</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -2069,6 +2933,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob/docs/testing</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/testing</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/testing</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner</loc>
@@ -2087,6 +2957,12 @@
     <lastmod>2026-11-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/banner</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/banner</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/native-ads</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -2101,6 +2977,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob/docs/native-ads</loc>
     <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/native-ads</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/native-ads</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial</loc>
@@ -2119,6 +3001,12 @@
     <lastmod>2026-11-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/interstitial</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/interstitial</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
@@ -2133,6 +3021,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob/docs/rewarded</loc>
     <lastmod>2026-11-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/rewarded</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/rewarded</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open</loc>
@@ -2151,6 +3045,12 @@
     <lastmod>2026-11-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/app-open</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/app-open</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/events</loc>
     <lastmod>2026-10-05</lastmod>
   </url>
@@ -2165,6 +3065,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob/docs/events</loc>
     <lastmod>2026-10-05</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/events</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/events</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration</loc>
@@ -2183,6 +3089,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/migration</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/api</loc>
     <lastmod>2026-11-22</lastmod>
   </url>
@@ -2199,6 +3111,12 @@
     <lastmod>2026-11-22</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-facebook-login</loc>
   </url>
   <url>
@@ -2209,6 +3127,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-facebook-login</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-facebook-login</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-facebook-login</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/readme</loc>
@@ -2227,6 +3151,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-facebook-login/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-facebook-login/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/configuration</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -2243,6 +3173,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-facebook-login/docs/configuration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-facebook-login/docs/configuration</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/authentication</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -2257,6 +3193,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-facebook-login/docs/authentication</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-facebook-login/docs/authentication</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-facebook-login/docs/authentication</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/app-events</loc>
   </url>
   <url>
@@ -2267,6 +3209,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-facebook-login/docs/app-events</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-facebook-login/docs/app-events</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-facebook-login/docs/app-events</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-facebook-login/docs/api</loc>
@@ -2285,6 +3233,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-facebook-login/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-facebook-login/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm</loc>
   </url>
   <url>
@@ -2295,6 +3249,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/readme</loc>
@@ -2313,6 +3273,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/setup</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -2329,6 +3295,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/setup</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/setup</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/web</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -2341,6 +3313,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm/docs/web</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/web</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/web</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/availability</loc>
@@ -2357,6 +3335,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm/docs/availability</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/availability</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/availability</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/chat</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -2371,6 +3355,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm/docs/chat</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/chat</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/chat</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/images</loc>
   </url>
   <url>
@@ -2381,6 +3371,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm/docs/images</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/images</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/images</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/android-fallback</loc>
@@ -2394,6 +3390,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm/docs/android-fallback</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/android-fallback</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/android-fallback</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/events</loc>
@@ -2410,6 +3412,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm/docs/events</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/events</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/events</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/errors</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -2424,6 +3432,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm/docs/errors</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/errors</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/errors</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/migration</loc>
   </url>
   <url>
@@ -2434,6 +3448,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm/docs/migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/migration</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/migration</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-local-llm/docs/api</loc>
@@ -2448,6 +3468,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-local-llm/docs/api</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-local-llm/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-local-llm/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-codescanner</loc>
   </url>
   <url>
@@ -2458,6 +3484,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-codescanner</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-codescanner</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-codescanner</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-codescanner/docs/readme</loc>
@@ -2474,6 +3506,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-codescanner/docs/readme</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-codescanner/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-codescanner/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-codescanner/docs/code-scanner</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -2488,6 +3526,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-codescanner/docs/code-scanner</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-codescanner/docs/code-scanner</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-codescanner/docs/code-scanner</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-codescanner/docs/api</loc>
   </url>
   <url>
@@ -2500,6 +3544,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-codescanner/docs/api</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-codescanner/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-codescanner/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-screenshot-event</loc>
   </url>
   <url>
@@ -2510,6 +3560,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-screenshot-event</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-screenshot-event</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-screenshot-event</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-screenshot-event/docs/readme</loc>
@@ -2526,6 +3582,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-screenshot-event/docs/readme</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-screenshot-event/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-screenshot-event/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-screenshot-event/docs/screenshot-event</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -2540,6 +3602,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-screenshot-event/docs/screenshot-event</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-screenshot-event/docs/screenshot-event</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-screenshot-event/docs/screenshot-event</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-screenshot-event/docs/api</loc>
   </url>
   <url>
@@ -2552,6 +3620,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-screenshot-event/docs/api</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-screenshot-event/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-screenshot-event/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-printer</loc>
   </url>
   <url>
@@ -2562,6 +3636,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-printer</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-printer</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-printer</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-printer/docs/readme</loc>
@@ -2578,6 +3658,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-printer/docs/readme</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-printer/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-printer/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-printer/docs/web</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -2590,6 +3676,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-printer/docs/web</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-printer/docs/web</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-printer/docs/web</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-printer/docs/pdf</loc>
@@ -2606,6 +3698,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-printer/docs/pdf</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-printer/docs/pdf</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-printer/docs/pdf</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-printer/docs/api</loc>
   </url>
   <url>
@@ -2618,6 +3716,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-printer/docs/api</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-printer/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-printer/docs/api</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-brotherprint</loc>
   </url>
   <url>
@@ -2628,6 +3732,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-brotherprint</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-brotherprint</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-brotherprint</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-brotherprint/docs/readme</loc>
@@ -2646,6 +3756,12 @@
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-brotherprint/docs/readme</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-brotherprint/docs/readme</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-brotherprint/docs/installation</loc>
     <lastmod>2026-12-01</lastmod>
   </url>
@@ -2660,6 +3776,12 @@
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-brotherprint/docs/installation</loc>
     <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-brotherprint/docs/installation</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-brotherprint/docs/installation</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-brotherprint/docs/connection-management</loc>
@@ -2678,6 +3800,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-brotherprint/docs/connection-management</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-brotherprint/docs/connection-management</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-brotherprint/docs/helper-design</loc>
     <lastmod>2026-09-10</lastmod>
   </url>
@@ -2690,6 +3818,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-brotherprint/docs/helper-design</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-brotherprint/docs/helper-design</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-brotherprint/docs/helper-design</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-brotherprint/docs/search</loc>
@@ -2708,6 +3842,12 @@
     <lastmod>2026-10-19</lastmod>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-brotherprint/docs/search</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-brotherprint/docs/search</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-brotherprint/docs/print</loc>
     <lastmod>2026-09-06</lastmod>
   </url>
@@ -2720,6 +3860,12 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-brotherprint/docs/print</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-brotherprint/docs/print</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-brotherprint/docs/print</loc>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-brotherprint/docs/events</loc>
@@ -2735,6 +3881,12 @@
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-brotherprint/docs/events</loc>
   </url>
   <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-brotherprint/docs/events</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-brotherprint/docs/events</loc>
+  </url>
+  <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-brotherprint/docs/api</loc>
   </url>
   <url>
@@ -2745,5 +3897,11 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-brotherprint/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/capacitor-brotherprint/docs/api</loc>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/capacitor-brotherprint/docs/api</loc>
   </url>
 </urlset>

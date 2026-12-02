@@ -1,0 +1,660 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+  <file source-language="en" target-language="zh" datatype="plaintext" original="ng2.template">
+    <body>
+      <trans-unit id="skipToContent" datatype="html">
+        <source>Skip to content</source>
+        <target>跳至正文</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">5,8</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="toggleDocumentationMenu" datatype="html">
+        <source>Toggle documentation menu</source>
+        <target>展开或收起文档菜单</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">19,21</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="docsHomeNav" datatype="html">
+        <source>docs</source>
+        <target>文档</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">54,55</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="viewOnGitHub" datatype="html">
+        <source>View on GitHub</source>
+        <target>在 GitHub 上查看</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">75,78</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="closeDocumentationMenu" datatype="html">
+        <source>Close documentation menu</source>
+        <target>关闭文档菜单</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">90,92</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="documentation" datatype="html">
+        <source>Documentation</source>
+        <target>文档</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">102,104</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="chooseLibrary" datatype="html">
+        <source>Choose a library</source>
+        <target>选择库</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">108,109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="browseAllLibraries" datatype="html">
+        <source>Browse all libraries</source>
+        <target>浏览所有库</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">114,115</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="librariesRail" datatype="html">
+        <source>Libraries</source>
+        <target>库</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">127,129</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="primaryNavigation" datatype="html">
+        <source>Primary navigation</source>
+        <target>主导航</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">147,148</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="allProjectsNav" datatype="html">
+        <source>All projects</source>
+        <target>所有项目</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">155,156</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">61,62</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="homeRail" datatype="html">
+        <source>Home</source>
+        <target>首页</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">164,166</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="articlesNav" datatype="html">
+        <source>Articles</source>
+        <target>文章</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">169,170</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">178,180</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportNav" datatype="html">
+        <source>Sponsor</source>
+        <target>赞助</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">186</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">194,196</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="dismissLoadError" datatype="html">
+        <source>Dismiss message</source>
+        <target>关闭消息</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">239,240</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="documentationLoadError" datatype="html">
+        <source> This page couldn’t be loaded. Reload the documentation to try again. </source>
+        <target> 无法加载此页面。请重新加载文档后再试。 </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">248,250</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="reloadDocumentation" datatype="html">
+        <source>Reload documentation</source>
+        <target>重新加载文档</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">250,254</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="footerOwnership" datatype="html">
+        <source> Personal open source projects maintained by rdlabo. </source>
+        <target> 由 rdlabo 个人维护的开源项目。 </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">271,274</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportFooter" datatype="html">
+        <source>Support these projects</source>
+        <target>支持这些项目</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">279,281</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="footerCopyright" datatype="html">
+        <source> © 2026 rdlabo. Released under the MIT License. </source>
+        <target> © 2026 rdlabo。采用 MIT 许可证发布。 </target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.html</context>
+          <context context-type="linenumber">282,285</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="developerToolsRail" datatype="html">
+        <source>Dev</source>
+        <target>开发</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/app.ts</context>
+          <context context-type="linenumber">438</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="breadcrumb" datatype="html">
+        <source>Breadcrumb</source>
+        <target>面包屑导航</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">55,57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="documentationPages" datatype="html">
+        <source>Documentation pages</source>
+        <target>文档页面</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">107,108</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="previousPage" datatype="html">
+        <source>Previous</source>
+        <target>上一页</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">112,113</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="nextPage" datatype="html">
+        <source>Next</source>
+        <target>下一页</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">121,122</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="editOnGitHub" datatype="html">
+        <source>Edit this page on GitHub</source>
+        <target>在 GitHub 上编辑此页</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">149,150</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">212,213</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pageNavigation" datatype="html">
+        <source>Page navigation</source>
+        <target>页面导航</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">165,167</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="contents" datatype="html">
+        <source>Contents</source>
+        <target>目录</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">171,172</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="onThisPage" datatype="html">
+        <source>On this page</source>
+        <target>本页内容</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">173,174</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportThisOss" datatype="html">
+        <source>Support this OSS</source>
+        <target>支持这个开源项目</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/docs-page.ts</context>
+          <context context-type="linenumber">248</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="interactiveDemo" datatype="html">
+        <source>Interactive demo</source>
+        <target>交互式演示</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/interactive-demo-panel.ts</context>
+          <context context-type="linenumber">30,32</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/interactive-demo-panel.ts</context>
+          <context context-type="linenumber">34,36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="openDemo" datatype="html">
+        <source>Open demo</source>
+        <target>打开演示</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/interactive-demo-panel.ts</context>
+          <context context-type="linenumber">42,43</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="loadingDemo" datatype="html">
+        <source>Loading demo…</source>
+        <target>正在加载演示…</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/interactive-demo-panel.ts</context>
+          <context context-type="linenumber">56,57</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="getStarted" datatype="html">
+        <source>Get started</source>
+        <target>快速入门</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">35,37</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="viewDemo" datatype="html">
+        <source>Demo</source>
+        <target>演示</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">39,40</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="viewSource" datatype="html">
+        <source>View source</source>
+        <target>查看源代码</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">43,44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="releaseNotes" datatype="html">
+        <source>Release notes</source>
+        <target>版本说明</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">47,48</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="starOnGitHub" datatype="html">
+        <source>Star on GitHub</source>
+        <target>在 GitHub 上加星</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">52,53</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="allDocumentation" datatype="html">
+        <source>All documentation</source>
+        <target>全部文档</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">82,83</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="projectSupportPrompt" datatype="html">
+        <source>Help keep this library maintained.</source>
+        <target>帮助我们持续维护这个库。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">98,99</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="projectSponsorLink" datatype="html">
+        <source>Sponsor this project</source>
+        <target>赞助此项目</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">99</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="relatedArticles" datatype="html">
+        <source>Related articles</source>
+        <target>相关文章</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">103,104</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="relatedArticleLanguage" datatype="html">
+        <source>English</source>
+        <target>英语</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/landing-page.ts</context>
+          <context context-type="linenumber">108,109</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="librariesNav" datatype="html">
+        <source>Libraries</source>
+        <target>库</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/library-picker.html</context>
+          <context context-type="linenumber">6</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="selectedLibrary" datatype="html">
+        <source>Selected library</source>
+        <target>所选库</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/library-picker.html</context>
+          <context context-type="linenumber">22,23</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="notFoundHeading" datatype="html">
+        <source>Page not found</source>
+        <target>找不到页面</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/not-found.ts</context>
+          <context context-type="linenumber">11,13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="notFoundDescription" datatype="html">
+        <source>The page may have moved while the documentation was being reorganized.</source>
+        <target>文档整理期间，此页面可能已移至其他位置。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/not-found.ts</context>
+          <context context-type="linenumber">15,17</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/not-found.ts</context>
+          <context context-type="linenumber">34</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="backToProjects" datatype="html">
+        <source>Browse projects</source>
+        <target>浏览项目</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/not-found.ts</context>
+          <context context-type="linenumber">22,24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="notFoundTitle" datatype="html">
+        <source>Page not found - rdlabo.dev</source>
+        <target>找不到页面 - rdlabo.dev</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/not-found.ts</context>
+          <context context-type="linenumber">33</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="openSourceDocumentation" datatype="html">
+        <source>Open source documentation</source>
+        <target>开源项目文档</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/plugin-index.ts</context>
+          <context context-type="linenumber">13,14</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="documentationTitle" datatype="html">
+        <source>Documentation</source>
+        <target>文档</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/plugin-index.ts</context>
+          <context context-type="linenumber">14,15</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="projectsIntro" datatype="html">
+        <source>Documentation for open source projects created and maintained by rdlabo.</source>
+        <target>rdlabo 创建和维护的开源项目文档。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/plugin-index.ts</context>
+          <context context-type="linenumber">15,16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="projectCategoriesNav" datatype="html">
+        <source>Project categories</source>
+        <target>项目分类</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/plugin-index.ts</context>
+          <context context-type="linenumber">16</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="readDocumentation" datatype="html">
+        <source>Read documentation</source>
+        <target>阅读文档</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/plugin-index.ts</context>
+          <context context-type="linenumber">42,44</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="personalOwnershipNotice" datatype="html">
+        <source>Every OSS project listed here is developed and maintained personally by rdlabo. They are independent of the incorporated association that also uses the rdlabo name.</source>
+        <target>这里列出的所有开源项目均由 rdlabo 个人开发和维护，独立于同样使用 rdlabo 名称的社团法人。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/plugin-index.ts</context>
+          <context context-type="linenumber">50,51</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="docsHomeTitle" datatype="html">
+        <source>Cloudflare Workers, Ionic &amp; Capacitor OSS Docs | rdlabo</source>
+        <target>Cloudflare Workers、Ionic 和 Capacitor 开源项目文档 | rdlabo</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/plugin-index.ts</context>
+          <context context-type="linenumber">64</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="siteDescription" datatype="html">
+        <source>Guides and API references for rdlabo open-source libraries: Cloudflare Workers, Hono, MySQL, timezones, Ionic, Angular, and Capacitor.</source>
+        <target>rdlabo 开源库指南和 API 参考，涵盖 Cloudflare Workers、Hono、MySQL、时区、Ionic、Angular 和 Capacitor。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/plugin-index.ts</context>
+          <context context-type="linenumber">65</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="backToLibraryList" datatype="html">
+        <source>Back to library list</source>
+        <target>返回库列表</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/project-navigation.html</context>
+          <context context-type="linenumber">6,7</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="projectNavigation" datatype="html">
+        <source>Project navigation</source>
+        <target>项目导航</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/project-navigation.html</context>
+          <context context-type="linenumber">26,27</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="overviewNav" datatype="html">
+        <source>Overview</source>
+        <target>概览</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/project-navigation.html</context>
+          <context context-type="linenumber">37,39</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportEyebrow" datatype="html">
+        <source>Community-supported open source</source>
+        <target>由社区支持的开源项目</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">11,13</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportHeading" datatype="html">
+        <source>Help build a community around independent OSS</source>
+        <target>一起为独立开源项目建立社区</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">17,19</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportIntro" datatype="html">
+        <source>Monthly sponsorships start at $5 and support ongoing public OSS work. The long-term vision is a community of 100 monthly sponsors supporting the collection broadly rather than depending on any single organization.</source>
+        <target>每月赞助低至 5 美元，用于支持公开的开源项目持续开发。我们的长期目标是让 100 位按月赞助者共同支持这些项目，使项目能够独立于任何单一机构。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">22,24</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportMilestoneEyebrow" datatype="html">
+        <source>Current milestone</source>
+        <target>当前目标</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">30,32</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportMilestoneHeading" datatype="html">
+        <source>The first 10 monthly sponsors</source>
+        <target>迎接首批 10 位按月赞助者</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">34,36</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportMilestoneDescription" datatype="html">
+        <source>Small, recurring contributions create a broad base for independent open-source work. Every sponsorship supports the same public projects. Choose an amount that feels comfortable. Individual sponsors who opt to be public are recognized equally here, regardless of amount.</source>
+        <target>小额、持续的捐助为独立开源项目提供了广泛的支持。每笔赞助都用于同一批公开项目，请按自己的意愿选择金额。凡是选择公开姓名的个人赞助者，无论金额大小，我们都会在此致以同样的感谢。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">39,42</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="currentSponsorsHeading" datatype="html">
+        <source>Current sponsors</source>
+        <target>当前赞助者</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">55,56</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pastSponsorsHeading" datatype="html">
+        <source>Past sponsors</source>
+        <target>往期赞助者</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">57,59</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="currentSponsorsDescription" datatype="html">
+        <source>Thank you to the people and organizations supporting rdlabo&apos;s open source work.</source>
+        <target>感谢所有支持 rdlabo 开源工作的个人和组织。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">63,65</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="pastSponsorsDescription" datatype="html">
+        <source>Thank you also to everyone who has supported this work in the past.</source>
+        <target>也感谢所有曾经支持过这些项目的人。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">68,70</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportSponsorHeading" datatype="html">
+        <source>Join from $5 a month</source>
+        <target>每月 5 美元起，加入赞助行列</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">108,110</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportSponsorDescription" datatype="html">
+        <source>Individual sponsorships do not unlock exclusive features, priority support, or a private roadmap. Your support helps keep the same libraries, documentation, compatibility updates, and releases available to everyone.</source>
+        <target>个人赞助不附带专属功能、优先支持或非公开的开发路线图。你的支持能帮助所有人持续获得相同的库、文档、兼容性更新和新版本。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">112,114</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="becomeSponsor" datatype="html">
+        <source>Sponsor from $5/month</source>
+        <target>赞助，每月 5 美元起</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">125,126</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportIndependenceNotice" datatype="html">
+        <source>Sponsorship supports independent open-source work maintained personally by rdlabo.</source>
+        <target>赞助款用于支持由 rdlabo 个人维护的独立开源项目。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">132,135</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportPageTitle" datatype="html">
+        <source>Support open source - rdlabo.dev</source>
+        <target>支持开源 - rdlabo.dev</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">148</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">153</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="supportPageDescription" datatype="html">
+        <source>Join the community supporting independent open-source projects maintained by rdlabo.</source>
+        <target>加入社区，支持由 rdlabo 维护的独立开源项目。</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/docs/support-page.ts</context>
+          <context context-type="linenumber">154</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="switchLanguage" datatype="html">
+        <source>Switch language</source>
+        <target>切换语言</target>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/language-menu.ts</context>
+          <context context-type="linenumber">18</context>
+        </context-group>
+        <context-group purpose="location">
+          <context context-type="sourcefile">projects/docs/src/app/language-menu.ts</context>
+          <context context-type="linenumber">35</context>
+        </context-group>
+      </trans-unit>
+      <trans-unit id="docsResources"><source>Resources</source><target>资源</target></trans-unit>
+      <trans-unit id="supportRail"><source>Sponsor</source><target>赞助</target></trans-unit>
+      <trans-unit id="footerSponsorsHeading" datatype="html"><source>Supported by our sponsors</source><target>感谢赞助者的支持</target></trans-unit>
+      <trans-unit id="footerSponsorsThanks" datatype="html"><source>Thank you for helping keep these projects open and maintained.</source><target>感谢你们帮助这些项目保持开放并得到持续维护。</target></trans-unit>
+      <trans-unit id="footerBecomeSponsor" datatype="html"><source>Become a sponsor</source><target>成为赞助者</target></trans-unit>
+    </body>
+  </file>
+</xliff>

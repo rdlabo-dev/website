@@ -74,9 +74,9 @@ test('static output excludes unpublished locale assets while preserving publishe
 test('registered translations require reviewed metadata', () => {
   assert.deepEqual(
     DOCS_LOCALES.filter(({ requiresSourceReview }) => requiresSourceReview).map(({ code }) => code),
-    ['fr', 'de'],
+    ['fr', 'de', 'es', 'zh'],
   );
-  for (const locale of ['fr', 'de'] as const) {
+  for (const locale of ['fr', 'de', 'es', 'zh'] as const) {
     assert.throws(
       () => localize({ en: 'Unreviewed fixture metadata', ja: '未レビュー' }, locale),
       new RegExp(`Missing ${locale} translation`),
@@ -96,6 +96,8 @@ test('locale paths support all registered languages without duplicate prefixes',
   assert.equal(resolveDocsLocale('fr-FR'), 'fr');
   assert.equal(resolveDocsLocale('de_DE'), 'de');
   assert.equal(resolveDocsLocale('en-US'), 'en');
+  assert.equal(resolveDocsLocale('es-MX'), 'es');
+  assert.equal(resolveDocsLocale('zh-Hans'), 'zh');
 });
 
 test('publication requires matching Angular builds and locale paths', () => {
@@ -146,8 +148,11 @@ test('publication requires matching Angular builds and locale paths', () => {
   );
 });
 
-test('hreflang reciprocity audits every language in a four-language cluster', () => {
-  const languages = ['en', 'ja', 'fr', 'de', 'x-default'];
+test('hreflang reciprocity audits every language in the published language cluster', () => {
+  const languages = [
+    ...DOCS_LOCALES.filter(({ published }) => published).map(({ code }) => code),
+    'x-default',
+  ];
   const alternates = new Map(
     languages.map((language) => [
       language,

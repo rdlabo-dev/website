@@ -212,6 +212,8 @@ test('localized imported README headings preserve the same landing boundaries', 
   for (const [overview, index] of [
     ['Vue d’ensemble', 'Sommaire'],
     ['Überblick', 'Inhaltsverzeichnis'],
+    ['Descripción general', 'Índice'],
+    ['概览', '索引'],
   ]) {
     const source = `# Plugin\n\nRepository badges.\n\n## ${overview}\n\nDocumentation.\n\n## Installation\n\nSetup.\n\n## ${index}\n\nRepository index.\n`;
     const { readme } = extractPackageReadmeParts(source);

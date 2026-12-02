@@ -13,11 +13,11 @@ describe('SeoService', () => {
     const document = TestBed.inject(DOCUMENT);
     const stale = document.createElement('link');
     stale.rel = 'alternate';
-    stale.hreflang = 'es';
-    stale.href = `${SITE_CONFIG.origin}/es`;
+    stale.hreflang = 'qaa';
+    stale.href = `${SITE_CONFIG.origin}/qaa`;
     document.head.appendChild(stale);
     TestBed.inject(SeoService).setPage({ title: 'Home', description: 'Home', path: '/' });
-    expect(document.head.querySelector('link[hreflang="es"]')).toBeNull();
+    expect(document.head.querySelector('link[hreflang="qaa"]')).toBeNull();
     expect(
       [...document.head.querySelectorAll<HTMLLinkElement>('link[rel="alternate"][hreflang]')]
         .map((link) => link.hreflang)

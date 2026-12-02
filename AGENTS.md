@@ -7,7 +7,7 @@
 | Documentation portal | `projects/docs`     | `docs.rdlabo.dev` |
 | Top site             | `projects/web-site` | `rdlabo.dev`      |
 
-The documentation portal generates English, Japanese, French, and German pages from source packages (pinned in `package-lock.json`) and Markdown under `projects/docs/src/{project}/docs/`. The top site publishes reviewed English translations of selected Zenn and note articles from `projects/web-site/src/articles/`.
+The documentation portal generates English, Japanese, French, German, Spanish, and Simplified Chinese pages from source packages (pinned in `package-lock.json`) and Markdown under `projects/docs/src/{project}/docs/`. The top site publishes reviewed English translations of selected Zenn and note articles from `projects/web-site/src/articles/`.
 
 ## Quick reference
 
@@ -167,7 +167,7 @@ Use a kind tag so `formatApiEntries` wraps each entry in an `api-entry` card. Su
 
 ## Documentation locales
 
-- `shared/docs-locales.ts` is the locale registry. English is the source locale at `/`; translated locales use `/{code}`. English, Japanese, French, and German are published after independent translation review.
+- `shared/docs-locales.ts` is the locale registry. English is the source locale at `/`; translated locales use `/{code}`. English, Japanese, French, German, Spanish, and Simplified Chinese are published after independent translation review.
 - Only locales with `published: true` appear in the generator, language menu, sitemap, and HTML-head hreflang. Angular `build.options.localize` must build exactly those locales; `docs:generate:content` validates that contract before writing output.
 - Navigation summaries stay in the initial bundle. Overview prose, feature cards, and full document bodies belong to lazy project modules; do not add a menu-loading delay when adding locales.
 - Translated guides live under `projects/docs/src/{project}/docs/{locale}/`. Manifest metadata is reviewed in `scripts/locales/metadata.{locale}.ts`, keyed by the exact English text; missing translations fail generation.

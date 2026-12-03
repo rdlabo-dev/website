@@ -7,7 +7,7 @@ scrollActiveLine: []
 Install `@capacitor-community/stripe` and synchronize the native projects. Capacitor 9 registers the plugin automatically, so you do not edit `MainActivity` or add a manual `registerPlugin` call.
 
 ```bash
-npm install --save-exact @capacitor-community/stripe@9.0.0-0
+npm install --save-exact @capacitor-community/stripe@9.0.0
 npx cap sync
 ```
 
@@ -20,6 +20,8 @@ This guide targets the Capacitor 9 version of the plugin. Web requires the `stri
 | Capacitor | 9 |
 | iOS | 16.0 |
 | Android `minSdkVersion` | 26 |
+
+For a custom checkout on iOS or Android, follow the [Embedded Payment Element guide](/docs/embedded-payment-element) for CocoaPods setup, mounting, and clipping the selector to the available screen area.
 
 ## First payment path
 
@@ -51,7 +53,7 @@ Add these entries inside the root `dict` in `Info.plist` so PaymentSheet can sca
 
 The plugin loads automatically on iOS. Apple Pay also needs an Apple Merchant ID and certificate. Follow [Apple Pay](/docs/apple-pay).
 
-For 3D Secure redirects, set `returnURL` when you create PaymentSheet or PaymentFlow, then call `handleURLCallback` from your app URL handler. See [Initialize](/docs/initialize).
+For 3D Secure redirects, set `returnURL` when you create PaymentSheet, PaymentFlow, or an Embedded Payment Element, then call `handleURLCallback` from your app URL handler. See [Initialize](/docs/initialize).
 
 ## Web configuration
 

@@ -25,7 +25,7 @@ headingAliases:
 }
 ```
 
-定義元は [`core.scss`](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/photo-editor/src/lib/pages/core.scss) です。
+定義元は [`core.scss`](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/photo-editor/src/lib/pages/core.scss) です。
 
 ## ツールバーの配色
 

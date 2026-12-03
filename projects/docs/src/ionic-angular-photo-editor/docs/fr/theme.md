@@ -1,6 +1,6 @@
 ---
 title: "Thème"
-sourceRevision: "812043f96f85e0dea36c36f3869fc1935f3e9da8025662c959ed2a13bf315d98"
+sourceRevision: "0840dac462e019ab9b0870fac587dce5e6f3cab7ac331fe90b6e497f182d85e2"
 ---
 Personnalisez les couleurs de l’éditeur après l’[installation](/docs/readme#installation).
 
@@ -23,7 +23,7 @@ Les couleurs par défaut sont définies dans la feuille de style de la biblioth�
 }
 ```
 
-Référence du code source : [`core.scss`](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/photo-editor/src/lib/pages/core.scss).
+Référence du code source : [`core.scss`](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/photo-editor/src/lib/pages/core.scss).
 
 ## Palette de couleurs de la barre d’outils
 

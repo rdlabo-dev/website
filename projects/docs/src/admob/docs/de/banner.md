@@ -1,6 +1,6 @@
 ---
 title: "Banneranzeigen"
-sourceRevision: "dbd546c88aa906f24dde2fae4f4173227d5019e2f095f6b50a3df5dad0e13b3c"
+sourceRevision: "ab3604a28e3a1ac57ea9fddc6e1478b44f01ca4570bd62334cf40359ec36621b"
 ---
 # Banneranzeigen
 
@@ -139,6 +139,6 @@ await AdMob.showBanner(options);
 
 `prepareBanner()` wird abgeschlossen, sobald das nächste Banner geladen ist. Das aktuelle Banner bleibt sichtbar. Verwenden Sie in `showBanner()` denselben Anzeigenblock, dieselbe Größe und dieselben Anfrageoptionen, um es ohne erneutes Laden anzuzeigen. Position und Rand dürfen abweichen. Ist kein passendes vorbereitetes Banner vorhanden, funktioniert `showBanner()` wie gewohnt.
 
-Eine neue Vorbereitung ersetzt die vorherige. `removeBanner()` entfernt sowohl das angezeigte als auch das vorbereitete Banner. Wird eine laufende Vorbereitung ersetzt oder entfernt, wird ihr Promise abgelehnt.
+Eine neue Vorbereitung ersetzt die vorherige. `removeBanner()` entfernt sowohl das angezeigte als auch das vorbereitete Banner. Wird eine laufende Vorbereitung ersetzt oder entfernt, wird ihr Promise abgelehnt. Unter iOS wird beim Anzeigen eines Ersatzbanners die vorherige Banneransicht abgetrennt. Unter Android werden beim Zerstören der Host-Activity sowohl das angezeigte als auch ein eventuell vorbereitetes Banner freigegeben.
 
 Beim Vorbereiten wird `Loaded` ausgelöst, ohne `SizeChanged` auszulösen. Beim Anzeigen des vorbereiteten Banners wird `SizeChanged` nur bei geänderten Abmessungen ausgelöst. `Loaded` wird dabei nicht erneut ausgelöst.

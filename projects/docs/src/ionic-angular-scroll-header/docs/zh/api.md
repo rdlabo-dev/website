@@ -1,8 +1,8 @@
 ---
 title: "API"
-sourceRevision: "4ff8d081edb25530e78f08353cb61e774886cd832f12d0ab25fc2fe3f31730fa"
+sourceRevision: "efaa4241033f05a6a85eb007b3aeb990fb03af114a77644beaab0b95a07a39d3"
 ---
-关于 `@rdlabo/ionic-angular-scroll-header` v22.0.8 导出的公共独立指令的参考。
+关于 `@rdlabo/ionic-angular-scroll-header` v22.0.11 导出的公共独立指令的参考。
 
 ## 指令
 

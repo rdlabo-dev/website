@@ -9,7 +9,7 @@ title: はじめに
 ## インストール
 
 ```sh
-npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0
 npx cap sync ios
 ```
 
@@ -21,7 +21,7 @@ Capacitor 8 のアプリでは、`npm install @capacitor-community/stripe-billin
 
 バックエンドでは利用者を認証し、対応する Customer の特定、Customer Session の発行、商品カタログの設定、機能へのアクセス制御を行います。アプリではリスナーとネイティブ UI の操作、利用権限の表示を管理し、アカウント切り替え時に `reset` を呼びます。購入画面が表示された段階では、決済はまだ確定していません。
 
-ワンタップで動作を試すには [Angular Billing デモ](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/angular/README.md#billing-demo-on-ios)を使えます。デモで使う匿名のテスト認証情報は、本番アプリの利用者認証とは別のものです。
+ワンタップで動作を試すには [Angular Billing デモ](https://github.com/capacitor-community/stripe/blob/v9.0.0/demo/angular/README.md#billing-demo-on-ios)を使えます。デモで使う匿名のテスト認証情報は、本番アプリの利用者認証とは別のものです。
 
 ## API
 

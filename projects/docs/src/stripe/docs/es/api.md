@@ -2,9 +2,11 @@
 title: "API"
 code: []
 scrollActiveLine: []
-sourceRevision: "663a5eba77e9e0c13e91df867bd795acd50e0f2a5561992403411d4d95582986"
+sourceRevision: "7a3dc80a44be80437d38a146f5520536916d364bfa0502a50052c3c96e720b78"
 ---
-Referencia generada a partir de los metadatos públicos de la API de `@capacitor-community/stripe` v9.0.0-0. Las páginas de cada método explican las limitaciones por plataforma, los campos de opciones heredados, el ciclo de vida de los listeners de resultados y las responsabilidades del servidor.
+Referencia generada a partir de los metadatos públicos de la API de `@capacitor-community/stripe` v9.0.0. Las páginas de cada método explican las limitaciones por plataforma, los campos de opciones heredados, el ciclo de vida de los listeners de resultados y las responsabilidades del servidor.
+
+Consulta [Embedded Payment Element](/docs/embedded-payment-element) para usar la función exportada `EmbeddedPaymentElement.create()` y los métodos `confirm()` y `destroy()` del elemento montado.
 
 ## Métodos
 
@@ -42,7 +44,7 @@ Referencia generada a partir de los metadatos públicos de la API de `@capacitor
 
 ### Opciones heredadas de PaymentSheet y PaymentFlow
 
-Las clases `CreatePaymentSheetOption` y `CreatePaymentFlowOption` extienden la clase `BasePaymentOption` exportada. Los metadatos de DocGen no expanden los campos heredados; por lo tanto, estos campos se enumeran aquí de forma explícita.
+Las interfaces `CreatePaymentSheetOption` y `CreatePaymentFlowOption` extienden la interfaz exportada `BasePaymentOption`. La tabla resume los campos heredados.
 
 | Propiedad | Tipo | Plataforma o finalidad |
 | --- | --- | --- |
@@ -59,7 +61,7 @@ Las clases `CreatePaymentSheetOption` y `CreatePaymentFlowOption` extienden la c
 | `merchantDisplayName` | `string` | Nombre del comercio en PaymentSheet |
 | `returnURL` | `string` | Autenticación mediante redirección en iOS |
 | `allowsDelayedPaymentMethods` | `boolean` | Métodos de pago diferido en iOS y Android. Valor predeterminado: `false` |
-| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | Android |
+| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | iOS / Android |
 | `style` | `'alwaysLight' \| 'alwaysDark'` | iOS |
 | `withZipCode` | `boolean` | Web |
 | `currencyCode` | `string` | Google Pay con SetupIntent nativo |
@@ -70,11 +72,15 @@ Estos son campos opcionales. Para conocer las combinaciones posibles y las limit
 
 !::StripeURLHandlingOptions::
 
+!::EmbeddedPaymentElementState::
+
 !::CreatePaymentSheetOption::
 
 !::CreatePaymentFlowOption::
 
 !::CreateApplePayOption::
+
+!::UpdateApplePaySheetOption::
 
 !::CreateGooglePayOption::
 
@@ -115,6 +121,8 @@ Estos son campos opcionales. Para conocer las combinaciones posibles y las limit
 !::PaymentSheetEventsEnum::
 
 !::PaymentFlowEventsEnum::
+
+!::EmbeddedPaymentElementEventsEnum::
 
 !::ApplePayEventsEnum::
 

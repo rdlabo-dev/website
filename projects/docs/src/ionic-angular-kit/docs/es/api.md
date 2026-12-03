@@ -1,8 +1,8 @@
 ---
 title: "API"
-sourceRevision: "d179539904ee32dc277d263f4f01a6f54bd3a81ba0b386d6f2fbb05f61b11add"
+sourceRevision: "89be634b5c3a66101563f143ed2e301d3358ab328d16322ba02c97c609f8ef8f"
 ---
-Puntos de entrada públicos de `@rdlabo/ionic-angular-kit` v22.0.8. Las guías específicas explican el ciclo de vida y los requisitos de integración. Aquí puedes consultar qué ruta del paquete corresponde a cada familia de API.
+Puntos de entrada públicos de `@rdlabo/ionic-angular-kit` v22.0.11. Las guías específicas explican el ciclo de vida y los requisitos de integración. Aquí puedes consultar qué ruta del paquete corresponde a cada familia de API.
 
 ## Funcionalidad principal
 
@@ -18,6 +18,8 @@ Puntos de entrada públicos de `@rdlabo/ionic-angular-kit` v22.0.8. Las guías e
 
 `KitAuthLoginExchange` y `kitPreloadAuthLoginForNavigation` comparten las solicitudes de inicio de sesión. Consulte [Autenticación y HTTP](/docs/auth-http).
 
+En una escritura con clave, usa `isWriteOutcomeUnknown(error)` para comprobar si el servidor puede haber aplicado el cambio. `parseRetryAfterMs(error)` convierte en milisegundos la espera indicada en la cabecera `Retry-After`, ya sea en segundos o como fecha HTTP. Devuelve `null` si la cabecera falta o su valor no es válido.
+
 ## Puntos de entrada opcionales
 
 #### `module` @rdlabo/ionic-angular-kit/offline
@@ -25,6 +27,12 @@ Puntos de entrada públicos de `@rdlabo/ionic-angular-kit` v22.0.8. Las guías e
 API para el repositorio sin conexión, la réplica sincronizada, la cola de operaciones pendientes de envío (Outbox), las políticas de solicitudes, el esquema, la identidad y la recuperación. Usa `provideOffline` o sus variantes especializadas para configurar estas dependencias.
 
 `OfflineStorageLifecycle` y `OfflineStorageGenerationChangedError` gestionan las generaciones de almacenamiento que la aplicación declara descartables. Consulta [Almacenamiento sin conexión y en tiempo real](/docs/offline-realtime).
+
+Para pasar una escritura en primer plano a la cola de salida, incluye el contenido y el `commandId` originales en `EnqueueOfflineCommand`. Activa `serverCommitUnknown` si el servidor puede haber aplicado la escritura. Indica en `retryAt` el primer instante en que se permite un reintento automático, en milisegundos desde la época Unix. Al reenviar el comando, `offlineCommandWithBaseRevision` conserva su revisión original si el envío está en curso o el servidor ya puede haber aplicado el cambio.
+
+Si una escritura depende de un comando anterior de otro agregado, implementa el método opcional `OfflineCommandExecutor.blockedByEarlierCommands`. Recibe el comando que se quiere enviar, los comandos anteriores de otros agregados aún sin confirmar y un `OfflineRepositoryReader`. Usa ese lector para las consultas y devuelve true para posponer el envío. Kit comprueba las dependencias tanto al reservar un comando para su envío como al programar los reintentos.
+
+Cuando la cola de salida lee un comando que una versión anterior había marcado como rechazado definitivamente tras un error HTTP 408, permite reintentarlo con la misma clave y considera desconocido el resultado en el servidor.
 
 #### `module` @rdlabo/ionic-angular-kit/offline/storage-generation
 

@@ -1,6 +1,6 @@
 ---
 title: "Banner Ads"
-sourceRevision: "dbd546c88aa906f24dde2fae4f4173227d5019e2f095f6b50a3df5dad0e13b3c"
+sourceRevision: "ab3604a28e3a1ac57ea9fddc6e1478b44f01ca4570bd62334cf40359ec36621b"
 ---
 # Banner Ads
 
@@ -139,6 +139,6 @@ await AdMob.showBanner(options);
 
 `prepareBanner()` se résout lorsque la bannière suivante est chargée et laisse la bannière actuelle à l’écran. Pour l’afficher sans la recharger, passez le même bloc d’annonces, la même taille et les mêmes options de requête à `showBanner()`. La position et la marge peuvent changer. Sans bannière préparée réutilisable, `showBanner()` fonctionne comme d’habitude.
 
-Une nouvelle préparation remplace la précédente. `removeBanner()` supprime à la fois la bannière affichée et la bannière préparée. La promesse d’une préparation en cours est rejetée si celle-ci est remplacée ou supprimée.
+Une nouvelle préparation remplace la précédente. `removeBanner()` supprime à la fois la bannière affichée et la bannière préparée. La promesse d’une préparation en cours est rejetée si celle-ci est remplacée ou supprimée. Sur iOS, afficher une nouvelle bannière détache la vue de la précédente. Sur Android, la destruction de l’Activity hôte libère la bannière affichée ainsi que toute bannière préparée.
 
 La préparation émet `Loaded` sans émettre `SizeChanged`. L’affichage d’une bannière préparée émet `SizeChanged` uniquement si les dimensions affichées changent, sans émettre de nouveau `Loaded`.

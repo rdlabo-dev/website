@@ -1,11 +1,11 @@
 ---
 title: "Virtual Scroll"
-sourceRevision: "1e1ce356aa8493ea86422b4277256885fddce87d5fad87ecc98c54e5895046fd"
+sourceRevision: "6aee3e937181433a5bf2504238e6a0e132005a0fe4508507859a489a61a1076f"
 ---
 扩展现有的 CDK 虚拟滚动视图界面，并添加支持滚动操作的头部区域。以[IonContent](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/ion-content)为例来创建头部/安全区域模式，然后用视图界面替换原来的滚动宿主组件。在[安装步骤](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/readme#installation)之后调用此操作。
 
 - 演示：https://rdlabo-ionic-angular-library.netlify.app/main/virtual-scroll-header
-- 源码：https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/demo/src/app/virtual-scroll-header/virtual-scroll-header.page.html
+- 源码：https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/demo/src/app/virtual-scroll-header/virtual-scroll-header.page.html
 
 ```ts
 import { Component } from '@angular/core';

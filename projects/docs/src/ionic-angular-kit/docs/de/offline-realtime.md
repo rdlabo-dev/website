@@ -1,6 +1,6 @@
 ---
 title: "Offline und Echtzeit"
-sourceRevision: "5e84a48a22fa4c38f507893039a06f294e477df21d9fcd00ddec1537901d9115"
+sourceRevision: "311e46b27e22e4b25c92874e38f9b6e753020bbad7bb65dc1b51e12a6f967758"
 ---
 ## Bereichsgebundene Offline-Laufzeit
 
@@ -110,6 +110,8 @@ Eine `OfflineRequestPolicy` löst eine passende GET-Anfrage in `kind: 'read'`, e
 ### Dauerhafte Änderungen und sofortiges Erstellen generierter Aggregate
 
 Änderungsrichtlinien bereiten die optimistische `HttpResponse` vor. Die Produktimplementierung sollte die zugehörige dauerhafte Änderungsabsicht vor der Rückgabe in die Queue stellen. `enqueue()` erzeugt standardmäßig eine UUID. Geben Sie eine stabile `commandId` an, wenn der Produktcode die dauerhafte Absicht mit umliegenden Vorgängen verknüpfen oder eine neu erstellte generierte Identität sofort senden muss. Das Kit behält diese Kennung bei Wiederholungsversuchen des Transports bei.
+
+Wenn eine im Vordergrund gesendete Schreibanfrage den Server bereits erreicht haben könnte, stellen Sie die ursprünglichen Nutzdaten mit der ursprünglichen `commandId` und `serverCommitUnknown: true` in die Warteschlange. Gibt der Server eine Wartezeit vor, übergeben Sie den frühesten Wiederholungszeitpunkt als Unix-Zeitstempel in Millisekunden in `retryAt`. Das Kit speichert den ungewissen Ausgang und den Wiederholungszeitpunkt in derselben Transaktion wie die optimistische Änderung.
 
 ```ts
 import type { OfflineGeneratedCommandLocator } from '@rdlabo/ionic-angular-kit/offline';

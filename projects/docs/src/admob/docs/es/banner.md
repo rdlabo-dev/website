@@ -1,6 +1,6 @@
 ---
 title: "Banner Ads"
-sourceRevision: "dbd546c88aa906f24dde2fae4f4173227d5019e2f095f6b50a3df5dad0e13b3c"
+sourceRevision: "ab3604a28e3a1ac57ea9fddc6e1478b44f01ca4570bd62334cf40359ec36621b"
 ---
 # Banner Ads
 
@@ -139,6 +139,6 @@ await AdMob.showBanner(options);
 
 La función `prepareBanner()` se ejecuta cuando se carga el siguiente banner, dejando el banner actual visible. Se utiliza el mismo unidad publicitaria, tamaño y opciones de solicitud que en `showBanner()`, para que el banner se muestre sin necesidad de cargarlo nuevamente. La posición y los márgenes pueden variar. Sin un banner preparado que pueda ser reutilizado, `showBanner()` funciona como de costumbre.
 
-La preparación nuevamente reemplaza a la preparación anterior. La función `removeBanner()` limpia tanto los banners que están mostrados como aquellos que ya han sido preparados. Los banners que aún están en proceso de preparación serán rechazados cuando se reemplacen o se eliminen.
+Si vuelves a preparar un banner, la nueva preparación sustituye a la anterior. `removeBanner()` elimina tanto el banner visible como el preparado. Si se sustituye o elimina una preparación pendiente, su promesa se rechaza. En iOS, al mostrar un nuevo banner se separa la vista del banner anterior. En Android, al destruirse la Activity que aloja el banner, se liberan tanto el banner visible como cualquier banner preparado.
 
 La preparación emite el estado `Loaded`, pero no se emite el evento `SizeChanged`. Al mostrar un banner preparado, se emite el evento `SizeChanged` únicamente cuando cambian las dimensiones del banner, sin que se repita el estado `Loaded`.

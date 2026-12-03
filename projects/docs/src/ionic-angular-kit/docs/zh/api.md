@@ -1,8 +1,8 @@
 ---
 title: "API"
-sourceRevision: "d179539904ee32dc277d263f4f01a6f54bd3a81ba0b386d6f2fbb05f61b11add"
+sourceRevision: "89be634b5c3a66101563f143ed2e301d3358ab328d16322ba02c97c609f8ef8f"
 ---
-这是`@rdlabo/ionic-angular-kit` v22.0.8 的公共入口点地图。相关的指南页面详细描述了各个 API 的功能生命周期以及集成要求；而此页面则指明了每个 API 属于哪个包路径。
+这是`@rdlabo/ionic-angular-kit` v22.0.11 的公共入口点地图。相关的指南页面详细描述了各个 API 的功能生命周期以及集成要求；而此页面则指明了每个 API 属于哪个包路径。
 
 ## 核心功能
 
@@ -18,6 +18,8 @@ sourceRevision: "d179539904ee32dc277d263f4f01a6f54bd3a81ba0b386d6f2fbb05f61b11ad
 
 `KitAuthLoginExchange`和`kitPreloadAuthLoginForNavigation`共享相同的启动登录请求机制。详情请参阅[身份验证与 HTTP 协议](/docs/auth-http)。
 
+对于带幂等键的写入，可用 `isWriteOutcomeUnknown(error)` 判断服务器是否可能已经执行了操作。`parseRetryAfterMs(error)` 会把 `Retry-After` 响应头中的秒数或 HTTP 日期换算为需要等待的毫秒数。如果响应头缺失或无效，就返回 `null`。
+
 ## 可选入口点
 
 #### `module` @rdlabo/ionic-angular-kit/offline
@@ -25,6 +27,12 @@ sourceRevision: "d179539904ee32dc277d263f4f01a6f54bd3a81ba0b386d6f2fbb05f61b11ad
 提供离线存储库、同步副本、保存待发送操作的 Outbox、请求策略、数据模式、身份与恢复 API。在应用的依赖组装入口，使用 `provideOffline` 或其按功能拆分的提供者注册这些依赖。
 
 `OfflineStorageLifecycle` 和 `OfflineStorageGenerationChangedError` 管理显式配置为可丢弃的存储代次。参见[离线与实时功能](/docs/offline-realtime)。
+
+将前台写入移交给发件箱时，在 `EnqueueOfflineCommand` 中传入原始请求体和原来的 `commandId`。如果服务器可能已经提交了写入，请设置 `serverCommitUnknown`。用 `retryAt` 指定最早允许自动重试的时刻，单位为自 Unix 纪元起的毫秒数。重放时，如果命令正在发送或可能已经提交，`offlineCommandWithBaseRevision` 会保留原始版本号。
+
+如果写入依赖另一聚合中更早的命令，请实现可选的 `OfflineCommandExecutor.blockedByEarlierCommands` 方法。它接收待发送的命令、其他聚合中尚未确认的先前命令，以及一个 `OfflineRepositoryReader`。请通过这个读取器查询数据，需要推迟发送时返回 true。Kit 在领取待发送命令前以及安排重试时都会检查依赖关系。
+
+如果旧版本在收到 HTTP 408 后将命令记为永久拒绝，发件箱读取它时会将其恢复为可用同一幂等键重试的命令，并将服务器端的执行结果视为未知。
 
 #### `module` @rdlabo/ionic-angular-kit/offline/storage-generation
 

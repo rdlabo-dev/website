@@ -2,7 +2,7 @@
 title: "服务器集成"
 code: []
 scrollActiveLine: []
-sourceRevision: "79c27e0252cc6f0589f6711196ce3f772b75ef998763acfd35cd67689ba38728"
+sourceRevision: "8fadef8537ceab16fe785239d67ff6e11224a024d3f357bf58d9245d442851a0"
 ---
 `@capacitor-community/stripe` 只接受可以安全交给客户端的值。后端使用 Stripe 私密密钥创建 PaymentIntent、SetupIntent、Customer 和临时密钥。插件不会调用需要私密密钥的 API。
 
@@ -69,4 +69,4 @@ Apple Pay 使用 PaymentIntent 的客户端密钥。Google Pay 在 Web 上使用
 
 `Canceled` 表示顾客关闭了面板；`Failed` 和 `FailedToLoad` 表示错误。如果先前的 Intent 无法再确认，请先创建新的 Intent，再重试。
 
-用于展示上述形状的官方测试服务器地址是：[capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/server)。
+用于展示上述形状的官方测试服务器地址是：[capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/server)。

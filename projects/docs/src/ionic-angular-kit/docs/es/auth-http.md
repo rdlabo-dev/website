@@ -1,6 +1,6 @@
 ---
 title: "Autenticación y HTTP"
-sourceRevision: "a31df991bbcec0a93dc5c46e8686130a85b7d4665aa2915ccac65dcbdfe4f58b"
+sourceRevision: "db12645e577faced6ffd2233b5e6ba1cc3d11a62239d51bc0f4840ccfdd25897"
 ---
 ## Capacidad de acceso
 
@@ -94,7 +94,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-El reintento automático está limitado a las solicitudes de tipo `GET`, `HEAD`, `OPTIONS`, o aquellas que contienen una `Idempotency-Key`. Las solicitudes normales nunca son reintentadas automáticamente. Los reintentos se aplican a los estados transitorios como `0`, `408`, `429`, `502`, `503` y `504`. Además, se respeta el valor de `Retry-After`.
+El interceptor solo reintenta automáticamente las solicitudes `GET`, `HEAD` u `OPTIONS` y las que incluyen la cabecera `Idempotency-Key`. Las escrituras sin clave de idempotencia nunca se reintentan automáticamente. Los reintentos se aplican a los estados transitorios como `0`, `408`, `429`, `502`, `503` y `504`. Además, se respeta el valor de `Retry-After`. Si la espera solicitada supera el límite del temporizador de la plataforma (2.147.483.647 ms, unos 24,9 días), el interceptor deja de reintentar la solicitud y aplica el tratamiento de errores habitual. Si se cumplen las condiciones para usar `offlineFallback`, esta función recibe el error con su cabecera original y puede devolver una respuesta alternativa. En caso contrario, el error se propaga al código que hizo la solicitud.
+
+En las escrituras con clave, `isWriteOutcomeUnknown(error)` devuelve true si se pierde la respuesta, se agota el tiempo de espera o se produce un error del servidor, incluso si un intento posterior devuelve otro estado HTTP. Para reintentar la escritura, reutiliza la clave y el contenido de la solicitud original.
 
 Cuando la soporte offline está activado, es necesario registrar `offlineInterceptor` antes de `kitAuthInterceptor`. En este modo local, se evita la generación de credenciales y el transporte de datos a través de la red. Al mismo tiempo, se permite que una política de lectura adecuada sirva a la réplica localizada.
 

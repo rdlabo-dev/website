@@ -1,6 +1,6 @@
 ---
 title: "身份验证与 HTTP"
-sourceRevision: "a31df991bbcec0a93dc5c46e8686130a85b7d4665aa2915ccac65dcbdfe4f58b"
+sourceRevision: "db12645e577faced6ffd2233b5e6ba1cc3d11a62239d51bc0f4840ccfdd25897"
 ---
 ## 访问权限
 
@@ -94,7 +94,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-自动重试仅适用于 `GET`、`HEAD`、`OPTIONS` 请求，或者那些带有 `Idempotency-Key` 参数的请求。普通的写入操作则永远不会被自动重试。重试机制适用于那些暂时性的状态，如 `0`、`408`、`429`、`502`、`503` 和 `504` 等状态，并且会遵守 `Retry-After` 指令。
+自动重试仅适用于 `GET`、`HEAD`、`OPTIONS` 请求或带有 `Idempotency-Key` 请求头的请求。不带幂等键的写入不会自动重试。对于 `0`、`408`、`429`、`502`、`503` 和 `504` 这些临时错误，重试会遵循 `Retry-After` 指定的等待时间。如果指定的等待时间超过平台定时器的上限（2,147,483,647 毫秒，约 24.9 天），拦截器会停止重试并按常规流程处理错误。如果满足调用 `offlineFallback` 的条件，该函数会收到包含原始响应头的错误，并可返回替代响应。否则，错误会传递给调用方。
+
+对于带幂等键的写入，如果响应丢失、请求超时或服务器出错，`isWriteOutcomeUnknown(error)` 会返回 true，即使后续重试收到了不同的 HTTP 状态码也一样。重试这类写入时，请沿用原来的键和请求体。
 
 当启用离线支持功能时，需要在`kitAuthInterceptor`之前注册`offlineInterceptor`组件。在本地模式下，将不会生成凭证，也不会进行网络传输操作；不过，仍然允许使用符合要求的读取策略来访问本地副本。
 

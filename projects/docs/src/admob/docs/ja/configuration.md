@@ -10,7 +10,7 @@ scrollActiveLine: []
 
 ## CocoaPods
 
-Swift Package Manager は WebView Native UI Engine を自動で解決します。CocoaPods では AdMob の npm パッケージとともにインストールされる Engine 1.0.11 を使用してください。
+Swift Package Manager は WebView Native UI Engine を自動で解決します。CocoaPods では、AdMob の npm パッケージとともにインストールされる互換性のある Engine 1.x（1.2.0 以降）を使用してください。
 
 `ios/App/Podfile` のアプリターゲット内で、生成された `def capacitor_pods` ブロックの外に次のように追記します。
 

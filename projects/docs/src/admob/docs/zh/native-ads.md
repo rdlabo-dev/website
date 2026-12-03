@@ -1,14 +1,14 @@
 ---
 title: "Native Ads"
-sourceRevision: "8d030867fc679a87a306193b2bd883afa7e3ca628a534f6a168d9e877ce4e580"
+sourceRevision: "0cba119a0d21f8785835c3a4d8506032e824c1bf7de08cc7a8cc8da3803b6034"
 ---
 # Native Ads
 
 原生广告是通过该插件的 Google Mobile Ads SDK 来显示的。您的应用会预留一个 HTML 模板位置，并提供一个唯一的标识符；在 Kotlin 或 Swift 代码中，应用不会使用`NativeAdView`组件来展示广告，也不会使用 JavaScript 来渲染广告内容。
 
-原生广告可以在 iOS 和 Android 平台上使用。目前，虚拟滚动功能尚未支持。原生广告会显示在 WebView 的上方，因此当用户点击广告区域时，可能无法正常滚动到 WebView 的滚动区域。虽然系统可以随着 WebView 的滚动来更新广告的显示位置，但这仍然无法解决初始手势操作时的问题。
+Native Ads 支持 iOS 和 Android 上的可滚动信息流。在 Android 上，从广告上开始拖动即可滚动 WebView。在 iOS 上，请传入信息流的[滚动元素](#ios-滚动容器)来启用这一手势。两个平台的广告点按都由 Google SDK 处理。虚拟滚动集成仍处于实验阶段，尚不受支持。
 
-浏览器和移动应用无法使用此功能。`NativeAdFeed.create()`方法会直接返回错误，而不会创建空的广告位。
+浏览器和 PWA 不支持此功能。`NativeAdFeed.create()` 会拒绝请求，避免留下空广告位。
 
 ## 创建信息流
 
@@ -121,7 +121,7 @@ await modal.onDidDismiss();
 nativeAds.resume();
 ```
 
-在离开屏幕时调用`destroy()`方法。在显示覆盖层之前，需要等待`pause()`方法的执行完成；如果原生隐藏操作失败，则该方法会拒绝执行。`resume()`方法则会在视口稳定后，才再次显示可用的放置位置。`invalidateLayout()`方法同样只有在旧的放置位置被隐藏后，才会被执行。
+离开页面时请调用 `destroy()`。在 iOS 上，替换 WebView 主文档时也会释放旧文档的原生广告会话。请在新文档中创建新的信息流。显示覆盖层之前，请等待 `pause()` 完成。如果原生视图隐藏失败，返回的 Promise 会被拒绝。`resume()` 会等到视口稳定后，再次显示符合条件的广告位。`invalidateLayout()` 也要等旧广告位隐藏后才会完成。
 
 ## API
 
@@ -179,7 +179,11 @@ const feed = await NativeAdFeed.create({
 
 在开发阶段，可以使用`isTesting: true`来请求 Google 的测试广告。而在实际生产环境中，则需要在`adId`中提供你的原生广告单元 ID，并忽略`isTesting`参数，或者将其设置为`false`。两种模式下都可以使用快照功能。该选项仅适用于 Android 平台。
 
-### 避免广告遮挡应用栏
+WebView Native UI Engine 负责捕获快照并在快照与原生视图之间切换。每个广告位都有自己的投影视图。广告重新加载或布局改变时会刷新图像；暂停、分离或销毁信息流时，会隐藏或移除对应的投影视图。
+
+对于视频广告素材和半透明背景，原生视图会在滚动时跟随广告位移动。如果快照不可用、尚未就绪或超出尺寸限制，原生视图也会继续跟随广告位。广告交互由原生 SDK 视图处理；快照不转发点击，也不模拟广告展示。
+
+## 避免广告遮挡应用栏
 
 原生广告绘制在 WebView 上方。因此，即使页面内容会滚动到半透明页头或悬浮标签栏的下方，这些栏位也遮不住原生广告。传入 `visibleArea` 可将信息流中每个广告裁剪至两栏之间的可见区域。每次更新位置时都会用 CSS 像素读取此范围；完全位于范围外的广告会被隐藏。无论使用 JavaScript 定位还是 iOS 的 `scrollElement` 跟踪，这个选项都有效。在 Android 上，设置 `visibleArea` 会停用滚动快照，使裁剪范围始终与当前位置一致。
 
@@ -193,11 +197,7 @@ const feed = await NativeAdFeed.create({
     const bar = document.querySelector('ion-tab-bar')?.getBoundingClientRect();
     const alongBottom = bar && bar.width > bar.height && bar.top > window.innerHeight / 2;
     const bottom = alongBottom ? bar.top : window.innerHeight;
-    return { x: 0, y: top, width: window.innerWidth, height: bottom - top };
+    return { x: 0, y: top, width: window.innerWidth, height: Math.max(0, bottom - top) };
   },
 });
 ```
-
-WebView Native UI Engine 负责捕获快照并在快照与原生视图之间切换。每个广告位都有自己的投影视图。广告重新加载或布局改变时会刷新图像；暂停、分离或销毁信息流时，会隐藏或移除对应的投影视图。
-
-对于视频广告素材和半透明背景，原生视图会在滚动时跟随广告位移动。如果快照不可用、尚未就绪或超出尺寸限制，原生视图也会继续跟随广告位。广告交互由原生 SDK 视图处理；快照不转发点击，也不模拟广告展示。

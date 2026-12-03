@@ -2,12 +2,12 @@
 title: "Configuration des plateformes"
 code: []
 scrollActiveLine: []
-sourceRevision: "29fac196c23b682dd4df54a3aaf1a5dd209f04893c915ae35ac14f89b0d891fc"
+sourceRevision: "0a58f43121be9deef0c055188da8782ae1c1a4b66b0624e3493bf20ae4bcc19d"
 ---
 Installez `@capacitor-community/stripe` et synchronisez les projets natifs. Capacitor 9 enregistre automatiquement le plugin : vous n’avez pas à modifier `MainActivity` ni à ajouter un appel manuel à `registerPlugin`.
 
 ```bash
-npm install --save-exact @capacitor-community/stripe@9.0.0-0
+npm install --save-exact @capacitor-community/stripe@9.0.0
 npx cap sync
 ```
 
@@ -20,6 +20,8 @@ Ce guide concerne la version du plugin pour Capacitor 9. Sur le Web, installez l
 | Capacitor | 9 |
 | iOS | 16.0 |
 | `minSdkVersion` Android | 26 |
+
+Pour créer un écran de paiement personnalisé sous iOS ou Android, consultez le [guide de l’Embedded Payment Element](/docs/embedded-payment-element). Il décrit la configuration de CocoaPods, le montage du sélecteur et la manière de le limiter à la zone disponible à l’écran.
 
 ## Configuration Android
 
@@ -40,7 +42,7 @@ Pour permettre à PaymentSheet de scanner les cartes, ajoutez les entrées suiva
 
 Le plugin se charge automatiquement sur iOS. Apple Pay nécessite également un Apple Merchant ID et un certificat. Suivez le guide [Apple Pay](/docs/apple-pay).
 
-Pour PayPal, 3D Secure et les autres moyens de paiement avec redirection, enregistrez un schéma d’URL personnalisé, définissez `returnURL` lors de la création de PaymentSheet ou PaymentFlow et appelez `handleURLCallback` depuis le gestionnaire d’URL de votre application. Sans URL de retour, Stripe ne propose pas les moyens avec redirection autrement admissibles sur iOS. Consultez [Initialisation](/docs/initialize#redirect-based-payment-methods-on-ios).
+Pour PayPal, 3D Secure et les autres moyens de paiement avec redirection, enregistrez un schéma d’URL personnalisé, définissez `returnURL` lors de la création de PaymentSheet, de PaymentFlow ou d’un Embedded Payment Element et appelez `handleURLCallback` depuis le gestionnaire d’URL de votre application. Sans URL de retour, Stripe ne propose pas les moyens avec redirection autrement admissibles sur iOS. Consultez [Initialisation](/docs/initialize#redirect-based-payment-methods-on-ios).
 
 ## Configuration Web
 

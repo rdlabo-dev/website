@@ -1,12 +1,12 @@
 ---
 title: "Native Ads"
-sourceRevision: "8d030867fc679a87a306193b2bd883afa7e3ca628a534f6a168d9e877ce4e580"
+sourceRevision: "0cba119a0d21f8785835c3a4d8506032e824c1bf7de08cc7a8cc8da3803b6034"
 ---
 # Native Ads
 
 Native Anzeigen werden mit Ansichten des Google Mobile Ads SDK dargestellt, die dieses Plugin verwaltet. Ihre App reserviert einen HTML-Platz und gibt einen stabilen Schlüssel an. Sie implementiert weder eine `NativeAdView` in Kotlin oder Swift noch stellt sie Anzeigeninhalte in JavaScript dar.
 
-Native Ads ist unter iOS und Android verfügbar. Virtuelles Scrollen wird noch nicht unterstützt. Eine native Anzeige liegt über der WebView. Eine auf der Anzeige beginnende Wischbewegung erreicht daher möglicherweise nicht den Scrollcontainer der WebView. Die Implementierung aktualisiert die Overlay-Koordinaten beim Scrollen der WebView, kann damit aber das ursprüngliche Problem der Gestenweiterleitung nicht lösen.
+Native Ads unterstützt scrollbare Feeds unter iOS und Android. Unter Android scrollt die WebView, wenn eine Ziehbewegung auf einer Anzeige beginnt. Übergeben Sie unter iOS das [Scrollelement](#ios-scrollcontainer) des Feeds, um diese Geste zu aktivieren. Auf beiden Plattformen verarbeitet das Google SDK das Antippen von Anzeigen. Virtuelles Scrollen ist experimentell und wird nicht unterstützt.
 
 Browser und PWAs werden nicht unterstützt. `NativeAdFeed.create()` wird abgewiesen, statt einen leeren Anzeigenplatz zurückzulassen.
 
@@ -121,7 +121,7 @@ await modal.onDidDismiss();
 nativeAds.resume();
 ```
 
-Rufen Sie beim Verlassen eines Bildschirms `destroy()` auf. Warten Sie vor dem Anzeigen eines Overlays auf `pause()`. Der Aufruf wird abgewiesen, wenn die native Aktualisierung zum Ausblenden fehlschlägt. `resume()` wartet, bis sich der sichtbare Bereich stabilisiert hat, bevor zulässige Platzierungen wieder angezeigt werden. Auch `invalidateLayout()` wird erst aufgelöst, nachdem die veraltete Platzierung ausgeblendet wurde.
+Rufen Sie beim Verlassen eines Bildschirms `destroy()` auf. Unter iOS gibt das Ersetzen des Hauptdokuments der WebView auch die nativen Anzeigensitzungen des vorherigen Dokuments frei. Erstellen Sie im neuen Dokument einen neuen Feed. Warten Sie vor dem Anzeigen eines Overlays auf `pause()`. Der Aufruf wird abgewiesen, wenn die native Aktualisierung zum Ausblenden fehlschlägt. `resume()` wartet, bis sich der sichtbare Bereich stabilisiert hat, bevor zulässige Platzierungen wieder angezeigt werden. Auch `invalidateLayout()` wird erst aufgelöst, nachdem die veraltete Platzierung ausgeblendet wurde.
 
 ## API
 
@@ -179,7 +179,11 @@ const feed = await NativeAdFeed.create({
 
 Verwenden Sie während der Entwicklung `isTesting: true`, um Testanzeigen von Google anzufordern. Geben Sie im Produktivbetrieb die ID Ihres nativen Anzeigenblocks in `adId` an und lassen Sie `isTesting` weg oder setzen Sie es auf `false`. Snapshots stehen in beiden Modi zur Verfügung. Die Option wird nur unter Android unterstützt.
 
-### Anzeigen außerhalb der App-Leisten halten
+WebView Native UI Engine verwaltet die Snapshot-Aufnahme und den Wechsel zwischen Bild und nativer Ansicht. Jeder Anzeigenplatz hat eine eigene Projektion. Bilder werden aktualisiert, wenn die Anzeige neu geladen wird oder sich ihr Layout ändert. Beim Pausieren, Lösen der Zuordnung oder Zerstören des Feeds werden die zugehörigen Projektionen ausgeblendet oder entfernt.
+
+Video-Werbemittel und durchscheinende Hintergründe behalten die native Scrollverfolgung bei. Ist ein Snapshot nicht verfügbar, noch nicht bereit oder überschreitet er die unterstützten Abmessungen, folgt die native Ansicht weiterhin dem Scrollen. Native SDK-Ansichten verarbeiten Anzeigeninteraktionen; Snapshots leiten keine Klicks weiter und erzeugen keine künstlichen Impressionen.
+
+## Anzeigen außerhalb der App-Leisten halten
 
 Native Anzeigen werden über der WebView gezeichnet. Eine durchscheinende Kopfzeile oder eine schwebende Tableiste, unter der der Seiteninhalt scrollt, verdeckt die Anzeigen daher nicht. Mit `visibleArea` beschneiden Sie jede Anzeige im Feed auf den sichtbaren Bereich zwischen den Leisten. Der Bereich wird bei jeder Aktualisierung der Platzierung in CSS-Pixeln ausgelesen. Liegt eine Anzeige vollständig außerhalb, wird sie ausgeblendet. Dies funktioniert sowohl mit der JavaScript-Platzierung als auch mit der iOS-Scrollverfolgung über `scrollElement`. Unter Android deaktiviert `visibleArea` Scroll-Snapshots, damit der Ausschnitt aktuell bleibt.
 
@@ -193,11 +197,7 @@ const feed = await NativeAdFeed.create({
     const bar = document.querySelector('ion-tab-bar')?.getBoundingClientRect();
     const alongBottom = bar && bar.width > bar.height && bar.top > window.innerHeight / 2;
     const bottom = alongBottom ? bar.top : window.innerHeight;
-    return { x: 0, y: top, width: window.innerWidth, height: bottom - top };
+    return { x: 0, y: top, width: window.innerWidth, height: Math.max(0, bottom - top) };
   },
 });
 ```
-
-WebView Native UI Engine verwaltet die Snapshot-Aufnahme und den Wechsel zwischen Bild und nativer Ansicht. Jeder Anzeigenplatz hat eine eigene Projektion. Bilder werden aktualisiert, wenn die Anzeige neu geladen wird oder sich ihr Layout ändert. Beim Pausieren, Lösen der Zuordnung oder Zerstören des Feeds werden die zugehörigen Projektionen ausgeblendet oder entfernt.
-
-Video-Werbemittel und durchscheinende Hintergründe behalten die native Scrollverfolgung bei. Ist ein Snapshot nicht verfügbar, noch nicht bereit oder überschreitet er die unterstützten Abmessungen, folgt die native Ansicht weiterhin dem Scrollen. Native SDK-Ansichten verarbeiten Anzeigeninteraktionen; Snapshots leiten keine Klicks weiter und erzeugen keine künstlichen Impressionen.

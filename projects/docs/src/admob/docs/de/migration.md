@@ -1,15 +1,15 @@
 ---
 title: "Migration"
-sourceRevision: "c67f5323e990632822147bd6331f132176ec37d8d957bb7f84a0750e69d4688a"
+sourceRevision: "4d28f8875b7d27db2d1a823a66b11154a3600f074431011d93d48479b8ce3cb2"
 ---
 # Migrationsleitfaden
 
 ## Capacitor 9
 
-Installieren Sie für eine Capacitor-9-App die Vorabversion und synchronisieren Sie die nativen Projekte.
+Installieren Sie für eine Capacitor-9-App AdMob 9.0.0 und synchronisieren Sie die nativen Projekte.
 
 ```sh
-npm install --save-exact @capacitor-community/admob@9.0.0-0
+npm install --save-exact @capacitor-community/admob@9.0.0
 npx cap sync
 ```
 
@@ -17,7 +17,7 @@ Wenn Ihre App bei Capacitor 8 bleibt, installieren Sie das v8-Plugin mit `npm in
 
 Android verwendet jetzt Google Mobile Ads Next-Gen 1.2.1 und setzt API-Level 26 oder höher voraus. Entfernen Sie die bisherige Abhängigkeit `com.google.android.gms:play-services-ads` aus Ihrer App und prüfen Sie, ob Ihre Mediationsadapter Next-Gen unterstützen. Das Next-Gen SDK unterstützt weder eine globale Stummschaltung noch eine globale Lautstärkeeinstellung. Unter Android werden die Promises der entsprechenden Plugin-Methoden erfüllt, ohne die Wiedergabe zu ändern. iOS verwendet Google Mobile Ads 13.13.0.
 
-Diese Vorabversion legt WebView Native UI Engine auf Version 1.0.11 fest. Unter Capacitor 9 installiert npm das Plugin mit den Standardeinstellungen und meldet eine Peer-Abhängigkeitswarnung, da die Engine Capacitor 8 als unterstützt deklariert. Bei strikter Auflösung von Peer-Abhängigkeiten muss die App die Abhängigkeit überschreiben, um diese Kombination installieren zu können.
+AdMob 9.0.0 verwendet WebView Native UI Engine aus der Reihe 1.x ab Version 1.2.0. Engine 1.2.0 deklariert die Unterstützung für Capacitor 9. Falls Sie beim Testen von `9.0.0-0` einen Eintrag unter `overrides` in npm für die Peer-Abhängigkeit `@capacitor/core` der Engine hinzugefügt haben, entfernen Sie ihn beim Upgrade. Folgen Sie bei CocoaPods der Anleitung zur [Einrichtung des lokalen Engine-Pods](/docs/configuration#cocoapods).
 
 ## Änderungen in 8.2.0
 

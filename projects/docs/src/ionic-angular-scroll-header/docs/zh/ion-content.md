@@ -1,11 +1,11 @@
 ---
 title: "IonContent"
-sourceRevision: "ebb359ac8f98f6ec79ac0c20cdc4afe424ada60b4dc517a877428cf1a7ee655f"
+sourceRevision: "64492f4e7015a7e3b8581b63750ff420f13899f1b6325b2db2c850ddfe36f59a"
 ---
 在 Ionic 内容中添加支持滚动的头部信息。请在[安装步骤](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/readme#installation)之后调用此功能。首先全局导入相关的 CSS 包。关于安全区域下的隐藏头部信息以及始终可见的原生头部信息，可以参考[安全区域相关说明](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/safe-area)。
 
 - 演示：https://rdlabo-ionic-angular-library.netlify.app/main/scroll-header
-- 源码：https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/demo/src/app/scroll-header/scroll-header.page.html
+- 源码：https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/demo/src/app/scroll-header/scroll-header.page.html
 
 ```ts
 import { Component } from '@angular/core';

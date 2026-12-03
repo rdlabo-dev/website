@@ -69,4 +69,4 @@ Apple Pay は PaymentIntent のクライアントシークレットを使用し�
 
 `Canceled` は利用者がシートを閉じた状態です。`Failed` と `FailedToLoad` はエラーとして扱います。以前の Intent を確認できなくなった場合は、新しい Intent を作成してから再試行してください。
 
-上記のレスポンスを返す公式デモサーバーは [capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/server) にあります。
+上記のレスポンスを返す公式デモサーバーは [capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/server) にあります。

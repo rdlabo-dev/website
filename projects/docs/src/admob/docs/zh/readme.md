@@ -1,6 +1,6 @@
 ---
 title: "快速入门"
-sourceRevision: "5ac3663e915cbc6f24f3461a35493af5838fc0c1a21beb914eb9cfb998afc5cc"
+sourceRevision: "b6fd2aea7a685ab5aa3b60fd61663406622802e4e0fc36e5707f408be877e62b"
 ---
 <!-- rdlabo-docs-omit -->
 <p align="center"><br><img src="https://user-images.githubusercontent.com/236501/85893648-1c92e880-b7a8-11ea-926d-95355b8175c7.png" width="128" height="128" /></p>
@@ -41,7 +41,7 @@ sourceRevision: "5ac3663e915cbc6f24f3461a35493af5838fc0c1a21beb914eb9cfb998afc5c
 
 ## 演示
 
-[演示代码。](https://github.com/capacitor-community/admob/tree/v9.0.0-0/demo)
+[演示代码。](https://github.com/capacitor-community/admob/tree/v9.0.0/demo)
 
 ### 屏幕截图
 
@@ -65,24 +65,24 @@ sourceRevision: "5ac3663e915cbc6f24f3461a35493af5838fc0c1a21beb914eb9cfb998afc5c
 
 ## 概览
 
-用于集成原生 AdMob 的 Capacitor 社区插件。它封装了 iOS 和 Android 上的 Google Mobile Ads SDK，可在 Capacitor 应用中展示横幅广告、插页式广告、激励广告、激励插页式广告和开屏广告。插件还提供 Google User Messaging Platform (UMP) 同意管理功能，以及 iOS 上的 App Tracking Transparency 辅助方法。
+用于集成原生 AdMob 的 Capacitor 社区插件。它封装了 iOS 和 Android 上的 Google Mobile Ads SDK，可在 Capacitor 应用中展示横幅广告、插页式广告、激励广告、激励插页式广告、开屏广告和信息流原生广告。插件还提供 Google User Messaging Platform (UMP) 同意管理功能，以及 iOS 上的 App Tracking Transparency 辅助方法。
 
 ## 安装
 
 此插件已包含 Google Mobile Ads SDK。安装软件包后，在 AndroidManifest 或 Info.plist 中添加 AdMob **应用 ID**。Google 的 [Android](https://developers.google.com/admob/android/quick-start) 和 [iOS](https://developers.google.com/admob/ios/quick-start) 入门指南介绍了应用 ID 和 SKAdNetwork 标识符（Apple 用于广告转化的标识符）。不要重复添加 Mobile Ads 依赖。
 
-插件预览版`9.0.0-0`适用于 Capacitor 9、iOS 16 及更高版本，以及 Android API 26 及更高版本。`next`标签则指向后续的预览版更新。
+AdMob 9.0.0 适用于 Capacitor 9，要求 iOS 16 或更高版本、Android API 级别 26 或更高版本。
 
 ```bash
-npm install --save-exact @capacitor-community/admob@9.0.0-0
+npm install --save-exact @capacitor-community/admob@9.0.0
 npx cap sync
 ```
 
-Capacitor 8 应用应使用 v8 插件：运行 `npm install @capacitor-community/admob@8`，再运行 `npx cap sync`。Capacitor 7 应用应安装 `@capacitor-community/admob@7`。关于 Android SDK 变更和引擎对等依赖警告，请参阅[迁移指南](/docs/migration)。
+Capacitor 8 应用应使用 v8 插件：运行 `npm install @capacitor-community/admob@8`，再运行 `npx cap sync`。Capacitor 7 应用应安装 `@capacitor-community/admob@7`。有关 Android SDK 的变更以及与 Engine 1.2 的兼容性，请参阅[迁移指南](/docs/migration)。
 
 ### Google Mobile Ads SDK 版本
 
-此预览版本在 Android 平台上使用了 Google Mobile Ads Next-Gen **1.2.1**版本，在 iOS 平台上则使用了 Google Mobile Ads **13.13.0**版本（通过 Swift Package Manager 和 CocoaPods 进行安装）。关于这些广告的投放政策，请参考[相关说明](https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration)。
+AdMob 9.0.0 在 Android 上使用 Google Mobile Ads Next-Gen **1.2.1**，在 iOS 上使用 Google Mobile Ads **13.13.0**（Swift Package Manager 和 CocoaPods）。有关固定这些版本的原因，请参阅[迁移指南](/docs/migration)。
 
 ### Android 配置
 
@@ -196,6 +196,7 @@ async function startAdMob() {
 | 提供专门的激励体验                             | 激励广告                  | [Rewarded Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
 | 在自然过渡时提供奖励                            | 插屏激励广告     | [Rewarded Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
 | 通过开屏广告变现                                   | App Open                  | [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)         |
+| 在可滚动的信息流中显示广告 | Native Ads | [Native Ads](/docs/native-ads) |
 
 ## 文档
 
@@ -205,13 +206,13 @@ async function startAdMob() {
 - [同意声明](https://docs.rdlabo.dev/projects/capacitor-admob/docs/consent)——涉及隐私同意条款以及 iOS 系统的跟踪权限授权问题。
 - [测试](https://docs.rdlabo.dev/projects/capacitor-admob/docs/testing)——演示广告单元、测试设备以及用户同意度的评估。
 - [横幅广告](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner)——横幅广告的相关选项、生命周期以及相关事件。
-- [原生广告](/docs/native-ads)——包括广告的投放位置、样式设计、生命周期管理以及相关事件处理等方面。
+- [Native Ads](/docs/native-ads#避免广告遮挡应用栏) — 传入 `visibleArea` 可将信息流广告的显示范围限制在页头和标签栏之间。分离广告位后，可调用 `release(slotKey)` 释放该广告。
 - 全屏广告：
   - [插页广告](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial)——可以加载、显示多个预先准备好的广告。
   - [奖励式广告](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)——包括奖励式视频广告、奖励式插页广告，以及基于服务器的验证方式。
 - [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open) — 在应用进入前台时加载并展示广告。
 - [广告活动信息](https://docs.rdlabo.dev/projects/capacitor-admob/docs/events)——包括共享的生命周期信息、错误情况以及收入数据。
-- [迁移指南](https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration)——关于 v8.2.0 及更早版本中的升级步骤以及系统行为的变更说明。
+- [迁移指南](https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration) — 介绍 Capacitor 9 的要求以及与旧版插件相比的变化。
 
 <!-- rdlabo-docs-omit -->
 ## 索引

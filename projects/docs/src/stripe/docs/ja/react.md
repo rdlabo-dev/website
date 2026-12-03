@@ -59,4 +59,4 @@ export const PaymentSheet: React.FC = () => {
 
 結果リスナーは支払いボタンのハンドラー内ではなく、アプリケーション起動時に一度だけ登録します。[イベントリスナー](/docs/learn/event-listeners)を参照してください。
 
-公式 React デモは [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/react) にあります。
+公式 React デモは [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/react) にあります。

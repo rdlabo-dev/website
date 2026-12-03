@@ -1,6 +1,6 @@
 ---
 title: "Erste Schritte"
-sourceRevision: "5ac3663e915cbc6f24f3461a35493af5838fc0c1a21beb914eb9cfb998afc5cc"
+sourceRevision: "b6fd2aea7a685ab5aa3b60fd61663406622802e4e0fc36e5707f408be877e62b"
 ---
 <!-- rdlabo-docs-omit -->
 <p align="center"><br><img src="https://user-images.githubusercontent.com/236501/85893648-1c92e880-b7a8-11ea-926d-95355b8175c7.png" width="128" height="128" /></p>
@@ -41,7 +41,7 @@ Erstellt mit [contributors-img](https://contrib.rocks).
 
 ## Demo
 
-[Den Demo-Quellcode finden Sie hier.](https://github.com/capacitor-community/admob/tree/v9.0.0-0/demo)
+[Den Demo-Quellcode finden Sie hier.](https://github.com/capacitor-community/admob/tree/v9.0.0/demo)
 
 ### Screenshots
 
@@ -65,24 +65,24 @@ Erstellt mit [contributors-img](https://contrib.rocks).
 
 ## Überblick
 
-Capacitor-Community-Plugin für natives AdMob. Dieses Plugin kapselt das Google Mobile Ads SDK für iOS und Android, sodass Sie Banneranzeigen, Interstitials, Anzeigen mit Prämie, Interstitials mit Prämie und Anzeigen im Format App Open in Capacitor-Anwendungen darstellen können. Es deckt außerdem die Einwilligung über Google User Messaging Platform (UMP) und Hilfsfunktionen für App Tracking Transparency unter iOS ab.
+Capacitor-Community-Plugin für natives AdMob. Dieses Plugin kapselt das Google Mobile Ads SDK für iOS und Android, sodass Sie Banneranzeigen, Interstitials, Anzeigen mit Prämie, Interstitials mit Prämie, Anzeigen im Format App Open und native Anzeigen in Feeds in Capacitor-Anwendungen darstellen können. Es deckt außerdem die Einwilligung über Google User Messaging Platform (UMP) und Hilfsfunktionen für App Tracking Transparency unter iOS ab.
 
 ## Installation
 
 Dieses Plugin enthält das Google Mobile Ads SDK bereits. Installieren Sie das Paket und ergänzen Sie anschließend Ihre AdMob-**Anwendungs**-ID in AndroidManifest / Info.plist. Die Google-Einstiegsanleitungen für [Android](https://developers.google.com/admob/android/quick-start) und [iOS](https://developers.google.com/admob/ios/quick-start) erklären Anwendungs-IDs und SKAdNetwork-Bezeichner, also Apples Kennungen zur Anzeigenkonversion. Fügen Sie keine zweite Mobile-Ads-Abhängigkeit hinzu.
 
-Die Vorabversion `9.0.0-0` unterstützt Capacitor 9, iOS ab Version 16 und Android ab API-Level 26. Weitere Vorabversionen erscheinen unter dem Tag `next`.
+AdMob 9.0.0 unterstützt Capacitor 9, iOS ab Version 16 und Android ab API-Level 26.
 
 ```bash
-npm install --save-exact @capacitor-community/admob@9.0.0-0
+npm install --save-exact @capacitor-community/admob@9.0.0
 npx cap sync
 ```
 
-Führen Sie für Capacitor 8 zuerst `npm install @capacitor-community/admob@8` und anschließend `npx cap sync` aus. Installieren Sie für Capacitor 7 das Paket `@capacitor-community/admob@7`. Hinweise zum Android-SDK-Wechsel und zur Peer-Abhängigkeitswarnung der Engine finden Sie im [Migrationsleitfaden](/docs/migration).
+Führen Sie für Capacitor 8 zuerst `npm install @capacitor-community/admob@8` und anschließend `npx cap sync` aus. Installieren Sie für Capacitor 7 das Paket `@capacitor-community/admob@7`. Hinweise zum Android-SDK-Wechsel und zur Kompatibilität mit Engine 1.2 finden Sie im [Migrationsleitfaden](/docs/migration).
 
 ### Versionen des Google Mobile Ads SDK
 
-Diese Vorabversion verwendet Google Mobile Ads Next-Gen **1.2.1** unter Android und Google Mobile Ads **13.13.0** unter iOS (Swift Package Manager und CocoaPods). Die Hintergründe zur Versionsbindung finden Sie im [Migrationsleitfaden](/docs/migration).
+AdMob 9.0.0 verwendet Google Mobile Ads Next-Gen **1.2.1** unter Android und Google Mobile Ads **13.13.0** unter iOS (Swift Package Manager und CocoaPods). Die Hintergründe zur Versionsbindung finden Sie im [Migrationsleitfaden](/docs/migration).
 
 ### Android-Konfiguration
 
@@ -196,6 +196,7 @@ Erwartetes Ergebnis: Bei `canRequestAds` true erscheint ein Google-Testbanner am
 | Eine gezielte Erfahrung mit Belohnung anbieten                             | Belohnte Anzeige                  | [Rewarded-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
 | Eine Belohnung an einem natürlichen Übergang anbieten                            | Belohntes Interstitial     | [Rewarded-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded)         |
 | Das Öffnen der Anwendung monetarisieren                                   | App Open                  | [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open)         |
+| Eine Anzeige in einem scrollbaren Feed einblenden | Native Ads | [Native Ads](/docs/native-ads) |
 
 ## Dokumentation
 
@@ -205,13 +206,13 @@ Beginnen Sie mit der obigen [Installation](/docs/readme#installation), dann mit 
 - [Einwilligung](https://docs.rdlabo.dev/projects/capacitor-admob/docs/consent) — Datenschutzeinwilligung und iOS-Tracking-Berechtigung.
 - [Tests](https://docs.rdlabo.dev/projects/capacitor-admob/docs/testing) — Demo-Anzeigenblöcke, Testgeräte und Einwilligungstests.
 - [Banner-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/banner) — Banner-Optionen, Lebenszyklus und Ereignisse.
-- [Native Ads](/docs/native-ads) — Platzierung im Feed, Gestaltung, Lebenszyklus und Ereignisse.
+- [Native Ads](/docs/native-ads#anzeigen-außerhalb-der-app-leisten-halten) — Übergeben Sie `visibleArea`, um Feed-Anzeigen auf den Bereich zwischen Kopfzeile und Tableiste zu beschränken. Mit `release(slotKey)` geben Sie eine Anzeige frei, nachdem Sie ihren Anzeigenplatz vom Feed getrennt haben.
 - Vollbildanzeigen:
   - [Interstitial-Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/interstitial) — Laden, Anzeigen und mehrere vorbereitete Anzeigen.
   - [Belohnte Anzeigen](https://docs.rdlabo.dev/projects/capacitor-admob/docs/rewarded) — belohnte Videos, belohnte Interstitials und serverseitige Verifizierung.
 - [App Open Ads](https://docs.rdlabo.dev/projects/capacitor-admob/docs/app-open) — Laden und Anzeigen beim Wechsel in den Vordergrund.
 - [Anzeigenereignisse](https://docs.rdlabo.dev/projects/capacitor-admob/docs/events) — gemeinsame Lebenszyklusereignisse, Fehler und Umsatzdaten.
-- [Migrationsleitfaden](https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration) — Aktualisierungsschritte und Verhaltensänderungen in v8.2.0 und früheren Versionen.
+- [Migrationsleitfaden](https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration) — Voraussetzungen für Capacitor 9 und Änderungen gegenüber früheren Plugin-Versionen.
 
 <!-- rdlabo-docs-omit -->
 ## Inhaltsverzeichnis

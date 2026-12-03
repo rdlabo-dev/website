@@ -1,13 +1,13 @@
 ---
 title: "反向滚动"
-sourceRevision: "ef4e725f6124dcfbdd6102b56e7f38d031aa66fce40220520acf1476f5fef71f"
+sourceRevision: "5ef4b93348a88cbe85026b250508de27deb1fe17933c81821c0457d5e1a0956d"
 ---
 在[安装](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/readme#installation)之后进行调用。
 
 > 复用数据模型，`dynamicSize`计算功能、`trackBy`属性，以及从[Simple Usage](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/simple)中导入的视口配置。此页面添加了反向布局的 CSS 样式，并设置了`[isReverse]="true"`，以实现类似聊天列表的布局。
 
 - 演示：https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/reverse
-- 源码：https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.8/projects/demo/src/app/scroll-strategies/pages/scroll-reverse
+- 源码：https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.11/projects/demo/src/app/scroll-strategies/pages/scroll-reverse
 
 如果进行反向滚动，需要在 `cdk-virtual-scroll-viewport` 标签中添加 `isReverse` 指令。
 
@@ -63,7 +63,7 @@ div.reverse-items {
 }
 ```
 
-**在 Reverse Scroll 中，CdkVirtualScrollViewport 的 measureScrollOffset 无法正常工作，请使用此指令的 scrollOffset。** https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/scroll-strategies/src/lib/dynamic-size-virtual-scroll-strategy.ts
+**在 Reverse Scroll 中，CdkVirtualScrollViewport 的 measureScrollOffset 无法正常工作，请使用此指令的 scrollOffset。** https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/scroll-strategies/src/lib/dynamic-size-virtual-scroll-strategy.ts
 
 反向布局使用负的原生 `scrollTop` 值。`scrollToIndex()` 仍接收逻辑列表项索引，并在内部将累积偏移量转换为相应的原生坐标。
 
@@ -75,4 +75,4 @@ div.reverse-items {
 import { DynamicSizeVirtualScrollService } from '@rdlabo/ngx-cdk-scroll-strategies';
 ```
 
-详情请访问：https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/scroll-strategies/src/lib/dynamic-size-virtual-scroll.service.ts
+详情请访问：https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/scroll-strategies/src/lib/dynamic-size-virtual-scroll.service.ts

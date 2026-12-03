@@ -69,4 +69,4 @@ Apple Pay uses a PaymentIntent client secret. Google Pay uses a PaymentIntent cl
 
 Treat `Canceled` as the customer dismissing the sheet. Treat `Failed` and `FailedToLoad` as errors. Retry only after you create a new Intent when the previous one can no longer be confirmed.
 
-The official demo server that returns the shapes above is [capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/server).
+The official demo server that returns the shapes above is [capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/server).

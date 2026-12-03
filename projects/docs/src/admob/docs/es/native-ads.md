@@ -1,12 +1,12 @@
 ---
 title: "Native Ads"
-sourceRevision: "8d030867fc679a87a306193b2bd883afa7e3ca628a534f6a168d9e877ce4e580"
+sourceRevision: "0cba119a0d21f8785835c3a4d8506032e824c1bf7de08cc7a8cc8da3803b6034"
 ---
 # Native Ads
 
 Los anuncios nativos se renderizan con vistas del Google Mobile Ads SDK gestionadas por el plugin. Tu aplicación reserva un espacio HTML y proporciona una clave estable. No implementa `NativeAdView` en Kotlin o Swift ni renderiza en JavaScript los recursos del anuncio.
 
-Native Ads está disponible en iOS y Android. Todavía no admite el desplazamiento virtual. Los anuncios nativos se sitúan por encima de la WebView, por lo que un gesto de arrastre que comienza sobre el anuncio puede no llegar al contenedor de desplazamiento de la WebView. La implementación actualiza las coordenadas de la capa superpuesta cuando la WebView se desplaza, pero no puede cambiar qué vista recibe el gesto inicial.
+Native Ads admite feeds desplazables en iOS y Android. En Android, si inicias un gesto de arrastre sobre un anuncio, se desplaza la WebView. En iOS, pasa el [elemento de desplazamiento](#contenedor-de-desplazamiento-de-ios) del feed para habilitar este gesto. En ambas plataformas, el SDK de Google gestiona los toques en los anuncios. La integración con el desplazamiento virtual es experimental y no cuenta con soporte.
 
 No se admiten navegadores ni aplicaciones web progresivas (PWAs). `NativeAdFeed.create()` rechaza la promesa para evitar que quede un espacio publicitario vacío.
 
@@ -121,7 +121,7 @@ await modal.onDidDismiss();
 nativeAds.resume();
 ```
 
-Se debe llamar a la función `destroy()` cuando se abandona una pantalla. Se espera a que se ejecute la función `pause()` antes de presentar una interfaz de visualización adicional. Esta función rechaza la operación si la actualización para ocultar la pantalla falla. La función `resume()` espera a que el área de visualización se estabilice antes de volver a mostrar las posiciones disponibles. De igual manera, la función `invalidateLayout()` solo se ejecuta después de que la posición incómoda haya sido ocultada.
+Llama a `destroy()` al salir de una pantalla. En iOS, al sustituir el documento principal de la WebView también se liberan las sesiones de anuncios nativos del documento anterior. Crea un nuevo feed en el nuevo documento. Espera a que se resuelva `pause()` antes de mostrar una capa superpuesta. La promesa se rechaza si falla la actualización que oculta los anuncios nativos. `resume()` espera a que se estabilice el área visible antes de volver a mostrar los anuncios que correspondan. `invalidateLayout()` tampoco se resuelve hasta que se haya ocultado la posición anterior.
 
 ## API
 
@@ -179,7 +179,11 @@ const feed = await NativeAdFeed.create({
 
 Durante el desarrollo, utilice `isTesting: true` para solicitar los anuncios de prueba de Google. En la versión de producción, proporcione su identificador del bloque de anuncios nativo en `adId`. Omita `isTesting` o establezca su valor en `false`. Las instantáneas están disponibles en ambos modos. Esta opción solo está disponible en Android.
 
-### Evita que los anuncios se superpongan a las barras de la aplicación
+WebView Native UI Engine captura la imagen del anuncio y alterna entre ella y la vista nativa. Cada espacio publicitario tiene su propia proyección. Las imágenes se actualizan cuando se vuelve a cargar el anuncio o cambia su diseño. Al pausar, separar o destruir el feed, las proyecciones correspondientes se ocultan o se eliminan.
+
+En los anuncios con vídeo o fondo translúcido, la vista nativa sigue la posición del anuncio durante el desplazamiento. También lo hace si la captura no está disponible, aún no está lista o supera las dimensiones permitidas. Las vistas nativas del SDK gestionan las interacciones con el anuncio. Las capturas no reenvían clics ni generan impresiones artificiales.
+
+## Evita que los anuncios se superpongan a las barras de la aplicación
 
 Los anuncios nativos se dibujan por encima de la WebView. Por eso, elementos como una cabecera translúcida o una barra de pestañas flotante no ocultan los anuncios cuando el contenido de la página se desplaza por debajo. Pasa `visibleArea` para recortar todos los anuncios del feed al área visible entre esas barras. En cada actualización de posición se lee esa área en píxeles CSS. Si un anuncio queda completamente fuera de ella, se oculta. Esto funciona tanto con el posicionamiento por JavaScript como con el seguimiento mediante `scrollElement` en iOS. En Android, configurar `visibleArea` desactiva las instantáneas de desplazamiento para mantener actualizado el recorte.
 
@@ -193,11 +197,7 @@ const feed = await NativeAdFeed.create({
     const bar = document.querySelector('ion-tab-bar')?.getBoundingClientRect();
     const alongBottom = bar && bar.width > bar.height && bar.top > window.innerHeight / 2;
     const bottom = alongBottom ? bar.top : window.innerHeight;
-    return { x: 0, y: top, width: window.innerWidth, height: bottom - top };
+    return { x: 0, y: top, width: window.innerWidth, height: Math.max(0, bottom - top) };
   },
 });
 ```
-
-WebView Native UI Engine captura la imagen del anuncio y alterna entre ella y la vista nativa. Cada espacio publicitario tiene su propia proyección. Las imágenes se actualizan cuando se vuelve a cargar el anuncio o cambia su diseño. Al pausar, separar o destruir el feed, las proyecciones correspondientes se ocultan o se eliminan.
-
-En los anuncios con vídeo o fondo translúcido, la vista nativa sigue la posición del anuncio durante el desplazamiento. También lo hace si la captura no está disponible, aún no está lista o supera las dimensiones permitidas. Las vistas nativas del SDK gestionan las interacciones con el anuncio. Las capturas no reenvían clics ni generan impresiones artificiales.

@@ -1,13 +1,13 @@
 ---
 title: "Uso básico"
-sourceRevision: "9d2289cb7ec1bce1f452e28fdcfa80ceb08504b259c2943821998f38d9818f19"
+sourceRevision: "2aba01f7d0e82cf3a4fc75ba854212d2ed4a202e5a09a1aba35115552a6f7648"
 ---
 Realiza esta llamada después de la [instalación](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/readme#installation).
 
 > Para aquellos artículos cuya altura variable ya se conoce de antemano.
 
 - Demo: https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/simple
-- Fuente: https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.8/projects/demo/src/app/scroll-strategies/pages/scroll-simple
+- Fuente: https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.11/projects/demo/src/app/scroll-strategies/pages/scroll-simple
 
 Déle al viewport una altura definida en el CSS global:
 

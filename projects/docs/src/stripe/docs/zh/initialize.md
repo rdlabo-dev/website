@@ -2,7 +2,7 @@
 title: "在项目中初始化"
 code: []
 scrollActiveLine: []
-sourceRevision: "d7ca26ea71b09df6d4005393881d2305fc4ffb08b792fe7f35edc44086ea8aa5"
+sourceRevision: "afeacc834bfd0c6be9487c8d40c7a7eb1c1dd6b89ffe346cfa921cde06920888"
 ---
 导入 `Stripe`，然后使用[可发布密钥](https://dashboard.stripe.com/apikeys)调用 `initialize`。每个 JavaScript 运行时只需初始化一次，并须在创建或展示任何支付界面前完成。
 
@@ -77,7 +77,7 @@ await Stripe.createPaymentSheet({
 });
 ```
 
-对 `createPaymentFlow` 使用相同配置。`Info.plist` 中的自定义方案、`returnURL` 中的方案和监听器检查的 URL 必须匹配。可用的付款方式还取决于 Intent、币种、国家或地区、Stripe 账户、Dashboard 配置及 Stripe SDK 的支持情况。
+对 `createPaymentFlow` 和 `EmbeddedPaymentElement.create()` 使用相同配置。`Info.plist` 中的自定义方案、`returnURL` 中的方案和监听器检查的 URL 必须匹配。可用的付款方式还取决于 Intent、币种、国家或地区、Stripe 账户、Dashboard 配置及 Stripe SDK 的支持情况。
 
 ### handleURLCallback
 

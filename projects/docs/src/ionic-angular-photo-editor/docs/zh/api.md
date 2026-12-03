@@ -1,8 +1,8 @@
 ---
 title: "API"
-sourceRevision: "5f74cb85b9aa62aaadfda42ab457b47ea4b26ca639d9f6798715bf267cc14f5c"
+sourceRevision: "afbaf6da0a576a9c694bb1a64237764365cc95bc8573e710c950cebd56aa9be3"
 ---
-关于`@rdlabo/ionic-angular-photo-editor` v22.0.8 所导出的公共入口点的参考信息。可以从其专用的次级入口点导入各种组件、服务以及可选功能。
+关于`@rdlabo/ionic-angular-photo-editor` v22.0.11 所导出的公共入口点的参考信息。可以从其专用的次级入口点导入各种组件、服务以及可选功能。
 
 ## 入口点
 

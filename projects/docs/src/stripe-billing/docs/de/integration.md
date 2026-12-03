@@ -1,6 +1,6 @@
 ---
 title: "iOS-Abonnements mit Stripe Billing"
-sourceRevision: "1f8e25abf48586cb6e2bdde6a811593d3a61ca97aa92c5e0dbcd7a7cb9cf3799"
+sourceRevision: "36a8637cafdfea5e66e7065017b192ca27efc133986a61948d46e5e47d8ee502"
 ---
 # iOS-Abonnements mit Stripe Billing
 
@@ -11,7 +11,7 @@ Dieses Paket bindet das [experimentelle BillingSDK von Stripe](https://docs.stri
 Verwenden Sie den Swift Package Manager mit Capacitor 9 und iOS 16 oder neuer.
 
 ```sh
-npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0
 npx cap sync ios
 ```
 
@@ -146,4 +146,4 @@ Warten Sie vor jedem Benutzerwechsel auf den Abschluss von `reset`. Der Aufruf b
 
 ## Demo aus dem Repository ausprobieren
 
-Die [Angular-Demo für Billing](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/angular/README.md#billing-demo-on-ios) erstellt automatisch temporäre Testkunden und Zugangsdaten. Das [Demo-Backend](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/server/README.md#billing-demo-private-preview-test-mode-only) dient ausschließlich anonymen Tests. Produktive Apps müssen den angemeldeten Nutzer wie oben beschrieben einem Stripe Customer zuordnen. Die öffentlich verfügbaren Zugangsdaten der Demo eignen sich nicht für die Anmeldung in einer produktiven App.
+Die [Angular-Demo für Billing](https://github.com/capacitor-community/stripe/blob/v9.0.0/demo/angular/README.md#billing-demo-on-ios) erstellt automatisch temporäre Testkunden und Zugangsdaten. Das [Demo-Backend](https://github.com/capacitor-community/stripe/blob/v9.0.0/demo/server/README.md#billing-demo-private-preview-test-mode-only) dient ausschließlich anonymen Tests. Produktive Apps müssen den angemeldeten Nutzer wie oben beschrieben einem Stripe Customer zuordnen. Die öffentlich verfügbaren Zugangsdaten der Demo eignen sich nicht für die Anmeldung in einer produktiven App.

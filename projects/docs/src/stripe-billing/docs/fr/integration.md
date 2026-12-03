@@ -1,6 +1,6 @@
 ---
 title: "Abonnements iOS avec Stripe Billing"
-sourceRevision: "1f8e25abf48586cb6e2bdde6a811593d3a61ca97aa92c5e0dbcd7a7cb9cf3799"
+sourceRevision: "36a8637cafdfea5e66e7065017b192ca27efc133986a61948d46e5e47d8ee502"
 ---
 # Abonnements iOS avec Stripe Billing
 
@@ -11,7 +11,7 @@ Ce package donne accès au [BillingSDK expérimental de Stripe](https://docs.str
 Utilisez Swift Package Manager avec Capacitor 9 et iOS 16 ou ultérieur.
 
 ```sh
-npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0
 npx cap sync ios
 ```
 

@@ -5,10 +5,10 @@ scrollActiveLine: []
 ---
 ## Capacitor 9
 
-Capacitor 9 のアプリではプレリリース版をインストールし、ネイティブプロジェクトを同期します。
+Capacitor 9 のアプリでは AdMob 9.0.0 をインストールし、ネイティブプロジェクトを同期します。
 
 ```sh
-npm install --save-exact @capacitor-community/admob@9.0.0-0
+npm install --save-exact @capacitor-community/admob@9.0.0
 npx cap sync
 ```
 
@@ -16,7 +16,7 @@ Capacitor 8 を使い続ける場合は `npm install @capacitor-community/admob@
 
 Android では Google Mobile Ads Next-Gen 1.2.1 を使用し、API 26 以降が必要です。アプリから従来の依存関係 `com.google.android.gms:play-services-ads` を削除し、メディエーションアダプターが Next-Gen に対応しているか確認してください。Next-Gen SDK はアプリ全体のミュートや音量調整に対応していません。Android でプラグインのミュート・音量メソッドを呼び出すと、再生音は変わらず Promise が解決します。iOS は Google Mobile Ads 13.13.0 を使用します。
 
-このプレリリースは WebView Native UI Engine 1.0.11 に固定されています。Engine が Capacitor 8 対応を宣言しているため、Capacitor 9 では npm の既定の設定でプラグインをインストールすると peer 依存関係の警告が表示されます。peer 依存関係を厳密に検証するプロジェクトでは、アプリ側で依存関係を上書きする必要があります。
+AdMob 9.0.0 は WebView Native UI Engine 1.x の 1.2.0 以降を使用します。Engine 1.2.0 は Capacitor 9 に対応しています。`9.0.0-0` のテスト時に Engine の peer 依存関係 `@capacitor/core` を npm の `overrides` に追加した場合は、アップグレード時にその項目を削除してください。CocoaPods を使う場合は [Engine のローカル Pod の設定](/docs/configuration#cocoapods)に従ってください。
 
 ## 8.2.0 の変更点
 

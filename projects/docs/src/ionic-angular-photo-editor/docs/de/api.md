@@ -1,8 +1,8 @@
 ---
 title: "API"
-sourceRevision: "5f74cb85b9aa62aaadfda42ab457b47ea4b26ca639d9f6798715bf267cc14f5c"
+sourceRevision: "afbaf6da0a576a9c694bb1a64237764365cc95bc8573e710c950cebd56aa9be3"
 ---
-Referenz für die von `@rdlabo/ionic-angular-photo-editor` v22.0.8 exportierten öffentlichen Einstiegspunkte. Importieren Sie Komponenten, Services und optionale Implementierungen über ihre jeweiligen sekundären Einstiegspunkte.
+Referenz für die von `@rdlabo/ionic-angular-photo-editor` v22.0.11 exportierten öffentlichen Einstiegspunkte. Importieren Sie Komponenten, Services und optionale Implementierungen über ihre jeweiligen sekundären Einstiegspunkte.
 
 ## Einstiegspunkte
 

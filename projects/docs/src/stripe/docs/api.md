@@ -4,7 +4,9 @@ code: []
 scrollActiveLine: []
 ---
 
-Reference generated from the public API metadata for `@capacitor-community/stripe` v9.0.0-0. Platform limits, inherited option fields, result listener lifecycle, and server responsibilities are documented on the method pages.
+Reference generated from the public API metadata for `@capacitor-community/stripe` v9.0.0. Platform limits, inherited option fields, result listener lifecycle, and server responsibilities are documented on the method pages.
+
+For the exported `EmbeddedPaymentElement.create()` helper and its mounted `confirm()` and `destroy()` methods, see [Embedded Payment Element](/docs/embedded-payment-element).
 
 ## Methods
 
@@ -42,7 +44,7 @@ Reference generated from the public API metadata for `@capacitor-community/strip
 
 ### Inherited PaymentSheet and PaymentFlow options
 
-`CreatePaymentSheetOption` and `CreatePaymentFlowOption` extend the exported `BasePaymentOption`. The docgen metadata does not expand inherited fields, so they are listed here explicitly.
+`CreatePaymentSheetOption` and `CreatePaymentFlowOption` extend the exported `BasePaymentOption`. The table summarizes the inherited fields.
 
 | Property | Type | Platform / purpose |
 | --- | --- | --- |
@@ -59,7 +61,7 @@ Reference generated from the public API metadata for `@capacitor-community/strip
 | `merchantDisplayName` | `string` | PaymentSheet merchant name |
 | `returnURL` | `string` | iOS redirect-based authentication |
 | `allowsDelayedPaymentMethods` | `boolean` | iOS and Android delayed payment methods; default `false` |
-| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | Android |
+| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | iOS / Android |
 | `style` | `'alwaysLight' \| 'alwaysDark'` | iOS |
 | `withZipCode` | `boolean` | Web |
 | `currencyCode` | `string` | Google Pay with native SetupIntent |
@@ -70,11 +72,15 @@ These are optional fields. See [PaymentSheet](/docs/payment-sheet) and [PaymentF
 
 !::StripeURLHandlingOptions::
 
+!::EmbeddedPaymentElementState::
+
 !::CreatePaymentSheetOption::
 
 !::CreatePaymentFlowOption::
 
 !::CreateApplePayOption::
+
+!::UpdateApplePaySheetOption::
 
 !::CreateGooglePayOption::
 
@@ -115,6 +121,8 @@ These are optional fields. See [PaymentSheet](/docs/payment-sheet) and [PaymentF
 !::PaymentSheetEventsEnum::
 
 !::PaymentFlowEventsEnum::
+
+!::EmbeddedPaymentElementEventsEnum::
 
 !::ApplePayEventsEnum::
 

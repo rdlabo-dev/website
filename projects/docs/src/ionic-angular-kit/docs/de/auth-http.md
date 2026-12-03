@@ -1,6 +1,6 @@
 ---
 title: "Authentifizierung und HTTP"
-sourceRevision: "a31df991bbcec0a93dc5c46e8686130a85b7d4665aa2915ccac65dcbdfe4f58b"
+sourceRevision: "db12645e577faced6ffd2233b5e6ba1cc3d11a62239d51bc0f4840ccfdd25897"
 ---
 ## Zugriffsberechtigungen
 
@@ -94,7 +94,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Automatische Wiederholungsversuche sind auf `GET`, `HEAD`, `OPTIONS` oder Anfragen mit einem `Idempotency-Key` beschränkt. Gewöhnliche Schreibanfragen werden niemals automatisch wiederholt. Wiederholungsversuche betreffen die vorübergehenden Statuswerte `0`, `408`, `429`, `502`, `503` und `504` und berücksichtigen `Retry-After`.
+Automatische Wiederholungsversuche sind auf `GET`, `HEAD`, `OPTIONS` oder Anfragen mit einem `Idempotency-Key` beschränkt. Gewöhnliche Schreibanfragen werden niemals automatisch wiederholt. Wiederholungsversuche betreffen die vorübergehenden Statuswerte `0`, `408`, `429`, `502`, `503` und `504` und berücksichtigen `Retry-After`. Überschreitet die angeforderte Wartezeit die Timergrenze der Plattform (2.147.483.647 ms, etwa 24,9 Tage), beendet der Interceptor die Wiederholungsversuche und behandelt den Fehler wie üblich. Sind die Voraussetzungen für `offlineFallback` erfüllt, erhält diese Funktion den Fehler mit dem ursprünglichen Header und kann eine alternative Antwort zurückgeben. Andernfalls wird der Fehler an den Aufrufer weitergegeben.
+
+Bei Schreibanfragen mit Schlüssel liefert `isWriteOutcomeUnknown(error)` den Wert true, wenn die Antwort verloren geht, eine Zeitüberschreitung auftritt oder der Server einen Fehler meldet. Das gilt auch, wenn ein späterer Versuch einen anderen HTTP-Status liefert. Verwenden Sie bei einer Wiederholung den ursprünglichen Schlüssel und dieselben Nutzdaten.
 
 Wenn Offline-Unterstützung aktiviert ist, registrieren Sie `offlineInterceptor` vor `kitAuthInterceptor`. Der lokale Modus verhindert dann die Erzeugung von Zugangsdaten und den Netzwerktransport, während eine passende Leserichtlinie das bereichsgebundene Replikat bereitstellen darf.
 

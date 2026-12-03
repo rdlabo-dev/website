@@ -1,11 +1,11 @@
 ---
 title: "IonContent"
-sourceRevision: "ebb359ac8f98f6ec79ac0c20cdc4afe424ada60b4dc517a877428cf1a7ee655f"
+sourceRevision: "64492f4e7015a7e3b8581b63750ff420f13899f1b6325b2db2c850ddfe36f59a"
 ---
 Añade al contenido de Ionic cabeceras que respondan al desplazamiento. Sigue primero los pasos de [instalación](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/readme#installation) e importa el CSS del paquete de forma global. En [Área segura](https://docs.rdlabo.dev/projects/ionic-angular-scroll-header/docs/safe-area) se explican las cabeceras que se ocultan en el área segura y las cabeceras nativas que permanecen visibles.
 
 - Demo: https://rdlabo-ionic-angular-library.netlify.app/main/scroll-header
-- Fuente: https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/demo/src/app/scroll-header/scroll-header.page.html
+- Fuente: https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/demo/src/app/scroll-header/scroll-header.page.html
 
 ```ts
 import { Component } from '@angular/core';

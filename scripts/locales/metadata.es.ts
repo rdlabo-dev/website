@@ -1,5 +1,8 @@
 /** Spanish translations keyed by the exact English manifest text. */
 export const METADATA_ES: Readonly<Record<string, string>> = {
+  'Embedded Payment Element': 'Embedded Payment Element',
+  'Embed the native payment method selector in an iOS or Android order screen and confirm payment from your own button.':
+    'Integra el selector nativo de métodos de pago en la pantalla de pedido de iOS o Android y confirma el pago desde tu propio botón.',
   '2026-08-25': '2026-08-25',
   '2026-09-06': '2026-09-06',
   '2026-09-10': '2026-09-10',

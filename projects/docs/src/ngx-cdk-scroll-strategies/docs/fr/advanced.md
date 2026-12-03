@@ -1,13 +1,13 @@
 ---
 title: "Utilisation avancée"
-sourceRevision: "de98eb1868a000ad2cff5584c3bb1ffc9bd699a211759130fe7d6af1f0fea6be"
+sourceRevision: "b3e16888d18be980391532beb9626121ab5a56ce09e841290a23ddb946aa840c"
 ---
 Faites-le après l’[installation](/docs/readme#installation). Réutilisez le viewport, les importations CDK, `trackBy` et les règles du modèle de tailles de [Utilisation simple](/docs/simple). Remplacez les valeurs `itemSize` connues par les hauteurs mesurées.
 
 > Mesurez chaque élément de défilement dans un composant distinct, puis écrivez le résultat dans le modèle de tailles qui alimente `[itemDynamicSizes]`.
 
 - Démonstration : https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/advanced
-- Code source : https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.8/projects/demo/src/app/scroll-strategies/pages/scroll-advanced
+- Code source : https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.11/projects/demo/src/app/scroll-strategies/pages/scroll-advanced
 
 Conservez un cache de mesures indexé par `trackId`. Après le rendu de l’élément, lisez sa hauteur et mettez le cache à jour. Un `computed` parent transforme les éléments en `itemDynamicSize[]`, en utilisant le cache lorsqu’il est disponible et une estimation temporaire jusqu’à la première mesure :
 

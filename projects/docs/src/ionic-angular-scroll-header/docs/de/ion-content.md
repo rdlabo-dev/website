@@ -1,11 +1,11 @@
 ---
 title: "IonContent"
-sourceRevision: "ebb359ac8f98f6ec79ac0c20cdc4afe424ada60b4dc517a877428cf1a7ee655f"
+sourceRevision: "64492f4e7015a7e3b8581b63750ff420f13899f1b6325b2db2c850ddfe36f59a"
 ---
 Binden Sie scrollabhängige Header an Ionic-Inhalte an. Verwenden Sie dies nach der [Installation](/docs/readme#installation) und importieren Sie zuvor das Paket-CSS global. Verborgene Safe-Area-Header und dauerhaft sichtbare native Header werden unter [Safe Area](/docs/safe-area) beschrieben.
 
 - Demo: https://rdlabo-ionic-angular-library.netlify.app/main/scroll-header
-- Quellcode: https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/demo/src/app/scroll-header/scroll-header.page.html
+- Quellcode: https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/demo/src/app/scroll-header/scroll-header.page.html
 
 ```ts
 import { Component } from '@angular/core';

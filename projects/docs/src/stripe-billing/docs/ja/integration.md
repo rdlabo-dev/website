@@ -11,7 +11,7 @@ title: Stripe Billing で iOS のサブスクリプションを実装する
 Capacitor 9 と iOS 16 以降で Swift Package Manager を使用します。
 
 ```sh
-npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0
 npx cap sync ios
 ```
 
@@ -146,4 +146,4 @@ async function signOutBilling(): Promise<void> {
 
 ## リポジトリのデモを試す
 
-[Angular Billing デモ](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/angular/README.md#billing-demo-on-ios)は、一時的なテスト用の顧客と認証情報を自動で作成します。[デモ用バックエンド](https://github.com/capacitor-community/stripe/blob/v9.0.0-0/demo/server/README.md#billing-demo-private-preview-test-mode-only)は匿名で使えるテスト専用の環境です。本番では先に説明したように、認証した利用者と Customer の対応をサーバーで管理してください。公開デモの認証情報は本番のログインには使用できません。
+[Angular Billing デモ](https://github.com/capacitor-community/stripe/blob/v9.0.0/demo/angular/README.md#billing-demo-on-ios)は、一時的なテスト用の顧客と認証情報を自動で作成します。[デモ用バックエンド](https://github.com/capacitor-community/stripe/blob/v9.0.0/demo/server/README.md#billing-demo-private-preview-test-mode-only)は匿名で使えるテスト専用の環境です。本番では先に説明したように、認証した利用者と Customer の対応をサーバーで管理してください。公開デモの認証情報は本番のログインには使用できません。

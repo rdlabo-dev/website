@@ -4,7 +4,9 @@ code: []
 scrollActiveLine: []
 ---
 
-`@capacitor-community/stripe` v9.0.0-0 の公開 API メタデータから生成したリファレンスです。プラットフォームの制限、継承されるオプションフィールド、結果リスナーのライフサイクル、サーバーの責務は各メソッドページで説明しています。
+`@capacitor-community/stripe` v9.0.0 の公開 API メタデータから生成したリファレンスです。プラットフォームの制限、継承されるオプションフィールド、結果リスナーのライフサイクル、サーバーの責務は各メソッドページで説明しています。
+
+エクスポートされる `EmbeddedPaymentElement.create()` と、マウント後の `confirm()` および `destroy()` の使い方は [Embedded Payment Element](/docs/embedded-payment-element) を参照してください。
 
 ## メソッド
 
@@ -28,7 +30,7 @@ scrollActiveLine: []
 
 ### PaymentSheet と PaymentFlow が継承するオプション
 
-`CreatePaymentSheetOption` と `CreatePaymentFlowOption` は、公開されている `BasePaymentOption` を拡張します。docgen のメタデータは継承フィールドを展開しないため、ここに明示します。
+`CreatePaymentSheetOption` と `CreatePaymentFlowOption` は、公開されている `BasePaymentOption` を拡張します。次の表に継承フィールドをまとめます。
 
 | プロパティ | 型 | プラットフォーム／用途 |
 | --- | --- | --- |
@@ -45,7 +47,7 @@ scrollActiveLine: []
 | `merchantDisplayName` | `string` | PaymentSheet の加盟店名 |
 | `returnURL` | `string` | iOS のリダイレクト認証 |
 | `allowsDelayedPaymentMethods` | `boolean` | iOS と Android の遅延型の支払い方法。既定値 `false` |
-| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | Android |
+| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | iOS / Android |
 | `style` | `'alwaysLight' \| 'alwaysDark'` | iOS |
 | `withZipCode` | `boolean` | Web |
 | `currencyCode` | `string` | ネイティブ SetupIntent の Google Pay |
@@ -54,9 +56,13 @@ scrollActiveLine: []
 
 <!-- !::StripeInitializationOptions:: -->
 <!-- !::StripeURLHandlingOptions:: -->
+
+<!-- !::EmbeddedPaymentElementState:: -->
 <!-- !::CreatePaymentSheetOption:: -->
 <!-- !::CreatePaymentFlowOption:: -->
 <!-- !::CreateApplePayOption:: -->
+
+<!-- !::UpdateApplePaySheetOption:: -->
 <!-- !::CreateGooglePayOption:: -->
 <!-- !::PaymentSummaryItem:: -->
 <!-- !::DefaultBillingDetails:: -->
@@ -81,5 +87,7 @@ scrollActiveLine: []
 
 <!-- !::PaymentSheetEventsEnum:: -->
 <!-- !::PaymentFlowEventsEnum:: -->
+
+<!-- !::EmbeddedPaymentElementEventsEnum:: -->
 <!-- !::ApplePayEventsEnum:: -->
 <!-- !::GooglePayEventsEnum:: -->

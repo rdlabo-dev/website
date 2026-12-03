@@ -1,6 +1,6 @@
 ---
 title: "Primeros pasos"
-sourceRevision: "a1d101515bda4cbd14b6e243001ea8f7742d339813003b87c20ab9de71203545"
+sourceRevision: "c99ebb703044cf6854453c7bf499a2e800f2c5827bee0dc3efb83b9e87a7afad"
 ---
 # @rdlabo/ionic-angular-photo-editor
 
@@ -98,7 +98,7 @@ Se deben importar componentes y servicios únicamente desde su punto de entrada.
 | Cosechar y editar en un modal.          | [Photo Editor](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/editor)                                             |
 | Navegue entre las imágenes en un modal.          | [Photo Viewer](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/viewer)                                             |
 | Sobreescribir los colores del editor            | [Tema](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/theme)                                                     |
-| Actualización desde una versión anterior.   | [Guía de migración](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/docs/migration.md#rdlaboionic-angular-photo-editor) |
+| Actualización desde una versión anterior.   | [Guía de migración](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/docs/migration.md#rdlaboionic-angular-photo-editor) |
 
 <!-- rdlabo-docs-omit -->
 

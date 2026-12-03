@@ -1,11 +1,11 @@
 ---
 title: "Virtual Scroll"
-sourceRevision: "1e1ce356aa8493ea86422b4277256885fddce87d5fad87ecc98c54e5895046fd"
+sourceRevision: "6aee3e937181433a5bf2504238e6a0e132005a0fe4508507859a489a61a1076f"
 ---
 Erweitern Sie einen vorhandenen virtuellen CDK-Scroll-Viewport um scrollabhängige Header. Beginnen Sie mit [IonContent](/docs/ion-content) für das Header-/Safe-Area-Muster und ersetzen Sie anschließend den Scroll-Host durch einen Viewport. Verwenden Sie dies nach der [Installation](/docs/readme#installation).
 
 - Demo: https://rdlabo-ionic-angular-library.netlify.app/main/virtual-scroll-header
-- Quellcode: https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/demo/src/app/virtual-scroll-header/virtual-scroll-header.page.html
+- Quellcode: https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/demo/src/app/virtual-scroll-header/virtual-scroll-header.page.html
 
 ```ts
 import { Component } from '@angular/core';

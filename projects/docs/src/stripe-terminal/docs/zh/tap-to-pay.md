@@ -2,11 +2,11 @@
 title: "Tap to Pay"
 code: ["tap-to-pay/tap-to-pay.ts.md"]
 scrollActiveLine: [{"id":"","activeLine":{"tap-to-pay.ts":[1,1]}},{"id":"平台前提条件","activeLine":{"tap-to-pay.ts":[1,1]}},{"id":"配置顺序","activeLine":{"tap-to-pay.ts":[8,11]}},{"id":"检查账户关联状态","activeLine":{"tap-to-pay.ts":[11,16]}},{"id":"交互界面配置","activeLine":{"tap-to-pay.ts":[16,23]}},{"id":"发现并连接","activeLine":{"tap-to-pay.ts":[23,36]}},{"id":"限制","activeLine":{"tap-to-pay.ts":[1,1]}}]
-sourceRevision: "8556798bf4b6fcb66bd44b1bfb878f2f71b8f7ba87fe0e112750960a96a12c15"
+sourceRevision: "5690bcb9ee160c1f7f0a831cd15a22f012716d346e5d54e8a6fa37d6d0818921"
 ---
 Tap to Pay 功能可以在兼容的手机或平板电脑上进行非接触式支付，无需使用专门的卡片读取器。在完成[配置工作](https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/configuration)并获取有效的[连接令牌](https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/collect-a-payment)后，就可以使用`TerminalConnectTypes.TapToPay`了。
 
-官方演示在 [demo/angular](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/angular) 中展示了 Tap to Pay、Internet 和蓝牙连接的用法。
+官方演示在 [demo/angular](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/angular) 中展示了 Tap to Pay、Internet 和蓝牙连接的用法。
 
 ## 平台前提条件
 

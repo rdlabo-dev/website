@@ -673,7 +673,16 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'auth-http.md',
         'Guide',
         'ガイド',
-        { updatedAt: { en: '2026-11-09', ja: '2026-12-02', fr: '2026-11-09', de: '2026-11-09' } },
+        {
+          updatedAt: {
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            es: '2026-12-03',
+            zh: '2026-12-03',
+          },
+        },
       ),
       page(
         'Offline and Realtime',
@@ -684,11 +693,12 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'ガイド',
         {
           updatedAt: {
-            en: '2026-10-19',
-            ja: '2026-12-02',
-            fr: '2026-10-19',
-            de: '2026-10-19',
-            zh: '2026-12-02',
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            zh: '2026-12-03',
+            es: '2026-12-03',
           },
         },
       ),
@@ -713,12 +723,12 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
         localEnglishSource: true,
         updatedAt: {
-          en: '2026-11-09',
-          ja: '2026-12-02',
-          fr: '2026-11-09',
-          de: '2026-11-09',
-          zh: '2026-12-02',
-          es: '2026-12-02',
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          zh: '2026-12-03',
+          es: '2026-12-03',
         },
       }),
     ],
@@ -1964,6 +1974,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         ),
       },
       {
+        icon: 'sheet',
+        title: text('Embedded Payment Element', 'Embedded Payment Element'),
+        description: text(
+          'Embed the native payment method selector in an iOS or Android order screen and confirm payment from your own button.',
+          'iOS・Android の注文画面にネイティブの支払い方法セレクターを埋め込み、アプリのボタンで支払いを確定します。',
+        ),
+      },
+      {
         icon: 'wallet',
         title: text('Apple Pay', 'Apple Pay'),
         description: text(
@@ -2005,7 +2023,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
             'Configure @capacitor-community/stripe with a publishable key and platform settings before presenting PaymentSheet, Apple Pay, or Google Pay.',
             '@capacitor-community/stripeに公開可能キーと各Platformの設定を追加し、PaymentSheet、Apple Pay、Google Payを利用する準備をします。',
           ),
-          updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+          updatedAt: {
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            es: '2026-12-03',
+            zh: '2026-12-03',
+          },
         },
       ),
       page(
@@ -2021,7 +2046,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
       }),
       page('React', 'React', 'react', 'react.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+        updatedAt: {
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
+        },
       }),
       page(
         'Event Listeners',
@@ -2039,10 +2071,26 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'server-integration.md',
         'Learn',
         '学ぶ',
-        { updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' } },
+        {
+          updatedAt: {
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            es: '2026-12-03',
+            zh: '2026-12-03',
+          },
+        },
       ),
       page('Initialize', 'initialize', 'initialize', 'initialize.md', 'Methods', 'メソッド', {
-        updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
+        updatedAt: {
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
+        },
       }),
       page(
         'PaymentSheet',
@@ -2062,6 +2110,24 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       page('PaymentFlow', 'PaymentFlow', 'payment-flow', 'payment-flow.md', 'Methods', 'メソッド', {
         updatedAt: { en: '2026-10-05', ja: '2026-10-05', fr: '2026-10-05', de: '2026-10-05' },
       }),
+      page(
+        'Embedded Payment Element',
+        'Embedded Payment Element',
+        'embedded-payment-element',
+        'embedded-payment-element.md',
+        'Methods',
+        'メソッド',
+        {
+          updatedAt: {
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            es: '2026-12-03',
+            zh: '2026-12-03',
+          },
+        },
+      ),
       page('Apple Pay', 'Apple Pay', 'apple-pay', 'apple-pay.md', 'Methods', 'メソッド', {
         seoTitle: text(
           'Capacitor Stripe Apple Pay Integration | rdlabo',
@@ -2085,7 +2151,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
       }),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
-        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+        updatedAt: {
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
+        },
         localEnglishSource: true,
       }),
     ],
@@ -2143,7 +2216,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     ],
     pages: [
       page('Getting Started', 'はじめに', 'readme', 'readme.md', 'Quickstart', 'クイックスタート', {
-        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+        updatedAt: {
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
+        },
       }),
       page(
         'iOS subscription integration',
@@ -2153,7 +2233,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Guides',
         'ガイド',
         {
-          updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+          updatedAt: {
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            es: '2026-12-03',
+            zh: '2026-12-03',
+          },
         },
       ),
     ],
@@ -2215,7 +2302,16 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'configuration.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' } },
+        {
+          updatedAt: {
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            es: '2026-12-03',
+            zh: '2026-12-03',
+          },
+        },
       ),
       page(
         'Identity Verification Sheet',
@@ -2235,7 +2331,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         },
       ),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
-        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+        updatedAt: {
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
+        },
         localEnglishSource: true,
       }),
     ],
@@ -2305,7 +2408,16 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'configuration.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' } },
+        {
+          updatedAt: {
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            es: '2026-12-03',
+            zh: '2026-12-03',
+          },
+        },
       ),
       page(
         'Collect a Payment',
@@ -2334,11 +2446,25 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         },
       ),
       page('Tap to Pay', 'Tap to Pay', 'tap-to-pay', 'tap-to-pay.md', 'Guides', 'ガイド', {
-        updatedAt: { en: '2026-11-22', ja: '2026-12-02', fr: '2026-11-22', de: '2026-11-22' },
+        updatedAt: {
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
+        },
       }),
       page('API', 'API', 'api', 'api.md', 'Reference', 'リファレンス', {
         localEnglishSource: true,
-        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+        updatedAt: {
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
+        },
       }),
     ],
   },
@@ -2414,7 +2540,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
           'Install and configure @capacitor-community/admob to initialize Google Mobile Ads and display native ads in Capacitor apps on iOS and Android.',
           '@capacitor-community/admobを導入し、iOS・AndroidのCapacitorアプリでGoogle Mobile Adsを初期化してネイティブ広告を表示します。',
         ),
-        updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' },
+        updatedAt: {
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
+        },
       }),
       page(
         'Initialize',
@@ -2423,7 +2556,16 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'configuration.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: { en: '2026-12-01', ja: '2026-12-01', fr: '2026-12-01', de: '2026-12-01' } },
+        {
+          updatedAt: {
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            es: '2026-12-03',
+            zh: '2026-12-03',
+          },
+        },
       ),
       page('Consent', '同意管理', 'consent', 'consent.md', 'Guides', 'ガイド', {
         updatedAt: { en: '2026-10-05', ja: '2026-10-05', fr: '2026-10-05', de: '2026-10-05' },
@@ -2432,7 +2574,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         updatedAt: text('2026-09-06', '2026-09-06'),
       }),
       page('Banner Ads', 'バナー広告', 'banner', 'banner.md', 'Ad formats', '広告フォーマット', {
-        updatedAt: { en: '2026-11-22', ja: '2026-11-22', fr: '2026-11-22', de: '2026-11-22' },
+        updatedAt: {
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
+        },
       }),
       page(
         'Native Ads',
@@ -2443,12 +2592,12 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '広告フォーマット',
         {
           updatedAt: {
-            en: '2026-12-01',
-            ja: '2026-12-01',
-            fr: '2026-12-01',
-            de: '2026-12-01',
-            es: '2026-12-02',
-            zh: '2026-12-02',
+            en: '2026-12-03',
+            ja: '2026-12-03',
+            fr: '2026-12-03',
+            de: '2026-12-03',
+            es: '2026-12-03',
+            zh: '2026-12-03',
           },
         },
       ),
@@ -2494,12 +2643,12 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       }),
       page('Migration', '移行', 'migration', 'migration.md', 'Guides', 'ガイド', {
         updatedAt: {
-          en: '2026-12-01',
-          ja: '2026-12-01',
-          fr: '2026-12-01',
-          de: '2026-12-01',
-          es: '2026-12-02',
-          zh: '2026-12-02',
+          en: '2026-12-03',
+          ja: '2026-12-03',
+          fr: '2026-12-03',
+          de: '2026-12-03',
+          es: '2026-12-03',
+          zh: '2026-12-03',
         },
       }),
     ],

@@ -2,9 +2,9 @@
 title: "API"
 code: []
 scrollActiveLine: []
-sourceRevision: "954c71068d6a9683d847423cdc724b3a17cdf6c7fc1401d6989e65f22a2f88a2"
+sourceRevision: "91a6a13ee6edb328136f1d3cec2556c99013e5a7ccda510168bae4f266e47a53"
 ---
-`@capacitor-community/stripe-terminal` v9.0.0-0 参考文档。各平台支持的连接类型和 Tap to Pay API 见[配置](/docs/configuration)。
+`@capacitor-community/stripe-terminal` v9.0.0 参考文档。各平台支持的连接类型和 Tap to Pay API 见[配置](/docs/configuration)。
 
 ## 方法
 

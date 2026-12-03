@@ -1,12 +1,12 @@
 ---
 title: "Native Ads"
-sourceRevision: "8d030867fc679a87a306193b2bd883afa7e3ca628a534f6a168d9e877ce4e580"
+sourceRevision: "0cba119a0d21f8785835c3a4d8506032e824c1bf7de08cc7a8cc8da3803b6034"
 ---
 # Native Ads
 
 Les annonces natives sont affichées à l’aide de vues du Google Mobile Ads SDK gérées par ce plugin. Votre application réserve un emplacement HTML et fournit une clé stable ; elle n’implémente pas de `NativeAdView` en Kotlin ou Swift et n’affiche pas les éléments de l’annonce en JavaScript.
 
-Native Ads est disponible sur iOS et Android. Le défilement virtuel n’est pas encore pris en charge. Une annonce native est placée au-dessus de la WebView : un geste de déplacement commencé sur l’annonce peut donc ne pas parvenir au conteneur de défilement de la WebView. L’implémentation met à jour les coordonnées de la vue superposée pendant le défilement de la WebView, mais cela ne résout pas le problème initial d’acheminement du geste.
+Native Ads prend en charge les flux défilants sur iOS et Android. Sur Android, faire glisser le doigt depuis une annonce fait défiler la WebView. Sur iOS, passez l’[élément de défilement](#conteneur-de-défilement-ios) du flux pour activer ce geste. Le SDK Google gère les appuis sur les annonces sur les deux plateformes. L’intégration avec le défilement virtuel reste expérimentale et n’est pas prise en charge.
 
 Les navigateurs et les PWA ne sont pas pris en charge. `NativeAdFeed.create()` rejette la Promise au lieu de laisser un emplacement publicitaire vide.
 
@@ -121,7 +121,7 @@ await modal.onDidDismiss();
 nativeAds.resume();
 ```
 
-Appelez `destroy()` lorsque vous quittez un écran. Attendez la résolution de `pause()` avant de présenter une vue superposée ; la Promise est rejetée si la mise à jour native de masquage échoue. `resume()` attend que la zone d’affichage se stabilise avant de réafficher les emplacements admissibles. De même, `invalidateLayout()` ne se résout qu’une fois l’ancien placement masqué.
+Appelez `destroy()` lorsque vous quittez un écran. Sur iOS, le remplacement du document principal de la WebView libère également les sessions d’annonces natives du document précédent. Créez un nouveau flux dans le nouveau document. Attendez la résolution de `pause()` avant de présenter une vue superposée ; la Promise est rejetée si la mise à jour native de masquage échoue. `resume()` attend que la zone d’affichage se stabilise avant de réafficher les emplacements admissibles. De même, `invalidateLayout()` ne se résout qu’une fois l’ancien placement masqué.
 
 ## API
 
@@ -179,7 +179,11 @@ const feed = await NativeAdFeed.create({
 
 Utilisez `isTesting: true` pendant le développement pour demander les annonces de test de Google. En production, indiquez l’identifiant de votre bloc d’annonces natives dans `adId` et omettez `isTesting` ou définissez-le à `false`. Les instantanés sont disponibles dans les deux modes. Cette option est prise en charge uniquement sur Android.
 
-### Éviter le chevauchement des annonces et des barres de l’application
+WebView Native UI Engine gère la capture des instantanés et le basculement entre l’image et la vue native. Chaque emplacement publicitaire dispose de sa propre projection. Les images sont actualisées lorsque l’annonce est rechargée ou que sa mise en page change ; la mise en pause, le détachement ou la destruction du flux masque ou supprime les projections correspondantes.
+
+Les créations vidéo et les arrière-plans translucides conservent le suivi natif. Si un instantané est indisponible, n’est pas prêt ou dépasse les dimensions prises en charge, la vue native continue de suivre le défilement. Les vues du SDK natif traitent les interactions publicitaires ; les instantanés ne transmettent pas les clics et ne génèrent pas d’impressions artificielles.
+
+## Éviter le chevauchement des annonces et des barres de l’application
 
 Les annonces natives sont dessinées au-dessus de la WebView. Un en-tête translucide ou une barre d’onglets flottante sous lesquels défile la page ne les recouvrent donc pas. Avec `visibleArea`, limitez chaque annonce du flux à la partie de la fenêtre comprise entre ces barres. Cette zone, exprimée en pixels CSS, est lue à chaque mise à jour du placement. Une annonce entièrement en dehors de la zone est masquée. Ce réglage fonctionne avec le placement JavaScript et le suivi iOS par `scrollElement`. Sur Android, définir `visibleArea` désactive les instantanés de défilement afin de maintenir le découpage à jour.
 
@@ -193,11 +197,7 @@ const feed = await NativeAdFeed.create({
     const bar = document.querySelector('ion-tab-bar')?.getBoundingClientRect();
     const alongBottom = bar && bar.width > bar.height && bar.top > window.innerHeight / 2;
     const bottom = alongBottom ? bar.top : window.innerHeight;
-    return { x: 0, y: top, width: window.innerWidth, height: bottom - top };
+    return { x: 0, y: top, width: window.innerWidth, height: Math.max(0, bottom - top) };
   },
 });
 ```
-
-WebView Native UI Engine gère la capture des instantanés et le basculement entre l’image et la vue native. Chaque emplacement publicitaire dispose de sa propre projection. Les images sont actualisées lorsque l’annonce est rechargée ou que sa mise en page change ; la mise en pause, le détachement ou la destruction du flux masque ou supprime les projections correspondantes.
-
-Les créations vidéo et les arrière-plans translucides conservent le suivi natif. Si un instantané est indisponible, n’est pas prêt ou dépasse les dimensions prises en charge, la vue native continue de suivre le défilement. Les vues du SDK natif traitent les interactions publicitaires ; les instantanés ne transmettent pas les clics et ne génèrent pas d’impressions artificielles.

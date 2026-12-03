@@ -1,11 +1,11 @@
 ---
 title: "Défilement virtuel"
-sourceRevision: "1e1ce356aa8493ea86422b4277256885fddce87d5fad87ecc98c54e5895046fd"
+sourceRevision: "6aee3e937181433a5bf2504238e6a0e132005a0fe4508507859a489a61a1076f"
 ---
 Ajoutez des en-têtes sensibles au défilement à un viewport de défilement virtuel CDK existant. Partez de [IonContent](/docs/ion-content) pour le modèle d’en-tête et de zone de sécurité, puis remplacez l’hôte du défilement par un viewport. Faites-le après l’[installation](/docs/readme#installation).
 
 - Démonstration : https://rdlabo-ionic-angular-library.netlify.app/main/virtual-scroll-header
-- Code source : https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/demo/src/app/virtual-scroll-header/virtual-scroll-header.page.html
+- Code source : https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/demo/src/app/virtual-scroll-header/virtual-scroll-header.page.html
 
 ```ts
 import { Component } from '@angular/core';

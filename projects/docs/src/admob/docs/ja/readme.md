@@ -6,24 +6,24 @@ scrollActiveLine: []
 
 ## 概要
 
-Capacitor 向けのコミュニティ製ネイティブ AdMob プラグインです。iOS と Android の Google Mobile Ads SDK をラップし、バナー、インタースティシャル、リワード、リワード付きインタースティシャル、アプリ起動時広告を表示できます。Google User Messaging Platform（UMP）による同意と、iOS の App Tracking Transparency ヘルパーにも対応します。
+Capacitor 向けのコミュニティ製ネイティブ AdMob プラグインです。iOS と Android の Google Mobile Ads SDK をラップし、バナー、インタースティシャル、リワード、リワード付きインタースティシャル、アプリ起動時広告、フィード内のネイティブ広告を表示できます。Google User Messaging Platform（UMP）による同意と、iOS の App Tracking Transparency ヘルパーにも対応します。
 
 ## インストール
 
 このプラグインには Google Mobile Ads SDK が同梱されています。パッケージを入れたあと、AdMob の **アプリ** ID を AndroidManifest / Info.plist に追加します。アプリ ID と SKAdNetwork（Apple の広告コンバージョン ID）は Google の Get started（[Android](https://developers.google.com/admob/android/quick-start?hl=ja) / [iOS](https://developers.google.com/admob/ios/quick-start?hl=ja)）を見てください。Mobile Ads の依存関係を二重に足さないでください。
 
-プレリリース版 `9.0.0-0` は Capacitor 9、iOS 16 以降、Android API 26 以降に対応します。後続のプレリリースは `next` タグで配布されます。
+AdMob 9.0.0 は Capacitor 9、iOS 16 以降、Android API 26 以降に対応します。
 
 ```bash
-npm install --save-exact @capacitor-community/admob@9.0.0-0
+npm install --save-exact @capacitor-community/admob@9.0.0
 npx cap sync
 ```
 
-Capacitor 8 では `npm install @capacitor-community/admob@8` のあとに `npx cap sync` を実行します。Capacitor 7 では `@capacitor-community/admob@7` をインストールしてください。Android SDK の変更と Engine の peer 依存関係に関する警告は[移行ガイド](/docs/migration)を参照してください。
+Capacitor 8 では `npm install @capacitor-community/admob@8` のあとに `npx cap sync` を実行します。Capacitor 7 では `@capacitor-community/admob@7` をインストールしてください。Android SDK の変更と Engine 1.2 との互換性は[移行ガイド](/docs/migration)を参照してください。
 
 ### Google Mobile Ads SDK の版
 
-このプレリリースは Android で Google Mobile Ads Next-Gen **1.2.1**、iOS で Google Mobile Ads **13.13.0**（Swift Package Manager と CocoaPods）を使用します。バージョンを固定する理由は[移行ガイド](/docs/migration)を参照してください。
+AdMob 9.0.0 は Android で Google Mobile Ads Next-Gen **1.2.1**、iOS で Google Mobile Ads **13.13.0**（Swift Package Manager と CocoaPods）を使用します。バージョンを固定する理由は[移行ガイド](/docs/migration)を参照してください。
 
 ### Android の設定
 
@@ -137,6 +137,7 @@ async function startAdMob() {
 | 専用のリワード体験を提供する | リワード | [リワード広告](/docs/rewarded) |
 | 自然な遷移で報酬を提供する | リワード付きインタースティシャル | [リワード広告](/docs/rewarded) |
 | アプリ起動の体験を収益化する | アプリ起動時 | [App Open Ads](/docs/app-open) |
+| スクロールするフィード内に広告を表示する | Native Ads | [Native Ads](/docs/native-ads) |
 
 ## ドキュメント
 
@@ -146,10 +147,10 @@ async function startAdMob() {
 - [同意管理](/docs/consent) — プライバシー同意と iOS のトラッキング許可。
 - [テスト](/docs/testing) — デモ広告ユニット、テストデバイス、同意のテスト。
 - [バナー広告](/docs/banner) — バナーのオプション、ライフサイクル、イベント。
-- [Native Ads](/docs/native-ads) — フィード内の配置、スタイル、ライフサイクル、イベント。
+- [Native Ads](/docs/native-ads#アプリのバーと広告の重なりを防ぐ) — ヘッダーとタブバーの間だけにフィード広告を表示するには `visibleArea` を渡します。スロットを切り離したあと、その広告を解放するには `release(slotKey)` を呼び出します。
 - フルスクリーン広告:
   - [インタースティシャル広告](/docs/interstitial) — ロード、表示、複数準備。
   - [リワード広告](/docs/rewarded) — リワード動画、リワード付きインタースティシャル、サーバーサイド検証。
 - [App Open Ads](/docs/app-open) — フォアグラウンド遷移でのロードと表示。
 - [広告イベント](/docs/events) — 共通のライフサイクル、エラー、売上データ。
-- [移行ガイド](/docs/migration) — v8.2.0 およびそれ以前の版のアップグレード手順と動作変更。
+- [移行ガイド](/docs/migration) — Capacitor 9 のシステム要件と、旧バージョンのプラグインからの変更点。

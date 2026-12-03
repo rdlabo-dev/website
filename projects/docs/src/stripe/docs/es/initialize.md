@@ -2,7 +2,7 @@
 title: "Inicialización en tu proyecto"
 code: []
 scrollActiveLine: []
-sourceRevision: "d7ca26ea71b09df6d4005393881d2305fc4ffb08b792fe7f35edc44086ea8aa5"
+sourceRevision: "afeacc834bfd0c6be9487c8d40c7a7eb1c1dd6b89ffe346cfa921cde06920888"
 ---
 Importa la biblioteca `Stripe` y llama a la función `initialize`, utilizando una [clave de publicación](https://dashboard.stripe.com/apikeys). Haga esto una vez durante el tiempo de ejecución del JavaScript, antes de crear o presentar cualquier interfaz de pago.
 
@@ -77,7 +77,7 @@ await Stripe.createPaymentSheet({
 });
 ```
 
-Usa la misma configuración con `createPaymentFlow`. Deben coincidir el esquema personalizado de `Info.plist`, el de `returnURL` y el de la URL que comprueba el listener. La disponibilidad de los métodos de pago también depende del Intent, la moneda, el país, la cuenta de Stripe, la configuración del Dashboard y la compatibilidad del SDK de Stripe.
+Usa la misma configuración con `createPaymentFlow` y `EmbeddedPaymentElement.create()`. Deben coincidir el esquema personalizado de `Info.plist`, el de `returnURL` y el de la URL que comprueba el listener. La disponibilidad de los métodos de pago también depende del Intent, la moneda, el país, la cuenta de Stripe, la configuración del Dashboard y la compatibilidad del SDK de Stripe.
 
 ### handleURLCallback
 

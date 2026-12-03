@@ -4,7 +4,7 @@ code: []
 scrollActiveLine: []
 ---
 
-Reference for `@capacitor-community/stripe-terminal` v9.0.0-0. Platform support for connection types and Tap to Pay APIs is documented in [Configuration](/docs/configuration).
+Reference for `@capacitor-community/stripe-terminal` v9.0.0. Platform support for connection types and Tap to Pay APIs is documented in [Configuration](/docs/configuration).
 
 ## Methods
 

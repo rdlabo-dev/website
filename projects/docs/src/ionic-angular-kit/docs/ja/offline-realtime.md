@@ -120,6 +120,8 @@ provideKitAuth(() => ({
 
 更新ポリシーはサーバーの応答に先立って `HttpResponse` を作ります。アプリ側では、応答を返す前に対応する操作を永続キューに登録してください。`enqueue()` は既定で UUID を生成します。操作を関連する別の処理と対応付ける場合や、新規作成した仮の識別子を直ちに送る場合は、固定の `commandId` を渡します。Kit は通信を再試行しても同じ ID を使います。
 
+フォアグラウンドから送った書き込みが既にサーバーに届いた可能性がある場合は、元のペイロードと元の `commandId` を使い、`serverCommitUnknown: true` を指定してキューに登録します。サーバーが再試行までの待ち時間を指定した場合は、再試行できる時刻を Unix エポックからのミリ秒数で `retryAt` に渡してください。Kit は書き込み結果が不明であることと再試行できる時刻を、楽観的更新と同じトランザクションで保存します。
+
 ```ts
 import type { OfflineGeneratedCommandLocator } from '@rdlabo/ionic-angular-kit/offline';
 

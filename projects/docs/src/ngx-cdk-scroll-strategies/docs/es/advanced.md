@@ -1,13 +1,13 @@
 ---
 title: "Uso avanzado"
-sourceRevision: "de98eb1868a000ad2cff5584c3bb1ffc9bd699a211759130fe7d6af1f0fea6be"
+sourceRevision: "b3e16888d18be980391532beb9626121ab5a56ce09e841290a23ddb946aa840c"
 ---
 Completa primero la [instalación](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/readme#installation). Reutiliza el viewport, las importaciones del CDK, `trackBy` y las reglas del modelo de tamaños descritos en [Uso básico](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/simple). Sustituye los valores conocidos de `itemSize` por las alturas medidas.
 
 > Mide cada elemento de la lista como componente independiente y guarda el resultado en el modelo de tamaños que utiliza `[itemDynamicSizes]`.
 
 - Demo: https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/advanced
-- Fuente: https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.8/projects/demo/src/app/scroll-strategies/pages/scroll-advanced
+- Fuente: https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.11/projects/demo/src/app/scroll-strategies/pages/scroll-advanced
 
 Mantenga un caché de medición basado en `trackId`. Después de que el elemento se renderice, lea su altura y actualice el caché. Un `computed` padre asigna los elementos a `itemDynamicSize[]`, utilizando el caché si está disponible, y una estimación temporal hasta que se realice la primera medición.
 

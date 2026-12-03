@@ -1,5 +1,8 @@
 /** Reviewed German translations keyed by the exact English manifest text. */
 export const METADATA_DE: Readonly<Record<string, string>> = {
+  'Embedded Payment Element': 'Embedded Payment Element',
+  'Embed the native payment method selector in an iOS or Android order screen and confirm payment from your own button.':
+    'Binden Sie die native Auswahl der Zahlungsmethode in die Bestellansicht unter iOS oder Android ein und bestätigen Sie die Zahlung über eine eigene Schaltfläche.',
   'Stripe Billing subscriptions for Capacitor apps on iOS.':
     'Stripe Billing-Abonnements für Capacitor-Apps unter iOS.',
   'Offer subscriptions with Stripe Billing on iOS':

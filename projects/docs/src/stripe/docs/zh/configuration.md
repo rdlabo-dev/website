@@ -2,12 +2,12 @@
 title: "平台配置"
 code: []
 scrollActiveLine: []
-sourceRevision: "29fac196c23b682dd4df54a3aaf1a5dd209f04893c915ae35ac14f89b0d891fc"
+sourceRevision: "0a58f43121be9deef0c055188da8782ae1c1a4b66b0624e3493bf20ae4bcc19d"
 ---
 安装 `@capacitor-community/stripe` 并同步原生项目。Capacitor 9 会自动注册插件，无需编辑 `MainActivity` 或手动调用 `registerPlugin`。
 
 ```bash
-npm install --save-exact @capacitor-community/stripe@9.0.0-0
+npm install --save-exact @capacitor-community/stripe@9.0.0
 npx cap sync
 ```
 
@@ -20,6 +20,8 @@ npx cap sync
 | Capacitor               | 9       |
 | iOS                     | 16.0    |
 | Android `minSdkVersion` | 26      |
+
+要在 iOS 或 Android 上自定义付款页面，请参阅 [Embedded Payment Element 指南](/docs/embedded-payment-element)，了解如何配置 CocoaPods、挂载选择器并将其显示范围限制在屏幕的可用区域内。
 
 ## Android 配置
 
@@ -40,7 +42,7 @@ Stripe Connect 为可选功能。若 Android Google Pay 需要使用关联账户
 
 插件在 iOS 上自动加载。Apple Pay 还需要 Apple Merchant ID 和证书。参见 [Apple Pay](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/apple-pay)。
 
-对于 PayPal、3D Secure 等通过重定向进行验证的付款方式，请注册自定义 URL 方案，创建 PaymentSheet 或 PaymentFlow 时设置 `returnURL`，并从应用的 URL 处理函数调用 `handleURLCallback`。如果没有返回 URL，Stripe 在 iOS 上不会提供原本可用的重定向类付款方式。参见[初始化](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/initialize#redirect-based-payment-methods-on-ios)。
+对于 PayPal、3D Secure 等通过重定向进行验证的付款方式，请注册自定义 URL 方案，创建 PaymentSheet、PaymentFlow 或 Embedded Payment Element 时设置 `returnURL`，并从应用的 URL 处理函数调用 `handleURLCallback`。如果没有返回 URL，Stripe 在 iOS 上不会提供原本可用的重定向类付款方式。参见[初始化](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/initialize#redirect-based-payment-methods-on-ios)。
 
 ## Web 配置
 

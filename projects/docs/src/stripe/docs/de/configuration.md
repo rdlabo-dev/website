@@ -2,12 +2,12 @@
 title: "Plattformkonfiguration"
 code: []
 scrollActiveLine: []
-sourceRevision: "29fac196c23b682dd4df54a3aaf1a5dd209f04893c915ae35ac14f89b0d891fc"
+sourceRevision: "0a58f43121be9deef0c055188da8782ae1c1a4b66b0624e3493bf20ae4bcc19d"
 ---
 Installieren Sie `@capacitor-community/stripe` und synchronisieren Sie die nativen Projekte. Capacitor 9 registriert das Plugin automatisch. Sie müssen daher weder `MainActivity` bearbeiten noch einen manuellen Aufruf `registerPlugin` hinzufügen.
 
 ```bash
-npm install --save-exact @capacitor-community/stripe@9.0.0-0
+npm install --save-exact @capacitor-community/stripe@9.0.0
 npx cap sync
 ```
 
@@ -20,6 +20,8 @@ Diese Anleitung gilt für die Capacitor-9-Version des Plugins. Im Web wird die P
 | Capacitor | 9 |
 | iOS | 16.0 |
 | Android-`minSdkVersion` | 26 |
+
+Wie Sie unter iOS oder Android eine eigene Checkout-Ansicht erstellen, erfahren Sie im [Leitfaden zum Embedded Payment Element](/docs/embedded-payment-element). Er erläutert die Einrichtung mit CocoaPods, das Einbinden der Zahlungsmethodenauswahl und ihre Begrenzung auf den verfügbaren Bildschirmbereich.
 
 ## Android-Konfiguration
 
@@ -40,7 +42,7 @@ Damit PaymentSheet Karten scannen kann, fügen Sie die folgenden Einträge im ob
 
 Das Plugin wird unter iOS automatisch geladen. Apple Pay benötigt zusätzlich eine Apple Merchant ID und ein Zertifikat. Folgen Sie [Apple Pay](/docs/apple-pay).
 
-Registrieren Sie für PayPal, 3D Secure und andere weiterleitungsbasierte Zahlungsmethoden ein eigenes URL-Schema, setzen Sie beim Erstellen von PaymentSheet oder PaymentFlow `returnURL` und rufen Sie `handleURLCallback` aus Ihrem App-URL-Handler auf. Ohne Rückkehr-URL bietet Stripe unter iOS ansonsten geeignete weiterleitungsbasierte Zahlungsmethoden nicht an. Siehe [Initialisierung](/docs/initialize#redirect-based-payment-methods-on-ios).
+Registrieren Sie für PayPal, 3D Secure und andere weiterleitungsbasierte Zahlungsmethoden ein eigenes URL-Schema, setzen Sie beim Erstellen von PaymentSheet, PaymentFlow oder einem Embedded Payment Element `returnURL` und rufen Sie `handleURLCallback` aus Ihrem App-URL-Handler auf. Ohne Rückkehr-URL bietet Stripe unter iOS ansonsten geeignete weiterleitungsbasierte Zahlungsmethoden nicht an. Siehe [Initialisierung](/docs/initialize#redirect-based-payment-methods-on-ios).
 
 ## Web-Konfiguration
 

@@ -100,4 +100,4 @@ npm install @capacitor/camera
 | モーダルで写真を切り抜く・編集する | [Photo Editor](/docs/editor) |
 | モーダルで画像を閲覧する | [Photo Viewer](/docs/viewer) |
 | エディターの色を変更する | [テーマ](/docs/theme) |
-| 以前のバージョンから更新する | [移行ガイド](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/docs/migration.md#rdlaboionic-angular-photo-editor) |
+| 以前のバージョンから更新する | [移行ガイド](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/docs/migration.md#rdlaboionic-angular-photo-editor) |

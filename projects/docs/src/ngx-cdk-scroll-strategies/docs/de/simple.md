@@ -1,13 +1,13 @@
 ---
 title: "Einfache Verwendung"
-sourceRevision: "9d2289cb7ec1bce1f452e28fdcfa80ceb08504b259c2943821998f38d9818f19"
+sourceRevision: "2aba01f7d0e82cf3a4fc75ba854212d2ed4a202e5a09a1aba35115552a6f7648"
 ---
 Rufen Sie dies nach der [Installation](/docs/readme#installation) auf.
 
 > Für Elemente, deren unterschiedliche Höhen bereits bekannt sind.
 
 - Demo: https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/simple
-- Quellcode: https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.8/projects/demo/src/app/scroll-strategies/pages/scroll-simple
+- Quellcode: https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.11/projects/demo/src/app/scroll-strategies/pages/scroll-simple
 
 Geben Sie dem Viewport im globalen CSS eine feste Höhe:
 

@@ -2,9 +2,11 @@
 title: "API"
 code: []
 scrollActiveLine: []
-sourceRevision: "663a5eba77e9e0c13e91df867bd795acd50e0f2a5561992403411d4d95582986"
+sourceRevision: "7a3dc80a44be80437d38a146f5520536916d364bfa0502a50052c3c96e720b78"
 ---
-Référence générée à partir des métadonnées de l’API publique de `@capacitor-community/stripe` v9.0.0-0. Les limites des plateformes, les champs d’options hérités, le cycle de vie des écouteurs de résultat et les responsabilités du serveur sont documentés sur les pages des méthodes.
+Référence générée à partir des métadonnées de l’API publique de `@capacitor-community/stripe` v9.0.0. Les limites des plateformes, les champs d’options hérités, le cycle de vie des écouteurs de résultat et les responsabilités du serveur sont documentés sur les pages des méthodes.
+
+Consultez le guide [Embedded Payment Element](/docs/embedded-payment-element) pour utiliser la fonction exportée `EmbeddedPaymentElement.create()` et les méthodes `confirm()` et `destroy()` de l’élément monté.
 
 ## Méthodes
 
@@ -42,7 +44,7 @@ Référence générée à partir des métadonnées de l’API publique de `@capa
 
 ### Options héritées de PaymentSheet et PaymentFlow
 
-`CreatePaymentSheetOption` et `CreatePaymentFlowOption` étendent le type exporté `BasePaymentOption`. Les métadonnées docgen ne développent pas les champs hérités ; ils sont donc énumérés ici explicitement.
+`CreatePaymentSheetOption` et `CreatePaymentFlowOption` étendent le type exporté `BasePaymentOption`. Le tableau récapitule les champs hérités.
 
 | Propriété | Type | Plateforme / usage |
 | --- | --- | --- |
@@ -59,7 +61,7 @@ Référence générée à partir des métadonnées de l’API publique de `@capa
 | `merchantDisplayName` | `string` | Nom du marchand dans PaymentSheet |
 | `returnURL` | `string` | Authentification iOS avec redirection |
 | `allowsDelayedPaymentMethods` | `boolean` | Moyens de paiement différés sur iOS et Android ; `false` par défaut |
-| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | Android |
+| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | iOS / Android |
 | `style` | `'alwaysLight' \| 'alwaysDark'` | iOS |
 | `withZipCode` | `boolean` | Web |
 | `currencyCode` | `string` | Google Pay avec un SetupIntent natif |
@@ -70,11 +72,15 @@ Ces champs sont facultatifs. Consultez [PaymentSheet](/docs/payment-sheet) et [P
 
 <!-- !::StripeURLHandlingOptions:: -->
 
+<!-- !::EmbeddedPaymentElementState:: -->
+
 <!-- !::CreatePaymentSheetOption:: -->
 
 <!-- !::CreatePaymentFlowOption:: -->
 
 <!-- !::CreateApplePayOption:: -->
+
+<!-- !::UpdateApplePaySheetOption:: -->
 
 <!-- !::CreateGooglePayOption:: -->
 
@@ -115,6 +121,8 @@ Ces champs sont facultatifs. Consultez [PaymentSheet](/docs/payment-sheet) et [P
 <!-- !::PaymentSheetEventsEnum:: -->
 
 <!-- !::PaymentFlowEventsEnum:: -->
+
+<!-- !::EmbeddedPaymentElementEventsEnum:: -->
 
 <!-- !::ApplePayEventsEnum:: -->
 

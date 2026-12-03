@@ -1,8 +1,8 @@
 ---
 title: "API"
-sourceRevision: "220e7494b7499b2cd548e56333111a756b9520c1178753bb95efb17659dd5a2d"
+sourceRevision: "970098136cb24808b0cdbda7040a506338d366527a0c681b96ab9782c4d8fc4c"
 ---
-关于 `@rdlabo/ngx-cdk-scroll-strategies` v22.0.8 公开的公共 API 的参考文档。
+关于 `@rdlabo/ngx-cdk-scroll-strategies` v22.0.11 公开的公共 API 的参考文档。
 
 ## 指令
 

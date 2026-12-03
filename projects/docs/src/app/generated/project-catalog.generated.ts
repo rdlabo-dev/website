@@ -205,7 +205,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/ionic-angular-library",
     "category": "frontend-tools",
     "icon": "app",
-    "version": "22.0.8",
+    "version": "22.0.11",
     "description": "Shared application infrastructure for Ionic Angular projects.",
     "path": "/projects/ionic-angular-kit",
     "pages": [
@@ -275,7 +275,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/ionic-angular-library",
     "category": "frontend-tools",
     "icon": "app",
-    "version": "22.0.8",
+    "version": "22.0.11",
     "description": "Photo editing and viewing flows for Ionic Angular and Capacitor applications.",
     "path": "/projects/ionic-angular-photo-editor",
     "pages": [
@@ -331,7 +331,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/ionic-angular-library",
     "category": "frontend-tools",
     "icon": "app",
-    "version": "22.0.8",
+    "version": "22.0.11",
     "description": "Scroll-aware header directives for Ionic and Angular CDK viewports.",
     "path": "/projects/ionic-angular-scroll-header",
     "pages": [
@@ -380,7 +380,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/ionic-angular-library",
     "category": "frontend-tools",
     "icon": "app",
-    "version": "22.0.8",
+    "version": "22.0.11",
     "description": "Use Angular CDK virtual scroll with variable or dynamic item heights. Supply exact per-item sizes for stable lists, chat UIs, and reverse scrolling.",
     "path": "/projects/ngx-cdk-scroll-strategies",
     "pages": [
@@ -990,7 +990,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "9.0.0-0",
+    "version": "9.0.0",
     "description": "Integrate Stripe PaymentSheet, Apple Pay, and Google Pay in Capacitor apps with @capacitor-community/stripe for iOS, Android, and web.",
     "path": "/projects/capacitor-stripe",
     "pages": [
@@ -1058,6 +1058,13 @@ export const PROJECTS_EN = [
         "path": "/projects/capacitor-stripe/docs/payment-flow"
       },
       {
+        "title": "Embedded Payment Element",
+        "navTitle": "Embedded Payment Element",
+        "slug": "embedded-payment-element",
+        "section": "Methods",
+        "path": "/projects/capacitor-stripe/docs/embedded-payment-element"
+      },
+      {
         "title": "Apple Pay",
         "navTitle": "Apple Pay",
         "slug": "apple-pay",
@@ -1088,7 +1095,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "9.0.0-0",
+    "version": "9.0.0",
     "description": "Stripe Billing subscriptions for Capacitor apps on iOS.",
     "path": "/projects/capacitor-stripe-billing",
     "pages": [
@@ -1123,7 +1130,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "9.0.0-0",
+    "version": "9.0.0",
     "description": "Stripe Identity SDK bindings for Capacitor applications.",
     "path": "/projects/capacitor-stripe-identity",
     "pages": [
@@ -1158,7 +1165,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "9.0.0-0",
+    "version": "9.0.0",
     "description": "Stripe Terminal SDK bindings for Capacitor applications.",
     "path": "/projects/capacitor-stripe-terminal",
     "pages": [
@@ -1207,7 +1214,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/admob",
     "category": "capacitor-plugins",
     "icon": "ads",
-    "version": "9.0.0-0",
+    "version": "9.0.0",
     "description": "Native Google AdMob ads for Capacitor applications.",
     "path": "/projects/capacitor-admob",
     "pages": [
@@ -2216,6 +2223,10 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "title": "PaymentFlow",
         "section": "メソッド"
       },
+      "embedded-payment-element": {
+        "title": "Embedded Payment Element",
+        "section": "メソッド"
+      },
       "apple-pay": {
         "title": "Apple Pay",
         "section": "メソッド"
@@ -3116,6 +3127,10 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
       },
       "payment-flow": {
         "title": "PaymentFlow",
+        "section": "Méthodes"
+      },
+      "embedded-payment-element": {
+        "title": "Embedded Payment Element",
         "section": "Méthodes"
       },
       "apple-pay": {
@@ -4021,6 +4036,10 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
       },
       "payment-flow": {
         "title": "PaymentFlow",
+        "section": "Methoden"
+      },
+      "embedded-payment-element": {
+        "title": "Embedded Payment Element",
         "section": "Methoden"
       },
       "apple-pay": {
@@ -4932,6 +4951,10 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "title": "PaymentFlow",
         "section": "Métodos"
       },
+      "embedded-payment-element": {
+        "title": "Embedded Payment Element",
+        "section": "Métodos"
+      },
       "apple-pay": {
         "title": "ApplePay",
         "navTitle": "Apple Pay",
@@ -5840,6 +5863,10 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
       },
       "payment-flow": {
         "title": "PaymentFlow",
+        "section": "方法"
+      },
+      "embedded-payment-element": {
+        "title": "Embedded Payment Element",
         "section": "方法"
       },
       "apple-pay": {

@@ -7,7 +7,7 @@ scrollActiveLine: []
 Stripe Terminal をインストールし、Capacitor のネイティブプロジェクトを同期します。
 
 ```bash
-npm install --save-exact @capacitor-community/stripe-terminal@9.0.0-0
+npm install --save-exact @capacitor-community/stripe-terminal@9.0.0
 npx cap sync
 ```
 
@@ -15,8 +15,8 @@ Capacitor 8 のアプリでは、`npm install @capacitor-community/stripe-termin
 
 このガイドでは Capacitor 9 とプラグイン v9 を使用します。以下の公式デモで動作を確認できます。
 
-- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/angular)
-- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/app-on-devices)
+- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/angular)
+- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/app-on-devices)
 
 | 要件                    | 最小バージョン |
 | ----------------------- | -------------- |

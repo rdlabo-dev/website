@@ -2,6 +2,8 @@
 title: "initialize"
 code: []
 scrollActiveLine: []
+headingAliases:
+  redirect-based-payment-methods-on-ios: "リダイレクトベースの支払い方法（ios）"
 ---
 
 `Stripe` をインポートし、[公開可能キー](https://dashboard.stripe.com/apikeys)を指定して `initialize` を呼び出します。JavaScript ランタイムごとに一度、支払い UI を作成・表示する前に実行してください。
@@ -76,7 +78,7 @@ await Stripe.createPaymentSheet({
 });
 ```
 
-`createPaymentFlow` でも同じ設定を行います。Info.plist のカスタムスキーム、returnURL のスキーム、そしてリスナーがチェックする URL は一致している必要があります。支払い方法の利用可否は、Intent、通貨、国、Stripe アカウント、ダッシュボード設定、そして Stripe SDK のサポート状況にも依存します。
+`createPaymentFlow` と `EmbeddedPaymentElement.create()` でも同じ設定を行います。`Info.plist` のカスタムスキーム、`returnURL` のスキーム、そしてリスナーがチェックする URL は一致している必要があります。支払い方法の利用可否は、Intent、通貨、国、Stripe アカウント、ダッシュボード設定、そして Stripe SDK のサポート状況にも依存します。
 
 ### handleURLCallback
 

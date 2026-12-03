@@ -7,7 +7,7 @@ scrollActiveLine: []
 `@capacitor-community/stripe` をインストールし、ネイティブプロジェクトを同期します。Capacitor 9 ではプラグインが自動登録されるため、`MainActivity` の編集や `registerPlugin` の手動呼び出しは不要です。
 
 ```bash
-npm install --save-exact @capacitor-community/stripe@9.0.0-0
+npm install --save-exact @capacitor-community/stripe@9.0.0
 npx cap sync
 ```
 
@@ -20,6 +20,8 @@ Capacitor 8 のアプリでは、`npm install @capacitor-community/stripe@8` で
 | Capacitor | 9 |
 | iOS | 16.0 |
 | Android `minSdkVersion` | 26 |
+
+iOS または Android で独自の決済画面を作る場合は、[Embedded Payment Element ガイド](/docs/embedded-payment-element)を参照してください。CocoaPods の設定、選択欄のマウント、画面の使用可能領域に合わせたクリッピングを説明しています。
 
 ## Android の設定
 
@@ -40,7 +42,7 @@ PaymentSheet でカードをスキャンできるように、`Info.plist` のル
 
 iOS ではプラグインが自動的に読み込まれます。Apple Pay には Apple Merchant ID と証明書も必要です。[Apple Pay](/docs/apple-pay)を参照してください。
 
-PayPal、3D Secure などのリダイレクト型の支払い方法には、カスタム URL スキームを登録し、PaymentSheet または PaymentFlow の作成時に `returnURL` を設定し、アプリの URL ハンドラーから `handleURLCallback` を呼び出します。戻り先 URL がないと、iOS では本来利用条件を満たすリダイレクト型の支払い方法も表示されません。[初期化](/docs/initialize#redirect-based-payment-methods-on-ios)を参照してください。
+PayPal、3D Secure などのリダイレクト型の支払い方法には、カスタム URL スキームを登録し、PaymentSheet、PaymentFlow、Embedded Payment Element の作成時に `returnURL` を設定し、アプリの URL ハンドラーから `handleURLCallback` を呼び出します。戻り先 URL がないと、iOS では本来利用条件を満たすリダイレクト型の支払い方法も表示されません。[初期化](/docs/initialize#redirect-based-payment-methods-on-ios)を参照してください。
 
 ## Web の設定
 

@@ -1,6 +1,6 @@
 ---
 title: "Theme"
-sourceRevision: "812043f96f85e0dea36c36f3869fc1935f3e9da8025662c959ed2a13bf315d98"
+sourceRevision: "0840dac462e019ab9b0870fac587dce5e6f3cab7ac331fe90b6e497f182d85e2"
 ---
 Überschreiben Sie die Editorfarben nach der [Installation](/docs/readme#installation).
 
@@ -23,7 +23,7 @@ Die Standardfarben sind im Stylesheet der Bibliothek definiert. Überschreiben S
 }
 ```
 
-Quellreferenz: [`core.scss`](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/photo-editor/src/lib/pages/core.scss).
+Quellreferenz: [`core.scss`](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/photo-editor/src/lib/pages/core.scss).
 
 ## Farbschema der Toolbar
 

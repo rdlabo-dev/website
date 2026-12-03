@@ -2,7 +2,7 @@
 title: "React 快速入门"
 code: []
 scrollActiveLine: []
-sourceRevision: "32aa26135655398bbea731ceba51844e8bd7d532fd5fadf74345f4f546d53741"
+sourceRevision: "e38c5ec9da113897bb6f146a1bfbacdd3930defbfd4f821b3110500ec891cd0b"
 ---
 使用 `CapacitorStripeProvider` 来封装该应用的功能。该提供程序会调用 `Stripe.initialize` 方法，检查 Apple Pay 和 Google Pay 的可用性，并在网页上注册 `stripe-pwa-elements` 相关元素。
 
@@ -59,4 +59,4 @@ export const PaymentSheet: React.FC = () => {
 
 在应用启动过程中，会一次性注册所有监听器的回调函数，而不是在支付按钮的 handlers 中分别进行注册。详情请参阅[事件监听器](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/learn/event-listeners)。
 
-官方的 React 演示代码可以在[capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/react)中找到。
+官方的 React 演示代码可以在[capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/react)中找到。

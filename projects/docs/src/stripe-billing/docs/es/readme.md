@@ -1,6 +1,6 @@
 ---
 title: "Primeros pasos"
-sourceRevision: "581be77a0007f95eb13194fc5d2956b83eed08fbef436b7e0cd93f4b45ff5723"
+sourceRevision: "270af1f0bcacd42e9aebc4390bf7f45a0a2a46896ee7c5948484b56f18d76e22"
 ---
 # @capacitor-community/stripe-billing
 
@@ -9,7 +9,7 @@ Integración experimental y opcional de Stripe BillingSDK para **iOS 16+ / Capac
 ## Instalación
 
 ```sh
-npm install --save-exact @capacitor-community/stripe-billing@9.0.0-0
+npm install --save-exact @capacitor-community/stripe-billing@9.0.0
 npx cap sync ios
 ```
 

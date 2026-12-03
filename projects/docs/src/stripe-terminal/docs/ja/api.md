@@ -4,7 +4,7 @@ code: []
 scrollActiveLine: []
 ---
 
-`@capacitor-community/stripe-terminal` v9.0.0-0 のリファレンスです。接続方式と Tap to Pay API の対応状況は[設定](/docs/configuration)を参照してください。
+`@capacitor-community/stripe-terminal` v9.0.0 のリファレンスです。接続方式と Tap to Pay API の対応状況は[設定](/docs/configuration)を参照してください。
 
 ## メソッド
 

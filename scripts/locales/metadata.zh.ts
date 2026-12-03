@@ -1,5 +1,8 @@
 /** Simplified Chinese translations keyed by the exact English manifest text. */
 export const METADATA_ZH: Readonly<Record<string, string>> = {
+  'Embedded Payment Element': 'Embedded Payment Element',
+  'Embed the native payment method selector in an iOS or Android order screen and confirm payment from your own button.':
+    '在 iOS 或 Android 的订单页面中嵌入原生支付方式选择器，并通过应用自己的按钮确认付款。',
   '2026-08-25': '2026-08-25',
   '2026-09-06': '2026-09-06',
   '2026-09-10': '2026-09-10',

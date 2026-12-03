@@ -2,7 +2,7 @@
 title: API
 ---
 
-Public entry-point map for `@rdlabo/ionic-angular-kit` v22.0.8. The focused guide pages describe lifecycle and integration requirements; this page defines which package path owns each API family.
+Public entry-point map for `@rdlabo/ionic-angular-kit` v22.0.11. The focused guide pages describe lifecycle and integration requirements; this page defines which package path owns each API family.
 
 ## Core
 
@@ -18,6 +18,8 @@ Public entry-point map for `@rdlabo/ionic-angular-kit` v22.0.8. The focused guid
 
 `KitAuthLoginExchange` and `kitPreloadAuthLoginForNavigation` share startup login requests. See [Authentication and HTTP](/docs/auth-http).
 
+For a keyed write, use `isWriteOutcomeUnknown(error)` to check whether the server may already have applied it. `parseRetryAfterMs(error)` reads the delay in milliseconds from a `Retry-After` header expressed in seconds or as an HTTP date. It returns `null` if the header is missing or invalid.
+
 ## Optional entry points
 
 #### `module` @rdlabo/ionic-angular-kit/offline
@@ -25,6 +27,12 @@ Public entry-point map for `@rdlabo/ionic-angular-kit` v22.0.8. The focused guid
 Offline repository, synchronized replica, outbox, request-policy, schema, identity, and recovery APIs. Use `provideOffline` or its focused provider variants as the composition root.
 
 `OfflineStorageLifecycle` and `OfflineStorageGenerationChangedError` manage explicitly disposable storage generations. See [Offline and Realtime](/docs/offline-realtime).
+
+When handing a foreground write to the outbox, pass the original payload and `commandId` in `EnqueueOfflineCommand`. Set `serverCommitUnknown` if that write may already have committed. Supply `retryAt` as the earliest automatic retry time in milliseconds since the Unix epoch. On replay, `offlineCommandWithBaseRevision` preserves the original revision of a command that is in flight or may already have committed.
+
+Implement the optional `OfflineCommandExecutor.blockedByEarlierCommands` hook when a write depends on an earlier command in another aggregate. The hook receives the candidate command, earlier unacknowledged commands from other aggregates, and an `OfflineRepositoryReader`. Use that reader for lookups and return true to defer delivery. Kit checks dependencies both before claiming a command for delivery and when scheduling retries.
+
+When the outbox reads a command that an older version marked as permanently rejected after HTTP 408, it makes the command eligible for retry with the same key and treats the server outcome as unknown.
 
 #### `module` @rdlabo/ionic-angular-kit/offline/storage-generation
 

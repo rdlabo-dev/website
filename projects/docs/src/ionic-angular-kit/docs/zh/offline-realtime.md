@@ -1,6 +1,6 @@
 ---
 title: "离线与实时功能"
-sourceRevision: "5e84a48a22fa4c38f507893039a06f294e477df21d9fcd00ddec1537901d9115"
+sourceRevision: "311e46b27e22e4b25c92874e38f9b6e753020bbad7bb65dc1b51e12a6f967758"
 ---
 ## 限定作用域的离线运行时
 
@@ -110,6 +110,8 @@ provideKitAuth(() => ({
 ### 持久化写操作与立即创建生成记录
 
 这些 mutation 操作会生成一个乐观的 `HttpResponse` 对象；产品实现在返回该对象之前，需要先将相应的持久化意图信息加入队列。`enqueue()` 方法默认会生成一个 UUID。当产品代码需要将持久化意图与周围的工作进行关联时，或者需要立即发送新生成的身份信息时，就需要提供一个稳定的 `commandId`。Kit 能够保留这个 ID，即使在传输过程中发生重试的情况下也能保持其有效性。
+
+如果前台发起的写入可能已经到达服务器，请将原始请求体放入队列，沿用原来的 `commandId`，并设置 `serverCommitUnknown: true`。如果服务器要求等待一段时间再重试，请将最早可重试的时刻作为 Unix 时间戳（毫秒）传给 `retryAt`。Kit 在同一事务中保存写入结果未知的标志、重试时间和乐观更新。
 
 ```ts
 import type { OfflineGeneratedCommandLocator } from '@rdlabo/ionic-angular-kit/offline';

@@ -2,12 +2,12 @@
 title: "Configuración por plataforma"
 code: []
 scrollActiveLine: []
-sourceRevision: "29fac196c23b682dd4df54a3aaf1a5dd209f04893c915ae35ac14f89b0d891fc"
+sourceRevision: "0a58f43121be9deef0c055188da8782ae1c1a4b66b0624e3493bf20ae4bcc19d"
 ---
 Instale `@capacitor-community/stripe` y sincronice los proyectos nativos. Capacitor 9 registra el plugin de forma automática; por lo tanto, no es necesario editar el archivo `MainActivity` ni realizar una llamada manual a `registerPlugin`.
 
 ```bash
-npm install --save-exact @capacitor-community/stripe@9.0.0-0
+npm install --save-exact @capacitor-community/stripe@9.0.0
 npx cap sync
 ```
 
@@ -20,6 +20,8 @@ Esta guía corresponde al complemento para Capacitor 9. En la web es necesaria l
 | Capacitor               | 9       |
 | iOS                     | 16.0    |
 | Android `minSdkVersion` | 26      |
+
+Para personalizar la pantalla de pago en iOS o Android, consulta la [guía de Embedded Payment Element](/docs/embedded-payment-element). Explica cómo configurar CocoaPods, montar el selector y limitarlo al área disponible en pantalla.
 
 ## Configuración de Android
 
@@ -40,7 +42,7 @@ Añade estas entradas en el `dict` raíz de `Info.plist` para que PaymentSheet p
 
 El complemento se carga automáticamente en iOS. Para Apple Pay también necesitas un Apple Merchant ID y un certificado. Consulta [Apple Pay](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/apple-pay).
 
-Para PayPal, 3D Secure y otros métodos que autentican al usuario mediante redirección, registra un esquema de URL personalizado, configura `returnURL` al crear PaymentSheet o PaymentFlow y llama a `handleURLCallback` desde el manejador de URL de la aplicación. Sin URL de retorno, Stripe no ofrece en iOS esos métodos aunque cumplan los demás requisitos. Consulta [Inicialización](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/initialize#redirect-based-payment-methods-on-ios).
+Para PayPal, 3D Secure y otros métodos que autentican al usuario mediante redirección, registra un esquema de URL personalizado, configura `returnURL` al crear PaymentSheet, PaymentFlow o un Embedded Payment Element y llama a `handleURLCallback` desde el manejador de URL de la aplicación. Sin URL de retorno, Stripe no ofrece en iOS esos métodos aunque cumplan los demás requisitos. Consulta [Inicialización](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/initialize#redirect-based-payment-methods-on-ios).
 
 ## Configuración web
 

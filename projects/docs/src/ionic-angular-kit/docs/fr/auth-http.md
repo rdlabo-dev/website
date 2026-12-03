@@ -1,6 +1,6 @@
 ---
 title: "Authentification et HTTP"
-sourceRevision: "a31df991bbcec0a93dc5c46e8686130a85b7d4665aa2915ccac65dcbdfe4f58b"
+sourceRevision: "db12645e577faced6ffd2233b5e6ba1cc3d11a62239d51bc0f4840ccfdd25897"
 ---
 ## Capacité d’accès
 
@@ -94,7 +94,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Les nouvelles tentatives automatiques sont limitées à `GET`, `HEAD`, `OPTIONS` ou aux requêtes portant un `Idempotency-Key`. Les écritures ordinaires ne sont jamais retentées automatiquement. Les nouvelles tentatives couvrent les états transitoires `0`, `408`, `429`, `502`, `503` et `504`, et respectent `Retry-After`.
+Les nouvelles tentatives automatiques sont limitées à `GET`, `HEAD`, `OPTIONS` ou aux requêtes portant un `Idempotency-Key`. Les écritures ordinaires ne sont jamais retentées automatiquement. Les nouvelles tentatives couvrent les états transitoires `0`, `408`, `429`, `502`, `503` et `504`, et respectent `Retry-After`. Si le délai demandé dépasse la limite du minuteur de la plateforme (2 147 483 647 ms, soit environ 24,9 jours), l’intercepteur cesse les tentatives et applique le traitement d’erreur habituel. Si les conditions de recours à `offlineFallback` sont réunies, cette fonction reçoit l’erreur avec son en-tête d’origine et peut renvoyer une autre réponse. Sinon, l’erreur est transmise à l’appelant.
+
+Pour une écriture munie d’une clé, `isWriteOutcomeUnknown(error)` renvoie true si la réponse a été perdue, si le délai a expiré ou si le serveur a renvoyé une erreur. Cela reste vrai même si une tentative ultérieure renvoie un autre code HTTP. Réutilisez la clé et le contenu de la requête d’origine pour retenter cette écriture.
 
 Lorsque la prise en charge hors ligne est activée, enregistrez `offlineInterceptor` avant `kitAuthInterceptor`. Le mode local empêche alors la génération d’identifiants et le transport réseau tout en permettant à une règle de lecture correspondante de servir la réplique à portée limitée.
 

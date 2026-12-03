@@ -1,11 +1,11 @@
 ---
 title: "IonContent"
-sourceRevision: "ebb359ac8f98f6ec79ac0c20cdc4afe424ada60b4dc517a877428cf1a7ee655f"
+sourceRevision: "64492f4e7015a7e3b8581b63750ff420f13899f1b6325b2db2c850ddfe36f59a"
 ---
 Associez des en-têtes sensibles au défilement au contenu Ionic. Faites-le après l’[installation](/docs/readme#installation). Importez d’abord globalement le CSS du package. Les en-têtes masqués préservant la zone de sécurité et les en-têtes natifs toujours visibles sont décrits dans [Zone de sécurité](/docs/safe-area).
 
 - Démonstration : https://rdlabo-ionic-angular-library.netlify.app/main/scroll-header
-- Code source : https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/projects/demo/src/app/scroll-header/scroll-header.page.html
+- Code source : https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/projects/demo/src/app/scroll-header/scroll-header.page.html
 
 ```ts
 import { Component } from '@angular/core';

@@ -1,13 +1,13 @@
 ---
 title: "基本用法"
-sourceRevision: "9d2289cb7ec1bce1f452e28fdcfa80ceb08504b259c2943821998f38d9818f19"
+sourceRevision: "2aba01f7d0e82cf3a4fc75ba854212d2ed4a202e5a09a1aba35115552a6f7648"
 ---
 在[安装](https://docs.rdlabo.dev/projects/ngx-cdk-scroll-strategies/docs/readme#installation)之后进行调用。
 
 > 适用于高度不一、但各项高度已知的列表。
 
 - 演示：https://rdlabo-ionic-angular-library.netlify.app/main/scroll-strategies/simple
-- 源码：https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.8/projects/demo/src/app/scroll-strategies/pages/scroll-simple
+- 源码：https://github.com/rdlabo-dev/ionic-angular-library/tree/v22.0.11/projects/demo/src/app/scroll-strategies/pages/scroll-simple
 
 在全局 CSS 中为视口指定一个明确的高度：
 

@@ -2,9 +2,11 @@
 title: "API"
 code: []
 scrollActiveLine: []
-sourceRevision: "663a5eba77e9e0c13e91df867bd795acd50e0f2a5561992403411d4d95582986"
+sourceRevision: "7a3dc80a44be80437d38a146f5520536916d364bfa0502a50052c3c96e720b78"
 ---
-Aus den öffentlichen API-Metadaten von `@capacitor-community/stripe` v9.0.0-0 erzeugte Referenz. Plattformgrenzen, geerbte Optionsfelder, Lebenszyklus der Ergebnis-Listener und Serverzuständigkeiten sind auf den Methodenseiten dokumentiert.
+Aus den öffentlichen API-Metadaten von `@capacitor-community/stripe` v9.0.0 erzeugte Referenz. Plattformgrenzen, geerbte Optionsfelder, Lebenszyklus der Ergebnis-Listener und Serverzuständigkeiten sind auf den Methodenseiten dokumentiert.
+
+Die exportierte Funktion `EmbeddedPaymentElement.create()` und die Methoden `confirm()` und `destroy()` des eingebundenen Elements sind im Leitfaden [Embedded Payment Element](/docs/embedded-payment-element) beschrieben.
 
 ## Methoden
 
@@ -42,7 +44,7 @@ Aus den öffentlichen API-Metadaten von `@capacitor-community/stripe` v9.0.0-0 e
 
 ### Geerbte PaymentSheet- und PaymentFlow-Optionen
 
-`CreatePaymentSheetOption` und `CreatePaymentFlowOption` erweitern das exportierte `BasePaymentOption`. Die docgen-Metadaten expandieren geerbte Felder nicht, daher werden sie hier ausdrücklich aufgeführt.
+`CreatePaymentSheetOption` und `CreatePaymentFlowOption` erweitern das exportierte `BasePaymentOption`. Die Tabelle fasst die geerbten Felder zusammen.
 
 | Eigenschaft | Typ | Plattform / Zweck |
 | --- | --- | --- |
@@ -59,7 +61,7 @@ Aus den öffentlichen API-Metadaten von `@capacitor-community/stripe` v9.0.0-0 e
 | `merchantDisplayName` | `string` | PaymentSheet-Händlername |
 | `returnURL` | `string` | Weiterleitungsbasierte iOS-Authentifizierung |
 | `allowsDelayedPaymentMethods` | `boolean` | Verzögerte Zahlungsmethoden unter iOS und Android; Standard `false` |
-| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | Android |
+| `paymentMethodLayout` | `'horizontal' \| 'vertical' \| 'automatic'` | iOS / Android |
 | `style` | `'alwaysLight' \| 'alwaysDark'` | iOS |
 | `withZipCode` | `boolean` | Web |
 | `currencyCode` | `string` | Google Pay mit nativem SetupIntent |
@@ -70,11 +72,15 @@ Dies sind optionale Felder. Kombinationen und Web-Einschränkungen beschreiben [
 
 <!-- !::StripeURLHandlingOptions:: -->
 
+<!-- !::EmbeddedPaymentElementState:: -->
+
 <!-- !::CreatePaymentSheetOption:: -->
 
 <!-- !::CreatePaymentFlowOption:: -->
 
 <!-- !::CreateApplePayOption:: -->
+
+<!-- !::UpdateApplePaySheetOption:: -->
 
 <!-- !::CreateGooglePayOption:: -->
 
@@ -115,6 +121,8 @@ Dies sind optionale Felder. Kombinationen und Web-Einschränkungen beschreiben [
 <!-- !::PaymentSheetEventsEnum:: -->
 
 <!-- !::PaymentFlowEventsEnum:: -->
+
+<!-- !::EmbeddedPaymentElementEventsEnum:: -->
 
 <!-- !::ApplePayEventsEnum:: -->
 

@@ -1,6 +1,6 @@
 ---
 title: "Banner Ads"
-sourceRevision: "dbd546c88aa906f24dde2fae4f4173227d5019e2f095f6b50a3df5dad0e13b3c"
+sourceRevision: "ab3604a28e3a1ac57ea9fddc6e1478b44f01ca4570bd62334cf40359ec36621b"
 ---
 # Banner Ads
 
@@ -139,6 +139,6 @@ await AdMob.showBanner(options);
 
 `prepareBanner()`函数在下次横幅加载时被调用，此时当前横幅仍然会显示。可以使用与`showBanner()`中相同的广告单元、尺寸以及请求参数来显示该横幅，而无需重新加载；横幅的位置和边距可能会有所不同。如果没有一个可重复使用的预加载横幅，那么`showBanner()`函数的运作方式将保持不变。
 
-再次进行准备操作会替换之前的准备结果。`removeBanner()`函数会清除已显示的和已准备好的横幅信息。当横幅被替换或移除时，相关的待处理准备请求也会被取消。
+再次准备横幅会替换上一次的准备结果。`removeBanner()` 会清除当前显示的横幅和已准备好的横幅。如果尚未完成的准备操作被替换或移除，其 Promise 会被拒绝。在 iOS 上，显示新横幅时会移除旧横幅的视图。在 Android 上，宿主 Activity 销毁时会释放当前显示的横幅以及已准备好的横幅。
 
 在准备过程中，会触发`Loaded`事件，但不会触发`SizeChanged`事件。当显示 banner 时，只有当其显示尺寸发生变化时，才会触发`SizeChanged`事件，而不会重复触发`Loaded`事件。

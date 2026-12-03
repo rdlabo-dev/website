@@ -1,6 +1,6 @@
 ---
 title: "快速入门"
-sourceRevision: "a1d101515bda4cbd14b6e243001ea8f7742d339813003b87c20ab9de71203545"
+sourceRevision: "c99ebb703044cf6854453c7bf499a2e800f2c5827bee0dc3efb83b9e87a7afad"
 ---
 # @rdlabo/ionic-angular-photo-editor
 
@@ -98,7 +98,7 @@ npm install @capacitor/camera
 | 在模态窗口中进行裁剪和编辑操作          | [Photo Editor](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/editor)                                             |
 | 通过模态窗口浏览图片          | [Photo Viewer](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/viewer)                                             |
 | 自定义编辑器的颜色设置            | [主题](https://docs.rdlabo.dev/projects/ionic-angular-photo-editor/docs/theme)                                                     |
-| 从早期版本升级到当前版本   | [迁移指南](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.8/docs/migration.md#rdlaboionic-angular-photo-editor) |
+| 从早期版本升级到当前版本   | [迁移指南](https://github.com/rdlabo-dev/ionic-angular-library/blob/v22.0.11/docs/migration.md#rdlaboionic-angular-photo-editor) |
 
 <!-- rdlabo-docs-omit -->
 

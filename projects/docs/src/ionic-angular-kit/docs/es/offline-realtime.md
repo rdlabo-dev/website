@@ -1,6 +1,6 @@
 ---
 title: "Trabajo sin conexión y en tiempo real"
-sourceRevision: "5e84a48a22fa4c38f507893039a06f294e477df21d9fcd00ddec1537901d9115"
+sourceRevision: "311e46b27e22e4b25c92874e38f9b6e753020bbad7bb65dc1b51e12a6f967758"
 ---
 ## Entorno de ejecución sin conexión con ámbito propio
 
@@ -110,6 +110,8 @@ La función `projectResponse(response, source)` se ejecuta tanto en respuestas r
 ### Mutaciones persistentes y altas inmediatas con identificadores generados
 
 Las políticas de mutación preparan el objeto `HttpResponse` de forma optimista. La implementación del producto debe agregar el intent correspondiente antes de devolverlo. La función `enqueue()` genera, por defecto, un UUID. Es necesario proporcionar un `commandId` estable cuando el código del producto deba relacionar el intent con el trabajo circundante, o enviar inmediatamente una identidad recién generada. Kit preserva esa identidad incluso durante los intentos de transporte.
+
+Si una escritura enviada en primer plano puede haber llegado al servidor, pon en la cola el contenido original con su `commandId` original y `serverCommitUnknown: true`. Si el servidor ha pedido una espera, pasa en `retryAt` la hora del siguiente intento, expresada en milisegundos desde la época Unix. Kit guarda la indicación de resultado incierto y la hora del reintento en la misma transacción que la actualización optimista.
 
 ```ts
 import type { OfflineGeneratedCommandLocator } from '@rdlabo/ionic-angular-kit/offline';

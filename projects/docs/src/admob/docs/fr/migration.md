@@ -1,6 +1,6 @@
 ---
 title: "Migration"
-sourceRevision: "c67f5323e990632822147bd6331f132176ec37d8d957bb7f84a0750e69d4688a"
+sourceRevision: "4d28f8875b7d27db2d1a823a66b11154a3600f074431011d93d48479b8ce3cb2"
 headingAliases:
   "versions-du-sdk-google-mobile-ads-dans-la-v8": "versions-du-google-mobile-ads-sdk-dans-la-v8"
 ---
@@ -8,10 +8,10 @@ headingAliases:
 
 ## Capacitor 9
 
-Pour une application Capacitor 9, installez la préversion et synchronisez les projets natifs.
+Pour une application Capacitor 9, installez AdMob 9.0.0 et synchronisez les projets natifs.
 
 ```sh
-npm install --save-exact @capacitor-community/admob@9.0.0-0
+npm install --save-exact @capacitor-community/admob@9.0.0
 npx cap sync
 ```
 
@@ -19,7 +19,7 @@ Si votre application reste sur Capacitor 8, installez le plugin v8 avec `npm ins
 
 Android utilise désormais Google Mobile Ads Next-Gen 1.2.1 et exige le niveau d’API 26 ou ultérieur. Supprimez l’ancienne dépendance `com.google.android.gms:play-services-ads` de votre application et vérifiez la compatibilité des adaptateurs de médiation avec Next-Gen. Ce SDK ne propose aucun réglage global du volume ou de la coupure du son. Sur Android, les promesses des méthodes correspondantes du plugin se résolvent sans modifier la lecture. iOS utilise Google Mobile Ads 13.13.0.
 
-Cette préversion fixe WebView Native UI Engine à la version 1.0.11. Avec Capacitor 9, npm installe le plugin avec ses réglages par défaut mais signale un conflit de dépendance pair, car Engine déclare prendre en charge Capacitor 8. Les projets qui imposent une résolution stricte des dépendances pairs doivent redéfinir la dépendance dans l’application pour installer cette combinaison.
+AdMob 9.0.0 utilise WebView Native UI Engine 1.x à partir de la version 1.2.0. Engine 1.2.0 déclare sa compatibilité avec Capacitor 9. Si vous avez ajouté une entrée npm `overrides` pour la dépendance pair `@capacitor/core` d’Engine afin de tester `9.0.0-0`, supprimez-la lors de la mise à niveau. Avec CocoaPods, suivez les instructions de [configuration du pod Engine local](/docs/configuration#cocoapods).
 
 ## Changements dans la version 8.2.0
 

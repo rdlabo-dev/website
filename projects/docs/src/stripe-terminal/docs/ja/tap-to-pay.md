@@ -15,7 +15,7 @@ scrollActiveLine:
 
 Tap to Pay は、対応するスマートフォンやタブレットだけで非接触決済を受け付けます。別のカードリーダーは不要です。[設定](/docs/configuration)と[接続トークン](/docs/collect-a-payment)を準備し、`TerminalConnectTypes.TapToPay` を使用します。
 
-公式デモは [demo/angular](https://github.com/capacitor-community/stripe/tree/v9.0.0-0/demo/angular) で Tap to Pay、Internet、Bluetooth を扱います。
+公式デモは [demo/angular](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/angular) で Tap to Pay、Internet、Bluetooth を扱います。
 
 ## プラットフォーム要件
 

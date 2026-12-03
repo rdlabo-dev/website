@@ -1,6 +1,6 @@
 ---
 title: "Migración"
-sourceRevision: "c67f5323e990632822147bd6331f132176ec37d8d957bb7f84a0750e69d4688a"
+sourceRevision: "4d28f8875b7d27db2d1a823a66b11154a3600f074431011d93d48479b8ce3cb2"
 headingAliases:
   "versiones-del-sdk-de-google-mobile-ads-en-la-serie-v8": "versiones-del-google-mobile-ads-sdk-en-la-serie-v8"
 ---
@@ -8,10 +8,10 @@ headingAliases:
 
 ## Capacitor 9
 
-Para una aplicación de Capacitor 9, instala la versión preliminar y sincroniza los proyectos nativos.
+Si tu aplicación usa Capacitor 9, instala AdMob 9.0.0 y sincroniza los proyectos nativos.
 
 ```sh
-npm install --save-exact @capacitor-community/admob@9.0.0-0
+npm install --save-exact @capacitor-community/admob@9.0.0
 npx cap sync
 ```
 
@@ -19,7 +19,7 @@ Para las aplicaciones que permanecen en Capacitor 8, instale el complemento v8 c
 
 Android utiliza ahora Google Mobile Ads Next-Gen 1.2.1 y requiere API 26 o posterior. Elimina de tu aplicación la dependencia anterior `com.google.android.gms:play-services-ads` y comprueba que tus adaptadores de mediación sean compatibles con Next-Gen. Este SDK no admite ajustes globales de silencio ni volumen. En Android, los métodos de silencio y volumen del plugin se resuelven sin modificar la reproducción. iOS utiliza Google Mobile Ads 13.13.0.
 
-Esta versión preliminar fija WebView Native UI Engine en la versión 1.0.11. Con Capacitor 9, npm instala el plugin con su configuración predeterminada y muestra una advertencia sobre las dependencias entre pares porque el motor declara compatibilidad con Capacitor 8. Los proyectos que exigen una resolución estricta de estas dependencias deben configurar una excepción en la aplicación para instalar esta combinación.
+AdMob 9.0.0 usa WebView Native UI Engine de la serie 1.x a partir de la versión 1.2.0. Engine 1.2.0 declara compatibilidad con Capacitor 9. Si al probar `9.0.0-0` añadiste una entrada en `overrides` de npm para la dependencia entre pares `@capacitor/core` de Engine, elimínala al actualizar. Si usas CocoaPods, sigue las instrucciones para [configurar el pod local de Engine](/docs/configuration#cocoapods).
 
 ## Cambios en la versión 8.2.0
 

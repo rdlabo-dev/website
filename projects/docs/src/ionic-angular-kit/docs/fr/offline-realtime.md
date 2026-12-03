@@ -1,6 +1,6 @@
 ---
 title: "Hors ligne et temps réel"
-sourceRevision: "5e84a48a22fa4c38f507893039a06f294e477df21d9fcd00ddec1537901d9115"
+sourceRevision: "311e46b27e22e4b25c92874e38f9b6e753020bbad7bb65dc1b51e12a6f967758"
 ---
 ## Environnement hors ligne à portée limitée
 
@@ -110,6 +110,8 @@ Un `OfflineRequestPolicy` résout une requête GET correspondante en `kind: 'rea
 ### Mutations persistantes et créations immédiates avec identifiant généré
 
 Les règles de mutation préparent le `HttpResponse` optimiste ; l’implémentation du produit doit mettre l’intention persistante correspondante en file avant de le renvoyer. `enqueue()` génère un UUID par défaut. Fournissez un `commandId` stable lorsque le code du produit doit associer l’intention persistante aux tâches environnantes ou envoyer immédiatement une nouvelle identité générée. Le kit conserve cet identifiant lors des nouvelles tentatives de transport.
+
+Si une écriture lancée au premier plan a pu atteindre le serveur, mettez en file le contenu de la requête d’origine avec son `commandId` initial et `serverCommitUnknown: true`. Si le serveur impose un délai, passez dans `retryAt` la date de la prochaine tentative, exprimée en millisecondes depuis l’époque Unix. Le kit enregistre le résultat incertain et la date de reprise dans la même transaction que la modification optimiste.
 
 ```ts
 import type { OfflineGeneratedCommandLocator } from '@rdlabo/ionic-angular-kit/offline';

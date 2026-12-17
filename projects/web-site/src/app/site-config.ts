@@ -44,6 +44,14 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     docsUrl: 'https://docs.rdlabo.dev/projects/cf-workers-native',
   },
   {
+    name: 'Agent Inside',
+    packageName: '@agent-inside/core',
+    description:
+      'Share tools and permissions between in-app chat and an MCP server. Preview changes and ask for approval before writing data.',
+    repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
+    docsUrl: 'https://docs.rdlabo.dev/projects/agent-inside',
+  },
+  {
     name: 'Capacitor Community Stripe',
     packageName: '@capacitor-community/stripe',
     description:

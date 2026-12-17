@@ -143,8 +143,9 @@ async function englishGuideSource(
   return normalizePackageMarkdown(stripLeadingH1(stripRdlaboDocsOmit(content)));
 }
 
-test('Local LLM and Workers guides keep Japanese code identical to pinned package sources', async () => {
+test('Agent Inside, Local LLM and Workers guides keep Japanese code identical to English sources', async () => {
   for (const id of [
+    'agent-inside',
     'capacitor-local-llm',
     'workers-timezone',
     'workers-mysql',

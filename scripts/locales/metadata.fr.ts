@@ -1,5 +1,11 @@
 /** Reviewed French translations keyed by the exact English manifest text. */
 export const METADATA_FR: Readonly<Record<string, string>> = {
+  'Share tools and permissions between in-app chat and an MCP server.':
+    'Partagez les outils et les autorisations entre le chat intégré et un serveur MCP.',
+  'One tool for chat and MCP': 'Un même outil pour le chat et MCP',
+  'Expose an existing function to an assistant. Use the signed-in session to decide which records it can read.':
+    'Rendez une fonction existante accessible à un assistant. La session authentifiée détermine les données qu’il peut lire.',
+
   'Embedded Payment Element': 'Embedded Payment Element',
   'Embed the native payment method selector in an iOS or Android order screen and confirm payment from your own button.':
     'Intégrez le sélecteur natif de moyens de paiement dans votre écran de commande iOS ou Android et confirmez le paiement depuis votre propre bouton.',

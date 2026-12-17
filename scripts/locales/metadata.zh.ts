@@ -1,5 +1,11 @@
 /** Simplified Chinese translations keyed by the exact English manifest text. */
 export const METADATA_ZH: Readonly<Record<string, string>> = {
+  'Share tools and permissions between in-app chat and an MCP server.':
+    '让应用内聊天与 MCP 服务器共用工具和权限。',
+  'One tool for chat and MCP': '在聊天和 MCP 中使用同一个工具',
+  'Expose an existing function to an assistant. Use the signed-in session to decide which records it can read.':
+    '让助手调用现有函数，并根据已登录的会话确定它可以读取哪些记录。',
+
   'Embedded Payment Element': 'Embedded Payment Element',
   'Embed the native payment method selector in an iOS or Android order screen and confirm payment from your own button.':
     '在 iOS 或 Android 的订单页面中嵌入原生支付方式选择器，并通过应用自己的按钮确认付款。',

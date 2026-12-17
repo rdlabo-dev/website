@@ -44,6 +44,27 @@ export const PROJECTS_EN = [
     "pages": []
   },
   {
+    "id": "agent-inside",
+    "slug": "agent-inside",
+    "shortName": "Agent Inside",
+    "packageName": "@agent-inside/core",
+    "repositoryUrl": "https://github.com/rdlabo-dev/agent-inside",
+    "category": "developer-tools",
+    "icon": "server",
+    "version": "0.2.0",
+    "description": "Share tools and permissions between in-app chat and an MCP server.",
+    "path": "/projects/agent-inside",
+    "pages": [
+      {
+        "title": "Getting Started",
+        "navTitle": "Getting Started",
+        "slug": "getting-started",
+        "section": "Quickstart",
+        "path": "/projects/agent-inside/docs/getting-started"
+      }
+    ]
+  },
+  {
     "id": "cf-workers-native",
     "slug": "cf-workers-native",
     "shortName": "cf-workers-native",
@@ -1662,6 +1683,16 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
     "hostedUrl": "https://webview-native-ui.com/ja/projects/webview-native-ui-engine",
     "pages": {}
   },
+  "agent-inside": {
+    "shortName": "Agent Inside",
+    "description": "アプリ内チャットと MCP サーバーでツールと権限を共有します。",
+    "pages": {
+      "getting-started": {
+        "title": "はじめに",
+        "section": "クイックスタート"
+      }
+    }
+  },
   "cf-workers-native": {
     "shortName": "cf-workers-native",
     "description": "Cloudflare Workersアプリを既存のiOS・Androidアプリへ組み込むか、Capacitorで新しいモバイルアプリを作成します。",
@@ -2566,6 +2597,16 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
     "description": "Placement natif, suivi du défilement et projection Web pour les auteurs de plugins Capacitor et Cordova.",
     "hostedUrl": "https://webview-native-ui.com/fr/projects/webview-native-ui-engine",
     "pages": {}
+  },
+  "agent-inside": {
+    "shortName": "Agent Inside",
+    "description": "Partagez les outils et les autorisations entre le chat intégré et un serveur MCP.",
+    "pages": {
+      "getting-started": {
+        "title": "Premiers pas",
+        "section": "Démarrage rapide"
+      }
+    }
   },
   "cf-workers-native": {
     "shortName": "cf-workers-native",
@@ -3476,6 +3517,16 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
     "hostedUrl": "https://webview-native-ui.com/de/projects/webview-native-ui-engine",
     "pages": {}
   },
+  "agent-inside": {
+    "shortName": "Agent Inside",
+    "description": "Nutzen Sie dieselben Tools und Berechtigungen im App-Chat und auf einem MCP-Server.",
+    "pages": {
+      "getting-started": {
+        "title": "Erste Schritte",
+        "section": "Schnellstart"
+      }
+    }
+  },
   "cf-workers-native": {
     "shortName": "cf-workers-native",
     "description": "Integrieren Sie Anwendungen für Cloudflare Workers in bestehende iOS- und Android-Apps oder erstellen Sie mit Capacitor eine neue mobile App.",
@@ -4385,6 +4436,16 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
     "description": "Posicionamiento de Native UI, seguimiento del desplazamiento y proyección de contenido web para autores de complementos de Capacitor y Cordova.",
     "hostedUrl": "https://webview-native-ui.com/projects/webview-native-ui-engine",
     "pages": {}
+  },
+  "agent-inside": {
+    "shortName": "Agent Inside",
+    "description": "Comparte herramientas y permisos entre el chat de la aplicación y un servidor MCP.",
+    "pages": {
+      "getting-started": {
+        "title": "Primeros pasos",
+        "section": "Inicio rápido"
+      }
+    }
   },
   "cf-workers-native": {
     "shortName": "cf-workers-native",
@@ -5302,6 +5363,16 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
     "description": "面向 Capacitor 和 Cordova 插件作者的 Native UI 布局、滚动跟踪和 Web 内容投影功能。",
     "hostedUrl": "https://webview-native-ui.com/projects/webview-native-ui-engine",
     "pages": {}
+  },
+  "agent-inside": {
+    "shortName": "Agent Inside",
+    "description": "让应用内聊天与 MCP 服务器共用工具和权限。",
+    "pages": {
+      "getting-started": {
+        "title": "快速入门",
+        "section": "快速开始"
+      }
+    }
   },
   "cf-workers-native": {
     "shortName": "cf-workers-native",

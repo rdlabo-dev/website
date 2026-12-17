@@ -84,13 +84,18 @@ describe('App', () => {
     fixture.destroy();
   });
 
-  it('renders six featured projects and four distinct recent articles', async () => {
+  it('renders seven featured projects and four distinct recent articles', async () => {
     const fixture = TestBed.createComponent(HomePage);
     fixture.detectChanges();
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
 
-    expect(compiled.querySelectorAll('.featured-project-card')).toHaveLength(6);
+    expect(compiled.querySelectorAll('.featured-project-card')).toHaveLength(7);
+    expect(
+      compiled.querySelector(
+        'a.featured-project-card[href="https://docs.rdlabo.dev/projects/agent-inside"]',
+      )?.textContent,
+    ).toContain('@agent-inside/core');
     expect(compiled.querySelector('.featured-project-card')?.textContent).toContain(
       'cf-workers-native',
     );

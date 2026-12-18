@@ -5,9 +5,9 @@ sourceRevision: 89ae6e740eb184df07f3bee8a4554409eb68271c33fc2deb2c48dfedf02d44cc
 
 ## Playground
 
-Ouvrez **Playground** ci-dessus pour essayer TypeScript ou Python dans le navigateur. Avec **Mock model**, aucune installation ni clé API n’est nécessaire. Python télécharge son environnement au premier lancement. Changer de SDK ou de démo démarre une nouvelle conversation.
+Ouvrez **Playground** ci-dessus pour essayer TypeScript ou Python dans le navigateur. Avec **Modèle simulé**, aucune installation ni clé API n’est nécessaire. Python télécharge son environnement au premier lancement. Changer de SDK ou de démo démarre une nouvelle conversation.
 
-Vérifiez les disponibilités avec **Restaurant**, consultez le stock avec **Inventory** ou comparez des outils à droits identiques avec **Shared**. **Walkthrough** s’arrête avant l’enregistrement. **Inspector** affiche les appels d’outils et les décisions de vérification. Passez de **Chat** à **MCP** pour consulter les entrées et sorties publiques sans appeler de modèle ni d’outil. Sélectionnez **Server setup** pour voir comment le serveur reçoit les outils. Revenez à **Chat** pour retrouver la conversation et le brouillon.
+Vérifiez les disponibilités avec **Restaurant**, consultez le stock avec **Inventory** ou comparez des outils à droits identiques avec **Shared**. **Walkthrough** s’arrête avant l’enregistrement. **Inspector** affiche les appels d’outils et les décisions de vérification. Passez de **Chat** à **MCP** pour consulter les entrées et sorties publiques sans appeler de modèle ni d’outil. Sélectionnez **Configuration du serveur** pour voir comment le serveur reçoit les outils. Revenez à **Chat** pour retrouver la conversation et le brouillon.
 
 Avec OpenRouter et Vercel AI Gateway, la conversation et les résultats sont transmis directement au fournisseur. Un message peut entraîner plusieurs appels payants. Utilisez des données fictives et une clé temporaire avec un plafond de dépenses.
 

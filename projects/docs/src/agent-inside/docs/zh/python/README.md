@@ -5,7 +5,7 @@ sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
 
 询问“今晚有四人桌吗？”时，模型会调用 Python 函数。类型提示描述输入，文档字符串说明何时调用。
 
-[试用 Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)，选择 **Python** 和 **Mock model**。选择 **5 guests** 后，您会看到只剩晚上 8 点的时段可用。无需安装，也无需 API 密钥。
+[试用 Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)，选择 **Python** 和 **模拟模型**。选择 **5 位** 后，您会看到只剩晚上 8 点的时段可用。无需安装，也无需 API 密钥。
 
 ## 查询空位
 

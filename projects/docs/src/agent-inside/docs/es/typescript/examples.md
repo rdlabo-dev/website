@@ -5,17 +5,17 @@ sourceRevision: cb4ad985cbba2a16714e2f76f92be962dbca97acae6f265c96d20a9336302df9
 
 Abre el [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) y elige **TypeScript** con **Mock model**. No necesitas una clave de API.
 
-**Restaurant** consulta automáticamente la disponibilidad para cuatro personas. Selecciona **5 guests** y compara ambas llamadas en **Inspector → Model**. El argumento `guests` cambia de 4 a 5. Solo queda disponible el horario de las 20:00.
+**Restaurant** consulta automáticamente la disponibilidad para cuatro personas. Selecciona **5 personas** y compara ambas llamadas en **Inspector → Modelo**. El argumento `guests` cambia de 4 a 5. Solo queda disponible el horario de las 20:00.
 
-En **Inventory**, compara **Red** (12), **Blue** (8) y **Rosé** (0).
+En **Inventory**, compara **Rojo** (12), **Azul** (8) y **Rosado** (0).
 
 ## Comparar dos lecturas
 
-En **Shared**, compara **Stock red** (12 botellas) y **Shortage red** (faltan 8 para llegar a 20). Ambas lecturas usan el mismo permiso simulado del personal. Cambia de **Chat** a **MCP** para comparar las mismas herramientas con sus entradas y salidas públicas. Selecciona **Server setup** para ver cómo las recibe el servidor. El JSON se obtiene de `tools/list` durante la compilación. Vuelve a **Chat** antes de continuar.
+En **Shared**, compara **Existencias de rojo** (12 botellas) y **Faltantes de rojo** (faltan 8 para llegar a 20). Ambas lecturas usan el mismo permiso simulado del personal. Cambia de **Chat** a **MCP** para comparar las mismas herramientas con sus entradas y salidas públicas. Selecciona **Configuración del servidor** para ver cómo las recibe el servidor. El JSON se obtiene de `tools/list` durante la compilación. Vuelve a **Chat** antes de continuar.
 
 ## Inspeccionar una corrección
 
-Selecciona **Walkthrough**. La primera pregunta pide botellas rojas. **Reviewer** muestra la propuesta rechazada para las azules y la corrección a rojas. **Events** muestra que la herramienta de inventario solo se ejecutó una vez. Selecciona **Reserve** para ver cómo se detiene la solicitud antes de guardar cualquier cambio.
+Selecciona **Walkthrough**. La primera pregunta pide botellas rojas. **Revisor** muestra la propuesta rechazada para las azules y la corrección a rojas. **Eventos** muestra que la herramienta de inventario solo se ejecutó una vez. Selecciona **Reservar** para ver cómo se detiene la solicitud antes de guardar cualquier cambio.
 
 Para seguir una corrección en tu aplicación, [observa una ejecución](api.md#observing-a-run). Como ejemplo de integración completa, consulta cómo la [aplicación del restaurante](restaurant.md) comparte una consulta de existencias entre el chat, su propia pantalla y MCP.
 

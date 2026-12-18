@@ -3,21 +3,21 @@ title: "Exemples"
 sourceRevision: e510b765ef63f6031774d54c77718ceb2ca3310ca6456b387dd2df3383a5bd62
 ---
 
-Ouvrez le [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) et choisissez **Python** avec **Mock model**. Aucune clé API n’est nécessaire.
+Ouvrez le [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) et choisissez **Python** avec **Modèle simulé**. Aucune clé API n’est nécessaire.
 
-**Restaurant** vérifie automatiquement les disponibilités pour quatre personnes. Sélectionnez **5 guests** et comparez les deux appels dans **Inspector → Model**. L’argument `guests` passe de 4 à 5. Seul le créneau de 20 h reste disponible.
+**Restaurant** vérifie automatiquement les disponibilités pour quatre personnes. Sélectionnez **5 personnes** et comparez les deux appels dans **Inspector → Modèle**. L’argument `guests` passe de 4 à 5. Seul le créneau de 20 h reste disponible.
 
 ## Comparer deux lectures
 
-Dans **Shared**, comparez **Stock red** (12 bouteilles) et **Shortage red** (il en manque 8 pour atteindre 20). Les deux lectures utilisent la même autorisation simulée du personnel. Passez de **Chat** à **MCP** pour comparer les mêmes outils et leurs entrées et sorties publiques. Sélectionnez **Server setup** pour voir comment le serveur reçoit ces outils. Python affiche un aperçu des définitions de lecture sans envoyer de requête MCP. Revenez à **Chat** avant de poursuivre.
+Dans **Shared**, comparez **Stock de rouge** (12 bouteilles) et **Manque de rouge** (il en manque 8 pour atteindre 20). Les deux lectures utilisent la même autorisation simulée du personnel. Passez de **Chat** à **MCP** pour comparer les mêmes outils et leurs entrées et sorties publiques. Sélectionnez **Configuration du serveur** pour voir comment le serveur reçoit ces outils. Python affiche un aperçu des définitions de lecture sans envoyer de requête MCP. Revenez à **Chat** avant de poursuivre.
 
 ## Examiner une correction
 
-Choisissez **Walkthrough**. La première question porte sur les bouteilles rouges. **Reviewer** montre la proposition rejetée pour les bouteilles bleues, puis la correction en faveur des rouges. **Events** indique que l’outil de stock ne s’est exécuté qu’une seule fois. Sélectionnez **Reserve** pour voir la requête s’arrêter avant l’enregistrement de toute modification.
+Choisissez **Walkthrough**. La première question porte sur les bouteilles rouges. **Évaluateur** montre la proposition rejetée pour les bouteilles bleues, puis la correction en faveur des rouges. **Événements** indique que l’outil de stock ne s’est exécuté qu’une seule fois. Sélectionnez **Réserver** pour voir la requête s’arrêter avant l’enregistrement de toute modification.
 
 ## Examiner une recherche
 
-Dans **Inventory**, comparez **Red** (12), **Blue** (8) et **Rosé** (0). La fonction Python lit un ensemble de quantités fixes. Dans votre application, la même fonction typée peut interroger votre base de données de stock.
+Dans **Inventory**, comparez **Rouge** (12), **Bleu** (8) et **Rosé** (0). La fonction Python lit un ensemble de quantités fixes. Dans votre application, la même fonction typée peut interroger votre base de données de stock.
 
 ## Examiner une reprise
 

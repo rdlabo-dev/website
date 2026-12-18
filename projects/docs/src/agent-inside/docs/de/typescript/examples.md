@@ -5,17 +5,17 @@ sourceRevision: cb4ad985cbba2a16714e2f76f92be962dbca97acae6f265c96d20a9336302df9
 
 Öffnen Sie den [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) und wählen Sie **TypeScript** mit **Mock model**. Sie benötigen keinen API-Schlüssel.
 
-**Restaurant** prüft automatisch die Verfügbarkeit für vier Gäste. Wählen Sie **5 guests** und vergleichen Sie beide Aufrufe unter **Inspector → Model**. Das Argument `guests` ändert sich von 4 auf 5. Nur 20 Uhr bleibt verfügbar.
+**Restaurant** prüft automatisch die Verfügbarkeit für vier Gäste. Wählen Sie **5 Gäste** und vergleichen Sie beide Aufrufe unter **Inspector → Modell**. Das Argument `guests` ändert sich von 4 auf 5. Nur 20 Uhr bleibt verfügbar.
 
-Vergleichen Sie unter **Inventory** die Bestände für **Red** (12), **Blue** (8) und **Rosé** (0).
+Vergleichen Sie unter **Inventory** die Bestände für **Rot** (12), **Blau** (8) und **Rosé** (0).
 
 ## Zwei Lesezugriffe vergleichen
 
-Vergleichen Sie unter **Shared** die Ergebnisse von **Stock red** (12 Flaschen) und **Shortage red** (8 fehlen bis 20). Beide Lesezugriffe verwenden dieselbe simulierte Mitarbeiterberechtigung. Wechseln Sie von **Chat** zu **MCP**, um dieselben Tools mit ihren öffentlichen Ein- und Ausgaben zu vergleichen. Unter **Server setup** sehen Sie, wie der Server sie erhält. Die JSON-Daten stammen aus dem Aufruf von `tools/list` beim Build. Wechseln Sie vor dem nächsten Schritt zurück zu **Chat**.
+Vergleichen Sie unter **Shared** die Ergebnisse von **Bestand Rot** (12 Flaschen) und **Fehlmenge Rot** (8 fehlen bis 20). Beide Lesezugriffe verwenden dieselbe simulierte Mitarbeiterberechtigung. Wechseln Sie von **Chat** zu **MCP**, um dieselben Tools mit ihren öffentlichen Ein- und Ausgaben zu vergleichen. Unter **Serverkonfiguration** sehen Sie, wie der Server sie erhält. Die JSON-Daten stammen aus dem Aufruf von `tools/list` beim Build. Wechseln Sie vor dem nächsten Schritt zurück zu **Chat**.
 
 ## Eine Korrektur prüfen
 
-Wählen Sie **Walkthrough**. Die erste Frage bezieht sich auf Flaschen Rotwein. **Reviewer** zeigt den abgelehnten Vorschlag für Blau und die Korrektur auf Rot. Unter **Events** sehen Sie, dass das Bestandstool nur einmal ausgeführt wurde. Wählen Sie **Reserve**, um zu sehen, wie die Anfrage vor dem Speichern einer Änderung angehalten wird.
+Wählen Sie **Walkthrough**. Die erste Frage bezieht sich auf Flaschen Rotwein. **Prüfer** zeigt den abgelehnten Vorschlag für Blau und die Korrektur auf Rot. Unter **Ereignisse** sehen Sie, dass das Bestandstool nur einmal ausgeführt wurde. Wählen Sie **Reservieren**, um zu sehen, wie die Anfrage vor dem Speichern einer Änderung angehalten wird.
 
 Um eine Korrektur in Ihrer App zu verfolgen, [beobachten Sie einen Durchlauf](api.md#observing-a-run). Die [Restaurant-App](restaurant.md) zeigt eine vollständige Integration mit einer gemeinsamen Bestandsabfrage für Chat, eigene Ansicht und MCP.
 

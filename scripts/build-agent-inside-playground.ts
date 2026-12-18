@@ -2,10 +2,12 @@ import { execFileSync } from 'node:child_process';
 import { cp, mkdtemp, readFile, rm, writeFile, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PUBLISHED_DOCS_LOCALES } from '../shared/docs-locales';
 import { projectDefinitions } from './project-manifest';
 
 async function main() {
-  const ref = projectDefinitions.find((p) => p.id === 'agent-inside')?.englishDocsRef;
+  const project = projectDefinitions.find((p) => p.id === 'agent-inside')!;
+  const ref = project.englishDocsRef;
   if (!ref || !/^[a-f0-9]{40}$/.test(ref)) throw Error('Pin the Playground to a reviewed commit');
   const root = await mkdtemp(join(tmpdir(), 'agent-inside-build-'));
   const app = join(root, 'playground');
@@ -18,13 +20,6 @@ async function main() {
   };
   const npm = (cwd: string, ...args: string[]) =>
     execFileSync('npm', args, { cwd, env, stdio: 'inherit' });
-  async function adapt(file: string, before: string, after: string) {
-    const path = join(app, 'src', file);
-    const source = await readFile(path, 'utf8');
-    if (source.split(before).length !== 2)
-      throw Error('Review upstream Playground changes in ' + file);
-    await writeFile(path, source.replace(before, after));
-  }
   try {
     const archive = await fetch(
       'https://codeload.github.com/rdlabo-dev/agent-inside/tar.gz/' + ref,
@@ -36,38 +31,62 @@ async function main() {
     npm(root, 'ci', '--no-audit', '--no-fund');
     npm(root, 'run', 'build');
     npm(app, 'ci', '--no-audit', '--no-fund');
-    await adapt('toolbar.html', "'Vercel', 'ChatGPT'", "'Vercel'");
-    await adapt(
-      'toolbar.html',
-      '<strong>Agent Inside</strong>',
-      '<a [href]="guide" class="underline underline-offset-4">← Docs</a>',
+    // Remove this backport once the upstream revision includes the host configuration API.
+    execFileSync('git', ['apply', '--unidiff-zero', '--whitespace=error'], {
+      cwd: root,
+      input: await readFile('scripts/playground/upstream.patch'),
+    });
+    const languages = await Promise.all(
+      PUBLISHED_DOCS_LOCALES.map(async ({ code, name }) => ({
+        code,
+        name,
+        messages: JSON.parse(
+          await readFile(`scripts/playground/locales/${code}.json`, 'utf8'),
+        ) as Record<string, string>,
+      })),
     );
-    await adapt(
-      'toolbar.ts',
-      'export class Toolbar {',
-      `export class Toolbar {
-    readonly guide = (() => {
-      const params = new URLSearchParams(location.search);
-      const lang = params.get('lang') || '';
-      const prefix = ['ja','fr','de','es','zh'].includes(lang) ? '/' + lang : '';
-      const slug = params.get('from') || '';
-      return prefix + '/projects/agent-inside/docs/' + (/^[a-z0-9-]+$/.test(slug) ? slug : 'getting-started');
-    })();`,
+    const english = languages.find((item) => item.code === 'en')!.messages;
+    for (const { code, messages } of languages) {
+      for (const key of new Set([...Object.keys(english), ...Object.keys(messages)])) {
+        if (
+          !english[key] ||
+          !messages[key]?.trim() ||
+          (messages[key].match(/{provider}/g) ?? []).length !==
+            (key.match(/{provider}/g) ?? []).length
+        )
+          throw Error(`Invalid Playground label: ${code} / ${key}`);
+      }
+    }
+    const guides = Object.fromEntries(
+      project.pages.map(({ slug }) => [slug, `/projects/agent-inside/docs/${slug}`]),
     );
-    await adapt(
-      'main.ts',
-      'async ngOnInit() {',
-      `async ngOnInit() {
-    const params = new URLSearchParams(location.search);
-    if (params.get('sdk') === 'py') this.language.set('py');
-    if (params.get('view') === 'mcp') this.mode.set('mcp');
-    const demo = params.get('demo');
-    if (demo && Object.hasOwn(demos, demo)) this.demoId.set(demo as Demo);`,
-    );
+    await writeFile(join(app, 'src/host.json'), JSON.stringify({ languages, guides }));
     npm(app, 'test');
     // Cloudflare drops trailing slashes. Keep script, worker and fetch URLs inside this directory.
     npm(app, 'run', 'build', '--', '--base-href=/projects/agent-inside/playground/');
     const dist = join(app, 'dist');
+    // Record the SDK's scripted example at build time. No provider, credentials or SDK in the frame.
+    await cp('scripts/playground/record.mjs', join(app, 'record.mjs'));
+    const turns: { question: string; answer: string }[] = JSON.parse(
+      execFileSync(process.execPath, ['record.mjs'], { cwd: app, env, encoding: 'utf8' }),
+    );
+    const labels = languages.map(({ code, messages }) => ({
+      code,
+      title: messages['Availability'],
+      guests: messages['Guests'],
+      note: messages['Local demo · No API key'],
+      prompt: messages['Select a party size to check tonight’s tables.'],
+      labels: turns.map(({ question }) => {
+        if (!messages[question]) throw Error('Untranslated mock choice: ' + question);
+        return messages[question];
+      }),
+    }));
+    await cp('scripts/playground/embed.html', join(dist, 'lookup.html'));
+    const render = await readFile('scripts/playground/embed.js', 'utf8');
+    await writeFile(
+      join(dist, 'lookup.js'),
+      `const languages=${JSON.stringify(labels)},answers=${JSON.stringify(turns.map((t) => t.answer))};\n${render}`,
+    );
     for (const asset of [
       'index.html',
       'python/turn_bg.wasm',

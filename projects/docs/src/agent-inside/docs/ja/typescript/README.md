@@ -5,7 +5,7 @@ sourceRevision: 633d4d26f6d7b5c0443c14eb67f2cc070c71f7ad8e932d6536cb3e5c0c87c73d
 
 4 人分の空席を尋ねた後、質問全体を繰り返さずに人数を変えてみます。
 
-[Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) で **TypeScript** と **Mock model** を選びます。**5 guests** を選ぶと、空席のある時間が 20 時だけに絞られます。インストールも API キーも不要です。
+[Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) で **TypeScript** と **モックモデル** を選びます。**5 人** を選ぶと、空席のある時間が 20 時だけに絞られます。インストールも API キーも不要です。
 
 ## 空席を問い合わせる
 

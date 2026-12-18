@@ -1,0 +1,32 @@
+name: Check Agent Inside updates
+on:
+  schedule:
+    - cron: '23 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compare pinned sources without executing upstream code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ref=$(node -e "const s=require('node:fs').readFileSync('scripts/project-manifest.ts','utf8'); console.log(s.match(/id: 'agent-inside',[\s\S]*?englishDocsRef: '([0-9a-f]{40})'/)[1])")
+          repo=rdlabo-dev/agent-inside
+          latest=$(gh api "repos/$repo/commits/main" --jq .sha)
+          [[ "$latest" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$ref" == "$latest" ]]; then
+            echo 'Agent Inside is up to date.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "::notice::Agent Inside changed. Review $ref...$latest before updating the pin."
+          echo "[Review changes](https://github.com/$repo/compare/$ref...$latest)" >> "$GITHUB_STEP_SUMMARY"
+          gh api "repos/$repo/compare/$ref...$latest" --jq '[.files[] | .filename] | "Guides: \(map(select(startswith("docs/"))) | length), Playground: \(map(select(startswith("playground/"))) | length), SDK: \(map(select(startswith("sdk/"))) | length)"' >> "$GITHUB_STEP_SUMMARY"

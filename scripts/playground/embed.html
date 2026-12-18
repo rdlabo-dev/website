@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent Inside</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        font: 16px/1.5 system-ui;
+      }
+      body {
+        margin: 0;
+        padding: 1.25rem;
+      }
+      fieldset {
+        display: flex;
+        gap: 0.6rem;
+        flex-wrap: wrap;
+        border: 0;
+        padding: 0;
+        margin: 1rem 0;
+      }
+      legend {
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+      button {
+        font: inherit;
+        border: 1px solid #8888;
+        background: transparent;
+        color: inherit;
+        padding: 0.55rem 1.1rem;
+        border-radius: 2rem;
+        cursor: pointer;
+      }
+      button:hover,
+      button:focus-visible {
+        background: #175c51;
+        color: white;
+      }
+      output {
+        display: block;
+        background: #549f8b22;
+        border-radius: 1rem;
+        padding: 0.8rem 1rem;
+      }
+    </style>
+  </head>
+  <body>
+    <strong>Restaurant</strong> · <small></small>
+    <fieldset><legend></legend></fieldset>
+    <output aria-live="polite"></output>
+    <script src="./lookup.js"></script>
+  </body>
+</html>

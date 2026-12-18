@@ -7,7 +7,7 @@ sourceRevision: 89ae6e740eb184df07f3bee8a4554409eb68271c33fc2deb2c48dfedf02d44cc
 
 Abre **Playground** arriba para probar TypeScript o Python en el navegador. Empieza con **Mock model**, sin instalar nada ni usar una clave de API. Python descarga el entorno en el primer uso. Cambiar de SDK o de demo inicia una conversación nueva.
 
-Consulta las mesas disponibles con **Restaurant**, comprueba existencias con **Inventory** o compara herramientas con los mismos permisos en **Shared**. **Walkthrough** se detiene antes de guardar. **Inspector** muestra las llamadas a herramientas y las decisiones de revisión. Cambia de **Chat** a **MCP** para consultar las entradas y salidas públicas sin llamar al modelo ni a las herramientas. Selecciona **Server setup** para ver cómo recibe el servidor las herramientas. Vuelve a **Chat** para recuperar la conversación y el borrador.
+Consulta las mesas disponibles con **Restaurant**, comprueba existencias con **Inventory** o compara herramientas con los mismos permisos en **Shared**. **Walkthrough** se detiene antes de guardar. **Inspector** muestra las llamadas a herramientas y las decisiones de revisión. Cambia de **Chat** a **MCP** para consultar las entradas y salidas públicas sin llamar al modelo ni a las herramientas. Selecciona **Configuración del servidor** para ver cómo recibe el servidor las herramientas. Vuelve a **Chat** para recuperar la conversación y el borrador.
 
 Con OpenRouter y Vercel AI Gateway, la conversación y los resultados se envían directamente al proveedor. Un mensaje puede generar varios cargos. Usa datos de prueba y una clave temporal con límite de gasto.
 

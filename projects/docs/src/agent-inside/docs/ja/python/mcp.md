@@ -1,21 +1,16 @@
 ---
 title: "チャットと MCP でツールを共有する"
-sourceRevision: 6b1281777f63ad3a74e05c5c9d075289329778f71d5bb1a73c516dd6faa109ba
+sourceRevision: cff86d919db261f1df67f9be612a60f2bf565bbac2ad54b8e8ad07b622c8ceeb
 ---
 
 アプリ内チャットと同じ Python 関数を使って、外部アシスタントからも空席を検索できます。モデルはアシスタント側が用意します。サーバーでは[公式 Python SDK](https://github.com/modelcontextprotocol/python-sdk) を使ってステートレスな Streamable HTTP を提供します。更新には[バージョン付きアクションを提供](#offer-a-change)します。[承認とコミット](confirmation.md)はアプリが制御します。
 
-## オフラインで試す
-
-Linux（x86_64、arm64）、macOS arm64、Windows x86_64 のいずれかで CPython 3.12 以降を使います。リポジトリのルートで次のコマンドを実行してください。
+Linux（x86_64、arm64）、macOS arm64、Windows x86_64 のいずれかで CPython 3.12 以降を使います。組み込みの Chat Completions プロバイダーも使う場合は `chat` を追加してください。
 
 ```sh
 # Rust をインストールし、リポジトリのルートで実行
 python -m pip install './sdk/python[mcp]'
-python -I examples/python/shared.py
 ```
-
-[実行例](../../examples/python/shared.py)では公式の MCP クライアントをメモリ内で実行します。チャットと MCP はどちらも `7 pm or 8 pm` を出力します。ソケットも API キーも不要です。実際の Chat Completions モデルを使う場合は `[chat,mcp]` をインストールします。
 
 ## 権限ルールを共有する
 
@@ -80,4 +75,4 @@ def booking_server(agent):
 
 サーバー情報として `title`、`description`、`website_url`、`icons`、`instructions` を `create_mcp_server` に渡します。ツールには `tool_metadata={"tables": {"title": "Table availability"}}` を使います。公開されるツールに付加できるのは `title`、`icons`、`_meta` だけです。
 
-`on_list_resources`、`on_list_resource_templates`、`on_read_resource`、`on_list_prompts`、`on_get_prompt`、`on_completion` には、インストール済みの MCP SDK の非同期コールバックを再利用します。各コールバックは SDK のリクエストコンテキストとパラメーターを受け取ります。直接の読み取りやプロンプトの要求も含め、各コールバックで認証済みの主体を確認してください。ツールの利用許可だけでは、リソースやプロンプトへのアクセスは許可されません。[オフラインのサーバーとクライアント](../../examples/python/shared.py)を参照してください。
+`on_list_resources`、`on_list_resource_templates`、`on_read_resource`、`on_list_prompts`、`on_get_prompt`、`on_completion` には、インストール済みの MCP SDK の非同期コールバックを再利用します。各コールバックは SDK のリクエストコンテキストとパラメーターを受け取ります。直接の読み取りやプロンプトの要求も含め、各コールバックで認証済みの主体を確認してください。ツールの利用許可だけでは、リソースやプロンプトへのアクセスは許可されません。

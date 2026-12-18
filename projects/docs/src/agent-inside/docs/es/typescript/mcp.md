@@ -1,20 +1,9 @@
 ---
 title: "Compartir consultas entre el chat y MCP"
-sourceRevision: 4d24655d449eaf8275cd3dedcd379f9e28e410b6b11d756c81815dae4b97322e
+sourceRevision: 2b10b85ef7bc72baa4615cc9054f2adec9e655196ee9325ca6db0ec8c2735722
 ---
 
 Permite que un asistente externo consulte la disponibilidad con la misma herramienta que el chat de la aplicación. El asistente aporta el modelo. Usa el [paquete MCP](../../sdk/typescript/mcp/README.md) para ofrecer Streamable HTTP.
-
-## Probar sin conexión
-
-Desde la raíz del repositorio, con Node.js 22.19+ y npm, ejecute la herramienta [consulta de mesas](../../examples/typescript/tables.mjs).
-
-```sh
-npm ci
-node examples/typescript/tables.mjs
-```
-
-Tanto Chat como MCP imprimen `7 pm or 8 pm` para cuatro invitados. El ejemplo utiliza un modelo programado y un cliente en memoria. No se necesita ninguna clave de API.
 
 ## Compartir una regla de permisos
 

@@ -1,6 +1,6 @@
 ---
 title: "Registrar funciones tipadas"
-sourceRevision: 94c5e142a2098e237d4f3883ac86a31aada759c453979b365d25ea6d78578058
+sourceRevision: 8d9695cc5add01f0a130911c3e0c231bf18781e26699e976cd4b2ee9c2e6f6e6
 ---
 
 ## Consultar mesas
@@ -94,7 +94,7 @@ async def ask_stock(db, model, question):
 
 Usa controladores asíncronos para la entrada y salida de red. Los controladores síncronos se ejecutan directamente. Devuelve valores compatibles con JSON y copia los búferes mutables antes de devolverlos.
 
-[Ejecuta el ejemplo de inventario con SQLite](examples.md) para ver dos lecturas en un turno.
+Compara las [consultas de inventario](examples.md#inspect-a-lookup) en el Playground.
 
 ## Seleccionar campos públicos
 

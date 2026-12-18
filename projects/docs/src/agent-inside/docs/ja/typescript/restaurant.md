@@ -1,6 +1,6 @@
 ---
 title: "レストランアプリとアシスタントの連携"
-sourceRevision: f56a9a78cc5930a9df0e4e55b25bc4f7f3f672cb0ad6dc1de46cacdc62a1a069
+sourceRevision: 9f03a647d7a31c26d7e1ce3e551a3c7cd19948ee372f2ae2e717aefc2e2a9579
 ---
 
 店長がチャット、画面、MCP クライアントのいずれかでワインの在庫を確認します。同じレストランならどの経路でも同じ在庫数が返るよう、検索処理を共有します。表示方法は[画面](screen.md)側で決めます。
@@ -40,4 +40,4 @@ JSONのPOSTメッセージを`{"message":"How many red bottles?"}`と共に送�
 
 そのレストランアプリでは、[カスタムリクエスト](screen.md#custom-requests)を使用しています。というのも、選択された予約やアクションカードには、それぞれ特定の意味があるからです。テキストと会話の履歴だけで十分なチャットを行いたい場合は、[インベントリサーバー](../../examples/typescript/server.mjs)から始めてください。
 
-この例では、コードの走り方が説明されています。[オフラインデモ](examples.md#inspect-a-correction)は、スクリプトによって行われる修正であり、実際のレビューの正確性を予測することはできません。
+この例ではコードの処理経路を説明します。[Playground の Walkthrough](examples.md#inspect-a-correction) では、あらかじめ用意したシナリオに沿って訂正を行うため、実際のレビュー精度は予測できません。

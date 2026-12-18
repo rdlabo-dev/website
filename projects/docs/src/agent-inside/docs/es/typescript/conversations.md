@@ -1,6 +1,6 @@
 ---
 title: "Conversaciones"
-sourceRevision: ede6a13742be877dbc07755befc5666e8dd1647e22d347124bedb609bba4c19b
+sourceRevision: bd6e924aa6b6d8dffbfc2bd06a0b631d6de36b91d27ecbca599cc99111f5accb
 ---
 
 «¿Y para seis?» cobra sentido tras la [primera consulta de disponibilidad](README.md#ask-about-a-table). Mantén esos turnos juntos aunque lleguen en solicitudes HTTP distintas.
@@ -48,7 +48,7 @@ Usa un almacén de pruebas aislado. Estas comprobaciones escriben registros sint
 
 La cerradura opcional cubre las operaciones de carga, inferencia, llamadas a herramientas y almacenamiento de datos. Se debe utilizar la llave opaca en todo momento. Se debe mantener la exclusividad de la llave hasta que se resuelva el llamado a la función de callback. Se debe devolver el resultado obtenido, y se debe liberar la llave incluso en caso de fallo. Se deben renovar los contratos de uso a través de múltiples intentos. Nunca se debe permitir que una base de datos intente llamar a la función de callback después de un conflicto. Es posible que ya haya datos escritos en otra
 
-Prueba un reinicio en local. Guarda este ejemplo como `resume.mjs` en el directorio del paquete y ejecuta `node resume.mjs` después de [configuración sin conexión](../../README.md#try-it-offline). El ejemplo crea un directorio temporal privado y lo elimina al terminar.
+Para probar un reinicio, guarda este ejemplo como `resume.mjs` en la raíz del repositorio. Ejecuta `npm ci` y luego `node resume.mjs`. El ejemplo crea un directorio temporal privado y lo elimina al terminar.
 
 ```js
 import { mkdtemp, rm } from 'node:fs/promises';

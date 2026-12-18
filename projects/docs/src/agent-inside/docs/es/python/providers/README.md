@@ -1,6 +1,6 @@
 ---
 title: "Elegir una conexión"
-sourceRevision: 6e371b72852323fad231f2ff12265f79737136a76af6401cf9fd7b505db4bb49
+sourceRevision: 168b3d30a798e8fc0d75fb9ee462a4029172ae6d7fb6bc70b671edab625dd498
 ---
 
 Conserva las [mismas herramientas](../tools.md) al cambiar de modelo. Usa el adaptador de Chat Completions si el endpoint es compatible o implementa `generate` y `review` para tu propio transporte.
@@ -48,6 +48,6 @@ Solo el último evento del flujo contiene el resultado definitivo. Los eventos a
 Ambos métodos pueden ser sincrónicos o asincrónicos. Tu adaptador llama al modelo y convierte su respuesta en valores del tipo Python.
 
 - `generate(question, *, tools, history, tier, system)` recibe los herramientas ofrecidas, ordenadas por nombre. Asigna la mapa `tier` a tu modelo y pasa las instrucciones, la conversación y las herramientas a él. Devuelve una propuesta como `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` o `{"text": "12 red bottles"}`. El tiempo de ejecución ejecuta las llamadas aceptadas y proporciona sus resultados en `history` en la próxima generación.
-- `review(question, proposal, *, tools, history, rubric)` recibe una llamada de **Uno** (con número `{"name": "stock", "args": {"sku": "red"}}`) o una respuesta de `{"text": "..."}`. Verifique esto con las preguntas, las reglas y las pruebas disponibles. Devuelva `"accept"` o proporcione una corrección, como `"retry"`. Reserve `"arguments"` para las llamadas futuras. El [ejemplo de SQLite](../examples.md) siempre acepta sus propuestas fijas. Un adaptador en funcionamiento necesita una revisión independiente. El mapa `tools` solo contiene las herramientas disponibles en este paso. Las lecturas anotadas incluyen `outputSchema`.
+- `review(question, proposal, *, tools, history, rubric)` recibe **una** llamada ( `{"name": "stock", "args": {"sku": "red"}}`) o una respuesta de `{"text": "..."}`. Verifique esto con las preguntas, las reglas y las pruebas disponibles. Devuelva `"accept"` o proporcione una corrección, como `"retry"`. Reserve `"arguments"` para las llamadas. Un adaptador en funcionamiento necesita una revisión independiente. El mapa `tools` solo contiene las herramientas disponibles en este paso. Las lecturas anotadas incluyen `outputSchema`.
 
 Para limitar el número de tokens, se debe envolver cada generación en `Metered(value, tokens)` desde `agent_inside`. Sin un conteo completo, el número total de tokens es desconocido. Consulte el [Referencia vinculante](../../../runtime/README.md#use-the-installed-python-wheel) para obtener información sobre los tipos de datos de entrada, los veredictos, los precios, los fallos del proveedor y las rondas anteriores.

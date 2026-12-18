@@ -710,6 +710,8 @@ test('Agent Inside serves one static playground and preserves the source SDK and
     for (const [route, selector] of [
       ['', '.project-actions a'],
       ['/docs/python-tools', 'article a[href*="/playground?"]'],
+      ['/docs/python-mcp', 'article a[href*="/playground?"]'],
+      ['/docs/typescript-examples', 'article p a[href*="/playground?"]'],
       ['/docs/typescript-confirmation', 'article a[href*="/playground?"]'],
     ]) {
       const dom = new JSDOM(await readFile(base + route + '/index.html', 'utf8'));
@@ -720,10 +722,13 @@ test('Agent Inside serves one static playground and preserves the source SDK and
       assert.equal(url.searchParams.get('lang'), code);
       assert.equal(url.searchParams.get('from'), route.split('/').pop() || 'getting-started');
       assert.equal(url.searchParams.get('sdk'), route.includes('python') ? 'py' : null);
-      assert.equal(
-        url.searchParams.get('demo'),
-        !route ? null : route.includes('python') ? 'inventory' : 'walkthrough',
-      );
+      const demos: Record<string, string> = {
+        '/docs/python-tools': 'inventory',
+        '/docs/python-mcp': 'shared',
+        '/docs/typescript-confirmation': 'walkthrough',
+      };
+      assert.equal(url.searchParams.get('demo'), demos[route] ?? null);
+      assert.equal(url.searchParams.get('view'), route.endsWith('-mcp') ? 'mcp' : null);
       dom.window.close();
     }
   }

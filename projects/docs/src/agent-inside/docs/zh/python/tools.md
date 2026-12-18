@@ -1,6 +1,6 @@
 ---
 title: "注册带类型的函数"
-sourceRevision: 94c5e142a2098e237d4f3883ac86a31aada759c453979b365d25ea6d78578058
+sourceRevision: 8d9695cc5add01f0a130911c3e0c231bf18781e26699e976cd4b2ee9c2e6f6e6
 ---
 
 ## 查询空桌
@@ -94,7 +94,7 @@ async def ask_stock(db, model, question):
 
 网络 I/O 请使用异步处理程序。同步处理程序会在当前执行流程中直接运行。返回兼容 JSON 的值，并在返回前复制可变缓冲区。
 
-[运行 SQLite 库存示例](examples.md)，查看如何在一轮中读取两次。
+在 Playground 中比较[库存查询](examples.md#inspect-a-lookup)。
 
 ## 选择公开字段
 

@@ -1,6 +1,6 @@
 ---
 title: "暂停和恢复操作"
-sourceRevision: 3a3030740b65c1c09feb02dd72ade24466ccd0dfa081a7dc1b24d468ede48ab1
+sourceRevision: 82c801ba3aef3c5552b5a6f41c463c85106db38d7656f9f79a5d224554893474
 ---
 
 顾客希望将预订人数从两人改为三人。保存前，先展示总价将从 11,500 日元变为 15,500 日元。若审批期间价格有变，请重新征求同意。预订服务必须在同一事务中检查调用者的权限和预订版本。
@@ -36,7 +36,7 @@ async def change_booking(model, question, reservations, operation_id, journal, a
 - `journal.claim(record)` 再次检查了权限和有效期。原子性地执行了该操作，并获得了包含相同信息的记录，记录编号为 `claimed`。如果请求失败，则返回 `False`。
 - 在提交时再次检查权限。将相关凭证与更新记录一起保存。如果操作成功，则返回相应的字符串；如果条件性更新失败，则返回`{"status": "version_conflict"}`。对于已确认的冲突情况，需要重新开始操作。如果响应丢失，那么`journal.load()`必须返回已保存的凭证，这样`journal.reconcile(call)`就可以在不进行再次写入操作的情况下，查询到相关凭证。
 
-运行 [离线恢复示例](examples.md)，可以看到丢失的响应被修复了。有关版本化的写入操作，请参考 [SQLite次预订测试](../../sdk/python/tests/test_agent.py)。[未过版本的日志文件](../../runtime/README.md#resume-a-pending-approval) 使用的是不同的 `claim` 回调机制，当操作成功时，会返回 `True`。
+[恢复示例](examples.md#inspect-a-recovery)展示了如何通过核对回执恢复丢失的响应。有关带版本的写入，请参阅 [SQLite 预订测试](../../sdk/python/tests/test_agent.py)。[不带版本的日志](../../runtime/README.md#resume-a-pending-approval)使用另一种 `claim` 回调，成功时返回 `True`。
 
 
 ## 调度前取消

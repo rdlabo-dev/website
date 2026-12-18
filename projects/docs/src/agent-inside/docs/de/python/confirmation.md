@@ -1,6 +1,6 @@
 ---
 title: "Eine Aktion unterbrechen und fortsetzen"
-sourceRevision: 3a3030740b65c1c09feb02dd72ade24466ccd0dfa081a7dc1b24d468ede48ab1
+sourceRevision: 82c801ba3aef3c5552b5a6f41c463c85106db38d7656f9f79a5d224554893474
 ---
 
 Ein Gast möchte eine Reservierung von zwei auf drei Personen ändern. Zeigen Sie vor dem Speichern, dass der Gesamtpreis von 11.500 auf 15.500 Yen steigt. Wenn sich der Preis während der Genehmigung ändert, fragen Sie erneut. Der Buchungsdienst muss die Berechtigungen des Aufrufers und die Version in der gleichen Transaktion überprüfen.
@@ -36,7 +36,7 @@ Verwenden Sie zum Fortsetzen dieselbe Frage, dieselbe ID und dasselbe Journal wi
 - `journal.claim(record)` überprüft erneut die Erlaubnis und den Ablauf, beansprucht atomar die Operation und gibt den erworbenen Datensatz unter `claimed` mit denselben Fakten zurück. Geben Sie `False` zurück, wenn der Anspruch fehlschlägt.
 - Überprüfen Sie die Berechtigung bei Commit. Speichern Sie die Quittung mit dem Update. Geben Sie eine Zeichenfolge für den Erfolg oder `{"status": "version_conflict"}` zurück, wenn das bedingte Update fehlgeschlagen ist. Starten Sie eine neue Operation für einen bestätigten Konflikt. Wenn die Antwort verloren geht, muss `journal.load()` den gespeicherten Anspruch zurückgeben, damit `journal.reconcile(call)` die Quittung ohne weiteres Schreiben nachschlagen kann.
 
-Führen Sie den [Offline Recovery Beispiel](examples.md) aus, um eine verlorene Antwort in Einklang zu bringen. Siehe [SQLite Reservierungstests](../../sdk/python/tests/test_agent.py) für versionierte Schreibvorgänge. Der [unversionierte Zeitschrift](../../runtime/README.md#resume-a-pending-approval) verwendet einen anderen `claim`-Callback, der `True` beim Erfolg zurückgibt.
+Das [Beispiel zur Wiederherstellung](examples.md#inspect-a-recovery) zeigt den Abgleich nach dem Verlust einer Antwort. Siehe [SQLite-Reservierungstests](../../sdk/python/tests/test_agent.py) für versionierte Schreibvorgänge. Das [unversionierte Journal](../../runtime/README.md#resume-a-pending-approval) verwendet einen anderen `claim`-Callback, der bei Erfolg `True` zurückgibt.
 
 ## Vor dem Aufruf abbrechen
 

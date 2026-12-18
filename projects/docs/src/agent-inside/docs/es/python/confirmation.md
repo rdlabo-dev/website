@@ -1,6 +1,6 @@
 ---
 title: "Pausar y reanudar una acción"
-sourceRevision: 3a3030740b65c1c09feb02dd72ade24466ccd0dfa081a7dc1b24d468ede48ab1
+sourceRevision: 82c801ba3aef3c5552b5a6f41c463c85106db38d7656f9f79a5d224554893474
 ---
 
 Un cliente quiere ampliar una reserva de dos a tres personas. Antes de guardarla, muestra cómo cambia el total de 11 500 ¥ a 15 500 ¥. Si el precio cambia durante la aprobación, vuelve a pedir confirmación. El servicio de reservas debe verificar los permisos del solicitante y la versión de la reserva en la misma transacción.
@@ -36,7 +36,7 @@ Para reanudar la operación, vuelve a ejecutarla con la misma pregunta, el mismo
 - `journal.claim(record)` vuelve a comprobar el permiso y la caducidad, reclama la operación de forma atómica y devuelve el registro adquirido en `claimed` con los mismos datos. Devuelve `False` si falla la adquisición.
 - Reverifique la autorización antes de realizar la confirmación. Guarde el recibo junto con la actualización. Devuelva una cadena de texto si la operación tiene éxito; de lo contrario, devuelva `{"status": "version_conflict"}` si la actualización condicional falló. Inicie una nueva operación para resolver el conflicto. Si la respuesta se pierde, `journal.load()` debe devolver la información guardada, de modo que `journal.reconcile(call)` pueda buscar el recibo sin necesidad de realizar otra escritura.
 
-Ejecuta [Ejemplo de recuperación fuera de línea](examples.md) para ver cómo se recupera una respuesta perdida. Consulta [SQLite Pruebas de reservas](../../sdk/python/tests/test_agent.py) para las escrituras con control de versiones. En [Diario sin versión](../../runtime/README.md#resume-a-pending-approval) se usa otra función `claim` que devuelve `True` si tiene éxito.
+El [ejemplo de recuperación](examples.md#inspect-a-recovery) muestra cómo conciliar una respuesta perdida. Consulta las [pruebas de reservas con SQLite](../../sdk/python/tests/test_agent.py) para las escrituras versionadas. El [diario sin versión](../../runtime/README.md#resume-a-pending-approval) usa otra función `claim` que devuelve `True` si tiene éxito.
 
 ## Cancelar antes de ejecutar
 

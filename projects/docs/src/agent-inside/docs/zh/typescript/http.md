@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: b87418a339119eadcfddf97152b09b240e4267f97b9578268d5f1eed1e9e52e9
+sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
 ---
 
 允许员工从应用中查询库存。将每个请求绑定到调用者有权访问的餐厅。
@@ -132,7 +132,7 @@ const stock = tool({
 
 ## 浏览器客户端
 
-在构建完成后，需要运行 [审批示例](../../examples/typescript/approval.mjs)，使用 `node examples/typescript/approval.mjs`。已登录的用户会立即收到预订选择提示，此时没有可用的代币。在选择好预订后，相同的模式客户端会收到确认信息。只有对特定主题的明确批准才能改变参与方的数量。详情请参阅 [生产检查](examples.md#take-the-booking-example-to-production)。
+在预订流程中，已登录的用户会立即收到选择预订的提示，不消耗任何 token。选好预订后，同一个基于模式的客户端会收到确认请求。只有在对应的线程中明确批准后，用餐人数才会改变。参见[上线前检查](examples.md#take-the-booking-example-to-production)。
 
 ```ts
 import { createAgentClient } from '@agent-inside/core/client';

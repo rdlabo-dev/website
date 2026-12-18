@@ -1,21 +1,16 @@
 ---
 title: "Partager des outils entre le chat et MCP"
-sourceRevision: 6b1281777f63ad3a74e05c5c9d075289329778f71d5bb1a73c516dd6faa109ba
+sourceRevision: cff86d919db261f1df67f9be612a60f2bf565bbac2ad54b8e8ad07b622c8ceeb
 ---
 
 Un assistant externe peut vérifier les disponibilités avec la même fonction Python que le chat intégré. L’assistant fournit le modèle. Le serveur utilise le [SDK Python officiel](https://github.com/modelcontextprotocol/python-sdk) pour Streamable HTTP sans état. Pour les mises à jour, [proposez une action versionnée](#offer-a-change). L’application contrôle [l’approbation et la validation de l’écriture](confirmation.md).
 
-## Essayer hors ligne
-
-Utilisez CPython 3.12+ sur Linux (x86_64, arm64), macOS arm64 ou Windows x86_64.
+Utilisez CPython 3.12+ sous Linux (x86_64, arm64), macOS arm64 ou Windows x86_64. Ajoutez `chat` si vous utilisez aussi le fournisseur Chat Completions intégré.
 
 ```sh
-# A partir de la racine du dépôt avec Rust installé
+# À partir de la racine du dépôt avec Rust installé
 python -m pip install './sdk/python[mcp]'
-python -I examples/python/shared.py
 ```
-
-Le [exemple](../../examples/python/shared.py) utilise le client officiel MCP en mémoire. Chat et MCP impriment `7 pm or 8 pm`. Aucune prise ou clé API n'est nécessaire. Pour un modèle Chat Completions en direct, installez `[chat,mcp]`.
 
 ## Partager une règle d’autorisation
 
@@ -80,4 +75,4 @@ Sur `confirmation_required`, examinez l’enregistrement privé en attente dans 
 
 Fournissez les informations du serveur à `create_mcp_server` via `title`, `description`, `website_url`, `icons` et `instructions`. Pour un outil, utilisez `tool_metadata={"tables": {"title": "Table availability"}}`. Seuls `title`, `icons` et `_meta` peuvent compléter les outils visibles.
 
-Réutilisez les rappels asynchrones du SDK MCP installé pour `on_list_resources`, `on_list_resource_templates`, `on_read_resource`, `on_list_prompts`, `on_get_prompt` et `on_completion`. Chacun reçoit le contexte et les paramètres de la requête du SDK. Vérifiez l’identité authentifiée dans chaque rappel, y compris pour les lectures directes et les demandes de prompts. Les droits sur les outils ne donnent pas accès aux ressources ni aux prompts. Voir le [serveur et le client hors ligne](../../examples/python/shared.py).
+Réutilisez les rappels asynchrones du SDK MCP installé pour `on_list_resources`, `on_list_resource_templates`, `on_read_resource`, `on_list_prompts`, `on_get_prompt` et `on_completion`. Chacun reçoit le contexte et les paramètres de la requête du SDK. Vérifiez l’identité authentifiée dans chaque rappel, y compris pour les lectures directes et les demandes de prompts. Les droits sur les outils ne donnent pas accès aux ressources ni aux prompts.

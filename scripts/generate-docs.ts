@@ -13,6 +13,7 @@ import {
   type ProjectPageDefinition,
 } from './project-manifest';
 import { localizedPublicPath } from '../projects/docs/src/app/locale-path';
+import { playgroundUrl } from '../projects/docs/src/app/docs/agent-inside-playground';
 import { SITE_CONFIG } from '../projects/docs/src/app/site-config';
 import { enforceGeneratedHtmlPolicy } from './html-policy';
 import { compactDocsHtml } from './compact-docs-html';
@@ -676,6 +677,13 @@ async function generateProject(
     const preparedDocgen = prepareDocgenMarkdown(
       addCapacitor9ReleaseNote(expanded, packageJson.version, locale),
     );
+    // The Playground is a standalone app with no locale-prefixed routes.
+    if (project.id === 'agent-inside') {
+      preparedDocgen.markdown = preparedDocgen.markdown.replaceAll(
+        '](https://docs.rdlabo.dev/projects/agent-inside/playground/)',
+        `](${playgroundUrl(locale, page.slug)})`,
+      );
+    }
     let html = rewriteInternalLinks(
       await markdownToHtml(preparedDocgen.markdown),
       project,

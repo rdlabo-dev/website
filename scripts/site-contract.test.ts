@@ -1431,12 +1431,21 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     const linked = new Set<string>();
     for (const [path, html] of pages) {
       for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
-        const url = new URL(href, 'https://docs.rdlabo.dev' + path);
+        const url = new URL(href.replaceAll('&amp;', '&'), 'https://docs.rdlabo.dev' + path);
         if (url.origin !== 'https://docs.rdlabo.dev') {
           assert.doesNotMatch(
             href,
             /github\.com\/rdlabo-dev\/agent-inside\/(?:blob|tree)\/[^/]+\/docs\/.*\.md(?:#|$)/,
             path,
+          );
+          continue;
+        }
+        if (url.pathname === '/projects/agent-inside/playground') {
+          assert.equal(url.searchParams.get('lang'), code);
+          assert.equal(url.searchParams.get('from'), path.slice(prefix.length));
+          assert.equal(
+            url.searchParams.get('sdk'),
+            path.startsWith(prefix + 'python') ? 'py' : null,
           );
           continue;
         }

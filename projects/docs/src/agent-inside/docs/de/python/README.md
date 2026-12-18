@@ -1,15 +1,15 @@
 ---
 title: Python
-sourceRevision: 3522cacaf3bd2be70ed56ff7ffb8afe57b7b579239308d2eacf529d0974ba304
+sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
 ---
 
 Fragen Sie nach einem Tisch für vier heute Abend. Das Modell ruft eine Python-Funktion auf. Typhinweise beschreiben die Eingaben, der Docstring erklärt, wann der Aufruf sinnvoll ist.
 
+[Probieren Sie den Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) mit **Python** und **Mock model** aus. Wählen Sie **5 guests**. Nun ist nur noch 20 Uhr verfügbar. Sie benötigen weder eine Installation noch einen API-Schlüssel.
+
 ## Nach einem Tisch fragen
 
 CPython 3.12+ · Linux (x86_64, arm64), macOS arm64, Windows x86_64
-
-Nach dem Offline-Beispiel sind die Abhängigkeiten bereits installiert.
 
 ```sh
 # Im Stammverzeichnis mit installiertem Rust
@@ -60,6 +60,8 @@ Fragen Sie nun „Für sechs morgen?“. Die Antwort sollte erklären, dass nur 
 
 ## In die App integrieren
 
-Nutzen Sie eine [Suche mit den Rechten des Aufrufers](tools.md). Trennen Sie [Gespräche](conversations.md) pro Gast und teilen Sie die Suche über [MCP](mcp.md). Eine Suche reserviert keinen Tisch. Fordern Sie für Änderungen eine [Bestätigung](confirmation.md) an.
+Ersetzen Sie die Beispielzeiten durch [eine Abfrage mit den Rechten des Aufrufers](tools.md). Halten Sie [das Gespräch jedes Gastes](conversations.md) privat. Damit ein externer Assistent dieselben Zeiten prüfen kann, [bieten Sie die Abfrage über MCP an](mcp.md).
 
 Für eine Bildschirmansicht können Sie [ein typisiertes Ergebnis](api.md#agenthandle) über JSON oder SSE bereitstellen.
+
+Eine Suche reserviert keinen Tisch. Fordern Sie für Änderungen eine [Bestätigung](confirmation.md) an.

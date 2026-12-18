@@ -1,6 +1,6 @@
 ---
 title: "型付き関数を登録する"
-sourceRevision: 94c5e142a2098e237d4f3883ac86a31aada759c453979b365d25ea6d78578058
+sourceRevision: 8d9695cc5add01f0a130911c3e0c231bf18781e26699e976cd4b2ee9c2e6f6e6
 ---
 
 ## 空席を検索する
@@ -94,7 +94,7 @@ async def ask_stock(db, model, question):
 
 ネットワーク I/O には非同期ハンドラーを使用してください。同期ハンドラーはその場で実行されます。JSON 互換の値を返し、変更可能なバッファーは返す前にコピーします。
 
-[SQLite の在庫サンプルを実行](examples.md)して、1 ターン中に 2 回の読み取りが行われることを確認します。
+Playground で[在庫検索](examples.md#inspect-a-lookup)の結果を比較してください。
 
 ## 公開フィールドを選択する
 

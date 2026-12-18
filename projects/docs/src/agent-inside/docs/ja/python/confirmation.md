@@ -1,6 +1,6 @@
 ---
 title: "アクションの一時停止と再開"
-sourceRevision: 3a3030740b65c1c09feb02dd72ade24466ccd0dfa081a7dc1b24d468ede48ab1
+sourceRevision: 82c801ba3aef3c5552b5a6f41c463c85106db38d7656f9f79a5d224554893474
 ---
 
 2 人の予約を 3 人に変更する例です。保存する前に、料金が 11,500 円から 15,500 円に変わることを示します。承認中に料金が変わったら、改めて承認を求めます。予約サービスでは、呼び出し元の権限とバージョンを同一トランザクション内で確認してください。
@@ -36,7 +36,7 @@ async def change_booking(model, question, reservations, operation_id, journal, a
 - `journal.claim(record)` は権限と期限を再確認し、操作の実行権をアトミックに取得します。取得した記録は `claimed` に格納し、同じ情報と共に返します。実行権の取得に失敗したら `False` を返します。
 - コミット時に権限を再確認します。更新と同時に処理結果を保存します。成功時には文字列を、条件付き更新が失敗した場合は `{"status": "version_conflict"}` を返します。競合が確認された場合は新しい操作を開始します。応答が失われた場合、`journal.load()` は保存済みの実行権の記録を返す必要があります。これにより `journal.reconcile(call)` が再度書き込むことなく処理結果を検索できます。
 
-[オフラインの復旧例](examples.md)を実行して、応答が失われたときの照合処理を確認してください。バージョン付きの書き込みについては[SQLite の予約テスト](../../sdk/python/tests/test_agent.py)を参照してください。[バージョン管理のないジャーナル](../../runtime/README.md#resume-a-pending-approval)は別の `claim` コールバックを使い、成功時に `True` を返します。
+[復旧例](examples.md#inspect-a-recovery)では、応答が失われたときの照合処理を確認できます。バージョン付きの書き込みについては[SQLite の予約テスト](../../sdk/python/tests/test_agent.py)を参照してください。[バージョン管理のないジャーナル](../../runtime/README.md#resume-a-pending-approval)は別の `claim` コールバックを使い、成功時に `True` を返します。
 
 ## 実行前にキャンセルする
 

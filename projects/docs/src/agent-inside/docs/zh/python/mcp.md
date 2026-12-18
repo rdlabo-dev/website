@@ -1,21 +1,16 @@
 ---
 title: "在聊天和 MCP 之间共享工具"
-sourceRevision: 6b1281777f63ad3a74e05c5c9d075289329778f71d5bb1a73c516dd6faa109ba
+sourceRevision: cff86d919db261f1df67f9be612a60f2bf565bbac2ad54b8e8ad07b622c8ceeb
 ---
 
 外部助手可以使用与应用内聊天相同的 Python 函数查询可用时段。助手提供模型。服务器使用[官方 Python SDK](https://github.com/modelcontextprotocol/python-sdk) 实现无状态 Streamable HTTP。若要更新数据，请[提供带版本的操作](#offer-a-change)。应用负责[审批和提交](confirmation.md)。
 
-## 离线试用
-
-在 Linux 操作系统上，使用 CPython 3.12+版本，支持 x86_64 和 arm64 架构。同时，也支持 macOS arm64 或 Windows x86_64 平台。从仓库的根目录开始，执行相关操作即可。
+请使用 Linux（x86_64、arm64）、macOS arm64 或 Windows x86_64 上的 CPython 3.12+。如果还使用内置的 Chat Completions 提供方，请加上 `chat`。
 
 ```sh
 # 安装 Rust 后，在仓库根目录运行
 python -m pip install './sdk/python[mcp]'
-python -I examples/python/shared.py
 ```
-
-[例子](../../examples/python/shared.py) 使用的是官方的 MCP 客户端。无论是聊天功能还是 MCP 功能，都可以通过 `7 pm or 8 pm` 来实现。无需使用套接字或 API 密钥。对于实时运行的 Chat Completions 模型，需要安装 `[chat,mcp]`。
 
 ## 共享权限规则
 
@@ -80,4 +75,4 @@ def booking_server(agent):
 
 将 `title`、`description`、`website_url`、`icons` 和 `instructions` 传给 `create_mcp_server`，提供服务器信息。工具可以使用 `tool_metadata={"tables": {"title": "Table availability"}}`。可见工具只能附加 `title`、`icons` 和 `_meta`。
 
-对 `on_list_resources`、`on_list_resource_templates`、`on_read_resource`、`on_list_prompts`、`on_get_prompt` 和 `on_completion` 复用已安装的 MCP SDK 的异步回调。每个回调都会收到 SDK 请求上下文和参数。请在每个回调中检查已验证的主体，包括直接读取和提示词请求。工具授权不包含资源或提示词访问权限。参见[离线服务器和客户端](../../examples/python/shared.py)。
+对 `on_list_resources`、`on_list_resource_templates`、`on_read_resource`、`on_list_prompts`、`on_get_prompt` 和 `on_completion` 复用已安装的 MCP SDK 的异步回调。每个回调都会收到 SDK 请求上下文和参数。请在每个回调中检查已验证的主体，包括直接读取和提示词请求。工具授权不包含资源或提示词访问权限。

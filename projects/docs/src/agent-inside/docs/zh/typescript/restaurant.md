@@ -1,6 +1,6 @@
 ---
 title: "餐厅应用如何接入助手"
-sourceRevision: f56a9a78cc5930a9df0e4e55b25bc4f7f3f672cb0ad6dc1de46cacdc62a1a069
+sourceRevision: 9f03a647d7a31c26d7e1ce3e551a3c7cd19948ee372f2ae2e717aefc2e2a9579
 ---
 
 经理可以通过聊天、应用界面或 MCP 客户端查询葡萄酒库存。同一家餐厅的三种查询方式应返回相同的数量。请共享查询逻辑，由[界面](screen.md)决定如何展示结果。
@@ -40,4 +40,4 @@ export function handleScreen(request, env, session) {
 
 该餐厅应用程序使用了[自定义请求](screen.md#custom-requests)，因为所选择的预订和操作卡片具有特定的含义。如果只需要文本和对话记录来进行聊天，那么可以从[库存服务器](../../examples/typescript/server.mjs)开始使用。
 
-这个例子描述了不同的代码执行路径。其中，[离线演示](examples.md#inspect-a-correction)所示的是经过脚本处理的修正方式，但无法预测实际审查时的准确性。
+此示例说明了代码的执行路径。[Playground 演示](examples.md#inspect-a-correction)展示了预设的纠正过程，无法预测实际审核的准确性。

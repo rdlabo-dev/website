@@ -1,24 +1,34 @@
 ---
 title: "Beispiele"
-sourceRevision: fa3ca7bea217bdbcf661833407f2b09623d92d00723257b6f50c4f80e8723ebf
+sourceRevision: e510b765ef63f6031774d54c77718ceb2ca3310ca6456b387dd2df3383a5bd62
 ---
 
-Die Beispiele für Inventar und Wiederherstellung funktionieren mit der [Basisinstallation](README.md). Für Chat und MCP zusammen installieren Sie das [MCP-Extra](mcp.md). Für die Bestandsanzeige führen Sie `python -m pip install starlette httpx2` aus. Alle Beispiele verwenden vorgegebene Antworten und benötigen keinen API-Schlüssel.
+Öffnen Sie den [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) und wählen Sie **Python** mit **Mock model**. Sie benötigen keinen API-Schlüssel.
 
-| Beginnen Sie mit | Im Stammverzeichnis des Repositorys ausführen | Worauf zu achten ist |
-| --- | --- | --- |
-| [Chat und MCP](../../examples/python/shared.py) | `python -I examples/python/shared.py` | Öffentliche Öffnungszeiten und einen Prompt abrufen und prüfen, dass Chat und MCP beide 19 oder 20 Uhr anbieten. |
-| [Dauerhafter Thread](../../examples/python/thread.py) | `python -I examples/python/thread.py` | Nach einem Verbindungsfehler wird SQLite erneut geöffnet. Die nächste Gesprächsrunde erinnert sich an die vier Plätze. |
-| [Bestandsaufnahme](../../examples/python/inventory.py) | `python -I examples/python/inventory.py` | Zwei Lesewerte geben 12 rote Flaschen und 4 weiße zurück. |
-| [Bestandsanzeige](../../examples/python/screen.py) | `python -I examples/python/screen.py` | JSON und SSE liefern dieselbe Karte für ein authentifiziertes Geschäft. Erfordert Starlette und httpx2. |
-| [Wiederherstellung](../../examples/python/recovery.py) | `python -I examples/python/recovery.py` | Eine verlorene Antwort wird nach dem Neustart wiederhergestellt. SQLite enthält eine Reservierung. |
+**Restaurant** prüft automatisch die Verfügbarkeit für vier Gäste. Wählen Sie **5 guests** und vergleichen Sie beide Aufrufe unter **Inspector → Model**. Das Argument `guests` ändert sich von 4 auf 5. Nur 20 Uhr bleibt verfügbar.
+
+## Zwei Lesezugriffe vergleichen
+
+Vergleichen Sie unter **Shared** die Ergebnisse von **Stock red** (12 Flaschen) und **Shortage red** (8 fehlen bis 20). Beide Lesezugriffe verwenden dieselbe simulierte Mitarbeiterberechtigung. Wechseln Sie von **Chat** zu **MCP**, um dieselben Tools mit ihren öffentlichen Ein- und Ausgaben zu vergleichen. Unter **Server setup** sehen Sie, wie der Server sie erhält. Python zeigt eine Vorschau der Lesefunktionen ohne MCP-Anfrage. Wechseln Sie vor dem nächsten Schritt zurück zu **Chat**.
+
+## Eine Korrektur prüfen
+
+Wählen Sie **Walkthrough**. Die erste Frage bezieht sich auf Flaschen Rotwein. **Reviewer** zeigt den abgelehnten Vorschlag für Blau und die Korrektur auf Rot. Unter **Events** sehen Sie, dass das Bestandstool nur einmal ausgeführt wurde. Wählen Sie **Reserve**, um zu sehen, wie die Anfrage vor dem Speichern einer Änderung angehalten wird.
 
 ## Eine Abfrage prüfen
 
-Ändern Sie den roten Stock in der Inventarhalterung und führen Sie das Beispiel erneut aus. Die typisierte Funktion fragt die Datenbank nach der Zählung ab. Der Skriptanbieter wählt die SKUs aus und formatiert das Ergebnis.
+Vergleichen Sie unter **Inventory** die Bestände für **Red** (12), **Blue** (8) und **Rosé** (0). Die Python-Funktion liest fest vorgegebene Bestände. In Ihrer App kann dieselbe typisierte Funktion Ihre Bestandsdatenbank abfragen.
 
 ## Eine Wiederherstellung prüfen
 
-Die Reservierung ist bindend, bevor der Handler einen Fehler auslöst. Nach dem Neustart lehnt das Journal eine andere Anfrage mit derselben ID ab. Für die ursprüngliche Anfrage liest es die Quittung und druckt `Reserved red.`, ohne ein Modell aufzurufen.
+Führen Sie nach der [Installation des SDKs](README.md) im Stammverzeichnis des Repositorys `python -I examples/python/recovery.py` aus. Das [SQLite-Beispiel](../../examples/python/recovery.py) simuliert den Verlust einer Antwort nach dem Commit einer Reservierung. Suchen Sie nach dem Neustart die ursprüngliche Vorgangs-ID im Journal. Lehnen Sie abweichende Anfragen mit derselben ID ab. Geben Sie für die ursprüngliche Anfrage den gespeicherten Beleg zurück, ohne das Modell aufzurufen oder erneut zu reservieren.
 
-Das Beispiel genehmigt immer seine Scripted Request. Für eine echte Benutzerentscheidung, [Binden Sie die Genehmigung an eine Vorschau](confirmation.md).
+Den Ablauf mit Freigabe und Journal erläutert [Bestätigung und Wiederherstellung](confirmation.md).
+
+## Lokal ausführen
+
+Führen Sie diese Befehle nach der Installation des SDKs im Stammverzeichnis des Repositorys aus.
+
+- [Eine Funktion in Chat und MCP-Client gemeinsam nutzen](../../examples/python/shared.py) mit `python -I examples/python/shared.py` nach Installation des [MCP-Extras](mcp.md).
+- [Einen dauerhaft gespeicherten Thread erneut öffnen](../../examples/python/thread.py) mit `python -I examples/python/thread.py`.
+- [JSON und SSE vergleichen](../../examples/python/screen.py) mit `python -I examples/python/screen.py` nach `python -m pip install starlette httpx2`.

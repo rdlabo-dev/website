@@ -1,20 +1,9 @@
 ---
 title: "在聊天和 MCP 之间共享查询"
-sourceRevision: 4d24655d449eaf8275cd3dedcd379f9e28e410b6b11d756c81815dae4b97322e
+sourceRevision: 2b10b85ef7bc72baa4615cc9054f2adec9e655196ee9325ca6db0ec8c2735722
 ---
 
 让外部助手与应用内聊天使用同一个工具查询空位。外部助手提供模型。使用 [MCP 包](../../sdk/typescript/mcp/README.md) 提供 Streamable HTTP 服务。
-
-## 离线试用
-
-从包含 Node.js 22.19+ 版本的仓库目录中，使用 npm 运行 [空桌查询](../../examples/typescript/tables.mjs)。
-
-```sh
-npm ci
-node examples/typescript/tables.mjs
-```
-
-Chat和MCP都为四位宾客打印出`7 pm or 8 pm`。这个示例使用了脚本化的模型以及内存中的客户端。不需要使用任何API键。
 
 ## 共享权限规则
 

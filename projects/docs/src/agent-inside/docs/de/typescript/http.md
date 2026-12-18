@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: b87418a339119eadcfddf97152b09b240e4267f97b9578268d5f1eed1e9e52e9
+sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
 ---
 
 Mitarbeiter können den Bestand in Ihrer App abfragen. Binden Sie jede Anfrage an das Restaurant, auf das der Aufrufer zugreifen darf.
@@ -132,7 +132,7 @@ Konfigurieren Sie `storage.conversations` einmal und behalten Sie eine Thread-ID
 
 ## Browser-Client
 
-Führen Sie [das Genehmigungsbeispiel](../../examples/typescript/approval.mjs) mit `node examples/typescript/approval.mjs` nach dem Bau. Ein angemeldeter Benutzer erhält zunächst eine sofortige Buchungsauswahlaufforderung mit null Token. Nach der Auswahl einer Buchung erhält der gleiche Schema-Client eine Bestätigung. Nur eine ausdrückliche Zustimmung zum Scoped Thread ändert die Personenzahl. Siehe [Produktionskontrollen](examples.md#take-the-booking-example-to-production).
+Im Buchungsablauf erhält ein angemeldeter Benutzer zunächst sofort und ohne Tokenverbrauch eine Aufforderung zur Buchungsauswahl. Nach der Auswahl erhält derselbe Schemaclient eine Bestätigungsanfrage. Nur eine ausdrückliche Freigabe im zugehörigen Thread ändert die Personenzahl. Siehe [Prüfungen für den Produktivbetrieb](examples.md#take-the-booking-example-to-production).
 
 ```ts
 import { createAgentClient } from '@agent-inside/core/client';

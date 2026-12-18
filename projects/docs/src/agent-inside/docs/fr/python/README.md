@@ -1,15 +1,15 @@
 ---
 title: Python
-sourceRevision: 3522cacaf3bd2be70ed56ff7ffb8afe57b7b579239308d2eacf529d0974ba304
+sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
 ---
 
 Demandez une table pour quatre ce soir. Le modèle appelle une fonction Python. Les annotations de type décrivent les entrées et la docstring indique quand l’appeler.
 
+[Essayez le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) en choisissant **Python** et **Mock model**. Sélectionnez **5 guests** pour voir qu’il ne reste que le créneau de 20 h. Aucune installation ni clé API n’est nécessaire.
+
 ## Rechercher une table
 
 CPython 3.12+ · Linux (x86_64, arm64), macOS arm64, Windows x86_64
-
-Si vous avez exécuté l’exemple hors ligne, les dépendances sont déjà installées.
 
 ```sh
 # À la racine du dépôt avec Rust installé

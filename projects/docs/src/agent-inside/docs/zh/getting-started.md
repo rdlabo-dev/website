@@ -1,13 +1,13 @@
 ---
 title: 快速入门
-sourceRevision: 6d5917c52c397a5db8b5713fc786daf5b17b31b8b830a3ecee4df079a50ecd48
+sourceRevision: 89ae6e740eb184df07f3bee8a4554409eb68271c33fc2deb2c48dfedf02d44cc
 ---
 
 ## Playground
 
 点击上方的 **Playground**，即可在浏览器中试用 TypeScript 或 Python。先选择 **Mock model**，无需安装或提供 API 密钥。首次使用 Python 时会下载运行环境。切换 SDK 或演示会开始新对话。
 
-用 **Restaurant** 查询空桌，用 **Inventory** 查看库存，或用 **Shared** 比较相同权限下的工具。**Walkthrough** 会在保存前停止。打开 **Inspector** 查看工具调用和审核结果。MCP 视图仅预览架构。
+用 **Restaurant** 查询空桌，用 **Inventory** 查看库存，或用 **Shared** 比较相同权限下的工具。**Walkthrough** 会在保存前停止。打开 **Inspector** 查看工具调用和审核结果。从 **Chat** 切换到 **MCP**，即可查看公开的输入和输出，无需调用模型或工具。选择 **Server setup** 查看服务器如何接收工具。返回 **Chat** 即可继续之前的对话并恢复草稿。
 
 使用 OpenRouter 或 Vercel AI Gateway 时，浏览器会将对话和工具结果直接发送给提供商。发送一条消息可能产生多笔费用。请使用示例数据和设有消费上限的临时密钥。
 
@@ -18,7 +18,7 @@ sourceRevision: 6d5917c52c397a5db8b5713fc786daf5b17b31b8b830a3ecee4df079a50ecd48
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach 3e481ed8ba574e071e502d10eadfb70312b85691
+git checkout --detach cae9b47b88bd992ef5cef5919692855eae4b57e1
 ```
 
 在仓库根目录运行命令。

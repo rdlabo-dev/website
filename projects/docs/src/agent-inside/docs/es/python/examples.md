@@ -1,24 +1,34 @@
 ---
 title: "Ejemplos"
-sourceRevision: fa3ca7bea217bdbcf661833407f2b09623d92d00723257b6f50c4f80e8723ebf
+sourceRevision: e510b765ef63f6031774d54c77718ceb2ca3310ca6456b387dd2df3383a5bd62
 ---
 
-Los ejemplos de inventario y recuperación funcionan con la [instalación básica](README.md). Para combinar chat y MCP, instala el [extra de MCP](mcp.md). Para la pantalla de inventario, ejecuta `python -m pip install starlette httpx2`. Estos ejemplos usan respuestas predefinidas y no requieren clave de API.
+Abre el [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) y elige **Python** con **Mock model**. No necesitas una clave de API.
 
-| Comience por… | Huya lejos del árbol raíz del repositorio. | ¿Qué debemos buscar? |
-| --- | --- | --- |
-| [Chat y MCP](../../examples/python/shared.py) | `python -I examples/python/shared.py` | Consulta el horario público, recupera un prompt y comprueba que tanto el chat como MCP ofrecen las 19:00 o las 20:00. |
-| [Hilo persistente](../../examples/python/thread.py) | `python -I examples/python/thread.py` | SQLite se vuelve a abrir tras un fallo de conexión. El turno siguiente recuerda las cuatro plazas. |
-| [Inventario](../../examples/python/inventory.py) | `python -I examples/python/inventory.py` | Dos lecturas indican que hay 12 botellas rojas y 4 botellas blancas. |
-| [Pantalla de inventario](../../examples/python/screen.py) | `python -I examples/python/screen.py` | JSON y SSE devuelven la misma tarjeta para una tienda autenticada. Requiere Starlette y httpx2. |
-| [Recuperación](../../examples/python/recovery.py) | `python -I examples/python/recovery.py` | Una respuesta perdida se recupera después del reinicio. SQLite contiene una sola reserva. |
+**Restaurant** consulta automáticamente la disponibilidad para cuatro personas. Selecciona **5 guests** y compara ambas llamadas en **Inspector → Model**. El argumento `guests` cambia de 4 a 5. Solo queda disponible el horario de las 20:00.
+
+## Comparar dos lecturas
+
+En **Shared**, compara **Stock red** (12 botellas) y **Shortage red** (faltan 8 para llegar a 20). Ambas lecturas usan el mismo permiso simulado del personal. Cambia de **Chat** a **MCP** para comparar las mismas herramientas con sus entradas y salidas públicas. Selecciona **Server setup** para ver cómo las recibe el servidor. Python muestra una vista previa de las definiciones de lectura sin enviar solicitudes MCP. Vuelve a **Chat** antes de continuar.
+
+## Inspeccionar una corrección
+
+Selecciona **Walkthrough**. La primera pregunta pide botellas rojas. **Reviewer** muestra la propuesta rechazada para las azules y la corrección a rojas. **Events** muestra que la herramienta de inventario solo se ejecutó una vez. Selecciona **Reserve** para ver cómo se detiene la solicitud antes de guardar cualquier cambio.
 
 ## Inspeccionar una consulta
 
-Cambie el stock rojo en el inventario y vuelva a ejecutar el ejemplo. La función escrita en el código consulta la base de datos para obtener el número de unidades disponibles. El proveedor de scripts selecciona los SKUs y forma el resultado.
+En **Inventory**, compara **Red** (12), **Blue** (8) y **Rosé** (0). La función de Python lee cantidades fijas. En tu aplicación, la misma función tipada puede consultar la base de datos de inventario.
 
 ## Inspeccionar una recuperación
 
-La reserva se realiza antes de que el manejar el error pueda ocurrir. Después del reinicio, el sistema rechaza una solicitud diferente con el mismo ID. En cuanto a la solicitud original, el sistema lee el registro correspondiente y imprime `Reserved red.`, sin llamar a ningún modelo.
+Tras [instalar el SDK](README.md), ejecuta `python -I examples/python/recovery.py` desde la raíz del repositorio. El [ejemplo de SQLite](../../examples/python/recovery.py) simula la pérdida de una respuesta tras confirmar una reserva. Después de reiniciar, busca el identificador de operación original en el diario. Rechaza cualquier solicitud diferente con el mismo identificador. Para la solicitud original, devuelve el comprobante guardado sin llamar al modelo ni volver a reservar.
 
-El ejemplo aprueba siempre la solicitud programada. Para que el usuario decida, [Vincula la aprobación a una vista previa.](confirmation.md).
+Consulta [Confirmación y recuperación](confirmation.md) para conocer el flujo de aprobación y el uso del diario.
+
+## Ejecutar en local
+
+Con el SDK instalado, ejecuta estos comandos desde la raíz del repositorio.
+
+- [Comparte una función entre el chat y un cliente MCP](../../examples/python/shared.py) con `python -I examples/python/shared.py` tras instalar el [extra de MCP](mcp.md).
+- [Vuelve a abrir un hilo persistente](../../examples/python/thread.py) con `python -I examples/python/thread.py`.
+- [Compara JSON y SSE](../../examples/python/screen.py) con `python -I examples/python/screen.py` tras ejecutar `python -m pip install starlette httpx2`.

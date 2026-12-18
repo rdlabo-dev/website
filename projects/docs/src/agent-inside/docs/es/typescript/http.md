@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: b87418a339119eadcfddf97152b09b240e4267f97b9578268d5f1eed1e9e52e9
+sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
 ---
 
 Permite que el personal consulte las existencias desde la aplicación. Vincula cada solicitud al restaurante al que tenga acceso el solicitante.
@@ -132,7 +132,7 @@ Configure `storage.conversations` una sola vez. Es importante mantener un único
 
 ## Cliente de navegador
 
-Tras compilar, ejecuta [Ejemplo de aprobación](../../examples/typescript/approval.mjs) con `node examples/typescript/approval.mjs`. El usuario autenticado recibe primero una solicitud inmediata para elegir una reserva, sin consumir tokens. Tras seleccionar una reserva, el mismo cliente de esquema recibe una solicitud de confirmación. Solo se cambia el número de personas si hay una aprobación explícita en el hilo del ámbito correspondiente. Consulta [Revisiónes de la producción](examples.md#take-the-booking-example-to-production).
+En el flujo de reservas, el usuario autenticado recibe de inmediato una solicitud para elegir una reserva sin consumir tokens. Tras la selección, el mismo cliente de esquema recibe una solicitud de confirmación. Solo se cambia el número de personas con una aprobación explícita en el hilo correspondiente. Consulta las [comprobaciones para producción](examples.md#take-the-booking-example-to-production).
 
 ```ts
 import { createAgentClient } from '@agent-inside/core/client';

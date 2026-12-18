@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: b87418a339119eadcfddf97152b09b240e4267f97b9578268d5f1eed1e9e52e9
+sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
 ---
 
 Permettez au personnel de consulter les stocks dans votre application. Associez chaque requête au restaurant auquel l’appelant a accès.
@@ -130,7 +130,7 @@ Configurez `storage.conversations` une fois et conservez un ID de thread par cha
 
 ## Client pour navigateur
 
-Exécutez [l'exemple d'homologation;](../../examples/typescript/approval.mjs) avec `node examples/typescript/approval.mjs` après le bâtiment. Un utilisateur connecté reçoit d'abord une invitation de sélection immédiate avec zéro jeton. Après avoir sélectionné une réservation, le même client schéma reçoit une confirmation. Seule une approbation explicite sur le thread projeté modifie le nombre de personnes. Voir [contrôle de la production](examples.md#take-the-booking-example-to-production).
+Lors d’une réservation, l’utilisateur connecté reçoit immédiatement une invitation à choisir une réservation, sans consommer de tokens. Une fois la réservation sélectionnée, le même client fondé sur le schéma reçoit une demande de confirmation. Seule une approbation explicite dans le fil associé permet de modifier le nombre de convives. Voir les [vérifications avant la mise en production](examples.md#take-the-booking-example-to-production).
 
 ```ts
 import { createAgentClient } from '@agent-inside/core/client';

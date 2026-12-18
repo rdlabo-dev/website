@@ -1,6 +1,6 @@
 ---
 title: "选择连接方式"
-sourceRevision: 6e371b72852323fad231f2ff12265f79737136a76af6401cf9fd7b505db4bb49
+sourceRevision: 168b3d30a798e8fc0d75fb9ee462a4029172ae6d7fb6bc70b671edab625dd498
 ---
 
 更换模型时可以保留[原有工具](../tools.md)。如果端点兼容 Chat Completions，可直接使用相应的适配器。若使用自定义传输方式，请实现 `generate` 和 `review`。
@@ -48,6 +48,6 @@ async def ask(model, reviewer, question):
 这两种方法都可以是同步的，也可以是非同步的。你的适配器会调用模型，并将模型的响应结果转换为Python种数值形式。
 
 - `generate(question, *, tools, history, tier, system)` 接收了以名称命名的工具。将地图 `tier` 映射到你的模型中，并将指令、对话以及工具传递给它。返回诸如 `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` 或 `{"text": "12 red bottles"}` 这样的结果。运行时会执行被接受的请求，并在下一次运行时在 `history` 中提供相应的结果。
-- `review(question, proposal, *, tools, history, rubric)` 接收 **一个** 调用（`{"name": "stock", "args": {"sku": "red"}}`）或回答（`{"text": "..."}`）。请根据问题、评审标准和证据进行核对。`tools` 映射只包含当前提供的工具。带注解的读取操作包含 `outputSchema`。返回 `"accept"` 或表示需要修正的判定，例如 `"retry"`。`"arguments"` 仅用于调用。[SQLite 示例](../examples.md) 总是接受其固定提案。接入实际服务的适配器需要独立审核。
+- `review(question, proposal, *, tools, history, rubric)` 接收 **一个** 调用（`{"name": "stock", "args": {"sku": "red"}}`）或回答（`{"text": "..."}`）。请根据问题、评审标准和证据进行核对。`tools` 映射只包含当前提供的工具。带注解的读取操作包含 `outputSchema`。返回 `"accept"` 或表示需要修正的判定，例如 `"retry"`。`"arguments"` 仅用于调用。接入实际服务的适配器需要独立审核。
 
 对于令牌限制而言，需要将每一轮的生成结果用`Metered(value, tokens)`包裹起来，然后再将其提交给`agent_inside`进行审核。如果没有完整的计数结果，那么总的token 数量就无法确定。有关输入类型、评判标准、价格、服务提供商的问题以及之前的轮次信息，请参考[具有约束力的参考依据](../../../runtime/README.md#use-the-installed-python-wheel)中的相关内容。

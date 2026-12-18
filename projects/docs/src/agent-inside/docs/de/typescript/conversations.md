@@ -1,6 +1,6 @@
 ---
 title: "Gespräche"
-sourceRevision: ede6a13742be877dbc07755befc5666e8dd1647e22d347124bedb609bba4c19b
+sourceRevision: bd6e924aa6b6d8dffbfc2bd06a0b631d6de36b91d27ecbca599cc99111f5accb
 ---
 
 Die Rückfrage „Und für sechs?“ bezieht sich auf [die erste Verfügbarkeitsprüfung](README.md#ask-about-a-table). Halten Sie beide Gesprächsrunden zusammen, auch wenn sie in separaten HTTP-Anfragen eintreffen.
@@ -48,7 +48,7 @@ Verwenden Sie einen isolierten Testspeicher. Diese Schecks schreiben synthetisch
 
 Die optionale Sperre umfasst das Laden, Inferenz, Tool-Aufrufe und Speichern. Verwenden Sie den gesamten undurchsichtigen Schlüssel. Halten Sie die Exklusivität, bis sich der Callback beruhigt hat, geben Sie das Ergebnis zurück und geben Sie es auch bei Ausfall frei. Renew leases durch lange kurven. Lassen Sie eine Datenbank den Callback nach einem Konflikt niemals wiederholen. Möglicherweise hat es bereits an einen anderen Dienst geschrieben. Ohne eine gemeinsame Sperre können verschiedene Worker die Updates des anderen überschreiben. Erzwingen Sie die Aufbewahrung im Laden.
 
-Versuchen Sie einen lokalen Neustart. Speichern Sie dies als `resume.mjs` im Paketverzeichnis und führen Sie `node resume.mjs` nach dem [Offline-Einrichtung](../../README.md#try-it-offline) aus. Es erstellt ein privates temporäres Verzeichnis und entfernt es nach der Demo.
+Speichern Sie dieses Beispiel zum Testen eines Neustarts als `resume.mjs` im Stammverzeichnis des Repositorys. Führen Sie `npm ci` und dann `node resume.mjs` aus. Das Beispiel erstellt ein privates temporäres Verzeichnis und entfernt es nach der Demo.
 
 ```js
 import { mkdtemp, rm } from 'node:fs/promises';

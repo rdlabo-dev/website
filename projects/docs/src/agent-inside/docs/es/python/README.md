@@ -1,15 +1,15 @@
 ---
 title: Python
-sourceRevision: 3522cacaf3bd2be70ed56ff7ffb8afe57b7b579239308d2eacf529d0974ba304
+sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
 ---
 
 Pregunta por una mesa para cuatro esta noche. El modelo llama a una función Python. Las anotaciones de tipo describen la entrada y el docstring indica cuándo llamarla.
 
+[Prueba el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) con **Python** y **Mock model**. Selecciona **5 guests** para ver que solo quedan mesas a las 20:00. No necesitas instalar nada ni usar una clave de API.
+
 ## Consulta la disponibilidad
 
 CPython 3.12+ · Linux (x86_64, arm64), macOS arm64, Windows x86_64
-
-Si ejecutaste el ejemplo sin conexión, ya tienes las dependencias.
 
 ```sh
 # Desde la raíz del repositorio con Rust instalado
@@ -60,6 +60,8 @@ Pregunta «¿Para seis mañana?». Comprueba que se explica que solo hay datos d
 
 ## Integración en la aplicación
 
-Usa una [consulta limitada a los permisos del usuario](tools.md). Mantén privadas las [conversaciones](conversations.md) y comparte la consulta por [MCP](mcp.md). Consultar no reserva mesa. Solicita [aprobación](confirmation.md) para los cambios.
+Sustituye los horarios de ejemplo por [una consulta limitada a los permisos del usuario](tools.md). Mantén privada [la conversación de cada cliente](conversations.md). Para que un asistente externo pueda consultar los mismos horarios, [ofrece la consulta por MCP](mcp.md).
 
 Para una pantalla, [ofrece un resultado tipado](api.md#agenthandle) mediante JSON o SSE.
+
+Consultar no reserva mesa. Solicita [aprobación](confirmation.md) para los cambios.

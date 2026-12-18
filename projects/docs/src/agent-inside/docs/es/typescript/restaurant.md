@@ -1,6 +1,6 @@
 ---
 title: "Cómo integrar un asistente en la aplicación del restaurante"
-sourceRevision: f56a9a78cc5930a9df0e4e55b25bc4f7f3f672cb0ad6dc1de46cacdc62a1a069
+sourceRevision: 9f03a647d7a31c26d7e1ce3e551a3c7cd19948ee372f2ae2e717aefc2e2a9579
 ---
 
 El encargado consulta las existencias de vino en el chat, en una pantalla o desde un cliente MCP. Las tres vías deben devolver la misma cantidad para el mismo restaurante. Comparte la consulta y deja que la [pantalla](screen.md) decida cómo mostrar el resultado.
@@ -40,4 +40,4 @@ El gerente del restaurante pregunta cuántas botellas se han pedido, y luego cor
 
 La aplicación de restaurantes utiliza [Solicitudes personalizadas](screen.md#custom-requests) porque una reserva seleccionada y una tarjeta de acción tienen un significado específico para cada aplicación. Si se trata de una conversación que solo requiere texto y el historial de conversaciones, comience con el [Servidor de inventario](../../examples/typescript/server.mjs).
 
-Este ejemplo describe los caminos de ejecución del código. El [Demostración sin conexión a Internet](examples.md#inspect-a-correction) representa una corrección realizada mediante scripts; no se puede predecir con precisión la precisión de la revisión en la práctica.
+Este ejemplo describe las rutas de ejecución del código. El [recorrido del Playground](examples.md#inspect-a-correction) muestra una corrección programada y no permite predecir la precisión de la revisión en condiciones reales.

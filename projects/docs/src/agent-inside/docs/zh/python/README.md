@@ -1,15 +1,15 @@
 ---
 title: Python
-sourceRevision: 3522cacaf3bd2be70ed56ff7ffb8afe57b7b579239308d2eacf529d0974ba304
+sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
 ---
 
 询问“今晚有四人桌吗？”时，模型会调用 Python 函数。类型提示描述输入，文档字符串说明何时调用。
 
+[试用 Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)，选择 **Python** 和 **Mock model**。选择 **5 guests** 后，您会看到只剩晚上 8 点的时段可用。无需安装，也无需 API 密钥。
+
 ## 查询空位
 
 CPython 3.12+ · Linux (x86_64, arm64), macOS arm64, Windows x86_64
-
-如果已运行离线示例，依赖项就已安装。
 
 ```sh
 # 安装 Rust 后在仓库根目录执行

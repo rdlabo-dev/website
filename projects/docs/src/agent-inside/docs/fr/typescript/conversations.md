@@ -1,6 +1,6 @@
 ---
 title: "Conversations"
-sourceRevision: ede6a13742be877dbc07755befc5666e8dd1647e22d347124bedb609bba4c19b
+sourceRevision: bd6e924aa6b6d8dffbfc2bd06a0b631d6de36b91d27ecbca599cc99111f5accb
 ---
 
 La question « Et pour six ? » s’appuie sur [la première vérification de disponibilité](README.md#ask-about-a-table). Regroupez ces tours de conversation, même s’ils arrivent dans des requêtes HTTP distinctes.
@@ -48,7 +48,7 @@ Utilisez un stockage de test isolé. Ces vérifications écrivent des enregistre
 
 Le verrouillage en option couvre le chargement, l'inférence, les appels d'outils et l'enregistrement. Utilisez toute la clé opaque. Tenez l'exclusivité jusqu'à ce que le callback se règle, retournez son résultat et relâchez même en cas d'échec. Renouveler les baux par de longs tours. Ne laissez jamais une base de données réessayer le rappel après un conflit. Il a peut-être déjà écrit à un autre service. Sans serrure partagée, des Workers distincts peuvent écraser les mises à jour de l'autre. Appliquer la rétention dans le magasin.
 
-Essayez un redémarrage localement. Enregistrer cela sous `resume.mjs` dans le répertoire de paquets et exécuter `node resume.mjs` après [configuration hors ligne](../../README.md#try-it-offline). Il crée un répertoire temporaire privé et le supprime après la démo.
+Pour tester un redémarrage, enregistrez ce code dans `resume.mjs` à la racine du dépôt. Exécutez `npm ci`, puis `node resume.mjs`. Le script crée un répertoire temporaire privé et le supprime après la démonstration.
 
 ```js
 import { mkdtemp, rm } from 'node:fs/promises';

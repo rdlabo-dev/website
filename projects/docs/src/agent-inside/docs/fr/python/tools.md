@@ -1,6 +1,6 @@
 ---
 title: "Enregistrer des fonctions typées"
-sourceRevision: 94c5e142a2098e237d4f3883ac86a31aada759c453979b365d25ea6d78578058
+sourceRevision: 8d9695cc5add01f0a130911c3e0c231bf18781e26699e976cd4b2ee9c2e6f6e6
 ---
 
 ## Rechercher des tables disponibles
@@ -94,7 +94,7 @@ async def ask_stock(db, model, question):
 
 Utilisez des gestionnaires asynchrones pour les entrées-sorties réseau. Les gestionnaires synchrones s’exécutent directement sur le fil courant. Renvoyez des valeurs compatibles JSON et copiez les tampons modifiables avant de les renvoyer.
 
-[Exécutez l’exemple de stock SQLite](examples.md) pour observer deux lectures en un tour.
+Comparez les [recherches de stock](examples.md#inspect-a-lookup) dans le Playground.
 
 ## Sélectionner les champs publics
 

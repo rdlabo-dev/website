@@ -1,6 +1,6 @@
 ---
 title: "接続先を選ぶ"
-sourceRevision: 6e371b72852323fad231f2ff12265f79737136a76af6401cf9fd7b505db4bb49
+sourceRevision: 168b3d30a798e8fc0d75fb9ee462a4029172ae6d7fb6bc70b671edab625dd498
 ---
 
 モデルを切り替えても[同じツール](../tools.md)を使えます。互換エンドポイントには Chat Completions アダプターを使います。独自の通信方式を使う場合は `generate` と `review` を実装します。
@@ -48,6 +48,6 @@ async def ask(model, reviewer, question):
 両メソッドとも同期と非同期のどちらでも実装できます。アダプターはモデルを呼び出し、その応答を Python の値に変換します。
 
 - `generate(question, *, tools, history, tier, system)` は利用可能なツールを名前をキーとするマップで受け取ります。`tier` に対応するモデルを選び、指示、会話、ツールを渡します。`{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` や `{"text": "12 red bottles"}` などの提案を返します。ランタイムが承認された呼び出しを実行し、次の生成時に `history` で結果を渡します。
-- `review(question, proposal, *, tools, history, rubric)` は **1 つ**の呼び出し（`{"name": "stock", "args": {"sku": "red"}}`）または回答（`{"text": "..."}`）を受け取ります。質問、評価基準、根拠と照合してください。`tools` マップには現時点で利用できるツールのみが含まれます。戻り値の型を宣言した読み取りには `outputSchema` も含まれます。`"accept"` または `"retry"` などの訂正を求める判定を返します。`"arguments"` は呼び出しにだけ使用します。[SQLite の例](../examples.md)では、あらかじめ決めた提案を常に受け入れます。実際のアダプターでは独立したレビューが必要です。
+- `review(question, proposal, *, tools, history, rubric)` は **1 つ**の呼び出し（`{"name": "stock", "args": {"sku": "red"}}`）または回答（`{"text": "..."}`）を受け取ります。質問、評価基準、根拠と照合してください。`tools` マップには現時点で利用できるツールのみが含まれます。戻り値の型を宣言した読み取りには `outputSchema` も含まれます。`"accept"` または `"retry"` などの訂正を求める判定を返します。`"arguments"` は呼び出しにだけ使用します。実際のアダプターでは独立したレビューが必要です。
 
 トークン数を制限する場合、各生成とレビューの結果を `agent_inside` の `Metered(value, tokens)` でラップします。すべての数値が揃っていないと合計トークン数は不明です。入力型、判定、料金、プロバイダー障害、過去のターンは[バインディングのリファレンス](../../../runtime/README.md#use-the-installed-python-wheel)を参照してください。

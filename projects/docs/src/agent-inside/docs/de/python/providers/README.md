@@ -1,6 +1,6 @@
 ---
 title: "Verbindung auswählen"
-sourceRevision: 6e371b72852323fad231f2ff12265f79737136a76af6401cf9fd7b505db4bb49
+sourceRevision: 168b3d30a798e8fc0d75fb9ee462a4029172ae6d7fb6bc70b671edab625dd498
 ---
 
 Verwenden Sie bei einem Modellwechsel [dieselben Tools](../tools.md). Nutzen Sie den Chat Completions-Adapter für einen kompatiblen Endpunkt oder implementieren Sie `generate` und `review` für Ihren eigenen Transport.
@@ -48,6 +48,6 @@ Nur das finale Stream-Ereignis enthält das abgerechnete Ergebnis. Frühere Erei
 Beide Verfahren können synchron oder asynchron sein. Ihr Adapter ruft das Modell auf und wandelt seine Antwort in Python-Werte um.
 
 - `generate(question, *, tools, history, tier, system)` erhält die angebotenen Tools mit Namen. Map `tier` zu Ihrem Modell und übergeben Sie die Anweisungen, Konversation und Tools an sie. Geben Sie einen Vorschlag wie `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` oder `{"text": "12 red bottles"}` zurück. Die Laufzeit führt akzeptierte Aufrufe aus und liefert ihre Ergebnisse in `history` für die nächste Generation.
-- `review(question, proposal, *, tools, history, rubric)` erhält einen **1**-Aufruf (`{"name": "stock", "args": {"sku": "red"}}`) oder eine Antwort (`{"text": "..."}`). Überprüfen Sie es gegen die Frage, Rubrik und Beweise. Geben Sie `"accept"` oder ein Korrektururteil wie `"retry"` zurück. Reservieren Sie `"arguments"` für Aufrufe. Der [SQLite Beispiel](../examples.md) akzeptiert immer seine festen Vorschläge. Ein Live-Adapter benötigt eine unabhängige Überprüfung. Die Zuordnung `tools` enthält nur die aktuell angebotenen Tools. Annotierte Lesezugriffe enthalten `outputSchema`.
+- `review(question, proposal, *, tools, history, rubric)` erhält **einen** Aufruf (`{"name": "stock", "args": {"sku": "red"}}`) oder eine Antwort (`{"text": "..."}`). Überprüfen Sie es gegen die Frage, Rubrik und Beweise. Geben Sie `"accept"` oder ein Korrektururteil wie `"retry"` zurück. Reservieren Sie `"arguments"` für Aufrufe. Ein Live-Adapter benötigt eine unabhängige Überprüfung. Die Zuordnung `tools` enthält nur die aktuell angebotenen Tools. Annotierte Lesezugriffe enthalten `outputSchema`.
 
 Um ein Token-Limit zu erhalten, wickeln Sie jede Generation ein und überprüfen Sie sie in `Metered(value, tokens)` aus `agent_inside`. Ohne vollständige Zählungen ist die Gesamtzahl der Token unbekannt. Siehe [verbindlicher Verweis](../../../runtime/README.md#use-the-installed-python-wheel) für Eingabetypen, Urteile, Preise, Anbieterausfälle und vorherige Gesprächsrunden.

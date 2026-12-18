@@ -1,21 +1,16 @@
 ---
 title: Tools in Chat und MCP gemeinsam nutzen
-sourceRevision: 6b1281777f63ad3a74e05c5c9d075289329778f71d5bb1a73c516dd6faa109ba
+sourceRevision: cff86d919db261f1df67f9be612a60f2bf565bbac2ad54b8e8ad07b622c8ceeb
 ---
 
 Ein externer Assistent kann die Verfügbarkeit mit derselben Python-Funktion prüfen wie der In-App-Chat. Der Assistent stellt das Modell bereit. Der Server verwendet das [offizielle Python-SDK](https://github.com/modelcontextprotocol/python-sdk) für zustandsloses Streamable HTTP. Bieten Sie für Änderungen [eine versionierte Aktion](#offer-a-change) an. Die App steuert [Freigabe und Commit](confirmation.md).
 
-## Offline ausprobieren
-
-Verwenden Sie CPython 3.12+ unter Linux (x86_64, arm64), macOS arm64 oder Windows x86_64. Führen Sie im Stammverzeichnis des Repositorys folgende Befehle aus.
+Verwenden Sie CPython 3.12+ unter Linux (x86_64, arm64), macOS arm64 oder Windows x86_64. Fügen Sie `chat` hinzu, wenn Sie auch den integrierten Anbieter für Chat Completions verwenden.
 
 ```sh
 # Im Stammverzeichnis des Repositorys mit installiertem Rust
 python -m pip install './sdk/python[mcp]'
-python -I examples/python/shared.py
 ```
-
-Das [Beispiel](../../examples/python/shared.py) verwendet den offiziellen MCP-Client im Arbeitsspeicher. Chat und MCP geben jeweils `7 pm or 8 pm` aus. Sie benötigen weder Sockets noch API-Schlüssel. Für ein Live-Modell von Chat Completions installieren Sie `[chat,mcp]`.
 
 ## Eine gemeinsame Berechtigungsregel verwenden
 
@@ -80,4 +75,4 @@ Prüfen Sie bei `confirmation_required` den privaten ausstehenden Eintrag in der
 
 Übergeben Sie `title`, `description`, `website_url`, `icons` und `instructions` als Serverinformationen an `create_mcp_server`. Verwenden Sie für ein Tool `tool_metadata={"tables": {"title": "Table availability"}}`. Sichtbare Tools dürfen nur durch `title`, `icons` und `_meta` ergänzt werden.
 
-Verwenden Sie die asynchronen Callbacks des installierten MCP-SDKs für `on_list_resources`, `on_list_resource_templates`, `on_read_resource`, `on_list_prompts`, `on_get_prompt` und `on_completion`. Jeder Callback erhält den Anfragekontext und die Parameter des SDKs. Prüfen Sie in jedem Callback die authentifizierte Identität, auch bei direkten Lesezugriffen und Prompt-Anfragen. Tool-Berechtigungen gewähren keinen Zugriff auf Ressourcen oder Prompts. Siehe [Offline-Server und -Client](../../examples/python/shared.py).
+Verwenden Sie die asynchronen Callbacks des installierten MCP-SDKs für `on_list_resources`, `on_list_resource_templates`, `on_read_resource`, `on_list_prompts`, `on_get_prompt` und `on_completion`. Jeder Callback erhält den Anfragekontext und die Parameter des SDKs. Prüfen Sie in jedem Callback die authentifizierte Identität, auch bei direkten Lesezugriffen und Prompt-Anfragen. Tool-Berechtigungen gewähren keinen Zugriff auf Ressourcen oder Prompts.

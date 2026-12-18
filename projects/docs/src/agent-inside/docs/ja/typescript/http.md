@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: b87418a339119eadcfddf97152b09b240e4267f97b9578268d5f1eed1e9e52e9
+sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
 ---
 
 スタッフがアプリから在庫を確認できるようにします。各リクエストを、呼び出し元がアクセスできるレストランに紐付けます。
@@ -132,7 +132,7 @@ const stock = tool({
 
 ## ブラウザークライアント
 
-ビルド後に、[承認の例](../../examples/typescript/approval.mjs)を`node examples/typescript/approval.mjs`で実行します。ログインしたユーザーは、最初に、トークンなしで、すぐに予約の選択画面が表示されます。予約を選択した後、同じスキーマを使用して、確認メッセージが送信されます。スコープに関するスレッドでの明確な承認がなければ、参加者の数は変更されません。[生産時のチェック](examples.md#take-the-booking-example-to-production)を参照してください。
+予約フローでは、ログイン済みの利用者にまず予約の選択画面がすぐに表示されます。この段階でトークンは消費しません。予約を選択すると、同じスキーマを使うクライアントに確認が届きます。対象のスコープに紐付いたスレッドで明示的に承認した場合だけ、予約人数が変更されます。[本番導入前の確認事項](examples.md#take-the-booking-example-to-production)を参照してください。
 
 ```ts
 import { createAgentClient } from '@agent-inside/core/client';

@@ -1,9 +1,11 @@
 ---
 title: TypeScript
-sourceRevision: 0536b6790f0819160703c98043649efb6b2ef39e3f0f97996576cb270b156ae0
+sourceRevision: 633d4d26f6d7b5c0443c14eb67f2cc070c71f7ad8e932d6536cb3e5c0c87c73d
 ---
 
 Demandez une table pour quatre, puis changez le nombre de personnes sans répéter la question.
+
+[Essayez le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) en choisissant **TypeScript** et **Mock model**. Sélectionnez **5 guests** pour voir qu’il ne reste que le créneau de 20 h. Aucune installation ni clé API n’est nécessaire.
 
 ## Rechercher une table
 

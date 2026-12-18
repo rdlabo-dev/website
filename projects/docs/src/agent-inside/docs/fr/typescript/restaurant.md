@@ -1,6 +1,6 @@
 ---
 title: "Connecter un assistant à l’application du restaurant"
-sourceRevision: f56a9a78cc5930a9df0e4e55b25bc4f7f3f672cb0ad6dc1de46cacdc62a1a069
+sourceRevision: 9f03a647d7a31c26d7e1ce3e551a3c7cd19948ee372f2ae2e717aefc2e2a9579
 ---
 
 Un responsable consulte le stock de vin dans le chat, sur un écran ou via un client MCP. Pour un même restaurant, les trois canaux doivent renvoyer la même quantité. Partagez la fonction de recherche et laissez [l’écran](screen.md) déterminer la présentation.
@@ -40,4 +40,4 @@ Un gestionnaire de restaurant demande combien de bouteilles ont été commandée
 
 L'application restaurant utilise [requêtes personnalisées](screen.md#custom-requests) parce qu'une réservation sélectionnée et une carte d'action ont une signification spécifique à l'application. Pour une conversation qui n'a besoin que de texte et d'historique de conversation, commencez par la [serveur d'inventaire](../../examples/typescript/server.mjs).
 
-Cet exemple décrit les chemins de code. Le [démo hors ligne](examples.md#inspect-a-correction) affiche une correction scriptée et ne peut prédire la précision de la revue en direct.
+Cet exemple décrit les chemins d’exécution du code. La [visite guidée du Playground](examples.md#inspect-a-correction) présente une correction prédéfinie et ne permet pas de prédire la précision de l’évaluation en conditions réelles.

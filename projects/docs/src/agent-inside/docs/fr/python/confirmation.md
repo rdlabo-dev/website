@@ -1,6 +1,6 @@
 ---
 title: "Suspendre et reprendre une action"
-sourceRevision: 3a3030740b65c1c09feb02dd72ade24466ccd0dfa081a7dc1b24d468ede48ab1
+sourceRevision: 82c801ba3aef3c5552b5a6f41c463c85106db38d7656f9f79a5d224554893474
 ---
 
 Un client souhaite modifier sa réservation de deux à trois personnes. Affichez le passage de 11 500 à 15 500 yens avant d’enregistrer la modification. Si le prix change pendant la validation, demandez à nouveau son accord. Le service de réservation doit vérifier les droits de l’appelant et la version dans une même transaction.
@@ -36,7 +36,7 @@ Exécutez de nouveau avec la même question, ID et journal à reprendre. Si vous
 - `journal.claim(record)` revérifie la permission et l'expiration, revendique atomiquement l'opération et renvoie l'enregistrement acquis sous `claimed` avec ces mêmes faits. Retournez `False` si la réclamation échoue.
 - Revérifier l'autorisation au commit. Stocker le reçu avec la mise à jour. Retourner une chaîne de caractères sur le succès ou `{"status": "version_conflict"}` si la mise à jour conditionnelle a échoué. Démarrer une nouvelle opération pour un conflit confirmé. Si la réponse est perdue, `journal.load()` doit retourner la revendication enregistrée afin que `journal.reconcile(call)` puisse rechercher le reçu sans autre écriture.
 
-Exécutez le [exemple de récupération hors ligne](examples.md) pour voir une réponse perdue réconciliée. Consultez le [Essais de réservation SQLite](../../sdk/python/tests/test_agent.py) pour les versions écrites. Le [Journal non-versionné](../../runtime/README.md#resume-a-pending-approval) utilise un callback `claim` différent qui renvoie `True` en cas de succès.
+L’[exemple de reprise](examples.md#inspect-a-recovery) montre comment retrouver une réponse perdue en vérifiant le reçu. Pour les écritures versionnées, consultez les [tests de réservation SQLite](../../sdk/python/tests/test_agent.py). Le [journal non versionné](../../runtime/README.md#resume-a-pending-approval) utilise un autre rappel `claim` qui renvoie `True` en cas de succès.
 
 
 ## Annuler avant exécution

@@ -1,20 +1,9 @@
 ---
 title: "Lesezugriffe in Chat und MCP gemeinsam nutzen"
-sourceRevision: 4d24655d449eaf8275cd3dedcd379f9e28e410b6b11d756c81815dae4b97322e
+sourceRevision: 2b10b85ef7bc72baa4615cc9054f2adec9e655196ee9325ca6db0ec8c2735722
 ---
 
 Ein externer Assistent kann die Verfügbarkeit mit demselben Tool prüfen wie der In-App-Chat. Der Assistent stellt das Modell bereit. Verwenden Sie das [MCP-Paket](../../sdk/typescript/mcp/README.md), um Streamable HTTP anzubieten.
-
-## Offline ausprobieren
-
-Führen Sie aus dem Repository-Root mit Node.js 22.19+ und npm den [Abfrage freier Tische](../../examples/typescript/tables.mjs) aus.
-
-```sh
-npm ci
-node examples/typescript/tables.mjs
-```
-
-Chat und MCP drucken beide `7 pm or 8 pm` für vier Gäste. Das Beispiel verwendet ein Skriptmodell und einen In-Memory-Client. Es wird kein API-Schlüssel benötigt.
 
 ## Eine gemeinsame Berechtigungsregel verwenden
 

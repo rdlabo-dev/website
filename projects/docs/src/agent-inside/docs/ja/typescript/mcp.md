@@ -1,20 +1,9 @@
 ---
 title: "チャットと MCP で読み取りを共有する"
-sourceRevision: 4d24655d449eaf8275cd3dedcd379f9e28e410b6b11d756c81815dae4b97322e
+sourceRevision: 2b10b85ef7bc72baa4615cc9054f2adec9e655196ee9325ca6db0ec8c2735722
 ---
 
 アプリ内チャットと同じツールで、外部アシスタントからも空席を検索できます。モデルはアシスタント側が用意します。[MCP パッケージ](../../sdk/typescript/mcp/README.md)を使って Streamable HTTP を提供します。
-
-## オフラインで試す
-
-Node.js 22.19+のリポジトリルートから、npmを使って、[空席検索](../../examples/typescript/tables.mjs)を実行してください。
-
-```sh
-npm ci
-node examples/typescript/tables.mjs
-```
-
-ChatとMCPは、4人のゲストに対して`7 pm or 8 pm`を表示しています。この例では、スクリプトベースのモデルと、メモリ内で動作するクライアントが使用されています。APIのキーは必要ありません。
 
 ## 権限ルールを共有する
 

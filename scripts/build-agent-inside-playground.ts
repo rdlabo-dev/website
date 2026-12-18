@@ -60,6 +60,7 @@ async function main() {
       `async ngOnInit() {
     const params = new URLSearchParams(location.search);
     if (params.get('sdk') === 'py') this.language.set('py');
+    if (params.get('view') === 'mcp') this.mode.set('mcp');
     const demo = params.get('demo');
     if (demo && Object.hasOwn(demos, demo)) this.demoId.set(demo as Demo);`,
     );

@@ -1,9 +1,11 @@
 ---
 title: TypeScript
-sourceRevision: 0536b6790f0819160703c98043649efb6b2ef39e3f0f97996576cb270b156ae0
+sourceRevision: 633d4d26f6d7b5c0443c14eb67f2cc070c71f7ad8e932d6536cb3e5c0c87c73d
 ---
 
 先询问四人桌，再直接更改人数，无需重复整个问题。
+
+[试用 Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)，选择 **TypeScript** 和 **Mock model**。选择 **5 guests** 后，您会看到只剩晚上 8 点的时段可用。无需安装，也无需 API 密钥。
 
 ## 查询空位
 

@@ -1,13 +1,13 @@
 ---
 title: Premiers pas
-sourceRevision: 6d5917c52c397a5db8b5713fc786daf5b17b31b8b830a3ecee4df079a50ecd48
+sourceRevision: 89ae6e740eb184df07f3bee8a4554409eb68271c33fc2deb2c48dfedf02d44cc
 ---
 
 ## Playground
 
 Ouvrez **Playground** ci-dessus pour essayer TypeScript ou Python dans le navigateur. Avec **Mock model**, aucune installation ni clé API n’est nécessaire. Python télécharge son environnement au premier lancement. Changer de SDK ou de démo démarre une nouvelle conversation.
 
-Vérifiez les disponibilités avec **Restaurant**, consultez le stock avec **Inventory** ou comparez des outils à droits identiques avec **Shared**. **Walkthrough** s’arrête avant l’enregistrement. **Inspector** affiche les appels d’outils et les décisions de vérification. La vue MCP ne présente que les schémas.
+Vérifiez les disponibilités avec **Restaurant**, consultez le stock avec **Inventory** ou comparez des outils à droits identiques avec **Shared**. **Walkthrough** s’arrête avant l’enregistrement. **Inspector** affiche les appels d’outils et les décisions de vérification. Passez de **Chat** à **MCP** pour consulter les entrées et sorties publiques sans appeler de modèle ni d’outil. Sélectionnez **Server setup** pour voir comment le serveur reçoit les outils. Revenez à **Chat** pour retrouver la conversation et le brouillon.
 
 Avec OpenRouter et Vercel AI Gateway, la conversation et les résultats sont transmis directement au fournisseur. Un message peut entraîner plusieurs appels payants. Utilisez des données fictives et une clé temporaire avec un plafond de dépenses.
 
@@ -18,7 +18,7 @@ Demandez « Une table pour quatre ce soir ? » dans le chat et via MCP. Chaque c
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach 3e481ed8ba574e071e502d10eadfb70312b85691
+git checkout --detach cae9b47b88bd992ef5cef5919692855eae4b57e1
 ```
 
 Exécutez les commandes à la racine du dépôt.

@@ -1,6 +1,6 @@
 ---
 title: "对话"
-sourceRevision: ede6a13742be877dbc07755befc5666e8dd1647e22d347124bedb609bba4c19b
+sourceRevision: bd6e924aa6b6d8dffbfc2bd06a0b631d6de36b91d27ecbca599cc99111f5accb
 ---
 
 [首次查询空位](README.md#ask-about-a-table)后，助手才能理解“六人呢？”。即使两次提问来自不同的 HTTP 请求，也要把它们保存在同一对话中。
@@ -48,7 +48,7 @@ await testBudgetStore(() => createMyBudgetStore());
 
 可选的锁定功能适用于数据的加载、推理、工具调用以及保存等操作。需要使用整个不透明的锁来锁定资源，直到回调操作完成为止。即使出现失败情况，也应立即释放锁。可以通过连续使用锁来续订租约。切勿让数据库在出现冲突后再次尝试调用回调函数，因为此时数据库可能已经向其他服务写入了数据。如果没有共享锁，不同的工作线程可能会互相覆盖彼此的更新结果。必须确保在存储中实施适当的保留策略。
 
-请尝试在本地重新启动系统。将文件保存为“`resume.mjs`”，并将其放置在包目录中。在执行完[离线配置](../../README.md#try-it-offline)之后，再运行“`node resume.mjs`”。这样会创建一个私有的临时目录，在演示结束后，该目录会被删除。
+要测试重启，请将以下代码保存为仓库根目录下的 `resume.mjs`，先运行 `npm ci`，再运行 `node resume.mjs`。脚本会创建一个私有临时目录，并在演示结束后将其删除。
 
 ```js
 import { mkdtemp, rm } from 'node:fs/promises';

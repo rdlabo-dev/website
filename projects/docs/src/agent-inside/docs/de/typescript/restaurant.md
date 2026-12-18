@@ -1,6 +1,6 @@
 ---
 title: "So bindet die Restaurant-App einen Assistenten ein"
-sourceRevision: f56a9a78cc5930a9df0e4e55b25bc4f7f3f672cb0ad6dc1de46cacdc62a1a069
+sourceRevision: 9f03a647d7a31c26d7e1ce3e551a3c7cd19948ee372f2ae2e717aefc2e2a9579
 ---
 
 Ein Manager überprüft den Weinbestand im Chat, auf einem Bildschirm oder über einen MCP-Client. Jeder Weg sollte die gleiche Zählung für das gleiche Restaurant zurückgeben. Nutzen Sie dieselbe Abfrage und lassen Sie den [Bildschirm](screen.md) entscheiden, wie er angezeigt wird.
@@ -40,4 +40,4 @@ Ein Restaurantmanager fragt, wie viele Flaschen bestellt wurden, korrigiert dann
 
 Die Restaurant-App verwendet [Zollanmeldungen](screen.md#custom-requests), weil eine ausgewählte Buchung und eine Aktionskarte eine anwendungsspezifische Bedeutung haben. Für einen chat, der nur text- und konversationsverlauf benötigt, beginnen sie mit dem [Inventarserver](../../examples/typescript/server.mjs).
 
-Dieses Beispiel beschreibt die Codepfade. Der [Offline-Demo](examples.md#inspect-a-correction) zeigt eine Script-Korrektur und kann die Genauigkeit der Live-Überprüfung nicht vorhersagen.
+Dieses Beispiel beschreibt die Codepfade. Die [Anleitung im Playground](examples.md#inspect-a-correction) zeigt eine vorgegebene Korrektur und lässt keine Rückschlüsse auf die Genauigkeit der Prüfung im Livebetrieb zu.

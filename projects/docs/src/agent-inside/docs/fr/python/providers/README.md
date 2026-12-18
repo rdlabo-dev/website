@@ -1,6 +1,6 @@
 ---
 title: "Choisir une connexion"
-sourceRevision: 6e371b72852323fad231f2ff12265f79737136a76af6401cf9fd7b505db4bb49
+sourceRevision: 168b3d30a798e8fc0d75fb9ee462a4029172ae6d7fb6bc70b671edab625dd498
 ---
 
 Conservez les [mêmes outils](../tools.md) lorsque vous changez de modèle. Utilisez l’adaptateur Chat Completions pour un point de terminaison compatible ou implémentez `generate` et `review` pour votre propre transport.
@@ -48,6 +48,6 @@ Seul l'événement de flux final contient le résultat réglé. Les événements
 Les deux méthodes peuvent être synchrones ou asynchrones. Votre adaptateur appelle le modèle et convertit sa réponse en valeurs Python.
 
 - `generate(question, *, tools, history, tier, system)` reçoit les outils proposés indexés par nom. Associez `tier` à votre modèle et transmettez-lui les instructions, la conversation et les outils. Retournez une proposition telle que `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` ou `{"text": "12 red bottles"}`. Le moteur exécute les appels acceptés et fournit leurs résultats dans `history` lors de la génération suivante.
-- `review(question, proposal, *, tools, history, rubric)` reçoit **un seul** appel (`{"name": "stock", "args": {"sku": "red"}}`) ou une réponse (`{"text": "..."}`). Vérifiez-le en regard de la question, de la grille d’évaluation et des éléments disponibles. Le dictionnaire `tools` contient uniquement les outils actuellement proposés. Les lectures annotées incluent `outputSchema`. Renvoyez `"accept"` ou un verdict de correction tel que `"retry"`. Réservez `"arguments"` pour les appels. L’[exemple SQLite](../examples.md) accepte toujours ses propositions fixes. Un adaptateur en direct a besoin d'un examen indépendant.
+- `review(question, proposal, *, tools, history, rubric)` reçoit **un seul** appel (`{"name": "stock", "args": {"sku": "red"}}`) ou une réponse (`{"text": "..."}`). Vérifiez-le en regard de la question, de la grille d’évaluation et des éléments disponibles. Le dictionnaire `tools` contient uniquement les outils actuellement proposés. Les lectures annotées incluent `outputSchema`. Renvoyez `"accept"` ou un verdict de correction tel que `"retry"`. Réservez `"arguments"` pour les appels. Un adaptateur en direct a besoin d'un examen indépendant.
 
 Pour une limite de tokens, enveloppez chaque génération et examinez dans `Metered(value, tokens)` de `agent_inside`. Sans nombre complet, le nombre total de tokens est inconnu. Voir le [référence contraignante](../../../runtime/README.md#use-the-installed-python-wheel) pour les types d'entrées, les verdicts, les prix, les défaillances du fournisseur et les tours précédents.

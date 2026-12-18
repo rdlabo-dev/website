@@ -1,20 +1,9 @@
 ---
 title: "Partager les opérations de lecture entre le chat et MCP"
-sourceRevision: 4d24655d449eaf8275cd3dedcd379f9e28e410b6b11d756c81815dae4b97322e
+sourceRevision: 2b10b85ef7bc72baa4615cc9054f2adec9e655196ee9325ca6db0ec8c2735722
 ---
 
 Un assistant externe peut vérifier la disponibilité avec le même outil que le chat intégré. L’assistant fournit le modèle. Utilisez le [paquet MCP](../../sdk/typescript/mcp/README.md) pour proposer le transport Streamable HTTP.
-
-## Essayer hors ligne
-
-À partir de la racine du dépôt avec Node.js 22.19+ et npm, lancez la [recherche de table](../../examples/typescript/tables.mjs).
-
-```sh
-npm ci
-node examples/typescript/tables.mjs
-```
-
-Chat et MCP impriment à la fois `7 pm or 8 pm` pour quatre invités. L'exemple utilise un modèle scripté et un client en mémoire. Aucune clé API n'est nécessaire.
 
 ## Partager une règle d’autorisation
 

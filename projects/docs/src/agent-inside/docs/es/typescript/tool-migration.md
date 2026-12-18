@@ -1,6 +1,6 @@
 ---
 title: "Migrar al contrato unificado de herramientas"
-sourceRevision: 4d13c271c855f4c4793ca36ca916928564a6311a0dc346c2f040f07da3c95978
+sourceRevision: 74ab4e3158db314f7ec19da957c3686bf4ff5ee9ef79e05412c524d809f8f865
 ---
 
 Si conservas conversaciones o aprobaciones pendientes de la versión 0.1.0, revisa el [orden de actualización](#upgrade-order-from-010) antes de desplegar las nuevas herramientas.
@@ -9,13 +9,17 @@ Si conservas conversaciones o aprobaciones pendientes de la versión 0.1.0, revi
 
 Actualiza los paquetes de Agent Inside juntos y usa Node.js 22 o posterior. Actualiza [importaciones de Core](#core-imports) y sustituye [NestJS módulo](#nestjs) si lo utilizas.
 
+Usa `createAgent` del módulo raíz para todas las conexiones a modelos. Si lo importabas desde `@agent-inside/core/ai-sdk`, conserva allí solo la conexión y pasa `model: aiSdk(languageModel)`. Sustituye `createAgentHandler` por [la opción request](screen.md) y `createStructuredAgent({ provider, models, tools })` de `/structured` por `createAgent({ model: provider, models, tools, replies: {} })`. Mueve los [ajustes de respuesta](structured.md) a `replies`. Usa `typeof agent` en lugar de `StructuredAgent`. En el agente configurado con `replies`, sustituye `assistant.ask(question, signal)` por `agent.run(question, { signal })`.
+
+Importe `ToolKind` y `tool` desde `@agent-inside/core`. Reemplace los literales TypeScript, `'read'`, `'action'` y `'proposal'` por `ToolKind.Read`, `ToolKind.Action` y `ToolKind.Proposal`. Los valores serializados no cambian.
+
 Elimine `handleAgent` y su callback. En su ruta autenticada HTTP, devuelva `(await agent.run(request, options)).toResponse()` para JSON o `agent.runStreamed(request, options).toResponse()` para SSE. Mantenga las permisos, el contexto y la propiedad de hilo en las opciones proporcionadas por el servidor. Consulte [HTTP](http.md) para obtener información sobre las actualizaciones de sesión y el manejo de errores.
 
 El valor predeterminado [revisión del modelo](api.md#model-review) sigue siendo `all`. Al elegir `writes` o `off`, se mantienen los permisos necesarios para el proceso. Verifique los campos relacionados con las herramientas para detectar cualquier clave adicional que haya sido descartada anteriormente por Zod. Declare explícitamente los campos que son aceptados, y mantenga los identificadores propiedad de la aplicación en el contexto.
 
 ## Cambios incompatibles desde 0.1.0
 
-El chat, los planes estructurados y MCP ahora comparten un único [Contrato de herramienta](../tool-contract.md). Importe `ToolKind` y `tool` desde `@agent-inside/core`. Reemplace los literales TypeScript, `'read'`, `'action'` y `'proposal'` por `ToolKind.Read`, `ToolKind.Action` y `ToolKind.Proposal`. Los valores serializados no cambian. Seleccione una política de aprobación explícita para cada acción.
+El chat, los planes estructurados y MCP ahora comparten un único [Contrato de herramienta](../tool-contract.md). Seleccione una política de aprobación explícita para cada acción.
 
 Para el registro directo, cambie `createAgent({ provider, tools })` a `createAgent({ model: provider, tools })`. La instancia del proveedor existente puede ser reutilizada.
 

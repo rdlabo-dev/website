@@ -1,6 +1,6 @@
 ---
 title: "Tools mit gemeinsamem Geltungsbereich definieren"
-sourceRevision: f2f3c13112d0d8cae3b881452774e052f42c8e2dc9fba9e0ad97f6e6477e9742
+sourceRevision: 4892036d0fdfeaa8c992d11a83de69583ac794308caf450fd9b9328c6473f843
 ---
 
 ## Freie Tische suchen
@@ -179,7 +179,7 @@ Für [Agent Inside Authent](../../sdk/typescript/auth/README.md) registrieren Si
 
 Verwenden Sie `ToolContext<Services>`, um die Abhängigkeiten jedes Handlers zu deklarieren. Für eine Karte mit Inventar- und Preishandlern benötigt TypeScript beide Dienste im Ausführungskontext und beschränkt `allowedTools` auf Schlüssel dieser Karte. Beide Pfade beschreiben die Eingabe vor der Zod-Transformation und validieren sie einmal pro Aufruf. Strenge Modellschemata können explizite Werte erfordern, bei denen sich MCP-Clients auf Standardwerte verlassen können.
 
-Bei Modellaufrufen weist ein einfaches `z.object()` nicht deklarierte Felder zurück, bevor Zod sie entfernen kann, einschließlich Feldern für verschachtelte Objekte und Array-Elemente. Verwenden Sie `z.discriminatedUnion()` mit einem Literal- oder Enum-Tag für überlappende Objektvarianten. In einem regulären `z.union()` kann ein Validator sogar einen Literalwert erzwingen oder ersetzen. Ein Aufruf wird abgelehnt, wenn ein Kandidatenzweig ein bereitgestelltes Feld verwerfen könnte. Verwenden Sie `z.looseObject()` oder `.catchall()` für absichtlich geöffnete Objekte.
+Bei Modellaufrufen weist ein einfaches `z.object()` nicht deklarierte Felder zurück, bevor Zod sie entfernen kann, einschließlich Feldern für verschachtelte Objekte und Array-Elemente. Verwenden Sie `z.discriminatedUnion()` mit einem Literal- oder Enum-Tag für überlappende Objektvarianten. In einem regulären `z.union()` kann ein Validator sogar einen Literalwert erzwingen oder ersetzen. Ein Aufruf wird abgelehnt, wenn ein Kandidatenzweig ein bereitgestelltes Feld verwerfen könnte. Bei Unions ohne Tag muss auch das Parsergebnis alle übergebenen Felder enthalten. Ein Fallback darf etwa `[{ booking: "K8" }]` nicht in `["current"]` umwandeln. Benennen Sie Felder im Handler um. Wird ein Batch vor der Validierung abgelehnt und enthält eine Union ohne Tag ein Objekt oder Array mit nicht überprüfbaren Feldern, fragt der Agent nach. Verwenden Sie `z.looseObject()` oder `.catchall()` für absichtlich geöffnete Objekte.
 
 Wenn eine Aktion oder ein Vorschlag ein nicht deklariertes Feld enthält, kann der Agent um Klärung bitten. Es kann die Operation nicht wiederholen, indem es dieses Feld fallen lässt, bis der Benutzer neue Eingaben bereitstellt. Ein Lookup oder ein falscher Wert für ein deklariertes Feld kann noch innerhalb der Gesprächsrunde korrigiert werden.
 
@@ -362,7 +362,7 @@ export function inventory(ai: WorkersProviderBinding, gateway: string, currentAc
       reply: (message, details) => ({ message, fields: [], action: null, ...details }),
       guard: {
         fields: { shop: z.string().nullable() },
-        check: ({ shop: requested }, current: Shop) => {
+        check({ shop: requested }, current: Shop) {
           if (requested !== null && requested !== current.name) return 'Select that shop first.';
         },
       },

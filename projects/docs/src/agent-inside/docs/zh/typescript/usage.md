@@ -1,6 +1,6 @@
 ---
 title: "用量与费用"
-sourceRevision: 0c211886a6bc934b3acfae84e71aeb9695133cb73bd81278181b9c861a9c6151
+sourceRevision: 667a16bcf96315e9f6adffa7bf4e183ca0b076e2591d95bae580f10ded41d35d
 ---
 
 一个回答会消耗多少个 token？查询一次空位可能需要多次调用模型。请为整轮对话设置预算，同时计入审核和生成的用量。要衡量同一任务的额外开销，请[与 AI SDK 比较模型调用次数和延迟](../../eval/README.md#compare-with-ai-sdk)。
@@ -95,7 +95,7 @@ const agent = createAgent({
 
 对于文本处理工具来说，如果工具出现异常或存储失败，那么就会返回失败的结果[RunResult](api.md#completion-and-recovery)。不过，系统仍然会保留所观察到的使用情况以及结算结果。如果结算失败，那么余额就会变得不确定。在重试之前，需要先与账户进行核对。如果传输过程在报告使用情况之前就失败了，那么一些费用信息可能就无法被记录下来。主机负责处理配额分配、数据持久化以及结算工作。
 
-对于结构化的转义操作，`estimateStructuredTokens(firstQuery, { memory, maxOutputTokens, maxSteps })`会为并发请求提供一个临时的许可。它使用所配置的步长限制，并考虑到计划中的汇总情况。实际费用应依据`settle`中报告的`usage`来计算。该估算并不强制要求使用固定的令牌限制。
+在结构化轮次中，助手根据配置的步数上限和计划生成的摘要，在内部估算并发请求的临时预留额度。实际计费请使用 `settle` 中报告的 `usage`。估算值不会强制限制令牌数。
 
 对于事务性商店来说，需要选择与“轮次类型”相匹配的预订辅助工具。根条目需要包含`reservedTokens({ store, scope, period, limitTokens, maxTurnTokens })`。所管理的辅助工具会为每轮次预留最大数量。使用来自`/structured`的`reservedResponseTokens`，`maxOutputTokens`默认值为2,400，与`workersProvider`相匹配。运行时会根据提示、工具和输出限制来估算每轮次的时间。这两个API都将`store.reserve(scope, period, estimate, limit)`和`store.settle(scope, period, id, tokens)`绑定到同一个预订中。商店会返回预留的ID，或者显示繁忙或限制状态。从`settle`中返回`{ usedTokens }`，并将同一事务的累计总数包含在响应中，以包含令牌报告。返回`void`则可以保持余额的私密性。主机负责管理日历、事务的安全性以及被放弃的预订的到期时间。
 

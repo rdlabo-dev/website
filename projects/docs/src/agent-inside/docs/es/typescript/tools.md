@@ -1,6 +1,6 @@
 ---
 title: "Definir herramientas con un ámbito común"
-sourceRevision: f2f3c13112d0d8cae3b881452774e052f42c8e2dc9fba9e0ad97f6e6477e9742
+sourceRevision: 4892036d0fdfeaa8c992d11a83de69583ac794308caf450fd9b9328c6473f843
 ---
 
 ## Consultar mesas disponibles
@@ -179,7 +179,7 @@ Pase `tools` directamente a `createAgent({ model, tools })` o `createMcpServer({
 
 Declara las dependencias de cada manejador con `ToolContext<Services>`. Si el mapa contiene manejadores de inventario y de precios, TypeScript exige ambos servicios en el contexto de ejecución y restringe `allowedTools` a las claves de ese mapa. Ambas vías describen la entrada antes de las transformaciones de Zod y la validan una vez por invocación. Los esquemas estrictos del modelo pueden exigir valores explícitos donde los clientes de MCP pueden usar valores predeterminados.
 
-En las llamadas del modelo, un `z.object()` simple rechaza los campos sin declarar antes de que Zod pueda eliminarlos, incluidos los campos de objetos anidados y elementos de arrays. Usa `z.discriminatedUnion()` con una etiqueta literal o de enumeración para variantes de objeto que se solapen. En un `z.union()` normal, un validador puede convertir o sustituir incluso un valor literal. La llamada se rechaza si una rama candidata podría descartar un campo proporcionado. Para objetos abiertos de forma explícita, usa `z.looseObject()` o `.catchall()`.
+En las llamadas del modelo, un `z.object()` simple rechaza los campos sin declarar antes de que Zod pueda eliminarlos, incluidos los campos de objetos anidados y elementos de arrays. Usa `z.discriminatedUnion()` con una etiqueta literal o de enumeración para variantes de objeto que se solapen. En un `z.union()` normal, un validador puede convertir o sustituir incluso un valor literal. La llamada se rechaza si una rama candidata podría descartar un campo proporcionado. En las uniones sin etiqueta, el resultado del análisis también debe conservar los campos enviados. Por ejemplo, un valor alternativo no puede convertir `[{ booking: "K8" }]` en `["current"]`. Cambia los nombres de los campos dentro del controlador. Si se rechaza un lote antes de validarlo y una unión sin etiqueta contiene un objeto o una matriz cuyos campos no se pueden verificar, el agente pide aclaraciones. Para objetos abiertos de forma explícita, usa `z.looseObject()` o `.catchall()`.
 
 Si una acción o propuesta incluye un campo no declarado, el agente puede solicitar aclaraciones al respecto. No puede volver a intentar la operación eliminando ese campo hasta que el usuario proporcione nuevas informaciones. Una búsqueda incorrecta o un valor incorrecto para un campo declarado puede aún ser corregido durante el proceso de consulta.
 
@@ -362,7 +362,7 @@ export function inventory(ai: WorkersProviderBinding, gateway: string, currentAc
       reply: (message, details) => ({ message, fields: [], action: null, ...details }),
       guard: {
         fields: { shop: z.string().nullable() },
-        check: ({ shop: requested }, current: Shop) => {
+        check({ shop: requested }, current: Shop) {
           if (requested !== null && requested !== current.name) return 'Select that shop first.';
         },
       },

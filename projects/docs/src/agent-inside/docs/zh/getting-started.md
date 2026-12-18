@@ -1,6 +1,6 @@
 ---
 title: 快速入门
-sourceRevision: 4749aee56c728c02a2899e42f99682e74e6870b5af7a1fbc669ee6c390f48b1b
+sourceRevision: da32884cd330b6cddf0337142aee5c34dc4ea3ca1a22f2985c37fd0ac3091770
 ---
 
 ## Playground
@@ -18,7 +18,7 @@ sourceRevision: 4749aee56c728c02a2899e42f99682e74e6870b5af7a1fbc669ee6c390f48b1b
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach 68ece5524c6bd95062dfa792d58ed1ec4c67f9af
+git checkout --detach c852d5b6b16d50130dcbdbfd4deef2a5350f547e
 ```
 
 在仓库根目录运行命令。

@@ -1,6 +1,6 @@
 ---
 title: "Nutzung und Kosten"
-sourceRevision: 0c211886a6bc934b3acfae84e71aeb9695133cb73bd81278181b9c861a9c6151
+sourceRevision: 667a16bcf96315e9f6adffa7bf4e183ca0b076e2591d95bae580f10ded41d35d
 ---
 
 Wie viele Token hat eine Antwort verbraucht? Eine einzige Verfügbarkeitsprüfung kann mehrere Modellaufrufe erfordern. Planen Sie ein Budget für die gesamte Gesprächsrunde ein und berücksichtigen Sie dabei sowohl die Prüfung als auch die Generierung. Um den Mehraufwand bei derselben Aufgabe zu messen, [vergleichen Sie Modellaufrufe und Latenz mit dem AI SDK](../../eval/README.md#compare-with-ai-sdk).
@@ -95,7 +95,7 @@ Für eine verwaltete Konversation gibt `reserve` entweder `{ reply: Response }` 
 
 Bei Textagenten geben Toolausnahmen und Speicherfehler ein fehlgeschlagenes [RunResult](api.md#completion-and-recovery) zurück. Das Ergebnis behält die beobachtete Nutzung und den Saldo, wenn die Abrechnung einen zurückgegeben hat. Eine gescheiterte Einigung lässt das Gleichgewicht unbekannt. Versöhnen Sie sich mit dem Konto, bevor Sie es erneut versuchen. Ein Transport, der vor der Meldung der Nutzung fehlschlägt, kann einige Gebühren unbekannt lassen. Der Host besitzt Quotenreservierungen, Beharrlichkeit und Abrechnung.
 
-Für strukturierte Runden schätzt `estimateStructuredTokens(firstQuery, { memory, maxOutputTokens, maxSteps })` eine temporäre Zulage für gleichzeitige Anfragen. Es verwendet das konfigurierte Schrittlimit und berücksichtigt eine geplante Zusammenfassung. Verwenden Sie das gemeldete `usage` in `settle` für tatsächliche Ladungen. Die Schätzung erzwingt keine Hard-Token-Cap.
+Bei strukturierten Durchläufen schätzt der Assistent intern das vorläufige Kontingent für parallele Anfragen anhand des Schrittlimits und einer geplanten Zusammenfassung. Verwenden Sie zur Abrechnung die in `settle` gemeldete `usage`. Die Schätzung erzwingt kein festes Tokenlimit.
 
 Wählen Sie für einen Transaktionsspeicher den Reservierungshelfer aus, der dem Turn-Typ entspricht. Der Root-Eintrag erfordert `reservedTokens({ store, scope, period, limitTokens, maxTurnTokens })`. Der Managed Assistant reserviert die Per Turn Decke. Mit `reservedResponseTokens` von `/structured` ist `maxOutputTokens` standardmäßig auf 2.400 eingestellt, was `workersProvider` entspricht. Die Laufzeit schätzt jede Runde mithilfe der Eingabeaufforderung, der Tools und des Ausgabelimits. Beide APIs binden `store.reserve(scope, period, estimate, limit)` und `store.settle(scope, period, id, tokens)` an die gleiche Reservierung. Der Shop gibt eine reservierte ID oder einen Besetzt- oder Limit-Status zurück. Geben Sie `{ usedTokens }` von `settle` mit der kumulativen Summe aus der gleichen Transaktion zurück, um den Token-Bericht in die Antwort aufzunehmen. Die Rückgabe von `void` hält das Gleichgewicht privat. Der Host besitzt den Kalender, die Transaktionssicherheit und den Ablauf der aufgegebenen Bestände.
 

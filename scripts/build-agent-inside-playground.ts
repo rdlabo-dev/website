@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { cp, mkdtemp, readFile, rm, writeFile, access } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm, writeFile, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PUBLISHED_DOCS_LOCALES } from '../shared/docs-locales';
@@ -60,6 +60,14 @@ async function main() {
     // Cloudflare drops trailing slashes. Keep script, worker and fetch URLs inside this directory.
     npm(app, 'run', 'build', '--', '--base-href=/projects/agent-inside/playground/');
     const dist = join(app, 'dist');
+    // definitions.js stages every module requested by the Python worker.
+    // The upstream Angular asset list omits _contracts.py and _utils.py.
+    const modulesDir = join(app, 'src/agent_inside');
+    for (const file of await readdir(modulesDir)) {
+      if (/^\w+\.py$/.test(file)) {
+        await cp(join(modulesDir, file), join(dist, 'agent_inside', file));
+      }
+    }
     // Record the SDK's scripted example at build time. No provider, credentials or SDK in the frame.
     await cp('scripts/playground/record.mjs', join(app, 'record.mjs'));
     const turns: { question: string; answer: string }[] = JSON.parse(
@@ -88,6 +96,10 @@ async function main() {
       'pyodide/pyodide.asm.wasm',
       'python/worker.js',
       'agent_inside/__init__.py',
+      'agent_inside/_contracts.py',
+      'agent_inside/_utils.py',
+      'agent_inside/_tools.py',
+      'agent_inside/_mcp_tools.py',
     ])
       await access(join(dist, asset));
     await cp(dist, 'dist/docs/browser/projects/agent-inside/playground', { recursive: true });

@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
+sourceRevision: c5654c8be933bfc40ad1051e5b66a962641c850d29052c7ff4cb35fe0d56ea9d
 ---
 
 Mitarbeiter können den Bestand in Ihrer App abfragen. Binden Sie jede Anfrage an das Restaurant, auf das der Aufrufer zugreifen darf.
@@ -192,7 +192,7 @@ return assistant.handle(request, {
 });
 ```
 
-Der Standard-POST-Body ist `{ message }`. Wenn ein Host bereits eine benutzerdefinierte Anforderung analysiert und validiert hat, übergeben Sie `{ message: validatedText }` an `handle`. Das Anforderungssignal breitet sich durch die gesamte Runde aus. Bei programmatischen Aufrufen gibt `ask(question, signal?)` `{ reply, checkpoint, usage }` zurück. Die Antwort kann eine Antwort auf eine Verweigerung oder einen Misserfolg sein.
+Der Standard-POST-Body ist `{ message }`. Wenn ein Host bereits eine benutzerdefinierte Anforderung analysiert und validiert hat, übergeben Sie `{ message: validatedText }` an `handle`. Das Anforderungssignal breitet sich durch die gesamte Runde aus. Bei programmatischen Aufrufen gibt `assistant.run(question, { signal })` `{ reply, checkpoint, usage }` zurück. Die Antwort kann eine Antwort auf eine Verweigerung oder einen Misserfolg sein.
 
 `assistant.handle` wählt SSE aus, wenn die Anforderung explizit `text/event-stream` bevorzugt. Sonst gibt es JSON zurück. Eine explizite `stream`-Option überschreibt die Verhandlung. Der Strom emittiert `progress` gefolgt von `reply` oder `error`. Jedes `progress`-Ereignis trägt ein JSON-Objekt mit einem String `stage` und einem optionalen String `detail`, beispielsweise `{"stage":"interpret"}`. Benutzerdefinierte SSE-Clients sollten JSON dekodieren, auch wenn es keine Details gibt. Aktualisieren Sie zuerst den Server. Der neue Client benötigt JSON und lehnt den Klartextfortschritt von älteren Servern ab. Eine Weigerung vor Fortschritt behält seinen HTTP-Status und JSON-Body.
 

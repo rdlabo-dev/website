@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
+sourceRevision: c5654c8be933bfc40ad1051e5b66a962641c850d29052c7ff4cb35fe0d56ea9d
 ---
 
 Permettez au personnel de consulter les stocks dans votre application. Associez chaque requête au restaurant auquel l’appelant a accès.
@@ -190,7 +190,7 @@ return assistant.handle(request, {
 });
 ```
 
-Le corps par défaut de POST est `{ message }`. Lorsqu'un hôte a déjà analysé et validé une requête personnalisée, passez `{ message: validatedText }` à `handle`. Le signal de requête se propage dans l'ensemble du tour. Pour les appels programmatiques, `ask(question, signal?)` retourne `{ reply, checkpoint, usage }`. La réponse peut être une réponse pour un déni ou un échec.
+Le corps par défaut de POST est `{ message }`. Lorsqu'un hôte a déjà analysé et validé une requête personnalisée, passez `{ message: validatedText }` à `handle`. Le signal de requête se propage dans l'ensemble du tour. Pour les appels programmatiques, `assistant.run(question, { signal })` retourne `{ reply, checkpoint, usage }`. La réponse peut être une réponse pour un déni ou un échec.
 
 `assistant.handle` sélectionne SSE lorsque la requête préfère explicitement `text/event-stream`. Sinon, il renvoie JSON. Une option `stream` explicite remplace la négociation. Le flux émet `progress` suivi de `reply` ou `error`. Chaque événement `progress` porte un objet JSON avec une chaîne `stage` et une chaîne optionnelle `detail`, par exemple `{"stage":"interpret"}`. Les clients SSE personnalisés doivent décoder JSON même lorsqu'il n'y a pas de détail. Mettez le serveur à niveau d'abord. Le nouveau client a besoin de JSON et rejette les progrès en texte clair à partir de serveurs plus anciens. Un refus avant le progrès conserve son statut HTTP et son corps JSON.
 

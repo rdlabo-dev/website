@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
+sourceRevision: c5654c8be933bfc40ad1051e5b66a962641c850d29052c7ff4cb35fe0d56ea9d
 ---
 
 スタッフがアプリから在庫を確認できるようにします。各リクエストを、呼び出し元がアクセスできるレストランに紐付けます。
@@ -192,7 +192,7 @@ return assistant.handle(request, {
 });
 ```
 
-デフォルトのPOSTボディは`{ message }`です。ホストが既にカスタムリクエストを解析し、有効化した場合は、`{ message: validatedText }`を`handle`に渡してください。その要求信号は、全体のトゥルンを通じて伝わっていくのです。プログラム的な呼び出しの場合、`ask(question, signal?)`は`{ reply, checkpoint, usage }`を返します。その返答は、拒否や失敗を示すものかもしれません。
+POST の既定の本文は `{ message }` です。ホストが独自のリクエストを解析・検証済みなら、`{ message: validatedText }` を `handle` に渡します。リクエストの中断シグナルはターン全体に伝わります。プログラムから呼び出す場合、`assistant.run(question, { signal })` は `{ reply, checkpoint, usage }` を返します。応答が拒否や失敗を示す場合もあります。
 
 `assistant.handle`は、リクエストが明示的に`text/event-stream`を優先する場合、SSEを選択します。そうでなければ、JSONが返されます。明示的な`stream`オプションを指定すると、ネゴレーションの結果は無効になります。そのストリームからは、`progress`が出てきて、その後に`reply`または`error`が続きます。各`progress`のイベントには、JSON個のオブジェクトが含まれており、そのオブジェクトには、文字列`stage`や、オプションとして文字列`detail`が付けられています。例えば、`{"stage":"interpret"}`のような形です。カスタムで設定されたSSEのクライアントは、詳細がない場合でもJSONを解読する必要があります。まずは、サーバーをアップグレードしてください。新しいクライアントは、JSONを要求しており、以前のサーバーからのプレースホルダなしの進捗情報は受け入れない。進捗通知の前に拒否された場合は HTTP ステータスと JSON 本文が維持されます。
 

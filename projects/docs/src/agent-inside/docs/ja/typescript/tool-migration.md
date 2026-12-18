@@ -1,6 +1,6 @@
 ---
 title: "統一されたツール仕様への移行"
-sourceRevision: 4d13c271c855f4c4793ca36ca916928564a6311a0dc346c2f040f07da3c95978
+sourceRevision: 74ab4e3158db314f7ec19da957c3686bf4ff5ee9ef79e05412c524d809f8f865
 ---
 
 0.1.0 で作成した会話や承認待ちの操作がある場合は、新しいツールをデプロイする前に[アップグレード順序](#upgrade-order-from-010)を確認してください。
@@ -9,13 +9,17 @@ sourceRevision: 4d13c271c855f4c4793ca36ca916928564a6311a0dc346c2f040f07da3c95978
 
 Agent Insideのパッケージを一緒にアップグレードし、Node.js 22以降のバージョンを使用してください。[Core のインポート](#core-imports)を更新し、もし使用している場合は、[NestJS モジュール](#nestjs)を置き換えてください。
 
+すべてのモデル接続にルートの `createAgent` を使います。`@agent-inside/core/ai-sdk` からインポートしていた場合は、接続部分だけをそこに残し、`model: aiSdk(languageModel)` を渡します。`createAgentHandler` を [request オプション](screen.md) に、`/structured` の `createStructuredAgent({ provider, models, tools })` を `createAgent({ model: provider, models, tools, replies: {} })` に置き換えます。[応答設定](structured.md) は `replies` に移し、`StructuredAgent` の代わりに `typeof agent` を使います。`replies` を設定したエージェントで `assistant.ask(question, signal)` を `agent.run(question, { signal })` に変更します。
+
+`@agent-inside/core`から`ToolKind`と`tool`をインポートします。TypeScriptの文字列`'read'`、`'action'`、`'proposal'`を、`ToolKind.Read`、`ToolKind.Action`、`ToolKind.Proposal`に置き換えてください。シリアル化された値は、変わっていません。
+
 `handleAgent`と、そのコールバックを削除してください。認証されたHTTPルートでは、JSONの場合は`(await agent.run(request, options)).toResponse()`を、SSEの場合は`agent.runStreamed(request, options).toResponse()`を返します。サーバーが提供するオプションの中で、権限、コンテキスト、スレッドの所有権を保持しておきます。セッションの更新やエラー処理については、[HTTP](http.md)を参照してください。
 
 デフォルトの[モデルによるレビュー](api.md#model-review)は、依然として`all`のままです。`writes`または`off`を選択すると、人間の承認が必要となります。入れ子のツール入力に、以前は Zod が破棄していた余分なキーがないか確認します。受け入れられるフィールドを明確に指定し、アプリが所有する識別子もその文脈の中で保持してください。
 
 ## 0.1.0 からの破壊的変更
 
-チャット、構造化された計画、そしてMCPは、今では一つの[ツール仕様](../tool-contract.md)を共有しています。`@agent-inside/core`から`ToolKind`と`tool`をインポートします。TypeScriptの文字列`'read'`、`'action'`、`'proposal'`を、`ToolKind.Read`、`ToolKind.Action`、`ToolKind.Proposal`に置き換えてください。シリアル化された値は、変わっていません。各アクションに対して、明確な承認ポリシーを設定してください。
+チャット、構造化された計画、そしてMCPは、今では一つの[ツール仕様](../tool-contract.md)を共有しています。各アクションに対して、明確な承認ポリシーを設定してください。
 
 直接登録する場合は、`createAgent({ provider, tools })`を`createAgent({ model: provider, tools })`に変更してください。既存のプロバイダーインスタンスは、再利用することができます。
 

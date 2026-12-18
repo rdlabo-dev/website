@@ -1,6 +1,6 @@
 ---
 title: "迁移到统一工具契约"
-sourceRevision: 4d13c271c855f4c4793ca36ca916928564a6311a0dc346c2f040f07da3c95978
+sourceRevision: 74ab4e3158db314f7ec19da957c3686bf4ff5ee9ef79e05412c524d809f8f865
 ---
 
 如果仍有 0.1.0 版的对话或待审批操作，请在部署新工具前先查看[升级顺序](#upgrade-order-from-010)。
@@ -9,13 +9,17 @@ sourceRevision: 4d13c271c855f4c4793ca36ca916928564a6311a0dc346c2f040f07da3c95978
 
 同时升级 Agent Inside 软件包，并使用 Node.js 22 或更高版本。更新 [导入 Core](#core-imports)，如果使用了 [NestJS 模块](#nestjs)，也请替换它。
 
+所有模型连接都使用根模块的 `createAgent`。如果之前从 `@agent-inside/core/ai-sdk` 导入它，现在只从该模块获取连接，并传入 `model: aiSdk(languageModel)`。将 `createAgentHandler` 替换为 [request 选项](screen.md)，将 `/structured` 中的 `createStructuredAgent({ provider, models, tools })` 替换为 `createAgent({ model: provider, models, tools, replies: {} })`。将[回复设置](structured.md)移到 `replies`，用 `typeof agent` 替换 `StructuredAgent`。在配置了 `replies` 的智能体上，将 `assistant.ask(question, signal)` 替换为 `agent.run(question, { signal })`。
+
+从`@agent-inside/core`中导入`ToolKind`和`tool`。用`ToolKind.Read`、`ToolKind.Action`和`ToolKind.Proposal`替换TypeScript中的文字`'read'`、`'action'`和`'proposal'`。序列化后的数值保持不变。
+
 移除 `handleAgent` 及其回调函数。在经过身份验证的 HTTP 路由中，对于 JSON 返回 `(await agent.run(request, options)).toResponse()`，对于 SSE 返回 `agent.runStreamed(request, options).toResponse()`。请保持权限、上下文以及线程所有权这些参数由服务器来负责处理。关于会话更新和错误处理方面，请参考 [HTTP](http.md)。
 
 默认设置中的[模型审核](api.md#model-review)仍然保持为`all`状态。选择`writes`或`off`时，需要获得人工批准。请检查嵌套工具输入中是否有被Zod之前排除掉的额外键。明确声明那些被接受的字段，并确保在上下文中保留应用程序拥有的标识符。
 
 ## 相较于 0.1.0 的不兼容变更
 
-聊天、结构化计划以及MCP现在共享同一个[工具合同](../tool-contract.md)。从`@agent-inside/core`中导入`ToolKind`和`tool`。用`ToolKind.Read`、`ToolKind.Action`和`ToolKind.Proposal`替换TypeScript中的文字`'read'`、`'action'`和`'proposal'`。序列化后的数值保持不变。请为每个操作选择明确的审批策略。
+聊天、结构化计划以及MCP现在共享同一个[工具合同](../tool-contract.md)。请为每个操作选择明确的审批策略。
 
 对于直接注册，请将`createAgent({ provider, tools })`替换为`createAgent({ model: provider, tools })`。现有的提供程序实例可以继续被使用。
 

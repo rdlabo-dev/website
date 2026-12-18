@@ -31,11 +31,6 @@ async function main() {
     npm(root, 'ci', '--no-audit', '--no-fund');
     npm(root, 'run', 'build');
     npm(app, 'ci', '--no-audit', '--no-fund');
-    // Remove this backport once the upstream revision includes the host configuration API.
-    execFileSync('git', ['apply', '--unidiff-zero', '--whitespace=error'], {
-      cwd: root,
-      input: await readFile('scripts/playground/upstream.patch'),
-    });
     const languages = await Promise.all(
       PUBLISHED_DOCS_LOCALES.map(async ({ code, name }) => ({
         code,

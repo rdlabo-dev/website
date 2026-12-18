@@ -1,6 +1,6 @@
 ---
 title: Premiers pas
-sourceRevision: 89ae6e740eb184df07f3bee8a4554409eb68271c33fc2deb2c48dfedf02d44cc
+sourceRevision: 4749aee56c728c02a2899e42f99682e74e6870b5af7a1fbc669ee6c390f48b1b
 ---
 
 ## Playground
@@ -18,7 +18,7 @@ Demandez « Une table pour quatre ce soir ? » dans le chat et via MCP. Chaque c
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach cae9b47b88bd992ef5cef5919692855eae4b57e1
+git checkout --detach 68ece5524c6bd95062dfa792d58ed1ec4c67f9af
 ```
 
 Exécutez les commandes à la racine du dépôt.

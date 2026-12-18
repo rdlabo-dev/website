@@ -9,12 +9,8 @@ only reads GitHub metadata. Review the comparison before changing the pin.
 1. Compare the upstream SDK, Playground and guide changes. Review new or changed
    npm scripts before running the build. Update the guide translations and UI
    dictionaries together.
-2. While the host configuration API is being reviewed upstream, `upstream.patch`
-   backports it to the pinned tree. It is generated with
-   `git diff --unified=0 cae9b47 HEAD -- playground` in Agent Inside. When the
-   pinned source contains the API, remove the patch and its application from
-   `scripts/build-agent-inside-playground.ts`. Keep the site-owned host.json
-   generation and the locale checks.
+2. Update the pinned commit in the manifest and all six Getting Started guides.
+   Check the translated commands and refresh their reviewed source revisions.
 3. Run `npm run build:docs` then `npm run playground:check`. The browser check
    uses local Chrome by default. Set `PLAYGROUND_CHROME` to an alternative
    Chromium executable if needed. The check blocks external requests.

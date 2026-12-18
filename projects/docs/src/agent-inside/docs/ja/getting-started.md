@@ -17,7 +17,7 @@ OpenRouter と Vercel AI Gateway では、会話やツールの結果をプロ�
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach cae9b47b88bd992ef5cef5919692855eae4b57e1
+git checkout --detach 68ece5524c6bd95062dfa792d58ed1ec4c67f9af
 ```
 
 リポジトリのルートで実行します。

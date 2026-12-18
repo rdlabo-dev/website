@@ -285,7 +285,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '/docs/typescript-screen',
       'typescript/usage.md#usage-and-cost': '/docs/typescript-usage',
     },
-    englishDocsRef: 'cae9b47b88bd992ef5cef5919692855eae4b57e1',
+    englishDocsRef: '68ece5524c6bd95062dfa792d58ed1ec4c67f9af',
     entryGuideSlugs: ['typescript', 'python', 'sdk-differences'],
     category: 'developer-tools',
     icon: 'server',

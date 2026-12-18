@@ -41,23 +41,26 @@ model = openai_compatible(
 agent = Agent(model=model, tools=[tables])
 
 async def main():
-    prior = []
+    thread = agent.start_thread()
     for question in ("A table for four tonight?", "For six?"):
-        result = await agent.run(question, prior=prior)
+        result = await thread.run(question)
         if result.finish_reason != "completed":
             raise RuntimeError(result.finish_reason)
         print(result.text)
-        prior.append((question, result.text))
 
 asyncio.run(main())
 ```
 
 4 人なら 19 時か 20 時、6 人なら 20 時だけです。回答の表現は変わります。`guests <= 4` を `guests <= 6` に変えると、どちらも同じ時間を選べます。
 
-2 回目の質問には `prior` の履歴を使います。
+2 回目の質問では、[スレッド](conversations.md)に残っている最初のやり取りを使います。
 
 次に「明日 6 人なら？」と尋ね、今夜の空席しか分からないと説明し、明日の空席を断定しないことを確認します。[レビューの仕組み](../architecture.md#the-turn-loop)
 
 ## アプリに組み込む
 
-例を[呼び出し元の権限に応じた検索](tools.md)に替え、[会話](conversations.md)は利用者ごとに分けます。外部アシスタントにも [MCP](mcp.md) で検索を提供できます。検索だけでは席を確保できません。予約の変更には[承認](confirmation.md)を求めます。
+例を[呼び出し元の権限に応じた検索](tools.md)に替え、[会話](conversations.md)は利用者ごとに分けます。外部アシスタントにも [MCP](mcp.md) で検索を提供できます。
+
+画面に表示するには、[型付きの結果](api.md#agenthandle)を JSON または SSE で返します。
+
+検索だけでは席を確保できません。予約の変更には[承認](confirmation.md)を求めます。

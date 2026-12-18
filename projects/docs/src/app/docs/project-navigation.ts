@@ -1,6 +1,7 @@
 import {
   Component,
   Injector,
+  LOCALE_ID,
   afterNextRender,
   computed,
   inject,
@@ -8,6 +9,7 @@ import {
   output,
 } from '@angular/core';
 import { IsActiveMatchOptions, RouterLink, RouterLinkActive } from '@angular/router';
+import { playgroundUrl } from './agent-inside-playground';
 import { ProjectSummary, sectionsFor } from './docs-data';
 
 @Component({
@@ -17,6 +19,7 @@ import { ProjectSummary, sectionsFor } from './docs-data';
   styleUrl: './project-navigation.css',
 })
 export class ProjectNavigation {
+  protected readonly playground = playgroundUrl(inject(LOCALE_ID));
   readonly #injector = inject(Injector);
   readonly project = input.required<ProjectSummary>();
   readonly categoryLabel = input.required<string>();

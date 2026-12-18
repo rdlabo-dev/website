@@ -1,7 +1,15 @@
 ---
 title: 快速入门
-sourceRevision: e4f09ae3dcf4ef692199397381588985c5f5576ce0d79d10a0f8c9f97266d39a
+sourceRevision: 6d5917c52c397a5db8b5713fc786daf5b17b31b8b830a3ecee4df079a50ecd48
 ---
+
+## Playground
+
+点击上方的 **Playground**，即可在浏览器中试用 TypeScript 或 Python。先选择 **Mock model**，无需安装或提供 API 密钥。首次使用 Python 时会下载运行环境。切换 SDK 或演示会开始新对话。
+
+用 **Restaurant** 查询空桌，用 **Inventory** 查看库存，或用 **Shared** 比较相同权限下的工具。**Walkthrough** 会在保存前停止。打开 **Inspector** 查看工具调用和审核结果。MCP 视图仅预览架构。
+
+使用 OpenRouter 或 Vercel AI Gateway 时，浏览器会将对话和工具结果直接发送给提供商。发送一条消息可能产生多笔费用。请使用示例数据和设有消费上限的临时密钥。
 
 ## 离线试用聊天和 MCP
 
@@ -10,7 +18,7 @@ sourceRevision: e4f09ae3dcf4ef692199397381588985c5f5576ce0d79d10a0f8c9f97266d39a
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach 53cc4a556f5aadfcffd7ca4561cdaab699c7591a
+git checkout --detach 3e481ed8ba574e071e502d10eadfb70312b85691
 ```
 
 在仓库根目录运行命令。
@@ -55,19 +63,19 @@ MCP: 7 pm or 8 pm
 
 | 主题 | TypeScript | Python |
 | --- | --- | --- |
-| 工具 | [TypeScript · 工具](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/tools.md) | [Python · 工具](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/tools.md) |
-| 模型提供商 | [TypeScript · 模型提供商](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/README.md) | [Python · 模型提供商](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/providers/README.md) |
-| MCP 服务器 | [TypeScript · MCP 服务器](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/mcp.md) | [Python · MCP 服务器](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/mcp.md) |
-| 对话 | [TypeScript · 对话](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/conversations.md) | [Python · 对话](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/conversations.md) |
-| 审批与恢复 | [TypeScript · 审批与恢复](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/confirmation.md) | [Python · 审批与恢复](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/confirmation.md) |
-| 示例 | [TypeScript · 示例](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/examples.md) | [Python · 示例](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/examples.md) |
-| API 参考 | [TypeScript · API 参考](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/api.md) | [Python · API 参考](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/api.md) |
+| 工具 | [TypeScript · 工具](/docs/typescript-tools) | [Python · 工具](/docs/python-tools) |
+| 模型提供商 | [TypeScript · 模型提供商](/docs/typescript-providers) | [Python · 模型提供商](/docs/python-providers) |
+| MCP 服务器 | [TypeScript · MCP 服务器](/docs/typescript-mcp) | [Python · MCP 服务器](/docs/python-mcp) |
+| 对话 | [TypeScript · 对话](/docs/typescript-conversations) | [Python · 对话](/docs/python-conversations) |
+| 审批与恢复 | [TypeScript · 审批与恢复](/docs/typescript-confirmation) | [Python · 审批与恢复](/docs/python-confirmation) |
+| 示例 | [TypeScript · 示例](/docs/typescript-examples) | [Python · 示例](/docs/python-examples) |
+| API 参考 | [TypeScript · API 参考](/docs/typescript-api) | [Python · API 参考](/docs/python-api) |
 
-通用概念 · [架构](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/architecture.md) · [工具契约](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/tool-contract.md)
+通用概念 · [架构](/docs/architecture) · [工具契约](/docs/tool-contract)
 
 ### TypeScript SDK
 
-- **模型提供商** · [Chat Completions](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/chat-completions.md) · [Workers AI](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/cloudflare.md) · [OpenRouter](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/openrouter.md) · [Vercel AI SDK](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/vercel.md)
-- **输入与上下文** · [附件](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/client-input.md) · [上下文](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/context.md) · [结构化输出](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/structured.md) · [HTTP](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/http.md)
-- **执行** · [执行](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/execution.md) · [调用](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/invocation.md) · [存储](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/store-recipes.md) · [用量](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/usage.md) · [工具迁移](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/tool-migration.md)
-- **UI** · [界面集成](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/screen.md) · [Headless UI](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/headless-ui.md) · [餐厅示例](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/restaurant.md)
+- **模型提供商** · [Chat Completions](/docs/typescript-providers-chat-completions) · [Workers AI](/docs/typescript-providers-cloudflare) · [OpenRouter](/docs/typescript-providers-openrouter) · [Vercel AI SDK](/docs/typescript-providers-vercel)
+- **输入与上下文** · [附件](/docs/typescript-client-input) · [上下文](/docs/typescript-context) · [结构化输出](/docs/typescript-structured) · [HTTP](/docs/typescript-http)
+- **执行** · [执行](/docs/typescript-execution) · [调用](/docs/typescript-invocation) · [存储](/docs/typescript-store-recipes) · [用量](/docs/typescript-usage) · [工具迁移](/docs/typescript-tool-migration)
+- **UI** · [界面集成](/docs/typescript-screen) · [Headless UI](/docs/typescript-headless-ui) · [餐厅示例](/docs/typescript-restaurant)

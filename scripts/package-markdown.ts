@@ -262,7 +262,7 @@ export function rewritePackageDocLinks(
   landingSlug = 'readme',
   pageFile?: string,
   pageSlugs: ReadonlyMap<string, string> = new Map(),
-  upstreamDocs?: string,
+  upstreamDocs?: { base: string; aliases: Readonly<Record<string, string>> },
 ): string {
   return rewriteThemeWorkspaceLinks(markdown).replace(
     /\]\((?!https?:|mailto:)([^)]+)\)/g,
@@ -272,22 +272,25 @@ export function rewritePackageDocLinks(
       const hash = hashIndex < 0 ? '' : target.slice(hashIndex);
       const hashId = hash.slice(1).toLowerCase();
 
+      // Resolve links inside the docs tree before considering repository resources.
+      // A repository README outside docs/ must not shadow the developer guide.
+      if (upstreamDocs && pageFile && path && !/^(?:[a-z]+:|\/)/i.test(path)) {
+        const sourcePath = posix.join(posix.dirname(pageFile), path);
+        const alias = upstreamDocs.aliases[sourcePath + hash];
+        if (alias) return `](${alias})`;
+        const localSlug = pageSlugs.get(sourcePath.replace(/\.md$/i, ''));
+        if (localSlug) return `](/docs/${localSlug}${hash})`;
+        const url = new URL(target, upstreamDocs.base + pageFile);
+        if (path.endsWith('/')) url.pathname = url.pathname.replace('/blob/', '/tree/');
+        return `](${url.href})`;
+      }
+
       // A published docs index is distinct from the package landing README.
       // Resolve declared source files before applying legacy README/API aliases.
       const declaredSlug = path && resolveRelativeDocSlug(path, pageFile);
       const publishedSlug = declaredSlug && pageSlugs.get(declaredSlug);
       if (publishedSlug && publishedSlug !== landingSlug) {
         return `](/docs/${publishedSlug}${hash})`;
-      }
-
-      // A partial import can link to sibling guides and fixtures outside the portal.
-      if (
-        upstreamDocs &&
-        pageFile &&
-        !publishedSlug &&
-        /^(?:[.\w-]+\/)*[\w.-]+\.(?:md|json)$/i.test(path)
-      ) {
-        return `](${new URL(target, upstreamDocs + pageFile).href})`;
       }
 
       // A guide's fragment belongs to that guide, even when its name also occurs

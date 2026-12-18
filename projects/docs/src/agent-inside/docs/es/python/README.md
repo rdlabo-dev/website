@@ -1,6 +1,6 @@
 ---
 title: Python
-sourceRevision: ffea7902f10e04f38249cb741f74dd188359c26bec7e1e47153065fb17177e8e
+sourceRevision: 3522cacaf3bd2be70ed56ff7ffb8afe57b7b579239308d2eacf529d0974ba304
 ---
 
 Pregunta por una mesa para cuatro esta noche. El modelo llama a una función Python. Las anotaciones de tipo describen la entrada y el docstring indica cuándo llamarla.
@@ -42,23 +42,24 @@ model = openai_compatible(
 agent = Agent(model=model, tools=[tables])
 
 async def main():
-    prior = []
+    thread = agent.start_thread()
     for question in ("A table for four tonight?", "For six?"):
-        result = await agent.run(question, prior=prior)
+        result = await thread.run(question)
         if result.finish_reason != "completed":
             raise RuntimeError(result.finish_reason)
         print(result.text)
-        prior.append((question, result.text))
 
 asyncio.run(main())
 ```
 
 Para cuatro hay mesa a las 19:00 o las 20:00 y para seis solo a las 20:00. La redacción puede variar. Cambia `guests <= 4` por `guests <= 6` para ofrecer los mismos horarios a ambos grupos.
 
-La segunda pregunta usa el historial de `prior`.
+La segunda pregunta usa el primer intercambio del [hilo](conversations.md).
 
 Pregunta «¿Para seis mañana?». Comprueba que se explica que solo hay datos de esta noche y que no se afirma nada sobre mañana. [Revisión](../architecture.md#the-turn-loop)
 
 ## Integración en la aplicación
 
 Usa una [consulta limitada a los permisos del usuario](tools.md). Mantén privadas las [conversaciones](conversations.md) y comparte la consulta por [MCP](mcp.md). Consultar no reserva mesa. Solicita [aprobación](confirmation.md) para los cambios.
+
+Para una pantalla, [ofrece un resultado tipado](api.md#agenthandle) mediante JSON o SSE.

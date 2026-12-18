@@ -96,6 +96,10 @@ describe('App', () => {
         'a.featured-project-card[href="https://docs.rdlabo.dev/projects/agent-inside"]',
       )?.textContent,
     ).toContain('@agent-inside/core');
+    expect(
+      compiled.querySelector('a[href="https://docs.rdlabo.dev/projects/agent-inside/playground"]')
+        ?.textContent,
+    ).toContain('Try Playground');
     expect(compiled.querySelector('.featured-project-card')?.textContent).toContain(
       'cf-workers-native',
     );

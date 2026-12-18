@@ -2,6 +2,14 @@
 title: Getting Started
 ---
 
+## Playground
+
+Choose **Playground** above to run TypeScript or Python in your browser. Start with **Mock model**. No installation or API key is needed. Python downloads its runtime on first use. Switching SDKs or demos starts a new conversation.
+
+Try **Restaurant** to check availability, **Inventory** to look up stock, or **Shared** to compare tools with the same permissions. **Walkthrough** stops before saving. Open **Inspector** to see tool calls and review decisions. The MCP view previews schemas only.
+
+OpenRouter and Vercel AI Gateway send the conversation and tool results directly to the provider and may incur multiple charges per message. Use sample data and a temporary key with a spending limit.
+
 ## Try chat and MCP offline
 
 Ask “A table for four tonight?” in chat and over MCP. Both call the same lookup once. Choose either SDK. The scripted model needs no API key.
@@ -9,7 +17,7 @@ Ask “A table for four tonight?” in chat and over MCP. Both call the same loo
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach 53cc4a556f5aadfcffd7ca4561cdaab699c7591a
+git checkout --detach 3e481ed8ba574e071e502d10eadfb70312b85691
 ```
 
 Run from the repository root.
@@ -54,19 +62,19 @@ A booking for two costs ¥11,500. Quoting ¥19,500 for four leaves it unchanged.
 
 | Topic | TypeScript | Python |
 | --- | --- | --- |
-| Tools | [TypeScript · Tools](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/tools.md) | [Python · Tools](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/tools.md) |
-| Model providers | [TypeScript · Model providers](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/README.md) | [Python · Model providers](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/providers/README.md) |
-| MCP server | [TypeScript · MCP server](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/mcp.md) | [Python · MCP server](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/mcp.md) |
-| Conversations | [TypeScript · Conversations](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/conversations.md) | [Python · Conversations](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/conversations.md) |
-| Approval and recovery | [TypeScript · Approval and recovery](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/confirmation.md) | [Python · Approval and recovery](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/confirmation.md) |
-| Examples | [TypeScript · Examples](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/examples.md) | [Python · Examples](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/examples.md) |
-| API reference | [TypeScript · API reference](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/api.md) | [Python · API reference](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/api.md) |
+| Tools | [TypeScript · Tools](/docs/typescript-tools) | [Python · Tools](/docs/python-tools) |
+| Model providers | [TypeScript · Model providers](/docs/typescript-providers) | [Python · Model providers](/docs/python-providers) |
+| MCP server | [TypeScript · MCP server](/docs/typescript-mcp) | [Python · MCP server](/docs/python-mcp) |
+| Conversations | [TypeScript · Conversations](/docs/typescript-conversations) | [Python · Conversations](/docs/python-conversations) |
+| Approval and recovery | [TypeScript · Approval and recovery](/docs/typescript-confirmation) | [Python · Approval and recovery](/docs/python-confirmation) |
+| Examples | [TypeScript · Examples](/docs/typescript-examples) | [Python · Examples](/docs/python-examples) |
+| API reference | [TypeScript · API reference](/docs/typescript-api) | [Python · API reference](/docs/python-api) |
 
-Shared concepts · [Architecture](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/architecture.md) · [Tool contract](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/tool-contract.md)
+Shared concepts · [Architecture](/docs/architecture) · [Tool contract](/docs/tool-contract)
 
 ### TypeScript SDK
 
-- **Model providers** · [Chat Completions](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/chat-completions.md) · [Workers AI](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/cloudflare.md) · [OpenRouter](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/openrouter.md) · [Vercel AI SDK](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/vercel.md)
-- **Input and context** · [Attachments](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/client-input.md) · [Context](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/context.md) · [Structured output](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/structured.md) · [HTTP](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/http.md)
-- **Execution** · [Execution](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/execution.md) · [Invocation](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/invocation.md) · [Storage](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/store-recipes.md) · [Usage](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/usage.md) · [Tool migration](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/tool-migration.md)
-- **UI** · [Screen integration](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/screen.md) · [Headless UI](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/headless-ui.md) · [Restaurant example](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/restaurant.md)
+- **Model providers** · [Chat Completions](/docs/typescript-providers-chat-completions) · [Workers AI](/docs/typescript-providers-cloudflare) · [OpenRouter](/docs/typescript-providers-openrouter) · [Vercel AI SDK](/docs/typescript-providers-vercel)
+- **Input and context** · [Attachments](/docs/typescript-client-input) · [Context](/docs/typescript-context) · [Structured output](/docs/typescript-structured) · [HTTP](/docs/typescript-http)
+- **Execution** · [Execution](/docs/typescript-execution) · [Invocation](/docs/typescript-invocation) · [Storage](/docs/typescript-store-recipes) · [Usage](/docs/typescript-usage) · [Tool migration](/docs/typescript-tool-migration)
+- **UI** · [Screen integration](/docs/typescript-screen) · [Headless UI](/docs/typescript-headless-ui) · [Restaurant example](/docs/typescript-restaurant)

@@ -1,6 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { Component, LOCALE_ID, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { playgroundUrl } from './agent-inside-playground';
 import { ProjectIconComponent } from './project-icon';
 import { ProjectDocs } from './docs-data';
 import { GitHubStarsService } from './github-stars.service';
@@ -31,8 +32,11 @@ import { resolveDocsLocale } from '../../../../../shared/docs-locales';
             <h1>{{ p.headline }}</h1>
             <p class="project-summary">{{ p.overview }}</p>
             <div class="project-actions">
+              @if (p.id === 'agent-inside') {
+                <a class="project-button project-button--primary" [href]="playground">Playground →</a>
+              }
               @if (p.pages[0]; as firstPage) {
-                <a class="project-button project-button--primary" [routerLink]="firstPage.path" i18n="@@getStarted">Get started</a>
+                <a class="project-button" [class.project-button--primary]="p.id !== 'agent-inside'" [class.project-button--secondary]="p.id === 'agent-inside'" [routerLink]="firstPage.path" i18n="@@getStarted">Get started</a>
               }
               @if (p.demoUrl) {
                 <a class="project-button project-button--secondary external-link" [href]="p.demoUrl" target="_blank" rel="noopener noreferrer" i18n="@@viewDemo">Demo</a>
@@ -125,6 +129,7 @@ export class LandingPageComponent implements OnInit {
   readonly #route = inject(ActivatedRoute);
   readonly #seo = inject(SeoService);
   readonly #locale = inject(LOCALE_ID);
+  protected readonly playground = playgroundUrl(this.#locale);
   readonly #stars = inject(GitHubStarsService);
   protected readonly formatArticleDate = (date: string): string =>
     new Intl.DateTimeFormat(this.#locale, {

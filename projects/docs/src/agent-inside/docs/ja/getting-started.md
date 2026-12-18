@@ -2,6 +2,14 @@
 title: はじめに
 ---
 
+## Playground
+
+上の **Playground** から、ブラウザーで TypeScript と Python を試せます。まずは **Mock model** を選びます。インストールも API キーも不要です。Python は初回に実行環境をダウンロードします。SDK やデモを切り替えると新しい会話が始まります。
+
+**Restaurant** で空席を、**Inventory** で在庫を確認できます。**Shared** では同じ権限で使えるツールを比較できます。**Walkthrough** は保存前に止まります。**Inspector** でツール呼び出しとレビューの判断を確認できます。MCP の表示はスキーマのプレビューのみです。
+
+OpenRouter と Vercel AI Gateway では、会話やツールの結果をプロバイダーに直接送ります。1 回の送信で複数回の課金が発生することがあります。サンプルデータと利用上限を設定した一時キーを使ってください。
+
 ## チャットと MCP をオフラインで試す
 
 「今夜、4 人で入れますか？」とチャットと MCP で尋ねます。どちらも同じ空席検索を 1 回呼び出します。好きな SDK を選んでください。モデルの応答はスクリプトで制御するので、API キーは不要です。
@@ -9,7 +17,7 @@ title: はじめに
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach 53cc4a556f5aadfcffd7ca4561cdaab699c7591a
+git checkout --detach 3e481ed8ba574e071e502d10eadfb70312b85691
 ```
 
 リポジトリのルートで実行します。
@@ -54,19 +62,19 @@ MCP: 7 pm or 8 pm
 
 | トピック | TypeScript | Python |
 | --- | --- | --- |
-| ツール | [TypeScript · ツール](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/tools.md) | [Python · ツール](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/tools.md) |
-| モデルプロバイダー | [TypeScript · モデルプロバイダー](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/README.md) | [Python · モデルプロバイダー](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/providers/README.md) |
-| MCP サーバー | [TypeScript · MCP サーバー](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/mcp.md) | [Python · MCP サーバー](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/mcp.md) |
-| 会話 | [TypeScript · 会話](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/conversations.md) | [Python · 会話](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/conversations.md) |
-| 承認と復旧 | [TypeScript · 承認と復旧](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/confirmation.md) | [Python · 承認と復旧](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/confirmation.md) |
-| 実行例 | [TypeScript · 実行例](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/examples.md) | [Python · 実行例](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/examples.md) |
-| API リファレンス | [TypeScript · API リファレンス](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/api.md) | [Python · API リファレンス](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/api.md) |
+| ツール | [TypeScript · ツール](/docs/typescript-tools) | [Python · ツール](/docs/python-tools) |
+| モデルプロバイダー | [TypeScript · モデルプロバイダー](/docs/typescript-providers) | [Python · モデルプロバイダー](/docs/python-providers) |
+| MCP サーバー | [TypeScript · MCP サーバー](/docs/typescript-mcp) | [Python · MCP サーバー](/docs/python-mcp) |
+| 会話 | [TypeScript · 会話](/docs/typescript-conversations) | [Python · 会話](/docs/python-conversations) |
+| 承認と復旧 | [TypeScript · 承認と復旧](/docs/typescript-confirmation) | [Python · 承認と復旧](/docs/python-confirmation) |
+| 実行例 | [TypeScript · 実行例](/docs/typescript-examples) | [Python · 実行例](/docs/python-examples) |
+| API リファレンス | [TypeScript · API リファレンス](/docs/typescript-api) | [Python · API リファレンス](/docs/python-api) |
 
-共通の仕組み · [アーキテクチャ](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/architecture.md) · [ツール仕様](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/tool-contract.md)
+共通の仕組み · [アーキテクチャ](/docs/architecture) · [ツール仕様](/docs/tool-contract)
 
 ### TypeScript SDK
 
-- **モデルプロバイダー** · [Chat Completions](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/chat-completions.md) · [Workers AI](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/cloudflare.md) · [OpenRouter](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/openrouter.md) · [Vercel AI SDK](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/vercel.md)
-- **入力とコンテキスト** · [添付ファイル](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/client-input.md) · [コンテキスト](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/context.md) · [構造化出力](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/structured.md) · [HTTP](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/http.md)
-- **実行** · [実行](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/execution.md) · [呼び出し](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/invocation.md) · [ストレージ](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/store-recipes.md) · [使用量](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/usage.md) · [ツールの移行](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/tool-migration.md)
-- **UI** · [画面連携](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/screen.md) · [Headless UI](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/headless-ui.md) · [レストランの例](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/restaurant.md)
+- **モデルプロバイダー** · [Chat Completions](/docs/typescript-providers-chat-completions) · [Workers AI](/docs/typescript-providers-cloudflare) · [OpenRouter](/docs/typescript-providers-openrouter) · [Vercel AI SDK](/docs/typescript-providers-vercel)
+- **入力とコンテキスト** · [添付ファイル](/docs/typescript-client-input) · [コンテキスト](/docs/typescript-context) · [構造化出力](/docs/typescript-structured) · [HTTP](/docs/typescript-http)
+- **実行** · [実行](/docs/typescript-execution) · [呼び出し](/docs/typescript-invocation) · [ストレージ](/docs/typescript-store-recipes) · [使用量](/docs/typescript-usage) · [ツールの移行](/docs/typescript-tool-migration)
+- **UI** · [画面連携](/docs/typescript-screen) · [Headless UI](/docs/typescript-headless-ui) · [レストランの例](/docs/typescript-restaurant)

@@ -1416,3 +1416,45 @@ test('declares authorized Ionic and Capacitor documentation translations', async
     assert.match(project.overview.ja, /公認/);
   }
 });
+
+test('Agent Inside keeps all related guides and their fragments in the selected locale', async () => {
+  const project = projectDefinitions.find(({ id }) => id === 'agent-inside');
+  assert.ok(project);
+  assert.ok(project.pages.length >= 37);
+  for (const { code, subPath } of PUBLISHED_DOCS_LOCALES) {
+    const { PROJECT_LOADERS } =
+      await import('../projects/docs/src/app/generated/project-loaders.generated');
+    const PROJECT = await PROJECT_LOADERS['agent-inside'][code]();
+    const prefix = `${subPath ? '/' + subPath : ''}/projects/agent-inside/docs/`;
+    const pages = new Map<string, string>();
+    for (const page of PROJECT.pages) pages.set(prefix + page.slug, page.html);
+    const linked = new Set<string>();
+    for (const [path, html] of pages) {
+      for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+        const url = new URL(href, 'https://docs.rdlabo.dev' + path);
+        if (url.origin !== 'https://docs.rdlabo.dev') {
+          assert.doesNotMatch(
+            href,
+            /github\.com\/rdlabo-dev\/agent-inside\/(?:blob|tree)\/[^/]+\/docs\/.*\.md(?:#|$)/,
+            path,
+          );
+          continue;
+        }
+        const target = pages.get(url.pathname);
+        assert.ok(target, `${path}: missing or non-localized guide ${href}`);
+        if (url.hash) {
+          const id = url.hash.slice(1);
+          assert.ok(
+            target.includes(`id="${id}"`) || target.includes(`id="${decodeURIComponent(id)}"`),
+            `${path}: missing fragment ${href}`,
+          );
+        }
+        if (path === prefix + 'getting-started') linked.add(url.pathname);
+      }
+    }
+    for (const { slug } of project.pages) {
+      if (slug !== 'getting-started')
+        assert.ok(linked.has(prefix + slug), `Missing related guide ${prefix}${slug}`);
+    }
+  }
+});

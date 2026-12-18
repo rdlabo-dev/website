@@ -1,20 +1,28 @@
 ---
 title: SDK 差异
-sourceRevision: 88660f3877779d421436ac0c1a293e9202957cf64b5ce805ac515e089a85e2e4
+sourceRevision: a0b37dc09aabbda312c7e97e3a6b82b976c0bf430bc8b2eb2a1efd5ab2136a85
 ---
 
-两个 SDK 都可以查询空位并在写入前请求批准。请根据应用和存储方式选择。
+两个 SDK 都能查询可用时段，也都能要求先审批再写入。请根据应用和存储方式选择合适的语言版本。
 
 | 任务 | TypeScript | Python |
 | --- | --- | --- |
-| 共享查询 | 复用 Core 的读取操作 | 通过可选依赖 `mcp` 复用带类型的读取操作 |
-| 审核相关读取 | Core 可根据可用读取操作生成[字段摘要](typescript/tools.md#reviewing-related-reads) | 在函数文档字符串中说明来源。Python 不会生成这些摘要 |
-| 限制访问 | 使用目录权限或宿主选定的工具，并检查目标 | 使用 `authorized_tools` 或由宿主选择读取操作。将服务绑定到调用者 |
-| 通过 MCP 写入 | 执行受保护操作时消耗宿主的批准凭证 | 在应用内写入。MCP 仅支持读取 |
-| 模拟变更 | 允许目录预览或注册 `previewOf(action)` | 显式提供已获授权且无副作用的查询。日志预览可辅助审批 |
-| 审批与恢复 | 使用版本化执行、加锁的存储和业务回执 | 使用 `contract_version`、稳定的操作 ID 和原始日志 |
-| 继续对话 | 使用线程 | 传入之前的对话轮次 |
+| 共享查询 | 复用 Core 读取工具 | 安装 `mcp` 扩展，复用带类型的读取工具。 |
+| 审核相关读取操作 | Core 可根据提供的读取工具推导[字段摘要](typescript/tools.md#reviewing-related-reads) | Chat Completions 内置审核器使用从[带类型的函数](python/tools.md#validate-a-read-result)得到的相同摘要。 |
+| 限制访问 | 使用目录权限或宿主选择的工具，并检查目标 | 使用 `enabled` 和请求上下文，或通过 `authorized_tools` 选择函数。 |
+| 通过 MCP 写入 | 受保护的操作会消耗宿主的批准记录 | 通过宿主提供的操作和日志公开[带版本的操作](python/mcp.md#offer-a-change)。 |
+| 预览变更 | 授予目录预览权限或注册 `previewOf(action)` | 提供[派生预览](python/tools.md#preview-a-change)，并独立检查权限。 |
+| 审批和恢复 | 使用带版本的执行机制、加锁的存储和业务回执 | 使用 `contract_version`、稳定的操作 ID 和原始日志。 |
+| 继续对话 | 使用线程 | 从快照或限定作用域的存储[开始或恢复线程](python/conversations.md)。 |
+| 渲染回答 | 传入输出模式 | 传入[返回类型](python/api.md#structured-answers)并使用 `result.output`。 |
+| 限制结果 | `toModelOutput`、`paginate` | 使用 `@read` [选择字段并分页](python/tools.md#select-public-fields)。 |
+| 起草修改 | `ToolKind.Proposal` | [注册提案](python/tools.md#draft-a-change)。 |
+| 取消待处理变更 | 拒绝中断请求 | [取消完全匹配的待处理记录](python/confirmation.md#cancel-before-dispatch)。 |
+| 为界面提供数据 | Fetch 请求和响应 | [Starlette JSON 或 SSE](python/api.md#agenthandle)。 |
+| 扩展 MCP | 服务器选项和目录 | [官方 SDK 处理程序](python/mcp.md#resources-and-prompts)。 |
 
-未完成的操作应继续使用原 SDK 和存储。两个 SDK 都不提供跨宿主数据库和外部服务的事务。
+TypeScript 使用 Standard Schema，支持应用特有的请求准备逻辑。Python 接受[支持的注解](python/tools.md#define-inputs)，并将自定义 HTTP 解析交给框架。Python 恢复读取时会重新处理问题，可能重复读取和推理。写入恢复使用业务日志。各语言版本的线程存储和游标不能通用。
 
-两个 SDK 使用相同的[审批测试数据](../test/fixtures/tool-contract/approval.v1.json)验证[共用工具契约](tool-contract.md)。存储要求见 [TypeScript](typescript/confirmation.md) 和 [Python](python/confirmation.md)。
+待处理操作应继续使用原来的语言版本和存储。两个版本都不提供跨宿主数据库和外部服务的事务。
+
+两个 SDK 都使用相同的[审批测试数据](../test/fixtures/tool-contract/approval.v1.json)验证[共享工具约定](tool-contract.md)。各 SDK 的存储要求请参阅 [TypeScript](typescript/confirmation.md) 和 [Python](python/confirmation.md) 指南。

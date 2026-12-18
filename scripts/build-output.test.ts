@@ -524,9 +524,9 @@ test('builds bounded search indexes for every published language with the compon
     }),
   );
   assert.ok(
-    // Aggregate budget across all published locales; external documentation is not indexed.
-    sizes.reduce((total, size) => total + size, 0) < 7.25 * 1024 * 1024,
-    'Search bundle must remain under 7.25 MiB across all published locales',
+    // Full Agent Inside guides bring the six-locale Pagefind output to 9.03 MiB.
+    sizes.reduce((total, size) => total + size, 0) < 9.25 * 1024 * 1024,
+    'Search bundle must remain under 9.25 MiB across all published locales',
   );
 });
 
@@ -585,7 +585,9 @@ test('project entry pages link to localized onboarding, references, and support'
         landing.querySelector('.project-support a')?.getAttribute('href'),
         `/${locale}support`,
       );
-      const start = landing.querySelector('.project-actions a')?.getAttribute('href');
+      const start = landing
+        .querySelector('.project-actions a[href*="/docs/"]')
+        ?.getAttribute('href');
       assert.ok(
         start?.startsWith(`/${locale}projects/${project.slug}/docs/`),
         `${project.slug}: onboarding`,
@@ -687,5 +689,42 @@ test('Local LLM documents Chrome text support in both locales', async () => {
       /Web execution is unsupported|Web実行は非対応/,
     );
     intro.window.close();
+  }
+});
+
+test('Agent Inside serves one static playground and preserves the source SDK and locale', async () => {
+  const path = '/projects/agent-inside/playground';
+  const index = await readFile(join('dist/docs/browser', path, 'index.html'), 'utf8');
+  assert.ok(index.includes(`<base href="${path}/">`));
+  for (const asset of [
+    'index.html',
+    'python/worker.js',
+    'python/turn_bg.wasm',
+    'pyodide/pyodide.asm.wasm',
+    'agent_inside/__init__.py',
+  ]) {
+    assert.ok((await stat(join('dist/docs/browser', path, asset))).size > 0, asset);
+  }
+  for (const { code, subPath } of PUBLISHED_DOCS_LOCALES) {
+    const base = 'dist/docs/browser/' + (subPath ? subPath + '/' : '') + 'projects/agent-inside';
+    for (const [route, selector] of [
+      ['', '.project-actions a'],
+      ['/docs/python-tools', 'article a[href*="/playground?"]'],
+      ['/docs/typescript-confirmation', 'article a[href*="/playground?"]'],
+    ]) {
+      const dom = new JSDOM(await readFile(base + route + '/index.html', 'utf8'));
+      const link = dom.window.document.querySelector(selector);
+      assert.ok(link, base + route);
+      const url = new URL(link.getAttribute('href')!, 'https://docs.rdlabo.dev');
+      assert.equal(url.pathname, path);
+      assert.equal(url.searchParams.get('lang'), code);
+      assert.equal(url.searchParams.get('from'), route.split('/').pop() || 'getting-started');
+      assert.equal(url.searchParams.get('sdk'), route.includes('python') ? 'py' : null);
+      assert.equal(
+        url.searchParams.get('demo'),
+        !route ? null : route.includes('python') ? 'inventory' : 'walkthrough',
+      );
+      dom.window.close();
+    }
   }
 });

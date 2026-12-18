@@ -12,6 +12,7 @@ export interface FeaturedProject {
   description: string;
   repositoryUrl: string;
   docsUrl: string;
+  playgroundUrl?: string;
 }
 
 export const SITE = {
@@ -46,6 +47,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
   {
     name: 'Agent Inside',
     packageName: '@agent-inside/core',
+    playgroundUrl: 'https://docs.rdlabo.dev/projects/agent-inside/playground',
     description:
       'Build an in-app assistant with TypeScript or Python. Share lookups over MCP and ask for approval before changing a booking.',
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',

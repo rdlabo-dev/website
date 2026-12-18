@@ -89,6 +89,230 @@ export const PROJECTS_EN = [
         "slug": "sdk-differences",
         "section": "Guides",
         "path": "/projects/agent-inside/docs/sdk-differences"
+      },
+      {
+        "title": "Architecture",
+        "navTitle": "Architecture",
+        "slug": "architecture",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/architecture"
+      },
+      {
+        "title": "Portable tool contract",
+        "navTitle": "Portable tool contract",
+        "slug": "tool-contract",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/tool-contract"
+      },
+      {
+        "title": "Define tools",
+        "navTitle": "Define tools",
+        "slug": "typescript-tools",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-tools"
+      },
+      {
+        "title": "Model providers",
+        "navTitle": "Model providers",
+        "slug": "typescript-providers",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-providers"
+      },
+      {
+        "title": "Chat Completions",
+        "navTitle": "Chat Completions",
+        "slug": "typescript-providers-chat-completions",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-providers-chat-completions"
+      },
+      {
+        "title": "Cloudflare AI",
+        "navTitle": "Cloudflare AI",
+        "slug": "typescript-providers-cloudflare",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-providers-cloudflare"
+      },
+      {
+        "title": "OpenRouter",
+        "navTitle": "OpenRouter",
+        "slug": "typescript-providers-openrouter",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-providers-openrouter"
+      },
+      {
+        "title": "Vercel AI Gateway",
+        "navTitle": "Vercel AI Gateway",
+        "slug": "typescript-providers-vercel",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-providers-vercel"
+      },
+      {
+        "title": "MCP server",
+        "navTitle": "MCP server",
+        "slug": "typescript-mcp",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-mcp"
+      },
+      {
+        "title": "Conversations",
+        "navTitle": "Conversations",
+        "slug": "typescript-conversations",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-conversations"
+      },
+      {
+        "title": "Approval and recovery",
+        "navTitle": "Approval and recovery",
+        "slug": "typescript-confirmation",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-confirmation"
+      },
+      {
+        "title": "Examples",
+        "navTitle": "Examples",
+        "slug": "typescript-examples",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-examples"
+      },
+      {
+        "title": "Text and attachments",
+        "navTitle": "Text and attachments",
+        "slug": "typescript-client-input",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-client-input"
+      },
+      {
+        "title": "History and context",
+        "navTitle": "History and context",
+        "slug": "typescript-context",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-context"
+      },
+      {
+        "title": "Structured replies",
+        "navTitle": "Structured replies",
+        "slug": "typescript-structured",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-structured"
+      },
+      {
+        "title": "HTTP",
+        "navTitle": "HTTP",
+        "slug": "typescript-http",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-http"
+      },
+      {
+        "title": "Execution and recovery",
+        "navTitle": "Execution and recovery",
+        "slug": "typescript-execution",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-execution"
+      },
+      {
+        "title": "Run options",
+        "navTitle": "Run options",
+        "slug": "typescript-invocation",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-invocation"
+      },
+      {
+        "title": "Conversation storage",
+        "navTitle": "Conversation storage",
+        "slug": "typescript-store-recipes",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-store-recipes"
+      },
+      {
+        "title": "Usage and cost",
+        "navTitle": "Usage and cost",
+        "slug": "typescript-usage",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-usage"
+      },
+      {
+        "title": "Tool migration",
+        "navTitle": "Tool migration",
+        "slug": "typescript-tool-migration",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-tool-migration"
+      },
+      {
+        "title": "Screen actions",
+        "navTitle": "Screen actions",
+        "slug": "typescript-screen",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-screen"
+      },
+      {
+        "title": "Approval cards",
+        "navTitle": "Approval cards",
+        "slug": "typescript-headless-ui",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-headless-ui"
+      },
+      {
+        "title": "Restaurant example",
+        "navTitle": "Restaurant example",
+        "slug": "typescript-restaurant",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-restaurant"
+      },
+      {
+        "title": "Agent API",
+        "navTitle": "Agent API",
+        "slug": "typescript-api",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-api"
+      },
+      {
+        "title": "Typed functions",
+        "navTitle": "Typed functions",
+        "slug": "python-tools",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-tools"
+      },
+      {
+        "title": "Model providers",
+        "navTitle": "Model providers",
+        "slug": "python-providers",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-providers"
+      },
+      {
+        "title": "MCP server",
+        "navTitle": "MCP server",
+        "slug": "python-mcp",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-mcp"
+      },
+      {
+        "title": "Conversations",
+        "navTitle": "Conversations",
+        "slug": "python-conversations",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-conversations"
+      },
+      {
+        "title": "Approval and recovery",
+        "navTitle": "Approval and recovery",
+        "slug": "python-confirmation",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-confirmation"
+      },
+      {
+        "title": "Examples",
+        "navTitle": "Examples",
+        "slug": "python-examples",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-examples"
+      },
+      {
+        "title": "Agent API",
+        "navTitle": "Agent API",
+        "slug": "python-api",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-api"
       }
     ]
   },
@@ -1734,6 +1958,156 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
       "sdk-differences": {
         "title": "SDK の違い",
         "section": "ガイド"
+      },
+      "architecture": {
+        "title": "開発の背景",
+        "navTitle": "アーキテクチャ",
+        "section": "ガイド"
+      },
+      "tool-contract": {
+        "title": "移植可能なツールの仕様",
+        "navTitle": "移植可能なツール仕様",
+        "section": "ガイド"
+      },
+      "typescript-tools": {
+        "title": "スコープを共有するツールの定義",
+        "navTitle": "ツールの定義",
+        "section": "TypeScript"
+      },
+      "typescript-providers": {
+        "title": "接続先を選ぶ",
+        "navTitle": "モデルプロバイダー",
+        "section": "TypeScript"
+      },
+      "typescript-providers-chat-completions": {
+        "title": "OpenAI 互換の Chat Completions",
+        "navTitle": "Chat Completions",
+        "section": "TypeScript"
+      },
+      "typescript-providers-cloudflare": {
+        "title": "Cloudflare AI",
+        "section": "TypeScript"
+      },
+      "typescript-providers-openrouter": {
+        "title": "OpenRouter",
+        "section": "TypeScript"
+      },
+      "typescript-providers-vercel": {
+        "title": "Vercel AI Gateway",
+        "section": "TypeScript"
+      },
+      "typescript-mcp": {
+        "title": "チャットと MCP で読み取りを共有する",
+        "navTitle": "MCP サーバー",
+        "section": "TypeScript"
+      },
+      "typescript-conversations": {
+        "title": "会話",
+        "section": "TypeScript"
+      },
+      "typescript-confirmation": {
+        "title": "アクションの一時停止と再開",
+        "navTitle": "承認と復旧",
+        "section": "TypeScript"
+      },
+      "typescript-examples": {
+        "title": "実行例",
+        "section": "TypeScript"
+      },
+      "typescript-client-input": {
+        "title": "テキストと添付ファイルを送信する",
+        "navTitle": "テキストと添付ファイル",
+        "section": "TypeScript"
+      },
+      "typescript-context": {
+        "title": "履歴と直近のメッセージ",
+        "navTitle": "履歴とコンテキスト",
+        "section": "TypeScript"
+      },
+      "typescript-structured": {
+        "title": "構造化された会話を開始する",
+        "navTitle": "構造化応答",
+        "section": "TypeScript"
+      },
+      "typescript-http": {
+        "title": "HTTP",
+        "section": "TypeScript"
+      },
+      "typescript-execution": {
+        "title": "ツール呼び出しの境界でタスクを復旧する",
+        "navTitle": "実行と復旧",
+        "section": "TypeScript"
+      },
+      "typescript-invocation": {
+        "title": "実行オプション",
+        "section": "TypeScript"
+      },
+      "typescript-store-recipes": {
+        "title": "会話を永続化する",
+        "navTitle": "会話の保存",
+        "section": "TypeScript"
+      },
+      "typescript-usage": {
+        "title": "使用量とコスト",
+        "navTitle": "使用量と費用",
+        "section": "TypeScript"
+      },
+      "typescript-tool-migration": {
+        "title": "統一されたツール仕様への移行",
+        "navTitle": "ツールの移行",
+        "section": "TypeScript"
+      },
+      "typescript-screen": {
+        "title": "カスタムリクエストと画面操作の提案",
+        "navTitle": "画面操作",
+        "section": "TypeScript"
+      },
+      "typescript-headless-ui": {
+        "title": "承認カードを表示する",
+        "navTitle": "承認カード",
+        "section": "TypeScript"
+      },
+      "typescript-restaurant": {
+        "title": "レストランアプリとアシスタントの連携",
+        "navTitle": "レストランの例",
+        "section": "TypeScript"
+      },
+      "typescript-api": {
+        "title": "Agent API",
+        "section": "TypeScript"
+      },
+      "python-tools": {
+        "title": "型付き関数を登録する",
+        "navTitle": "型付き関数",
+        "section": "Python"
+      },
+      "python-providers": {
+        "title": "接続先を選ぶ",
+        "navTitle": "モデルプロバイダー",
+        "section": "Python"
+      },
+      "python-mcp": {
+        "title": "チャットと MCP でツールを共有する",
+        "navTitle": "MCP サーバー",
+        "section": "Python"
+      },
+      "python-conversations": {
+        "title": "会話",
+        "section": "Python"
+      },
+      "python-confirmation": {
+        "title": "アクションの一時停止と再開",
+        "navTitle": "承認と復旧",
+        "section": "Python"
+      },
+      "python-examples": {
+        "title": "実行例",
+        "section": "Python"
+      },
+      "python-api": {
+        "title": "Python Agent API",
+        "navTitle": "Agent API",
+        "section": "Python"
       }
     }
   },
@@ -2665,6 +3039,157 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
       "sdk-differences": {
         "title": "Différences entre les SDK",
         "section": "Guides"
+      },
+      "architecture": {
+        "title": "Pourquoi nous avons créé Agent Inside",
+        "navTitle": "Architecture",
+        "section": "Guides"
+      },
+      "tool-contract": {
+        "title": "Contrat portable des outils",
+        "navTitle": "Contrat d’outil portable",
+        "section": "Guides"
+      },
+      "typescript-tools": {
+        "title": "Définir des outils de même portée",
+        "navTitle": "Définir des outils",
+        "section": "TypeScript"
+      },
+      "typescript-providers": {
+        "title": "Choisir une connexion",
+        "navTitle": "Fournisseurs de modèles",
+        "section": "TypeScript"
+      },
+      "typescript-providers-chat-completions": {
+        "title": "Chat Completions compatible avec OpenAI",
+        "navTitle": "Chat Completions",
+        "section": "TypeScript"
+      },
+      "typescript-providers-cloudflare": {
+        "title": "Cloudflare AI",
+        "section": "TypeScript"
+      },
+      "typescript-providers-openrouter": {
+        "title": "OpenRouter",
+        "section": "TypeScript"
+      },
+      "typescript-providers-vercel": {
+        "title": "Vercel AI Gateway",
+        "section": "TypeScript"
+      },
+      "typescript-mcp": {
+        "title": "Partager les opérations de lecture entre le chat et MCP",
+        "navTitle": "Serveur MCP",
+        "section": "TypeScript"
+      },
+      "typescript-conversations": {
+        "title": "Conversations",
+        "section": "TypeScript"
+      },
+      "typescript-confirmation": {
+        "title": "Suspendre et reprendre une action",
+        "navTitle": "Approbation et reprise",
+        "section": "TypeScript"
+      },
+      "typescript-examples": {
+        "title": "Exemples",
+        "section": "TypeScript"
+      },
+      "typescript-client-input": {
+        "title": "Envoyer du texte et des pièces jointes",
+        "navTitle": "Texte et pièces jointes",
+        "section": "TypeScript"
+      },
+      "typescript-context": {
+        "title": "Historique et messages récents",
+        "navTitle": "Historique et contexte",
+        "section": "TypeScript"
+      },
+      "typescript-structured": {
+        "title": "Démarrer une conversation structurée",
+        "navTitle": "Réponses structurées",
+        "section": "TypeScript"
+      },
+      "typescript-http": {
+        "title": "HTTP",
+        "section": "TypeScript"
+      },
+      "typescript-execution": {
+        "title": "Reprendre une tâche entre deux appels d’outils",
+        "navTitle": "Exécution et reprise",
+        "section": "TypeScript"
+      },
+      "typescript-invocation": {
+        "title": "Options d’exécution",
+        "section": "TypeScript"
+      },
+      "typescript-store-recipes": {
+        "title": "Enregistrer durablement une conversation",
+        "navTitle": "Stockage des conversations",
+        "section": "TypeScript"
+      },
+      "typescript-usage": {
+        "title": "Consommation et coût",
+        "navTitle": "Utilisation et coût",
+        "section": "TypeScript"
+      },
+      "typescript-tool-migration": {
+        "title": "Migrer vers le contrat unifié des outils",
+        "navTitle": "Migration des outils",
+        "section": "TypeScript"
+      },
+      "typescript-screen": {
+        "title": "Personnaliser la requête et proposer des actions à l’écran",
+        "navTitle": "Actions à l’écran",
+        "section": "TypeScript"
+      },
+      "typescript-headless-ui": {
+        "title": "Afficher une carte d’approbation",
+        "navTitle": "Cartes d’approbation",
+        "section": "TypeScript"
+      },
+      "typescript-restaurant": {
+        "title": "Connecter un assistant à l’application du restaurant",
+        "navTitle": "Exemple de restaurant",
+        "section": "TypeScript"
+      },
+      "typescript-api": {
+        "title": "API de l’agent",
+        "navTitle": "Agent API",
+        "section": "TypeScript"
+      },
+      "python-tools": {
+        "title": "Enregistrer des fonctions typées",
+        "navTitle": "Fonctions typées",
+        "section": "Python"
+      },
+      "python-providers": {
+        "title": "Choisir une connexion",
+        "navTitle": "Fournisseurs de modèles",
+        "section": "Python"
+      },
+      "python-mcp": {
+        "title": "Partager des outils entre le chat et MCP",
+        "navTitle": "Serveur MCP",
+        "section": "Python"
+      },
+      "python-conversations": {
+        "title": "Conversations",
+        "section": "Python"
+      },
+      "python-confirmation": {
+        "title": "Suspendre et reprendre une action",
+        "navTitle": "Approbation et reprise",
+        "section": "Python"
+      },
+      "python-examples": {
+        "title": "Exemples",
+        "section": "Python"
+      },
+      "python-api": {
+        "title": "API de l’agent Python",
+        "navTitle": "Agent API",
+        "section": "Python"
       }
     }
   },
@@ -3600,6 +4125,154 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
       "sdk-differences": {
         "title": "Unterschiede zwischen den SDKs",
         "section": "Anleitungen"
+      },
+      "architecture": {
+        "title": "Warum wir Agent Inside entwickelt haben",
+        "navTitle": "Architektur",
+        "section": "Anleitungen"
+      },
+      "tool-contract": {
+        "title": "Portabler Tool-Vertrag",
+        "section": "Anleitungen"
+      },
+      "typescript-tools": {
+        "title": "Tools mit gemeinsamem Geltungsbereich definieren",
+        "navTitle": "Tools definieren",
+        "section": "TypeScript"
+      },
+      "typescript-providers": {
+        "title": "Verbindung auswählen",
+        "navTitle": "Modellanbieter",
+        "section": "TypeScript"
+      },
+      "typescript-providers-chat-completions": {
+        "title": "OpenAI-kompatible Chat Completions",
+        "navTitle": "Chat Completions",
+        "section": "TypeScript"
+      },
+      "typescript-providers-cloudflare": {
+        "title": "Cloudflare AI",
+        "section": "TypeScript"
+      },
+      "typescript-providers-openrouter": {
+        "title": "OpenRouter",
+        "section": "TypeScript"
+      },
+      "typescript-providers-vercel": {
+        "title": "Vercel AI Gateway",
+        "section": "TypeScript"
+      },
+      "typescript-mcp": {
+        "title": "Lesezugriffe in Chat und MCP gemeinsam nutzen",
+        "navTitle": "MCP-Server",
+        "section": "TypeScript"
+      },
+      "typescript-conversations": {
+        "title": "Gespräche",
+        "section": "TypeScript"
+      },
+      "typescript-confirmation": {
+        "title": "Eine Aktion unterbrechen und fortsetzen",
+        "navTitle": "Freigabe und Wiederherstellung",
+        "section": "TypeScript"
+      },
+      "typescript-examples": {
+        "title": "Beispiele",
+        "section": "TypeScript"
+      },
+      "typescript-client-input": {
+        "title": "Text und Anhänge senden",
+        "navTitle": "Text und Anhänge",
+        "section": "TypeScript"
+      },
+      "typescript-context": {
+        "title": "Verlauf und aktuelle Nachrichten",
+        "navTitle": "Verlauf und Kontext",
+        "section": "TypeScript"
+      },
+      "typescript-structured": {
+        "title": "Ein strukturiertes Gespräch beginnen",
+        "navTitle": "Strukturierte Antworten",
+        "section": "TypeScript"
+      },
+      "typescript-http": {
+        "title": "HTTP",
+        "section": "TypeScript"
+      },
+      "typescript-execution": {
+        "title": "Eine Aufgabe an der Tool-Grenze wiederaufnehmen",
+        "navTitle": "Ausführung und Wiederherstellung",
+        "section": "TypeScript"
+      },
+      "typescript-invocation": {
+        "title": "Ausführungsoptionen",
+        "section": "TypeScript"
+      },
+      "typescript-store-recipes": {
+        "title": "Ein Gespräch speichern",
+        "navTitle": "Gespräche speichern",
+        "section": "TypeScript"
+      },
+      "typescript-usage": {
+        "title": "Nutzung und Kosten",
+        "section": "TypeScript"
+      },
+      "typescript-tool-migration": {
+        "title": "Auf den einheitlichen Tool-Vertrag umstellen",
+        "navTitle": "Tool-Migration",
+        "section": "TypeScript"
+      },
+      "typescript-screen": {
+        "title": "Eigene Anfragen verwenden und Aktionen auf dem Bildschirm vorschlagen",
+        "navTitle": "Bildschirmaktionen",
+        "section": "TypeScript"
+      },
+      "typescript-headless-ui": {
+        "title": "Eine Freigabekarte anzeigen",
+        "navTitle": "Freigabekarten",
+        "section": "TypeScript"
+      },
+      "typescript-restaurant": {
+        "title": "So bindet die Restaurant-App einen Assistenten ein",
+        "navTitle": "Restaurantbeispiel",
+        "section": "TypeScript"
+      },
+      "typescript-api": {
+        "title": "Agent API",
+        "section": "TypeScript"
+      },
+      "python-tools": {
+        "title": "Typisierte Funktionen registrieren",
+        "navTitle": "Typisierte Funktionen",
+        "section": "Python"
+      },
+      "python-providers": {
+        "title": "Verbindung auswählen",
+        "navTitle": "Modellanbieter",
+        "section": "Python"
+      },
+      "python-mcp": {
+        "title": "Tools in Chat und MCP gemeinsam nutzen",
+        "navTitle": "MCP-Server",
+        "section": "Python"
+      },
+      "python-conversations": {
+        "title": "Gespräche",
+        "section": "Python"
+      },
+      "python-confirmation": {
+        "title": "Eine Aktion unterbrechen und fortsetzen",
+        "navTitle": "Freigabe und Wiederherstellung",
+        "section": "Python"
+      },
+      "python-examples": {
+        "title": "Beispiele",
+        "section": "Python"
+      },
+      "python-api": {
+        "title": "Python Agent API",
+        "navTitle": "Agent API",
+        "section": "Python"
       }
     }
   },
@@ -4536,6 +5209,154 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
       "sdk-differences": {
         "title": "Diferencias entre los SDK",
         "section": "Guías"
+      },
+      "architecture": {
+        "title": "Por qué creamos Agent Inside",
+        "navTitle": "Arquitectura",
+        "section": "Guías"
+      },
+      "tool-contract": {
+        "title": "Contrato de herramientas portable",
+        "section": "Guías"
+      },
+      "typescript-tools": {
+        "title": "Definir herramientas con un ámbito común",
+        "navTitle": "Definir herramientas",
+        "section": "TypeScript"
+      },
+      "typescript-providers": {
+        "title": "Elegir una conexión",
+        "navTitle": "Proveedores de modelos",
+        "section": "TypeScript"
+      },
+      "typescript-providers-chat-completions": {
+        "title": "Chat Completions compatible con OpenAI",
+        "navTitle": "Chat Completions",
+        "section": "TypeScript"
+      },
+      "typescript-providers-cloudflare": {
+        "title": "Cloudflare AI",
+        "section": "TypeScript"
+      },
+      "typescript-providers-openrouter": {
+        "title": "OpenRouter",
+        "section": "TypeScript"
+      },
+      "typescript-providers-vercel": {
+        "title": "Vercel AI Gateway",
+        "section": "TypeScript"
+      },
+      "typescript-mcp": {
+        "title": "Compartir consultas entre el chat y MCP",
+        "navTitle": "Servidor MCP",
+        "section": "TypeScript"
+      },
+      "typescript-conversations": {
+        "title": "Conversaciones",
+        "section": "TypeScript"
+      },
+      "typescript-confirmation": {
+        "title": "Pausar y reanudar una acción",
+        "navTitle": "Aprobación y recuperación",
+        "section": "TypeScript"
+      },
+      "typescript-examples": {
+        "title": "Ejemplos",
+        "section": "TypeScript"
+      },
+      "typescript-client-input": {
+        "title": "Enviar texto y archivos adjuntos",
+        "navTitle": "Texto y archivos adjuntos",
+        "section": "TypeScript"
+      },
+      "typescript-context": {
+        "title": "Historial y mensajes recientes",
+        "navTitle": "Historial y contexto",
+        "section": "TypeScript"
+      },
+      "typescript-structured": {
+        "title": "Iniciar una conversación estructurada",
+        "navTitle": "Respuestas estructuradas",
+        "section": "TypeScript"
+      },
+      "typescript-http": {
+        "title": "HTTP",
+        "section": "TypeScript"
+      },
+      "typescript-execution": {
+        "title": "Recuperar una tarea entre llamadas a herramientas",
+        "navTitle": "Ejecución y recuperación",
+        "section": "TypeScript"
+      },
+      "typescript-invocation": {
+        "title": "Opciones de ejecución",
+        "section": "TypeScript"
+      },
+      "typescript-store-recipes": {
+        "title": "Guardar una conversación",
+        "navTitle": "Almacenamiento de conversaciones",
+        "section": "TypeScript"
+      },
+      "typescript-usage": {
+        "title": "Uso y coste",
+        "section": "TypeScript"
+      },
+      "typescript-tool-migration": {
+        "title": "Migrar al contrato unificado de herramientas",
+        "navTitle": "Migración de herramientas",
+        "section": "TypeScript"
+      },
+      "typescript-screen": {
+        "title": "Usar solicitudes personalizadas y proponer acciones en pantalla",
+        "navTitle": "Acciones en pantalla",
+        "section": "TypeScript"
+      },
+      "typescript-headless-ui": {
+        "title": "Mostrar una tarjeta de aprobación",
+        "navTitle": "Tarjetas de aprobación",
+        "section": "TypeScript"
+      },
+      "typescript-restaurant": {
+        "title": "Cómo integrar un asistente en la aplicación del restaurante",
+        "navTitle": "Ejemplo de restaurante",
+        "section": "TypeScript"
+      },
+      "typescript-api": {
+        "title": "Agent API",
+        "section": "TypeScript"
+      },
+      "python-tools": {
+        "title": "Registrar funciones tipadas",
+        "navTitle": "Funciones tipadas",
+        "section": "Python"
+      },
+      "python-providers": {
+        "title": "Elegir una conexión",
+        "navTitle": "Proveedores de modelos",
+        "section": "Python"
+      },
+      "python-mcp": {
+        "title": "Compartir herramientas entre el chat y MCP",
+        "navTitle": "Servidor MCP",
+        "section": "Python"
+      },
+      "python-conversations": {
+        "title": "Conversaciones",
+        "section": "Python"
+      },
+      "python-confirmation": {
+        "title": "Pausar y reanudar una acción",
+        "navTitle": "Aprobación y recuperación",
+        "section": "Python"
+      },
+      "python-examples": {
+        "title": "Ejemplos",
+        "section": "Python"
+      },
+      "python-api": {
+        "title": "Python Agent API",
+        "navTitle": "Agent API",
+        "section": "Python"
       }
     }
   },
@@ -5479,6 +6300,154 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
       "sdk-differences": {
         "title": "SDK 差异",
         "section": "指南"
+      },
+      "architecture": {
+        "title": "开发背景",
+        "navTitle": "架构",
+        "section": "指南"
+      },
+      "tool-contract": {
+        "title": "可移植工具契约",
+        "section": "指南"
+      },
+      "typescript-tools": {
+        "title": "定义共享作用域的工具",
+        "navTitle": "定义工具",
+        "section": "TypeScript"
+      },
+      "typescript-providers": {
+        "title": "选择连接方式",
+        "navTitle": "模型提供商",
+        "section": "TypeScript"
+      },
+      "typescript-providers-chat-completions": {
+        "title": "兼容 OpenAI 的 Chat Completions",
+        "navTitle": "Chat Completions",
+        "section": "TypeScript"
+      },
+      "typescript-providers-cloudflare": {
+        "title": "Cloudflare AI",
+        "section": "TypeScript"
+      },
+      "typescript-providers-openrouter": {
+        "title": "OpenRouter",
+        "section": "TypeScript"
+      },
+      "typescript-providers-vercel": {
+        "title": "Vercel AI Gateway",
+        "section": "TypeScript"
+      },
+      "typescript-mcp": {
+        "title": "在聊天和 MCP 之间共享查询",
+        "navTitle": "MCP 服务器",
+        "section": "TypeScript"
+      },
+      "typescript-conversations": {
+        "title": "对话",
+        "section": "TypeScript"
+      },
+      "typescript-confirmation": {
+        "title": "暂停和恢复操作",
+        "navTitle": "审批与恢复",
+        "section": "TypeScript"
+      },
+      "typescript-examples": {
+        "title": "示例",
+        "section": "TypeScript"
+      },
+      "typescript-client-input": {
+        "title": "发送文本和附件",
+        "navTitle": "文本和附件",
+        "section": "TypeScript"
+      },
+      "typescript-context": {
+        "title": "历史记录与近期消息",
+        "navTitle": "历史记录与上下文",
+        "section": "TypeScript"
+      },
+      "typescript-structured": {
+        "title": "开始结构化对话",
+        "navTitle": "结构化回复",
+        "section": "TypeScript"
+      },
+      "typescript-http": {
+        "title": "HTTP",
+        "section": "TypeScript"
+      },
+      "typescript-execution": {
+        "title": "在工具调用边界恢复任务",
+        "navTitle": "执行与恢复",
+        "section": "TypeScript"
+      },
+      "typescript-invocation": {
+        "title": "运行选项",
+        "section": "TypeScript"
+      },
+      "typescript-store-recipes": {
+        "title": "持久化对话",
+        "navTitle": "对话存储",
+        "section": "TypeScript"
+      },
+      "typescript-usage": {
+        "title": "用量与费用",
+        "section": "TypeScript"
+      },
+      "typescript-tool-migration": {
+        "title": "迁移到统一工具契约",
+        "navTitle": "工具迁移",
+        "section": "TypeScript"
+      },
+      "typescript-screen": {
+        "title": "使用自定义请求并提出界面操作建议",
+        "navTitle": "界面操作",
+        "section": "TypeScript"
+      },
+      "typescript-headless-ui": {
+        "title": "显示审批卡片",
+        "navTitle": "审批卡片",
+        "section": "TypeScript"
+      },
+      "typescript-restaurant": {
+        "title": "餐厅应用如何接入助手",
+        "navTitle": "餐厅示例",
+        "section": "TypeScript"
+      },
+      "typescript-api": {
+        "title": "Agent API",
+        "section": "TypeScript"
+      },
+      "python-tools": {
+        "title": "注册带类型的函数",
+        "navTitle": "类型化函数",
+        "section": "Python"
+      },
+      "python-providers": {
+        "title": "选择连接方式",
+        "navTitle": "模型提供商",
+        "section": "Python"
+      },
+      "python-mcp": {
+        "title": "在聊天和 MCP 之间共享工具",
+        "navTitle": "MCP 服务器",
+        "section": "Python"
+      },
+      "python-conversations": {
+        "title": "对话",
+        "section": "Python"
+      },
+      "python-confirmation": {
+        "title": "暂停和恢复操作",
+        "navTitle": "审批与恢复",
+        "section": "Python"
+      },
+      "python-examples": {
+        "title": "示例",
+        "section": "Python"
+      },
+      "python-api": {
+        "title": "Python Agent API",
+        "navTitle": "Agent API",
+        "section": "Python"
       }
     }
   },

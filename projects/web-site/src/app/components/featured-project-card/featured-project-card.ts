@@ -28,14 +28,30 @@ import { FeaturedProject } from '../../site-config';
       <p class="featured-project-card__description">{{ project().description }}</p>
       <span class="featured-project-card__cta">Read documentation</span>
     </a>
+    @if (project().playgroundUrl; as url) {
+      <a class="playground" [href]="url">Try Playground →</a>
+    }
   `,
   styles: [
     `
       :host {
+        position: relative;
         display: block;
         height: 100%;
       }
 
+      .playground {
+        position: absolute;
+        bottom: 1.4rem;
+        left: 1.5rem;
+        color: #a43516;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-underline-offset: 0.2rem;
+      }
+      :host:has(.playground) .featured-project-card {
+        padding-bottom: 3.6rem;
+      }
       .featured-project-card {
         display: flex;
         height: 100%;

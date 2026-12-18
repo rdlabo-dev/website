@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { playgroundUrl } from './agent-inside-playground';
 import { HeadingLinksDirective } from '../../../../../shared/heading-links';
 import { CodePanel } from './code-panel';
 import { InteractiveDemoPanel } from './interactive-demo-panel';
@@ -84,6 +85,9 @@ import { canonicalHomePath, localizedFragmentPath, localizedPublicPath } from '.
                 >{{ proj.category }}</span
               >
               <h1 id="document-title">{{ doc.title }}</h1>
+              @if (proj.id === 'agent-inside') {
+                <a class="inline-flex mb-4 font-semibold underline underline-offset-4" [href]="playground()">Playground →</a>
+              }
               <div appHeadingLinks [innerHTML]="doc.html | safeHtml"></div>
               @if (doc.codes.length) {
                 <div class="docs-inline-code">
@@ -227,6 +231,7 @@ export class DocsPageComponent implements OnInit, AfterViewInit {
   readonly #route = inject(ActivatedRoute);
   readonly #seo = inject(SeoService);
   readonly #locale = inject(LOCALE_ID);
+  protected readonly playground = computed(() => playgroundUrl(this.#locale, this.page()?.slug));
   readonly #document = inject(DOCUMENT);
   readonly #platformId = inject(PLATFORM_ID);
   readonly #destroyRef = inject(DestroyRef);
@@ -261,9 +266,13 @@ export class DocsPageComponent implements OnInit, AfterViewInit {
     this.headingKeys.set(['', ...page.headings.map((heading) => heading.id)]);
     this.tocHeadings.set(page.headings.filter((heading) => heading.level <= 3));
     this.activeLines.set({ ...(page.scrollMap[0]?.activeLine ?? {}) });
+    const sharedTitle = project.pages.some(
+      (other) => other.title === page.title && other.section !== page.section,
+    );
+    const searchTitle = sharedTitle && page.section ? `${page.title} (${page.section})` : page.title;
     this.#seo.setPage({
-      title: page.seoTitle ?? `${page.title} - ${project.shortName} - rdlabo.dev`,
-      description: page.seoDescription ?? `${page.title}. ${project.description}`,
+      title: page.seoTitle ?? `${searchTitle} - ${project.shortName} - rdlabo.dev`,
+      description: page.seoDescription ?? `${searchTitle}. ${project.description}`,
       path: page.path,
       structuredData: docsBreadcrumbStructuredData(this.#locale, [
         { name: 'rdlabo.dev', path: '/' },

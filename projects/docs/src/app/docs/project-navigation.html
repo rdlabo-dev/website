@@ -48,6 +48,9 @@
         (isActiveChange)="revealCurrentPage($event, pageLink)"
         >{{ page.navTitle }}</a
       >
+      @if (project().id === 'agent-inside' && page.slug === 'getting-started') {
+        <a [href]="playground">Playground →</a>
+      }
     }
   }
 </nav>

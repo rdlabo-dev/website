@@ -1,6 +1,6 @@
 ---
 title: Python
-sourceRevision: ffea7902f10e04f38249cb741f74dd188359c26bec7e1e47153065fb17177e8e
+sourceRevision: 3522cacaf3bd2be70ed56ff7ffb8afe57b7b579239308d2eacf529d0974ba304
 ---
 
 Demandez une table pour quatre ce soir. Le modèle appelle une fonction Python. Les annotations de type décrivent les entrées et la docstring indique quand l’appeler.
@@ -42,23 +42,24 @@ model = openai_compatible(
 agent = Agent(model=model, tools=[tables])
 
 async def main():
-    prior = []
+    thread = agent.start_thread()
     for question in ("A table for four tonight?", "For six?"):
-        result = await agent.run(question, prior=prior)
+        result = await thread.run(question)
         if result.finish_reason != "completed":
             raise RuntimeError(result.finish_reason)
         print(result.text)
-        prior.append((question, result.text))
 
 asyncio.run(main())
 ```
 
 Comptez 19 h ou 20 h pour quatre, puis seulement 20 h pour six. La formulation peut varier. Remplacez `guests <= 4` par `guests <= 6` pour obtenir les mêmes choix.
 
-La deuxième question utilise l’historique de `prior`.
+La deuxième question reprend le premier échange du [fil](conversations.md).
 
 Demandez ensuite « Pour six demain ? ». Vérifiez que la réponse précise que seules les disponibilités de ce soir sont connues, sans rien affirmer pour demain. [Vérification](../architecture.md#the-turn-loop)
 
 ## Intégration dans votre application
 
 Remplacez l’exemple par [une recherche limitée aux droits de l’appelant](tools.md). Isolez les [conversations](conversations.md) et partagez la recherche via [MCP](mcp.md). Une recherche ne réserve aucune table. Demandez une [approbation](confirmation.md) pour toute modification.
+
+Pour une interface, [renvoyez un résultat typé](api.md#agenthandle) au format JSON ou SSE.

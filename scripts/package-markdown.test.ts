@@ -523,7 +523,7 @@ test('partial guide imports keep published pages local and pin sibling guides an
       'getting-started',
       'typescript/README.md',
       new Map([['python/README', 'python']]),
-      root + 'docs/',
+      { base: root + 'docs/', aliases: {} },
     ),
     `[SDK](/docs/python) [Tools](${root}docs/typescript/tools.md#reads) [Fixture](${root}test/approval.json) [Here](#usage)`,
   );

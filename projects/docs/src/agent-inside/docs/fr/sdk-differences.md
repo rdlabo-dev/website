@@ -1,20 +1,28 @@
 ---
 title: Différences entre les SDK
-sourceRevision: 88660f3877779d421436ac0c1a293e9202957cf64b5ce805ac515e089a85e2e4
+sourceRevision: a0b37dc09aabbda312c7e97e3a6b82b976c0bf430bc8b2eb2a1efd5ab2136a85
 ---
 
-Les deux SDK permettent de vérifier les disponibilités et de demander une approbation avant une écriture. Choisissez selon votre application et son stockage.
+Les deux SDK peuvent vérifier les disponibilités et exiger une approbation avant toute écriture. Choisissez la version adaptée à votre application et à son stockage.
 
 | Tâche | TypeScript | Python |
 | --- | --- | --- |
-| Partager une recherche | Réutiliser une lecture de Core | Réutiliser une lecture typée avec l’option `mcp` |
-| Vérifier les lectures liées | Core peut déduire un [résumé des champs](typescript/tools.md#reviewing-related-reads) des lectures proposées | Décrire la source dans la docstring. Python ne crée pas ces résumés |
-| Limiter l’accès | Utiliser les droits du catalogue ou les outils choisis par l’hôte et vérifier la cible | Utiliser `authorized_tools` ou choisir les lectures côté hôte. Lier les services à l’appelant |
-| Écrire via MCP | Consommer l’approbation de l’hôte pour les actions protégées | Écrire dans l’application. MCP est en lecture seule |
-| Simuler un changement | Autoriser un aperçu du catalogue ou enregistrer `previewOf(action)` | Exposer explicitement une lecture autorisée sans effet de bord. Les aperçus du journal facilitent l’approbation |
-| Approuver et reprendre | Exécution versionnée, stockage verrouillé et reçus métier | `contract_version`, identifiant d’opération stable et journal initial |
-| Poursuivre la conversation | Utiliser un fil | Transmettre les échanges précédents |
+| Partager une recherche | Réutilisez une lecture Core | Réutilisez une lecture typée avec le complément `mcp`. |
+| Examiner des lectures liées | Core peut déduire des [résumés de champs](typescript/tools.md#reviewing-related-reads) des lectures proposées | L’évaluateur intégré de Chat Completions utilise les mêmes résumés issus des [fonctions typées](python/tools.md#validate-a-read-result). |
+| Limiter l’accès | Utilisez les droits du catalogue ou les outils choisis par l’hôte et vérifiez la cible | Utilisez `enabled` et le contexte de la requête ou sélectionnez les fonctions avec `authorized_tools`. |
+| Écrire via MCP | Consommez l’approbation de l’hôte pour les actions protégées | Exposez des [actions versionnées](python/mcp.md#offer-a-change) avec une opération et un journal de l’hôte. |
+| Étudier une modification | Autorisez un aperçu du catalogue ou enregistrez `previewOf(action)` | Exposez [un aperçu dérivé](python/tools.md#preview-a-change) avec un contrôle d’accès indépendant. |
+| Approuver et reprendre | Utilisez une exécution versionnée, un stockage verrouillé et des reçus métier | Utilisez `contract_version`, un identifiant d’opération stable et le journal d’origine. |
+| Poursuivre une conversation | Utilisez un fil | [Créez ou reprenez un fil](python/conversations.md) depuis un instantané ou un stockage à portée limitée. |
+| Afficher une réponse | Passez un schéma de sortie | Passez un [type de retour](python/api.md#structured-answers) et utilisez `result.output`. |
+| Limiter les résultats | `toModelOutput`, `paginate` | [Sélectionnez les champs et paginez](python/tools.md#select-public-fields) avec `@read`. |
+| Préparer une modification | `ToolKind.Proposal` | [Enregistrez des propositions](python/tools.md#draft-a-change). |
+| Annuler une modification en attente | Refusez une interruption | [Annulez l’enregistrement exact en attente](python/confirmation.md#cancel-before-dispatch). |
+| Fournir les données d’un écran | Requête et réponse Fetch | [JSON ou SSE avec Starlette](python/api.md#agenthandle). |
+| Étendre MCP | Options du serveur et catalogue | [Gestionnaires du SDK officiel](python/mcp.md#resources-and-prompts). |
 
-Conservez les opérations en cours avec leur SDK et leur stockage d’origine. Aucun SDK ne fournit de transaction couvrant la base de l’hôte et un service externe.
+TypeScript utilise Standard Schema et prend en charge la préparation de requêtes propres à l’application. Python accepte les [annotations prises en charge](python/tools.md#define-inputs) et confie l’analyse HTTP personnalisée au framework. En Python, la reprise d’une lecture relance la question et peut répéter les lectures et l’inférence. La reprise des écritures utilise le journal métier. Chaque version possède ses propres mécanismes de stockage des fils et ses propres curseurs.
 
-Les deux SDK testent le [contrat commun](tool-contract.md) avec les mêmes [données d’approbation](../test/fixtures/tool-contract/approval.v1.json). Pour le stockage, consultez [TypeScript](typescript/confirmation.md) et [Python](python/confirmation.md).
+Conservez les opérations en attente dans leur environnement et leur stockage d’origine. Aucun des SDK ne fournit de transaction couvrant à la fois la base de données de l’hôte et un service externe.
+
+Les deux SDK testent le [contrat commun des outils](tool-contract.md) avec les mêmes [données de test d’approbation](../test/fixtures/tool-contract/approval.v1.json). Les guides [TypeScript](typescript/confirmation.md) et [Python](python/confirmation.md) décrivent le stockage attendu par chaque SDK.

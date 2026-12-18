@@ -61,6 +61,34 @@ export const PROJECTS_EN = [
         "slug": "getting-started",
         "section": "Quickstart",
         "path": "/projects/agent-inside/docs/getting-started"
+      },
+      {
+        "title": "Developer guide",
+        "navTitle": "Developer guide",
+        "slug": "developer-guide",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/developer-guide"
+      },
+      {
+        "title": "TypeScript",
+        "navTitle": "TypeScript",
+        "slug": "typescript",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/typescript"
+      },
+      {
+        "title": "Python",
+        "navTitle": "Python",
+        "slug": "python",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/python"
+      },
+      {
+        "title": "SDK differences",
+        "navTitle": "SDK differences",
+        "slug": "sdk-differences",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/sdk-differences"
       }
     ]
   },
@@ -1690,6 +1718,22 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
       "getting-started": {
         "title": "はじめに",
         "section": "クイックスタート"
+      },
+      "developer-guide": {
+        "title": "開発ガイド",
+        "section": "ガイド"
+      },
+      "typescript": {
+        "title": "TypeScript",
+        "section": "ガイド"
+      },
+      "python": {
+        "title": "Python",
+        "section": "ガイド"
+      },
+      "sdk-differences": {
+        "title": "SDK の違い",
+        "section": "ガイド"
       }
     }
   },
@@ -2605,6 +2649,22 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
       "getting-started": {
         "title": "Premiers pas",
         "section": "Démarrage rapide"
+      },
+      "developer-guide": {
+        "title": "Guide de développement",
+        "section": "Guides"
+      },
+      "typescript": {
+        "title": "TypeScript",
+        "section": "Guides"
+      },
+      "python": {
+        "title": "Python",
+        "section": "Guides"
+      },
+      "sdk-differences": {
+        "title": "Différences entre les SDK",
+        "section": "Guides"
       }
     }
   },
@@ -3524,6 +3584,22 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
       "getting-started": {
         "title": "Erste Schritte",
         "section": "Schnellstart"
+      },
+      "developer-guide": {
+        "title": "Entwicklerhandbuch",
+        "section": "Anleitungen"
+      },
+      "typescript": {
+        "title": "TypeScript",
+        "section": "Anleitungen"
+      },
+      "python": {
+        "title": "Python",
+        "section": "Anleitungen"
+      },
+      "sdk-differences": {
+        "title": "Unterschiede zwischen den SDKs",
+        "section": "Anleitungen"
       }
     }
   },
@@ -4444,6 +4520,22 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
       "getting-started": {
         "title": "Primeros pasos",
         "section": "Inicio rápido"
+      },
+      "developer-guide": {
+        "title": "Guía de desarrollo",
+        "section": "Guías"
+      },
+      "typescript": {
+        "title": "TypeScript",
+        "section": "Guías"
+      },
+      "python": {
+        "title": "Python",
+        "section": "Guías"
+      },
+      "sdk-differences": {
+        "title": "Diferencias entre los SDK",
+        "section": "Guías"
       }
     }
   },
@@ -5371,6 +5463,22 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
       "getting-started": {
         "title": "快速入门",
         "section": "快速开始"
+      },
+      "developer-guide": {
+        "title": "开发指南",
+        "section": "指南"
+      },
+      "typescript": {
+        "title": "TypeScript",
+        "section": "指南"
+      },
+      "python": {
+        "title": "Python",
+        "section": "指南"
+      },
+      "sdk-differences": {
+        "title": "SDK 差异",
+        "section": "指南"
       }
     }
   },

@@ -1,71 +1,73 @@
 ---
-sourceRevision: 5cd580b8eee7b199cad134a2ed11bad21e8da8791adf6cc7004024616eafa0fa
 title: Erste Schritte
+sourceRevision: e4f09ae3dcf4ef692199397381588985c5f5576ce0d79d10a0f8c9f97266d39a
 ---
 
 ## Chat und MCP offline testen
 
-Welchen Song habe ich zuletzt gespeichert? Führen Sie das Musikbeispiel mit Node.js ab 22.19 und npm aus. Das Modell folgt einem Skript und der MCP-Client läuft lokal. Sie brauchen keinen API-Schlüssel.
+Fragen Sie im Chat und über MCP nach einem Tisch für vier Personen heute Abend. Beide rufen dieselbe Suche je einmal auf. Wählen Sie eines der SDKs. Das Modell folgt einem Skript und benötigt keinen API-Schlüssel.
 
 ```sh
-git clone --branch v0.2.0 https://github.com/rdlabo-dev/agent-inside.git
+git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-npm ci
-node examples/typescript/music.mjs
+git checkout --detach 53cc4a556f5aadfcffd7ca4561cdaab699c7591a
 ```
+
+Führen Sie die Befehle im Stammverzeichnis des Repositorys aus.
+
+### TypeScript
+
+Node.js 22+ · npm
+
+```sh
+npm ci
+node examples/typescript/tables.mjs
+```
+
+### Python
+
+CPython 3.12+ · Linux (x86_64, arm64), macOS arm64, Windows x86_64
+
+```sh
+# Im Stammverzeichnis mit installiertem Rust
+python -m pip install './sdk/python[chat,mcp]'
+python -I examples/python/shared.py
+```
+
+Beide SDKs geben dieselben Zeiten aus.
 
 ```text
-Mia | Chat: Midnight Train | MCP: Midnight Train
-Leo | Chat: Paper Planes | MCP: Paper Planes
+Chat: 7 pm or 8 pm
+MCP: 7 pm or 8 pm
 ```
-
-Beide Wege rufen `lastSaved` auf. Die Sitzung bestimmt die Mediathek. Das Tool nimmt keine Benutzer-ID entgegen. Ändern Sie Mias Song in `examples/typescript/music.mjs` und starten Sie das Beispiel erneut. Nur Mias Antworten ändern sich.
 
 ## Ein Modell online anbinden
 
-Installieren Sie in Ihrem Node.js-Serverprojekt Core und zur Eingabeprüfung Zod.
+[TypeScript](/docs/typescript) · [Python](/docs/python) · [Unterschiede zwischen den SDKs](/docs/sdk-differences)
 
-```sh
-npm install @agent-inside/core@0.2.0 'zod@^4.5.4'
-```
+## Vom Preisangebot zur Umbuchung
 
-Setzen Sie `OPENROUTER_API_KEY` und `OPENROUTER_MODEL` auf dem Server. Wählen Sie ein Modell, das die Vorgabe einer bestimmten Funktion und `parallel_tool_calls` unterstützt. Speichern Sie den Code als `first.mjs` und führen Sie `node first.mjs` aus. **Die Anfragen sind kostenpflichtig.**
+Die Buchung für zwei kostet 11.500 ¥. Weder ein Angebot über 19.500 ¥ für vier noch ein Formularentwurf für drei ändert sie. Prüfen Sie vor der Bestätigung für drei zu 15.500 ¥ die Vorschau erneut. Bei geänderten Bedingungen ist eine neue Zustimmung nötig. Prüfen Sie Berechtigungen und Buchungsversion. Speichern Sie Beleg und Änderung in einer Transaktion mit eindeutiger Vorgangs-ID, damit ein erneuter Versuch nichts doppelt verbucht.
 
-```js
-import { createAgent, tool, ToolKind } from '@agent-inside/core';
-import { openAICompatible } from '@agent-inside/core/provider';
-import { z } from 'zod';
-
-const key = process.env.OPENROUTER_API_KEY;
-const id = process.env.OPENROUTER_MODEL;
-if (!key || !id) throw new Error('Set OPENROUTER_API_KEY and OPENROUTER_MODEL');
-const model = openAICompatible({
-  baseURL: 'https://openrouter.ai/api/v1',
-  apiKey: key,
-  model: id,
-});
-
-const stock = tool({
-  kind: ToolKind.Read,
-  description: 'Read the current bottle count for a SKU.',
-  inputSchema: z.strictObject({ sku: z.string() }),
-  execute: ({ sku }) => ({ sku, count: sku === 'red' ? 12 : 0 }),
-});
-
-const agent = createAgent({ model, tools: { stock } });
-const thread = agent.startThread();
-
-const first = await thread.run('How many bottles of SKU red are in stock?');
-if (first.finishReason !== 'completed') throw new Error(first.finishReason);
-const next = await thread.run('If we use six of those, how many would remain?');
-if (next.finishReason !== 'completed') throw new Error(next.finishReason);
-console.log(first.text, next.text);
-```
-
-Die erste Antwort lautet 12 Flaschen. Der Thread merkt sich die Menge, daher lautet die zweite Antwort 6. Das Tool liest nur Daten, der Bestand bleibt bei 12. Verwenden Sie pro Person einen eigenen Thread.
+[Entwicklerhandbuch](/docs/developer-guide)
 
 ## Weitere Anleitungen
 
-- [MCP](https://github.com/rdlabo-dev/agent-inside/blob/v0.2.0/sdk/typescript/mcp/README.md)
-- [Genehmigungen](https://github.com/rdlabo-dev/agent-inside/blob/v0.2.0/docs/confirmation.md)
-- [Python](https://github.com/rdlabo-dev/agent-inside/blob/v0.2.0/docs/python.md)
+| Thema | TypeScript | Python |
+| --- | --- | --- |
+| Tools | [TypeScript · Tools](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/tools.md) | [Python · Tools](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/tools.md) |
+| Modellanbieter | [TypeScript · Modellanbieter](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/README.md) | [Python · Modellanbieter](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/providers/README.md) |
+| MCP-Server | [TypeScript · MCP-Server](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/mcp.md) | [Python · MCP-Server](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/mcp.md) |
+| Gespräche | [TypeScript · Gespräche](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/conversations.md) | [Python · Gespräche](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/conversations.md) |
+| Freigabe und Wiederherstellung | [TypeScript · Freigabe und Wiederherstellung](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/confirmation.md) | [Python · Freigabe und Wiederherstellung](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/confirmation.md) |
+| Beispiele | [TypeScript · Beispiele](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/examples.md) | [Python · Beispiele](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/examples.md) |
+| API-Referenz | [TypeScript · API-Referenz](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/api.md) | [Python · API-Referenz](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/python/api.md) |
+
+Gemeinsame Konzepte · [Architektur](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/architecture.md) · [Tool-Vertrag](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/tool-contract.md)
+
+### TypeScript SDK
+
+- **Modellanbieter** · [Chat Completions](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/chat-completions.md) · [Workers AI](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/cloudflare.md) · [OpenRouter](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/openrouter.md) · [Vercel AI SDK](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/providers/vercel.md)
+- **Eingaben und Kontext** · [Anhänge](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/client-input.md) · [Kontext](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/context.md) · [Strukturierte Ausgabe](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/structured.md) · [HTTP](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/http.md)
+- **Ausführung** · [Ausführung](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/execution.md) · [Aufruf](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/invocation.md) · [Speicher](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/store-recipes.md) · [Nutzung](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/usage.md) · [Tool-Migration](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/tool-migration.md)
+- **UI** · [Bildschirmintegration](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/screen.md) · [Headless UI](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/headless-ui.md) · [Restaurantbeispiel](https://github.com/rdlabo-dev/agent-inside/blob/53cc4a556f5aadfcffd7ca4561cdaab699c7591a/docs/typescript/restaurant.md)

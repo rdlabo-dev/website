@@ -82,6 +82,8 @@ export interface ProjectDefinition {
   adapter?: 'capacitor-docs-json' | 'markdown';
   /** Immutable Git ref override for English guides (default: installed package tag). */
   englishDocsRef?: string;
+  /** Resolve links to unlisted sibling guides against the imported GitHub source. */
+  linkUnlistedGuidesToSource?: boolean;
   /** Immutable screenshot source when the npm release tag omits documentation assets. */
   englishDocsAssetsRef?: string;
   /** Historical source repository when reviewed guides predate a repository split. */
@@ -275,6 +277,9 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     shortName: 'Agent Inside',
     packageName: '@agent-inside/core',
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
+    linkUnlistedGuidesToSource: true,
+    englishDocsRef: '53cc4a556f5aadfcffd7ca4561cdaab699c7591a',
+    entryGuideSlugs: ['typescript', 'python', 'sdk-differences'],
     category: 'developer-tools',
     icon: 'server',
     adapter: 'markdown',
@@ -298,7 +303,28 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'getting-started.md',
         'Quickstart',
         'クイックスタート',
-        { localEnglishSource: true },
+        {
+          localEnglishSource: true,
+          updatedAt: {
+            en: '2026-12-18',
+            ja: '2026-12-18',
+            fr: '2026-12-18',
+            de: '2026-12-18',
+            es: '2026-12-18',
+            zh: '2026-12-18',
+          },
+        },
+      ),
+      page('Developer guide', '開発ガイド', 'developer-guide', 'README.md', 'Guides', 'ガイド'),
+      page('TypeScript', 'TypeScript', 'typescript', 'typescript/README.md', 'Guides', 'ガイド'),
+      page('Python', 'Python', 'python', 'python/README.md', 'Guides', 'ガイド'),
+      page(
+        'SDK differences',
+        'SDK の違い',
+        'sdk-differences',
+        'sdk-differences.md',
+        'Guides',
+        'ガイド',
       ),
     ],
   },

@@ -262,6 +262,7 @@ export function rewritePackageDocLinks(
   landingSlug = 'readme',
   pageFile?: string,
   pageSlugs: ReadonlyMap<string, string> = new Map(),
+  upstreamDocs?: string,
 ): string {
   return rewriteThemeWorkspaceLinks(markdown).replace(
     /\]\((?!https?:|mailto:)([^)]+)\)/g,
@@ -277,6 +278,16 @@ export function rewritePackageDocLinks(
       const publishedSlug = declaredSlug && pageSlugs.get(declaredSlug);
       if (publishedSlug && publishedSlug !== landingSlug) {
         return `](/docs/${publishedSlug}${hash})`;
+      }
+
+      // A partial import can link to sibling guides and fixtures outside the portal.
+      if (
+        upstreamDocs &&
+        pageFile &&
+        !publishedSlug &&
+        /^(?:[.\w-]+\/)*[\w.-]+\.(?:md|json)$/i.test(path)
+      ) {
+        return `](${new URL(target, upstreamDocs + pageFile).href})`;
       }
 
       // A guide's fragment belongs to that guide, even when its name also occurs

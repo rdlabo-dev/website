@@ -541,6 +541,9 @@ async function generateProject(
             packageLandingSlug,
             file,
             pageSlugs,
+            project.linkUnlistedGuidesToSource && resolved.repositoryRef
+              ? `${resolved.repositoryUrl}/blob/${resolved.repositoryRef}/docs/`
+              : undefined,
           ),
         );
       }

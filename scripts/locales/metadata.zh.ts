@@ -1,5 +1,10 @@
 /** Simplified Chinese translations keyed by the exact English manifest text. */
 export const METADATA_ZH: Readonly<Record<string, string>> = {
+  'Developer guide': '开发指南',
+  TypeScript: 'TypeScript',
+  Python: 'Python',
+  'SDK differences': 'SDK 差异',
+
   'Share tools and permissions between in-app chat and an MCP server.':
     '让应用内聊天与 MCP 服务器共用工具和权限。',
   'One tool for chat and MCP': '在聊天和 MCP 中使用同一个工具',

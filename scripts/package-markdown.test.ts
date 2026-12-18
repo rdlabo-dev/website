@@ -511,3 +511,20 @@ test('keeps split theme and Native UI cross-package guides in the portal', () =>
     assert.match(result, /\/blob\/ios27-v2\.0\.0\/demo\/src\/native-ui\/counter\.ts/);
   }
 });
+
+test('partial guide imports keep published pages local and pin sibling guides and fixtures', () => {
+  const root = 'https://github.com/rdlabo-dev/agent-inside/blob/revision/';
+  const links =
+    '[SDK](../python/README.md) [Tools](tools.md#reads) [Fixture](../../test/approval.json) [Here](#usage)';
+  assert.equal(
+    rewritePackageDocLinks(
+      links,
+      new Map(),
+      'getting-started',
+      'typescript/README.md',
+      new Map([['python/README', 'python']]),
+      root + 'docs/',
+    ),
+    `[SDK](/docs/python) [Tools](${root}docs/typescript/tools.md#reads) [Fixture](${root}test/approval.json) [Here](#usage)`,
+  );
+});

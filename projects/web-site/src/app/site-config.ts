@@ -47,7 +47,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     name: 'Agent Inside',
     packageName: '@agent-inside/core',
     description:
-      'Share tools and permissions between in-app chat and an MCP server. Preview changes and ask for approval before writing data.',
+      'Build an in-app assistant with TypeScript or Python. Share lookups over MCP and ask for approval before changing a booking.',
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
     docsUrl: 'https://docs.rdlabo.dev/projects/agent-inside',
   },

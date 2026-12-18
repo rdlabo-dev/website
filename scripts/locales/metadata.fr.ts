@@ -1,5 +1,10 @@
 /** Reviewed French translations keyed by the exact English manifest text. */
 export const METADATA_FR: Readonly<Record<string, string>> = {
+  'Developer guide': 'Guide de développement',
+  TypeScript: 'TypeScript',
+  Python: 'Python',
+  'SDK differences': 'Différences entre les SDK',
+
   'Share tools and permissions between in-app chat and an MCP server.':
     'Partagez les outils et les autorisations entre le chat intégré et un serveur MCP.',
   'One tool for chat and MCP': 'Un même outil pour le chat et MCP',

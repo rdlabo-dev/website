@@ -5,7 +5,7 @@ sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
 
 Demandez une table pour quatre ce soir. Le modèle appelle une fonction Python. Les annotations de type décrivent les entrées et la docstring indique quand l’appeler.
 
-[Essayez le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) en choisissant **Python** et **Mock model**. Sélectionnez **5 guests** pour voir qu’il ne reste que le créneau de 20 h. Aucune installation ni clé API n’est nécessaire.
+[Essayez le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) en choisissant **Python** et **Modèle simulé**. Sélectionnez **5 personnes** pour voir qu’il ne reste que le créneau de 20 h. Aucune installation ni clé API n’est nécessaire.
 
 ## Rechercher une table
 

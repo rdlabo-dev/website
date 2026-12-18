@@ -5,7 +5,7 @@ sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
 
 「今夜、4 人で入れますか？」と尋ねると、モデルが Python 関数を呼び出します。型ヒントで入力を、docstring で呼び出すタイミングを伝えます。
 
-[Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) で **Python** と **Mock model** を選びます。**5 guests** を選ぶと、空席のある時間が 20 時だけに絞られます。インストールも API キーも不要です。
+[Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) で **Python** と **モックモデル** を選びます。**5 人** を選ぶと、空席のある時間が 20 時だけに絞られます。インストールも API キーも不要です。
 
 ## 空席を問い合わせる
 

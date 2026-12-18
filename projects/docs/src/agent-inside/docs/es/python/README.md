@@ -5,7 +5,7 @@ sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
 
 Pregunta por una mesa para cuatro esta noche. El modelo llama a una función Python. Las anotaciones de tipo describen la entrada y el docstring indica cuándo llamarla.
 
-[Prueba el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) con **Python** y **Mock model**. Selecciona **5 guests** para ver que solo quedan mesas a las 20:00. No necesitas instalar nada ni usar una clave de API.
+[Prueba el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) con **Python** y **Mock model**. Selecciona **5 personas** para ver que solo quedan mesas a las 20:00. No necesitas instalar nada ni usar una clave de API.
 
 ## Consulta la disponibilidad
 

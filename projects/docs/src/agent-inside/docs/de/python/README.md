@@ -5,7 +5,7 @@ sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
 
 Fragen Sie nach einem Tisch für vier heute Abend. Das Modell ruft eine Python-Funktion auf. Typhinweise beschreiben die Eingaben, der Docstring erklärt, wann der Aufruf sinnvoll ist.
 
-[Probieren Sie den Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) mit **Python** und **Mock model** aus. Wählen Sie **5 guests**. Nun ist nur noch 20 Uhr verfügbar. Sie benötigen weder eine Installation noch einen API-Schlüssel.
+[Probieren Sie den Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) mit **Python** und **Mock model** aus. Wählen Sie **5 Gäste**. Nun ist nur noch 20 Uhr verfügbar. Sie benötigen weder eine Installation noch einen API-Schlüssel.
 
 ## Nach einem Tisch fragen
 

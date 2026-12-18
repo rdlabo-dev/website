@@ -354,3 +354,30 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.lookup {
+  display: none;
+}
+@media (min-width: 960px) {
+  .lookup {
+    display: block;
+    margin: 1rem auto 0;
+    max-width: 34rem;
+  }
+  .lookup button {
+    padding: 0.65rem 1rem;
+    color: var(--rd-accent);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+  .lookup iframe {
+    display: block;
+    width: 100%;
+    height: 18rem;
+    margin-top: 0.5rem;
+    border: 1px solid var(--rd-line);
+    border-radius: 1rem;
+    background: white;
+  }
+}

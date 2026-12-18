@@ -1,13 +1,13 @@
 ---
 title: Erste Schritte
-sourceRevision: 89ae6e740eb184df07f3bee8a4554409eb68271c33fc2deb2c48dfedf02d44cc
+sourceRevision: 4749aee56c728c02a2899e42f99682e74e6870b5af7a1fbc669ee6c390f48b1b
 ---
 
 ## Playground
 
 Öffnen Sie oben **Playground**, um TypeScript oder Python im Browser auszuprobieren. Mit **Mock model** benötigen Sie weder eine Installation noch einen API-Schlüssel. Python lädt die Laufzeitumgebung beim ersten Start herunter. Beim Wechsel des SDK oder der Demo beginnt ein neues Gespräch.
 
-Prüfen Sie freie Tische mit **Restaurant**, fragen Sie Bestände mit **Inventory** ab oder vergleichen Sie Werkzeuge mit denselben Berechtigungen in **Shared**. **Walkthrough** hält vor dem Speichern an. **Inspector** zeigt Werkzeugaufrufe und Prüfentscheidungen. Wechseln Sie von **Chat** zu **MCP**, um öffentliche Ein- und Ausgaben ohne Modell- oder Werkzeugaufrufe zu prüfen. **Server setup** zeigt, wie der Server die Werkzeuge erhält. In **Chat** finden Sie das Gespräch und Ihren Entwurf wieder.
+Prüfen Sie freie Tische mit **Restaurant**, fragen Sie Bestände mit **Inventory** ab oder vergleichen Sie Werkzeuge mit denselben Berechtigungen in **Shared**. **Walkthrough** hält vor dem Speichern an. **Inspector** zeigt Werkzeugaufrufe und Prüfentscheidungen. Wechseln Sie von **Chat** zu **MCP**, um öffentliche Ein- und Ausgaben ohne Modell- oder Werkzeugaufrufe zu prüfen. **Serverkonfiguration** zeigt, wie der Server die Werkzeuge erhält. In **Chat** finden Sie das Gespräch und Ihren Entwurf wieder.
 
 Bei OpenRouter und Vercel AI Gateway werden Gespräch und Ergebnisse direkt an den Anbieter gesendet. Eine Nachricht kann mehrere kostenpflichtige Aufrufe auslösen. Verwenden Sie Beispieldaten und einen temporären Schlüssel mit Ausgabenlimit.
 
@@ -18,7 +18,7 @@ Fragen Sie im Chat und über MCP nach einem Tisch für vier Personen heute Abend
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach cae9b47b88bd992ef5cef5919692855eae4b57e1
+git checkout --detach 68ece5524c6bd95062dfa792d58ed1ec4c67f9af
 ```
 
 Führen Sie die Befehle im Stammverzeichnis des Repositorys aus.

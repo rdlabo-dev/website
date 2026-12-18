@@ -5,7 +5,7 @@ sourceRevision: 633d4d26f6d7b5c0443c14eb67f2cc070c71f7ad8e932d6536cb3e5c0c87c73d
 
 Fragen Sie nach einem Tisch für vier und ändern Sie dann nur die Personenzahl.
 
-[Probieren Sie den Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) mit **TypeScript** und **Mock model** aus. Wählen Sie **5 guests**. Nun ist nur noch 20 Uhr verfügbar. Sie benötigen weder eine Installation noch einen API-Schlüssel.
+[Probieren Sie den Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) mit **TypeScript** und **Mock model** aus. Wählen Sie **5 Gäste**. Nun ist nur noch 20 Uhr verfügbar. Sie benötigen weder eine Installation noch einen API-Schlüssel.
 
 ## Nach einem Tisch fragen
 

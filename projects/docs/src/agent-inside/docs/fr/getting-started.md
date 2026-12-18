@@ -1,13 +1,13 @@
 ---
 title: Premiers pas
-sourceRevision: 89ae6e740eb184df07f3bee8a4554409eb68271c33fc2deb2c48dfedf02d44cc
+sourceRevision: 4749aee56c728c02a2899e42f99682e74e6870b5af7a1fbc669ee6c390f48b1b
 ---
 
 ## Playground
 
-Ouvrez **Playground** ci-dessus pour essayer TypeScript ou Python dans le navigateur. Avec **Mock model**, aucune installation ni clé API n’est nécessaire. Python télécharge son environnement au premier lancement. Changer de SDK ou de démo démarre une nouvelle conversation.
+Ouvrez **Playground** ci-dessus pour essayer TypeScript ou Python dans le navigateur. Avec **Modèle simulé**, aucune installation ni clé API n’est nécessaire. Python télécharge son environnement au premier lancement. Changer de SDK ou de démo démarre une nouvelle conversation.
 
-Vérifiez les disponibilités avec **Restaurant**, consultez le stock avec **Inventory** ou comparez des outils à droits identiques avec **Shared**. **Walkthrough** s’arrête avant l’enregistrement. **Inspector** affiche les appels d’outils et les décisions de vérification. Passez de **Chat** à **MCP** pour consulter les entrées et sorties publiques sans appeler de modèle ni d’outil. Sélectionnez **Server setup** pour voir comment le serveur reçoit les outils. Revenez à **Chat** pour retrouver la conversation et le brouillon.
+Vérifiez les disponibilités avec **Restaurant**, consultez le stock avec **Inventory** ou comparez des outils à droits identiques avec **Shared**. **Walkthrough** s’arrête avant l’enregistrement. **Inspector** affiche les appels d’outils et les décisions de vérification. Passez de **Chat** à **MCP** pour consulter les entrées et sorties publiques sans appeler de modèle ni d’outil. Sélectionnez **Configuration du serveur** pour voir comment le serveur reçoit les outils. Revenez à **Chat** pour retrouver la conversation et le brouillon.
 
 Avec OpenRouter et Vercel AI Gateway, la conversation et les résultats sont transmis directement au fournisseur. Un message peut entraîner plusieurs appels payants. Utilisez des données fictives et une clé temporaire avec un plafond de dépenses.
 
@@ -18,7 +18,7 @@ Demandez « Une table pour quatre ce soir ? » dans le chat et via MCP. Chaque c
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach cae9b47b88bd992ef5cef5919692855eae4b57e1
+git checkout --detach 68ece5524c6bd95062dfa792d58ed1ec4c67f9af
 ```
 
 Exécutez les commandes à la racine du dépôt.

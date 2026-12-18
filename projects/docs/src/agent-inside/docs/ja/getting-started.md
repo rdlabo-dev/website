@@ -4,9 +4,9 @@ title: はじめに
 
 ## Playground
 
-上の **Playground** から、ブラウザーで TypeScript と Python を試せます。まずは **Mock model** を選びます。インストールも API キーも不要です。Python は初回に実行環境をダウンロードします。SDK やデモを切り替えると新しい会話が始まります。
+上の **Playground** から、ブラウザーで TypeScript と Python を試せます。まずは **モックモデル** を選びます。インストールも API キーも不要です。Python は初回に実行環境をダウンロードします。SDK やデモを切り替えると新しい会話が始まります。
 
-**Restaurant** で空席を、**Inventory** で在庫を確認できます。**Shared** では同じ権限で使えるツールを比較できます。**Walkthrough** は保存前に止まります。**Inspector** でツール呼び出しとレビューの判断を確認できます。**Chat** から **MCP** に切り替えると、モデルやツールを呼び出さずに公開される入出力を確認できます。**Server setup** でサーバーにツールを渡すコードを確認できます。**Chat** に戻ると会話と下書きが復元されます。
+**Restaurant** で空席を、**Inventory** で在庫を確認できます。**Shared** では同じ権限で使えるツールを比較できます。**Walkthrough** は保存前に止まります。**Inspector** でツール呼び出しとレビューの判断を確認できます。**Chat** から **MCP** に切り替えると、モデルやツールを呼び出さずに公開される入出力を確認できます。**サーバー設定** でサーバーにツールを渡すコードを確認できます。**Chat** に戻ると会話と下書きが復元されます。
 
 OpenRouter と Vercel AI Gateway では、会話やツールの結果をプロバイダーに直接送ります。1 回の送信で複数回の課金が発生することがあります。サンプルデータと利用上限を設定した一時キーを使ってください。
 
@@ -17,7 +17,7 @@ OpenRouter と Vercel AI Gateway では、会話やツールの結果をプロ�
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach cae9b47b88bd992ef5cef5919692855eae4b57e1
+git checkout --detach 68ece5524c6bd95062dfa792d58ed1ec4c67f9af
 ```
 
 リポジトリのルートで実行します。

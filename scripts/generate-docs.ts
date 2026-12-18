@@ -860,7 +860,22 @@ async function main(): Promise<void> {
           );
         }
       }
+      const demoLabels =
+        project.id === 'agent-inside'
+          ? JSON.parse(
+              await readFile(join(root, 'scripts/playground/locales', locale + '.json'), 'utf8'),
+            )
+          : undefined;
       const generatedForApp = {
+        ...(demoLabels
+          ? {
+              lookup: {
+                open: demoLabels['Try a lookup'],
+                close: demoLabels['Close demo'],
+                title: demoLabels['Availability'],
+              },
+            }
+          : {}),
         ...generated,
         pages: generated.pages.map(({ markdown: _markdown, ...page }: any) => page),
       };
@@ -925,6 +940,7 @@ async function main(): Promise<void> {
           headline: _headline,
           overview: _overview,
           overviewHtml: _overviewHtml,
+          lookup: _lookup,
           featuresHeading: _featuresHeading,
           features: _features,
           seoTitle: _seoTitle,

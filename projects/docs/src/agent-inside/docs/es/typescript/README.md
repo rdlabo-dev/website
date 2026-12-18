@@ -5,7 +5,7 @@ sourceRevision: 633d4d26f6d7b5c0443c14eb67f2cc070c71f7ad8e932d6536cb3e5c0c87c73d
 
 Pregunta por una mesa para cuatro y cambia el número de personas sin repetir la pregunta.
 
-[Prueba el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) con **TypeScript** y **Mock model**. Selecciona **5 guests** para ver que solo quedan mesas a las 20:00. No necesitas instalar nada ni usar una clave de API.
+[Prueba el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) con **TypeScript** y **Mock model**. Selecciona **5 personas** para ver que solo quedan mesas a las 20:00. No necesitas instalar nada ni usar una clave de API.
 
 ## Consulta la disponibilidad
 

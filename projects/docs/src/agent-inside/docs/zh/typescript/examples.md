@@ -3,19 +3,19 @@ title: "示例"
 sourceRevision: cb4ad985cbba2a16714e2f76f92be962dbca97acae6f265c96d20a9336302df9
 ---
 
-打开 [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)，选择 **TypeScript** 和 **Mock model**。无需 API 密钥。
+打开 [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)，选择 **TypeScript** 和 **模拟模型**。无需 API 密钥。
 
-**Restaurant** 会自动查询四人桌的可用时段。选择 **5 guests**，在 **Inspector → Model** 中比较两次调用。`guests` 参数从 4 变为 5，只剩晚上 8 点的时段可用。
+**Restaurant** 会自动查询四人桌的可用时段。选择 **5 位**，在 **Inspector → 模型** 中比较两次调用。`guests` 参数从 4 变为 5，只剩晚上 8 点的时段可用。
 
-在 **Inventory** 中比较 **Red**（12）、**Blue**（8）和 **Rosé**（0）。
+在 **Inventory** 中比较 **红酒**（12）、**蓝酒**（8）和 **桃红酒**（0）。
 
 ## 比较两次读取
 
-在 **Shared** 中比较 **Stock red**（12 瓶）和 **Shortage red**（距离 20 瓶还差 8 瓶）。两次读取都使用相同的模拟员工权限。从 **Chat** 切换到 **MCP**，比较相同的工具及其公开的输入和输出。选择 **Server setup** 查看服务器如何接收这些工具。JSON 来自构建时的 `tools/list`。请切回 **Chat** 再继续。
+在 **Shared** 中比较 **红酒库存**（12 瓶）和 **红酒缺口**（距离 20 瓶还差 8 瓶）。两次读取都使用相同的模拟员工权限。从 **Chat** 切换到 **MCP**，比较相同的工具及其公开的输入和输出。选择 **服务器配置** 查看服务器如何接收这些工具。JSON 来自构建时的 `tools/list`。请切回 **Chat** 再继续。
 
 ## 查看纠正过程
 
-选择 **Walkthrough**。第一个问题询问红色瓶子的数量。**Reviewer** 显示了被驳回的蓝色瓶子查询提案，以及改为查询红色瓶子后的结果。**Events** 显示库存工具只运行了一次。选择 **Reserve**，观察请求如何在保存任何变更前停止。
+选择 **Walkthrough**。第一个问题询问红色瓶子的数量。**审核器** 显示了被驳回的蓝色瓶子查询提案，以及改为查询红色瓶子后的结果。**事件** 显示库存工具只运行了一次。选择 **预订**，观察请求如何在保存任何变更前停止。
 
 要在应用中跟踪纠正过程，请[观察一次运行](api.md#observing-a-run)。如需了解完整集成方式，请查看[餐厅应用](restaurant.md)如何在聊天、自有界面和 MCP 之间共享库存查询。
 

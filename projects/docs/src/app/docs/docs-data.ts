@@ -104,6 +104,7 @@ export interface ProjectDocs extends Omit<ProjectSummary, 'pages'> {
   headline: string;
   overview: string;
   overviewHtml?: string;
+  lookup?: { open: string; close: string; title: string };
   featuresHeading: string;
   features: readonly ProjectFeature[];
   pages: readonly DocsPage[];

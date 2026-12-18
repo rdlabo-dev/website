@@ -1,3 +1,4 @@
+import { DomSanitizer } from '@angular/platform-browser';
 import { isPlatformBrowser } from '@angular/common';
 import { Component, LOCALE_ID, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -42,6 +43,18 @@ import { resolveDocsLocale } from '../../../../../shared/docs-locales';
                 <a class="project-button project-button--secondary external-link" [href]="p.demoUrl" target="_blank" rel="noopener noreferrer" i18n="@@viewDemo">Demo</a>
               }
             </div>
+            @if (p.lookup; as lookup) {
+              <div class="lookup" data-pagefind-ignore>
+                <button type="button" [attr.aria-expanded]="showLookup()" aria-controls="lookup-panel" (click)="showLookup.set(!showLookup())">
+                  {{ showLookup() ? lookup.close : lookup.open }}
+                </button>
+                <div id="lookup-panel">
+                  @if (showLookup()) {
+                    <iframe sandbox="allow-scripts" referrerpolicy="no-referrer" [src]="lookupSrc" [title]="lookup.title"></iframe>
+                  }
+                </div>
+              </div>
+            }
             <div class="project-resources">
               <a class="external-link" [href]="p.repositoryBrowseUrl ?? p.repositoryUrl" target="_blank" rel="noopener noreferrer">
                 <ng-container i18n="@@viewSource">View source</ng-container>
@@ -129,6 +142,11 @@ export class LandingPageComponent implements OnInit {
   readonly #route = inject(ActivatedRoute);
   readonly #seo = inject(SeoService);
   readonly #locale = inject(LOCALE_ID);
+  protected readonly showLookup = signal(false);
+  // Only the fixed same-site mock page and a registered locale can enter this resource URL.
+  protected readonly lookupSrc = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
+    '/projects/agent-inside/playground/lookup.html?lang=' + resolveDocsLocale(this.#locale),
+  );
   protected readonly playground = playgroundUrl(this.#locale);
   readonly #stars = inject(GitHubStarsService);
   protected readonly formatArticleDate = (date: string): string =>

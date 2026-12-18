@@ -1,6 +1,6 @@
 ---
 title: "定义共享作用域的工具"
-sourceRevision: f2f3c13112d0d8cae3b881452774e052f42c8e2dc9fba9e0ad97f6e6477e9742
+sourceRevision: 4892036d0fdfeaa8c992d11a83de69583ac794308caf450fd9b9328c6473f843
 ---
 
 ## 查询空桌
@@ -179,7 +179,7 @@ export const operations = bindTools(tools);
 
 使用 `ToolContext<Services>` 声明每个处理程序的依赖项。若映射包含库存和定价处理程序，TypeScript 会要求执行上下文提供这两项服务，并将 `allowedTools` 限定为该映射中的键。两条路径都描述 Zod 转换前的输入，并在每次调用时验证一次。即使 MCP 客户端可以依赖默认值，严格的模型模式也可能要求显式提供值。
 
-在模型调用中，如果某个字段在 Zod 尝试处理之前未被声明，那么 `z.object()` 会直接拒绝该字段的处理。这包括嵌套对象以及数组中的字段。对于存在重叠的对象变体，可以使用 `z.discriminatedUnion()` 与字面量或枚举标签一起使用。在普通的 `z.union()` 中，验证器甚至可以强制转换或替换字面量值。如果某个候选分支能够忽略某个字段，那么该调用就会被拒绝。对于故意需要开放的对象，可以使用 `z.looseObject()` 或 `.catchall()`。
+在模型调用中，如果某个字段在 Zod 尝试处理之前未被声明，那么 `z.object()` 会直接拒绝该字段的处理。这包括嵌套对象以及数组中的字段。对于存在重叠的对象变体，可以使用 `z.discriminatedUnion()` 与字面量或枚举标签一起使用。在普通的 `z.union()` 中，验证器甚至可以强制转换或替换字面量值。如果某个候选分支能够忽略某个字段，那么该调用就会被拒绝。对于无标签联合类型，解析结果也必须保留传入的字段。例如，回退逻辑不能将 `[{ booking: "K8" }]` 转为 `["current"]`。如需重命名字段，请在处理函数内完成。如果批次在验证前被拒绝，且无标签联合类型中的对象或数组含有无法核实的字段，智能体会要求用户澄清。对于故意需要开放的对象，可以使用 `z.looseObject()` 或 `.catchall()`。
 
 如果某个操作或提议中包含了一个未明确说明的字段，那么相关人员可以要求进行澄清。在用户提供新的输入之前，系统无法再次尝试执行该操作，也无法删除该字段。对于已明确说明的字段，如果其值不正确，仍然可以在该操作过程中进行修正。
 
@@ -362,7 +362,7 @@ export function inventory(ai: WorkersProviderBinding, gateway: string, currentAc
       reply: (message, details) => ({ message, fields: [], action: null, ...details }),
       guard: {
         fields: { shop: z.string().nullable() },
-        check: ({ shop: requested }, current: Shop) => {
+        check({ shop: requested }, current: Shop) {
           if (requested !== null && requested !== current.name) return 'Select that shop first.';
         },
       },

@@ -1,6 +1,6 @@
 ---
 title: "Définir des outils de même portée"
-sourceRevision: f2f3c13112d0d8cae3b881452774e052f42c8e2dc9fba9e0ad97f6e6477e9742
+sourceRevision: 4892036d0fdfeaa8c992d11a83de69583ac794308caf450fd9b9328c6473f843
 ---
 
 ## Rechercher des tables disponibles
@@ -179,7 +179,7 @@ Passez directement `tools` à `createAgent({ model, tools })` ou `createMcpServe
 
 Utilisez `ToolContext<Services>` pour déclarer les dépendances de chaque gestionnaire. Pour une carte avec des gestionnaires d'inventaire et de prix, TypeScript nécessite les deux services sur le contexte d'exécution et limite `allowedTools` aux clés de cette carte. Les deux chemins décrivent l'entrée avant Zod transforme et valide une fois par invocation.
 
-Pour les appels de modèles, une simple `z.object()` rejette les champs non déclarés avant que Zod puisse les enlever, y compris les champs sur les objets imbriqués et les éléments de tableau. Utilisez `z.discriminatedUnion()` avec une balise littérale ou enum pour les variantes d'objets qui se chevauchent. Dans un `z.union()`, un validateur peut forcer ou remplacer même une valeur littérale. Un appel est rejeté si une branche candidate peut jeter un champ fourni. Utilisez `z.looseObject()` ou `.catchall()` pour des objets ouverts intentionnellement.
+Pour les appels de modèles, une simple `z.object()` rejette les champs non déclarés avant que Zod puisse les enlever, y compris les champs sur les objets imbriqués et les éléments de tableau. Utilisez `z.discriminatedUnion()` avec une balise littérale ou enum pour les variantes d'objets qui se chevauchent. Dans un `z.union()`, un validateur peut forcer ou remplacer même une valeur littérale. Un appel est rejeté si une branche candidate peut jeter un champ fourni. Pour les unions sans discriminant, le résultat de l’analyse doit aussi conserver les champs fournis. Une valeur de repli ne peut donc pas transformer `[{ booking: "K8" }]` en `["current"]`. Renommez les champs dans le gestionnaire. Si un lot est rejeté avant validation et qu’une union sans discriminant contient un objet ou un tableau dont les champs sont invérifiables, l’agent demande des précisions. Utilisez `z.looseObject()` ou `.catchall()` pour des objets ouverts intentionnellement.
 
 Si une action ou une proposition comporte un champ non déclaré, l'agent peut demander des éclaircissements. Il ne peut pas réessayer l'opération en laissant ce champ jusqu'à ce que l'utilisateur fournisse une nouvelle entrée. Une recherche ou une valeur incorrecte pour un champ déclaré peut encore être corrigée dans le tour.
 
@@ -362,7 +362,7 @@ export function inventory(ai: WorkersProviderBinding, gateway: string, currentAc
       reply: (message, details) => ({ message, fields: [], action: null, ...details }),
       guard: {
         fields: { shop: z.string().nullable() },
-        check: ({ shop: requested }, current: Shop) => {
+        check({ shop: requested }, current: Shop) {
           if (requested !== null && requested !== current.name) return 'Select that shop first.';
         },
       },

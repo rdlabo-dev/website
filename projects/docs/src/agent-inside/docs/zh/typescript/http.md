@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
+sourceRevision: c5654c8be933bfc40ad1051e5b66a962641c850d29052c7ff4cb35fe0d56ea9d
 ---
 
 允许员工从应用中查询库存。将每个请求绑定到调用者有权访问的餐厅。
@@ -192,7 +192,7 @@ return assistant.handle(request, {
 });
 ```
 
-默认的POST请求体为`{ message }`。当主机已经解析并验证了自定义请求后，将`{ message: validatedText }`传递给`handle`。该请求信号会在整个流程中传递。对于程序级的调用，`ask(question, signal?)`会返回`{ reply, checkpoint, usage }`。回复可以是表示拒绝或失败的响应。
+默认的POST请求体为`{ message }`。当主机已经解析并验证了自定义请求后，将`{ message: validatedText }`传递给`handle`。该请求信号会在整个流程中传递。对于程序级的调用，`assistant.run(question, { signal })`会返回`{ reply, checkpoint, usage }`。回复可以是表示拒绝或失败的响应。
 
 当请求明确指定偏好`text/event-stream`时，`assistant.handle`会选择SSE作为结果。否则，它将返回JSON。明确的`stream`选项会覆盖协商结果。数据流会输出`progress`，随后是`reply`或`error`。每个`progress`事件都包含一个JSON对象，该对象包含字符串`stage`以及可选的字符串`detail`，例如`{"stage":"interpret"}`。如果不存在详细信息，则自定义SSE客户端应继续解码JSON。请先升级服务器。新客户端需要JSON，而旧服务器则拒绝接受纯文本形式的进度信息。如果在收到进度信息之前就拒绝请求，那么客户端将保持其HTTP状态，并且仍然保留JSON内容。
 

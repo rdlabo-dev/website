@@ -1,6 +1,6 @@
 ---
 title: "Uso y coste"
-sourceRevision: 0c211886a6bc934b3acfae84e71aeb9695133cb73bd81278181b9c861a9c6151
+sourceRevision: 667a16bcf96315e9f6adffa7bf4e183ca0b076e2591d95bae580f10ded41d35d
 ---
 
 ¿Cuántos tokens consume una respuesta? Una consulta de disponibilidad puede requerir varias llamadas al modelo. Fija un presupuesto para todo el turno e incluye tanto la revisión como la generación. Para medir el coste adicional de la misma tarea, [compara las llamadas al modelo y la latencia con AI SDK](../../eval/README.md#compare-with-ai-sdk).
@@ -95,7 +95,7 @@ En una conversación gestionada, `reserve` devuelve `{ reply: Response }` para r
 
 En los agentes de texto, las excepciones de herramientas y los fallos de almacenamiento devuelven un [RunResult](api.md#completion-and-recovery) fallido. El resultado conserva el consumo observado y el saldo si la liquidación lo devolvió. Si la liquidación falla, el saldo queda indeterminado. Concilia los datos con la cuenta antes de reintentar. Si el transporte falla antes de notificar el consumo, pueden quedar cargos sin determinar. El host gestiona las reservas de cuota, la persistencia y la liquidación.
 
-En los casos de turnos estructurados, `estimateStructuredTokens(firstQuery, { memory, maxOutputTokens, maxSteps })` estima un límite temporal para las solicitudes concurrentes. Se utiliza el límite de pasos configurado, y también se tiene en cuenta un resumen planificado. Se debe utilizar el valor reportado en `usage` en `settle` para calcular los costos reales. La estimación no impone un límite fijo en cuanto al número de tokens utilizados.
+En los turnos estructurados, el asistente estima internamente la reserva temporal para solicitudes simultáneas según el límite de pasos y el resumen previsto. Para los cargos reales, usa el valor de `usage` comunicado en `settle`. La estimación no impone un límite estricto de tokens.
 
 Para un almacén transaccional, elige la función auxiliar de reserva correspondiente al tipo de turno. El punto de entrada raíz requiere `reservedTokens({ store, scope, period, limitTokens, maxTurnTokens })`. El asistente gestionado reserva el máximo por turno. Con `reservedResponseTokens` de `/structured`, el valor predeterminado de `maxOutputTokens` es 2400, igual que el de `workersProvider`. El entorno de ejecución estima cada turno en función del texto de entrada, las herramientas y el límite de salida. Ambas API vinculan `store.reserve(scope, period, estimate, limit)` y `store.settle(scope, period, id, tokens)` a la misma reserva. El almacén devuelve el identificador reservado o un estado que indica que está ocupado o se ha alcanzado el límite. Para incluir el informe de tokens en la respuesta, devuelve `{ usedTokens }` desde `settle` con el total acumulado de la misma transacción. Devolver `void` mantiene el saldo privado. El host gestiona el calendario, la seguridad de las transacciones y la caducidad de las reservas abandonadas.
 

@@ -237,6 +237,15 @@ const eslintRulePages = eslintRuleNames.map((ruleName) =>
   }),
 );
 
+const agentInsideUpdatedAt = {
+  en: '2026-12-18',
+  ja: '2026-12-18',
+  fr: '2026-12-18',
+  de: '2026-12-18',
+  es: '2026-12-18',
+  zh: '2026-12-18',
+} as const;
+
 export const projectDefinitions: readonly ProjectDefinition[] = [
   {
     hostedUrl: 'https://webview-native-ui.com/projects/webview-native-ui-engine',
@@ -285,7 +294,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '/docs/typescript-screen',
       'typescript/usage.md#usage-and-cost': '/docs/typescript-usage',
     },
-    englishDocsRef: '68ece5524c6bd95062dfa792d58ed1ec4c67f9af',
+    englishDocsRef: 'c852d5b6b16d50130dcbdbfd4deef2a5350f547e',
     entryGuideSlugs: ['typescript', 'python', 'sdk-differences'],
     category: 'developer-tools',
     icon: 'server',
@@ -349,6 +358,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/tools.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Model providers',
@@ -446,7 +456,9 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'TypeScript',
         'TypeScript',
       ),
-      page('HTTP', 'HTTP', 'typescript-http', 'typescript/http.md', 'TypeScript', 'TypeScript'),
+      page('HTTP', 'HTTP', 'typescript-http', 'typescript/http.md', 'TypeScript', 'TypeScript', {
+        updatedAt: agentInsideUpdatedAt,
+      }),
       page(
         'Execution and recovery',
         '実行と復旧',
@@ -478,6 +490,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/usage.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Tool migration',
@@ -486,7 +499,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/tool-migration.md',
         'TypeScript',
         'TypeScript',
-        { headingAliases: { 'upgrade-order-from-010': 'upgrade-order-from-0.1.0' } },
+        {
+          updatedAt: agentInsideUpdatedAt,
+          headingAliases: { 'upgrade-order-from-010': 'upgrade-order-from-0.1.0' },
+        },
       ),
       page(
         'Screen actions',
@@ -546,6 +562,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'python/confirmation.md',
         'Python',
         'Python',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page('Examples', '実行例', 'python-examples', 'python/examples.md', 'Python', 'Python'),
       page('Agent API', 'Agent API', 'python-api', 'python/api.md', 'Python', 'Python', {

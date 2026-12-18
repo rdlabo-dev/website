@@ -1,6 +1,6 @@
 ---
 title: "Consommation et coût"
-sourceRevision: 0c211886a6bc934b3acfae84e71aeb9695133cb73bd81278181b9c861a9c6151
+sourceRevision: 667a16bcf96315e9f6adffa7bf4e183ca0b076e2591d95bae580f10ded41d35d
 ---
 
 Combien de tokens une réponse a-t-elle consommés ? Une seule vérification de disponibilité peut nécessiter plusieurs appels au modèle. Fixez un budget pour l’ensemble du tour et tenez compte de la vérification comme de la génération. Pour mesurer le surcoût d’une même tâche, [comparez le nombre d’appels au modèle et la latence avec AI SDK](../../eval/README.md#compare-with-ai-sdk).
@@ -94,7 +94,7 @@ Pour une conversation gérée, `reserve` retourne soit `{ reply: Response }` à 
 
 Pour les agents de texte, les exceptions d'outils et les défaillances de stockage renvoient un [RunResult](api.md#completion-and-recovery) échoué. Le résultat conserve l'utilisation observée et le solde si le règlement en est retourné un. Un règlement échoué laisse le solde inconnu. Réconcilier avec le compte avant de reessayer. Un transport qui échoue avant de signaler l'utilisation peut laisser certaines charges inconnues.
 
-Pour les tours structurés, `estimateStructuredTokens(firstQuery, { memory, maxOutputTokens, maxSteps })` estime une allocation temporaire pour les demandes concurrentes. Il utilise la limite d'étape configurée et rend compte d'un résumé prévu. Utilisez la `usage` rapportée dans `settle` pour les frais réels. L'estimation n'impose pas un plafond de jeton dur.
+Pour les tours structurés, l’assistant estime en interne la réserve temporaire des requêtes simultanées en tenant compte de la limite d’étapes et du résumé prévu. Pour la facturation réelle, utilisez `usage` signalé dans `settle`. Cette estimation n’impose aucun plafond strict de tokens.
 
 Pour un stockage transactionnel, choisissez l'aide à la réservation qui correspond au type de tour. L'entrée racine nécessite `reservedTokens({ store, scope, period, limitTokens, maxTurnTokens })`. L'assistant géré réserve le plafond par tour. Avec `reservedResponseTokens` de `/structured`, `maxOutputTokens` par défaut à 2.400, correspondant à `workersProvider`. L'exécution estime chaque tour en utilisant l'invite, les outils et la limite de sortie. Les deux API relient `store.reserve(scope, period, estimate, limit)` et `store.settle(scope, period, id, tokens)` à la même réservation. Le magasin renvoie un ID réservé ou un statut occupé ou limite. Retourne `{ usedTokens }` de `settle` avec le total cumulatif de la même transaction pour inclure le rapport de jeton dans la réponse. Retourner `void` garde le solde privé. L'hôte possède le calendrier, la sécurité de la transaction et l'expiration des cales abandonnées.
 

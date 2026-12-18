@@ -17,7 +17,7 @@ Ask “A table for four tonight?” in chat and over MCP. Both call the same loo
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach 68ece5524c6bd95062dfa792d58ed1ec4c67f9af
+git checkout --detach c852d5b6b16d50130dcbdbfd4deef2a5350f547e
 ```
 
 Run from the repository root.

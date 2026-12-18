@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: c27b927730c2a02d8cc827fbc0dbcd9dee18b091571607dc2111f2d6d6e1d09c
+sourceRevision: c5654c8be933bfc40ad1051e5b66a962641c850d29052c7ff4cb35fe0d56ea9d
 ---
 
 Permite que el personal consulte las existencias desde la aplicación. Vincula cada solicitud al restaurante al que tenga acceso el solicitante.
@@ -192,7 +192,7 @@ return assistant.handle(request, {
 });
 ```
 
-El cuerpo de la solicitud POST por defecto es `{ message }`. Cuando un host ya ha procesado y validado una solicitud personalizada, se pasa `{ message: validatedText }` a `handle`. La señal de la solicitud se propaga por todo el sistema. En los casos de llamadas programáticas, `ask(question, signal?)` devuelve `{ reply, checkpoint, usage }`. La respuesta puede ser una Respuesta de rechazo o de fallo.
+El cuerpo de la solicitud POST por defecto es `{ message }`. Cuando un host ya ha procesado y validado una solicitud personalizada, se pasa `{ message: validatedText }` a `handle`. La señal de la solicitud se propaga por todo el sistema. En los casos de llamadas programáticas, `assistant.run(question, { signal })` devuelve `{ reply, checkpoint, usage }`. La respuesta puede ser una Respuesta de rechazo o de fallo.
 
 `assistant.handle` selecciona SSE si la solicitud indica una preferencia explícita por `text/event-stream`. En caso contrario, devuelve JSON. Una opción `stream` explícita prevalece sobre la negociación. El flujo emite `progress` seguido de `reply` o `error`. Cada evento `progress` contiene un objeto JSON con una cadena `stage` y otra cadena opcional `detail`, por ejemplo, `{"stage":"interpret"}`. Los clientes personalizados de SSE deben descodificar JSON aunque no haya detalles. Actualiza primero el servidor. El nuevo cliente requiere JSON y rechaza el progreso en texto plano de servidores anteriores. Un rechazo anterior al primer evento de progreso conserva su estado HTTP y el cuerpo JSON.
 

@@ -1,6 +1,6 @@
 ---
 title: "Migrer vers le contrat unifié des outils"
-sourceRevision: 4d13c271c855f4c4793ca36ca916928564a6311a0dc346c2f040f07da3c95978
+sourceRevision: 74ab4e3158db314f7ec19da957c3686bf4ff5ee9ef79e05412c524d809f8f865
 ---
 
 Si vous avez conservé des conversations ou des approbations en attente de la version 0.1.0, suivez [l’ordre de mise à niveau](#upgrade-order-from-010) avant de déployer de nouveaux outils.
@@ -9,13 +9,17 @@ Si vous avez conservé des conversations ou des approbations en attente de la ve
 
 Mettez à niveau les paquets Agent Inside ensemble et utilisez Node.js 22 ou plus tard. Mettez à jour votre [Importations de Core](#core-imports) et remplacez le [Module NestJS](#nestjs) si vous l'utilisez.
 
+Utilisez `createAgent` du module racine pour toutes les connexions aux modèles. Si vous l’importiez depuis `@agent-inside/core/ai-sdk`, gardez-y uniquement la connexion et passez `model: aiSdk(languageModel)`. Remplacez `createAgentHandler` par [l’option request](screen.md) et `createStructuredAgent({ provider, models, tools })` de `/structured` par `createAgent({ model: provider, models, tools, replies: {} })`. Déplacez les [paramètres de réponse](structured.md) dans `replies`. Utilisez `typeof agent` à la place de `StructuredAgent`. Sur l’agent configuré avec `replies`, remplacez `assistant.ask(question, signal)` par `agent.run(question, { signal })`.
+
+Importez `ToolKind` et `tool` de `@agent-inside/core`. Remplacez les TypeScript littérales `'read'`, `'action'` et `'proposal'` par `ToolKind.Read`, `ToolKind.Action` et `ToolKind.Proposal`. Les valeurs sérialisées sont inchangées.
+
 Supprimez `handleAgent` et sa fonction de rappel. Dans la route HTTP authentifiée, renvoyez `(await agent.run(request, options)).toResponse()` pour JSON ou `agent.runStreamed(request, options).toResponse()` pour SSE. Conservez les droits, le contexte et le propriétaire du fil dans les options fournies par le serveur. Consultez [HTTP](http.md) pour les mises à jour de session et la gestion des erreurs.
 
 Le [Examen du modèle](api.md#model-review) par défaut reste `all`. Choisir les feuilles `writes` ou `off` nécessite des approbations humaines en place. Vérifiez les entrées d'outils imbriquées pour les clés supplémentaires que Zod a précédemment jetées. Déclarez explicitement les champs acceptés et conservez les identifiants propriétaires d'applications dans leur contexte.
 
 ## Incompatibilités avec la version 0.1.0
 
-Chat, plans structurés et MCP partagent maintenant un [contrat d'outil](../tool-contract.md). Importez `ToolKind` et `tool` de `@agent-inside/core`. Remplacez les TypeScript littérales `'read'`, `'action'` et `'proposal'` par `ToolKind.Read`, `ToolKind.Action` et `ToolKind.Proposal`. Les valeurs sérialisées sont inchangées. Choisissez une politique d'approbation explicite pour chaque action.
+Chat, plans structurés et MCP partagent maintenant un [contrat d'outil](../tool-contract.md). Choisissez une politique d'approbation explicite pour chaque action.
 
 Pour l'enregistrement direct, changez `createAgent({ provider, tools })` en `createAgent({ model: provider, tools })`. L'instance de fournisseur existante peut être réutilisée.
 

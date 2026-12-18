@@ -1,6 +1,6 @@
 ---
 title: "Auf den einheitlichen Tool-Vertrag umstellen"
-sourceRevision: 4d13c271c855f4c4793ca36ca916928564a6311a0dc346c2f040f07da3c95978
+sourceRevision: 74ab4e3158db314f7ec19da957c3686bf4ff5ee9ef79e05412c524d809f8f865
 ---
 
 Wenn Sie Gespräche haben oder Genehmigungen ab 0.1.0 ausstehen, beginnen Sie mit dem [Upgrade-Reihenfolge](#upgrade-order-from-010), bevor Sie neue Tools bereitstellen.
@@ -9,13 +9,17 @@ Wenn Sie Gespräche haben oder Genehmigungen ab 0.1.0 ausstehen, beginnen Sie mi
 
 Aktualisieren Sie die Agent Inside-Pakete zusammen und verwenden Sie Node.js 22 oder höher. Aktualisieren Sie Ihren [Core-Importe](#core-imports) und ersetzen Sie den [NestJS-Modul](#nestjs), wenn Sie ihn verwenden.
 
+Verwenden Sie für alle Modellverbindungen `createAgent` aus dem Hauptmodul. Falls Sie es aus `@agent-inside/core/ai-sdk` importiert haben, beziehen Sie dort nur noch die Verbindung und übergeben Sie `model: aiSdk(languageModel)`. Ersetzen Sie `createAgentHandler` durch die [Option request](screen.md) und `createStructuredAgent({ provider, models, tools })` aus `/structured` durch `createAgent({ model: provider, models, tools, replies: {} })`. Verschieben Sie die [Antwortoptionen](structured.md) nach `replies`. Verwenden Sie `typeof agent` anstelle von `StructuredAgent`. Ersetzen Sie beim Agenten mit `replies` `assistant.ask(question, signal)` durch `agent.run(question, { signal })`.
+
+Importieren Sie `ToolKind` und `tool` aus `@agent-inside/core`. Ersetzen Sie die TypeScript-Literale `'read'`, `'action'` und `'proposal'` durch `ToolKind.Read`, `ToolKind.Action` und `ToolKind.Proposal`. Die serialisierten Werte sind unverändert.
+
 Entfernen Sie `handleAgent` und seinen Callback. Geben Sie auf Ihrer authentifizierten HTTP-Route `(await agent.run(request, options)).toResponse()` für JSON oder `agent.runStreamed(request, options).toResponse()` für SSE zurück. Bewahren Sie Berechtigungen, Kontext- und Thread-Besitz in von Servern bereitgestellten Optionen auf. Siehe [HTTP](http.md) für Sitzungsaktualisierungen und Fehlerbehandlung.
 
 Der Standard [Modellüberprüfung](api.md#model-review) bleibt `all`. Die Wahl von `writes` oder `off` Blättern erforderte menschliche Zulassungen. Überprüfen Sie verschachtelte Werkzeugeingaben auf zusätzliche Schlüssel, die Zod zuvor verworfen hat. Deklarieren Sie akzeptierte Felder ausdrücklich und behalten Sie app-eigene Identifikatoren im Kontext.
 
 ## Inkompatible Änderungen seit 0.1.0
 
-Chat, strukturierte Pläne und MCP teilen sich jetzt einen [Werkzeugvertrag](../tool-contract.md). Importieren Sie `ToolKind` und `tool` aus `@agent-inside/core`. Ersetzen Sie die TypeScript-Literale `'read'`, `'action'` und `'proposal'` durch `ToolKind.Read`, `ToolKind.Action` und `ToolKind.Proposal`. Die serialisierten Werte sind unverändert. Wählen Sie eine explizite Genehmigungsrichtlinie für jede Aktion.
+Chat, strukturierte Pläne und MCP teilen sich jetzt einen [Werkzeugvertrag](../tool-contract.md). Wählen Sie eine explizite Genehmigungsrichtlinie für jede Aktion.
 
 Für die direkte Registrierung ändern Sie `createAgent({ provider, tools })` in `createAgent({ model: provider, tools })`. Die bestehende Provider-Instanz kann wiederverwendet werden.
 

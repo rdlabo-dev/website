@@ -1,36 +1,33 @@
 ---
 title: "Python Agent API"
-sourceRevision: cdf7d02809a5397b2a84f29dd19529a1e6d6d0cb5cfb80ef0df93f2035b748ba
+sourceRevision: 0080293febec8005b16fd6ddc8f55d19016a97f1b9d6c958a3fd89857f33f663
 ---
 
-実行できるサンプルは[空席検索](README.md#ask-about-a-table)をご覧ください。
+実行例は[空席検索](README.md#ask-about-a-table)、公開されているインポートの一覧は[自動生成された API 索引](reference.md)をご覧ください。
 
 ## Agent
 
 ```python
 from agent_inside import Agent
 
-agent = Agent(model, reviewer=None, tools=(), actions=(), proposals=(),
-              approve=None, contract_version=None, enabled=None, storage=None)
+agent = Agent(model, tools=(),
+              approve=None, contract_version=None)
 ```
 
-位置引数にできるのは `model` だけです。[Chat Completions モデル](providers/README.md) または [独自のプロバイダー](providers/README.md#implement-the-provider) を渡してください。既定ではモデルが提案をレビューします。別のプロバイダーを使う場合は `reviewer` を渡します。`Agent(None)` は推論せずにジャーナルから処理を再開し、生成が必要な場合は `TypeError` を送出します。
+位置引数にできるのは `model` だけです。[Chat Completions モデル](providers/README.md)または[独自のプロバイダー](providers/README.md#implement-the-provider)を渡します。プロバイダーの `review` メソッドが提案を検証します。`Agent(None)` は推論なしでジャーナルから再開でき、生成が必要な場合は `TypeError` を送出します。
 
-- `tools` に[読み取り関数](tools.md)を登録します。各関数を呼び出し元が利用できるサービスに紐付けてください。
-- `enabled(name, context)` は同期でも非同期でも構いません。ツールを公開して実行を許可するにはリテラルの `True` を返します。個々のレコードへのアクセス権はハンドラーで確認してください。
-- `actions` に書き込み、`proposals` に[下書き](tools.md#draft-a-change)を登録します。すべてのコレクションを通じて名前は一意にしてください。
-- `storage` でホスト側のロックを使う[永続スレッド](conversations.md#recover-after-a-restart)を有効にします。
+- `tools` に[読み取り関数](tools.md)、書き込み、下書きをまとめて登録します。それぞれを呼び出し元が利用できるサービスに紐付けます。
+- `@tool` に `enabled` を設定します。述語は非公開コンテキストを受け取り、同期・非同期のどちらでも構いません。ツールの公開と呼び出しを許可するにはリテラルの `True` を返します。個々のレコードへのアクセス権はハンドラーで確認してください。
+- 通常の関数は読み取りです。書き込みには `@tool(kind=ToolKind.ACTION)`、[下書き](tools.md#draft-a-change)には `@tool(kind=ToolKind.PROPOSAL)` を付けます。名前は重複できません。
+- `agent.threads(store)` はホスト側のロックを使った[永続スレッド](conversations.md#recover-after-a-restart)用の新しいエージェントを返します。
 - バージョン管理のない書き込みは `approve(name, args)` が `True` を返した場合だけ実行できます。
 - `contract_version` に空でない文字列を指定すると、すべてのアクションがキーワード専用引数 `expected_version` を受け取ります。[`approve(pending)` とジャーナル](confirmation.md) を使ってプレビューの内容が完全に一致することを確認します。
-
-## authorized_tools
-
-`authorized_tools(requirements, *, current, scopes)` は、呼び出し可能なオブジェクトと空でない権限リストを対応付けたマップから関数を選択します。呼び出し元は、現在の所属先と認証情報のスコープの両方で、必要な権限をすべて持つ必要があります。結果を `Agent(..., tools=...)` または [MCP サーバー](mcp.md) に使用します。
 
 ## Agent.run
 
 ```python
-result = await agent.run(question, context=None, output=None, max_steps=5, routing=None, max_tokens=None,
+result = await agent.run(question, context=None, instructions=None, output=None,
+                         max_steps=None, max_tokens=None,
                          journal=None, prior=(), max_parallel_reads=None,
                          steering=None, operation=None, budget=None,
                          on_event=None, run_id=None)
@@ -38,16 +35,23 @@ result = await agent.run(question, context=None, output=None, max_steps=5, routi
 
 質問はテキストで渡します。それ以外はすべてキーワード専用引数です。
 
-| オプション | 目的 |
+| オプション | 用途 |
 | --- | --- |
-| `context` | 今回の実行で使うホストのサービスです。ツール、プレビュー、承認コールバックのキーワード専用引数 `context` がこの値を受け取ります。 |
-| `output` | モデルの最終回答に適用する[公開用の結果の型](tools.md#validate-a-read-result)です。 |
-| `prior` | この会話の過去の `(question, answer)` の組を渡します。 |
-| `max_steps`, `max_tokens`, `max_parallel_reads` | ステップ数、トークン使用量、同時読み取り数を制限します。トークンを計上するには使用量を計測できるプロバイダーが必要です。 |
-| `routing`, `steering` | モデル選択を設定するか、実行中に訂正を渡します。[バインディングのプロトコル](../../runtime/README.md#use-the-installed-python-wheel)を参照してください。 |
-| `operation`, `journal` | 同じ操作 ID とジャーナルを再利用して[失われた応答を復元](../../runtime/README.md#recover-a-lost-write-response)します。 |
-| `budget` | [アプリケーションのアカウント](../../runtime/README.md#reserve-and-settle-a-private-test-account)に対する料金を予約し、精算します。 |
-| `on_event`, `run_id` | 進捗を監視し、イベントを関連付けます。実行 ID は個々の呼び出しを識別します。書き込みの復旧には `operation` を使います。 |
+| `context` | 今回の実行に使うホストサービス。ツール、プレビュー、承認コールバックのキーワード専用引数 `context` がこの値を受け取ります。 |
+| `instructions` | このターンの生成とレビューに限って使う信頼できる指示。非公開サービスは `context` に保持します。 |
+| `output` | モデルの最終回答の[公開結果型](tools.md#validate-a-read-result)。 |
+| `prior` | 会話の以前の `(question, answer)` ペアを渡します。 |
+| `max_steps`、`max_tokens`、`max_parallel_reads` | ステップ数、トークン使用量、同時読み取り数の制限。トークンの集計には使用量を計測するプロバイダーが必要です。 |
+| `steering` | 実行中に修正を渡します。[バインディングのプロトコル](../../runtime/README.md#use-the-installed-python-wheel)を参照してください。 |
+| `operation`、`journal` | 同じ操作 ID とジャーナルを再利用して[失われた応答を復旧](../../runtime/README.md#recover-a-lost-write-response)します。 |
+| `budget` | [アプリケーションのアカウント](../../runtime/README.md#reserve-and-settle-a-private-test-account)に対して料金を予約し、精算します。 |
+| `on_event`、`run_id` | 進捗を監視し、イベントを関連付けます。実行 ID は個々の呼び出しを識別します。書き込みの復旧には `operation` を使います。 |
+
+既定では 1 ターンに下書き、修正、通信の再試行を含めて 5 回まで生成を試みます。`max_steps=0` にするとモデルの呼び出しを省略します。保存済みの承認処理は引き続き再開できます。最大値は `2**32 - 1` です。
+
+## 並列読み取り
+
+モデルの 1 ステップで許可する読み取りは既定で 1 件です。従来の既定値の 2 件に依存していた場合は `agent.run()` に `max_parallel_reads=2` を渡します。サービスが処理できる範囲で `2**53 - 1` 以下の正の整数を選びます。並列実行できるのは互いに独立した読み取りだけです。ランタイムは呼び出し前にバッチ全体を検査します。上限を超えると 1 ステップを消費し、何も実行しません。
 
 ## 構造化された回答
 
@@ -67,15 +71,15 @@ async def inventory_card(agent, shop):
 
 完了した回答を後続のターンに引き継ぐには[スレッド](conversations.md)を使います。
 
-## Agent.stream
+## Agent.run_streamed
 
-`async for event in agent.stream(question, **options)` で反復処理します。`on_event` を除き、`run` と同じオプションを使います。最終的な `event["result"]` を含むのは `run.completed` だけです。イテレーターを閉じると未完了の処理がキャンセルされます。[進捗の例](providers/README.md#progress-and-independent-review)を参照してください。
+`async for event in agent.run_streamed(question, **options)` で反復します。`on_event` を除き `run` と同じオプションを使います。最終的な `event["result"]` が含まれるのは `run.completed` だけです。イテレーターを閉じると未完了の処理はキャンセルされます。[進捗の例](providers/README.md#progress-and-independent-review)をご覧ください。
 
 ## Agent.handle
 
 Starlette をインストールし、認証済みの POST ルートから `await agent.handle(request, context=shop)` を返します。リクエストには文字列の `message` だけを含む JSON オブジェクトを送信します。アダプターは 1 MiB を超える本文や余分なフィールドを拒否します。SSE を使うには `Accept: text/event-stream` を指定します。回答が含まれるのは最後のイベントだけです。
 
-型付きの結果を返すには、`output` と、公開する内容を選んで辞書を返す同期関数 `serialize` を指定します。[在庫の例](../../examples/python/screen.py)では、どちらの形式でも同じ在庫カードを表示します。下書きを表示する場合、すべての引数を公開できるときに限り `serialize_proposal=lambda draft: draft["args"]` を渡します。それ以外の場合はフィールドを個別に選んでください。既定では下書きの値はサーバーの外に送信されません。認証、レート制限、アプリ固有のリクエスト解析はホスト側が担います。独自のリクエスト本文を扱う場合は `run` または `stream` を直接使ってください。
+型付きの結果には `output` と、公開用の辞書を選ぶ同期関数 `serialize` を指定します。[在庫の例](../../examples/python/screen.py)では両形式で同じ在庫カードを表示します。下書きを表示する際、すべての引数が公開可能な場合に限り `serialize_proposal=lambda draft: draft["args"]` を渡します。それ以外は個別にフィールドを選択します。既定では下書きの値はサーバーの外に出ません。認証、レート制限、アプリ固有のリクエスト解析はホストが担います。独自のリクエスト本文には `run` または `run_streamed` を直接使います。
 
 ## 実行結果
 

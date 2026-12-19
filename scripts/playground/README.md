@@ -38,3 +38,11 @@ The build records the three Restaurant replies using the upstream Mock model.
 The frame contains the recorded answers and localized labels. It has no key
 input and its content security policy forbids network connections. Mobile
 visitors use the standalone app.
+
+## SDK references
+
+The Playground build also renders the pinned Python and TypeScript API indexes
+and TypeDoc pages under `/projects/agent-inside/reference/`. These generated
+files share the original English SDK comments across locales. The translated
+guides link to them through `sourceLinkAliases`. The build checks the staged
+Python modules, reference links and fragment IDs before deployment.

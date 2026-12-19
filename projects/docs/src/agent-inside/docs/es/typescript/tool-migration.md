@@ -1,6 +1,6 @@
 ---
 title: "Migrar al contrato unificado de herramientas"
-sourceRevision: 74ab4e3158db314f7ec19da957c3686bf4ff5ee9ef79e05412c524d809f8f865
+sourceRevision: 5e701f6555edaecda054be642ad9bd5886a3387c9a35fee3ade20b8c5fda518e
 ---
 
 Si conservas conversaciones o aprobaciones pendientes de la versión 0.1.0, revisa el [orden de actualización](#upgrade-order-from-010) antes de desplegar las nuevas herramientas.
@@ -9,17 +9,17 @@ Si conservas conversaciones o aprobaciones pendientes de la versión 0.1.0, revi
 
 Actualiza los paquetes de Agent Inside juntos y usa Node.js 22 o posterior. Actualiza [importaciones de Core](#core-imports) y sustituye [NestJS módulo](#nestjs) si lo utilizas.
 
-Usa `createAgent` del módulo raíz para todas las conexiones a modelos. Si lo importabas desde `@agent-inside/core/ai-sdk`, conserva allí solo la conexión y pasa `model: aiSdk(languageModel)`. Sustituye `createAgentHandler` por [la opción request](screen.md) y `createStructuredAgent({ provider, models, tools })` de `/structured` por `createAgent({ model: provider, models, tools, replies: {} })`. Mueve los [ajustes de respuesta](structured.md) a `replies`. Usa `typeof agent` en lugar de `StructuredAgent`. En el agente configurado con `replies`, sustituye `assistant.ask(question, signal)` por `agent.run(question, { signal })`.
+Usa `createAgent` de la raíz para todas las conexiones de modelos. Si lo importabas desde `@agent-inside/core/ai-sdk`, conserva allí solo la conexión y pasa `model: aiSdk(languageModel)`. Sustituye `createAgentHandler` y `createStructuredAgent` por `createAgent({ model, tools })`. Usa `typeof agent` para el resultado. Sustituye `assistant.ask(question, signal)` por `agent.run(question, { signal })`.
 
 Importe `ToolKind` y `tool` desde `@agent-inside/core`. Reemplace los literales TypeScript, `'read'`, `'action'` y `'proposal'` por `ToolKind.Read`, `ToolKind.Action` y `ToolKind.Proposal`. Los valores serializados no cambian.
 
 Elimine `handleAgent` y su callback. En su ruta autenticada HTTP, devuelva `(await agent.run(request, options)).toResponse()` para JSON o `agent.runStreamed(request, options).toResponse()` para SSE. Mantenga las permisos, el contexto y la propiedad de hilo en las opciones proporcionadas por el servidor. Consulte [HTTP](http.md) para obtener información sobre las actualizaciones de sesión y el manejo de errores.
 
-El valor predeterminado [revisión del modelo](api.md#model-review) sigue siendo `all`. Al elegir `writes` o `off`, se mantienen los permisos necesarios para el proceso. Verifique los campos relacionados con las herramientas para detectar cualquier clave adicional que haya sido descartada anteriormente por Zod. Declare explícitamente los campos que son aceptados, y mantenga los identificadores propiedad de la aplicación en el contexto.
+Core aplica [revisión del modelo](api.md#model-review) y conserva las aprobaciones humanas obligatorias. Revisa las entradas anidadas en busca de claves adicionales que Zod descartaba. Declara explícitamente los campos permitidos y mantén los identificadores de la aplicación en el contexto.
 
 ## Cambios incompatibles desde 0.1.0
 
-El chat, los planes estructurados y MCP ahora comparten un único [Contrato de herramienta](../tool-contract.md). Seleccione una política de aprobación explícita para cada acción.
+Chat, respuestas tipadas y MCP comparten ahora un [contrato de herramientas](../tool-contract.md). Conserva las políticas de aprobación existentes. Quitar `approval` de una acción con vista previa muestra esta en el chat y exige aprobación para ejecutar. Revisa cada campo visible antes del cambio.
 
 Para el registro directo, cambie `createAgent({ provider, tools })` a `createAgent({ model: provider, tools })`. La instancia del proveedor existente puede ser reutilizada.
 
@@ -29,11 +29,11 @@ Actualice los paquetes y el código de la aplicación afectados de forma conjunt
 
 ## Importaciones de Core
 
-Importa `tool`, `ToolKind`, `createToolCatalog`, los permisos y los tipos compartidos desde `@agent-inside/core`. Mantén `bindTools`, `guardReads` y `previewOf` en `@agent-inside/core/tools`. Importa `createAgent` y los tipos compartidos de presupuesto, eventos, hilos y uso desde la raíz. Gestiona `null` cuando el proveedor omita el recuento de tokens.
+Importa `tool`, `ToolKind` y los tipos compartidos de `@agent-inside/core`. Conserva `bindTools` en `@agent-inside/core/tools`. Importa `createAgent` y los tipos comunes de presupuesto, eventos, hilos y consumo de la raíz. Gestiona `null` cuando el proveedor omita recuentos de tokens.
 
-Mueva el elemento `scopeGrant` de `@agent-inside/core/access` a `@agent-inside/core`. Actualice también el sistema de autenticación y el elemento Core al mismo tiempo. El sistema de autenticación utiliza las mismas verificaciones de permisos, que son Rust.
+Traslada `scopeGrant` de `@agent-inside/core/access` a `@agent-inside/core`. Actualiza Auth y Core juntos. Auth usa los mismos controles de ámbito en Rust.
 
-La raíz también exporta `readAgentRequest`, `immediateReply`, `ImmediateReply`, `AgentErrorCode`, `agentError` y `errorMessage`. Elimine las importaciones de `/http` y `/errors`.
+La raíz también exporta `readAgentRequest`, `AgentErrorCode`, `agentError` y `errorMessage`. Quita las importaciones de `/http` y `/errors`.
 
 Los puntos de entrada experimentales y `/presentation` han sido eliminados. Utilice `defineProvider` junto con `createAgent({ model })` para una conexión personalizada. Importe `DecisionProvider` y `StructuredTransport` desde `/provider`. Utilice [Respuestas estructuradas](structured.md) para proporcionar datos al propio renderizador. El control de sesiones de nivel básico y el catálogo A2UI no tienen sustitutos públicos.
 
@@ -50,26 +50,56 @@ Defina `INVENTORY_AGENT` una vez, utilizando `Symbol('INVENTORY_AGENT')`. Utilic
 ## Orden de actualización desde 0.1.0
 
 1. Actualiza los clientes de Core y los descodificadores de eventos **Antes de habilitar el nuevo flujo de aprobación.**, aunque ninguna acción tenga título. El cliente 0.1.0 solo conserva el resumen, el identificador de interrupción y la caducidad. Descarta `changes`, `warnings` y `title` sin avisar. Prueba la pantalla de aprobación con una tarifa modificada y una advertencia. Muestra ambas antes de habilitar los botones de decisión. Muestra `title` si está presente y usa el nombre de la herramienta para las llamadas y los permisos. Mantén a los clientes antiguos en la ruta anterior o desactiva las aprobaciones para ellos hasta que puedan mostrar todos los efectos relevantes.
-2. Se deben actualizar los lectores de almacenamiento antes de instalar nuevos dispositivos de escritura. Es necesario que estos dispositivos comprendan `previewVersion: 1` y el alcance del presupuesto de las operaciones y reclamaciones en proceso. Se deben seguir las instrucciones de [El cambio de situación/condiciones](#cut-over-persisted-operations) antes
+2. Actualiza los lectores del almacén antes que los escritores. Deben entender la vista previa completa en `previewJson` y el ámbito presupuestario de operaciones pendientes y reclamaciones. Sigue la [transición](#cut-over-persisted-operations) antes de cambiar herramientas.
 3. Actualíen los paquetes de npm juntos. La autenticación ahora requiere el par correspondiente Core. OpenTelemetry mantiene su configuración actual API. Verifiquen cualquier almacén de autenticación personalizado y código de delegación. Preserven las restricciones de recursos, valúenlas según la membresía actual y rechacen aquellos permisos que no puedan ser implementados. Consulte [Autenticación](../../sdk/typescript/auth/README.md) para obtener información sobre el consentimiento, y OAuth para obtener más detalles sobre có
-4. Comprueba que cada clave de MCP cumpla `^[A-Za-z0-9._-]{1,128}$`. Los nombres distinguen entre mayúsculas y minúsculas. Renombra las claves no válidas a la vez en las llamadas del cliente, las anotaciones de herramientas y las listas de permitidos. Incluye los ocho caracteres de `preview_` en el límite. Conserva los nombres anteriores en los procesos que estén terminando operaciones antiguas. Reutiliza el servidor de MCP entre solicitudes. Revisa el límite predeterminado de 100 llamadas por segundo y [Comportamiento del cable](../../sdk/typescript/mcp/README.md#wire-behavior).
-5. Comprueba adónde pueden enviarse los datos de enrutamiento. El revisor independiente ahora solo revisa. La clasificación usa la conexión principal. Si antes un envoltorio imponía la clasificación explícita, trasládala a `defineProvider({ ...options, decide })`. Consulta [Rutina de envío de comentarios por parte de los revisores](providers/chat-completions.md#migrating-independent-reviewers).
+4. Contrasta cada clave MCP con `^[A-Za-z0-9._-]{1,128}$`. Se distinguen mayúsculas y minúsculas. Renombra claves inválidas a la vez en llamadas del cliente, anotaciones y listas permitidas. Conserva los nombres antiguos en workers que terminan operaciones anteriores. Reutiliza el servidor MCP entre solicitudes. Revisa el límite predeterminado de 100 llamadas por segundo y el [comportamiento del protocolo](../../sdk/typescript/mcp/README.md#wire-behavior).
+5. Verifica adónde pueden enviarse datos de enrutamiento. Mantén niveles y enrutamiento de revisiones en la [conexión](providers/chat-completions.md#migrating-independent-reviewers).
 
 ## Sustituir las API antiguas
 
 | Anteriores API o patrón | Migración |
 | --- | --- |
 | AI SDK `tool()`, `@agent-inside/core/ai-sdk` son `tool()`. Herramientas en bruto: SDK y `fromAiSdkTool()`. | Defina nuevamente al manejar el objeto `tool`, utilizando `@agent-inside/core`. No distribuya el objeto SDK en la definición. |
+| Objetos `ReadTool` manuales para modelos directos | Registra `tool({ kind: ToolKind.Read, description, inputSchema, execute })` de `@agent-inside/core`. Usa la clave del mapa como nombre. Traslada la validación a `inputSchema`. El controlador recibe directamente argumentos analizados. |
 | `defineTool()`, `defineTerminalTool()` | Por favor, envíe un mapa con los nombres de las herramientas de Core a `createAgent`. Coloque los nombres en las correspondientes teclas del mapa. Mantenga los controles de presentación y respuesta estructurada en el host. |
 | `approvedAction(...).approve` | Se asigna al helper una acción de tipo Core. El helper consume un recibo de host de uso único y confiable. Su método de nivel básico ahora se denomina `consume`. |
 | Escribir de forma implícita, sin necesidad de utilizar un manejoador. | Usa `ToolKind.Read`, `ToolKind.Action` o `ToolKind.Proposal` de `@agent-inside/core`. Las propuestas no tienen controlador y nunca se ejecutan. |
 | `ServerTool`, SDK `ToolExecutionOptions` | Infiere el tipo de herramienta registrada. Usa `ToolContext<Services>` para lecturas, políticas y vistas previas, y `ActionContext<Services>` para escrituras. |
-| `toolContext(options)`, `experimental_context`, `toolProgress(options)` | Utilice `options.context` y `await options.progress?.(stage, detail)`. Avance hacia `options.abortSignal`. Utilice `options.toolCallId` para el seguimiento. |
+| `toolContext(options)`, `experimental_context`, `toolProgress(options)` | Usa `options.context`, reenvía `options.abortSignal` y rastrea `options.toolCallId`. Usa `runStreamed()` para eventos de etapas y herramientas. Solo un invocador personalizado de `bindTools()` puede proporcionar `options.progress`. |
 | SDK `messages` | Solo se deben pasar los datos confiables que son necesarios para la operación, a través del contexto de la aplicación. |
 | `toAiSdkTools()` | Entregue el mapa directamente al agente. Para un adaptador de protocolo personalizado, utilice `bindTools` desde la subcarpeta de herramientas. |
-| `needsApproval`, `approve()`, `Confirmation` | Elija una política explícita para el parámetro `approval` y implemente `preview`, con el resultado `ToolPreview`. Recopile la decisión de la persona en el host. |
-| `definePermissions(...).tool()`, `PermissionedTool`, `RegisterTool`, catálogo `register` – callback | Usa `createToolCatalog(entries)`. Reserva `definePermissions` para validar nombres de permisos. Usa `ToolRegistration`, tipos inferidos del catálogo o `ScopedCatalog` para el API vinculado al propietario. |
-| `defineReads()`, `RegisterReads`, `ReadCatalog` | Comparta un mapa de lecturas. Aplique `guardReads` para verificaciones de entrada compartidas. Coloque `formatReply`, `draftReply`, `policies` y `formatToolError` en el lado de la pantalla. |
+| `needsApproval`, `approve()`, `Confirmation` | Para cambios confirmados implementa `preview` que devuelva `ToolPreview`. Recoge la decisión de la persona en el host. |
+| Mapas de permisos | Define `enabled` en cada herramienta. Devuelve contexto fiable desde el host. |
+| `defineReads()`, `RegisterReads`, `ReadCatalog` | Comparte el mismo mapa de lecturas entre pantalla y MCP. |
+
+Quita `request`, `prepare`, `replies` y `agent.plan()`. Valida cuerpos propios y gestiona respuestas inmediatas en el host. Usa el [catálogo de herramientas](tools.md) para lecturas directas. Pasa servicios privados como `context` y datos públicos del turno como `ephemeral`. Usa la [salida de ejecución](structured.md) para respuestas tipadas y [propuestas de pantalla](screen.md). Sustituye `RequestAgent` por `typeof agent`.
+
+Conserva solo `model` y `tools` en `createAgent`. Las claves antiguas se rechazan incluso con valor undefined.
+
+| Opción anterior | Destino |
+| --- | --- |
+| `auth` | Pasa [ámbito y contexto](http.md#per-user-tool-permissions) en el servidor. Mantén autenticación de portador en MCP. |
+| `storage`, `execution` | Usa la referencia devuelta por `agent.threads({ conversations, artifacts }, execution)`. |
+| `budget`, `limits` | Pasa [cuotas por usuario](usage.md#per-user-allowances) en cada llamada. Traslada `storage.usage` a `budget.store`. |
+| `instructions`, `onEvent` | Pásalos en cada llamada, incluidas continuaciones. |
+| `rates`, `modelInputBytes` | Configúralos junto con `modelHistory` en la conexión del modelo. |
+| `maxToolOutputBytes` | Define `limits.maxToolOutputBytes` por ejecución. |
+
+Antes de cambiar claves de propietario finaliza las escrituras pendientes con los controladores originales. Inicia hilos nuevos en el ámbito nuevo. Antes de aceptar ejecuciones migra los saldos sin nombre a una cuenta estable con nombre y el `usedTokens` liquidado del período. Los hilos versionados infieren interrupciones de acciones portátiles. Quita el indicador de interrupciones. Activa explícitamente los puntos de control para conservar resultados intermedios.
+
+Sustituye `calendar` y `timeZone` de MCP por fechas ISO concretas. Incluye la fecha comercial del restaurante en las instrucciones de ejecución. Antes de actualizar termina las operaciones pendientes y recupera o descarta los puntos de lectura en la versión anterior. El decodificador nuevo rechaza puntos antiguos con `execution.calendar` aunque cambies la versión de ejecución. Increméntala para hilos guardados. Para ejecuciones nuevas dependientes de fechas conserva la fecha comercial original y el límite semanal por ID y pásalos a la [recuperación](./execution.md) en `instructions`. Si faltan, descarta el punto de lectura y confirma la fecha con el usuario.
+
+Traslada `models` y `reviewer` a la conexión. Quita `contextBytes` y `recall`. Busca datos concretos en la aplicación. Core gestiona revisión, empaquetado del historial y reintentos.
+
+Quita las importaciones de `guardReads`, `draftReply`, `formatReply`, `formatToolError`, `ChatRead`, `DraftRead` y `FormattedRead`. Pasa directamente la lectura de la aplicación.
+
+Usa `typeof stock` para una lectura registrada y deja que `tool()` infiera el resultado. Quita `screenReply`, `replyTools` y `fromEvidence`. Devuelve datos públicos de las lecturas y elige el esquema de respuesta al ejecutar. Usa `RunResult` para el resultado y `agent.startThread()` para una conversación. Sustituye `ScreenReply` por la salida inferida del esquema de pantalla.
+
+Autentica al solicitante y rechaza en el host la falta de acceso a la tienda antes de llamar al agente. Omitir `context` no desactiva todas las lecturas. Comprueba disponibilidad con `enabled` y exige acceso al registro en el servicio.
+
+Los resultados de lectura pueden llegar al modelo sin `outputSchema`. Devuelve solo pruebas públicas. Revisa campos antes ocultos por el formateador y conserva datos privados de interfaz en la aplicación.
+
+Conserva la versión anterior si dependes de un control compartido, un renderizador fuera del catálogo autorizado, pruebas separadas por tema o fuentes alternativas restringidas. No elimines esos controles al migrar.
 
 Conserva la conexión del modelo de AI SDK a través de `@agent-inside/core/ai-sdk`. Las herramientas alojadas por el proveedor no pueden exigir la aprobación de SDK. Usa una acción local para las operaciones que requieran controles en tiempo de ejecución. Las definiciones de herramientas de Core funcionan sin instalar `ai`.
 
@@ -79,11 +109,12 @@ El servicio de inventario mencionado anteriormente está vinculado al inquilino 
 
 ```ts
 import {
-  ToolKind, createToolCatalog, tool, type ActionContext, type ToolContext,
+  ToolKind, tool, type ActionContext, type ToolContext,
 } from '@agent-inside/core';
 import { z } from 'zod';
 
 type Services = {
+  canRead: boolean; canWrite: boolean;
   inventory: {
     get(sku: string): Promise<{ quantity: number; version: string }>;
     updateOnce(sku: string, quantity: number, version: string, key: string):
@@ -94,6 +125,7 @@ type Services = {
 const item = z.strictObject({ sku: z.string().trim().min(1) });
 const getStock = tool({
   kind: ToolKind.Read,
+  enabled: (ctx: Services) => ctx.canRead,
   description: 'Look up current stock.',
   inputSchema: item,
   outputSchema: z.object({ quantity: z.number().int() }),
@@ -105,6 +137,7 @@ const getStock = tool({
 
 const updateStock = tool({
   kind: ToolKind.Action,
+  enabled: (ctx: Services) => ctx.canWrite,
   description: 'Set stock for one item.',
   inputSchema: item.extend({ quantity: z.number().int().nonnegative() }),
   outputSchema: z.union([
@@ -129,25 +162,15 @@ const updateStock = tool({
     : { status: result.status },
 });
 
-export const tools = createToolCatalog({
-  getStock: { tool: getStock, permissions: ['inventory:read'] },
-  updateStock: {
-    tool: updateStock,
-    permissions: ['inventory:read', 'inventory:write'],
-    preview: { permissions: ['inventory:read'] },
-  },
-});
+export const tools = {
+  getStock,
+  updateStock,
+};
 ```
 
-Use `{ getStock, updateStock }` directamente solo cuando las permisos del catálogo no son necesarios. Cada entrada del catálogo requiere una lista de permisos no vacía. Todos los permisos listados deben ser concedidos. Utilice la mapa protegida con [Autenticación del agente](../../sdk/typescript/auth/README.md) o [MCP Autenticación](../../sdk/typescript/mcp/README.md). Verifique la propiedad del destino en el servicio cada vez que se realice una llamada.
+Usa solo `preview` para ofrecer una previsión en el chat con el control de acceso de la acción. Una política explícita de aprobación mantiene privada la vista previa de la acción. Registra una estimación independiente como lectura para otros públicos. Conserva los nombres MCP como claves del mapa si los clientes dependen de ellos.
 
-Para un catálogo vinculado al propietario, usa `createToolCatalog(entries, { visible, authorize })`. Actualiza las funciones de retorno para que lean `rule.permissions`. Conserva `.access()`, `.tools` y `.read(originalRead, input, services)`. Un comprobante del host limitado a un ámbito no puede satisfacer la política `'required'` de la propia acción. Las llamadas autónomas y las de MCP no pueden reanudar una interrupción del agente. Canaliza esas decisiones a través del agente autenticado. Si el host gestiona una decisión de MCP, proporciona `consumeApproval` en la autorización de la solicitud autenticada. Consulta [aprobación del host](../../sdk/typescript/mcp/README.md#host-approval).
-
-### Elegir quién puede simular un cambio
-
-Este ejemplo comparte las previsiones con los lectores de inventario a través de `preview_updateStock`. Se debe eliminar la concesión relacionada con el registro `preview`, si no es necesario que vean toda la información mostrada. Se debe mantener el callback de previsualización para su aprobación. Las concesiones de escritura deben mantenerse separadas. Se debe verificar la propiedad de ambas operaciones. El framework complementa las descripciones cuando ambas están disponibles. No se requiere ninguna instrucción o llamada adicional al callback de previsualización antes de realizar un cambio.
-
-Para una lectura independiente, un nombre personalizado o un dato pasado a `catalog.read`, utilice `quote: previewOf(updateStock)` de `@agent-inside/core/tools` antes de la registración. Elija una sola opción para cada operación. Solo el callback de previsualización permite mantener el informe de pronóstico dentro del flujo de aprobación.
+Pasa `tools` directamente a chat y MCP. Sustituye el acceso al catálogo por [contexto de solicitud y ámbito del propietario](tools.md#share-tools-across-requests). Comprueba destinos en el servicio, incluso antes de la vista previa y al ejecutar. Resuelve credenciales delegadas en [Auth](../../sdk/typescript/auth/README.md). Una decisión MCP gestionada por el host usa [consumeApproval](../../sdk/typescript/mcp/README.md#host-approval).
 
 Conserva `paginate` en las lecturas. En los flujos, el último valor emitido se convierte en el resultado y un flujo vacío produce `undefined`. Valida el valor final de la lectura con `outputSchema`. Para las acciones, usa `toModelOutput` para proyectar los campos públicos antes de validar la salida y `reply` para emitir un comprobante público en el chat.
 
@@ -163,7 +186,7 @@ Conserva `paginate` en las lecturas. En los flujos, el último valor emitido se 
 
 1. Deje de aceptar nuevas escrituras en la implementación antigua. Termine las operaciones, rechace las mismas o déjelas pendientes hasta que se obtengan confirmaciones. Concilie las escrituras que se reclaman o que son inciertas con los registros del libro mayor, utilizando las claves originales. Conserve los recibos y los registros de almacenamiento. Mantenga el principal original, la cuenta de inquilino, la cuenta presupuestaria y la clave de negocio. Si una clave de reclamo heredada difiere de la clave de negocio, haga el ajuste
 2. Se deben deshacerse de los trabajadores antiguos. Es necesario reemplazar `execution.version` en esta implementación incompatible. Nunca se debe actualizar un registro pendiente al crear una versión preliminar o reutilizar la decisión ya tomada. Si sigue existiendo una aprobación antigua, se debe solicitar una nueva operación y decisión, una vez se haya confirmado que no se ha producido ningún cambio.
-3. Activa `execution: { interrupts: true, version: 'inventory-v2' }` con `storage.conversations` persistente y un `withLock` compartido entre los procesos de trabajo. Vincula cada solicitud a la identidad autenticada o al ámbito de confianza del inquilino y usuario. Actualiza los permisos y servicios al reanudar.
+3. Usa `agent.threads({ conversations }, { version: 'inventory-v2' })` con `storage.conversations` persistente y `withLock` compartido entre workers. Vincula cada solicitud al ámbito fiable de inquilino y usuario. Actualiza permisos y servicios al reanudar.
 4. Muestra el resumen actual, los cambios, las advertencias y la fecha de caducidad. Transmite únicamente `{ interruptId, approved }` tras una decisión humana explícita. Si la vista previa cambia, puede producirse otra interrupción con un identificador nuevo y la fecha de caducidad original. Vuelve a mostrarla. Una respuesta del modelo no puede aprobar la operación.
 5. Trate la desconexión que se produce después del envío como un resultado incierto. Verifique el registro con `reconcile` y devuelva `'completed'`, `'not_executed'` o `'unknown'`. Deje bloqueadas las reclamaciones que no son seguras. Nunca repita el proceso de escritura para corregir errores en el formato de los datos enviados.
 

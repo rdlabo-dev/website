@@ -1,6 +1,6 @@
 ---
 title: "Mostrar una tarjeta de aprobación"
-sourceRevision: e86a715302a73808c7a7e3261c5f750a52d062c6a98d8629d2f8421aa47788b7
+sourceRevision: d4eaceae1a7c47fefc6b60550f73bffe51bca8b2df7ebf26cbcb9d6f1be00d73
 ---
 
 Combina el [controlador del navegador](../../examples/typescript/approval-chat.mjs) con la [acción de reserva](confirmation.md). Cada controlador mantiene una conversación en memoria. Crea otro al cambiar de usuario o de conversación.
@@ -32,7 +32,7 @@ Borre la tarjeta mientras continúas con el proceso. Un cambio en el precio gene
 Utilice su wrapper de obtención autenticado, que incluye protección contra CSRF, para ambos extremos. Por favor, paselo como `fetch` al controlador.
 
 - `/chat` acepta `{ message }`. Guarda el ID del hilo en [Sesión del servidor](http.md) tras la autenticación y devuelve `runStreamed(...).toResponse()`.
-- `/resume` solo acepta `{ threadId, interruptId, approved }`. Valida el cuerpo, verifica que el hilo corresponda a la sesión e identifica al usuario actual en el servidor. Llama a `agent.resumeThread(threadId, { principal })` y devuelve `(await thread.resume({ interruptId, approved })).toResponse()` como JSON. No envíes texto del modelo ni argumentos de herramientas como aprobación.
+- `/resume` acepta exactamente `{ threadId, interruptId, approved }`. Valida el cuerpo, coteja el hilo con esa sesión y resuelve ámbito y contexto actuales en el servidor. Llama a `agent.resumeThread(threadId, { scope })` y devuelve `(await thread.resume({ interruptId, approved }, { context })).toResponse()` como JSON. No envíes texto del modelo ni argumentos como aprobación.
 
 ## Suscribirse desde la interfaz
 

@@ -238,12 +238,12 @@ const eslintRulePages = eslintRuleNames.map((ruleName) =>
 );
 
 const agentInsideUpdatedAt = {
-  en: '2026-12-18',
-  ja: '2026-12-18',
-  fr: '2026-12-18',
-  de: '2026-12-18',
-  es: '2026-12-18',
-  zh: '2026-12-18',
+  en: '2026-12-19',
+  ja: '2026-12-19',
+  fr: '2026-12-19',
+  de: '2026-12-19',
+  es: '2026-12-19',
+  zh: '2026-12-19',
 } as const;
 
 export const projectDefinitions: readonly ProjectDefinition[] = [
@@ -288,13 +288,17 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     packageName: '@agent-inside/core',
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
     sourceLinkAliases: {
+      'typescript/reference.md': '/projects/agent-inside/reference/typescript',
+      'python/reference.md': '/projects/agent-inside/reference/python',
+      'typescript/reference/core/@agent-inside.core.md':
+        '/projects/agent-inside/reference/typescript/core/agent-inside-core',
       '../README.md#try-it-offline': '/docs/getting-started#try-chat-and-mcp-offline',
       'typescript/tools.md#define-tools-that-share-a-scope': '/docs/typescript-tools',
       'typescript/screen.md#use-a-custom-request-and-propose-screen-actions':
         '/docs/typescript-screen',
       'typescript/usage.md#usage-and-cost': '/docs/typescript-usage',
     },
-    englishDocsRef: 'c852d5b6b16d50130dcbdbfd4deef2a5350f547e',
+    englishDocsRef: '83aaf0adb0e242c769e5e1297bde68071578d708',
     entryGuideSlugs: ['typescript', 'python', 'sdk-differences'],
     category: 'developer-tools',
     icon: 'server',
@@ -321,18 +325,13 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'クイックスタート',
         {
           localEnglishSource: true,
-          updatedAt: {
-            en: '2026-12-18',
-            ja: '2026-12-18',
-            fr: '2026-12-18',
-            de: '2026-12-18',
-            es: '2026-12-18',
-            zh: '2026-12-18',
-          },
+          updatedAt: agentInsideUpdatedAt,
         },
       ),
       page('Developer guide', '開発ガイド', 'developer-guide', 'README.md', 'Guides', 'ガイド'),
-      page('TypeScript', 'TypeScript', 'typescript', 'typescript/README.md', 'Guides', 'ガイド'),
+      page('TypeScript', 'TypeScript', 'typescript', 'typescript/README.md', 'Guides', 'ガイド', {
+        updatedAt: agentInsideUpdatedAt,
+      }),
       page('Python', 'Python', 'python', 'python/README.md', 'Guides', 'ガイド'),
       page(
         'SDK differences',
@@ -341,8 +340,17 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'sdk-differences.md',
         'Guides',
         'ガイド',
+        { updatedAt: agentInsideUpdatedAt },
       ),
-      page('Architecture', 'アーキテクチャ', 'architecture', 'architecture.md', 'Guides', 'ガイド'),
+      page(
+        'Architecture',
+        'アーキテクチャ',
+        'architecture',
+        'architecture.md',
+        'Guides',
+        'ガイド',
+        { updatedAt: agentInsideUpdatedAt },
+      ),
       page(
         'Portable tool contract',
         '移植可能なツール仕様',
@@ -350,6 +358,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'tool-contract.md',
         'Guides',
         'ガイド',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Define tools',
@@ -367,6 +376,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/providers/README.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Chat Completions',
@@ -375,6 +385,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/providers/chat-completions.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Cloudflare AI',
@@ -383,6 +394,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/providers/cloudflare.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'OpenRouter',
@@ -407,6 +419,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/mcp.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Conversations',
@@ -415,6 +428,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/conversations.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Approval and recovery',
@@ -423,6 +437,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/confirmation.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Examples',
@@ -447,6 +462,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/context.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Structured replies',
@@ -455,6 +471,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/structured.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page('HTTP', 'HTTP', 'typescript-http', 'typescript/http.md', 'TypeScript', 'TypeScript', {
         updatedAt: agentInsideUpdatedAt,
@@ -466,6 +483,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/execution.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Run options',
@@ -474,6 +492,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/invocation.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Conversation storage',
@@ -511,6 +530,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/screen.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Approval cards',
@@ -519,6 +539,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/headless-ui.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Restaurant example',
@@ -527,6 +548,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/restaurant.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Agent API',
@@ -535,9 +557,14 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/api.md',
         'TypeScript',
         'TypeScript',
-        { headingAliases: { 'compatibility-before-10': 'compatibility-before-1.0' } },
+        {
+          updatedAt: agentInsideUpdatedAt,
+          headingAliases: { 'compatibility-before-10': 'compatibility-before-1.0' },
+        },
       ),
-      page('Typed functions', '型付き関数', 'python-tools', 'python/tools.md', 'Python', 'Python'),
+      page('Typed functions', '型付き関数', 'python-tools', 'python/tools.md', 'Python', 'Python', {
+        updatedAt: agentInsideUpdatedAt,
+      }),
       page(
         'Model providers',
         'モデルプロバイダー',
@@ -545,8 +572,11 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'python/providers/README.md',
         'Python',
         'Python',
+        { updatedAt: agentInsideUpdatedAt },
       ),
-      page('MCP server', 'MCP サーバー', 'python-mcp', 'python/mcp.md', 'Python', 'Python'),
+      page('MCP server', 'MCP サーバー', 'python-mcp', 'python/mcp.md', 'Python', 'Python', {
+        updatedAt: agentInsideUpdatedAt,
+      }),
       page(
         'Conversations',
         '会話',
@@ -554,6 +584,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'python/conversations.md',
         'Python',
         'Python',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Approval and recovery',
@@ -566,6 +597,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       ),
       page('Examples', '実行例', 'python-examples', 'python/examples.md', 'Python', 'Python'),
       page('Agent API', 'Agent API', 'python-api', 'python/api.md', 'Python', 'Python', {
+        updatedAt: agentInsideUpdatedAt,
         headingAliases: { agenthandle: 'agent.handle' },
       }),
     ],

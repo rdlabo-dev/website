@@ -1,6 +1,6 @@
 ---
 title: "选择连接方式"
-sourceRevision: 38062eed6a5433929917a4f9107f6c50cb9ddbfc501f8a1d635dd6c76a35f305
+sourceRevision: f3529c378c96b3438d53c56b8cad42b72b7eb84efc6eecd55f1f0b9b024766a5
 ---
 
 更换模型时保留[空桌查询](../README.md#ask-about-a-table)。选择服务器现有的连接方式。
@@ -17,7 +17,7 @@ sourceRevision: 38062eed6a5433929917a4f9107f6c50cb9ddbfc501f8a1d635dd6c76a35f305
 
 该根节点可以接受没有AI SDK或Zod的直接提供者。对于某种AI SDK模型，需要从`@agent-inside/core/ai-sdk`中导入`aiSdk`。保持根工厂以及相同的应用程序工具不变。核心组件不需要Cloudflare运行环境或OpenRouter客户端。
 
-一个模型就可以同时处理分类、生成和审核任务。即便只是简短的回答，也可能需要使用三个不同的模型。对于AI SDK这个预设任务来说，需要一个能够做出结构化决策的模型。而自定义的`defineProvider`任务则只需要`generate`这个模型以及相关的功能。默认的决策适配器则只需要一个名为`decide`的功能。如果需要使用专门的分类和审核服务，那么就需要明确提供`decide`这个参数。在直接运行时，即使是对文本内容的回复，也需要调用相应的功能。只有那些被明确标记为可以执行相关操作的工具才符合这一要求。如果没有任何合适的工具可用，那么运行就会在再次生成内容之前就停止了。
+仅有一个模型且没有待读取工具可选时，自动路由跳过分类。生成和审核仍会执行。显式分类器仍会收到请求。AI SDK 预设需要能生成结构化决策的模型。自定义 `defineProvider` 仅需 `generate` 和模型能力。默认决策适配器请求单个名为 `decide` 的函数。要使用专门的分类和审核服务，请显式提供 `decide`。直连运行时即使对文本回答也要求函数调用。只有声明为读取的工具才能用于必需查询。若没有可用工具，运行会在再次生成前停止。
 
 ## 保持不变的部分
 
@@ -27,12 +27,11 @@ sourceRevision: 38062eed6a5433929917a4f9107f6c50cb9ddbfc501f8a1d635dd6c76a35f305
 
 ## 传输方式的影响
 
-|                       | AI SDK 模型、OpenRouter、Vercel | 直接绑定 Workers |
+|  | AI SDK 模型、OpenRouter、Vercel | 直接绑定 Workers |
 | --------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| 应用工具 | 以 Core `tool` 的方式声明 | 以 `ToolKind` 来声明该操作。 |
-| 保留意见/不赞同 | `reservedTokens` 与 `maxTurnTokens` | `reservedResponseTokens` 与 `maxOutputTokens` |
+| 应用工具 | 使用 Core 的 `tool` 声明 | 使用 `ToolKind` 声明操作 |
 
-对于没有AI SDK的项目，可以使用[SDK 免費的工人处理程序](../../../examples/typescript/worker.mjs)。在每次运行时传递[allowedTools](../http.md#per-user-tool-permissions)，以缩小目录范围。对于用户界面设计和每屏幕的展示效果，则应使用[屏幕规划](../screen.md)。
+未使用 AI SDK 的项目请使用 [不依赖 SDK 的 Worker 处理程序](../../../examples/typescript/worker.mjs)。在应用工具上使用 `enabled`。对于提供方执行的工具，请在调用提供方前选择只包含获授权工具的智能体。界面提案和按屏幕展示请使用 [界面方案](../screen.md)。
 
 ## AI SDK
 
@@ -59,7 +58,9 @@ export function connect(languageModel: LanguageModel, count: (sku: string) => nu
 }
 ```
 
-请通过更换模型结构以及相关的导入方式，来切换到直接连接模式。请保持相同的目录、授权和审批存储设置不变。直接连接模式下的`reviewer`和`models`设置仅适用于直接连接模式。
+切换到直接连接时，替换模型构造及其导入。保留相同的目录、授权和审批存储。在连接上配置审核路由和模型层级。
+
+仅使用一个 `aiSdk(languageModel)` 时会跳过仅用于难度判定的分类，即使用包装函数为 `jev` 记录日志也一样。要显式运行分类器，请传入 `aiSdk({ models, jev })`。
 
 对于托管工具、自定义层级或 OpenRouter 和 Vercel 预设，请使用 `createAgent({ model: aiSdk(provider), tools })`。例如，提供商可以提供 `{ models: { routine, reasoning, advanced }, jev: aiSdkDecisions(reviewer) }`。请根据模型能力和实际费率选择模型，将符合要求且费用最低的模型放在 `routine` 中。OpenRouter 默认读取模型目录。传入 `openRouter(key, { pricing: false })` 可跳过目录请求。若目录不可用或请求超过一秒，运行时优先采用手动设置的费率，否则保留配置的顺序。
 

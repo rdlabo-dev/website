@@ -1,6 +1,6 @@
 ---
 title: "Warum wir Agent Inside entwickelt haben"
-sourceRevision: 9904b2554d45c673bf37dd9da7ff4d58edbbab034a82cd9acd251ebe10ad4150
+sourceRevision: 69bf60bea2e5f93278b4b32fae1c2130cb6bec467ebd66ae1693224852cac18c
 ---
 
 Ein Restaurantleiter fragt „Haben wir morgen um sieben Platz für vier Personen?“ Die App kann die Verfügbarkeit bereits prüfen. Sie weiß, in welchem Restaurant der Leiter arbeitet, was als Geschäftstag gilt und welche Tische frei sind.
@@ -17,8 +17,8 @@ Angenommen, Sie verwenden bereits AI SDK für den Chat und das offizielle MCP SD
 
 | Arbeit | Mit separaten Registrierungen | Mit Agent Inside |
 | --- | --- | --- |
-| Preis nennen | Registrieren Sie dieselbe Preisberechnung mit demselben Eingabeschema an beiden Stellen. | Fügen Sie [Eine Aktion](typescript/tools.md#ask-what-would-change) eine Vorschauberechtigung hinzu. Beide Adapter stellen `preview_update` zur Verfügung. |
-| Zugriff einschränken | Wenden Sie die Richtlinie im Chat, bei der MCP-Tool-Erkennung und bei direkten Aufrufen an. | Leiten Sie den Katalog an beide Adapter weiter. Leiten Sie die Berechtigungen jedes Aufrufers von Ihrem Login oder Token ab. |
+| Angebot erstellen | Für beide Registrierungen dieselbe Angebotsfunktion und dasselbe Eingabeschema verwenden. | [Eine Aktion](typescript/tools.md#ask-what-would-change) mit automatischer Chatvorschau gemeinsam nutzen. |
+| Zugriff beschränken | Richtlinie auf Chat, MCP-Erkennung und direkte Aufrufe anwenden. | Tools gemeinsam nutzen. `enabled` anhand des vertrauenswürdigen Anfragekontexts prüfen. |
 | Bestätigen im Chat | Speichern Sie die vorgeschlagene Änderung und vergleichen Sie sie mit den aktuellen Genehmigungsbedingungen. | Stellen Sie einen Thread-Speicher mit Sperrmechanismus bereit. Der Agent speichert den Befehl und fordert eine neue Entscheidung an, wenn sich die Vorschau ändert. |
 | Speichern Sie die Buchung | Überprüfen Sie Besitz, Version und Idempotenz im Dienst. | Behalten Sie dieselben Prüfungen bei. Die Aktion erhält die genehmigte Version und den Idempotenzschlüssel. |
 
@@ -93,10 +93,10 @@ flowchart TD
   D -->|Unavailable| L
 ```
 
-- **Mit einem günstigen Modell beginnen, wenn es ausreicht.** Beim Klassifizieren erfordert die Routineebene standardmäßig ein Konfidenz von mindestens 0,8. Ein unsicheres oder fehlendes Urteil setzt ein Argumentationsminimum. Eine explizite fortgeschrittene Entscheidung gewinnt. Der Klassifikator erhält aktuellen Text für Follow-ups (bis zu sechs Nachrichten und 512 UTF-16 Codeeinheiten pro Nachricht). Wording allein erzwingt nie eine stufe. Ein optionales `reasoningSignal(question, hasPriorContext)` kann ein anwendungsspezifisches Minimum vorschreiben.
+- **Bei ausreichender Sicherheit günstig starten.** Die Routineklasse erfordert standardmäßig mindestens 0,8 Konfidenz. Bei unsicherer oder fehlender Einstufung gilt mindestens die Stufe Reasoning. Eine explizite Einstufung als Advanced hat Vorrang. Für Rückfragen erhält der Klassifikator bis zu sechs aktuelle Nachrichten mit je 512 UTF-16-Codeeinheiten. Der Wortlaut allein erzwingt keine Stufe.
 - **Vor der Ausführung prüfen.** Der Standard ist ein lokaler Aufruf. Mit [parallele Lesezugriffe](typescript/execution.md#parallel-reads) validiert die Laufzeit den gesamten Batch und überprüft jeden Read separat vor dem Start. Gemischte Schreib-/Lesechargen werden abgelehnt. Der Anbieter hat möglicherweise bereits serverseitige Tools ausgeführt. Ihre Ergebnisse werden wiederholt.
 - **Fortschritt sichern.** Ein erfolgreich gelesenes, korrigiertes Argument, neues Nachschlagen, Klarstellen oder Erklären bleibt auf der aktuellen Ebene. Ungültige Modellausgabe, eine missverstandene Aufgabe, nicht unterstützte Fakten oder fehlerhafte Argumentation können eine Ebene fördern. Ein `lookup`-Urteil kann eine andere autorisierte Lektüre vor einem Schreiben verlangen.
-- **Jede Generierung erfassen.** Der verwaltete AI SDK-Pfad ist standardmäßig in vier Schritten. [Nur lesende Kataloge mit mehreren Lesevorgängen und einem öffentlichen Ausgabeschema](typescript/tools.md#reviewing-related-reads) erhält fünf. Wenn ein erforderlicher Lookup eine Generation übrig hat, verwendet der Agent ihn, um zu erklären, was fehlt. Der Prüfer überprüft diese Erklärung immer noch. Strukturierte Pläne bestehen standardmäßig aus zwei Vorschlägen mit Raum für einen endgültigen Entwurf. Ein explizites `maxSteps` enthält Entwürfe und Korrekturen.
+- **Jede Generierung zählt.** Pro Runde sind standardmäßig fünf Versuche einschließlich Entwürfen, Korrekturen und Transportwiederholungen erlaubt, unabhängig von der Sichtbarkeit der Tools. Bleibt für eine Pflichtabfrage nur eine Generierung, erklärt der Agent damit, was fehlt. Auch diese Erklärung wird geprüft.
 - **Bei Fehlern sicher abbrechen.** Eine fehlende Prüfung beendet den Turn als nicht verfügbar. Die Wiederholung abgelehnter Argumente ohne neue Beweise beendet die Gesprächsrunde ohne Versand. Das Werfen aus einem Tool beendet die Wende. Zurückgeben `undefined` lehnt den Aufruf ab, so tun, dass vor irgendwelchen Nebenwirkungen. Der Host muss Operationen autorisieren und Schreibvorgänge idempotent machen.
 
 Der Klassifikator erhält die Frage, die letzten Nachrichten und das Flag für den vorherigen Kontext. Review sendet modell-sichtbare Nachrichten, einschließlich Tool-Ergebnisse, und den Vorschlag. Geben Sie nur Daten an, die für beide Dienste autorisiert sind. Die `retain`- und `references`-Hooks des Tools beeinflussen die spätere Geschichte. Sie ändern das aktuelle Tool-Ergebnis nicht.

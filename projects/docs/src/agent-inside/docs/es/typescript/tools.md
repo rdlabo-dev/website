@@ -1,6 +1,6 @@
 ---
 title: "Definir herramientas con un ámbito común"
-sourceRevision: 4892036d0fdfeaa8c992d11a83de69583ac794308caf450fd9b9328c6473f843
+sourceRevision: 97206de0bb03a1c679e7dc5c11fb6528b6378b8332c8fc072a41dd7c2baec7fd
 ---
 
 ## Consultar mesas disponibles
@@ -56,30 +56,30 @@ const tools = {
 } satisfies Tools<Context>;
 ```
 
-Utilice el tipo de `Venue` de su aplicación. Pasar `tools` a ambos constructores. Para el acceso manual, utilice `agent.run(message, { context })` y `mcp.handle(request, { context, allowedTools: ['tables'] })`. En caso de autenticación, proporcione el contexto a través de la política de acceso existente.
+Usa el tipo `Venue` de tu aplicación. Pasa `tools` a ambos constructores. Para acceso manual usa `agent.run(message, { context })` y `mcp.handle(request, { context })`. Con autenticación proporciona contexto mediante la política de acceso existente.
 
-Omita `enabled` para mantener el comportamiento habitual del tool; utiliza `false` para desactivar el tool. Un predicado sincrónico puede ejecutarse más de una vez. Asegúrate de que el tool no tenga efectos de I/O ni efectos secundarios. Los tools desactivados se ocultan del modelo y de la lista MCP. Las llamadas directas al tool también se bloquean. Asegúrate de mantener las verificaciones de autorización y de destino en tu servicio. La disponibilidad del tool solo puede restringir el acceso.
+Para MCP define `enabled` explícitamente. Usa `true` para todos los miembros autenticados. Las herramientas públicas ordinarias quedan habilitadas por omisión. Un predicado síncrono puede ejecutarse varias veces. Evita E/S y efectos secundarios. Las herramientas deshabilitadas se ocultan al modelo y a la lista MCP, y se bloquean llamadas directas. Comprueba autorización y destino en el servicio. La disponibilidad solo puede restringir el acceso.
 
-Con [Autorización manual](http.md#per-user-tool-permissions), al cambiar solo `enabled`, los resultados obtenidos con las herramientas utilizadas anteriormente se mantienen. Cuando cambia el acceso, es necesario actualizar `allowedTools`, ocultar el transcripción antiguo y iniciar un nuevo hilo de conversación. Si las mismas herramientas generan diferentes registros, es necesario cambiar la versión de permisos en `scope`. Los agentes autenticados distribuyen el historial de acceso según la lista de herramientas utilizadas.
+El conjunto efectivo de herramientas separa los historiales. Tras cambiar permisos oculta la transcripción anterior e inicia otro hilo. Si las mismas herramientas exponen registros distintos cambia también el [ámbito](http.md#per-user-tool-permissions).
 
-Para un [pantalla personalizada](screen.md), se debe pasar el mismo contexto de host a `prepare`. En cuanto al plan de respuesta, se debe proporcionar el mismo `context` en cada llamada a `run` o `handle`. El alcance de los datos históricos debe estar limitado al mismo usuario autorizado. La disponibilidad de los datos se verifica antes de su clasificación y generación.
+Pasa el mismo `context` privado en cada llamada a `run` o `handle`. Limita el historial al mismo usuario autorizado. Se comprueba disponibilidad antes de clasificar y generar.
 
 ## Consultar el efecto de un cambio
 
 Un invitado pregunta: “¿Cuánto costaría cuatro personas?” El servicio de reservas indica que el precio es de 19,500¥ por cuatro personas, lo que representa un aumento de 8,000¥ en comparación con el precio de dos personas, que es de 11,500¥. En el servidor, debes cambiar el valor de `BookingService` a `context.booking` para la reserva seleccionada por el invitado. El método `quote` lee la reserva actual y calcula el nuevo precio, sin necesidad de guardar ningún dato.
 
 ```ts
-import { ToolKind, tool, createToolCatalog, type ToolContext } from '@agent-inside/core';
+import { ToolKind, tool, type ToolContext } from '@agent-inside/core';
 import { z } from 'zod';
 
-type BookingContext = ToolContext<{ booking: BookingService }>;
+type BookingContext = ToolContext<{ booking: BookingService; canChange: boolean }>;
 
 const updateBooking = tool({
   kind: ToolKind.Action,
+  enabled: (context: BookingContext['context']) => context.canChange,
   description: 'Change the party size of the selected booking',
   inputSchema: z.strictObject({ guests: z.int().min(1) }),
   outputSchema: z.object({ guests: z.int(), totalJPY: z.int() }),
-  approval: 'required',
   async preview({ guests }, { context }: BookingContext) {
     const { revision, date, current, totalJPY } = await context.booking.quote(guests);
     return {
@@ -97,26 +97,20 @@ const updateBooking = tool({
   toModelOutput: receipt => ({ guests: receipt.guests, totalJPY: receipt.totalJPY }),
 });
 
-const bookingTools = createToolCatalog({
-  update: {
-    tool: updateBooking,
-    permissions: ['booking.change'],
-    preview: { permissions: ['booking.view'] },
-  },
-});
+const bookingTools = { update: updateBooking };
 ```
 
-Pasa `bookingTools` a `tools` con tu [Política de autenticación](../../sdk/typescript/auth/README.md#in-app-conversations). Para “Cambiarlo a tres”, utiliza [Pausa para confirmación.](confirmation.md) y muestra los cambios aplicados. Vincula la revisión con la reserva y el precio indicado. Una vez aprobado, `booking.change` debe volver a verificar el acceso, verificar esa revisión y aplicar el cambio una vez por clave de idempotencia en la misma transacción. El servicio devuelve el número de huéspedes confirmados y el total en yenes. Solo estos dos campos del recibo se consideran para la validación del resultado.
+Pasa `bookingTools` como `tools` y proporciona [contexto](http.md#per-user-tool-permissions) por turno. Para «Cámbialo a tres», [espera confirmación](confirmation.md) y muestra los cambios devueltos. Vincula la revisión a la reserva y al precio ofrecido. Al aprobar, `booking.change` debe volver a comprobar acceso, verificar la revisión y aplicar el cambio una vez por clave de idempotencia en la misma transacción. El servicio devuelve comensales confirmados e importe total en yenes. Solo se proyectan estos dos campos del comprobante para validar la salida.
 
-Para entradas que se pueden reutilizar, utilice `satisfies ToolRegistration` de `@agent-inside/core` para verificar ambas concesiones, manteniendo al mismo tiempo el nombre de la vista previa inferido. Las entradas en línea no necesitan anotaciones.
+Solo con `preview` el agente de chat ofrece una lectura con el mismo control `enabled` y exige aprobación para cambiar. Un presupuesto no genera una aprobación pendiente. Una solicitud explícita de cambio recibe un presupuesto nuevo.
 
-La función de retorno de la acción calcula sus efectos. La política `preview` del catálogo publica una lectura llamada `preview_update`. Omite la política para mantener privada la vista de aprobación. Si coinciden dos nombres, falla el registro. En un catálogo con ámbitos, asigna a la lectura sus propios ámbitos y comprueba el destino de ambos nombres en la función compartida `authorize`. Consulta [Acceso al proyecto](../../examples/typescript/access.mjs).
+Omite `approval` solo si todos los campos visibles son seguros para el modelo y el solicitante. Conserva `approval: 'required'` para una vista previa exclusiva de confirmación. Toda política explícita desactiva la publicación automática. MCP y `bindTools` solo exponen entradas registradas.
+
+Para estimaciones aparte registra una lectura con control propio y comparte la lógica de precios con la acción. Así también pueden pedirlas clientes MCP. Consulta [acceso al proyecto](../../examples/typescript/access.mjs). El chat antepone `preview_` al nombre de la acción y conserva los primeros 64 caracteres. Elige nombres distintos dentro de ese límite.
 
 Dado que ambas operaciones están disponibles, el framework indica que un cambio explícito puede realizarse directamente, sin necesidad de una previsualización previa. Se menciona que es necesario realizar una confirmación cuando se conozca el resultado del cambio. Con solo la opción de lectura, no hay necesidad de invitar al usuario a ejecutar una acción oculta. No es necesario configurar ningún prompt. Estas descripciones guían la selección de las opciones. No pueden determinar la intención del usuario. Se deben retrasar los cambios inmediatos hasta que el host haya enviado una solicitud de ejecución. Los cambios que requieren aprobación deb
 
-Para un nombre personalizado, una previsión independiente, o un valor leído que se pasa a `catalog.read`, es necesario derivar `quote: previewOf(updateBooking)` antes de registrar los permisos. Importa `previewOf` desde `@agent-inside/core/tools`. Los alias explícitos tienen descripciones independientes.
-
-La función de lectura realiza la misma validación de datos, política de aprobación y vista previa. Solo devuelve resúmenes, cambios y advertencias. Nunca consume una aprobación ni llama a ninguna función de ejecución, incluso cuando la aprobación sea opcional. Se tratan los campos de visualización como algo público para cada destinatario. Se omite la función de lectura en aquellos casos en los que sea inseguro hacerlo. Se proporcionan servicios de solo lectura para la política y la vista previa. El código de la aplicación debe utilizar una función de llamada de retorno; la biblioteca no puede evitar que se env
+La lectura usa la validación de entrada y vista previa de la acción. Devuelve solo resumen, cambios y advertencias. Nunca consume aprobaciones ni llama a `execute`. Trata esos campos como públicos para cada destinatario. Proporciona servicios de solo lectura a la vista previa. Una función de devolución es código de la aplicación y la biblioteca no puede impedir que envíe correo o cobre una tarjeta.
 
 Use `summary` como el objetivo. Incluya en `changes` los datos que afectan la decisión. Cada entrada contiene un `before`, un `after`, o ambos. Un valor anidado permite mantener información sobre los plazos de entrega, así como sobre la zona horaria y los costos relacionados. Use `warnings` para indicar situaciones de incertidumbre, como la entrega que no puede garantizarse. Omita los valores desconocidos, en lugar de considerarlos como cero. Incluya también cualquier efecto secundario que el huésped deba conocer antes de confirmar la reserva.
 
@@ -130,8 +124,6 @@ const additionalChanges = {
 Compare los límites de gasto con el total de ¥19,500 indicado en el anuncio del host. Aunque el modelo indica un número diferente.
 
 ## Consultas integradas
-
-Core resuelve las fechas relativas en los campos `z.iso.date()` de forma automática, utilizando el calendario configurado. No es necesario utilizar ningún herramienta para calcular las fechas. Los días de operación y los horarios de cierre dependen de las reglas comerciales de la aplicación.
 
 Para los datos que dependen de la solicitud actual, es necesario activar explícitamente esa opción.
 
@@ -149,7 +141,7 @@ const tools = {
 };
 ```
 
-Proporciona solo observaciones autorizadas para esta solicitud. Si el índice `readTurn` es desconocido o se indica un valor nulo explícito, se pasa `undefined` a `project`. Si omites el campo, falla la validación. No se sustituye por otro turno. Estas lecturas no tienen permisos declarados. Conserva el historial privado en el chat y usa `createToolCatalog` para las herramientas que requieran permisos declarados.
+Proporciona solo observaciones autorizadas para esta solicitud. Un índice `readTurn` desconocido o null explícito pasa `undefined` a `project`. Omitir el campo invalida la entrada. No se sustituye por otro turno. Mantén el historial privado en el chat. Usa `enabled` para limitar la consulta al usuario actual.
 
 ## Herramientas portables
 
@@ -173,11 +165,11 @@ export const tools = { inventory };
 export const operations = bindTools(tools);
 ```
 
-Para [Agent Inside Auth](../../sdk/typescript/auth/README.md), se deben registrar todas las herramientas protegidas con `createToolCatalog`, como se muestra en el ejemplo de la pantalla a continuación. Todas las permisos listados son necesarios. Múltiples herramientas pueden compartir estos permisos. Los valores simples `tool()` rechazan las declaraciones de permisos. Los adaptadores de tipo `bindTools` deben filtrarse utilizando `operation.permits(permissions)`, y se debe pasar el mismo `permissions` con `context` a `operation.execute`. La operación se verifica nuevamente antes de la validación, aprobación o ejecución.
+Con [Agent Inside Auth](../../sdk/typescript/auth/README.md) define `enabled` en cada herramienta. Los adaptadores directos filtran con `operation.enabled(context)` y pasan el mismo `context` de confianza a `operation.execute`. La operación vuelve a comprobar antes de validar, aprobar o ejecutar.
 
-Pase `tools` directamente a `createAgent({ model, tools })` o `createMcpServer({ name, version, tools })`. Un mapa compartido debe evitar los nombres reservados por el agente: `other`, `ask_user`, `answer_question` y `explain_blocker`. Los mapas de tipo MCP no reservan estos nombres.
+Pasa `tools` directamente a `createAgent({ model, tools })` o `createMcpServer({ name, version, tools })`. Un mapa compartido debe evitar los nombres reservados del agente `ask_user`, `answer_question` y `explain_blocker`. Los mapas exclusivos de MCP no los reservan.
 
-Declara las dependencias de cada manejador con `ToolContext<Services>`. Si el mapa contiene manejadores de inventario y de precios, TypeScript exige ambos servicios en el contexto de ejecución y restringe `allowedTools` a las claves de ese mapa. Ambas vías describen la entrada antes de las transformaciones de Zod y la validan una vez por invocación. Los esquemas estrictos del modelo pueden exigir valores explícitos donde los clientes de MCP pueden usar valores predeterminados.
+Usa `ToolContext<Services>` para declarar las dependencias de cada controlador. Para un mapa de inventario y precios TypeScript exige ambos servicios en el contexto de ejecución. Ambas vías describen la entrada antes de las transformaciones de Zod y validan una vez por llamada. Los esquemas estrictos del modelo pueden exigir valores explícitos donde los clientes MCP admiten valores predeterminados.
 
 En las llamadas del modelo, un `z.object()` simple rechaza los campos sin declarar antes de que Zod pueda eliminarlos, incluidos los campos de objetos anidados y elementos de arrays. Usa `z.discriminatedUnion()` con una etiqueta literal o de enumeración para variantes de objeto que se solapen. En un `z.union()` normal, un validador puede convertir o sustituir incluso un valor literal. La llamada se rechaza si una rama candidata podría descartar un campo proporcionado. En las uniones sin etiqueta, el resultado del análisis también debe conservar los campos enviados. Por ejemplo, un valor alternativo no puede convertir `[{ booking: "K8" }]` en `["current"]`. Cambia los nombres de los campos dentro del controlador. Si se rechaza un lote antes de validarlo y una unión sin etiqueta contiene un objeto o una matriz cuyos campos no se pueden verificar, el agente pide aclaraciones. Para objetos abiertos de forma explícita, usa `z.looseObject()` o `.catchall()`.
 
@@ -193,72 +185,43 @@ La raíz `tool` acepta validadores de esquemas estándar que también exponen un
 
 ## Fechas en herramientas portables
 
-Configura `timeZone: 'Asia/Tokyo'` en el agente o en el servidor de MCP. Sigue usando `z.iso.date()` en la herramienta. El solicitante puede enviar una fecha ISO, `today`, `yesterday`, `tomorrow`, `month_start`, `month_end`, un día como `{ dayOfMonth: 31, direction: 'next' }` o un límite de periodo como `{ period: 'last_week', edge: 'from' }`. La búsqueda en ambas direcciones incluye el día de hoy y omite los meses que no contienen ese día. Los manejadores y los controles de aprobación reciben fechas ISO. Usa `z.iso.date().meta({ relative: false })` para fechas literales como un cumpleaños. El esquema original de Zod fuera de la herramienta no cambia. Las fechas relativas funcionan en propiedades de objetos, incluidos objetos anidados, arrays, campos opcionales o que admiten nulos y uniones. En tuplas, registros y esquemas recursivos, proporciona fechas ISO literales.
+Usa `z.iso.date()` para una fecha de reserva. Chat y MCP pasan el mismo valor ISO, por ejemplo `2026-12-20`. Muéstralo en la vista previa para que quien apruebe vea exactamente qué día se actualizará.
 
-El valor por defecto es UTC; las semanas comienzan en lunes. Para un día de negociación diferente, se debe pasar el valor `calendar: { today, timeZone, weekStartsOn: 0 }` desde el estado de la aplicación confiable durante la ejecución. La confirmación guardada conserva su fecha original. Los días de apertura y días festivos son asuntos relacionados con el negocio. Se debe actualizar la versión de ejecución cuando se cambia la fecha de las operaciones duraderas.
+Para solicitudes relativas proporciona la fecha comercial del restaurante elegido desde el estado fiable de la aplicación. Por ejemplo, un restaurante que aún atiende a clientes del sábado pasada la medianoche puede usar este contexto.
+
+```ts
+await agent.run('How many bookings tomorrow?', {
+  instructions: 'Business date: 2026-12-19 (Saturday). Weeks start Monday.',
+});
+```
+
+Si la fecha comercial o la referencia no están claras, pide el dato antes de consultar reservas. El esquema verifica el formato de fecha. La aplicación debe comprobar disponibilidad y demás reglas de negocio.
 
 ### Verificar los valores aportados por el usuario
 
 Describa cada campo y indique cuándo debe dejarlo vacío en el esquema del tool. Por ejemplo, haga una distinción entre el stock real y los cambios propuestos o objetivos. La revisión de las operaciones verifica los valores propuestos en comparación con lo que se discutió durante la conversación, antes de su ejecución. En el caso de datos sensibles, también se debe solicitar el fragmento de texto de origen. Se debe verificar que esto ocurra en la solicitud y que se cumplan las restricciones de registro, unidad y negocio establec
 
-## Compartir un catálogo entre solicitudes
+## Compartir herramientas entre solicitudes
 
-Si `inventory.read` otorga el mismo acceso a todos los registros autorizados, utilice un mapa de permisos, como se indica en el [Ejemplo de autenticación](../../sdk/typescript/auth/README.md#share-one-policy-across-chat-and-mcp). Para los accesos que dependen del registro objetivo, proporcione un segundo argumento a `createToolCatalog`. Esta forma permite vincular las herramientas con el propietario autenticado. Conserve los datos y servicios del usuario en el contexto de la solicitud. La forma orientada al propietario acepta tanto operaciones de lectura como de escritura. Regístrese cada operación de lectura una sola vez, para que su invocación directa esté vinculada a una sola política de permisos.
-
-```ts
-import { ToolKind, createToolCatalog, tool, type ToolContext } from '@agent-inside/core';
-import { z } from 'zod';
-
-type Services = {
-  permissions: readonly string[];
-  canRead(sku: string): Promise<boolean>;
-  count(sku: string): Promise<number>;
-};
-const stock = tool({
-  kind: ToolKind.Read,
-  description: 'Count stock by SKU',
-  inputSchema: z.strictObject({ sku: z.string() }),
-  outputSchema: z.number().int(),
-  execute: ({ sku }, { context }: ToolContext<Services>) => context.count(sku),
-});
-const entries = { stock: { tool: stock, permissions: ['inventory.read'] } } as const;
-const catalog = createToolCatalog<typeof entries, Services>(entries, {
-  visible: (rule, services) => rule.permissions.every(name => services.permissions.includes(name)),
-  async authorize(rule, input, services) {
-    if (typeof input.sku !== 'string' || !(await services.canRead(input.sku))) {
-      throw new Error('Access denied');
-    }
-  },
-});
-```
-
-Use `createMcpServer({ name, version, catalog })` como espacio de trabajo. Para el chat dentro de la aplicación, cree al agente una vez, utilizando `tools: catalog.tools`. Asocie la conversación con un propietario derivado del servidor, y genere una membresía única para cada solicitud.
+Reutiliza el mapa `tools` para chat y MCP. Determina servicios y acceso a partir de la solicitud actual. Vincula el historial compartido a un ámbito de propietario derivado en el servidor. Cambia la revisión de pertenencia al cambiar permisos.
 
 ```ts
+const agent = createAgent({ model, tools });
 await agent.run(message, {
-  ...catalog.access(services, approve),
+  context: services,
   scope: [tenantId, userId, membershipId],
   threadId,
 });
 ```
 
-Los agentes de catálogo requieren que el alcance sea completo, incluyendo los datos de `startThread` y `resumeThread`. Se debe iniciar un nuevo hilo después de un cambio en la membresía. Los historiales de catálogo que no están organizados adecuadamente ya no son accesibles. No se deben copiarlos a un nuevo alcance sin tener pruebas de propiedad.
+Para llamadas directas importa `bindTools` de `@agent-inside/core/tools`.
 
-Sin una función de aprobación por solicitud, el catálogo es de solo lectura. Los permisos del catálogo son etiquetas de las políticas de la aplicación. El host autentica al solicitante y determina a qué registros puede acceder.
+```ts
+const [lookup] = bindTools({ stock });
+const result = await lookup.execute({ sku: 'red' }, { context: services });
+```
 
-Si la conversación ya ha seleccionado una lectura, pasa su definición registrada a `await catalog.read(stock, { sku: 'red' }, services)`. Esto verifica el esquema, la visibilidad y los permisos en el mismo ámbito que MCP. Utiliza la definición original del objeto. Se rechazan las lecturas no registradas y las acciones no autorizadas. Solo muestra los campos necesarios para la respuesta antes de pasar el resultado a un modelo.
-
-Para un calendario de negocios compartido, configure `calendar: services => ({ timeZone: services.timeZone })` en el catálogo. Tanto `catalog.read` como `catalog.access` lo utilizan, incluyendo el adaptador de catálogo MCP. Configure `today` solo cuando la fecha de negocios esté claramente definida.
-
-Para un usuario que solo puede editar una de las varias tiendas, utilice estas comprobaciones.
-
-1. `visible(rule, services)` verifica si alguna tienda permite la operación.
-2. `authorize(rule, input, services)` verifica la información de la tienda específica y, en caso de rechazo, devuelve un valor negativo. En caso de éxito, no se devuelve ningún valor. Cualquier valor devuelto, incluso si se trata de un valor booleano, invalida la verificación. El parámetro opcional `scope(services, work)` puede utilizarse para redirigir esas
-3. Para una acción, comprueba el destino en `authorize`. Usa `approval: 'not_required'` cuando el host gestione todo el flujo de confirmación. La función de retorno del catálogo no puede desbloquear una herramienta que exija su propia confirmación. El host debe proporcionar una función de aprobación mediante `catalog.access(services, approve)`. Devuelve una clave únicamente después de verificar que existe una aprobación de confianza para esta operación y sus argumentos validados. Si se configura una revisión de la vista previa, debe permitir la operación antes de que el catálogo consuma el comprobante. Un catálogo vinculado a un propietario rechaza las acciones envueltas en `approvedAction`, ya que el propio catálogo consume el comprobante.
-4. Tras la aprobación, el entorno de ejecución vuelve a verificar el acceso antes de invocar la operación. Usa `execute(input, { context, idempotencyKey })` para aplicar el cambio aprobado.
-5. Durante la recuperación, el catálogo vuelve a comprobar la visibilidad y las autorizaciones dentro de `scope`. Puede que la entrada original ya no esté disponible. La función `reconcile` del host debe buscar la clave en el ámbito del inquilino autenticado y comprobar si el usuario actual tiene acceso a ese comprobante. La comprobación inicial del destino en `authorize` no concede acceso al comprobante.
-
-Se debe garantizar la propiedad, las revisiones y la idempotencia en las transacciones comerciales. Se deben seleccionar los campos públicos para las llamadas independientes y las llamadas de tipo MCP, utilizando `toModelOutput`.
+Comprueba los registros en el servicio. Una lectura paginada verifica acceso en cada página. Para cambios consulta [aprobación y recuperación](confirmation.md).
 
 ### Usar un modelo de AI SDK y una tabla de mensajes existentes
 
@@ -268,7 +231,7 @@ Para una aplicación que ya posee el registro de los chat, se deben cargar las f
 
 ```ts
 const history = messageHistory(rows, previousCheckpoint) // @agent-inside/core
-const agent = createAgent({ model, tools, storage: { conversations: history.conversations } })
+const agent = createAgent({ model, tools }).threads({ conversations: history.conversations })
 const turn = await agent.run(message, { threadId: history.threadId, scope: [session.tenantId, session.userId] })
 if (turn.finishReason === 'completed') {
   await appendPair(message, turn.text, history.checkpoint())
@@ -285,11 +248,9 @@ Cuando el router selecciona una ruta de lectura en el punto AI SDK, se mantiene 
 
 Para listas que cambian, usa `pageToolResult(await search(filters), cursor)` de `@agent-inside/core/tools`. Comprueba la autorización y recupera los datos en **cada llamada**. Los resultados pequeños en JSON se entregan sin cambios. Los mayores devuelven un fragmento de JSON en `text` y un valor opaco `nextCursor`. Indica al modelo que mantenga los mismos filtros, descarte los fragmentos anteriores si `restarted` es verdadero y se detenga cuando el cursor sea nulo. Usa un orden determinista. El cursor detecta cambios de contenido y no concede acceso.
 
-Usa el nombre de entrada `cursor` para gestionar los reinicios automáticamente. Dentro de un turno, un reinicio sustituye las páginas anteriores de la misma herramienta con los mismos filtros, tanto en la entrada del modelo como en las evidencias guardadas de la conversación. El diario de ejecución sigue registrando cada lectura. El bucle gestionado predeterminado puede leer tres páginas de 8 KiB y responder en cuatro pasos. Un catálogo de AI SDK de solo lectura con varias lecturas y al menos un esquema de salida público dispone por defecto de cinco pasos, suficientes para cuatro lecturas y una respuesta. Se siguen aplicando los límites explícitos. Para comparaciones mayores, devuelve desde la herramienta una proyección compacta o un agregado. Si falta una página, no se puede justificar un total completo.
+Usa el nombre de entrada `cursor` para gestionar reinicios automáticos. Dentro del turno un reinicio sustituye las páginas anteriores de la misma herramienta y filtros en la entrada del modelo y las pruebas guardadas. El diario sigue registrando cada lectura. Cinco pasos permiten cuatro solicitudes de página y una respuesta sin reintentos. La cantidad de herramientas visibles no cambia el límite. Para comparaciones grandes devuelve una proyección compacta o un agregado. Si falta una página no se puede calcular el total completo.
 
-Si una lectura devuelve un valor JSON de gran tamaño, configura `paginate: true` en su definición. Las herramientas del chat y de MCP aceptarán entonces un parámetro opcional `cursor` y devolverán las mismas páginas. Las llamadas de confianza a `catalog.read` siguen validando y autorizando la entrada original y devuelven el resultado completo. Deja esta opción desactivada para los cursores nativos. Para una lectura personalizada, usa `pageCursor` de `@agent-inside/core/tools` como esquema del campo `cursor`. La paginación automática admite esquemas de objeto cerrados o que descartan campos desconocidos, con comprobaciones por campo. Si utilizas validaciones del objeto completo, objetos abiertos o cursores personalizados, usa `pageToolResult` explícitamente para que los campos de transporte no puedan satisfacer una regla de negocio.
-
-Al agregar campos a través de `guardReads`, es necesario que el objeto sea cerrado y que haya validación a nivel de campo. Para las reglas que afectan a todo el objeto, es necesario declarar explícitamente todos los campos, seleccionar únicamente los campos relevantes para el negocio, y autorizar el objeto en función del contexto dentro de `execute`. Una protección que detecte campos vacíos solo mostrará un objeto vacío y
+Define `paginate: true` en las lecturas que devuelvan JSON grande. Las herramientas de chat y MCP aceptan entonces `cursor` opcional y devuelven las mismas páginas que una vinculación directa. Omite esta opción con cursores nativos. Para lecturas propias usa `pageCursor` de `@agent-inside/core/tools` como esquema del campo `cursor`. La paginación automática admite esquemas cerrados o que eliminan campos desconocidos, con controles por campo. Para validaciones del objeto completo, objetos abiertos o cursores propios usa `pageToolResult` explícitamente para que los campos de transporte no satisfagan reglas de negocio.
 
 ### Identidad de las acciones y notificaciones
 
@@ -297,7 +258,7 @@ Tras las transformaciones del esquema, mantén las entradas de las acciones apro
 
 ## Validar el resultado público
 
-Configura `outputSchema` en una lectura portátil para validar o transformar el resultado antes de paginarlo, guardarlo en el historial o entregarlo al chat y a MCP. El esquema puede ser cualquier validador compatible con Standard Schema, incluso uno asíncrono. Si la validación falla, no se entrega el resultado. Un `catalog.read` de confianza recibe el valor validado sin paginar.
+Define `outputSchema` en una lectura portátil para validar o transformar el resultado antes de paginar, guardar en el historial o entregar a chat y MCP. Se admite cualquier validador Standard Schema, incluso asíncrono. Si falla la validación se retiene el resultado.
 
 ```ts
 const stock = tool({
@@ -313,24 +274,23 @@ En las acciones, `outputSchema` valida únicamente los campos que están selecci
 
 ## Restringir una pantalla a la tienda actual
 
-Un camarero puede consultar el inventario y un encargado también puede reservar botellas. Usa un catálogo común para el chat y MCP y concede a cada persona solo las operaciones que puede realizar. [¿Migrar herramientas ya existentes?](tool-migration.md)
+El personal de sala puede consultar existencias y el gerente también reservar botellas. Comparte un mapa de herramientas entre chat y MCP. Usa `enabled` para comprobar la pertenencia actual a la tienda. [¿Migras herramientas existentes?](tool-migration.md)
 
-Define la operación una sola vez con Core. Para un catálogo protegido, registra `{ tool: operation, permissions: ['inventory.read'] }` con su nombre público. Todos los permisos enumerados deben estar vigentes. Una consulta se puede ejecutar sin aprobación. Una escritura debe declarar [Su política de aprobación](confirmation.md).
+Define la operación una vez. Para escrituras consulta [aprobación y recuperación](confirmation.md).
 
-Asigna a la herramienta un `title` opcional para los usuarios. Usa `event.title ?? event.name` en `tool.started` y `tool.completed`. Si existe `interrupt.title`, muéstralo encima del resumen de aprobación, los cambios y las advertencias. Sigue usando la clave del mapa para las llamadas y los permisos. Los clientes de MCP reciben el mismo título en `tools/list`.
+Asigna a la herramienta un `title` opcional para las personas. Usa `event.title ?? event.name` en `tool.started` y `tool.completed`. Si existe, muestra `interrupt.title` sobre el resumen de aprobación, cambios y advertencias. Sigue usando la clave del mapa para llamadas. Los clientes MCP reciben el mismo título en `tools/list`.
 
-En una conversación normal con la herramienta protegida `stock`, se debe pasar `auth` a `createAgent` y `principal` a `run`. Consulte [Conversaciones dentro de la aplicación](../../sdk/typescript/auth/README.md#in-app-conversations). Un pantalla puede utilizar métodos de lectura portátiles cuando necesita un esquema de solicitud personalizado, una respuesta tipoada o autorización por solicitud. El servidor proporciona una herramienta confiable después de la autenticación.
+Pasa servicios fiables en `context` en cada ejecución. Una pantalla puede usar lecturas portátiles si necesita esquema propio de solicitud, respuesta tipada o autorización por solicitud. El servidor proporciona una tienda fiable tras autenticar.
 
 ```ts
 import { createAgent } from '@agent-inside/core';
-import { createToolCatalog, draftReply, definePermissions, tool, ToolKind, type ToolContext } from '@agent-inside/core';
+import { tool, ToolKind, type ToolContext } from '@agent-inside/core';
 import { workersProvider, type WorkersProviderBinding } from '@agent-inside/core/cloudflare';
 import { z } from 'zod';
 
-const Permission = { InventoryRead: 'inventory.read' } as const;
-const { isPermission } = definePermissions(Permission);
-type Shop = { name: string; count(item: string): Promise<number> };
-const countStock = tool({
+type Shop = { name: string; canReadInventory: boolean; count(item: string): Promise<number> };
+const stock = tool({
+  enabled: (context: Shop) => context.canReadInventory,
   kind: ToolKind.Read,
   title: 'Check stock',
   description: 'Count an item at the selected shop.',
@@ -341,43 +301,25 @@ const countStock = tool({
   },
 });
 
-const { stock } = createToolCatalog({
-  stock: { tool: countStock, permissions: [Permission.InventoryRead] },
-});
-
-// Resuelve el acceso desde el contexto de solicitudes confiables en cada iteración.
-type CurrentAccess = () => Promise<{ shop: Shop; permissions: readonly string[] } | null>;
+// Resolve access from the trusted request context on every turn.
+type CurrentAccess = () => Promise<{ shop: Shop } | null>;
 
 export function inventory(ai: WorkersProviderBinding, gateway: string, currentAccess: CurrentAccess) {
-  return createAgent({
+  const agent = createAgent({
     model: workersProvider(ai, gateway),
-    tools: { stock: draftReply(stock, { instructions: 'Explain the current stock.' }) },
-    request: {
-      schema: z.object({ message: z.string().trim().min(1) }),
-      async prepare({ message }) {
-        const access = await currentAccess();
-        if (!access) return new Response('Forbidden', { status: 403 });
-        return { message, context: access.shop, permissions: access.permissions.filter(isPermission) };
-      },
-      reply: (message, details) => ({ message, fields: [], action: null, ...details }),
-      guard: {
-        fields: { shop: z.string().nullable() },
-        check({ shop: requested }, current: Shop) {
-          if (requested !== null && requested !== current.name) return 'Select that shop first.';
-        },
-      },
-    },
+    tools: { stock },
   });
+  return async (request: Request) => {
+    const access = await currentAccess();
+    if (!access) return new Response('Forbidden', { status: 403 });
+    return agent.handle(request, { context: access.shop });
+  };
 }
 ```
 
-La herramienta compartida `stock` solo devuelve datos públicos como `{ stock: 12 }`. Regístrala directamente con MCP o con un agente. En una pantalla, `draftReply` pasa esos datos a un borrador sujeto a revisión y da formato al texto aceptado con `reply`. Configura `includeQuestion: false` para excluir la última pregunta de la entrada del borrador. El control de la pantalla se ejecuta antes de la lectura. Si deniega el acceso, se omite el borrador. Usa `fromEvidence` directamente solo en manejadores específicos de una pantalla o en manejadores estructurados. Las evidencias no pueden serializarse como resultado de una herramienta.
+El servicio de tienda autenticado gestiona la consulta. Regístrala solo si la tienda actual es el destino previsto. Si la solicitud puede indicar otra tienda usa la comprobación de destino existente antes de devolver existencias.
 
-Se necesita recuperar los permisos del servidor desde `prepare` para las lecturas portables protegidas. Todas las permisos declarados son necesarios antes de realizar el enrutamiento de datos. Al omitir los permisos, solo se seleccionarán las lecturas portables que no estén marcadas. Una lista vacía ocultará todas las lecturas portables. Las acciones y propuestas relacionadas con las lecturas portables no pueden ejecutarse en este cam
-
-Registra otra herramienta en `tools` para que herede la misma comprobación. La opción `guard` amplía el objeto de Zod 4 de cada herramienta con campos compartidos, valida todas las entradas, comprueba el ámbito y después elimina los campos compartidos antes de ejecutar la herramienta. Devolver un mensaje o una respuesta interrumpe la llamada. El servidor sigue teniendo que autorizar cada operación. En la aplicación del restaurante, `policies` usa `scoped: false` para eximir explícitamente a las pocas herramientas que no aceptan un nombre de sucursal.
-
-Registra aquí únicamente herramientas de servidor de solo lectura con entradas validadas. Se rechazan las herramientas del proveedor y los flujos de aprobación de SDK. Las cadenas pasan por `reply`, las respuestas estructuradas y los resultados `fromEvidence` se transmiten sin cambios y la ausencia de resultado solicita un reintento. Para la entrega mediante HTTP, consulta [Solicitudes personalizadas](screen.md#custom-requests).
+La pantalla usa el `{ stock: 12 }` validado como prueba para una respuesta revisada. La misma herramienta devuelve el registro directamente por MCP. Pasa contexto actualizado a `handle` en cada turno. Consulta [solicitudes personalizadas](screen.md#custom-requests).
 
 ### Revisar consultas relacionadas
 

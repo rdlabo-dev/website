@@ -1,6 +1,6 @@
 ---
 title: "Reprendre une tâche entre deux appels d’outils"
-sourceRevision: 79ecc078b189d8a882dad41c3afe1b5bdb2aee6269c410eb88aea5da554074a6
+sourceRevision: 61a60cbc3713d7ba44a1ca55c00f65127cfa296c6ebfe442795310a26f3f78b1
 ---
 
 La connexion est interrompue juste après l’acceptation de la réservation par le service. Avant de réessayer, vérifiez si l’écriture a abouti. Un point de contrôle indique où reprendre le traitement. Votre service doit toujours détecter les tentatives d’écriture en double.
@@ -8,29 +8,30 @@ La connexion est interrompue juste après l’acceptation de la réservation par
 Utilisez un `agent.run()` normal pour de courtes requêtes. Pour un travail en plusieurs étapes, activez les points de contrôle sur un thread de confiance avec un stockage de conversation de verrouillage persistant.
 
 ```ts
-const agent = createAgent({
-  model, tools, auth,
-  storage: { conversations },
-  execution: { version: 'inventory-v1', checkpoints: true },
-});
-const thread = agent.startThread({ principal });
-const execution = thread.runStreamed('Analyze red wine inventory');
+import { createAgent } from '@agent-inside/core';
+
+const agent = createAgent({ model, tools })
+  .threads({ conversations }, { version: 'inventory-v1', checkpoints: true });
+const thread = agent.startThread({ scope });
+const execution = thread.runStreamed('Analyze red wine inventory', { context });
 for await (const event of execution.events) {
   if (event.type === 'run.started') await remember(thread.id, event.runId);
 }
 const turn = await execution.result;
 ```
 
-Gardez les identifiants sur le serveur. Pour restaurer le dernier point de contrôle enregistré dans un autre Worker, liez le même principal et utilisez l'identifiant d'exécution original.
+Conservez les identifiants sur le serveur. Pour restaurer le dernier point de contrôle enregistré dans un autre worker, déduisez la portée actuelle et utilisez l’identifiant d’exécution initial.
 
 ```ts
-const thread = agent.resumeThread(threadId, { principal });
-const turn = await thread.recover(runId);
+const thread = agent.resumeThread(threadId, { scope });
+const turn = await thread.recover(runId, { context });
 ```
+
+Pour les dates relatives, conservez la date d’activité initiale et la limite de semaine avec l’identifiant d’exécution. Renvoyez-les dans `instructions` lors de l’appel à `recover`. La date du nouveau jour peut changer le sens de « demain ». Si vous ne pouvez pas restaurer la référence initiale, abandonnez le point de contrôle en lecture seule et demandez une date explicite avant une nouvelle exécution.
 
 Chaque exécution côté serveur comprend `turn.threadId` et `turn.runId`, y compris les exécutions ratées et annulées. Un écoulement unique explicite a un ID de thread nul. Gardez l'événement de départ si le processus peut sortir avant de retourner un tour. Une récupération garde l'identifiant d'exécution original au tour. Les événements et les entrées de traces identifient chaque nouveau segment d'inférence séparément. La réponse publique HTTP exclut l'ID d'exécution.
 
-L'annulation arrête le travail mais préserve les preuves enregistrées. Après annulation ou déconnexion, appelez `await thread.discard(turn.runId)` pour abandonner un point de contrôle en lecture seule. Un budget nommé peut se déplacer entre les agents et exécuter la configuration lorsque l'ID du compte, le type de période et le magasin de sauvegarde restent les mêmes. L'hôte doit garder le magasin cohérent. Fournir les mêmes restrictions d'outils et comptes budgétaires que pour la récupération. Il ne retourne vrai que lorsque le point de contrôle correspondant a été supprimé. Il préserve l’historique de la conversation et les accusations réglées. Un numéro d'identification, un propriétaire différent, une approbation ou un récépissé d'écriture empêchent le retrait. Les défaillances de stockage sont rejetées.
+L’annulation arrête le travail mais conserve les preuves enregistrées. Après une annulation ou une déconnexion, passez le même contexte de confiance à `await thread.discard(turn.runId, { context })` pour abandonner un point de contrôle en lecture seule. Fournissez le compte budgétaire initial et un contexte à jour. L’abandon renvoie true uniquement si le point correspondant a été supprimé. Il préserve l’historique et les frais réglés. Un identifiant périmé, un autre propriétaire, une approbation ou un reçu d’écriture empêche la suppression. Une erreur de stockage rejette la demande.
 
 La récupération à partir d'une lecture commence un nouveau segment d'inférence mesurée séparément. Passez le même compte budgétaire, les nouveaux soldes et les limites appropriées sur chaque segment. Le compte de jeton stocké couvre l'utilisation à travers la dernière limite d'outil sauvegardé. Utilisez le stockage du budget partagé pour le règlement. Un accident de travail peut laisser une cale jusqu'à ce que son TTL expire.
 
@@ -42,9 +43,7 @@ La récupération à partir d'une lecture commence un nouveau segment d'inféren
 
 ## Poursuivre après confirmation
 
-Les threads exposent `resume` lorsque les interruptions sont activées et `recover` et `discard` lorsque les points de contrôle sont activés. TypeScript infère les méthodes de la configuration.
-
-Pour utiliser les deux, définissez `execution: { version: "inventory-v1", checkpoints: true, interrupts: true }`. Passez le compte du budget initial à la reprise. L'approbation revérifie la commande, l'exécute une fois et renvoie le [Réponse](confirmation.md). L'approbation, le déclin et le rejouage de la réception n'utilisent aucun appel modèle.
+Les fils versionnés avec actions portables prennent automatiquement en charge `resume`. Activez la sauvegarde des résultats intermédiaires via `checkpoints: true` pour `recover` et `discard`. Les fils en lecture seule ont besoin de cette option pour une exécution persistante. Pour combiner les deux, passez `{ version: "inventory-v1", checkpoints: true }` comme second argument de `threads`. À la reprise, indiquez le compte budgétaire initial. L’approbation revérifie la commande, l’exécute une seule fois et renvoie [Réponse de l’action](confirmation.md). L’approbation, le refus et la relecture du reçu n’appellent pas le modèle.
 
 Après le pilotage, un point de contrôle peut contenir `execution.replayFrom`, le premier index dans `facts` éligible au replay (par défaut zéro). Les anciens lecteurs de prévisualisation rejettent ce champ.
 
@@ -74,6 +73,8 @@ Conservez la chaîne exacte passée à `save(key, snapshot)` et retournez-la inc
 
 Version 1 utilise camelCase JSON, nombres finis, compteurs entiers sûrs et Unix millisecondes pour les délais. Traiter les UUID générés comme des chaînes opaques et sensibles aux cas. La limite de résumé est un index de messages décimal-assistant basé sur zéro. Préserver la commande et chaque échange d'outils entier. Utilisez [le montage portatif](../../sdk/typescript/core/test/snapshot.v1.json) pour d'autres runtimes. Rejeter les versions inconnues. Migrer une copie sous verrou en utilisant un lecteur explicite pour sa version originale avant de remplacer l'enregistrement. Ne jamais réinitialiser une réclamation.
 
+Les points de contrôle associent les noms d’outils disponibles et la version des droits à l’instantané enregistré. Après un changement de droits, seul le propriétaire initial peut abandonner une lecture inachevée correspondante. L’abandon ne restaure jamais de messages et ne relance aucune opération. Les anciens lecteurs refusent le champ facultatif `access`. Mettez tous les lecteurs à niveau ensemble et créez de nouvelles conversations en passant aux nouvelles clés de stockage.
+
 Le [schéma en version](../../test/fixtures/thread-snapshot.v1.schema.json) décrit la forme du fil. Le [les cas d'acceptation](../../sdk/typescript/core/test/snapshot-cases.v1.json) exerce également des invariants dans les champs. Un lecteur doit rejeter les échanges incomplets, les décalages d'observation en double, les suffixes d'historiques erronés et les reçus d'écriture incohérents. Une commande en attente stocke ses entrées originales et les arguments validés en tant que chaînes d'objets JSON. Préservez ces cordes exactement. Un champ facultatif absent signifie qu'il n'y a pas d'enregistrement de ce genre. Ne pas remplacer nul. Traiter l'instantané complet comme privé, y compris toute déclaration utilisateur écrite au point de contrôle. Lors de la suppression, supprimer la mémoire dérivée ainsi que les lignes source.
 
 Lorsque vous utilisez des interruptions sans points de contrôle, conservez la portée du budget d'expédition ou un compte jeton sur l'approbation et sa réclamation jusqu'au rapprochement. Les lecteurs plus âgés rejettent les enregistrements avec le nouveau champ de jeton ou une revendication de portée. Mettre à niveau les lecteurs avant d'écrire ces revendications. Les auteurs précédents ont omis les comptes en tokens et les champs de réclamation, donc drainer les écrits en suspens sous leur configuration originale avant de les mettre à niveau. Si la portée originale est incertaine, vérifiez directement le reçu de l'entreprise. N'essayez jamais d'écrire pour reconstruire un reçu.
@@ -82,7 +83,7 @@ Lorsque vous utilisez des interruptions sans points de contrôle, conservez la p
 
 Gardez le contrat d'exécution et d'outil original avec chaque opération inachevée. Enregistrez leurs versions à côté de l'instantané privé sous la même serrure. Faites suivre un curriculum vitae, demandez une recherche ou une annulation à ce Worker, même lors d'un retour en arrière. S'il n'est pas disponible, laisser le dossier intact et se réconcilier avec le service d'affaires. Ne jamais transformer une défaillance de routage en un fil vide.
 
-Les nouvelles approbations en attente portent `previewVersion: 1`. Les anciens lecteurs stricts rejettent ce champ. Déployez les lecteurs avant d'envoyer de nouvelles opérations au nouvel auteur. Ce lecteur accepte les prévisualisations complètes antérieures. Il s'arrête avant de charger un envoi lorsqu'un enregistrement ancien ne contient qu'une révision. Une révision est opaque, de sorte que son contenu à lui seul ne peut pas identifier l'auteur. Conserver la route originale jusqu'à ce que toutes les approbations et les revendications en attente sur cette route aient été drainées.
+Les approbations en attente conservent l’aperçu complet dans `previewJson`. La clé d’accès mémorise les noms des outils activés. Terminez les anciennes opérations sur leur worker d’origine avant de changer de format.
 
 ## Pièces jointes persistantes
 

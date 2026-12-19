@@ -1,6 +1,6 @@
 ---
 title: "Partager les opérations de lecture entre le chat et MCP"
-sourceRevision: 2b10b85ef7bc72baa4615cc9054f2adec9e655196ee9325ca6db0ec8c2735722
+sourceRevision: d17ac86ca279df19277c6a9fbe8b11b769548d1f6ef84a1adb90bded8630d802
 ---
 
 Un assistant externe peut vérifier la disponibilité avec le même outil que le chat intégré. L’assistant fournit le modèle. Utilisez le [paquet MCP](../../sdk/typescript/mcp/README.md) pour proposer le transport Streamable HTTP.
@@ -18,18 +18,14 @@ import { createMcpServer } from '@agent-inside/mcp';
 
 const mcp = createMcpServer({ name: 'restaurant', version: '1.0.0', tools });
 app.all('/mcp', requireMcpAuth, (c) => {
-  const user = c.get('principal');
-  return mcp.handle(c.req.raw, {
-    context: {},
-    allowedTools: user.canViewTables ? ['tables'] : [],
-  });
+  return mcp.handle(c.req.raw, { context: c.get('principal') });
 });
 ```
 
-Votre intergiciel fournit l'utilisateur authentifié. Associez la recherche à [l’établissement de l’appelant](../../sdk/typescript/mcp/README.md#supply-a-service-per-request).
+La première recherche utilise `enabled: true` pour un seul établissement public. Pour les tables privées, définissez `enabled: (user: VenueUser) => user.canViewTables` sur l’outil partagé et transmettez l’utilisateur authentifié au chat et à MCP. Liez la recherche à l’[établissement de l’appelant](../../sdk/typescript/mcp/README.md#supply-a-service-per-request).
 
-Pour un [catalogue partagé](tools.md#share-a-catalog-across-requests), déclarer `tables.read` avec `definePermissions`. Utilisez votre session existante et la recherche d'autorisation dans Core-S `AgentAuth` pour le chat. Dans le middleware MCP, passez le même résultat de recherche à `mcp.handle(request, { context, permissions })` au lieu de lister les noms d'outils. Gardez les contrôles de propriété dans le service. Le [Paquet santé](../../sdk/typescript/auth/README.md#share-one-policy-across-chat-and-mcp) en option peut gérer des tokens personnels ou OAuth.
+Utilisez le même prédicat `enabled` dans le chat et MCP. Passez le contexte fiable du middleware et maintenez les vérifications de propriété de l’établissement dans le service. Pour les jetons au porteur, veillez à [appliquer les portées OAuth effectives](../../sdk/typescript/auth/README.md#define-your-policy) en construisant le contexte de l’appelant.
 
 ## Vérifier ce que l’appelant peut voir
 
-Une autorisation vide cache les outils de la découverte et bloque les appels directs. Retourne uniquement les champs publics. Pour une soumission, accorde [prévisualiser l'accès](tools.md#ask-what-would-change) séparément de l'exécution. Pour une écriture protégée sur MCP, la [l'hôte doit recueillir et consommer l'approbation](../../sdk/typescript/mcp/README.md#host-approval).
+Un outil désactivé est masqué à la découverte et ne peut pas être appelé directement. Renvoyez uniquement les champs publics. Pour un devis, accordez l’[accès à l’aperçu](tools.md#ask-what-would-change) indépendamment du droit d’exécution. Pour une écriture protégée via MCP, [l’hôte doit recueillir et consommer sa propre approbation](../../sdk/typescript/mcp/README.md#host-approval).

@@ -1,6 +1,6 @@
 ---
 title: "在工具调用边界恢复任务"
-sourceRevision: 79ecc078b189d8a882dad41c3afe1b5bdb2aee6269c410eb88aea5da554074a6
+sourceRevision: 61a60cbc3713d7ba44a1ca55c00f65127cfa296c6ebfe442795310a26f3f78b1
 ---
 
 服务接受预订后连接中断。重试之前，请先检查写入是否生效。检查点只记录从何处恢复，服务本身仍须能识别重复写入。
@@ -8,29 +8,30 @@ sourceRevision: 79ecc078b189d8a882dad41c3afe1b5bdb2aee6269c410eb88aea5da554074a6
 对于简单的请求，可以使用普通的 `agent.run()`。对于需要多步完成的任务，则需要在可信的线程上启用检查点功能，并使用具有持久性且支持锁定的会话存储机制。
 
 ```ts
-const agent = createAgent({
-  model, tools, auth,
-  storage: { conversations },
-  execution: { version: 'inventory-v1', checkpoints: true },
-});
-const thread = agent.startThread({ principal });
-const execution = thread.runStreamed('Analyze red wine inventory');
+import { createAgent } from '@agent-inside/core';
+
+const agent = createAgent({ model, tools })
+  .threads({ conversations }, { version: 'inventory-v1', checkpoints: true });
+const thread = agent.startThread({ scope });
+const execution = thread.runStreamed('Analyze red wine inventory', { context });
 for await (const event of execution.events) {
   if (event.type === 'run.started') await remember(thread.id, event.runId);
 }
 const turn = await execution.result;
 ```
 
-请将这些标识符保存在服务器上。如果想要在另一个工作节点中恢复最后保存的检查点，那么就需要使用相同的主体，并采用原来的运行ID。
+将 ID 保存在服务器上。要在另一个工作进程中恢复最近保存的检查点，请推导当前作用域并使用原始运行 ID。
 
 ```ts
-const thread = agent.resumeThread(threadId, { principal });
-const turn = await thread.recover(runId);
+const thread = agent.resumeThread(threadId, { scope });
+const turn = await thread.recover(runId, { context });
 ```
+
+对于相对日期，将原始营业日期和周边界与运行 ID 一起保存。调用 `recover` 时在 `instructions` 中再次传入。使用新一天的日期可能改变“明天”的含义。若无法恢复原始参照，请丢弃只读检查点，并在开始新运行前要求提供明确日期。
 
 每个服务器端运行都包含`turn.threadId`和`turn.runId`，其中包括失败的以及被取消的运行。如果需要进行一次性运行，那么线程ID将为空。如果进程在返回结果之前就终止了，那么可以保留起始事件。而恢复操作则会将原来的执行ID保留下来。事件和跟踪信息则用于区分每个新的推理阶段。公共的HTTP响应则不包括执行ID。
 
-取消操作会停止相关功能，但会保留已保存的证据。在取消或断开连接之后，请调用 `await thread.discard(turn.runId)`以放弃只读检查点。当账户ID、周期类型以及备份存储保持不变时，指定的预算可以在代理和运行配置之间切换。主机必须保持备份存储的一致性。请使用与恢复时相同的工具限制和预算账户信息。只有当与检查点匹配的内容被删除时，该方法才会返回true值。该方法还会保留对话历史记录和已结算的费用信息。如果ID已过期、所有者发生变化、审批或写入记录有误，则无法删除该检查点。如果存储过程中出现故障，则操作会被拒绝。
+取消会停止工作，但保留已保存的证据。取消或断开连接后，将相同的可信上下文传给 `await thread.discard(turn.runId, { context })` 以丢弃只读检查点。请提供原预算账户和最新上下文。仅成功删除匹配的检查点时才返回 true。对话历史和已结算费用仍保留。ID 过期、所有者不同、存在审批或写入回执时均不能删除。存储失败时请求被拒绝。
 
 从读取操作中恢复后，会开始一个新的、需要单独计费的推理过程。在每个过程中，都使用相同的预算账户、新的余额以及适当的限制条件。存储的token 数量可以反映直到最后一次保存的工具的消耗情况。使用共享的预算资源来进行结算。如果某个工人出现崩溃的情况，那么相关的操作将会被暂停，直到其计时器到期为止。
 
@@ -42,9 +43,7 @@ const turn = await thread.recover(runId);
 
 ## 确认后继续
 
-启用中断后，线程会公开 `resume`。启用检查点后，还会公开 `recover` 和 `discard`。TypeScript 会根据配置推断可用方法。
-
-要同时使用这两种方式，请将 `execution: { version: "inventory-v1", checkpoints: true, interrupts: true }` 设置为相应的参数。在提交申请时，请继续使用原来的预算账户。审批过程会重新执行该命令一次，然后返回 [操作回复](confirmation.md) 作为结果。对于“批准”、“拒绝”以及“接收”等操作，则不需要调用任何模型。
+带可移植操作的版本化线程自动支持 `resume`。为 `recover` 和 `discard` 设置 `checkpoints: true` 可选择保存中间结果。只读线程需要此标志才能持久化执行。若两者都用，将 `{ version: "inventory-v1", checkpoints: true }` 作为 `threads` 的第二个参数。恢复时传入原始预算账户。批准后会重新检查命令、执行一次并返回 [操作响应](confirmation.md)。批准、拒绝和回执重放均不调用模型。
 
 引导运行后，检查点可能包含 `execution.replayFrom`，表示 `facts` 中可重放的第一个索引（默认为零）。较早的预览版读取器会拒绝该字段。对启用检查点的运行进行引导前，请先升级所有读取器。回滚前，请先完成所有受影响的运行。
 
@@ -74,6 +73,8 @@ const turn = await execution.result;
 
 版本1使用camelCase JSON来表示数值，采用有限的数字、安全的整数计数器，以及Unix毫秒作为截止时间。生成的UUID应被视为不透明的、区分大小写的字符串。摘要边界以从零开始的十进制索引来表示。需要保留每个工具的排序顺序。对于其他运行时环境，则使用[便携式装置](../../sdk/typescript/core/test/snapshot.v1.json)来表示。无法接受未知的版本。在替换记录之前，需要使用明确的读取器来恢复被锁定的副本的原始版本。切勿重置某个版本。
 
+检查点将可用工具名称和访问版本绑定到已保存快照。权限变更后，仅原所有者可丢弃匹配的未完成读取。丢弃不会恢复旧消息或重试操作。旧版读取器拒绝可选字段 `access`。请一起升级读取器，并在切换到新存储键时开始新对话。
+
 [版本化模式](../../test/fixtures/thread-snapshot.v1.schema.json)描述了导线的形状。[接受案例](../../sdk/typescript/core/test/snapshot-cases.v1.json)还会确保各个字段中的信息保持一致。读取器必须排除那些不完整的数据、重复的观测值、不匹配的历史记录以及不一致的写入记录。待处理的命令会将其原始的输入和验证后的参数存储为JSON类型的字符串。这些字符串需要被完整地保留下来。如果某个字段不存在，那就意味着没有相关的记录。此时不应使用空值来代替。整个快照数据应该被视为私有数据，包括检查点中用户的任何原始陈述。在删除时，需要同时删除相关的内存数据以及相关的行数据。
 
 在使用没有检查点的中断时，需要保留调度预算范围或令牌账户的信息，直到进行核对为止。那些使用了新令牌字段或具有特定范围要求的记录，会被拒绝处理。在写入这些记录之前，请先升级相关工具。早期的写入操作可能忽略了令牌账户和范围信息，因此在升级之前，应先清理那些尚未处理的写入操作。如果原始的范围信息不明确，请直接检查业务收据。切勿尝试重新写入以重建收据信息。
@@ -82,7 +83,7 @@ const turn = await execution.result;
 
 请保留与每个未完成操作相关的原始运行时间和工具信息。将它们的版本记录与私有快照一起保存在同一锁中。即使在进行回滚操作时，也仍然可以将恢复、查询或取消操作委托给那个工人来处理。如果工人无法完成这些任务，那么请保持这些记录不变，然后与业务服务进行协调处理。千万不要让路由失败的情况变成无用的线程。
 
-新的待审批记录中包含 `previewVersion: 1`。旧版严格读取器会拒绝该字段。请先部署新版读取器，再将新操作发送给新版写入器。新版读取器接受旧版完整预览。如果旧记录仅含修订号，它会在计入调度费用前停止。修订号是不透明的，仅凭内容无法判断写入器版本。请保留原路由，直到此路由上的待审批操作和已认领操作全部处理完毕。
+待审批项在 `previewJson` 中保留完整预览。访问键保存已启用工具的名称。切换格式前，先在原工作进程上处理完旧操作。
 
 ## 持久化附件
 

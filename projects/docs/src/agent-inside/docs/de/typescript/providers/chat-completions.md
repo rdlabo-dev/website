@@ -1,6 +1,6 @@
 ---
 title: "OpenAI-kompatible Chat Completions"
-sourceRevision: b3bdca661485e17b8690414c7bad1ca9a3a928c48d53590d8b8dc65d260563a5
+sourceRevision: b4c31278096f8ddb35c85584f9f3395984f700781ad51bf79b2e1a906a30d0bc
 ---
 
 Verwenden Sie weiterhin `tools` aus der [Abfrage freier Tische](../README.md#ask-about-a-table) und richten Sie die Modellverbindung für Ihren Endpunkt ein.
@@ -29,15 +29,24 @@ Der TypeScript-Adapter verwendet fetch und den bestehenden direkten Anbietervert
 - Die Nutzung umfasst die Generierung und Überprüfung. Fehlende Zählungen oder Preise können Gesamtsummen unbekannt lassen. Dieser Adapter lädt keinen Preiskatalog herunter.
 - Halten Sie den Scheck für den Agent Finish Grund. Eine individuelle Modellantwort mit `finish_reason: "tool_calls"` ist ein Zwischenschritt.
 
-
 ## Prüfer auswählen
 
-Verwenden Sie `createAgent({ model, reviewer })`, um zwei direkte Modelle zu verbinden. Jeder kann seine eigene API-Root, Modellkennung und Anmeldeinformationen verwenden. Wählen Sie nur einen vertrauenswürdigen Review-Endpunkt, der die Frage, Konversation und Beweise erhalten kann. Für den Root-Eintrag migrieren Sie `createAgent({ provider })` zu `createAgent({ model: provider })`. Der alte Schlüssel wird abgelehnt. Verwenden Sie für eine mehrstufige Verbindung `createAgent({ model, models: { routine: 'small', reasoning: 'medium', advanced: 'large' } })` mit IDs, die von dieser Verbindung deklariert werden.
+Wählen Sie Modelle an der Verbindung. Prüfendpunkte können Frage, Gespräch und Nachweise erhalten. Verwenden Sie nur dafür autorisierte Endpunkte.
 
-Bei eingebauten Entscheidungen überspringt ein einzelnes effektives Modell die Schwierigkeitsvorhersage, wenn keine zusätzlichen Routing-Fragen vorliegen. Eine einfache Antwort erfordert jetzt zwei Anfragen, Generierung und Überprüfung. Leseauswahl, Einschränkungen, explizite Klassifizierung und Mehrmodell-Routing behalten ihre Klassifikatoren.
 ### Unabhängige Prüfer migrieren
 
-Die Klassifizierung bleibt nun auf der primären Verbindung, auch wenn ein separater Prüfer diese Anfragen erhalten hat. Überprüfen Sie, ob der primäre Endpunkt die Routing-Fragen und deren Kontext erhalten kann. Ein expliziter Klassifikator läuft sogar mit einem Modell. Der `reviewer`-String auf Verbindungsebene wählt ein Modell für denselben Endpunkt zur Klassifizierung und Standardüberprüfung aus. Ein Agent-Level-`reviewer` überschreibt nur die Überprüfung, indem es seinen eigenen Endpunkt und seine Anmeldeinformationen verwendet.
+Um nur Prüfungen an eine zweite direkte Voreinstellung zu senden, kombinieren Sie die Verbindungen vor dem Aufruf von `createAgent`. Lassen Sie die Klassifizierung auf der Hauptverbindung.
+
+```js
+const main = primary(primary.models);
+const judge = secondary(secondary.models);
+const model = {
+  ...main,
+  models: primary.models,
+  jev: input => input.questions.review ? judge.jev(input) : main.jev(input),
+};
+const agent = createAgent({ model, tools });
+```
 
 Um eine Klassifizierung zu erfordern, übergeben Sie `decide` an `defineProvider` oder liefern Sie eine direkte `{ models, jev, transport }`-Verbindung. Das Verbreiten einer integrierten Verbindung und das Einwickeln oder Ersetzen des `jev` behält die integrierte Routing-Richtlinie bei. Wenn Sie zuvor `jev` auf diese Weise ersetzt haben, um die Klassifizierung zu erzwingen, registrieren Sie es stattdessen als `decide`.
 

@@ -1,6 +1,6 @@
 ---
 title: "Conversaciones"
-sourceRevision: bd6e924aa6b6d8dffbfc2bd06a0b631d6de36b91d27ecbca599cc99111f5accb
+sourceRevision: 1c0e25e20da3ba1d396259886483ae6fc019bc8a045b067db184e134de74637d
 ---
 
 «¿Y para seis?» cobra sentido tras la [primera consulta de disponibilidad](README.md#ask-about-a-table). Mantén esos turnos juntos aunque lleguen en solicitudes HTTP distintas.
@@ -19,11 +19,11 @@ if (first.finishReason === 'completed') {
 }
 ```
 
-Al configurar `storage.conversations`, proporciona una identidad autenticada o un ámbito de confianza. En un servidor compartido, pasa `{ scope: [tenantId, userId] }` a ambas fábricas de identificadores de control o directamente a `agent.run`. Mantén esos identificadores privados. Vincula los valores actuales de `context`, `allowedTools`, `budget` y `signal` en cada ejecución. Si el identificador es desconocido o el ámbito no coincide, se devuelve `thread_not_found` antes de la inferencia. [ejemplo de HTTP](http.md#share-one-agent)
+Al configurar `storage.conversations` proporciona un ámbito de confianza. En servidores compartidos pasa `{ scope: [tenantId, userId] }` a ambas fábricas de referencias o directamente a `agent.run`. Mantén privadas las referencias. Vincula `context`, `budget` y `signal` actuales en cada ejecución. Un ID desconocido o ámbito distinto devuelve `thread_not_found` antes de la inferencia. [Ejemplo HTTP](http.md#share-one-agent)
 
 ### Guardar una conversación
 
-Por defecto, el agente conserva en la memoria los 100 chats que se han guardado recientemente. Para cambiar esta capacidad, es necesario importar `memoryThreadStore` desde el paquete raíz y establecer el valor de `storage: { conversations: memoryThreadStore(500) }`. Esto limita el número de chats guardados, pero no afecta los bytes o las cuentas de facturación. Una reiniciación limpia elimina toda la historia local. Una ID eliminada devuelve el valor `thread_not_found` antes de que se realice la inferencia.
+El agente mantiene en memoria por defecto los últimos 100 chats guardados. Para cambiar la capacidad importa `memoryThreadStore` del paquete raíz y llama a `agent.threads({ conversations: memoryThreadStore(500) })`. Se limita el número de chats, no los bytes ni las cuentas de facturación. Reiniciar borra el historial local. Un ID expulsado devuelve `thread_not_found` antes de la inferencia.
 
 Para la persistencia, establece `storage.conversations` como `ThreadStore`, utilizando `load(key)` y `save(key, snapshot)`. Trate la clave como algo “opaco” y persista con la cadena de texto “opaca”, incluyendo los puntos de control. Se trata de objetos que comparten un mismo almacén, y las claves se serializan en un único entorno de ejecución. En todos los trabajadores, implemente `ThreadStore.withLock` en cada instancia que comparta el mismo almacén de respaldo. Por ejemplo, un almacén respaldado por un servicio con bloqueo exclusivo por clave puede delegar esa tarea a ese servicio.
 
@@ -62,7 +62,7 @@ import { localProvider as provider } from './examples/typescript/support/local-p
 
 const dir = await mkdtemp(join(tmpdir(), 'stock-'));
 async function connect() {
-  return createAgent({ model: aiSdk(provider), tools, storage: { conversations: await fileThreads(dir) } });
+  return createAgent({ model: aiSdk(provider), tools }).threads({ conversations: await fileThreads(dir) });
 }
 try {
   const first = await (await connect()).run('red', { scope: ['local'] });
@@ -108,7 +108,7 @@ const agent = createAgent({ model, tools: { stock, reserve } });
 
 Una acción termina en el final de la turnada. Después de que `execute` tenga éxito, el tiempo de ejecución devuelve `Action completed.` o la cadena de texto proporcionada por `reply(result)`. Se deben seleccionar solo los datos públicos para este texto. No se realiza ninguna llamada al modelo después de la acción.
 
-El ejemplo anterior devuelve `Confirmation required. No action taken.` hasta que [Habilitar las interrupciones mediante un almacenamiento de bloqueo.](confirmation.md). Tras la aprobación, el entorno de ejecución vuelve a comprobar la vista previa antes de escribir. Usa [Herramientas terminal estructuradas](structured.md) para las respuestas tipadas de la aplicación.
+El ejemplo devuelve `Confirmation required. No action taken.` hasta que [actives interrupciones con un almacén con bloqueo](confirmation.md). Al aprobar, el entorno vuelve a verificar la vista previa antes de escribir. Usa [salida tipada](structured.md) para respuestas tipadas de la aplicación.
 
 Defina las herramientas de aplicación con `tool`, desde `@agent-inside/core`. El adaptador rechaza los controladores locales SDK y las herramientas del proveedor que requieren la aprobación de SDK.
 

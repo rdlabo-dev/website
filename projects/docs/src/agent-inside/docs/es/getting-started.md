@@ -1,13 +1,13 @@
 ---
 title: Primeros pasos
-sourceRevision: da32884cd330b6cddf0337142aee5c34dc4ea3ca1a22f2985c37fd0ac3091770
+sourceRevision: 7c5639d879f7d270da6264ebd51ecd2f2bd5a757974698bc138a2f03b0628c17
 ---
 
 ## Playground
 
 Abre **Playground** arriba para probar TypeScript o Python en el navegador. Empieza con **Mock model**, sin instalar nada ni usar una clave de API. Python descarga el entorno en el primer uso. Cambiar de SDK o de demo inicia una conversación nueva.
 
-Consulta las mesas disponibles con **Restaurant**, comprueba existencias con **Inventory** o compara herramientas con los mismos permisos en **Shared**. **Walkthrough** se detiene antes de guardar. **Inspector** muestra las llamadas a herramientas y las decisiones de revisión. Cambia de **Chat** a **MCP** para consultar las entradas y salidas públicas sin llamar al modelo ni a las herramientas. Selecciona **Configuración del servidor** para ver cómo recibe el servidor las herramientas. Vuelve a **Chat** para recuperar la conversación y el borrador.
+Consulta las mesas disponibles con **Restaurant**, comprueba existencias con **Inventory** o compara herramientas con los mismos permisos en **Shared**. Elige **Walkthrough** → **Vista previa** para ver cómo las existencias pasarían de 12 a 11 botellas. **Reservar** pide confirmación sin guardar el cambio. En el ordenador, arrastra los separadores o sitúa el foco en ellos y usa las flechas. Pulsa Intro para restablecer el separador. **Inspector** muestra las llamadas a herramientas y las decisiones de revisión. Cambia de **Chat** a **MCP** para consultar las entradas y salidas públicas sin llamar al modelo ni a las herramientas. Selecciona **Configuración del servidor** para ver cómo recibe el servidor las herramientas. Vuelve a **Chat** para recuperar la conversación y el borrador.
 
 Con OpenRouter y Vercel AI Gateway, la conversación y los resultados se envían directamente al proveedor. Un mensaje puede generar varios cargos. Usa datos de prueba y una clave temporal con límite de gasto.
 
@@ -18,7 +18,7 @@ Pregunta «¿Hay mesa para cuatro esta noche?» en el chat y por MCP. Cada vía 
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach c852d5b6b16d50130dcbdbfd4deef2a5350f547e
+git checkout --detach 83aaf0adb0e242c769e5e1297bde68071578d708
 ```
 
 Ejecuta los comandos desde la raíz del repositorio.

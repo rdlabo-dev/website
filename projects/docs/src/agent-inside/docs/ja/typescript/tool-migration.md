@@ -1,6 +1,6 @@
 ---
 title: "統一されたツール仕様への移行"
-sourceRevision: 74ab4e3158db314f7ec19da957c3686bf4ff5ee9ef79e05412c524d809f8f865
+sourceRevision: 5e701f6555edaecda054be642ad9bd5886a3387c9a35fee3ade20b8c5fda518e
 ---
 
 0.1.0 で作成した会話や承認待ちの操作がある場合は、新しいツールをデプロイする前に[アップグレード順序](#upgrade-order-from-010)を確認してください。
@@ -9,17 +9,17 @@ sourceRevision: 74ab4e3158db314f7ec19da957c3686bf4ff5ee9ef79e05412c524d809f8f865
 
 Agent Insideのパッケージを一緒にアップグレードし、Node.js 22以降のバージョンを使用してください。[Core のインポート](#core-imports)を更新し、もし使用している場合は、[NestJS モジュール](#nestjs)を置き換えてください。
 
-すべてのモデル接続にルートの `createAgent` を使います。`@agent-inside/core/ai-sdk` からインポートしていた場合は、接続部分だけをそこに残し、`model: aiSdk(languageModel)` を渡します。`createAgentHandler` を [request オプション](screen.md) に、`/structured` の `createStructuredAgent({ provider, models, tools })` を `createAgent({ model: provider, models, tools, replies: {} })` に置き換えます。[応答設定](structured.md) は `replies` に移し、`StructuredAgent` の代わりに `typeof agent` を使います。`replies` を設定したエージェントで `assistant.ask(question, signal)` を `agent.run(question, { signal })` に変更します。
+すべてのモデル接続にルートの `createAgent` を使います。`@agent-inside/core/ai-sdk` からインポートしていた場合は接続だけをそこに残し、`model: aiSdk(languageModel)` を渡します。`createAgentHandler` と `createStructuredAgent` は `createAgent({ model, tools })` に置き換えます。戻り値には `typeof agent` を使います。`assistant.ask(question, signal)` を `agent.run(question, { signal })` に置き換えます。
 
 `@agent-inside/core`から`ToolKind`と`tool`をインポートします。TypeScriptの文字列`'read'`、`'action'`、`'proposal'`を、`ToolKind.Read`、`ToolKind.Action`、`ToolKind.Proposal`に置き換えてください。シリアル化された値は、変わっていません。
 
 `handleAgent`と、そのコールバックを削除してください。認証されたHTTPルートでは、JSONの場合は`(await agent.run(request, options)).toResponse()`を、SSEの場合は`agent.runStreamed(request, options).toResponse()`を返します。サーバーが提供するオプションの中で、権限、コンテキスト、スレッドの所有権を保持しておきます。セッションの更新やエラー処理については、[HTTP](http.md)を参照してください。
 
-デフォルトの[モデルによるレビュー](api.md#model-review)は、依然として`all`のままです。`writes`または`off`を選択すると、人間の承認が必要となります。入れ子のツール入力に、以前は Zod が破棄していた余分なキーがないか確認します。受け入れられるフィールドを明確に指定し、アプリが所有する識別子もその文脈の中で保持してください。
+Core は[モデルによるレビュー](api.md#model-review)を適用し、必要な人間の承認を維持します。入れ子になったツール入力で、以前 Zod が破棄していた余分なキーを確認します。許可するフィールドを明示し、アプリが管理する識別子はコンテキストに保持します。
 
 ## 0.1.0 からの破壊的変更
 
-チャット、構造化された計画、そしてMCPは、今では一つの[ツール仕様](../tool-contract.md)を共有しています。各アクションに対して、明確な承認ポリシーを設定してください。
+チャット、型付き返信、MCP で 1 つの[ツール仕様](../tool-contract.md)を共有するようになりました。既存の承認ポリシーを維持します。プレビュー付きアクションから `approval` を削除すると、チャットでプレビューを表示できるようになり、実行には承認が必要になります。変更前に表示する全フィールドを確認してください。
 
 直接登録する場合は、`createAgent({ provider, tools })`を`createAgent({ model: provider, tools })`に変更してください。既存のプロバイダーインスタンスは、再利用することができます。
 
@@ -29,11 +29,11 @@ Agent Insideのパッケージを一緒にアップグレードし、Node.js 22�
 
 ## Core のインポート
 
-`tool`、`ToolKind`、`createToolCatalog`をインポートし、`@agent-inside/core`からパーミッションや共有タイプも取得します。`bindTools`、`guardReads`、`previewOf`を`@agent-inside/core/tools`の中に保持してください。ルートから、`createAgent`のインポート、および共有された予算、イベント、スレッド、使用状況の種類を取得します。プロバイダがトークン数を省略した場合、ハンドル`null`を使用する。
+`tool`、`ToolKind`、共通の型を `@agent-inside/core` からインポートします。`bindTools` は引き続き `@agent-inside/core/tools` を使います。`createAgent` と予算、イベント、スレッド、使用量の共通型はルートからインポートします。プロバイダーがトークン数を省略した場合の `null` を処理します。
 
-`scopeGrant`を`@agent-inside/core/access`から`@agent-inside/core`に移動させます。Upgrade AuthとCoreを一緒に使用します。Authでは、同じRustの権限チェックが使用されています。
+`scopeGrant` のインポート元を `@agent-inside/core/access` から `@agent-inside/core` に変更します。Auth と Core は同時に更新します。Auth でも同じ Rust のスコープ検査を使います。
 
-このルートは、`readAgentRequest`、`immediateReply`、`ImmediateReply`、`AgentErrorCode`、`agentError`、`errorMessage`もエクスポートします。`/http`と`/errors`から、インポートされたファイルを削除してください。
+ルートは `readAgentRequest`、`AgentErrorCode`、`agentError`、`errorMessage` もエクスポートします。`/http` と `/errors` からのインポートを削除します。
 
 実験的なエントリポイントと`/presentation`は削除されました。カスタム接続を行うには、`defineProvider`と`createAgent({ model })`を使用してください。`/provider`から`DecisionProvider`と`StructuredTransport`をインポートします。[構造化された応答](structured.md)を使って、自分のレンダラーにデータを提供してください。低レベルのセッション制御やA2UIカタログには、公開されている代替手段はありません。
 
@@ -50,26 +50,56 @@ Coreをアップグレードする際には、`@agent-inside/nestjs`をアンイ
 ## 0.1.0 からのアップグレード順序
 
 1. Coreのクライアントとイベントデコーダー**新しい承認フローを有効にする前に**をアップグレードします。たとえ、どのアクションにもタイトルがない場合でもです。0.1.0のクライアントでは、要約情報、中断のID、有効期限のみが保持されます。それは、`changes`、`warnings`、`title`を静かに捨て去ります。変更された料金と警告内容を確認し、承認状況を確かめてください。決定ボタンを有効にする前に、両方を表示してください。存在する場合は、`title`を表示し、ツールの名前を呼び出しや権限の設定に使用します。従来の方法で顧客との関係を維持したり、顧客がすべての必要な証明を提出できるまで、承認を無効にしておく必要があります。
-2. 新しい記憶装置を使用する前に、既存の記憶装置の読み取り機能を更新する必要があります。彼らは、`previewVersion: 1`や、未処理の業務や請求に関する予算範囲を理解している必要があります。ツールを変更する前に、[切り替え](#cut-over-persisted-operations)を実行してください。
+2. 新しい書き込み側より先にストレージの読み取り側を更新します。`previewJson` 内のプレビュー全体と、保留中の操作および実行権取得済みの操作の予算スコープを理解できる必要があります。ツールを変更する前に[切り替え手順](#cut-over-persisted-operations)に従います。
 3. npmパッケージを一緒にアップグレードしましょう。現在、Authには対応するCoreのピアが必要です。OpenTelemetry は既存の API を維持します。任意のカスタム認証ストアや委任コードを確認してください。リソースの制限を保持し、それらが現在のメンバーシップ条件に合致しているかを確認します。また、実施できないような資金援助は拒否します。同意については[Auth](../../sdk/typescript/auth/README.md)を、そしてステップアップについてはOAuthを参照してください。
-4. すべてのMCPキーを`^[A-Za-z0-9._-]{1,128}$`と照合して確認してください。名前は、大文字と小文字を区別します。クライアントの呼び出しや、ツールのアノテーション、許可リスト内で、無効なキーを再命名します。制限条件には、文字列`preview_`の8文字を含める必要があります。古い名前をそのまま残し、古い運営方式を維持していくのです。MCPサーバーを、複数のリクエストで再利用してください。毎秒 100 回という既定の呼び出し上限と [通信時の動作](../../sdk/typescript/mcp/README.md#wire-behavior) を確認します。
-5. ルーティングデータがどこに保存されるかを確認してください。現在、独立したレビュアーが、レビューの仕事を担当しています。分類は、主要な接続を利用して行われます。もし、以前にラッパーが明示的な分類を強制していた場合は、その分類を`defineProvider({ ...options, decide })`に移動させます。[レビュアーのルーティング](providers/chat-completions.md#migrating-independent-reviewers)を参照してください。
+4. MCP の全キーを `^[A-Za-z0-9._-]{1,128}$` と照合します。大文字と小文字は区別されます。無効なキーはクライアント呼び出し、ツール注釈、許可リストで一斉に改名します。古い操作を完了させるワーカーでは旧名を維持します。MCP サーバーをリクエスト間で再利用します。既定の毎秒 100 回の呼び出し上限と[通信時の動作](../../sdk/typescript/mcp/README.md#wire-behavior)を確認します。
+5. ルーティングデータの送信先を確認します。モデル階層とレビューのルーティングは[接続](providers/chat-completions.md#migrating-independent-reviewers)に設定します。
 
 ## 旧 API を置き換える
 
 | 以前の API またはパターン | 移行 |
 | --- | --- |
 | AI SDK `tool()`、`@agent-inside/core/ai-sdk`の`tool()`、生のSDKツール、そして`fromAiSdkTool()` | `@agent-inside/core`から`tool`を使って、再びハンドラを定義してください。SDKのオブジェクトを、定義の中に広げてはいけません。 |
+| 直接接続モデルに渡していた手書きの `ReadTool` オブジェクト | `@agent-inside/core` の `tool({ kind: ToolKind.Read, description, inputSchema, execute })` を登録します。マップのキーを名前にし、検証を `inputSchema` に移します。ハンドラーは解析済み引数を直接受け取ります。 |
 | `defineTool()`, `defineTerminalTool()` | Coreのツールを`createAgent`に渡します。渡すツールの名前を記載したマップです。その名前を、マップキーに移動させてください。ホストには、プレゼンテーション機能や、構造化された返信機能を保持させておきます。 |
 | `approvedAction(...).approve` | そのヘルパーを、Coreアクションに展開してください。このヘルパーは、信頼性の高い、使い捨てのホストレシートを使用します。その低レベルのメソッドの名前は、今では`consume`と呼ばれています。 |
 | 暗黙の種類や、ハンドラレスな書き込み | `@agent-inside/core`から`ToolKind.Read`、`ToolKind.Action`、`ToolKind.Proposal`のいずれかを使用してください。提案には何の処理も行われず、実行されることはありません。 |
 | `ServerTool`, SDK `ToolExecutionOptions` | 登録されているツールの種類を推測してください。読み取り、ポリシー、プレビューには `ToolContext<Services>` を、書き込みには `ActionContext<Services>` を使用します。 |
-| `toolContext(options)`, `experimental_context`, `toolProgress(options)` | `options.context`と`await options.progress?.(stage, detail)`を使用してください。`options.abortSignal` を転送します。トレーシングには`options.toolCallId`を使用してください。 |
+| `toolContext(options)`、`experimental_context`、`toolProgress(options)` | `options.context` を使い、`options.abortSignal` を転送し、`options.toolCallId` を追跡します。段階やツールのイベントには `runStreamed()` を使います。`options.progress` を渡せるのは独自に `bindTools()` を呼ぶ場合だけです。 |
 | SDK `messages` | 操作に必要な、信頼できる情報のみをアプリケーションのコンテキストを通じて送信します。 |
 | `toAiSdkTools()` | その地図を、直接エージェントに渡してください。カスタムプロトコルアダプターを使用する場合は、ツールサブパスから`bindTools`を使用してください。 |
-| `needsApproval`, `approve()`, `Confirmation` | 明確な`approval`ポリシーを選択し、`preview`を実施して`ToolPreview`を返します。その人の決定を、ホスト側で集めてください。 |
-| `definePermissions(...).tool()`, `PermissionedTool`, `RegisterTool`, カタログ `register` のコールバック | `createToolCatalog(entries)` を使います。`definePermissions`は、パーミッションネームを確認するために保持しておきます。所有者に紐付いた API には、`ToolRegistration`、推論されたカタログの型、または `ScopedCatalog` を使います。 |
-| `defineReads()`, `RegisterReads`, `ReadCatalog` | 読み取り回数が多い場所の地図を共有しましょう。共有された入力チェックを行うために、`guardReads`を適用してください。画面の側に、`formatReply`、`draftReply`、`policies`、`formatToolError`を配置してください。 |
+| `needsApproval`、`approve()`、`Confirmation` | 確認が必要な変更には `ToolPreview` を返す `preview` を実装します。本人の判断はホストで取得します。 |
+| ツール権限マップ | ツールごとに `enabled` を定義し、ホストから信頼できるコンテキストを返します。 |
+| `defineReads()`、`RegisterReads`、`ReadCatalog` | 画面と MCP で同じ読み取りマップを共有します。 |
+
+`request`、`prepare`、`replies`、`agent.plan()` を削除します。独自の本文の検証と即時応答はホストで処理します。直接読み取りには[ツールカタログ](tools.md)を使います。非公開サービスは `context`、ターンの公開データは `ephemeral` として渡します。型付き返信や[画面での提案](screen.md)には[実行時の出力](structured.md)を使います。`RequestAgent` を `typeof agent` に置き換えます。
+
+`createAgent` には `model` と `tools` だけを残します。以前のキーは値が undefined でも拒否されます。
+
+| 旧オプション | 移行先 |
+| --- | --- |
+| `auth` | サーバーで[スコープとコンテキスト](http.md#per-user-tool-permissions)を渡します。Bearer 認証は MCP に残します。 |
+| `storage`、`execution` | `agent.threads({ conversations, artifacts }, execution)` が返すハンドルを使います。 |
+| `budget`、`limits` | 呼び出しごとに[ユーザー別の利用枠](usage.md#per-user-allowances)を渡します。`storage.usage` を `budget.store` に移します。 |
+| `instructions`、`onEvent` | 続行時も含め、呼び出すたびに渡します。 |
+| `rates`、`modelInputBytes` | モデル接続で `modelHistory` と一緒に設定します。 |
+| `maxToolOutputBytes` | 実行ごとに `limits.maxToolOutputBytes` を設定します。 |
+
+所有者キーを切り替える前に、元のハンドラーで保留中の書き込みを確定させます。新しいスコープで新規スレッドを開始します。新規実行を受け付ける前に、無名の残高を当該期間の精算済み `usedTokens` とともに固定名のアカウントに移行します。バージョン付きスレッドでは移植可能なアクションから割り込みを推論するため、割り込みフラグを削除します。途中結果を保持するにはチェックポイントを明示的に有効にします。
+
+`calendar` と MCP の `timeZone` を具体的な ISO 日付入力に置き換えます。店舗の営業日は実行時の指示で渡します。更新前に旧バージョンで保留中の操作を完了し、読み取りチェックポイントを復旧または破棄します。新しいデコーダーは実行バージョンを変更しても `execution.calendar` を含む旧チェックポイントを拒否します。保存済みスレッドでは実行バージョンを上げます。新しい日付依存の実行では、元の営業日と週の区切りを実行 ID ごとに保持し、[復旧時](./execution.md)に `instructions` で渡します。取得できなければ読み取り専用チェックポイントを破棄し、ユーザーに日付を確認します。
+
+`models` と `reviewer` を接続に移します。`contextBytes` と `recall` は削除します。必要な情報はアプリで検索します。レビュー、履歴の圧縮、再試行は Core が処理します。
+
+`guardReads`、`draftReply`、`formatReply`、`formatToolError`、`ChatRead`、`DraftRead`、`FormattedRead` のインポートを削除します。アプリの読み取りを直接渡します。
+
+登録済みの読み取りには `typeof stock` を使い、結果は `tool()` に推論させます。`screenReply`、`replyTools`、`fromEvidence` は削除します。読み取りで公開データを返し、実行時に返信スキーマを選びます。結果には `RunResult`、会話には `agent.startThread()` を使います。`ScreenReply` は画面スキーマから推論される出力に置き換えます。
+
+エージェントを呼ぶ前にホストが呼び出し元を認証し、店舗へのアクセス権がなければ拒否します。`context` を省略してもすべての読み取りが無効になるわけではありません。`enabled` で利用可否を確認し、サービスでレコードへのアクセスを制御します。
+
+`outputSchema` がなくても読み取り結果はモデルに届くことがあります。公開可能な根拠だけを返します。以前フォーマッターで隠していたフィールドを確認し、非公開 UI データはアプリに保持します。
+
+共有ガード、認可済みカタログ外のレンダラー、トピックごとの独立した根拠、代替情報源の制限に依存する場合は旧バージョンを維持します。移行時にこれらのチェックを外してはいけません。
 
 AI SDKモデルの接続を、`@agent-inside/core/ai-sdk`まで維持してください。そのプロバイダーが提供するツールでは、SDKの承認が必要となります。実行時に制御が必要な操作については、ローカルなアクションを使用してください。Core のツール定義は、何もインストールすることなく機能します。`ai`
 
@@ -79,11 +109,12 @@ AI SDKモデルの接続を、`@agent-inside/core/ai-sdk`まで維持してく�
 
 ```ts
 import {
-  ToolKind, createToolCatalog, tool, type ActionContext, type ToolContext,
+  ToolKind, tool, type ActionContext, type ToolContext,
 } from '@agent-inside/core';
 import { z } from 'zod';
 
 type Services = {
+  canRead: boolean; canWrite: boolean;
   inventory: {
     get(sku: string): Promise<{ quantity: number; version: string }>;
     updateOnce(sku: string, quantity: number, version: string, key: string):
@@ -94,6 +125,7 @@ type Services = {
 const item = z.strictObject({ sku: z.string().trim().min(1) });
 const getStock = tool({
   kind: ToolKind.Read,
+  enabled: (ctx: Services) => ctx.canRead,
   description: 'Look up current stock.',
   inputSchema: item,
   outputSchema: z.object({ quantity: z.number().int() }),
@@ -105,6 +137,7 @@ const getStock = tool({
 
 const updateStock = tool({
   kind: ToolKind.Action,
+  enabled: (ctx: Services) => ctx.canWrite,
   description: 'Set stock for one item.',
   inputSchema: item.extend({ quantity: z.number().int().nonnegative() }),
   outputSchema: z.union([
@@ -129,25 +162,15 @@ const updateStock = tool({
     : { status: result.status },
 });
 
-export const tools = createToolCatalog({
-  getStock: { tool: getStock, permissions: ['inventory:read'] },
-  updateStock: {
-    tool: updateStock,
-    permissions: ['inventory:read', 'inventory:write'],
-    preview: { permissions: ['inventory:read'] },
-  },
-});
+export const tools = {
+  getStock,
+  updateStock,
+};
 ```
 
-`{ getStock, updateStock }`を直接使用するのは、カタログの権限が不要な場合に限ります。すべてのカタログエントリには、非空で有効な権限リストが必要です。リストに記載されているすべての権限を許可する必要があります。[エージェントの認証](../../sdk/typescript/auth/README.md)または[MCP 認証](../../sdk/typescript/mcp/README.md)を使用して、保護されたマップを利用してください。呼び出しのたびにサービス内で対象の所有権を確認します。
+`preview` だけを指定すると、アクションのアクセスチェックの下でチャットに予測を提供できます。承認ポリシーを明示するとプレビューはアクション内に限定されます。別の利用者には独立した見積もりを読み取りとして登録します。クライアントが既存の MCP 名に依存する場合はマップのキーにその名前を維持します。
 
-オーナー専用のカタログを利用する場合は、`createToolCatalog(entries, { visible, authorize })`を使用してください。`rule.permissions` を参照するようコールバックを更新します。`.access()`、`.tools`、`.read(originalRead, input, services)`を保持してください。スコープ付きのホストの処理記録では、アクション自体の `'required'` ポリシーを満たせません。スタンドアロン版やMCPの呼び出しでは、中断されたエージェントを再開することはできません。その決定を、認証されたエージェントを通じて処理してください。ホストが管理するMCPの決定については、認証された要求に対して`consumeApproval`の供給を行います。[ホストによる承認](../../sdk/typescript/mcp/README.md#host-approval)を参照してください。
-
-### 変更を試算できるユーザーを選ぶ
-
-この例では、`preview_updateStock`を通じて、在庫情報と予測情報を共有しています。、もし彼らが全体の表示を見ることができない場合は、その登録の`preview`を解除してください。アクションのプレビューコールバックを、承認のために保持しておきます。書き込みの権限は別に管理します。両方の操作の所有権を確認してください。このフレームワークは、両方の情報が得られる場合に、その情報を補完するものです。変更を行う前には、追加の指示やプレビューの呼び出しは必要ありません。
-
-単独の読み取り、独自の名前を付ける場合、`catalog.read` に渡す読み取りでは、登録前に `@agent-inside/core/tools` の `quote: previewOf(updateStock)` を使います。各操作について、1つのアプローチを選んでください。プレビューコールバックだけで、予測結果を承認フロー内に保持することができます。
+チャットと MCP に `tools` を直接渡します。カタログへのアクセスを[リクエストコンテキストと所有者スコープ](tools.md#share-tools-across-requests)に置き換えます。プレビュー前と実行時を含め、対象のチェックはサービスに移します。委任された認証情報は [Auth](../../sdk/typescript/auth/README.md) で解決します。ホストが管理する MCP の判断には [consumeApproval](../../sdk/typescript/mcp/README.md#host-approval) を使います。
 
 `paginate`を読み取り状態に保ちます。ストリーミングで得られる結果としては、最終的な出力がそのまま表示されます。また、空のストリームの場合は`undefined`が返されます。最終的な読み取り値を、`outputSchema`で確認してください。アクションを行う場合は、出力の検証前に`toModelOutput`を使用して公開フィールドをプロジェクトします。また、公開されたチャットの受領証を得るには`reply`を使用します。
 
@@ -163,7 +186,7 @@ export const tools = createToolCatalog({
 
 1. 古いデプロイメントに対して、新しい書き込みを許可しないようにしてください。確認が必要な場合は、その処理を完了させるか、期限が切れるまで待つ必要があります。古いハンドラーを廃止する前に、請求された金額や不確かな記録を、実際の帳簿と照合して正確に修正する必要があります。受領書や、不透明な保管記録を保持しておく必要があります。元の認証主体、テナント、予算アカウント、業務キーを保持します。旧形式の実行権のキーと業務キーが異なる場合は手動で照合します。
 2. 旧ワーカーで実行中の処理が完了するのを待ちます。この互換性のないデプロイメントでは、`execution.version`を変更する必要があります。プレビューを捏造したり、以前の判断を流用したりして保留中の記録を移行してはいけません。もし、以前の承認がまだ有効である場合は、書き込みが行われていないことを確認した上で、再び処理を行い、新しい決定を得るようにしてください。
-3. 永続的な `storage.conversations` とワーカー間で共有する `withLock` を使って `execution: { interrupts: true, version: 'inventory-v2' }` を有効にします。各リクエストを、認証されたプリンシパル、または信頼できるテナントやユーザーのスコープに紐付けます。再開時に権限とサービスを更新します。
+3. 永続的な `storage.conversations` とワーカー間で共有する `withLock` を使い `agent.threads({ conversations }, { version: 'inventory-v2' })` を呼び出します。各リクエストを信頼できるテナントとユーザーのスコープに紐付け、再開時には権限とサービスを更新します。
 4. 現在のサマリー、変更内容、警告情報、および有効期限を表示します。明示的な人間の決定によって、`{ interruptId, approved }`のみが前もって送信されます。変更されたプレビューでは、新しいIDを持つ別の中断が返されることがあります。また、有効期限も元のままです。もう一度表示してください。モデルによる応答は、その操作を承認することはできません。
 5. 送信後に接続が切断された場合は、不確実な結果として扱います。`reconcile`を使って帳簿を確認し、`'completed'`、`'not_executed'`、`'unknown'`を返してください。実行権を取得済みで結果不明の操作はブロックしたままにします。処理結果の記録の欠落や出力の整形失敗を修復するために書き込みを繰り返してはいけません。
 

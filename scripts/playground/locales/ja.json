@@ -89,7 +89,6 @@
   "This demo only checks availability tonight. Try “4 guests”.": "このデモで確認できるのは今夜の空席だけです。「4 guests」と入力してみてください。",
   "Try “red”, “blue” or “rosé” to check stock.": "「red」「blue」「rosé」のいずれかを入力して在庫を確認してください。",
   "Try “Stock red” or “Shortage blue”.": "「Stock red」または「Shortage blue」と入力してみてください。",
-  "Start with Check red, then choose Use six, Cases, Reserve or Budget.": "まず「赤を確認」を選び、次に「6 本使う」「ケース数」「取り置き」「予算」のいずれかを選んでください。",
   "Try a lookup": "検索を試す",
   "Local demo · No API key": "ローカルデモ · API キー不要",
   "Open Playground": "Playground を開く",
@@ -100,5 +99,9 @@
   "Availability": "空席状況",
   "Select a party size to check tonight’s tables.": "人数を選ぶと今夜の空席を確認できます。",
   "Mock model": "モックモデル",
-  "Run failed. Check your key, provider access and usage limits.": "実行できませんでした。キー、接続権限、利用上限を確認してください。"
+  "Run failed. Check your key, provider access and usage limits.": "実行できませんでした。キー、接続権限、利用上限を確認してください。",
+  "Start with Check red, then choose Use six, Cases, Preview, Reserve or Budget.": "まず「赤を確認」を選び、次に「6 本使う」「ケース数」「プレビュー」「取り置き」「予算」のいずれかを選んでください。",
+  "Preview": "プレビュー",
+  "Resize code": "コード領域の幅を変更",
+  "Resize chat and Inspector": "チャットと Inspector の高さを変更"
 }

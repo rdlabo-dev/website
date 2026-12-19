@@ -1,6 +1,6 @@
 ---
 title: TypeScript
-sourceRevision: 633d4d26f6d7b5c0443c14eb67f2cc070c71f7ad8e932d6536cb3e5c0c87c73d
+sourceRevision: 6f886fa06ab1433bba1f71b09c161220d8316bb978338d7e4bc3106db301e8e0
 ---
 
 Pregunta por una mesa para cuatro y cambia el número de personas sin repetir la pregunta.
@@ -45,6 +45,7 @@ const venue = {
 const tools = {
   tables: tool({
     kind: ToolKind.Read,
+    enabled: true,
     description: 'Find tables tonight',
     inputSchema: z.object({ guests: z.int().min(1) }),
     outputSchema: z.array(z.string()),
@@ -56,7 +57,7 @@ const chat = createAgent({ model, tools }).startThread();
 for (const question of ['A table for four tonight?', 'For six?']) {
   const turn = await chat.run(question);
   if (turn.finishReason !== 'completed') throw new Error(turn.finishReason);
-  console.log(turn.text); // 19:00 o 20:00, después solo 20:00
+  console.log(turn.text); // “7 or 8 pm” then “Only 8 pm”
 }
 ```
 

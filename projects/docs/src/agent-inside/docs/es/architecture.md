@@ -1,6 +1,6 @@
 ---
 title: "Por qué creamos Agent Inside"
-sourceRevision: 9904b2554d45c673bf37dd9da7ff4d58edbbab034a82cd9acd251ebe10ad4150
+sourceRevision: 69bf60bea2e5f93278b4b32fae1c2130cb6bec467ebd66ae1693224852cac18c
 ---
 
 El encargado de un restaurante pregunta «¿Tenemos mesa para cuatro mañana a las siete?». La aplicación ya sabe consultar la disponibilidad. Conoce el restaurante donde trabaja el encargado, qué días abre y qué mesas están libres.
@@ -17,8 +17,8 @@ Supongamos que usas AI SDK para el chat y el SDK oficial de MCP para HTTP. Una n
 
 | Trabajo | Con registros separados | Con Agent Inside |
 | --- | --- | --- |
-| Ofrecer un presupuesto | Vincula la misma función de presupuesto y el mismo esquema de entrada a ambos registros. | Añade un permiso de vista previa a [una acción](typescript/tools.md#ask-what-would-change). Ambos adaptadores exponen `preview_update`. |
-| Restringir el acceso | Aplica la política al chat, al descubrimiento de MCP y a las llamadas directas. | Pasa el catálogo a ambos adaptadores. Determina los permisos de cada solicitante a partir de su sesión o token. |
+| Ofrecer un presupuesto | Usa la misma función de presupuesto y el mismo esquema de entrada en ambos registros. | Comparte [una acción](typescript/tools.md#ask-what-would-change) con su vista previa automática en el chat. |
+| Limitar el acceso | Aplica la política al chat, al descubrimiento por MCP y a las llamadas directas. | Comparte las herramientas. Evalúa `enabled` con el contexto de confianza de la solicitud. |
 | Confirmar en el chat | Guarda el cambio propuesto y compara las condiciones vigentes cuando se apruebe. | Proporciona un almacén de hilos con bloqueo. El agente guarda la orden y solicita una nueva decisión si la vista previa cambia. |
 | Guardar la reserva | Comprueba la propiedad, la versión y la idempotencia en el servicio. | Mantén esas comprobaciones. La acción recibe la versión aprobada y la clave de idempotencia. |
 
@@ -93,10 +93,10 @@ flowchart TD
   D -->|Unavailable| L
 ```
 
-- **Comienza con algo pequeño, si es necesario.** De forma predeterminada, el clasificador exige una confianza mínima de 0,8 para elegir el nivel rutinario. Si no hay un dictamen claro, se exige al menos el nivel de razonamiento. Una decisión explícita a favor del nivel avanzado tiene prioridad. Para las preguntas de seguimiento, el clasificador recibe texto reciente, hasta seis mensajes de 512 unidades de código UTF-16 cada uno. La redacción por sí sola nunca impone un nivel. Opcionalmente, `reasoningSignal(question, hasPriorContext)` puede exigir un nivel mínimo específico de la aplicación.
+- **Empieza con el nivel económico si procede.** Por defecto, el nivel rutinario exige una confianza mínima de 0,8. Si falta el dictamen o es incierto, se exige al menos el nivel de razonamiento. Una decisión explícita de nivel avanzado prevalece. Para preguntas de seguimiento, el clasificador recibe hasta seis mensajes recientes de hasta 512 unidades UTF-16 cada uno. La redacción por sí sola nunca impone un nivel.
 - **Verifique antes de ejecutarlo.** De forma predeterminada, se realiza una sola llamada local. Con [Lecturas paralelas](typescript/execution.md#parallel-reads), el entorno de ejecución valida todo el lote y revisa cada lectura por separado antes de iniciar ninguna. Se rechazan los lotes que mezclan lecturas y escrituras. Es posible que el proveedor ya haya ejecutado herramientas en el servidor. Sus resultados se reproducen.
 - **Mantén el progreso.** Una lectura exitosa, un argumento corregido, una nueva búsqueda, una aclaración o explicación, se mantienen en el nivel actual. Una salida de modelo inválida, una tarea mal comprendida, hechos no compatibles o razonamientos erróneos pueden llevar a un descenso de nivel. Un veredicto de `lookup` puede requerir otra lectura autorizada antes de poder realizar una escritura.
-- **Cuente cada generación.** La ruta gestionada AI SDK tiene por defecto cuatro pasos. [Catálogos de solo lectura, con múltiples lecturas y un esquema de salida público.](typescript/tools.md#reviewing-related-reads) Se requiere cinco pasos. Cuando queda una generación de información necesaria para completar el proceso, el agente utiliza esa información para explicar qué falta. El revisor aún revisa esa explicación. Los planes estructurados tienen por defecto dos propuestas, con espacio para una versión final. Un `maxSteps` explícito incluye las versiones preliminares y las correcciones necesarias.
+- **Cuenta cada generación.** Por defecto hay cinco intentos por turno, incluidos borradores, correcciones y reintentos de transporte. La visibilidad de las herramientas no modifica el límite. Si solo queda una generación para una consulta obligatoria, el agente la usa para explicar qué falta. El revisor también comprueba esa explicación.
 - **Trabajar de manera segura.** Una reseña faltante significa que la ronda termina sin que se pueda realizar ninguna acción. Repetir argumentos rechazados sin nuevas pruebas también termina con la ronda sin que se pueda enviar ningún mensaje. Echar algo desde un instrumento también termina con la ronda. Regresar a `undefined` rechaza la llamada; por lo tanto, hay que hacerlo antes de que ocurran cualquier efecto secundario. El anfitrión debe autorizar las operaciones y asegurar
 
 El clasificador recibe la pregunta, los mensajes recientes y la marca de contexto previo. Los mensajes visibles para el modelo son enviados, incluyendo los resultados del instrumento y la propuesta. Solo se proporcionan datos autorizados para ambos servicios. Los hooks `retain` y `references` del instrumento afectan la historia posterior. Estos hooks no eliminan los resultados actuales del instrumento.

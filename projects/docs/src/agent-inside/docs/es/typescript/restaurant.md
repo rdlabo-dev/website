@@ -1,29 +1,27 @@
 ---
 title: "Cómo integrar un asistente en la aplicación del restaurante"
-sourceRevision: 9f03a647d7a31c26d7e1ce3e551a3c7cd19948ee372f2ae2e717aefc2e2a9579
+sourceRevision: ea0597876d37943e6f6a28ddd8d4a63777e3cd810557df26db8621c2293012b3
 ---
 
 El encargado consulta las existencias de vino en el chat, en una pantalla o desde un cliente MCP. Las tres vías deben devolver la misma cantidad para el mismo restaurante. Comparte la consulta y deja que la [pantalla](screen.md) decida cómo mostrar el resultado.
 
 ## Probar la integración en local
 
-Ejecuta `npm ci` y `npm run example:shared` en este repositorio. El [ejemplo de chat y MCP](../../examples/typescript/shared.mjs) utiliza uno de los [Herramienta de inventario con permisos](../../examples/typescript/support/staff-tools.mjs) como puntos de entrada. Ambos clientes devuelven el mismo número de unidades para el mismo SKU.
+Ejecuta `npm ci` y `npm run example:shared` en este repositorio. El [ejemplo de chat y MCP](../../examples/typescript/shared.mjs) usa una [herramienta de inventario](../../examples/typescript/support/staff-tools.mjs) para ambas entradas. Ambos clientes devuelven la cantidad de la misma SKU.
 
-En una pantalla personalizada, [inventoryScreen](../../examples/typescript/screen.mjs) utiliza el mismo método de búsqueda. `draftReply` proporciona instrucciones de diseño, sin cambiar los datos que se devuelven a MCP. Es recomendable utilizar un proveedor estructurado, como [Workers AI](providers/cloudflare.md). El dispositivo de chat en línea utiliza AI SDK como modelo de comunicación; por lo tanto, no puede ejecutar este controlador de pantalla.
+Para una pantalla propia, [inventoryScreen](../../examples/typescript/screen.mjs) usa la misma consulta. La pantalla redacta su respuesta con los mismos campos validados que devuelve MCP. El ejemplo usa [Workers AI](providers/cloudflare.md).
 
 ```js
 import { workersProvider } from '@agent-inside/core/cloudflare';
 import { inventoryScreen } from './examples/typescript/screen.mjs';
-import { Permission } from './examples/typescript/support/staff-tools.mjs';
 
-// Se llama tras autenticar al usuario. Limita el inventario al inquilino autorizado.
+// Called after authentication. Bind inventory to the authorized tenant.
 export function handleScreen(request, env, session) {
   const provider = workersProvider(env.AI, env.GATEWAY_ID);
-  const screen = inventoryScreen(provider, () => ({
-    context: { inventory: session.inventory },
-    permissions: session.canReadStock ? [Permission.Read] : [],
-  }));
-  return screen.handle(request);
+  const screen = inventoryScreen(provider);
+  return screen.handle(request, {
+    context: { inventory: session.inventory, canReadInventory: session.canReadStock },
+  });
 }
 ```
 
@@ -38,6 +36,6 @@ El gerente del restaurante pregunta cuántas botellas se han pedido, y luego cor
 3. **Cuente desde los registros aprobados.** La herramienta de pedidos aplica las reglas de la aplicación del restaurante sobre cantidades y resultados de pedidos anteriores. Una respuesta anterior por sí sola no permite determinar la cantidad de hoy.
 4. **Entregue y haga el recuento.** Core se encarga de gestionar el contexto del modelo, verifica las respuestas redactadas, registra el uso y maneja el proceso de entrega de JSON o de forma en línea. La aplicación de restaurante cuenta con un sistema de almacenamiento encriptado de los datos, así como con información sobre el período de facturación y la interfaz
 
-La aplicación de restaurantes utiliza [Solicitudes personalizadas](screen.md#custom-requests) porque una reserva seleccionada y una tarjeta de acción tienen un significado específico para cada aplicación. Si se trata de una conversación que solo requiere texto y el historial de conversaciones, comience con el [Servidor de inventario](../../examples/typescript/server.mjs).
+Para una reserva seleccionada consulta [propuestas de pantalla](screen.md#custom-requests).
 
 Este ejemplo describe las rutas de ejecución del código. El [recorrido del Playground](examples.md#inspect-a-correction) muestra una corrección programada y no permite predecir la precisión de la revisión en condiciones reales.

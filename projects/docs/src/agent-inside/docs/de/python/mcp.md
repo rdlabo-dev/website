@@ -1,6 +1,6 @@
 ---
 title: Tools in Chat und MCP gemeinsam nutzen
-sourceRevision: cff86d919db261f1df67f9be612a60f2bf565bbac2ad54b8e8ad07b622c8ceeb
+sourceRevision: e150dd932d2772ad536893ef4b0e915d78320ebd8e24e436a09f2d46cc5bdd0a
 ---
 
 Ein externer Assistent kann die Verfügbarkeit mit derselben Python-Funktion prüfen wie der In-App-Chat. Der Assistent stellt das Modell bereit. Der Server verwendet das [offizielle Python-SDK](https://github.com/modelcontextprotocol/python-sdk) für zustandsloses Streamable HTTP. Bieten Sie für Änderungen [eine versionierte Aktion](#offer-a-change) an. Die App steuert [Freigabe und Commit](confirmation.md).
@@ -17,7 +17,7 @@ python -m pip install './sdk/python[mcp]'
 Binden Sie das Restaurant an den authentifizierten Aufrufer. Beziehen Sie die aktuelle Mitgliedschaft und die Berechtigungsbereiche der Anmeldedaten aus Ihrer Authentifizierungsschicht. Keiner dieser Werte stammt aus Modellargumenten oder Metadaten der MCP-Anfrage.
 
 ```python
-from agent_inside import Agent, authorized_tools
+from agent_inside import Agent
 from agent_inside.mcp import create_mcp_server
 
 def tools_for(principal):
@@ -27,8 +27,7 @@ def tools_for(principal):
             raise ValueError("Expected at least one guest")
         return principal.venue.find_tables(guests)
 
-    return authorized_tools({tables: ["tables.read"]},
-                            current=principal.permissions, scopes=principal.scopes)
+    return [tables] if principal.can_view_tables and "tables.read" in principal.scopes else []
 
 def chat(model, principal):
     return Agent(model, tools=tools_for(principal))
@@ -44,7 +43,7 @@ Führen Sie die zurückgegebene ASGI-App mit aktiviertem Lifespan-Protokoll aus.
 ## Sichtbare Daten des Aufrufers prüfen
 
 - `tools(request)` kann synchron oder asynchron sein. Geben Sie nur autorisierte Funktionen ohne Nebenwirkungen zurück. Eine leere Liste verbirgt alle Lesezugriffe. Sowohl bei der Auflistung als auch beim Aufruf wird der Katalog erneut ermittelt, selbst bei Aufrufen per Name.
-- `authorized_tools` setzt jede Berechtigung in beiden Berechtigungssätzen voraus. Filtert der Host die Funktionen bereits, geben Sie seine Liste direkt zurück. Prüfen Sie die Rechte für einzelne Objekte im Dienst. Registrieren Sie Schreibfunktionen nie als Lesezugriffe.
+- Prüfen Sie das Zielrestaurant im Dienst. Halten Sie Schreibfunktionen aus der Leseliste heraus.
 - Der Client sieht Docstrings, Parameterschemata, deklarierte Ausgabeschemata und das [öffentliche Ergebnis](tools.md#select-public-fields). Wählen Sie öffentliche Felder in der Abfrage aus. Der Adapter weist ungültige Eingaben vor dem Aufruf zurück und gibt keine Details zu Ausnahmen des Handlers preis.
 - Antworten enthalten JSON-Text und strukturierte Inhalte. Ältere Protokollversionen belassen Datensätze auf der obersten Ebene und verpacken andere Werte als Objekte unter `result`. Bei `PublicStock | None` ergibt ein fehlender Datensatz `{"result": null}`. Prüfen Sie vor der Aktivierung von MCP, [welche Felder öffentlich sind](tools.md#validate-a-read-result). Ergebnisse sind auf 1 MiB begrenzt.
 - Geben Sie unter `allowed_hosts` Ihre HTTP-Hostnamen einschließlich abweichender Ports an. Listen Sie bei Bedarf vertrauenswürdige Browser-Ursprünge in `allowed_origins` auf. Standardmäßig sind 100 Tool-Aufrufe pro Sekunde und Serverinstanz erlaubt. Konfigurieren Sie `max_calls_per_second` lokal und setzen Sie verteilte Kontingente am Gateway durch.
@@ -67,7 +66,7 @@ def booking_server(agent):
     )
 ```
 
-Ohne Resolver für `operation` verbirgt der Adapter Schreibzugriffe. Nur versionierte Aktionen kommen infrage. Ein direkter Aufruf überspringt die Modellinferenz. Der Resolver muss eine stabile Geschäfts-ID und ein dauerhaftes Journal an den authentifizierten Mandanten, den Benutzer und den vorgesehenen Vorgang binden. Verwenden Sie beide bei Wiederholungen erneut. Leiten Sie die Identität niemals aus Modellargumenten ab. Behalten Sie für offene Vorgänge den ursprünglichen Transportweg bei. Ein anderer Aufruf mit derselben ID führt zu einem Konflikt.
+Ein Anfrage-Resolver, der eine Liste zurückgibt, bietet Lesezugriffe und Entwürfe an. Registrieren Sie Kostenschätzungen separat als Lesezugriff. Automatische Chatvorschauen bleiben außerhalb von MCP. Ohne Resolver für `operation` verbirgt der Adapter Schreibzugriffe. Nur versionierte Aktionen kommen infrage. Ein direkter Aufruf überspringt die Modellinferenz. Der Resolver muss eine stabile Geschäfts-ID und ein dauerhaftes Journal an den authentifizierten Mandanten, den Benutzer und den vorgesehenen Vorgang binden. Verwenden Sie beide bei Wiederholungen erneut. Leiten Sie die Identität niemals aus Modellargumenten ab. Behalten Sie für offene Vorgänge den ursprünglichen Transportweg bei. Ein anderer Aufruf mit derselben ID führt zu einem Konflikt.
 
 Prüfen Sie bei `confirmation_required` den privaten ausstehenden Eintrag in der App. Clients mit Unterstützung für Formularabfragen können eine erneute Prüfung anfordern. Ihre Antwort kann keine Freigabe erteilen. Andere Clients können den Aufruf mit denselben Argumenten wiederholen. Die App muss die [genau passende Freigabe](confirmation.md#resume-the-operation) prüfen und atomar beanspruchen. Über MCP wird nur der Status übertragen. Geht die Antwort verloren, versucht der Server, den Beleg abzugleichen. Ein späterer Aufruf kann den Abgleich fortsetzen. Behalten Sie bei `outcome_unknown` die ursprüngliche ID bei und prüfen Sie den Geschäftsvorgang. Starten Sie niemals einen zweiten Schreibvorgang. Brechen Sie bei `thread_conflict` ab und prüfen Sie die Zuordnung des Vorgangs. Ein bestätigtes `not_executed` erfordert einen neuen Vorgang.
 

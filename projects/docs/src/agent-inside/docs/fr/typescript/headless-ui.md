@@ -1,6 +1,6 @@
 ---
 title: "Afficher une carte d’approbation"
-sourceRevision: e86a715302a73808c7a7e3261c5f750a52d062c6a98d8629d2f8421aa47788b7
+sourceRevision: d4eaceae1a7c47fefc6b60550f73bffe51bca8b2df7ebf26cbcb9d6f1be00d73
 ---
 
 Utilisez le [contrôleur du navigateur](../../examples/typescript/approval-chat.mjs) avec [l’action de réservation](confirmation.md). Il conserve une conversation en mémoire. Créez un nouveau contrôleur lorsque l’utilisateur connecté ou la conversation change.
@@ -31,8 +31,8 @@ Effacer la carte pendant la reprise. Un prix modifié produit une nouvelle carte
 
 Utilisez votre wrapper d'extraction authentifié existant, y compris la protection CSRF, pour les deux paramètres. Passez-le comme `fetch` au contrôleur.
 
-- `/chat` accepte `{ message }`. Gardez l'ID du thread dans le [session serveur](http.md) authentifié et retournez `runStreamed(...).toResponse()`.
-- `/resume` accepte exactement `{ threadId, interruptId, approved }`. Validez le corps, joignez le thread à cette session et résolvez le principal courant sur le serveur. Appelez `agent.resumeThread(threadId, { principal })`, puis retournez `(await thread.resume({ interruptId, approved })).toResponse()` en tant que JSON.
+- `/chat` accepte `{ message }`. Gardez l’identifiant du fil dans la [session serveur](http.md) authentifiée et renvoyez `runStreamed(...).toResponse()`.
+- `/resume` accepte exactement `{ threadId, interruptId, approved }`. Validez le corps, vérifiez que le fil correspond à cette session et déterminez la portée et le contexte actuels sur le serveur. Appelez `agent.resumeThread(threadId, { scope })` puis renvoyez `(await thread.resume({ interruptId, approved }, { context })).toResponse()` en JSON. N’envoyez ni texte du modèle ni arguments d’outils comme approbation.
 
 ## S’abonner dans l’interface
 

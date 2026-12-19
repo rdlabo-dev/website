@@ -1,6 +1,6 @@
 ---
 title: "Portabler Tool-Vertrag"
-sourceRevision: b14e59e411b6f7f84762a1fea992765b0aa0428796d70ce298b91ca01d318fc7
+sourceRevision: e31c1ffdf667f5c05e42aeb403489a7e82572879f78cf4ace491430edab39262
 ---
 
 „Welche Tische sind frei?“ löst eine Abfrage aus. „Trag vier ein“ füllt ein Formular aus. „Ändere meine Buchung“ kann einen Schreibvorgang auslösen. Deklarieren Sie diese Unterschiede einmal, damit jeder Adapter die Anfrage richtig verarbeitet.
@@ -11,9 +11,9 @@ Für Implementierungsbeispiele siehe [TypeScript Tools](typescript/tools.md) und
 
 Ein Read holt Fakten ab, ohne Änderungen vorzunehmen. Nur Lesezugriffe unterstützen die Seitennavigation. Ein Vorschlag gibt validierte Argumente an den Host zurück, ohne einen Handler auszuführen. Eine Aktion kann den Geschäftszustand verändern. Provider-Adapter beschreiben diese Tools und übersetzen Nachrichten. Sie können keinen Aufruf autorisieren.
 
-1. Filtern Sie den Katalog nach allen erforderlichen Berechtigungen. Lehnen Sie fehlende oder leere Berechtigungslisten im Katalog ab. Überprüfen Sie den Zugriff auf benannte Aufrufe, einschließlich MCP.
-2. Validieren Sie die Anbietereingabe, wenden Sie die Schematransformationen einmal pro Aufruf an und führen Sie einen Eingabeschutz aus. Stoppen Sie beim Scheitern. Halten Sie eine unabhängige JSON-Kopie für Nachweise und Wiederholungen bereit. Verwenden Sie den validierten Wert für Vorschau und Ausführung.
-3. Bestimmen Sie, ob eine Genehmigung erforderlich ist. Aktionen deklarieren required, not_required oder eine Funktion, die einen dieser Werte zurückgibt. Der Host kann eine zusätzliche Genehmigung benötigen. Ungültige Entscheidungen stoppen die Ausführung.
+1. Bieten Sie nur aktivierte Tools im geprüften Berechtigungsbereich der Anmeldedaten an. Prüfen Sie direkte Aufrufe ebenso und das Ziel vor der Ausführung erneut.
+2. Validieren Sie die Anbietereingabe und wenden Sie Schematransformationen einmal je Aufruf an. Brechen Sie bei Fehlern ab. Bewahren Sie einen unabhängigen JSON-Snapshot für Nachweise und Wiederholung auf. Verwenden Sie den validierten Wert für Vorschau und Ausführung.
+3. Ermitteln Sie den Freigabebedarf. TypeScript-Aktionen mit Vorschau ohne explizite Richtlinie erfordern eine Freigabe. Explizite Richtlinien sind required, not_required oder eine Funktion, die einen dieser Werte liefert. Der Host kann zusätzliche Freigaben verlangen. Ungültige Entscheidungen stoppen die Ausführung.
 4. Vorschau, wenn konfiguriert. Erforderliche und dynamische Genehmigung benötigen eine Vorschau. Stoppen Sie, wenn eine erforderliche Vorschau oder ein vertrauenswürdiger Genehmigungskanal nicht verfügbar ist.
 5. Überprüfen Sie den Zugriff und die Stornierung erneut, bevor Sie den Handler aufrufen. Validieren Sie die endgültige Ausgabe, bevor Sie sie auf das Modell projizieren. Ein async-Strom liefert nur die letzte Ausbeute. Ein leerer Strom liefert kein Ergebnis. Teilausbeute bei Unterbrechung oder Ausfall, einschließlich eines Timeouts, wegwerfen.
 
@@ -21,7 +21,7 @@ Ein Read holt Fakten ab, ohne Änderungen vorzunehmen. Nur Lesezugriffe unterst�
 
 Eine Vorschau ist schreibgeschützt und enthält eine nicht leere Revision, eine nicht leere Zusammenfassung, ein Änderungsobjekt mit einer Feldtaste und optionale Warnungen (ein Array von Zeichenfolgen). Jede Änderung hat vorher, nachher oder beides, mit JSON-Werten. Lehnen Sie verlustbehaftete JSON, nicht endliche Zahlen und übergroße Vorschauen ab. Das Limit beträgt 16 KiB kompakte UTF-8 JSON pro Vorschau. Vorschaudaten ersetzen niemals Ausführungseingaben.
 
-Halten Sie Genehmigungsnachweise und die interne Überarbeitung aus Modelleingaben und externen Werkzeugergebnissen heraus. Ein Katalogvorschau-Grant oder ein expliziter `previewOf`-Lesevorgang zeigt ein Anzeigeschema an und gibt nur Zusammenfassungen, Änderungen und Warnungen zurück. Der Host muss die Offenlegung jedes verschachtelten Feldes genehmigen. Eine Prognose verbraucht niemals die Genehmigung oder ruft den Action-Handler auf. Die Anwendung muss ihren Preview-Callback frei von Nebenwirkungen halten. Wenn Sie eine Modellentscheidung anfordern, senden Sie nur die entsprechenden Anzeigefelder. Eine Modellentscheidung, fortzufahren, kann die menschliche Zustimmung nicht erfüllen.
+Halten Sie Freigabenachweise und interne Revision aus Modelleingaben und externen Tool-Ergebnissen heraus. Bei Aktionen mit Vorschau leitet der Chat in Python und bei fehlendem `approval` in TypeScript eine Lesefunktion mit denselben Rechten ab. Registrieren Sie für unabhängige Schätzungen oder MCP eine separate Lesefunktion. Sie liefert nur Zusammenfassung, Änderungen und Warnungen. Der Host muss jedes verschachtelte Feld zur Weitergabe freigeben. Eine Prognose verbraucht nie eine Freigabe und ruft keinen Aktionshandler auf. Die App muss den Vorschau-Callback frei von Nebenwirkungen halten. Senden Sie für Modellentscheidungen nur relevante Anzeigefelder. Eine Fortsetzungsentscheidung des Modells ersetzt keine menschliche Freigabe.
 
 Bindende Genehmigung für Auftraggeber, Mandant, Tool-Name, Vertragsversion, normalisierte Eingabe und die vollständige Vorschau. Überprüfen Sie beim Lebenslauf Identität, aktuelle Berechtigungen und Ablauf, validieren Sie die gespeicherte ursprüngliche Eingabe erneut und vergleichen Sie das normalisierte Ergebnis. Berechnen Sie die Vorschau aus Live-Daten. Vergleichen Sie jedes Feld rekursiv, ignorieren Sie die Objektschlüssel-Order und behalten Sie die Array-Order. Eine geänderte Vorschau erfordert eine neue Genehmigung. Ein anderer Auftraggeber oder Mandant kann die gespeicherte Genehmigung nicht verwenden.
 

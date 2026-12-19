@@ -1,29 +1,33 @@
 ---
 title: "用量与费用"
-sourceRevision: 667a16bcf96315e9f6adffa7bf4e183ca0b076e2591d95bae580f10ded41d35d
+sourceRevision: f47103daa94d9517db2e2fed8d746c80db89955115f77a71896ecfdb685593ef
 ---
 
 一个回答会消耗多少个 token？查询一次空位可能需要多次调用模型。请为整轮对话设置预算，同时计入审核和生成的用量。要衡量同一任务的额外开销，请[与 AI SDK 比较模型调用次数和延迟](../../eval/README.md#compare-with-ai-sdk)。
 
-请将预算设定在`createAgent`或`replies`以内，以用于自定义回复计划。两种方案都接受`budget: { limitTokens: 500_000, usedTokens: 120_000 }`。每次轮询时，最多可以使用12,000个代币或剩余余额中的较小数值作为资源。可以将`maxTurnTokens`设定在预算范围内，以调整这个上限。每次新的轮询都会检查可用的资源。如果当前正在进行的轮询所使用的资源超过了上限，则会出现错误。所有上报的代币都会被计费。当可用资源耗尽时，将会返回HTTP 429。如果某个结构化轮询在下一步之前就达到了上限，那么默认的处理器会返回429，或者发送一个错误事件来处理开放的流。在这种情况下，自定义`exhausted(reason)`处理程序会收到`'budget'`。
+每次运行都传入预算，例如 `budget: { limitTokens: 500_000, usedTokens: 120_000 }`。每轮最多预留 12,000 个 token 或账户余额，以较小者为准。可在预算中设置 `maxTurnTokens` 来调整上限。每次新调用前都会检查可用额度。已经开始的调用可能超出额度，所有报告的 token 都会计费。额度耗尽时，系统在推理前返回 HTTP 429。如果结构化轮次在下一步开始前触及上限，默认处理程序会返回 429，若流已打开则发送错误事件。
 
-`limitTokens`没有日历重置功能。默认的计数器会持续存在于一个助手上，并且适用于其所有的线程。可选的`usedTokens`功能则会在已经消耗的金额基础上重新开始计算。
+`limitTokens` 不会按日历周期重置。默认计数器按账户统计，覆盖该账户的所有线程。可通过 `usedTokens` 将初始值设为已消耗的数量。
 
-默认的内存账户存储与代理的生命周期相同。它为每个账户的各个计费周期保留一行记录，包括前几个月的记录。预留额度到期不会删除余额。长期运行的服务应使用事务型存储，并在保留策略中考虑延迟结算。请参阅 [服务器示例](http.md#share-one-agent)，并在启动时提供 `storage.usage`。
+默认的内存账户存储与智能体的生命周期相同。每个账户在每个计费周期保留一行记录，包括过去的月份。预留过期不会清除余额。对于长期运行的服务，请使用支持事务的存储，并在制定保留策略时考虑延迟结算。参见[服务器示例](http.md#share-one-agent)，每次运行时都要提供 `budget.store`。
 
-只需注册一次您对 `BudgetStore` 的实现方式即可。服务器会根据每次请求的认证会话来确定账户 ID。
+## 每个用户的配额
+
+在已验证的路由中加载当前额度。在每次轮转、审批和恢复时使用相同的服务器函数。在查询失败时停止。省略 `budget` 可在没有账户限制的情况下运行。
 
 ```ts
-const agent = createAgent({ model, tools, storage: { usage: transactionalStore } });
-const turn = await agent.run(message, {
-  scope: [tenantId, userId],
-  budget: { accountId: tenantId, monthlyTokens: 500_000 },
-});
+const plan = await subscriptions.current(member.id);
+const budget = {
+  store: transactionalStore,
+  accountId: JSON.stringify([tenant.id, member.id]),
+  monthlyTokens: plan?.monthlyTokens ?? 0,
+};
+const turn = await agent.run(message, { scope, context, budget, limits: { maxSteps: 3 } });
 ```
 
-对于 [共享服务器](http.md#share-one-agent)，请在 `agent.run(message, { scope, context, budget })` 中传入预算，不要设置固定预算。同一所有者作用域内的各线程共用余额。若要将多位用户的费用计入同一组织，请显式指定 `budget.accountId`。即便 ID 包含作用域的 JSON 表示，命名账户与所有者作用域也使用不同的键。若要让多个代理共用余额，请在启动时或运行时使用相同的账户 ID 和存储。存储键是不透明的。
+默认账户遵循整个对话范围。稳定的账户 ID 在存储和会员变更中保持相同的余额。在多个流程中共享交易存储。将命名账户保留在其原始 ID 和存储中。
 
-只有事务性账户才会处理使用情况的结算。可选的`modelHistory.record`回调函数用于记录模型相关的统计数据。如果该回调失败，那么已结算的会话仍然会保留其相关信息、追踪记录以及使用数据。请在你的回调函数中处理统计数据的异常情况。使用稳定且唯一的计费密钥，并且只将总计信息暴露给授权用户。使用事务性存储方式来处理`storage.usage`相关的数据。存储的用量与`usedTokens`中的数值中较大的那个将作为最终结果。开始聊天并不会重置已使用的资源。
+只有支持事务的账户负责结算用量。可选回调 `modelHistory.record` 负责记录模型统计数据。即使回调失败，已经结算的轮次仍会保留回答、跟踪记录和用量。请在回调中报告统计故障。使用稳定且唯一的计费键，仅向获授权的用户公开总计。将 `budget.store` 配置为跨进程共享的事务存储。已存储的用量与 `usedTokens` 取较大值。开始新聊天不会重置支出。
 
 例如，在从120,000开始、持续300个轮次的游戏中，公共字段的值为：
 
@@ -34,11 +38,11 @@ const turn = await agent.run(message, {
 }
 ```
 
-`agent.run()`、`thread.run()`以及已完成的流转操作，都会返回相同的余额以及详细的使用情况。剩余的余额就是上限减去已使用的量，其数值始终为零。待定的预订只会影响准入权限而已。
+`agent.run()`、`thread.run()` 和已完成的流式运行都会返回相同的余额和详细用量。余额等于上限减去已结算用量，最低为零。尚未结算的预留只影响是否允许新请求。
 
-在根据每个请求创建结构化的代理时，需要在每个请求中提供可信的当前值`usedTokens`（包括零），或者使用共享的事务性存储`store`。仅使用快照无法协调并发请求，也无法在出现错误后保留计费信息。对于多个工作线程，需要使用经过身份验证的`scope`来访问存储资源。存储中的使用量与实际使用的量中较大的一方将决定最终的授权额度。要更改授权范围，请启动一个新的授权流程。请确保会话的权限范围仅限于授权的会话范围。
+如果每个请求都创建一个智能体，请在每次请求时提供可信的当前 `usedTokens`（包括零），或使用共享的事务存储 `store`。仅靠快照无法协调并发请求，也无法在出错后持久保存费用。多个工作进程应使用共享存储，并传入经过验证的 `scope`。存储的用量与传入的用量取较大值。切换作用域可开始使用新配额。对话记忆仅限于已获授权的对话。
 
-对于UTC日历月份来说，`{ monthlyTokens: 500_000 }`支持自动结转功能。初始余额仅适用于第一个月份。这两种选项使用的是不同的存储键。如果需要处理全额预订或设定金额限制，则应使用`monthlyBudget`。
+按 UTC 自然月计费时，`{ monthlyTokens: 500_000 }` 会保留自动跨月重置功能。期初余额仅适用于第一个月。两种选项使用不同的存储键。要预留全额或设置美元上限，请使用 `monthlyBudget`。若要在月度预算下限制生成的输出，请在运行时设置 `limits.maxOutputTokens`。
 
 ```js
 import { monthlyBudget } from '@agent-inside/core';
@@ -46,24 +50,27 @@ import { modelHistory } from '@agent-inside/core/structured';
 
 const budget = monthlyBudget({ scope: tenantId, monthlyTokens: 500_000, maxTurnTokens: 12_000 });
 const history = modelHistory();
-const agent = createAgent({ model, tools, budget, modelHistory: history });
+const agent = createAgent({ model: Object.assign(model, { modelHistory: history }), tools });
+const turn = await agent.run(message, { budget });
 ```
+
+在发布重新导出预算实例的TypeScript库时，将已导出的变量标记为`ReturnType<typeof monthlyBudget>`，以便其声明使用公共导入路径。
 
 在同一作用域的多轮对话中复用这些对象。默认存储位于内存中。共享配额时须实现原子操作 `BudgetStore.update`。计费按 UTC 自然月划分。预算存储将已结算的 `usd` 持久化为非负十进制字符串。请用 `usd: "0"` 初始化空账户。准入检查会精确计算已结算费用与未结算预留额度之和，并与配置的上限比较。按美元准入须同时提供 `monthlyUSD` 和正值 `reserveUSD`。实际费用可能超过预留金额。若有未定价的用量，该周期内将不再接受按美元计费的新请求。
 
 ## 弃用的预留额度
 
-内置配额和 `monthlyBudget` 默认预留额度 15 分钟。请将 `holdTtlMs` 设为大于单轮最长预期时长的正整数。每个持有记录都包含`createdAt`和`expiresAt`这两个数值，单位为Unix毫秒，同时还会记录令牌和金额等信息。使用同步的时钟系统。对账户的下一次预订或快照操作会自动删除已过期的持有记录。无需在后台执行任何任务。
+内置配额和 `monthlyBudget` 默认预留额度 15 分钟。请将 `holdTtlMs` 设为大于单轮最长预期时长的正整数。每个预留记录都包含`createdAt`和`expiresAt`这两个数值，单位为Unix毫秒，同时还会记录token和金额等信息。使用同步的时钟系统。对账户的下一次预留或快照操作会自动删除已过期的预留记录。无需在后台执行任何任务。
 
 预留到期只会释放额度，不会取消任务。即使额度已被重新使用，延迟结算仍将按实际用量计入原账户和原周期。重复调用同一授权的 `settle` 会共用一个 Promise。延迟完成的任务可能导致用量超限。若工作进程在报告用量前退出，或结算失败，请与服务商记录对账。外部预留适配器自行管理过期和去重。
 
 ## 模型用量与审核决策
 
-将 `modelHistory()` 传递给系统，以收集与模型难度相关的生成令牌、成本以及审核次数等信息。请保留 `history.snapshot()`，并将其传递回 `modelHistory(snapshot)`，以便进行恢复操作。是否接受该生成结果由审核人员决定。可以独立地评估任务的成功与否。这些统计数据不会改变所选的模型，也不会覆盖已配置的定价信息。
+将 `modelHistory()` 传递为 `model.modelHistory`，以按难度和模型收集生成token、成本和审核次数。保留 `history.snapshot()` 并将其传递回 `modelHistory(snapshot)` 以恢复。审核员决定是否接受生成。独立衡量任务成功率。这些统计数据不会更改所选模型或覆盖已配置的价格。
 
-对于共享存储，需要传递包含范围限制为 `ThreadStore`、原子性为 `BudgetStore` 的 `storage: { conversations, usage }`。此外，还需要提供预算为 `limitTokens` 的信息。预约的结果可以是 `outcomes`（最初为 `{}`），最终结果为 `reservedTokens`。之后，存储系统会收到第五个结算参数，该参数仅包含当前轮次的统计信息。在相同的交易过程中，可以使用 `mergeOutcomes` 来表示使用情况。
+使用 `agent.threads({ conversations })` 共享历史记录。除了 `limitTokens`，还要通过 `budget.store` 提供支持原子操作的 `BudgetStore`。预留时可以向 `reservedTokens` 返回 `outcomes`（初始值为 `{}`）。此时存储会收到第五个结算参数，其中仅包含本轮的统计数据。请在结算用量的同一事务中调用一次 `mergeOutcomes`。
 
-路由器永远不会选择低于所需级别的选项。对于OpenRouter目录，每个提供商会将其缓存一小时，同时会排除那些需要固定费用以及没有工具支持的型号。此外，还会在价格可用时读取缓存中的价格信息。
+路由器永远不会选择低于所需级别的选项。对于OpenRouter目录，每个提供商会将其缓存一小时，同时会排除那些需要固定费用以及没有工具支持的模型。此外，还会在价格可用时读取缓存中的价格信息。
 
 每一个被返回的分类器、生成过程、压缩处理以及审查样本，都对`usage.totalTokens`有贡献。下面有一个例子来说明这一点：
 
@@ -76,14 +83,13 @@ const agent = createAgent({ model, tools, budget, modelHistory: history });
 | 推理生成 | “12瓶”的草稿 | 90 | 480 |
 | 回复审核 | 接受 | 40 | **520** |
 
-`usage.calls` 列出阶段、模型、token 数和可用的费用明细。每次调用优先使用已报告的美元费用，包括零。AI SDK 路径读取网关和提供商元数据以及原始用量。Workers AI 还可以使用响应中的日志 ID 查询费用。若未提供金额，运行时先根据 OpenRouter 目录估算，再回退到以模型 ID 为键的可选 `rates`。若只想使用自己的估算值，请禁用目录定价。将 `input` 和 `output` 设为每百万 token 的美元价格。请包含 Jev 的模型 ID。通过 `cachedInput` 设置缓存读取的优惠费率。只有报告的输入计数范围内的有效缓存命中才适用此费率。若任一次采样既无费用又缺少足够的计算数据，则整轮的 `usage.cost` 为 `null`。已知的采样费用仍然可见。
+`usage.calls` 列出了阶段、模型、token和可用成本详情。每次调用首先使用报告的美元成本，包括零。AI SDK 路径读取网关和提供商元数据和原始使用情况。Workers AI 还可以使用该响应中的日志 ID 查询费用。当金额不可用时，运行时会从 OpenRouter 目录中估算，然后退回基于模型 ID 的可选 `model.rates`。要仅使用您自己的估算，请禁用目录定价。将 `input` 和 `output` 设置为每百万token的美元。包括 Jev 的模型 ID。设置 `cachedInput` 用于折扣的缓存读取。只有在报告的输入次数内有效的缓存命中才会收取此费率。如果任何样本既缺少成本又缺少计算成本的足够数据，则整个轮次的 `usage.cost` 将变为 `null`。已知的样本成本仍然可见。
 
 当价格信息可用时，路由器会比较那些难度与Jev所设定的难度相当的模型。如果单价都没有上涨，而至少有一个单价的确下降了，那么路由器就会选择那个模型。每个模型的可选权重为`successRate`（范围从0到1，默认值为1），这个权重用于比较两个模型的性价比。该权重可以根据用户的评估结果来设定。如果权重为0，那就表示没有成功的案例。如果价格信息缺失，或者输入成本与输出成本之间存在权衡，那么就会保持原来的选择不变。重试次数仍然可以不断增加。不过，所报告的收费情况不会受到这种调整的影响。
 
 ```js
-const agent = createAgent({
-  model,
-  tools,
+const agent = createAgent({ model, tools });
+const turn = await agent.run(message, {
   budget: {
     maxTurnTokens: 8000,
     reserve: (tokens) => account.reserve(tokens),
@@ -91,23 +97,21 @@ const agent = createAgent({
 });
 ```
 
-对于被管理的对话来说，`reserve`会返回`{ reply: Response }`来表示拒绝，或者返回`{ settle: async usage => ... }`来表示接受。在拒绝的情况下，系统会跳过对数据的推理以及历史记录的更新。`turn.toResponse()`会将主机提供的响应内容转发给客户端，因此这些内容的完整性需要得到保障。如果同时设置了`limits.maxTokens`，那么将会采用两者中较小的值作为限制。在运行过程中，如果发生了失败或取消的情况，系统会重新计算已使用的资源。对于对话历史记录中的字节数限制，可以使用`contextBytes`来进行设置。数值型的数据`budget`则会被拒绝。
+对于受管理的对话，`reserve` 返回 `{ reply: Response }` 以拒绝，或返回 `{ settle: async usage => ... }` 以接受。拒绝会跳过推断和历史记录更新。`turn.toResponse()` 将转发该宿主提供的响应，因此请将其内容安全保存给客户端。如果同时设置了 `limits.maxTokens`，则适用两个转折限值中的较小者。即使在失败或取消时，运行时也会确定观察到的使用情况。拒绝数值型 `budget` 值。
 
-对于文本处理工具来说，如果工具出现异常或存储失败，那么就会返回失败的结果[RunResult](api.md#completion-and-recovery)。不过，系统仍然会保留所观察到的使用情况以及结算结果。如果结算失败，那么余额就会变得不确定。在重试之前，需要先与账户进行核对。如果传输过程在报告使用情况之前就失败了，那么一些费用信息可能就无法被记录下来。主机负责处理配额分配、数据持久化以及结算工作。
+对于文本处理工具来说，如果工具出现异常或存储失败，那么就会返回失败的结果[RunResult](api.md#completion-and-recovery)。不过，系统仍然会保留所观察到的使用情况以及结算结果。如果结算失败，那么余额就会变得不确定。在重试之前，需要先与账户进行核对。如果传输过程在报告使用情况之前就失败了，那么一些费用信息可能就无法被记录下来。宿主负责处理配额分配、数据持久化以及结算工作。
 
-在结构化轮次中，助手根据配置的步数上限和计划生成的摘要，在内部估算并发请求的临时预留额度。实际计费请使用 `settle` 中报告的 `usage`。估算值不会强制限制令牌数。
-
-对于事务性商店来说，需要选择与“轮次类型”相匹配的预订辅助工具。根条目需要包含`reservedTokens({ store, scope, period, limitTokens, maxTurnTokens })`。所管理的辅助工具会为每轮次预留最大数量。使用来自`/structured`的`reservedResponseTokens`，`maxOutputTokens`默认值为2,400，与`workersProvider`相匹配。运行时会根据提示、工具和输出限制来估算每轮次的时间。这两个API都将`store.reserve(scope, period, estimate, limit)`和`store.settle(scope, period, id, tokens)`绑定到同一个预订中。商店会返回预留的ID，或者显示繁忙或限制状态。从`settle`中返回`{ usedTokens }`，并将同一事务的累计总数包含在响应中，以包含令牌报告。返回`void`则可以保持余额的私密性。主机负责管理日历、事务的安全性以及被放弃的预订的到期时间。
+两种模型连接均可使用 `@agent-inside/core` 中的 `reservedTokens`。传入 `store`、`scope`、`period` 和 `limitTokens`。要预留固定额度，请设置 `maxTurnTokens`。否则运行时将根据输入、工具、步数上限和 `maxOutputTokens`（默认 2,400）估算临时预留额度。该估算用于并发控制。请通过 `limits.maxOutputTokens` 限制生成的输出。用同一笔预留结算报告的用量。辅助函数将 `store.reserve(scope, period, estimate, limit)` 和 `store.settle(scope, period, id, tokens)` 绑定到同一笔预留。存储返回预留 ID、繁忙状态或达到上限的状态。若要在响应中包含 token 报告，请从 `settle` 返回 `{ usedTokens }`，其中包含同一事务中的累计用量。返回 `void` 则不公开余额。宿主负责管理日历、事务安全和未结算预留的过期机制。
 
 ### 持久化令牌预留记录
 
-对于事务性令牌账本来说，需要将 `createReservationStore<Scope>({ update })` 从 `@agent-inside/core/structured` 中存储起来。在 `update(scope, period, change)` 中锁定该账户，然后等待 `change(account)` 的结果。使用 `{ tokens: 0, reservations: [] }` 来创建新的账户。保留已修改的账户信息，并返回回调结果。如果失败，则撤销所有更改。在新建的账户中，需要包含 `outcomes: null` 或 `outcomes: {}`，以便累积模型统计信息。如果只需要存储费用和预订信息，则可以省略该字段。
+对于支持事务的 token 台账，请从 `@agent-inside/core/structured` 导入 `createReservationStore<Scope>({ update })`。在 `update(scope, period, change)` 中锁定该账户，然后等待 `change(account)` 的结果。使用 `{ tokens: 0, reservations: [] }` 来创建新的账户。保留已修改的账户信息，并返回回调结果。如果失败，则撤销所有更改。在新建的账户中，需要包含 `outcomes: null` 或 `outcomes: {}`，以便累积模型统计信息。如果只需要存储费用和预留信息，则可以省略该字段。
 
 预留额度在 120 秒后释放（可通过 `holdTtlMs` 配置）。默认情况下，预留记录会保留在该行中直至结算，确保延迟费用也只计入一次。未解决的预留记录可能在计费周期内累积。若要控制行大小，请传入 `change(account, { save, take })`。下一次预留会在同一事务内将已过期的预留记录移至 `save(holds)`。按作用域、周期和预留 ID 标识回执。`take(id)` 必须原子地移除匹配的回执，且只能返回一次 true。在结算或显式对账前保留未解决的回执，并将其与有效预留分别计数。前台轮次可以用掉最后一个 token。若要在估算值外留出余量，请将 `'background'` 作为预留调用的第五个参数传入。
 
 ### 追溯费用来源
 
-请检查 `turn.usage.calls` 中的每一项服务器端数据。令牌的数量及其价值是由不同的来源来确定的。
+请检查 `turn.usage.calls` 中的每一项服务器端数据。token的数量及其价值是由不同的来源来确定的。
 
 | 字段 | 被报告/被记录 | 估计 | 未知 |
 | --- | --- | --- | --- |
@@ -120,7 +124,7 @@ const agent = createAgent({
 
 ### 测试已注册的查询
 
-对于请求代理来说，使用 `const plan = await agent.plan(input)` 作为可信的测试输入。首先处理即时的 `Response`。然后，`await plan.read('inventory', { sku: 'red' })` 会执行带有保护条件和格式化的范围读取操作，而无需调用模型。该读取操作可以访问真实的服务。使用测试依赖项。此检查路径会跳过 HTTP 的准入、速率限制以及计费相关操作。切勿将其作为公共的调度端点来使用。
+使用 [工具目录](tools.md) 使用信誉良好的服务进行注册读取的练习。
 
 ### 跨设备协调回复
 
@@ -134,18 +138,18 @@ const agent = createAgent({
 - `tool.dispatch`表示有一次尝试调用工具处理器的行为，其中包括那些需要等待批准才能执行的请求。重新播放缓存中的读取操作并不会产生任何新的调度任务。仅仅查看调度次数，并不能确定是否真的发生了成功的写入或计费操作。
 - 如果有的话，模型中的成本会包含以美元表示的数值，以及该成本的当前状态。如果成本信息缺失，则表示该成本没有定价。而“`"0"`”这样的明确数值则意味着该成本为零。
 
-预订操作会直接从账本中完成。观察者的可用性和流媒体的使用情况并不会影响费用的产生。公共的HTTP响应中并未包含相关记录。
+预留操作会直接从账本中完成。观察者的可用性和是否读取流并不会影响费用的产生。公共的HTTP响应中并未包含相关记录。
 
 ## 组合限制
 
 在实施存储管理时，需要确认您的预算所使用的更新合同是什么。
 
-| 选项 | 这项交易必须持续下去。 | 有哪些更新内容呢？ |
+| 选项 | 事务必须持久化的内容 | update 的返回值 |
 | --- | --- | --- |
-| `storage.usage` | 该账户已发生`change(account)`种变化。请使用`{ tokens: 0, usd: '0', unpriced: 0, holds: {} }`来初始化缺失的行。 | `change`返回的值 |
-| `createBudget({ store, limits })` | 由 `change(previousSnapshot)` 返回的 `snapshot` 数据不透明。如果缺少某行数据，请使用 `undefined`。 | 返回的 `result` |
+| `budget.store` | 账户被`change(account)`突变了。用`{ tokens: 0, usd: '0', unpriced: 0, holds: {} }`初始化缺失的行。 | `change` 返回的值 |
+| `createBudget({ store, limits })` | 透明的`snapshot`由`change(previousSnapshot)`返回。通过`undefined`处理缺失的行。 | 返回的 `result` |
 
-按键来序列化更新操作。在返回结果之前进行提交操作，并且在出现故障时能够保留之前的状态。
+按键串行执行更新。在返回结果之前进行提交操作，并且在出现故障时能够保留之前的状态。
 
 每个受信任的账户只能使用一个预算。根据这一政策，在进行推理之前，两个配额都会被保留下来。
 
@@ -161,7 +165,7 @@ const budget = createBudget({
 });
 ```
 
-将 `budget` 传递给 `createAgent`。每个限制条件都需要足够的资源空间来容纳预订操作，即使最终没有使用任何工具也是如此。一次调度操作算作一次尝试，包括确认请求的过程。之后批准该请求会额外消耗一个调度原子，而不会占用模型资源。如果拒绝该请求，则不会进行任何调度操作。
+每次运行都传入 `budget`。即使最终没有使用工具，每项限额也必须留出足够的预留空间。每次调度均计为一次尝试，包括发出确认请求。稍后批准时，系统会以原子方式额外计入一次调度，不预留模型用量。拒绝不消耗调度次数。
 
 周期使用UTC或`lifetime`作为时间单位。成本限制则使用美元作为计量单位。尺寸预留则针对预期最大的运行时间进行设置。在工作开始之后，供应商可以报告比预计的更多数据。对于未知的消费情况，后续的预留将不再适用该指标。默认情况下，暂停状态会在15分钟后失效。如果结算时间较晚，则仍按照原来的周期来计算费用。只有在没有开始工作的情況下，才需要手动释放资源。
 

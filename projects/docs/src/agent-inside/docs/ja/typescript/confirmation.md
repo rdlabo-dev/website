@@ -1,6 +1,6 @@
 ---
 title: "アクションの一時停止と再開"
-sourceRevision: f28e7bf1e81edde28178682909c6338de441a1f9d6c289c7199be3bdf81ddd04
+sourceRevision: 4377f028d3cd16a45a8e60584a0696593d69ae96194b54aba50b95291ef6eb8f
 ---
 
 2 人の予約を 3 人に変更する例です。保存する前に新しい合計金額を示します。承認中に料金が変わったら、改めて承認を求めます。予約サービスでは、呼び出し元の権限とバージョンを同一トランザクション内で確認してください。
@@ -14,25 +14,23 @@ sourceRevision: f28e7bf1e81edde28178682909c6338de441a1f9d6c289c7199be3bdf81ddd04
 ## 一度だけ登録し、リクエストごとに判断する
 
 ```ts
-const agent = createAgent({
-  model,
-  tools: bookingTools,
-  auth,
-  storage: { conversations },
-  execution: { interrupts: true, version: 'booking-v1', ttlMs: 300_000 },
-});
+import { createAgent } from '@agent-inside/core';
 
-const thread = agent.startThread({ principal });
-let turn = await thread.run('Change my booking to three');
+const agent = createAgent({ model, tools: bookingTools })
+  .threads({ conversations }, { version: 'booking-v1', ttlMs: 300_000 });
+const thread = agent.startThread({ scope });
+let turn = await thread.run('Change my booking to three', { context });
 while (turn.finishReason === 'interrupted') {
   const { interruptId, summary, changes, warnings, expiresAt } = turn.interrupt;
   const approved = await showConfirmation({ summary, changes, warnings, expiresAt });
-  turn = await thread.resume({ interruptId, approved });
+  turn = await thread.resume({ interruptId, approved }, { context });
 }
 console.log(turn.finishReason, turn.text);
 ```
 
-認証済みセッションから `principal` を決定します。`auth` ポリシーは両方のリクエストで現在のサービスと権限を解決します。HTTP サーバーでは中断時にスレッド ID を保存し、`agent.resumeThread(threadId, { principal })` で同じ認証済みスレッドに紐付けます。明示的に判断を求める UI から `{ interruptId, approved }` だけを転送してください。ランタイムは余分なフィールドを拒否します。自由記述の回答を承認とみなしてはいけません。手動のスコープは信頼済みセッションから決定し、所属情報とアクセス権のバージョンを含めてください。再開時はサーバーで決めた同じツール制限を渡します。
+現在のサーバーセッションから[スコープとコンテキスト](http.md#per-user-tool-permissions)を導出します。別の承認リクエストでは `agent.resumeThread(threadId, { scope })` で保存済みスレッドを開き直し、最新のコンテキストを `resume` に渡します。明示的に判断する UI からは `{ interruptId, approved }` だけを転送します。余分なフィールドはランタイムが拒否します。自由記述の返信を承認とみなしてはいけません。
+
+`satisfies Tools<Context>` で各ツールの種別を維持します。チェックポイントが有効で、読み取りだけの構成もあり得る場合は `thread.resume` の存在を確かめてから呼び出します。読み取り専用マップが対応するのは復旧だけです。
 
 既定の TTL は 5 分です。ツールの実装やスキーマに互換性のない変更があれば `execution.version` を変更します。引数は JSON への変換と復元で元に戻る必要があります。ランタイムは元の入力を再検証し、解析結果を保存済みの引数と照合します。`resume` に成功すると、モデルの使用量がゼロのテキストの RunResult が返ります。最初の承認では設定済みであれば `reply(result)` を使います。承認を繰り返すと `Action completed.` が返ります。
 
@@ -40,7 +38,9 @@ console.log(turn.finishReason, turn.text);
 
 `execute` が正常に解決されると操作は完了扱いになります。`{ ok: false }` などのサービス障害はこの境界で変換します。実行権の取得後に例外が発生すると結果が不明になる場合があります。再試行する前に[結果を照合](#reconcile-an-uncertain-write)してください。
 
-`approval` には `'required'`、`'not_required'`、または検証済み入力とリクエストのコンテキストに応じてどちらかを返す関数を指定します。承認が必須の場合や動的に決まる場合は、副作用のない `preview` を用意します。省略できるのは `'not_required'` を定数として指定した場合だけです。プレビューの失敗や内容の不備があると実行は停止します。
+`preview` のみ指定したアクションは承認が必要で、変更依頼前にチャットで[プレビュー](tools.md#ask-what-would-change)を表示できます。確認時だけ表示するには `approval: 'required'` を使います。
+
+ポリシーを明示する場合は `approval` に `'required'`、`'not_required'`、または検証済み入力とリクエストコンテキストからいずれかを返す関数を設定します。承認必須または動的なポリシーには副作用のない `preview` を指定します。省略できるのは定数 `'not_required'` の場合だけです。プレビューが失敗するか無効なら実行は停止します。
 
 空でない `revision` と `summary`、`changes` オブジェクト、必要に応じて文字列配列 `warnings` を含む 16 KiB 以内のプレーンな JSON を返します。各変更には `before`、`after`、またはその両方の値を含めます。手数料や警告を含め、判断に必要な情報をすべて利用者向けの概要に含めてください。
 

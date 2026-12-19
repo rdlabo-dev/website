@@ -1,6 +1,6 @@
 ---
 title: "Pausar y reanudar una acción"
-sourceRevision: f28e7bf1e81edde28178682909c6338de441a1f9d6c289c7199be3bdf81ddd04
+sourceRevision: 4377f028d3cd16a45a8e60584a0696593d69ae96194b54aba50b95291ef6eb8f
 ---
 
 Un cliente quiere ampliar una reserva de dos a tres personas. Muestra el nuevo total antes de guardarla. Si el precio cambia durante la aprobación, vuelve a pedir confirmación. El servicio de reservas debe verificar los permisos del solicitante y la versión de la reserva en la misma transacción.
@@ -14,25 +14,23 @@ Reutiliza [`bookingTools`](tools.md#ask-what-would-change) con la reserva selecc
 ## Registrar una vez y decidir en cada solicitud
 
 ```ts
-const agent = createAgent({
-  model,
-  tools: bookingTools,
-  auth,
-  storage: { conversations },
-  execution: { interrupts: true, version: 'booking-v1', ttlMs: 300_000 },
-});
+import { createAgent } from '@agent-inside/core';
 
-const thread = agent.startThread({ principal });
-let turn = await thread.run('Change my booking to three');
+const agent = createAgent({ model, tools: bookingTools })
+  .threads({ conversations }, { version: 'booking-v1', ttlMs: 300_000 });
+const thread = agent.startThread({ scope });
+let turn = await thread.run('Change my booking to three', { context });
 while (turn.finishReason === 'interrupted') {
   const { interruptId, summary, changes, warnings, expiresAt } = turn.interrupt;
   const approved = await showConfirmation({ summary, changes, warnings, expiresAt });
-  turn = await thread.resume({ interruptId, approved });
+  turn = await thread.resume({ interruptId, approved }, { context });
 }
 console.log(turn.finishReason, turn.text);
 ```
 
-Derive `principal` de la sesión autenticada. La política `auth` resuelve los servicios actuales y concede permisos en ambas solicitudes. En los servidores HTTP, se guarda el ID de la hilo en caso de interrupción. Luego, se vincula el mismo hilo autenticado con `agent.resumeThread(threadId, { principal })`. Solo se reenvía `{ interruptId, approved }` desde la interfaz de decisión explícita. El tiempo de ejecución rechaza los campos adicionales. Nunca trate una respuesta de texto libre como una aprobación. Los escenarios manuales deben derivarse de la sesión confiable y deben incluir información sobre membresía y acceso. Se deben aplicar las mismas restricciones de herramientas derivadas del servidor en el caso de continuación.
+Deriva [ámbito y contexto](http.md#per-user-tool-permissions) de la sesión actual del servidor. Para una solicitud de aprobación aparte, vuelve a abrir el hilo guardado con `agent.resumeThread(threadId, { scope })` y pasa contexto actualizado a `resume`. Reenvía solo `{ interruptId, approved }` desde la interfaz de decisión explícita. El entorno rechaza campos adicionales. Nunca interpretes texto libre como aprobación.
+
+Usa `satisfies Tools<Context>` para conservar el tipo de cada herramienta. Con puntos de control activos y herramientas posiblemente solo de lectura, comprueba si existe `thread.resume` antes de llamarlo. Un mapa de solo lectura únicamente permite recuperar.
 
 El TTL predeterminado es de cinco minutos. Cambia `execution.version` si introduces cambios incompatibles en la implementación o el esquema de la herramienta. Los argumentos deben conservarse al serializarlos y deserializarlos mediante JSON. El entorno de ejecución vuelve a validar la entrada original y compara el resultado del análisis con los argumentos guardados. Si `resume` tiene éxito, devuelve un RunResult de texto sin consumir recursos del modelo. La primera aprobación usa `reply(result)` si está configurado. Las aprobaciones repetidas devuelven `Action completed.`
 
@@ -40,7 +38,9 @@ El TTL predeterminado es de cinco minutos. Cambia `execution.version` si introdu
 
 Cuando se resuelve `execute`, la operación se marca como completada. Adapta aquí los fallos del servicio, como `{ ok: false }`. Si se lanza un error después de asumir la operación, el resultado puede quedar indeterminado. [Reconciliémelo.](#reconcile-an-uncertain-write) antes de volver a intentar la operación.
 
-Establece `approval` en `'required'`, `'not_required'` o en una función que devuelva uno de estos valores, en el caso de los datos de entrada y el contexto de la solicitud que han sido validados. Para las políticas obligatorias y dinámicas, se debe proporcionar un valor `preview` sin efectos secundarios. Solo se puede omitir el valor constante `'not_required'`. Si la solicitud falla o es inválida, la ejecución se detiene.
+Solo con `preview` se exige aprobación y el chat puede mostrar la [vista previa](tools.md#ask-what-would-change) antes de solicitar cambios. Usa `approval: 'required'` para mostrarla solo al confirmar.
+
+Para una política explícita asigna a `approval` el valor `'required'`, `'not_required'` o una función que devuelva uno de ellos según la entrada validada y el contexto. Ofrece `preview` sin efectos secundarios para políticas obligatorias o dinámicas. Solo una constante `'not_required'` permite omitirlo. Una vista previa fallida o inválida detiene la ejecución.
 
 Devuelve JSON simple de hasta 16 KiB con `revision` y `summary` no vacíos, un objeto `changes` y, opcionalmente, un array de cadenas `warnings`. Cada cambio incluye un valor `before`, un valor `after` o ambos. En el resumen que verá el usuario, incluye todos los detalles relevantes, también los cargos y las advertencias.
 

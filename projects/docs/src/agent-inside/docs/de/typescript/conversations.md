@@ -1,6 +1,6 @@
 ---
 title: "Gespräche"
-sourceRevision: bd6e924aa6b6d8dffbfc2bd06a0b631d6de36b91d27ecbca599cc99111f5accb
+sourceRevision: 1c0e25e20da3ba1d396259886483ae6fc019bc8a045b067db184e134de74637d
 ---
 
 Die Rückfrage „Und für sechs?“ bezieht sich auf [die erste Verfügbarkeitsprüfung](README.md#ask-about-a-table). Halten Sie beide Gesprächsrunden zusammen, auch wenn sie in separaten HTTP-Anfragen eintreffen.
@@ -19,11 +19,11 @@ if (first.finishReason === 'completed') {
 }
 ```
 
-Geben Sie beim Konfigurieren von `storage.conversations` einen authentifizierten Principal oder einen vertrauenswürdigen Scope an. Auf einem gemeinsamen Server übergeben Sie `{ scope: [tenantId, userId] }` an beide Handle Factorys oder direkt an `agent.run`. Halten Sie Griffe privat. Binden Sie die aktuellen `context`, `allowedTools`, `budget` und `signal` bei jedem Lauf. Eine unbekannte ID oder ein nicht übereinstimmender Umfang gibt `thread_not_found` vor der Inferenz zurück. [HTTP Beispiel](http.md#share-one-agent)
+Geben Sie bei `storage.conversations` einen vertrauenswürdigen Bereich an. Übergeben Sie auf gemeinsamem Server `{ scope: [tenantId, userId] }` an beide Handle-Factories oder direkt an `agent.run`. Halten Sie Handles privat. Binden Sie bei jedem Durchlauf die aktuellen Werte `context`, `budget` und `signal`. Unbekannte IDs oder abweichende Bereiche liefern vor der Inferenz `thread_not_found`. [HTTP-Beispiel](http.md#share-one-agent)
 
 ### Ein Gespräch speichern
 
-Standardmäßig behält der agent die 100 zuletzt gespeicherten chats im speicher. Um die Kapazität zu ändern, importieren Sie `memoryThreadStore` aus dem Root-Paket und legen Sie `storage: { conversations: memoryThreadStore(500) }` fest. Dies begrenzt die chat-anzahl, nicht bytes oder abrechnungskonten. Ein Neustart löscht die lokale Geschichte. Eine geräumte ID gibt `thread_not_found` vor der Inferenz zurück.
+Der Agent behält standardmäßig die 100 zuletzt gespeicherten Chats im Arbeitsspeicher. Importieren Sie zur Kapazitätsänderung `memoryThreadStore` aus dem Stammpaket und rufen Sie `agent.threads({ conversations: memoryThreadStore(500) })` auf. Begrenzt wird die Chatanzahl, unabhängig von Bytes oder Abrechnungskonten. Ein Neustart löscht lokalen Verlauf. Eine verdrängte ID liefert vor der Inferenz `thread_not_found`.
 
 Für Persistenz setzen `storage.conversations` zu einem `ThreadStore` mit `load(key)` und `save(key, snapshot)`. Behandeln Sie den Schlüssel als undurchsichtig und beharren Sie auf der undurchsichtigen Zeichenfolge, einschließlich der Kontrollpunkte. Läufe, die ein Speicherobjekt und einen Schlüssel teilen, serialisieren sich in einem Isolat. Implementieren Sie `ThreadStore.withLock` für alle Worker, die sich den gleichen Backing Store teilen. Zum Beispiel kann ein Speicher, der von einem Dienst mit einem Schlüssel-Exklusivschloss unterstützt wird, an ihn delegieren.
 
@@ -62,7 +62,7 @@ import { localProvider as provider } from './examples/typescript/support/local-p
 
 const dir = await mkdtemp(join(tmpdir(), 'stock-'));
 async function connect() {
-  return createAgent({ model: aiSdk(provider), tools, storage: { conversations: await fileThreads(dir) } });
+  return createAgent({ model: aiSdk(provider), tools }).threads({ conversations: await fileThreads(dir) });
 }
 try {
   const first = await (await connect()).run('red', { scope: ['local'] });
@@ -108,7 +108,7 @@ const agent = createAgent({ model, tools: { stock, reserve } });
 
 Eine Aktion beendet den Turn. Nach dem Erfolg von `execute` gibt die Laufzeit `Action completed.` oder den String von `reply(result)` zurück. Wählen Sie nur öffentliche Daten für diesen Text aus. Kein Modellaufruf folgt der Aktion.
 
-Das obige Beispiel gibt `Confirmation required. No action taken.` zurück, bis Sie [Interrupts mit einem Sperrspeicher ermöglichen](confirmation.md) haben. Bei der Genehmigung überprüft die Laufzeit die Vorschau erneut, bevor sie den Schreibvorgang ausführt. Verwenden Sie [Strukturierte Terminalwerkzeuge](structured.md) für typisierte Anwendung Antworten.
+Das Beispiel liefert `Confirmation required. No action taken.`, bis Sie [Unterbrechungen mit einem sperrbaren Speicher aktivieren](confirmation.md). Bei Freigabe prüft die Laufzeit die Vorschau vor dem Schreiben erneut. Verwenden Sie [typisierte Ausgabe](structured.md) für typisierte App-Antworten.
 
 Definieren Sie Anwendungstools mit `tool` aus `@agent-inside/core`. Der Adapter lehnt lokale SDK-Handler und Provider-Tools ab, die eine SDK-Genehmigung erfordern.
 

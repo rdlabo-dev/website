@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI"
-sourceRevision: f316611107f363359f60bba321389dce52f4d956c365bdf7d4a52cdbd1a721c5
+sourceRevision: 08a3b4441cf6f1c51599f04d265ab3a9f0d10fd56a01de5bf56657209268752e
 ---
 
 [空席検索](../README.md#ask-about-a-table)の `tools` と Worker の AI バインディングを組み合わせます。
@@ -23,9 +23,9 @@ console.log(turn.text, turn.usage.totalTokens);
 
 インポートされたコードは、モジュール内に保持しておき、実行例はハンドラ内で実行してください。サンプルとして示されている場所の代わりに、正式に認可されたサービスを使用し、フォローアップの際には[ストアのスコープ設定](../conversations.md#continue-a-thread)を使用してください。表示する場合は、`turn.text`を使用してください。[アクションの応答](../conversations.md#actions-and-existing-tools)を設定して、正常に書き込みが行われるようにします。
 
-AI SDKの依存関係を完全に回避するには、[直接の作業担当者](../../../examples/typescript/worker.mjs)を使用し、`createAgent`とZodを使用してください。レストランアプリは同じ Workers トランスポートで [カスタムリクエストスキーマおよび、範囲限定された読み取り処理](../tools.md#define-tools-that-share-a-scope) を使用します。
+AI SDK への依存を完全に省くには `createAgent` と Zod 4 で[直接接続用 Worker ハンドラー](../../../examples/typescript/worker.mjs)を使います。レストランアプリは同じ Workers の通信経路で[スコープ付きの読み取り](../tools.md#define-tools-that-share-a-scope)を使います。
 
-直接のプリセットでは、`gpt-6-luna`、`gpt-6.1-terra`、`gpt-6.2-astra`が使用されます。あなたのゲートウェイは、選択されたモデルにアクセスできる必要があります。`openai/`のプレフィックスがないIDを使用して、任意の階層を`models: { routine: 'your-model-id' }`でオーバーライドしてください。カスタムのリクエストボディについては、[画面の例](../screen.md#use-a-custom-request-and-propose-screen-actions)を使用してください。デフォルトの出力制限は、通常の場合では1,200個のトークン、その他のレベルでは2,400個のトークンです。必要に応じて、`maxOutputTokens`をオーバーライドするか、または`settings`ごとに値を設定してください。
+直接接続のプリセットは `gpt-6-luna`、`gpt-6.1-terra`、`gpt-6.2-astra` を使います。ゲートウェイから選択モデルにアクセスできる必要があります。階層は接続に設定します。独自のリクエスト本文には[画面の例](../screen.md#use-a-custom-request-and-propose-screen-actions)を使います。既定の出力上限は通常の階層で 1,200 トークン、その他で 2,400 トークンです。必要に応じて `maxOutputTokens` を上書きするかモデル別の `settings` を指定します。
 
 そのレストラン向けのアプリは、定められた締め切りを無事に通過しました。また、会員資格を確認した後、プライベートな情報も処理されました。コアは、JSONの処理、ストリーミング処理、チェックポイントの配信を行います。このアプリは、受け入れ可能なHTTP形式を選択し、アプリケーションのエラーを処理します。分類、再試行、レビュー、要約の更新を 1 回の月次予算枠の予約でまかないます。
 
@@ -85,8 +85,7 @@ export function ask(env, question, storage, session, tools) {
       advanced: env.ADVANCED_MODEL,
     }),
     tools,
-    storage,
-  });
+  }).threads(storage);
   return agent.run(question, { scope: [session.tenantId, session.userId], threadId: session.threadId });
 }
 ```

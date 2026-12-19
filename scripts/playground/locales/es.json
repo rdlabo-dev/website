@@ -89,7 +89,6 @@
   "This demo only checks availability tonight. Try “4 guests”.": "Esta demo solo consulta la disponibilidad para esta noche. Prueba con «4 guests».",
   "Try “red”, “blue” or “rosé” to check stock.": "Prueba con «red», «blue» o «rosé» para consultar las existencias.",
   "Try “Stock red” or “Shortage blue”.": "Prueba con «Stock red» o «Shortage blue».",
-  "Start with Check red, then choose Use six, Cases, Reserve or Budget.": "Empieza con «Consultar rojo» y después elige «Usar seis», «Cajas», «Reservar» o «Presupuesto».",
   "Try a lookup": "Probar una consulta",
   "Local demo · No API key": "Demo local · Sin clave de API",
   "Open Playground": "Abrir Playground",
@@ -100,5 +99,9 @@
   "Availability": "Disponibilidad",
   "Select a party size to check tonight’s tables.": "Elige el número de personas para consultar las mesas disponibles esta noche.",
   "Mock model": "Mock model",
-  "Run failed. Check your key, provider access and usage limits.": "Error al ejecutar. Comprueba la clave, el acceso y los límites."
+  "Run failed. Check your key, provider access and usage limits.": "Error al ejecutar. Comprueba la clave, el acceso y los límites.",
+  "Start with Check red, then choose Use six, Cases, Preview, Reserve or Budget.": "Empieza con «Consultar rojo» y después elige «Usar seis», «Cajas», «Vista previa», «Reservar» o «Presupuesto».",
+  "Preview": "Vista previa",
+  "Resize code": "Ajustar el ancho del código",
+  "Resize chat and Inspector": "Ajustar la altura del chat y de Inspector"
 }

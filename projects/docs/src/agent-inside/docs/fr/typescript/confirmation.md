@@ -1,6 +1,6 @@
 ---
 title: "Suspendre et reprendre une action"
-sourceRevision: f28e7bf1e81edde28178682909c6338de441a1f9d6c289c7199be3bdf81ddd04
+sourceRevision: 4377f028d3cd16a45a8e60584a0696593d69ae96194b54aba50b95291ef6eb8f
 ---
 
 Un client souhaite modifier sa réservation de deux à trois personnes. Affichez le nouveau total avant d’enregistrer la modification. Si le prix change pendant la validation, demandez à nouveau son accord. Le service de réservation doit vérifier les droits de l’appelant et la version dans une même transaction.
@@ -14,25 +14,23 @@ Réutiliser [`bookingTools`](tools.md#ask-what-would-change) avec la réservatio
 ## Enregistrer une fois et décider à chaque requête
 
 ```ts
-const agent = createAgent({
-  model,
-  tools: bookingTools,
-  auth,
-  storage: { conversations },
-  execution: { interrupts: true, version: 'booking-v1', ttlMs: 300_000 },
-});
+import { createAgent } from '@agent-inside/core';
 
-const thread = agent.startThread({ principal });
-let turn = await thread.run('Change my booking to three');
+const agent = createAgent({ model, tools: bookingTools })
+  .threads({ conversations }, { version: 'booking-v1', ttlMs: 300_000 });
+const thread = agent.startThread({ scope });
+let turn = await thread.run('Change my booking to three', { context });
 while (turn.finishReason === 'interrupted') {
   const { interruptId, summary, changes, warnings, expiresAt } = turn.interrupt;
   const approved = await showConfirmation({ summary, changes, warnings, expiresAt });
-  turn = await thread.resume({ interruptId, approved });
+  turn = await thread.resume({ interruptId, approved }, { context });
 }
 console.log(turn.finishReason, turn.text);
 ```
 
-Déduisez `principal` de la session authentifiée. La politique `auth` résout les services et les autorisations actuels pour les deux demandes. Sur les serveurs HTTP enregistrer l'ID du thread en cas d'interruption, puis lier le même thread authentifié avec `agent.resumeThread(threadId, { principal })`. Transférer seulement `{ interruptId, approved }` de la décision explicite UI. L'exécution rejette les champs supplémentaires. Ne traitez jamais une réponse en texte libre comme une approbation. Les champs d'application manuels doivent être dérivés de la session de confiance et inclure des versions d'adhésion et d'accès. Fournissez les mêmes restrictions d'outils à la reprise.
+Déduisez [portée et contexte](http.md#per-user-tool-permissions) de la session serveur active. Pour une demande d’approbation distincte, rouvrez le fil enregistré avec `agent.resumeThread(threadId, { scope })` et passez le contexte actualisé à `resume`. Transmettez uniquement `{ interruptId, approved }` depuis l’interface de décision explicite. Le moteur rejette les champs supplémentaires. Un texte libre ne vaut jamais approbation.
+
+Utilisez `satisfies Tools<Context>` pour conserver le type de chaque outil. Si les points de contrôle sont activés et que les outils peuvent se limiter aux lectures, vérifiez la présence de `thread.resume` avant de l’appeler. Un ensemble en lecture seule permet uniquement la reprise.
 
 Le TTL par défaut est de cinq minutes. Changez `execution.version` lorsque l'implémentation ou le schéma de l'outil change de façon incompatible. Les arguments doivent passer par JSON. L'exécution valide à nouveau l'entrée originale et vérifie le résultat analysé par rapport aux arguments sauvegardés. Un `resume` réussi renvoie un texte RunResult avec une utilisation de modèle zéro. La première homologation utilise `reply(result)` si configuré. Retour d'approbations répétées `Action completed.`
 
@@ -40,7 +38,9 @@ Le TTL par défaut est de cinq minutes. Changez `execution.version` lorsque l'im
 
 Un `execute` résolu marque l'opération terminée. Adaptez les pannes de service telles que `{ ok: false }` à cette limite. Une erreur lancée après une réclamation peut laisser le résultat inconnu. [Réconciliez-le.](#reconcile-an-uncertain-write) avant d'essayer l'opération à nouveau.
 
-Définissez `approval` à `'required'`, `'not_required'` ou une fonction renvoyant l'une de ces valeurs pour le contexte d'entrée et de requête validé. Fournissez un `preview` sans effets secondaires pour les politiques requises et dynamiques. Seule une constante `'not_required'` peut l'omettre. Une prévisualisation défaillante ou non valide arrête l'exécution.
+Avec `preview` seul, une action exige une approbation et le chat peut montrer [affichage de l’aperçu](tools.md#ask-what-would-change) avant une demande de modification. Pour réserver l’aperçu à la confirmation, utilisez `approval: 'required'`.
+
+Pour une politique explicite, définissez `approval` sur `'required'`, `'not_required'` ou une fonction renvoyant l’une de ces valeurs selon l’entrée validée et le contexte de la requête. Pour les politiques obligatoires et dynamiques, fournissez un `preview` sans effet de bord. Seule la constante `'not_required'` permet de l’omettre. Un aperçu invalide ou en échec arrête l’exécution.
 
 Retourner JSON simple d'au plus 16 KiB avec un `revision` et `summary` non vide, un objet `changes` et éventuellement un tableau de chaînes `warnings`. Chaque changement a une valeur `before`, une valeur `after` ou les deux. Inclure tous les détails matériels dans le résumé orienté utilisateur, y compris les frais et les avertissements.
 
@@ -74,6 +74,8 @@ Lorsque la question suivante arrive sur le même fil de discussion autorisé, Wo
 
 Après la perte d'un Worker ou un récépissé raté, un fil réclamé rejette de nouveaux travaux. Reconcile l'identifiant d'interruption contre l'API d'entreprise sous le même verrou de magasin avant de marquer l'enregistrement complété ou invalidé.
 
+Après perte d’un worker ou échec de sauvegarde du reçu, un fil déjà pris en charge refuse tout nouveau travail. Vérifiez l’identifiant d’interruption auprès de l’API métier sous le même verrou de stockage avant de marquer l’enregistrement comme terminé ou invalidé.
+
 L'observateur du serveur reçoit `interrupt.created` après l'enregistrement en attente et `interrupt.resolved` après sa première décision durable. L'approbation marque une revendication stockée. D'autres résultats sont refusés, expirés ou invalidés. L'expiration est observée lors de l'accès.
 
 ### Annuler une opération en attente
@@ -82,8 +84,8 @@ La déconnexion, la fermeture d'un flux ou l'annulation d'une requête HTTP ne r
 
 ### Rapprocher une écriture au résultat incertain
 
-Une action peut fournir `reconcile: async ({ idempotencyKey, context, abortSignal }) =>
-context.booking.lookupOutcome(idempotencyKey, abortSignal)`. Interrogez le registre métier faisant autorité en utilisant la même clé que celle que vous avez transmise dans `execute`. Retour `completed`, `not_executed` (definitivement aucun effet, y compris le travail en cours), ou `unknown`. L'absence d'un index éventuellement cohérent est inconnue.
+Une Action peut fournir `reconcile: async ({ idempotencyKey, context, abortSignal }) =>
+context.booking.lookupOutcome(idempotencyKey, abortSignal)`. Interrogez le registre métier de référence avec la clé transmise dans `execute`. Renvoyez `completed`, `not_executed` (absence certaine d’effet, y compris pour les travaux en cours) ou `unknown`. L’absence dans un index à cohérence éventuelle indique un résultat inconnu.
 
 Dans le cas d'une opération revendiquée, soumettez l'approbation originale à nouveau ou utilisez `thread.recover(runId)` avec des points de contrôle. Sous le verrou du thread, le délai d'exécution vérifie à nouveau l'autorisation et la version d'exécution. Si la réclamation a un point de contrôle d'exécution, le compte budgétaire doit également correspondre au compte enregistré.
 

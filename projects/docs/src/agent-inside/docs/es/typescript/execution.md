@@ -1,6 +1,6 @@
 ---
 title: "Recuperar una tarea entre llamadas a herramientas"
-sourceRevision: 79ecc078b189d8a882dad41c3afe1b5bdb2aee6269c410eb88aea5da554074a6
+sourceRevision: 61a60cbc3713d7ba44a1ca55c00f65127cfa296c6ebfe442795310a26f3f78b1
 ---
 
 La conexión se interrumpe justo después de que el servicio acepte una reserva. Antes de reintentar, comprueba si la escritura se hizo efectiva. El punto de control indica dónde reanudar la tarea. El servicio debe poder reconocer una escritura repetida.
@@ -8,29 +8,30 @@ La conexión se interrumpe justo después de que el servicio acepte una reserva.
 Use el valor normal `agent.run()` para solicitudes breves. En el caso de trabajos que involucran múltiples pasos, habilite los puntos de control en un hilo confiable, con un almacén de datos persistente y capaz de bloquear el proceso.
 
 ```ts
-const agent = createAgent({
-  model, tools, auth,
-  storage: { conversations },
-  execution: { version: 'inventory-v1', checkpoints: true },
-});
-const thread = agent.startThread({ principal });
-const execution = thread.runStreamed('Analyze red wine inventory');
+import { createAgent } from '@agent-inside/core';
+
+const agent = createAgent({ model, tools })
+  .threads({ conversations }, { version: 'inventory-v1', checkpoints: true });
+const thread = agent.startThread({ scope });
+const execution = thread.runStreamed('Analyze red wine inventory', { context });
 for await (const event of execution.events) {
   if (event.type === 'run.started') await remember(thread.id, event.runId);
 }
 const turn = await execution.result;
 ```
 
-Guarde las identificaciones en el servidor. Para restaurar el último punto de control guardado en otro trabajador, vuelva a utilizar la misma identificación y el mismo ID de ejecución original.
+Conserva los ID en el servidor. Para restaurar el último punto de control guardado en otro worker, deriva el ámbito actual y usa el ID de ejecución original.
 
 ```ts
-const thread = agent.resumeThread(threadId, { principal });
-const turn = await thread.recover(runId);
+const thread = agent.resumeThread(threadId, { scope });
+const turn = await thread.recover(runId, { context });
 ```
+
+Para fechas relativas guarda fecha comercial original y límite semanal con el ID de ejecución. Vuelve a pasarlos en `instructions` al llamar a `recover`. La fecha nueva puede cambiar el significado de «mañana». Si no recuperas la referencia original, descarta el punto de control de lectura y pide una fecha explícita antes de otra ejecución.
 
 Cada ejecución en el lado del servidor incluye `turn.threadId` y `turn.runId`, incluyendo las ejecuciones fallidas y canceladas. Una ejecución única no tiene ID de hilo. Se debe mantener el evento inicial si el proceso puede terminar antes de que se produzca un siguiente turno de ejecución. La recuperación mantiene el ID de ejecución original en cada turno. Los eventos y las entradas de rastreo identifican cada segmento de inferencia de forma independiente. La respuesta pública HTTP excluye el ID de ejecución.
 
-La cancelación interrumpe el proceso, pero conserva las evidências guardadas. Después de la cancelación o desconexión, llame a `await thread.discard(turn.runId)` para abandonar un punto de control de solo lectura. Un presupuesto con nombre puede cambiar entre el agente y la configuración de ejecución, siempre que el ID de la cuenta, el tipo de período y el almacenamiento de datos permanezcan los mismos. El host debe mantener el almacenamiento de datos consistente. Se deben utilizar las mismas restricciones y el mismo presupuesto que para la recuperación. Devuelve true solo cuando el punto de control correspondiente fue eliminado. Conserva el historial de conversaciones y los cargos resueltos. Un ID obsoleto, un propietario diferente, aprobaciones o recibos de escritura impiden la elim
+Cancelar detiene el trabajo y conserva las pruebas guardadas. Tras cancelar o desconectarte pasa el mismo contexto de confianza a `await thread.discard(turn.runId, { context })` para descartar un punto de lectura. Proporciona la cuenta original y contexto actualizado. Solo se devuelve true si se eliminó el punto coincidente. Se conservan historial y cargos liquidados. Un ID obsoleto, otro propietario, una aprobación o un comprobante de escritura impiden eliminarlo. Los fallos de almacenamiento rechazan la operación.
 
 La recuperación después de una lectura inicia un nuevo segmento de procesamiento, que se cuenta por separado. Se utiliza el mismo cuenta de presupuesto, con saldos nuevos y límites adecuados para cada segmento. El número de tokens almacenados cubre el uso hasta el último límite de tiempo de almacenamiento. Se utiliza el almacenamiento compartido del presupuesto para la liquidación de las transacciones. Una interrupción en el funcionamiento del proceso puede causar que se manteng
 
@@ -42,9 +43,7 @@ La recuperación después de una lectura inicia un nuevo segmento de procesamien
 
 ## Continuar tras la confirmación
 
-Los hilos exponen `resume` si se activan las interrupciones y `recover` y `discard` si se activan los puntos de control. TypeScript infiere los métodos a partir de la configuración.
-
-Para utilizar ambos, establezca `execution: { version: "inventory-v1", checkpoints: true, interrupts: true }`. Proporcione el cuenta de presupuesto original en el resumen. La aprobación realiza una verificación adicional, ejecuta la orden una vez y devuelve el valor [Respuesta de acción](confirmation.md). Las operaciones de aprobación, rechazo y recepción no requieren el uso de ningún modelo.
+Los hilos versionados con acciones portátiles admiten `resume` automáticamente. Activa el guardado de resultados intermedios con `checkpoints: true` para `recover` y `discard`. Los hilos de lectura requieren este indicador para ejecución persistente. Para ambas funciones pasa `{ version: "inventory-v1", checkpoints: true }` como segundo argumento a `threads`. Al reanudar pasa la cuenta original. La aprobación vuelve a verificar el comando, lo ejecuta una vez y devuelve la [respuesta de acción](confirmation.md). Aprobar, rechazar y reproducir comprobantes no requieren llamadas al modelo.
 
 Después de realizar el desvío, un punto de control puede contener `execution.replayFrom`. Este es el primer índice en `facts` que está disponible para ser reproducido (por defecto, cero). Los lectores de previsualización más antiguos rechazan este campo. Actualice todos los lectores antes de realizar las ejecuciones con puntos de control. Termine las ejecuciones afectadas antes de realizar el restable
 
@@ -74,6 +73,8 @@ Almacene la cadena de texto que se pasa a `save(key, snapshot)` y devuelva esa c
 
 La versión 1 utiliza camelCase JSON, números finitos, contadores enteros seguros y milisegundos de Unix para los plazos de ejecución. Los UUID generados deben considerarse como cadenas de texto opacas y sensibles a las letras mayúsculas. El índice de los mensajes se basa en un sistema decimal, con inicio en cero. Se debe mantener el orden de los elementos. Se utiliza [El dispositivo portátil](../../sdk/typescript/core/test/snapshot.v1.json) para otros tiempos de ejecución. Se rechazan las versiones desconocidas. Se debe migrar una copia bajo control, utilizando un lector explícito para obtener la versión original antes de reemplazar el registro. Nunca se debe restablecer una reclamación
 
+Los puntos vinculan los nombres disponibles y la versión de acceso a la instantánea guardada. Tras cambios de acceso solo el propietario original puede descartar una lectura pendiente coincidente. Descartar no restaura mensajes ni reintenta operaciones. Los lectores antiguos rechazan el campo opcional `access`. Actualízalos juntos e inicia conversaciones nuevas al cambiar de claves de almacenamiento.
+
 El campo [Esquema con versiones](../../test/fixtures/thread-snapshot.v1.schema.json) describe la forma del cable. El campo [Casos de aceptación](../../sdk/typescript/core/test/snapshot-cases.v1.json) también asegura que se respeten las invariantes en todos los campos. El lector debe rechazar cualquier información incompleta, observaciones duplicadas, sufijos de historiales inconsistentes y registros de escritura inconsistentes. Una orden pendiente almacena su entrada original y los argumentos validados como cadenas de objetos de tipo JSON. Es necesario preservar esas cadenas de forma exacta. La ausencia de un campo opcional significa que no existe ningún registro de ese tipo. No se debe utilizar el valor nulo en su lugar. Se considera que la instantánea completa es privada, incluyendo cualquier declaración del usuario que se haya ingresado en el punto de control. Al eliminarla, se deben eliminar tanto la memoria derivada como las
 
 Cuando se utilizan interrupciones sin puntos de control, es necesario mantener el alcance del presupuesto de despacho o el cuenta de tokens en estado de aprobación y sin que se realicen reclamaciones hasta que se complete la reconciliación de datos. Los lectores antiguos rechazan los registros que contienen el nuevo campo de tokens o reclamaciones de alcance específico. Es recomendable actualizar los lectores antes de realizar estas reclamaciones. Los escritores anteriores omitieron los cuentas de tokens y los alcances de las reclamaciones. Por lo tanto, es necesario liberar las escrituras pendientes bajo su configuración original antes de realizar la actualización. Si el alcance original no
@@ -82,7 +83,7 @@ Cuando se utilizan interrupciones sin puntos de control, es necesario mantener e
 
 Mantenga el contrato original de ejecución y herramientas para cada operación que aún no se ha completado. Guarde las versiones de dichas operaciones junto con la instantánea privada, bajo el mismo bloqueo. Enviar solicitudes de reanudación, búsqueda de información o cancelación a ese trabajador, incluso durante el proceso de rollback. Si el trabajador no está disponible, deje la grabación intacta y reconcilie los datos con el servicio empresarial. Nunca convierta un error en el enrutamiento en un h
 
-Las nuevas aprobaciones pendientes implican `previewVersion: 1`. Los lectores más estrictos rechazan este campo. Implemente los lectores antes de enviar nuevas operaciones al nuevo escritor. Este lector acepta las vistas previas completas anteriores. Deja de procesar las operaciones cuando un registro heredado contiene solo una revisión. Una revisión es “opaca”; por lo tanto, sus contenidos por sí solos no permiten identificar al escritor. Mantenga la ruta original hasta que todas las aprobaciones y reclamaciones relacionadas con esa ruta hayan sido procesadas.
+Las aprobaciones pendientes guardan la vista previa completa en `previewJson`. La clave de acceso contiene los nombres habilitados. Termina las operaciones anteriores en su worker original antes de cambiar de formato.
 
 ## Archivos adjuntos persistentes
 

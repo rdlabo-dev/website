@@ -1,6 +1,6 @@
 ---
 title: "Eine Aufgabe an der Tool-Grenze wiederaufnehmen"
-sourceRevision: 79ecc078b189d8a882dad41c3afe1b5bdb2aee6269c410eb88aea5da554074a6
+sourceRevision: 61a60cbc3713d7ba44a1ca55c00f65127cfa296c6ebfe442795310a26f3f78b1
 ---
 
 Die Verbindung bricht ab, nachdem der Dienst eine Reservierung angenommen hat. Prüfen Sie vor einem erneuten Versuch, ob die Änderung gespeichert wurde. Ein Checkpoint hält fest, wo die Ausführung fortgesetzt werden kann. Ihr Dienst muss wiederholte Schreibversuche weiterhin erkennen.
@@ -8,29 +8,30 @@ Die Verbindung bricht ab, nachdem der Dienst eine Reservierung angenommen hat. P
 Verwenden Sie einen normalen `agent.run()` für kurze Anfragen. Aktivieren Sie für mehrstufiges Arbeiten Checkpoints in einem vertrauenswürdigen Thread mit einem dauerhaften, sperrenden Konversationsspeicher.
 
 ```ts
-const agent = createAgent({
-  model, tools, auth,
-  storage: { conversations },
-  execution: { version: 'inventory-v1', checkpoints: true },
-});
-const thread = agent.startThread({ principal });
-const execution = thread.runStreamed('Analyze red wine inventory');
+import { createAgent } from '@agent-inside/core';
+
+const agent = createAgent({ model, tools })
+  .threads({ conversations }, { version: 'inventory-v1', checkpoints: true });
+const thread = agent.startThread({ scope });
+const execution = thread.runStreamed('Analyze red wine inventory', { context });
 for await (const event of execution.events) {
   if (event.type === 'run.started') await remember(thread.id, event.runId);
 }
 const turn = await execution.result;
 ```
 
-Behalten Sie die IDs auf dem Server. Um den letzten gespeicherten Checkpoint in einem anderen Worker wiederherzustellen, binden Sie denselben Principal und verwenden Sie die ursprüngliche Run ID.
+Behalten Sie die IDs auf dem Server. Ermitteln Sie zur Wiederherstellung des letzten gespeicherten Prüfpunkts in einem anderen Worker den aktuellen Bereich und verwenden Sie die ursprüngliche Durchlauf-ID.
 
 ```ts
-const thread = agent.resumeThread(threadId, { principal });
-const turn = await thread.recover(runId);
+const thread = agent.resumeThread(threadId, { scope });
+const turn = await thread.recover(runId, { context });
 ```
+
+Speichern Sie bei relativen Datumsangaben ursprüngliches Geschäftsdatum und Wochengrenze mit der Durchlauf-ID. Übergeben Sie beides beim Aufruf von `recover` erneut in `instructions`. Ein neues Tagesdatum kann „morgen“ verändern. Fehlt der ursprüngliche Bezug, verwerfen Sie den reinen Leseprüfpunkt und fragen Sie vor einem neuen Durchlauf nach einem konkreten Datum.
 
 Jeder serverseitige Run beinhaltet `turn.threadId` und `turn.runId`, einschließlich fehlgeschlagener und abgesagter Runs. Ein expliziter einmaliger Lauf hat eine Null-Thread-ID. Behalten Sie das Startereignis bei, wenn der Prozess beendet werden kann, bevor Sie eine Runde zurückgeben. Eine Wiederherstellung hält die ursprüngliche Ausführungs-ID auf dem Turn. Ereignisse und Trace-Einträge identifizieren jedes neue Inferenzsegment separat. Die öffentliche HTTP-Antwort schließt die Ausführungs-ID aus.
 
-Die Stornierung stoppt die Arbeit, bewahrt aber gespeicherte Beweise. Rufen Sie nach der Stornierung oder Trennung `await thread.discard(turn.runId)` an, um einen schreibgeschützten Checkpoint zu verlassen. Ein benanntes Budget kann zwischen Agenten- und Ausführungskonfiguration wechseln, wenn die Konto-ID, der Periodentyp und der Backing-Store gleich bleiben. Der Host muss den Shop konsistent halten. Geben Sie die gleichen Tool-Einschränkungen und Budget-Konto wie für die Wiederherstellung. Es wird nur dann true zurückgegeben, wenn der passende Checkpoint entfernt wurde. Es bewahrt die Gesprächsgeschichte und die Abrechnung von Gebühren. Eine abgestandene ID, ein anderer Besitzer, eine Genehmigung oder eine Schreibbestätigung verhindert die Entfernung. Speicherausfälle werden abgelehnt.
+Abbruch stoppt die Arbeit und erhält gespeicherte Nachweise. Übergeben Sie nach Abbruch oder Verbindungsverlust denselben vertrauenswürdigen Kontext an `await thread.discard(turn.runId, { context })`, um einen Leseprüfpunkt zu verwerfen. Verwenden Sie das ursprüngliche Budgetkonto und aktuellen Kontext. Nur das Entfernen des passenden Prüfpunkts liefert true. Verlauf und abgerechnete Kosten bleiben erhalten. Veraltete ID, anderer Eigentümer, Freigabe oder Schreibbeleg verhindern das Entfernen. Speicherfehler führen zur Ablehnung.
 
 Die Wiederherstellung von einem Lesevorgang startet ein neues, separat dosiertes Inferenzsegment. Führen Sie das gleiche Budgetkonto, frische Salden und angemessene Limits für jedes Segment. Die gespeicherte Tokenzahl deckt die Nutzung über die letzte gespeicherte Toolgrenze ab. Verwenden Sie Shared Budget Storage für die Abwicklung. Ein Worker-Crash kann einen Wartehalt verlassen, bis seine TTL abläuft.
 
@@ -42,9 +43,7 @@ Die Wiederherstellung von einem Lesevorgang startet ein neues, separat dosiertes
 
 ## Nach der Bestätigung fortfahren
 
-Threads zeigen `resume`, wenn Interrupts aktiviert sind, und `recover` und `discard`, wenn Checkpoints aktiviert sind. TypeScript leitet die Methoden aus der Konfiguration ab.
-
-Um beides zu verwenden, setzen Sie `execution: { version: "inventory-v1", checkpoints: true, interrupts: true }`. Übergeben Sie das ursprüngliche Budgetkonto auf Lebenslauf. Die Genehmigung überprüft den Befehl erneut, führt ihn einmal aus und gibt den [Klagebeantwortung](confirmation.md) zurück. Genehmigung, Ablehnung und Quittungswiederholung verwenden keine Modellaufrufe.
+Versionierte Threads mit portablen Aktionen unterstützen automatisch `resume`. Aktivieren Sie mit `checkpoints: true` das Speichern von Zwischenergebnissen für `recover` und `discard`. Reine Lesethreads benötigen dieses Flag für dauerhafte Ausführung. Für beides übergeben Sie `{ version: "inventory-v1", checkpoints: true }` als zweites Argument an `threads`. Übergeben Sie bei Fortsetzung das ursprüngliche Budgetkonto. Die Freigabe prüft den Befehl erneut, führt ihn einmal aus und liefert die [Aktionsantwort](confirmation.md). Freigabe, Ablehnung und Belegwiederholung benötigen keine Modellaufrufe.
 
 Nach dem Lenken kann ein Kontrollpunkt `execution.replayFrom` enthalten, den ersten Index in `facts`, der für Wiederholungen geeignet ist (Standard Null). Ältere Vorschauleser lehnen dieses Feld ab. Aktualisieren Sie alle Leser, bevor Sie Checkpoint-Läufe steuern. Beenden Sie die betroffenen Läufe vor dem Zurückrollen.
 
@@ -74,6 +73,8 @@ Speichern Sie den genauen String, der an `save(key, snapshot)` übergeben wurde,
 
 Version 1 verwendet camelCase JSON, endliche Zahlen, sichere Ganzzahlzähler und Unix-Millisekunden für Deadlines. Treat erzeugte UUIDs als opake, fallsensitive Strings. Die Zusammenfassungsgrenze ist ein Null-basierter Dezimalassistenten-Nachrichtenindex. Bewahren Sie die Bestellung und jeden gesamten Werkzeugaustausch auf. Verwenden Sie [die tragbare Vorrichtung](../../sdk/typescript/core/test/snapshot.v1.json) für andere Laufzeiten. Unbekannte Versionen ablehnen. Migrieren Sie eine Kopie unter Sperre mit einem expliziten Lesegerät für die Originalversion, bevor Sie den Datensatz ersetzen. Setzen Sie niemals einen Anspruch zurück.
 
+Prüfpunkte binden verfügbare Toolnamen und Zugriffsversion an den gespeicherten Snapshot. Nach Zugriffsänderungen darf nur der ursprüngliche Eigentümer einen passenden offenen Lesezugriff verwerfen. Verwerfen stellt weder Nachrichten wieder her noch wiederholt es Vorgänge. Ältere Leser lehnen das optionale Feld `access` ab. Aktualisieren Sie alle Leser gemeinsam und starten Sie bei neuen Speicherschlüsseln neue Gespräche.
+
 Der [Versioniertes Schema](../../test/fixtures/thread-snapshot.v1.schema.json) beschreibt die Drahtform. Der [Annahmefälle](../../sdk/typescript/core/test/snapshot-cases.v1.json) übt auch Invarianten über Felder hinweg aus. Ein Leser muss unvollständige Austausche, doppelte Beobachtungs-Offsets, nicht übereinstimmende Historien-Suffixe und inkonsistente Schreibquittungen ablehnen. Ein ausstehender Befehl speichert seine ursprüngliche Eingabe und validierte Argumente als JSON-Objektstrings. Bewahren Sie diese Strings genau auf. Ein fehlendes optionales Feld bedeutet, dass kein solcher Datensatz vorhanden ist. Ersetzen Sie keine Null. Behandeln Sie den gesamten Snapshot als privat, einschließlich aller wortwörtlichen Benutzererklärungen im Checkpoint. Entfernen Sie beim Löschen den abgeleiteten Speicher sowie die Quellzeilen.
 
 Bei der Verwendung von Interrupts ohne Checkpoints sollten Sie den Umfang des Versandbudgets oder das Token-Konto für die Genehmigung und ihren Anspruch bis zum Abgleich aufbewahren. Ältere Leser lehnen Datensätze mit dem neuen Token-Feld oder einem Scoped Claim ab. Aktualisieren Sie die Leser, bevor Sie diese Ansprüche schreiben. Frühere Autoren haben Token-Konten und Anspruchsbereiche weggelassen, so dass ausstehende Schreibvorgänge vor dem Upgrade unter ihrer ursprünglichen Konfiguration abgelassen werden. Wenn der ursprüngliche Umfang unsicher ist, überprüfen Sie den Geschäftsbeleg direkt. Versuchen Sie den Schreibvorgang niemals erneut, um eine Quittung zu rekonstruieren.
@@ -82,7 +83,7 @@ Bei der Verwendung von Interrupts ohne Checkpoints sollten Sie den Umfang des Ve
 
 Behalten Sie den ursprünglichen Laufzeit- und Werkzeugvertrag bei jeder unvollendeten Operation bei. Notieren Sie ihre Versionen neben dem privaten Snapshot unter dem gleichen Schloss. Weiterleitung eines Lebenslaufs, Anspruchssuche oder Stornierung an diesen Worker, auch während des Rollbacks. Wenn es nicht verfügbar ist, lassen Sie den Datensatz intakt und versöhnen Sie sich mit dem Geschäftsdienst. Verwandeln Sie niemals einen Routingfehler in einen leeren Thread.
 
-Neue ausstehende Zulassungen tragen `previewVersion: 1`. Ältere strenge Leser lehnen dieses Feld ab. Stellen Sie die Leser bereit, bevor Sie neue Operationen an den neuen Autor senden. Dieser Leser akzeptiert frühere vollständige Vorschauen. Es stoppt, bevor ein Versand aufgeladen wird, wenn ein Legacy-Datensatz nur eine Revision enthält. Eine Revision ist undurchsichtig, so dass ihr Inhalt allein den Autor nicht identifizieren kann. Behalten Sie die ursprüngliche Route bei, bis alle anhängigen Genehmigungen und Ansprüche auf dieser Route abgelaufen sind.
+Offene Freigaben speichern die vollständige Vorschau in `previewJson`. Der Zugriffsschlüssel enthält die aktivierten Toolnamen. Schließen Sie ältere Vorgänge vor dem Formatwechsel auf dem ursprünglichen Worker ab.
 
 ## Dauerhaft gespeicherte Anhänge
 

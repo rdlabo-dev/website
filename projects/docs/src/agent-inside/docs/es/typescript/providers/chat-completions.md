@@ -1,6 +1,6 @@
 ---
 title: "Chat Completions compatible con OpenAI"
-sourceRevision: b3bdca661485e17b8690414c7bad1ca9a3a928c48d53590d8b8dc65d260563a5
+sourceRevision: b4c31278096f8ddb35c85584f9f3395984f700781ad51bf79b2e1a906a30d0bc
 ---
 
 Mantén en el ámbito actual las `tools` de la [consulta de mesas](../README.md#ask-about-a-table) y sustituye la conexión del modelo por tu endpoint.
@@ -29,15 +29,24 @@ El adaptador TypeScript utiliza el método “fetch” y el contrato de proveedo
 - El uso incluye la generación y la revisión de los datos. Si faltan los datos sobre las cantidades o precios, los totales pueden quedar desconocidos. Este adaptador no descarga ningún catálogo de precios.
 - Sigue comprobando el motivo de finalización del agente. Una respuesta individual del modelo con `finish_reason: "tool_calls"` es un paso intermedio.
 
-
 ## Elegir un revisor
 
-Usa `createAgent({ model, reviewer })` para conectar dos modelos directos. Cada uno puede tener su propia URL raíz de API, su identificador de modelo y sus credenciales. Elige únicamente un punto de conexión de revisión de confianza que esté autorizado para recibir la pregunta, la conversación y las evidencias. Si usas el punto de entrada raíz, migra `createAgent({ provider })` a `createAgent({ model: provider })`. La clave antigua se rechaza. Para una conexión por niveles, usa `createAgent({ model, models: { routine: 'small', reasoning: 'medium', advanced: 'large' } })` con los identificadores declarados por esa conexión.
+Elige modelos en la conexión. Los endpoints de revisión pueden recibir pregunta, conversación y pruebas. Usa solo los autorizados para esos datos.
 
-En los casos en que se toman decisiones de forma automática, un único modelo eficaz puede omitir la predicción de la dificultad, siempre y cuando no haya preguntas adicionales relacionadas con la ruta a seguir. Una respuesta simple ahora requiere dos pasos: generación y revisión. La selección de los datos, las restricciones, la clasificación explícita y el proceso de ruta
 ### Migrar revisores independientes
 
-La clasificación se realiza en el nivel de conexión principal, incluso si un revisor independiente también recibe esas solicitudes. Es necesario asegurarse de que el punto final principal pueda recibir las preguntas de enrutamiento y su contexto correspondiente. Un clasificador explícito funciona incluso con un solo modelo. La cadena `reviewer` en el nivel de conexión selecciona un modelo para la clasificación y la revisión por defecto en ese mismo punto final. La cadena `reviewer` en el nivel de agente solo sobrepasa los aspectos relacionados con la revisión, utilizando su propio punto final y credencial
+Para dirigir solo revisiones a otro preajuste directo combina las conexiones antes de llamar a `createAgent`. Mantén la clasificación en la conexión principal.
+
+```js
+const main = primary(primary.models);
+const judge = secondary(secondary.models);
+const model = {
+  ...main,
+  models: primary.models,
+  jev: input => input.questions.review ? judge.jev(input) : main.jev(input),
+};
+const agent = createAgent({ model, tools });
+```
 
 Para que se requiera una clasificación, se debe pasar de `decide` a `defineProvider`, o se debe proporcionar una conexión directa de tipo `{ models, jev, transport }`. Al extender la conexión integrada y envolverla o reemplazar su parámetro `jev`, se conserva la política de enrutamiento integrada. Si anteriormente reemplazó `jev` de esa manera para obligar a la clasificación, regístrelo como `decide` en su lugar.
 

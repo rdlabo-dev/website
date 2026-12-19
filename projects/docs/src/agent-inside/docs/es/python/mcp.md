@@ -1,6 +1,6 @@
 ---
 title: Compartir herramientas entre el chat y MCP
-sourceRevision: cff86d919db261f1df67f9be612a60f2bf565bbac2ad54b8e8ad07b622c8ceeb
+sourceRevision: e150dd932d2772ad536893ef4b0e915d78320ebd8e24e436a09f2d46cc5bdd0a
 ---
 
 Permite que un asistente externo consulte la disponibilidad con la misma función de Python que usa el chat de la aplicación. El asistente aporta el modelo. El servidor utiliza el [SDK oficial de Python](https://github.com/modelcontextprotocol/python-sdk) para ofrecer Streamable HTTP sin estado. Para realizar cambios, [ofrece una acción versionada](#offer-a-change). La aplicación controla la [aprobación y la confirmación de la transacción](confirmation.md).
@@ -17,7 +17,7 @@ python -m pip install './sdk/python[mcp]'
 Vincula el restaurante al solicitante autenticado. Obtén la pertenencia actual al grupo y los ámbitos de la credencial de la capa de autenticación. Ningún valor procede de los argumentos del modelo ni de los metadatos de la solicitud MCP.
 
 ```python
-from agent_inside import Agent, authorized_tools
+from agent_inside import Agent
 from agent_inside.mcp import create_mcp_server
 
 def tools_for(principal):
@@ -27,8 +27,7 @@ def tools_for(principal):
             raise ValueError("Expected at least one guest")
         return principal.venue.find_tables(guests)
 
-    return authorized_tools({tables: ["tables.read"]},
-                            current=principal.permissions, scopes=principal.scopes)
+    return [tables] if principal.can_view_tables and "tables.read" in principal.scopes else []
 
 def chat(model, principal):
     return Agent(model, tools=tools_for(principal))
@@ -44,7 +43,7 @@ Ejecuta la aplicación ASGI devuelta con el protocolo de ciclo de vida activado.
 ## Comprobar qué puede ver quien llama
 
 - `tools(request)` puede ser síncrona o asíncrona. Devuelve únicamente funciones autorizadas sin efectos secundarios. Una lista vacía oculta todas las lecturas. Tanto al enumerar como al invocar herramientas se vuelve a resolver el catálogo, incluso en llamadas por nombre.
-- `authorized_tools` exige que cada permiso figure en ambas concesiones. Si el host ya filtra las funciones, devuelve directamente su lista. Mantén en el servicio las comprobaciones por objeto. Nunca registres controladores de escritura como lecturas.
+- Verifica el restaurante de destino en el servicio. Excluye los controladores de escritura de la lista de lecturas.
 - El cliente ve las cadenas de documentación, los esquemas de parámetros, los esquemas de salida declarados y el [resultado público](tools.md#select-public-fields). Selecciona los campos públicos en la consulta. El adaptador rechaza las entradas no válidas antes de invocar el controlador y mantiene en privado los detalles de sus excepciones.
 - Las respuestas incluyen texto JSON y contenido estructurado. Las versiones anteriores del protocolo mantienen los registros en el nivel superior y encapsulan los valores que no son objetos bajo `result`. Con `PublicStock | None`, si falta un registro se devuelve `{"result": null}`. Comprueba [qué campos son públicos](tools.md#validate-a-read-result) antes de activar MCP. Los resultados tienen un límite de 1 MiB.
 - Especifica en `allowed_hosts` los nombres de host HTTP con los puertos no estándar incluidos. Si es necesario, indica los orígenes de navegador de confianza en `allowed_origins`. El límite predeterminado es de 100 llamadas a herramientas por segundo y por instancia del servidor. Configura `max_calls_per_second` localmente y aplica cuotas distribuidas en la puerta de enlace.
@@ -67,7 +66,7 @@ def booking_server(agent):
     )
 ```
 
-Sin un mecanismo que resuelva `operation`, el adaptador oculta las escrituras. Solo admite acciones versionadas. Una llamada directa omite la inferencia del modelo. El mecanismo de resolución debe vincular un identificador de negocio estable y un diario persistente al inquilino autenticado, al usuario y a la operación prevista. Reutiliza ambos en los reintentos y nunca deduzcas la identidad de los argumentos del modelo. Mantén las operaciones pendientes en el transporte original. Una llamada distinta con el mismo identificador provoca un conflicto.
+Un resolutor de solicitudes que devuelve una lista expone lecturas y borradores. Registra los presupuestos como lectura aparte. Las vistas previas automáticas del chat quedan fuera de MCP. Sin un mecanismo que resuelva `operation`, el adaptador oculta las escrituras. Solo admite acciones versionadas. Una llamada directa omite la inferencia del modelo. El mecanismo de resolución debe vincular un identificador de negocio estable y un diario persistente al inquilino autenticado, al usuario y a la operación prevista. Reutiliza ambos en los reintentos y nunca deduzcas la identidad de los argumentos del modelo. Mantén las operaciones pendientes en el transporte original. Una llamada distinta con el mismo identificador provoca un conflicto.
 
 Si recibes `confirmation_required`, revisa el registro privado pendiente en la aplicación. Los clientes que admiten la solicitud de datos mediante formularios pueden pedir otra comprobación. Su respuesta no puede conceder la aprobación. Otros clientes pueden repetir la llamada con los mismos argumentos. La aplicación debe verificar y reclamar de forma atómica la [aprobación exacta](confirmation.md#resume-the-operation). Por MCP solo se transmite el estado. Si se pierde una respuesta, el servidor intenta conciliar el comprobante y una llamada posterior puede reanudar la conciliación. Ante `outcome_unknown`, conserva el identificador original y consulta el registro de negocio. Nunca inicies una segunda escritura. Ante `thread_conflict`, detente y comprueba la vinculación de la operación. Si se confirma `not_executed`, se necesita una operación nueva.
 

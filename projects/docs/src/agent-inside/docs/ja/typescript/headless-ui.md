@@ -1,6 +1,6 @@
 ---
 title: "承認カードを表示する"
-sourceRevision: e86a715302a73808c7a7e3261c5f750a52d062c6a98d8629d2f8421aa47788b7
+sourceRevision: d4eaceae1a7c47fefc6b60550f73bffe51bca8b2df7ebf26cbcb9d6f1be00d73
 ---
 
 [予約アクション](confirmation.md)と[ブラウザーコントローラー](../../examples/typescript/approval-chat.mjs)を組み合わせます。コントローラーは 1 件の会話をメモリに保持します。ログイン中のユーザーや会話が変わるたびに新しいコントローラーを作成してください。
@@ -32,7 +32,7 @@ function showCard({ interrupt }) {
 どちらのエンドポイントでも、既存の認証済みのフェッチラッパーを使用してください。その際、CSRF保護機能も含まれています。`fetch`として、それをコントローラーに渡してください。
 
 - `/chat`は`{ message }`を受け入れます。認証された状態での[サーバーセッション](http.md)に、そのスレッドIDを保持し、`runStreamed(...).toResponse()`を返します。
-- `/resume`は、正確に`{ threadId, interruptId, approved }`を受け入れます。そのシステムを検証し、そのセッションと一致させることで、サーバー上の現在のプリンシパルを解決します。`agent.resumeThread(threadId, { principal })`を呼び出し、その後、`(await thread.resume({ interruptId, approved })).toResponse()`をJSONとして返します。承認のために、モデルテキストやツールの結果を送信してはいけません。
+- `/resume` は `{ threadId, interruptId, approved }` だけを受け付けます。本文を検証し、スレッドとセッションを照合してサーバーで現在のスコープとコンテキストを解決します。`agent.resumeThread(threadId, { scope })` を呼び、`(await thread.resume({ interruptId, approved }, { context })).toResponse()` を JSON として返します。承認としてモデルのテキストやツール引数を送信しないでください。
 
 ## UI から購読する
 

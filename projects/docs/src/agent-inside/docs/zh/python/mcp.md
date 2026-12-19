@@ -1,6 +1,6 @@
 ---
 title: "在聊天和 MCP 之间共享工具"
-sourceRevision: cff86d919db261f1df67f9be612a60f2bf565bbac2ad54b8e8ad07b622c8ceeb
+sourceRevision: e150dd932d2772ad536893ef4b0e915d78320ebd8e24e436a09f2d46cc5bdd0a
 ---
 
 外部助手可以使用与应用内聊天相同的 Python 函数查询可用时段。助手提供模型。服务器使用[官方 Python SDK](https://github.com/modelcontextprotocol/python-sdk) 实现无状态 Streamable HTTP。若要更新数据，请[提供带版本的操作](#offer-a-change)。应用负责[审批和提交](confirmation.md)。
@@ -17,7 +17,7 @@ python -m pip install './sdk/python[mcp]'
 将该场所与经过身份验证的调用者进行关联。使用当前的会员信息以及认证层提供的凭证范围。这两个值都不是来自模型参数或MCP请求元数据中的内容。
 
 ```python
-from agent_inside import Agent, authorized_tools
+from agent_inside import Agent
 from agent_inside.mcp import create_mcp_server
 
 def tools_for(principal):
@@ -27,8 +27,7 @@ def tools_for(principal):
             raise ValueError("Expected at least one guest")
         return principal.venue.find_tables(guests)
 
-    return authorized_tools({tables: ["tables.read"]},
-                            current=principal.permissions, scopes=principal.scopes)
+    return [tables] if principal.can_view_tables and "tables.read" in principal.scopes else []
 
 def chat(model, principal):
     return Agent(model, tools=tools_for(principal))
@@ -43,10 +42,10 @@ app = create_mcp_server(
 
 ## 检查调用者可见的内容
 
-- `tools(request)` 可以同步或异步执行。仅返回已获授权且无副作用的函数。空列表会隐藏所有读取操作。列出或调用工具时都会重新解析目录，按名称调用也不例外。
-- `authorized_tools` 要求两组授权都包含所有必需权限。如果宿主已筛选函数，请直接返回该列表。在服务中检查对象级权限。不要将写入处理程序注册为读取工具。
-- 客户端可以看到文档字符串、参数模式、声明的输出模式和[公开结果](tools.md#select-public-fields)。请在查询中筛选公开字段。适配器会在调度前拒绝无效输入，并隐藏处理程序的异常详情。
-- 响应包含 JSON 文本和结构化内容。旧版协议将记录保留在顶层，把非对象值包装在 `result` 下。对于 `PublicStock | None`，找不到记录时返回 `{"result": null}`。启用 MCP 前，请检查[哪些字段可公开](tools.md#validate-a-read-result)。结果大小上限为 1 MiB。
+- `tools(request)` 可同步或异步执行。仅返回已获授权且无副作用的函数。空列表隐藏所有读取操作。列出或调用工具时都会重新解析目录，按名称调用也不例外。
+- 在服务中检查目标场所。读取列表中不得包含写入处理程序。
+- 客户端可以看到文档字符串、参数模式、声明的输出模式和 [公开结果](tools.md#select-public-fields)。请在查询中筛选公开字段。适配器会在调度前拒绝无效输入，并隐藏处理程序的异常详情。
+- 响应包含 JSON 文本和结构化内容。旧版协议将记录保留在顶层，把非对象值包装在 `result` 下。对于 `PublicStock | None`，找不到记录时返回 `{"result": null}`。启用 MCP 前，请检查 [哪些字段可公开](tools.md#validate-a-read-result)。结果大小上限为 1 MiB。
 - 在 `allowed_hosts` 中填写 HTTP 主机名，包括非标准端口。必要时在 `allowed_origins` 中列出可信的浏览器来源。默认每个服务器实例每秒最多调用工具 100 次。在本地配置 `max_calls_per_second`，并在网关执行分布式配额限制。
 
 ## 提供变更操作
@@ -67,7 +66,7 @@ def booking_server(agent):
     )
 ```
 
-没有 `operation` 解析器时，适配器会隐藏写入操作。只有带版本的操作才符合条件。直接调用会跳过模型推理。解析器必须将稳定的业务 ID 和持久化日志绑定到已验证的租户、用户和目标操作。重试时复用它们，绝不能从模型参数推断身份。待处理操作应继续使用原来的传输方式。使用相同 ID 发起不同调用会导致冲突。
+返回列表的请求解析器公开读取工具和草稿。将估价注册为单独的读取工具。MCP 不提供聊天的自动预览。没有 `operation` 解析器时，适配器会隐藏写入操作。只有带版本的操作才符合条件。直接调用会跳过模型推理。解析器必须将稳定的业务 ID 和持久化日志绑定到已验证的租户、用户和目标操作。重试时复用它们，绝不能从模型参数推断身份。待处理操作应继续使用原来的传输方式。使用相同 ID 发起不同调用会导致冲突。
 
 收到 `confirmation_required` 时，在应用中审核待处理的私有记录。支持表单信息收集的客户端可以请求重新检查，但其响应不能授予批准。其他客户端可以用相同参数再次调用。应用必须以原子方式核验并领取[完全匹配的批准记录](confirmation.md#resume-the-operation)。MCP 仅传递状态。如果响应丢失，服务器会尝试核对回执，后续调用可以继续核对。遇到 `outcome_unknown` 时，保留原 ID 并检查业务记录，切勿再次写入。遇到 `thread_conflict` 时，停止操作并检查绑定关系。确认 `not_executed` 后需要发起新操作。
 

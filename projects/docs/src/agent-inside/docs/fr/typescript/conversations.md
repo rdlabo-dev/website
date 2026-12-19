@@ -1,6 +1,6 @@
 ---
 title: "Conversations"
-sourceRevision: bd6e924aa6b6d8dffbfc2bd06a0b631d6de36b91d27ecbca599cc99111f5accb
+sourceRevision: 1c0e25e20da3ba1d396259886483ae6fc019bc8a045b067db184e134de74637d
 ---
 
 La question « Et pour six ? » s’appuie sur [la première vérification de disponibilité](README.md#ask-about-a-table). Regroupez ces tours de conversation, même s’ils arrivent dans des requêtes HTTP distinctes.
@@ -19,11 +19,11 @@ if (first.finishReason === 'completed') {
 }
 ```
 
-Lors de la configuration de `storage.conversations`, fournissez un principal authentifié ou une portée de confiance. Sur un serveur partagé, passez `{ scope: [tenantId, userId] }` aux deux usines ou directement à `agent.run`. Gardez les poignées privées. Reliez les `context`, `allowedTools`, `budget` et `signal` actuels à chaque exécution. Un ID inconnu ou une portée incorrecte renvoie `thread_not_found` avant inférence. [Exemple HTTP](http.md#share-one-agent)
+Lorsque vous configurez `storage.conversations`, fournissez une portée fiable. Sur un serveur partagé, passez `{ scope: [tenantId, userId] }` aux deux fabriques de handles ou directement à `agent.run`. Gardez les handles privés. Associez les valeurs actuelles de `context`, `budget` et `signal` à chaque exécution. Un identifiant inconnu ou une portée différente renvoie `thread_not_found` avant l’inférence. [exemple HTTP](http.md#share-one-agent)
 
 ### Enregistrer durablement une conversation
 
-Par défaut, l'agent conserve en mémoire les 100 chats enregistrés les plus récents. Pour modifier la capacité, importez `memoryThreadStore` depuis le paquet racine et définissez `storage: { conversations: memoryThreadStore(500) }`. Cela limite le nombre de chat, pas les octets ou les comptes de facturation. Un redémarrage efface l'historique local. Un ID expulsé renvoie `thread_not_found` avant inférence.
+Par défaut, l’agent garde en mémoire les 100 derniers chats enregistrés. Pour modifier la capacité, importez `memoryThreadStore` du paquet racine et appelez `agent.threads({ conversations: memoryThreadStore(500) })`. La limite porte sur le nombre de chats, pas sur les octets ni les comptes de facturation. Un redémarrage efface l’historique local. Un identifiant évincé renvoie `thread_not_found` avant l’inférence.
 
 Pour le jeu de persistance `storage.conversations` à un `ThreadStore` avec `load(key)` et `save(key, snapshot)`. Traiter la clé comme opaque et maintenir la chaîne opaque, y compris les points de contrôle. Exécute le partage d'un objet de magasin et la clé sérialise dans un isolat. Dans l'ensemble des Workers, implémentez `ThreadStore.withLock` sur chaque instance partageant le même magasin de sauvegarde. Par exemple, un stockage soutenu par un service avec une serrure exclusive clé peut lui déléguer.
 
@@ -62,7 +62,7 @@ import { localProvider as provider } from './examples/typescript/support/local-p
 
 const dir = await mkdtemp(join(tmpdir(), 'stock-'));
 async function connect() {
-  return createAgent({ model: aiSdk(provider), tools, storage: { conversations: await fileThreads(dir) } });
+  return createAgent({ model: aiSdk(provider), tools }).threads({ conversations: await fileThreads(dir) });
 }
 try {
   const first = await (await connect()).run('red', { scope: ['local'] });
@@ -108,7 +108,7 @@ const agent = createAgent({ model, tools: { stock, reserve } });
 
 Une action termine le tour. Après que `execute` ait réussi, l'exécution renvoie `Action completed.` ou la chaîne de `reply(result)`. Sélectionnez uniquement les données publiques pour ce texte. Aucun appel de modèle ne suit l'action.
 
-L'exemple ci-dessus renvoie `Confirmation required. No action taken.` jusqu'à ce que vous [activer les interruptions avec un stockage de verrouillage](confirmation.md). Lors de l'approbation, l'exécution vérifie à nouveau l'aperçu avant d'exécuter l'écriture. Utilisez [outils terminaux structurés](structured.md) pour les réponses typées.
+L’exemple ci-dessus renvoie `Confirmation required. No action taken.` jusqu’à ce que vous puissiez [activer les interruptions avec un stockage verrouillable](confirmation.md). Après approbation, le moteur revérifie l’aperçu avant l’écriture. Utilisez [sortie typée](structured.md) pour les réponses applicatives typées.
 
 Définir les outils d'application avec `tool` de `@agent-inside/core`. L'adaptateur rejette les gestionnaires SDK locaux et les outils fournisseurs qui nécessitent l'approbation SDK.
 

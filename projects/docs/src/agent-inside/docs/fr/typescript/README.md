@@ -1,6 +1,6 @@
 ---
 title: TypeScript
-sourceRevision: 633d4d26f6d7b5c0443c14eb67f2cc070c71f7ad8e932d6536cb3e5c0c87c73d
+sourceRevision: 6f886fa06ab1433bba1f71b09c161220d8316bb978338d7e4bc3106db301e8e0
 ---
 
 Demandez une table pour quatre, puis changez le nombre de personnes sans répéter la question.
@@ -15,11 +15,7 @@ npm install @agent-inside/core 'zod@^4.5.4'
 
 Vous pouvez réutiliser votre [connexion](providers/README.md). Avec [AI SDK](providers/README.md#ai-sdk), utilisez `const model = aiSdk(languageModel)` sans modifier `createAgent` ni les outils.
 
-Node.js 22.19+ · Chat Completions
-
-Définissez `OPENROUTER_API_KEY` et `OPENROUTER_MODEL` sur le serveur. Choisissez un modèle permettant d’imposer une fonction et prenant en charge `parallel_tool_calls`. **La génération et la vérification sont payantes.**
-
-Fichier: `first.mjs` → `node first.mjs`
+Pour tester toute la conversation dans un seul fichier, utilisez Node.js 22.19+ et enregistrez le code suivant sous `first.mjs`. Définissez `OPENROUTER_API_KEY` et `OPENROUTER_MODEL` sur le serveur. Choisissez un modèle Chat Completions acceptant la sélection forcée de fonction et `parallel_tool_calls`. Exécutez `node first.mjs`. **Ces requêtes sont payantes**, appels d’évaluation compris.
 
 ```js
 import { ToolKind, createAgent, tool } from '@agent-inside/core';
@@ -45,6 +41,7 @@ const venue = {
 const tools = {
   tables: tool({
     kind: ToolKind.Read,
+    enabled: true,
     description: 'Find tables tonight',
     inputSchema: z.object({ guests: z.int().min(1) }),
     outputSchema: z.array(z.string()),
@@ -56,7 +53,7 @@ const chat = createAgent({ model, tools }).startThread();
 for (const question of ['A table for four tonight?', 'For six?']) {
   const turn = await chat.run(question);
   if (turn.finishReason !== 'completed') throw new Error(turn.finishReason);
-  console.log(turn.text); // 19 h ou 20 h, puis 20 h seulement
+  console.log(turn.text); // “7 or 8 pm” then “Only 8 pm”
 }
 ```
 
@@ -66,4 +63,6 @@ Demandez ensuite « Pour six demain ? ». Vérifiez que la réponse précise que
 
 ## Intégration dans votre application
 
-Remplacez l’exemple par [une recherche limitée aux droits de l’appelant](http.md#pass-private-context-to-a-read). Isolez les [conversations](conversations.md) et partagez la recherche via [MCP](mcp.md). Une recherche ne réserve aucune table. Demandez une [approbation](confirmation.md) pour toute modification.
+Remplacez l’établissement d’exemple par [une recherche limitée aux droits de l’appelant](http.md#pass-private-context-to-a-read). Gardez [la conversation de chaque client](conversations.md) privée. Pour permettre à un assistant externe de vérifier les mêmes horaires, vous pouvez [exposer la recherche via MCP](mcp.md).
+
+Une recherche ne bloque jamais de table. Pour modifier une réservation, il faut [demander une approbation](confirmation.md).

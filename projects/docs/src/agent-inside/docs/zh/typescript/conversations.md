@@ -1,6 +1,6 @@
 ---
 title: "对话"
-sourceRevision: bd6e924aa6b6d8dffbfc2bd06a0b631d6de36b91d27ecbca599cc99111f5accb
+sourceRevision: 1c0e25e20da3ba1d396259886483ae6fc019bc8a045b067db184e134de74637d
 ---
 
 [首次查询空位](README.md#ask-about-a-table)后，助手才能理解“六人呢？”。即使两次提问来自不同的 HTTP 请求，也要把它们保存在同一对话中。
@@ -19,11 +19,11 @@ if (first.finishReason === 'completed') {
 }
 ```
 
-在配置 `storage.conversations` 时，需要提供经过身份验证的主体或可信的权限范围。在共享服务器上，将 `{ scope: [tenantId, userId] }` 传递给两个处理工厂，或者直接传递给 `agent.run`。请确保处理过程是私有的。在每次运行时，都需要绑定当前的 `context`、`allowedTools`、`budget` 和 `signal`。如果检测到未知的 ID 或权限范围不匹配，则会返回 `thread_not_found`。[HTTP 示例](http.md#share-one-agent)
+配置 `storage.conversations` 时提供可信作用域。在共享服务器上，向两个句柄工厂传入 `{ scope: [tenantId, userId] }`，或直接传给 `agent.run`。保持句柄私有。在每次运行时绑定当前的 `context`、`budget` 和 `signal`。未知 ID 或作用域不匹配时，在推理前返回 `thread_not_found`。[HTTP 示例](http.md#share-one-agent)
 
 ### 持久化对话
 
-默认情况下，该代理会在内存中保存最近100个已保存的聊天记录。要更改该功能的能力限制，请从根包中导入`memoryThreadStore`，然后设置`storage: { conversations: memoryThreadStore(500) }`。这样做可以限制聊天记录的数量，而不会影响字节数或计费账户的相关设置。重启后，本地历史记录会被清除。如果某个聊天记录被清除，那么在进行推理之前，系统会返回`thread_not_found`的值。
+智能体默认在内存中保留最近保存的 100 条聊天。要更改容量，从根包导入 `memoryThreadStore` 并调用 `agent.threads({ conversations: memoryThreadStore(500) })`。此限制针对聊天数量，不影响字节数或计费账户。重启会清空本地历史。已淘汰的 ID 在推理前返回 `thread_not_found`。
 
 将持久化集合从 `storage.conversations` 持久化到 `ThreadStore`，其中 `load(key)` 和 `save(key, snapshot)` 也参与其中。将密钥视为不透明的，并持久化不透明的字符串，包括检查点信息。对于共享同一存储对象且密钥被序列化的情况，可以在一个隔离环境中进行处理。在多个 worker 之间，需要在每个共享相同存储对象的实例上实现 `ThreadStore.withLock`。例如，如果一个存储是由具有锁定的服务所支持的，那么就可以将该任务委托给该服务来处理。
 
@@ -62,7 +62,7 @@ import { localProvider as provider } from './examples/typescript/support/local-p
 
 const dir = await mkdtemp(join(tmpdir(), 'stock-'));
 async function connect() {
-  return createAgent({ model: aiSdk(provider), tools, storage: { conversations: await fileThreads(dir) } });
+  return createAgent({ model: aiSdk(provider), tools }).threads({ conversations: await fileThreads(dir) });
 }
 try {
   const first = await (await connect()).run('red', { scope: ['local'] });
@@ -108,7 +108,7 @@ const agent = createAgent({ model, tools: { stock, reserve } });
 
 该操作会在当前轮次结束后终止。当`execute`成功执行后，运行时间会返回`Action completed.`，或者`reply(result)`所指定的字符串。请仅选择与公共数据相关的内容作为文本内容。该操作之后不会再有任何模型调用发生。
 
-上面的例子在您执行[通过锁定存储机制来启用中断功能](confirmation.md)之前，会返回`Confirmation required. No action taken.`。在获得批准之后，运行时会再次检查预览结果，然后再执行写入操作。对于需要输入内容的应用程序回复，可以使用[结构化的终端工具](structured.md)。
+在您 [通过支持加锁的存储启用中断](confirmation.md) 前，上例返回 `Confirmation required. No action taken.`。批准后，运行时会在执行写入前重新检查预览。带类型的应用回复请使用 [带类型的输出](structured.md)。
 
 使用 `tool` 来定义应用程序工具，这些工具来自 `@agent-inside/core`。该适配器会拒绝那些需要 SDK 批准的本地 SDK 处理程序和提供程序工具。
 

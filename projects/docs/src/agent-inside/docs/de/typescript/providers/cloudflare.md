@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI"
-sourceRevision: f316611107f363359f60bba321389dce52f4d956c365bdf7d4a52cdbd1a721c5
+sourceRevision: 08a3b4441cf6f1c51599f04d265ab3a9f0d10fd56a01de5bf56657209268752e
 ---
 
 Verwenden Sie die KI-Bindung Ihres Workers mit `tools` aus der [Abfrage freier Tische](../README.md#ask-about-a-table).
@@ -23,9 +23,9 @@ console.log(turn.text, turn.usage.totalTokens);
 
 Behalten Sie Importe im Modulumfang und führen Sie das Beispiel in Ihrem Handler aus. Ersetzen Sie den Beispielort durch einen autorisierten Service und [Umfang des Speichers](../conversations.md#continue-a-thread) für Follow-ups. Verwenden Sie `turn.text` für die Anzeige. Konfigurieren Sie ein [Klagebeantwortung](../conversations.md#actions-and-existing-tools), um ein erfolgreiches Schreiben zu formatieren.
 
-Um die AI SDK-Abhängigkeit vollständig zu überspringen, verwenden Sie die [Direktarbeiter-Handler](../../../examples/typescript/worker.mjs) mit `createAgent` und Zod 4. Die Restaurant-App verwendet einen [Custom Request Schema und Scoped Reads](../tools.md#define-tools-that-share-a-scope) über den gleichen Workertransport.
+Um ganz auf AI SDK zu verzichten, verwenden Sie den [direkten Worker-Handler](../../../examples/typescript/worker.mjs) mit `createAgent` und Zod 4. Die Restaurant-App nutzt [bereichsgebundene Abfragen](../tools.md#define-tools-that-share-a-scope) über denselben Workers-Transport.
 
-Die direkte Voreinstellung verwendet `gpt-6-luna`, `gpt-6.1-terra` und `gpt-6.2-astra`. Ihr Gateway muss Zugriff auf die ausgewählten Modelle haben. Überschreiben Sie jede Ebene mit `models: { routine: 'your-model-id' }` mit einer ID ohne das `openai/`-Präfix. Für benutzerdefinierte Anfragestellen verwenden Sie den [Bildschirmbeispiel](../screen.md#use-a-custom-request-and-propose-screen-actions). Die standardmäßigen Ausgabegrenzen sind 1.200 Token für Routine und 2.400 für die anderen Ebenen. Überschreiben Sie `maxOutputTokens` oder liefern Sie bei Bedarf pro Modell `settings`.
+Die direkte Voreinstellung verwendet `gpt-6-luna`, `gpt-6.1-terra` und `gpt-6.2-astra`. Ihr Gateway braucht Zugriff auf die gewählten Modelle. Wählen Sie Stufen an der Verbindung. Für eigene Anfragekörper siehe [Ansichtsbeispiel](../screen.md#use-a-custom-request-and-propose-screen-actions). Standardmäßig sind 1.200 Ausgabetoken für Routine und 2.400 für andere Stufen erlaubt. Überschreiben Sie bei Bedarf `maxOutputTokens` oder übergeben Sie pro Modell `settings`.
 
 Die restaurant-app überschreitet eine absolute frist und löst den privaten tool-kontext nach Überprüfung der mitgliedschaft. Der Kern übernimmt JSON, Streaming und Checkpoint-Lieferung. Die App wählt das akzeptierte HTTP-Format aus und bildet Anwendungsfehler ab. Eine einzige monatliche Reservierung umfasst die Klassifizierung, Wiederholung, Überprüfung und jede zusammenfassende Aktualisierung.
 
@@ -85,8 +85,7 @@ export function ask(env, question, storage, session, tools) {
       advanced: env.ADVANCED_MODEL,
     }),
     tools,
-    storage,
-  });
+  }).threads(storage);
   return agent.run(question, { scope: [session.tenantId, session.userId], threadId: session.threadId });
 }
 ```

@@ -1,6 +1,6 @@
 ---
 title: "Eine Freigabekarte anzeigen"
-sourceRevision: e86a715302a73808c7a7e3261c5f750a52d062c6a98d8629d2f8421aa47788b7
+sourceRevision: d4eaceae1a7c47fefc6b60550f73bffe51bca8b2df7ebf26cbcb9d6f1be00d73
 ---
 
 Verwenden Sie den [Browser-Controller](../../examples/typescript/approval-chat.mjs) mit der [Buchungsaktion](confirmation.md). Er hält ein Gespräch im Arbeitsspeicher. Erstellen Sie einen neuen Controller, wenn der angemeldete Benutzer oder das Gespräch wechselt.
@@ -32,7 +32,7 @@ Löschen Sie die Karte während der Wiederaufnahme. Ein geänderter Preis erzeug
 Verwenden Sie Ihren vorhandenen authentifizierten Fetch-Wrapper, einschließlich CSRF-Schutz, für beide Endpunkte. Geben Sie es als `fetch` an den Controller weiter.
 
 - `/chat` akzeptiert `{ message }`. Bewahren Sie die Thread-ID im authentifizierten [Serversitzung](http.md) auf und geben Sie `runStreamed(...).toResponse()` zurück.
-- `/resume` akzeptiert genau `{ threadId, interruptId, approved }`. Validieren Sie den Körper, passen Sie den Thread mit dieser Sitzung an und lösen Sie den aktuellen Prinzipal auf dem Server auf. Rufen Sie `agent.resumeThread(threadId, { principal })` an und geben Sie `(await thread.resume({ interruptId, approved })).toResponse()` als JSON zurück. Senden Sie keinen Modelltext oder Tool-Argumente als Genehmigung.
+- `/resume` akzeptiert genau `{ threadId, interruptId, approved }`. Validieren Sie den Anfragekörper, gleichen Sie den Thread mit der Sitzung ab und ermitteln Sie aktuellen Bereich und Kontext auf dem Server. Rufen Sie `agent.resumeThread(threadId, { scope })` auf und geben Sie `(await thread.resume({ interruptId, approved }, { context })).toResponse()` als JSON zurück. Senden Sie weder Modelltext noch Tool-Argumente als Freigabe.
 
 ## Änderungen in der Benutzeroberfläche abonnieren
 

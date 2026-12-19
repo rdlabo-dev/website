@@ -1,29 +1,27 @@
 ---
 title: "餐厅应用如何接入助手"
-sourceRevision: 9f03a647d7a31c26d7e1ce3e551a3c7cd19948ee372f2ae2e717aefc2e2a9579
+sourceRevision: ea0597876d37943e6f6a28ddd8d4a63777e3cd810557df26db8621c2293012b3
 ---
 
 经理可以通过聊天、应用界面或 MCP 客户端查询葡萄酒库存。同一家餐厅的三种查询方式应返回相同的数量。请共享查询逻辑，由[界面](screen.md)决定如何展示结果。
 
 ## 在本地测试集成
 
-在这个仓库中，运行 `npm ci` 和 `npm run example:shared`。[聊天和 MCP 示例](../../examples/typescript/shared.mjs) 的两种入口点都使用了同一个 [许可式库存工具](../../examples/typescript/support/staff-tools.mjs)。两个客户端返回的结果都是相同的 SKU 的计数。
+在此存储库中运行 `npm ci` 和 `npm run example:shared`。[聊天与 MCP 示例](../../examples/typescript/shared.mjs) 使用一个 [库存工具](../../examples/typescript/support/staff-tools.mjs) 来处理两个入口点。两个客户端都返回相同 SKU 的数量。
 
-对于自定义屏幕来说，[inventoryScreen](../../examples/typescript/screen.mjs)使用的是相同的查询方式。`draftReply`提供了绘图指导，但并没有改变返回给MCP的数据。建议使用像[Workers AI](providers/cloudflare.md)这样的结构化提供者。而离线聊天功能则使用了AI SDK模型，因此无法运行这个屏幕处理程序。
+对于自定义屏幕，[inventoryScreen](../../examples/typescript/screen.mjs) 使用相同的查询。屏幕从 MCP 返回的相同验证字段中生成其答案。示例使用 [Workers AI](providers/cloudflare.md)。
 
 ```js
 import { workersProvider } from '@agent-inside/core/cloudflare';
 import { inventoryScreen } from './examples/typescript/screen.mjs';
-import { Permission } from './examples/typescript/support/staff-tools.mjs';
 
-// 在身份验证后调用。将库存服务绑定到获授权的租户。
+// Called after authentication. Bind inventory to the authorized tenant.
 export function handleScreen(request, env, session) {
   const provider = workersProvider(env.AI, env.GATEWAY_ID);
-  const screen = inventoryScreen(provider, () => ({
-    context: { inventory: session.inventory },
-    permissions: session.canReadStock ? [Permission.Read] : [],
-  }));
-  return screen.handle(request);
+  const screen = inventoryScreen(provider);
+  return screen.handle(request, {
+    context: { inventory: session.inventory, canReadInventory: session.canReadStock },
+  });
 }
 ```
 
@@ -38,6 +36,6 @@ export function handleScreen(request, env, session) {
 3. **从已审核的记录中开始计数。** 订单处理工具会遵循餐厅应用程序中关于数量以及订单结果的规则。仅凭之前的回答，是无法确定今天的订单数量的。
 4. **交付并负责相关事宜。** Core负责管理模型上下文，检查已提交的答案，记录使用情况，并处理与JSON或流式传输相关的操作。该餐厅应用程序拥有加密的日志存储功能，以及相关的计费周期和用户界面设计。
 
-该餐厅应用程序使用了[自定义请求](screen.md#custom-requests)，因为所选择的预订和操作卡片具有特定的含义。如果只需要文本和对话记录来进行聊天，那么可以从[库存服务器](../../examples/typescript/server.mjs)开始使用。
+对于选定的预订，请参阅[界面提案](screen.md#custom-requests)。
 
 此示例说明了代码的执行路径。[Playground 演示](examples.md#inspect-a-correction)展示了预设的纠正过程，无法预测实际审核的准确性。

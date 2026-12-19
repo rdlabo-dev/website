@@ -1,6 +1,6 @@
 ---
 title: "Verbindung auswählen"
-sourceRevision: 168b3d30a798e8fc0d75fb9ee462a4029172ae6d7fb6bc70b671edab625dd498
+sourceRevision: 193f856a665f2368d66f614e8f72348116dc377df8d9a03315f42b7d3e446b7b
 ---
 
 Verwenden Sie bei einem Modellwechsel [dieselben Tools](../tools.md). Nutzen Sie den Chat Completions-Adapter für einen kompatiblen Endpunkt oder implementieren Sie `generate` und `review` für Ihren eigenen Transport.
@@ -26,14 +26,18 @@ Siehe [Ergebnisfelder und Nutzung](../api.md#result) für Token Counts und Koste
 
 ## Fortschritt und unabhängige Prüfung
 
-Für separate Endpunkte übergeben Sie zwei Provider an `Agent(model=primary, reviewer=judge)`. Senden Sie nur Gespräche und Beweise an einen autorisierten Prüfer. Um HTTP-Verbindungen wiederzuverwenden, übergeben Sie `client=` mit einem anwendungseigenen `httpx.AsyncClient` an `openai_compatible`. Schließen Sie diesen Client in der Anwendung, sobald alle Ausführungen abgeschlossen sind. Ohne einen Client erstellt und schließt der Adapter einen pro Anfrage.
+Binden Sie bei getrennten Endpunkten Generierung und Prüfung an die jeweiligen Anbieter. Senden Sie Gespräch und Belege nur an autorisierte Prüfer. Zur Wiederverwendung von HTTP-Verbindungen übergeben Sie `client=` mit einem anwendungseigenen `httpx.AsyncClient` an `openai_compatible`. Schließen Sie diesen Client in der App nach allen Durchläufen. Sonst erstellt und schließt der Adapter pro Anfrage einen Client.
 
 ```python
 from agent_inside import Agent
 
 async def ask(model, reviewer, question):
-    agent = Agent(model=model, reviewer=reviewer)
-    async for event in agent.stream(question):
+    class Provider:
+        generate = model.generate
+        review = reviewer.review
+
+    agent = Agent(Provider())
+    async for event in agent.run_streamed(question):
         if event["type"] == "run.completed":
             result = event["result"]
             if result.status == "completed":
@@ -45,9 +49,11 @@ Nur das finale Stream-Ereignis enthält das abgerechnete Ergebnis. Frühere Erei
 
 ## Anbieter implementieren
 
-Beide Verfahren können synchron oder asynchron sein. Ihr Adapter ruft das Modell auf und wandelt seine Antwort in Python-Werte um.
+Beide Methoden können synchron oder asynchron sein. Ihr Adapter ruft das Modell auf und wandelt seine Antwort in Python-Werte um. Die Hostanweisungen der jeweiligen Runde stehen in `system` und `rubric["instructions"]`. Halten Sie sie getrennt von Benutzernachrichten.
 
-- `generate(question, *, tools, history, tier, system)` erhält die angebotenen Tools mit Namen. Map `tier` zu Ihrem Modell und übergeben Sie die Anweisungen, Konversation und Tools an sie. Geben Sie einen Vorschlag wie `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` oder `{"text": "12 red bottles"}` zurück. Die Laufzeit führt akzeptierte Aufrufe aus und liefert ihre Ergebnisse in `history` für die nächste Generation.
+- `generate(question, *, tools, history, tier, system)` erhält die angebotenen Tools nach Namen. Deklarieren Sie den optionalen Schlüsselwortparameter `max_parallel_reads` für das Laufzeitlimit. Bei einem Limit von eins fordert der integrierte Chat Completions-Adapter serielle Aufrufe an. Ordnen Sie `tier` Ihrem Modell zu und übergeben Sie Anweisungen, Gespräch und Tools. Geben Sie einen Vorschlag wie `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` oder `{"text": "12 red bottles"}` zurück. Die Laufzeit führt akzeptierte Aufrufe aus und übergibt ihre Ergebnisse bei der nächsten Generierung in `history`.
 - `review(question, proposal, *, tools, history, rubric)` erhält **einen** Aufruf (`{"name": "stock", "args": {"sku": "red"}}`) oder eine Antwort (`{"text": "..."}`). Überprüfen Sie es gegen die Frage, Rubrik und Beweise. Geben Sie `"accept"` oder ein Korrektururteil wie `"retry"` zurück. Reservieren Sie `"arguments"` für Aufrufe. Ein Live-Adapter benötigt eine unabhängige Überprüfung. Die Zuordnung `tools` enthält nur die aktuell angebotenen Tools. Annotierte Lesezugriffe enthalten `outputSchema`.
 
-Um ein Token-Limit zu erhalten, wickeln Sie jede Generation ein und überprüfen Sie sie in `Metered(value, tokens)` aus `agent_inside`. Ohne vollständige Zählungen ist die Gesamtzahl der Token unbekannt. Siehe [verbindlicher Verweis](../../../runtime/README.md#use-the-installed-python-wheel) für Eingabetypen, Urteile, Preise, Anbieterausfälle und vorherige Gesprächsrunden.
+Zur Stufenauswahl kann der Anbieter `classify(question)` implementieren. Bei Wiederherstellung oder erschöpftem Rundenbudget entfällt die Klassifizierung. Legen Sie feste Stufenpreise in `provider.rates` fest.
+
+Für ein Tokenlimit verpacken Sie jede Klassifizierung, Generierung und Prüfung in `Metered(value, tokens)` aus `agent_inside`. Bei unvollständigen Zählungen ist die Gesamtzahl unbekannt. Die [SDK-Referenz](../../../runtime/README.md#use-the-installed-python-wheel) beschreibt Eingabetypen, Urteile, Preise, Anbieterfehler und frühere Runden.

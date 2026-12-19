@@ -1,29 +1,33 @@
 ---
 title: "Consommation et coût"
-sourceRevision: 667a16bcf96315e9f6adffa7bf4e183ca0b076e2591d95bae580f10ded41d35d
+sourceRevision: f47103daa94d9517db2e2fed8d746c80db89955115f77a71896ecfdb685593ef
 ---
 
 Combien de tokens une réponse a-t-elle consommés ? Une seule vérification de disponibilité peut nécessiter plusieurs appels au modèle. Fixez un budget pour l’ensemble du tour et tenez compte de la vérification comme de la génération. Pour mesurer le surcoût d’une même tâche, [comparez le nombre d’appels au modèle et la latence avec AI SDK](../../eval/README.md#compare-with-ai-sdk).
 
-Réglez le budget sur `createAgent` ou à l'intérieur de `replies` pour un plan de réponse personnalisé. Les deux acceptent `budget: { limitTokens: 500_000, usedTokens: 120_000 }`. Un tour de réserve jusqu'à 12 000 tokens ou le solde restant, selon la plus petite des deux. Définissez `maxTurnTokens` à l'intérieur du budget pour modifier ce plafond. Chaque nouvel appel vérifie la autorisation. Un appel déjà en cours peut l'excéder. Tous les tokens déclarés sont facturés. Une allocation réduite retourne HTTP 429 avant inférence. Si un tour structuré atteint le plafond avant l'étape suivante, le gestionnaire par défaut retourne 429 ou envoie un événement d'erreur pour un flux ouvert. Un gestionnaire personnalisé `exhausted(reason)` reçoit `'budget'` dans ce cas.
+Passez un budget à chaque exécution, par exemple `budget: { limitTokens: 500_000, usedTokens: 120_000 }`. Un tour réserve le plus petit montant entre 12 000 tokens et le solde restant. Définissez `maxTurnTokens` dans le budget pour modifier ce plafond. Chaque nouvel appel vérifie le quota accordé. Un appel déjà en cours peut le dépasser. Tous les tokens déclarés sont facturés. Un quota épuisé entraîne une réponse HTTP 429 avant l’inférence. Si un tour structuré atteint le plafond avant l’étape suivante, le gestionnaire par défaut renvoie 429 ou émet un événement d’erreur sur un flux déjà ouvert.
 
-`limitTokens` n'a pas de réinitialisation du calendrier. Le compteur par défaut vit sur un assistant et couvre tous ses threads. En option, `usedTokens` commence à la somme déjà dépensée.
+`limitTokens` ne se réinitialise pas selon le calendrier. Par défaut, le compteur est associé à un compte et couvre tous ses fils. Le paramètre facultatif `usedTokens` permet de l’initialiser avec la consommation antérieure.
 
-Le stockage en mémoire par défaut reste actif tant que l’agent existe. Il conserve une ligne par compte et période de facturation, y compris les mois précédents. L’expiration d’une réservation ne supprime pas le solde. Pour les services persistants, adoptez un stockage transactionnel avec une politique de conservation tenant compte des régularisations tardives. Consultez [exemple de serveur](http.md#share-one-agent) et fournissez `storage.usage` au démarrage.
+Le stockage en mémoire des comptes existe par défaut pendant la durée de vie de l’agent. Il conserve une ligne par compte et par période de facturation, mois antérieurs compris. L’expiration d’une réservation n’efface pas le solde. Pour les services de longue durée, utilisez un stockage transactionnel avec une politique de conservation tenant compte des règlements tardifs. Consultez l’[exemple de serveur](http.md#share-one-agent) et fournissez `budget.store` à chaque exécution.
 
-Enregistrez une fois votre implémentation de `BudgetStore`. Le serveur détermine l'ID du compte à partir de la session authentifiée pour chaque requête.
+## Quotas par utilisateur
+
+Chargez le quota actuel dans votre route authentifiée. Utilisez la même fonction serveur pour chaque tour, approbation et reprise. En cas d’échec de la recherche, arrêtez le traitement. Sans `budget`, aucune limite de compte ne s’applique.
 
 ```ts
-const agent = createAgent({ model, tools, storage: { usage: transactionalStore } });
-const turn = await agent.run(message, {
-  scope: [tenantId, userId],
-  budget: { accountId: tenantId, monthlyTokens: 500_000 },
-});
+const plan = await subscriptions.current(member.id);
+const budget = {
+  store: transactionalStore,
+  accountId: JSON.stringify([tenant.id, member.id]),
+  monthlyTokens: plan?.monthlyTokens ?? 0,
+};
+const turn = await agent.run(message, { scope, context, budget, limits: { maxSteps: 3 } });
 ```
 
-Pour un [serveur partagé](http.md#share-one-agent), passez le budget en `agent.run(message, { scope, context, budget })` au lieu de définir un budget fixe. Chaque champ propriétaire a un équilibre entre les threads. Spécifiez explicitement `budget.accountId` pour charger plusieurs utilisateurs à une organisation. Les comptes nommés utilisent une clé séparée des champs propriétaires, même lorsque l'ID contient une représentation JSON d'une portée. Utilisez le même ID de compte et stockez au démarrage ou sur une exécution pour partager un équilibre entre les agents. Les clés de stockage sont opaques.
+Par défaut, le compte suit toute la portée de la conversation. Un identifiant de compte stable conserve le solde entre boutiques et lors des changements de droits des membres. Partagez un stockage transactionnel entre les processus. Pour les comptes nommés, conservez l’identifiant et le stockage d’origine.
 
-Seul le compte transactionnel comptabilise la consommation. La fonction de rappel facultative `modelHistory.record` enregistre les statistiques du modèle. Si elle échoue, le tour déjà comptabilisé conserve sa réponse, sa trace et sa consommation. Signalez les erreurs de statistiques dans votre rappel. Utilisez une clé de facturation stable et unique et réservez les totaux aux utilisateurs autorisés. Configurez `storage.usage` avec un stockage transactionnel commun aux processus. La plus grande valeur entre la consommation enregistrée et `usedTokens` l’emporte. Ouvrir un chat ne réinitialise pas les dépenses.
+Seul le compte transactionnel règle la consommation. Le rappel facultatif `modelHistory.record` enregistre les statistiques du modèle. S’il échoue, le tour réglé conserve sa réponse, son historique et sa consommation. Signalez les erreurs de collecte dans le rappel. Utilisez une clé de facturation stable et unique et ne communiquez les totaux qu’aux utilisateurs autorisés. Configurez `budget.store` avec un stockage transactionnel partagé entre processus. La plus élevée des valeurs entre la consommation enregistrée et `usedTokens` prévaut. Un nouveau chat ne remet pas les dépenses à zéro.
 
 Par exemple, après un tour de 300 tokens à partir de 120 000, les champs publics sont
 
@@ -34,11 +38,11 @@ Par exemple, après un tour de 300 tokens à partir de 120 000, les champs publi
 }
 ```
 
-`agent.run()`, `thread.run()` et le tour de flux complété retournent le même solde avec l'utilisation détaillée. Le solde restant est la limite moins l'utilisation réglée, plancher à zéro.
+`agent.run()`, `thread.run()` et le tour terminé en streaming renvoient le même solde et le détail de la consommation. Le solde restant correspond à la limite moins la consommation réglée, avec un minimum de zéro.
 
-Lors de la création d'un agent structuré par demande, fournissez un `usedTokens` courant de confiance (y compris zéro) sur chaque demande ou utilisez un `store` transactionnel partagé. Un instantané ne peut à lui seul coordonner des demandes simultanées ou persister des charges après des erreurs. Pour plusieurs Workers, utilisez le magasin avec un `scope` authentifié. La plus grande de l'utilisation stockée et fournie gagne.
+Si vous créez un agent par requête, fournissez à chaque requête une valeur `usedTokens` fiable et à jour, même nulle, ou utilisez un `store` transactionnel partagé. Un instantané seul ne peut ni coordonner les requêtes concurrentes ni conserver les frais après une erreur. Avec plusieurs workers, utilisez le stockage avec une portée `scope` authentifiée. La plus élevée des consommations enregistrée et fournie prévaut. Changez de portée pour ouvrir un nouveau quota. Limitez la mémoire à la conversation autorisée.
 
-Pour les mois de calendrier UTC, `{ monthlyTokens: 500_000 }` conserve un roulement automatique. Un solde d'ouverture ne s'applique qu'au mois initial. Les deux options utilisent des clés de magasin séparées. Utilisez `monthlyBudget` pour les réservations en taille réelle ou une limite de dollar.
+Pour les mois du calendrier UTC, `{ monthlyTokens: 500_000 }` conserve le report automatique. Un solde d'ouverture ne s'applique qu'au mois initial. Les deux options utilisent des clés de magasin distinctes. Utilisez `monthlyBudget` pour les réservations en taille pleine ou une limite en dollars. Pour limiter la sortie générée avec un budget mensuel, activez `limits.maxOutputTokens` en mode exécuté.
 
 ```js
 import { monthlyBudget } from '@agent-inside/core';
@@ -46,43 +50,46 @@ import { modelHistory } from '@agent-inside/core/structured';
 
 const budget = monthlyBudget({ scope: tenantId, monthlyTokens: 500_000, maxTurnTokens: 12_000 });
 const history = modelHistory();
-const agent = createAgent({ model, tools, budget, modelHistory: history });
+const agent = createAgent({ model: Object.assign(model, { modelHistory: history }), tools });
+const turn = await agent.run(message, { budget });
 ```
 
-Pour les quotas partagés, implémentez atomique `BudgetStore.update`. La comptabilité utilise les mois UTC. Le magasin de budget persiste comme une chaîne décimal non négative `usd` réglée. Initialisez les comptes vides avec `usd: "0"`. L'admission compare la somme exacte des frais réglés et ouvre les réservations avec la limite configurée. L'admission en dollars nécessite à la fois `monthlyUSD` et une `reserveUSD` positive. Les frais réels peuvent dépasser la réservation.
+Lors de la publication d'une bibliothèque TypeScript qui réexporte l'instance du budget, annotez la variable exportée avec `ReturnType<typeof monthlyBudget>` afin que sa déclaration utilise le chemin d'importation public.
+
+Pour les quotas partagés, implémentez `BudgetStore.update` de façon atomique. La comptabilité suit les mois UTC. Le stockage du budget conserve le montant réglé `usd` sous forme de chaîne décimale non négative. Initialisez les comptes vides avec `usd: "0"`. Le contrôle d’admission compare la somme exacte des frais réglés et des réservations ouvertes à la limite configurée. Pour un contrôle en dollars, fournissez `monthlyUSD` et une valeur `reserveUSD` strictement positive. Les frais réels peuvent dépasser la réservation.
 
 ## Réservations abandonnées
 
-Les quotas intégrés et la capacité de réserve `monthlyBudget` pendant 15 minutes par défaut. Définissez `holdTtlMs` à un entier positif plus longtemps que le tour le plus long attendu. Chaque hold enregistre `createdAt` et `expiresAt` en millisecondes Unix aux côtés des montants jeton et dollar. Utilisez des horloges synchronisées. La prochaine réservation ou un instantané du compte supprime les droits expirés atomiquement. Aucun travail de fond n'est nécessaire.
+Les quotas intégrés et `monthlyBudget` réservent de la capacité pendant 15 minutes par défaut. Définissez `holdTtlMs` sur un entier positif supérieur à la durée maximale prévue d’un tour. Chaque réservation conserve `createdAt` et `expiresAt` en millisecondes Unix ainsi que les montants en tokens et en dollars. Synchronisez les horloges. La prochaine réservation ou lecture d’un instantané du compte supprime atomiquement les réservations expirées. Aucun traitement en arrière-plan n’est nécessaire.
 
-Un règlement tardif continue à facturer l'utilisation réelle au compte et à la période d'origine, même si la capacité a été réutilisée. Répétition appels à la même autorisation `settle` partager une promesse. Le travail tardif peut prendre l'utilisation au-delà de la limite. Le fournisseur de compromis enregistre si un Worker meurt avant de déclarer l'utilisation ou le règlement échoue.
+Un règlement tardif impute la consommation réelle au compte et à la période d’origine, même si la capacité a été réutilisée. Les appels répétés à `settle` sur la même autorisation partagent une promesse. Un traitement tardif peut faire dépasser la limite. Rapprochez les relevés du fournisseur si un worker s’arrête avant de déclarer sa consommation ou si le règlement échoue.
 
 ## Consommation du modèle et décisions du vérificateur
 
-Passer `modelHistory()` pour collecter les tokens de génération, les coûts et la revue compte par difficulté et modèle. Persist `history.snapshot()` et le renvoyer à `modelHistory(snapshot)` pour le restaurer. L'examinateur décide s'il faut accepter une génération. Mesurer le succès de la tâche indépendamment. Ces statistiques ne changent jamais le modèle sélectionné ou ne remplacent pas les prix configurés.
+Passez `modelHistory()` dans `model.modelHistory` pour comptabiliser les tokens de génération, les coûts et les évaluations par difficulté et par modèle. Conservez le résultat de `history.snapshot()` et passez-le à `modelHistory(snapshot)` pour le restaurer. L’évaluateur décide d’accepter ou de rejeter une génération. Mesurez indépendamment la réussite de la tâche. Ces statistiques ne modifient jamais le modèle sélectionné ni les prix configurés.
 
-Pour le stockage partagé, passez `storage: { conversations, usage }` avec un `ThreadStore` scoped et un `BudgetStore` atomique, plus un budget avec `limitTokens`. Une réservation peut renvoyer `outcomes` (initialement `{}`) à `reservedTokens`. Son magasin reçoit alors un cinquième argument de règlement avec seulement ce tour de statistiques. Utilisez `mergeOutcomes` une fois dans la même transaction que l'utilisation.
+Utilisez `agent.threads({ conversations })` pour l'historique partagé. Fournissez un `BudgetStore` atomique comme `budget.store` aux côtés de `limitTokens`. Une réservation peut retourner `outcomes` (initialement `{}`) à `reservedTokens`. Son stockage reçoit alors un cinquième argument de règlement avec uniquement les statistiques de ce tour. Utilisez `mergeOutcomes` une fois au sein de la même transaction que l'utilisation.
 
 Le routeur ne sélectionne jamais en dessous du niveau requis. Le catalogue OpenRouter est mis en cache pendant une heure par fournisseur et exclut les frais de demande fixes et les modèles sans support d'outil. Il lit également le prix du cache lorsque disponible.
 
-Chaque classificateur, génération, compactage et échantillon d'examen retourné contribue à `usage.totalTokens`. Voici une question illustrative :
+Chaque résultat de classification, de génération, de compactage et d’évaluation contribue à `usage.totalTokens`. Prenons l’exemple suivant.
 
-| Étape                | Résultat                                    | Tokens | Total permanent |
+| Étape | Résultat | Tokens | Total cumulé |
 | -------------------- | ------------------------------------------ | -----: | ------------: |
-| Classement       | Commencez par la routine                           |     40 |            40 |
-| Génération courante   | Deux propositions locales rejetées avant examen |    120 |           160 |
-| Génération raisonnée | Une recherche proposée                        |    180 |           340 |
-| Examen des mesures        | Accepter et exécuter une fois                    |     50 |           390 |
-| Génération raisonnée | Ébauche de 12 bouteilles                         |     90 |           480 |
-| Revue des réponses        | Accepter                                     |     40 |       **520** |
-`usage.calls` liste les étapes, le modèle, les tokens et les détails des coûts disponibles. Chaque appel utilise le coût déclaré de l'USD d'abord, y compris zéro. Le chemin AI SDK lit la passerelle et les métadonnées du fournisseur et l'utilisation brute. Workers AI peut également rechercher une charge en utilisant l'identifiant de log sur cette réponse. Lorsque le montant n'est pas disponible, l'exécution l'estime à partir du catalogue OpenRouter, puis revient à `rates` optionnelle clé par le modèle ID. Pour utiliser seulement vos propres estimations, désactiver le prix du catalogue. Définissez `input` et `output` en USD par million de tokens. Inclure le modèle ID de Jev. Définissez `cachedInput` pour les lectures de caches réduits. Seuls les accès valides au cache dans le compte d'entrée rapporté reçoivent ce taux. Si aucun échantillon n'a à la fois un coût et suffisamment de données pour le calculer, `usage.cost` est `null`.
+| Classification | Commencer au niveau routine | 40 | 40 |
+| Génération au niveau routine | Deux propositions locales rejetées avant examen | 120 | 160 |
+| Génération au niveau reasoning | Une recherche proposée | 180 | 340 |
+| Évaluation de l’action | Accepter et exécuter une seule fois | 50 | 390 |
+| Génération au niveau reasoning | Rédiger « 12 bouteilles » | 90 | 480 |
+| Évaluation de la réponse | Accepter | 40 | **520** |
 
-Lorsque les tarifs sont disponibles, le routeur compare les modèles à ou au-dessus de la difficulté choisie par Jev. Il augmente si ni l'unité de prix n'augmente et au moins un diminue. Un `successRate` optionnel par modèle (0 à 1, par défaut 1) divise les deux prix pour cette comparaison. Fournissez-le à partir de vos propres résultats d'évaluation. Zéro signifie aucun succès observé.
+`usage.calls` détaille l’étape, le modèle, les tokens et le coût disponible. Chaque appel utilise en priorité le coût en USD déclaré, même égal à zéro. Avec AI SDK, le moteur lit les métadonnées de la passerelle et du fournisseur ainsi que la consommation brute. Workers AI peut aussi retrouver les frais via l’identifiant de journal de la réponse. À défaut, le moteur estime le coût à partir du catalogue OpenRouter, puis utilise en dernier recours les tarifs facultatifs `model.rates` indexés par identifiant de modèle. Pour vous limiter à vos propres estimations, désactivez les tarifs du catalogue. Définissez `input` et `output` en USD par million de tokens. Incluez l’identifiant du modèle de Jev. Définissez `cachedInput` pour les lectures en cache à tarif réduit. Seules les lectures valides comprises dans le nombre de tokens d’entrée déclaré bénéficient de ce tarif. Si un appel n’a ni coût ni données suffisantes pour le calculer, `usage.cost` vaut `null` pour toute la boucle. Les coûts connus de chaque appel restent visibles.
+
+Quand les tarifs sont disponibles, le routeur compare les modèles dont le niveau atteint ou dépasse la difficulté choisie par Jev. Il passe au niveau supérieur si aucun des deux prix unitaires n’augmente et si au moins l’un baisse. Pour cette comparaison, chaque prix est divisé par le taux facultatif `successRate` du modèle (de 0 à 1, par défaut 1). Utilisez vos propres évaluations. Zéro indique qu’aucune réussite n’a été observée.
 
 ```js
-const agent = createAgent({
-  model,
-  tools,
+const agent = createAgent({ model, tools });
+const turn = await agent.run(message, {
   budget: {
     maxTurnTokens: 8000,
     reserve: (tokens) => account.reserve(tokens),
@@ -90,13 +97,11 @@ const agent = createAgent({
 });
 ```
 
-Pour une conversation gérée, `reserve` retourne soit `{ reply: Response }` à décliner, soit `{ settle: async usage => ... }` à admettre. Un déni saute l'inférence et les mises à jour de l'historique. `turn.toResponse()` transmet la réponse fournie par l'hôte, donc gardez son contenu en sécurité pour les clients. La plus petite des deux limites de tour s'applique si `limits.maxTokens` est également défini. L'exécution règle l'utilisation observée une fois même en cas d'échec ou d'annulation. Utilisez `contextBytes` pour la limite d'octet sur l'historique de la conversation. Les valeurs Numeric `budget` sont rejetées.
+Pour une conversation gérée, `reserve` renvoie `{ reply: Response }` en cas de refus ou `{ settle: async usage => ... }` en cas d’acceptation. Le refus évite l’inférence et la mise à jour de l’historique. Comme `turn.toResponse()` transmet cette réponse de l’hôte au client, vérifiez que son contenu peut être divulgué. Si `limits.maxTokens` est aussi défini, la limite par tour la plus basse s’applique. Le moteur règle la consommation observée même en cas d’échec ou d’annulation. Les valeurs numériques de `budget` sont refusées.
 
 Pour les agents de texte, les exceptions d'outils et les défaillances de stockage renvoient un [RunResult](api.md#completion-and-recovery) échoué. Le résultat conserve l'utilisation observée et le solde si le règlement en est retourné un. Un règlement échoué laisse le solde inconnu. Réconcilier avec le compte avant de reessayer. Un transport qui échoue avant de signaler l'utilisation peut laisser certaines charges inconnues.
 
-Pour les tours structurés, l’assistant estime en interne la réserve temporaire des requêtes simultanées en tenant compte de la limite d’étapes et du résumé prévu. Pour la facturation réelle, utilisez `usage` signalé dans `settle`. Cette estimation n’impose aucun plafond strict de tokens.
-
-Pour un stockage transactionnel, choisissez l'aide à la réservation qui correspond au type de tour. L'entrée racine nécessite `reservedTokens({ store, scope, period, limitTokens, maxTurnTokens })`. L'assistant géré réserve le plafond par tour. Avec `reservedResponseTokens` de `/structured`, `maxOutputTokens` par défaut à 2.400, correspondant à `workersProvider`. L'exécution estime chaque tour en utilisant l'invite, les outils et la limite de sortie. Les deux API relient `store.reserve(scope, period, estimate, limit)` et `store.settle(scope, period, id, tokens)` à la même réservation. Le magasin renvoie un ID réservé ou un statut occupé ou limite. Retourne `{ usedTokens }` de `settle` avec le total cumulatif de la même transaction pour inclure le rapport de jeton dans la réponse. Retourner `void` garde le solde privé. L'hôte possède le calendrier, la sécurité de la transaction et l'expiration des cales abandonnées.
+Utilisez `reservedTokens` de `@agent-inside/core` avec n’importe quelle connexion à un modèle. Passez `store`, `scope`, `period` et `limitTokens`. Définissez `maxTurnTokens` pour une réservation fixe. Sinon, le moteur estime le montant à réserver à partir de l’entrée, des outils, de la limite d’étapes et de `maxOutputTokens` (2 400 par défaut). Cette estimation sert à contrôler les exécutions concurrentes. Définissez `limits.maxOutputTokens` pour limiter la sortie générée. Imputez la consommation déclarée à la même réservation. L’utilitaire associe `store.reserve(scope, period, estimate, limit)` et `store.settle(scope, period, id, tokens)` à cette réservation. Le stockage renvoie un identifiant de réservation ou signale une occupation ou une limite atteinte. Renvoyez `{ usedTokens }` depuis `settle` avec le total cumulé de la même transaction pour inclure le relevé de tokens dans la réponse. Renvoyer `void` garde le solde privé. L’hôte gère le calendrier, la sécurité des transactions et l’expiration des réservations abandonnées.
 
 ### Enregistrer une réservation de tokens
 
@@ -108,17 +113,18 @@ Les réservations libèrent la capacité après 120 secondes (réglable avec `ho
 
 Inspectez chaque entrée côté serveur dans `turn.usage.calls`. Un compte de jeton et son prix en dollars ont des sources indépendantes.
 
-| Champ | signalés | estimée | inconnu |
+| Champ | reported | estimated | unknown |
 | --- | --- | --- | --- |
-| `usageStatus` | Nombre de fournisseurs | Estimation explicite de l'adaptateur | Nombre incomplet ou absent |
-| `costStatus` | Charge fournie | Calcul du taux | Pas de prix utilisable |
-Un rapport de jeton incomplet rend le public `usage.totalTokens` nul, y compris dans les réponses HTTP et les événements d'achèvement. Les enregistrements par appel et le registre de règlement interne conservent des comptes connus. Vérifiez que nul avant de faire l'arithmétique ou d'afficher un solde restant. Un adaptateur avec une estimation défendable peut marquer son compte de jeton comme estimé. N'approvisionne que les frais réels dans `cost`. Une charge fournie reste rapportée même lorsque le compte de jeton est estimé. L'exécution ne convertit jamais les caractères en un compte de jeton deviné. Les deux nombres déclarés et estimés consomment des limites. Si un coût de tour est inconnu, le coût de tour est nul. Le magasin mensuel conserve les frais connus et les incréments `unpriced`. Un compte limité en dollars bloque ensuite les réservations jusqu'à ce que l'hôte réconcilie la charge manquante. Avec une limite de jeton, l'exécution cesse d'admettre les appels de modèle lorsque le compte est inconnu. Le compte de jeton intégré fixe `incompleteTokens` et bloque les nouvelles réservations jusqu'à ce que l'hôte réconcilie le compte ou sa période roule plus.
+| `usageStatus` | Décompte du fournisseur | Estimation explicite de l’adaptateur | Décompte incomplet ou absent |
+| `costStatus` | Montant fourni | Calcul selon le tarif | Aucun prix exploitable |
 
-Lors d'une mise à jour en continu, gardez les cales sans `createdAt` en ligne pour les anciens Workers. Expirez encore la capacité. Égoutter les écrivains avant de retourner à une version qui ne peut pas lire les reçus archivés.
+Un zéro explicite est valide. Si le décompte est incomplet, le champ public `usage.totalTokens` vaut null, y compris dans les réponses HTTP et les événements de fin. Les enregistrements par appel et le registre interne de règlement conservent les nombres connus. Vérifiez la présence d’une valeur null avant tout calcul ou affichage du solde. Un adaptateur disposant d’une estimation justifiable peut signaler que le décompte est estimé. Ne fournissez dans `cost` que les frais réels. Un montant fourni reste déclaré même si le nombre de tokens est estimé. Le moteur ne déduit jamais un nombre hypothétique de tokens du nombre de caractères. Les décomptes déclarés et estimés sont tous deux imputés aux quotas. Si les frais d’un appel sont inconnus, le coût du tour vaut null. Le stockage mensuel conserve les frais connus et incrémente `unpriced`. Un compte plafonné en dollars bloque alors les nouvelles réservations jusqu’à régularisation du montant manquant par l’hôte. Avec une limite de tokens, le moteur refuse de nouveaux appels de modèle si le décompte est inconnu. Le compte de tokens intégré active `incompleteTokens` et bloque les nouvelles réservations jusqu’à régularisation par l’hôte ou expiration de la période. Pour les stockages qui n’acceptent qu’un règlement numérique, le moteur impute par prudence au moins la réservation initiale si le total est inconnu. Pour un plafond de facturation strict, conservez un quota côté fournisseur.
+
+Pendant une mise à niveau progressive, conservez les réservations sans `createdAt` directement dans les enregistrements pour les anciens workers. Leur expiration libère toujours la capacité. Laissez les composants d’écriture terminer leurs opérations avant de revenir à une version incapable de lire les reçus archivés.
 
 ### Tester une lecture enregistrée
 
-Pour un agent de requête, utilisez `const plan = await agent.plan(input)` avec une entrée de test fiable. Gérez d'abord un `Response` immédiat. Ensuite, `await plan.read('inventory', { sku: 'red' })` exécute la lecture de la portée avec ses gardes et la matière, sans appel de modèle. La lecture peut accéder à des services réels. Utilisez des dépendances de test. Ce chemin d'inspection saute l'admission HTTP, les limites de tarifs et la facturation. Ne jamais l'exposer comme un paramètre d'expédition public.
+Utilisez le [catalogue des outils](tools.md) pour effectuer la lecture enregistrée avec des services fiables.
 
 ### Coordonner les réponses entre appareils
 
@@ -138,13 +144,14 @@ La réservation se règle directement à partir du grand livre. La disponibilit�
 
 Lors de la mise en œuvre du stockage, vérifiez quel contrat de mise à jour votre budget utilise.
 
-| Option | Ce que la transaction doit persister | Que retourne la mise à jour |
+| Option | Données à conserver dans la transaction | Valeur renvoyée par update |
 | --- | --- | --- |
-| `storage.usage` | Le compte muté par `change(account)`. Initialisez une ligne manquante avec `{ tokens: 0, usd: '0', unpriced: 0, holds: {} }`. | La valeur retournée par `change` |
-| `createBudget({ store, limits })` | Le `snapshot` opaque est retourné par `change(previousSnapshot)`. Passez `undefined` pour une ligne manquante. | Le `result` retourné |
-Serialize updates per key. Commit avant de retourner le résultat et de garder l'état précédent en cas d'échec.
+| `budget.store` | Le compte modifié par `change(account)`. Initialisez toute ligne absente avec `{ tokens: 0, usd: '0', unpriced: 0, holds: {} }`. | Valeur renvoyée par `change` |
+| `createBudget({ store, limits })` | L’instantané opaque `snapshot` renvoyé par `change(previousSnapshot)`. Passez `undefined` en cas de ligne absente. | `result` renvoyé |
 
-Utilisez un budget par compte de confiance. La politique suivante réserve les deux indemnités avant l'inférence.
+Sérialisez les mises à jour par clé. Validez la transaction avant de renvoyer le résultat et conservez l’état précédent en cas d’échec.
+
+Utilisez un budget par compte de confiance. La politique suivante réserve les deux quotas avant l’inférence.
 
 ```ts
 import { createBudget } from '@agent-inside/core';
@@ -158,10 +165,10 @@ const budget = createBudget({
 });
 ```
 
-Passer `budget` à `createAgent`. Chaque limite nécessite suffisamment de marge disponible pour la réservation, même lorsqu'une exécution n'utilise finalement aucun outil. Une expédition compte une tentative, y compris une demande de confirmation. L'approbation plus tard charge une expédition supplémentaire atomiquement sans réserver l'utilisation du modèle.
+Passez `budget` à chaque exécution. Chaque plafond doit laisser assez de marge pour la réservation, même si aucun outil n’est finalement utilisé. Chaque tentative d’appel est comptabilisée, y compris une demande de confirmation. L’approbation ultérieure débite atomiquement un appel supplémentaire sans réserver de consommation du modèle. Un refus ne coûte aucun appel.
 
-Les délais utilisent UTC ou `lifetime`. Les limites de coûts utilisent USD. Les réservations de taille pour la plus grand’exécution attendue. Les fournisseurs peuvent déclarer plus que l'estimation après le début du travail. La consommation inconnue bloque les réservations subséquentes pour cette métrique et période. Une cale expire après 15 minutes par défaut.
+Les périodes suivent UTC ou `lifetime`. Les limites de coût sont en USD. Dimensionnez les réservations pour la plus grande exécution prévue. Une fois le travail commencé, les fournisseurs peuvent déclarer une consommation supérieure aux prévisions. Une consommation inconnue bloque les réservations suivantes pour cette métrique et cette période. Une réservation expire par défaut après 15 minutes. Un règlement tardif est imputé à la période d’origine. Ne libérez une réservation manuellement que si aucun travail n’a commencé.
 
-Pour les quotas partagés, fournir un `BudgetPolicyStore` qui sérialise les mises à jour par champ et commet atomiquement l'instantané opaque retourné. Gardez la portée du compte stable sur toutes les requêtes. Les réservations personnalisées ne peuvent pas être utilisées avec les points de contrôle d'exécution.
+Le stockage par défaut est limité à un processus. Pour les quotas partagés, fournissez un `BudgetPolicyStore` qui sérialise les mises à jour par portée et valide atomiquement l’instantané opaque renvoyé. Conservez une portée de compte stable entre les requêtes. Les réservations personnalisées sont incompatibles avec les points de contrôle d’exécution.
 
 Si vous combinez interruptions et adaptateur de réservation, transmettez le budget et l’autorisation complets. Le budget doit fournir `approval.scope` et une opération atomique `approval.admit(name)`. Les autorisations doivent fournir `admitTool(name)` pour appliquer les limites d’appels par exécution. La politique intégrée fournit les trois. Une approbation en attente ne peut changer de périmètre budgétaire.

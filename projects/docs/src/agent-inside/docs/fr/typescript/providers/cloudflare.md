@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI"
-sourceRevision: f316611107f363359f60bba321389dce52f4d956c365bdf7d4a52cdbd1a721c5
+sourceRevision: 08a3b4441cf6f1c51599f04d265ab3a9f0d10fd56a01de5bf56657209268752e
 ---
 
 Utilisez la liaison AI de votre Worker avec `tools` de la [recherche de tables](../README.md#ask-about-a-table).
@@ -23,9 +23,9 @@ console.log(turn.text, turn.usage.totalTokens);
 
 Gardez les importations à la portée du module et exécutez l'exemple à l'intérieur de votre gestionnaire. Remplacez l'échantillon d'installation par un service autorisé et [champ d'application du stockage](../conversations.md#continue-a-thread) pour les suivis. Utilisez `turn.text` pour l'affichage. Configurez un [Réponse](../conversations.md#actions-and-existing-tools) pour formater une écriture réussie.
 
-Pour éviter la dépendance AI SDK entièrement, utilisez le [gestionnaire de travail direct](../../../examples/typescript/worker.mjs) avec `createAgent` et Zod 4. L'application restaurant utilise un [schéma de requête personnalisé et lectures scoped](../tools.md#define-tools-that-share-a-scope) sur le même transport des Workers.
+Pour éviter complètement la dépendance à AI SDK, utilisez le [gestionnaire Worker direct](../../../examples/typescript/worker.mjs) avec `createAgent` et Zod 4. L'application de restaurant utilise des [lectures à portée limitée](../tools.md#define-tools-that-share-a-scope) via le même transport Workers.
 
-Le préréglage direct utilise `gpt-6-luna`, `gpt-6.1-terra` et `gpt-6.2-astra`. Votre passerelle doit avoir accès aux modèles sélectionnés. Surpasser n'importe quel niveau avec `models: { routine: 'your-model-id' }` en utilisant un ID sans le préfixe `openai/`. Pour les organismes de requête personnalisés, utilisez le [exemple d'écran](../screen.md#use-a-custom-request-and-propose-screen-actions). Les limites de sortie par défaut sont de 1 200 tokens pour la routine et de 2 400 pour les autres niveaux. Surpasser `maxOutputTokens` ou fournir par modèle `settings` si nécessaire.
+Le préréglage de connexion directe utilise `gpt-6-luna`, `gpt-6.1-terra` et `gpt-6.2-astra`. Votre passerelle doit avoir accès aux modèles sélectionnés. Choisissez les niveaux sur la connexion. Pour les corps de requête personnalisés, utilisez l’[exemple d’interface](../screen.md#use-a-custom-request-and-propose-screen-actions). Les limites de sortie par défaut sont de 1 200 jetons pour les tâches routinières et de 2 400 pour les autres niveaux. Suprimez le `maxOutputTokens` ou fournissez le `settings` par modèle si nécessaire.
 
 L'application restaurant passe un délai absolu et résout le contexte d'outil privé après vérification de l'adhésion. Le cœur gère JSON, streaming et livraison de points de contrôle. L'application sélectionne son format HTTP accepté et cartographie les erreurs d'application.
 
@@ -85,8 +85,7 @@ export function ask(env, question, storage, session, tools) {
       advanced: env.ADVANCED_MODEL,
     }),
     tools,
-    storage,
-  });
+  }).threads(storage);
   return agent.run(question, { scope: [session.tenantId, session.userId], threadId: session.threadId });
 }
 ```

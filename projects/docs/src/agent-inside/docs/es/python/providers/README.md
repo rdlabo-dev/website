@@ -1,6 +1,6 @@
 ---
 title: "Elegir una conexión"
-sourceRevision: 168b3d30a798e8fc0d75fb9ee462a4029172ae6d7fb6bc70b671edab625dd498
+sourceRevision: 193f856a665f2368d66f614e8f72348116dc377df8d9a03315f42b7d3e446b7b
 ---
 
 Conserva las [mismas herramientas](../tools.md) al cambiar de modelo. Usa el adaptador de Chat Completions si el endpoint es compatible o implementa `generate` y `review` para tu propio transporte.
@@ -26,14 +26,18 @@ Consulte [Campos de resultados y su uso](../api.md#result) para conocer el núme
 
 ## Progreso y revisión independiente
 
-Para puntos finales separados, se deben pasar dos proveedores a `Agent(model=primary, reviewer=judge)`. Solo se deben enviar la conversación y las pruebas a un revisor autorizado. Para reutilizar las conexiones HTTP, se debe pasar `client=` junto con un `httpx.AsyncClient` propio de la aplicación a `openai_compatible`. Se debe cerrar ese cliente en la aplicación después de que todas las operaciones hayan terminado. Sin un cliente, el adaptador crea y cierra uno por solicitud.
+Con endpoints separados, vincula generación y revisión a sus respectivos proveedores. Envía la conversación y las pruebas solo a un revisor autorizado. Para reutilizar conexiones HTTP, pasa `client=` con un `httpx.AsyncClient` de tu aplicación a `openai_compatible`. Cierra ese cliente en la aplicación al finalizar todas las ejecuciones. Sin cliente, el adaptador crea y cierra uno por solicitud.
 
 ```python
 from agent_inside import Agent
 
 async def ask(model, reviewer, question):
-    agent = Agent(model=model, reviewer=reviewer)
-    async for event in agent.stream(question):
+    class Provider:
+        generate = model.generate
+        review = reviewer.review
+
+    agent = Agent(Provider())
+    async for event in agent.run_streamed(question):
         if event["type"] == "run.completed":
             result = event["result"]
             if result.status == "completed":
@@ -45,9 +49,11 @@ Solo el último evento del flujo contiene el resultado definitivo. Los eventos a
 
 ## Implementar el proveedor
 
-Ambos métodos pueden ser sincrónicos o asincrónicos. Tu adaptador llama al modelo y convierte su respuesta en valores del tipo Python.
+Ambos métodos pueden ser síncronos o asíncronos. Tu adaptador llama al modelo y convierte la respuesta en valores de Python. Las instrucciones del host para cada turno se incluyen en `system` y `rubric["instructions"]`. Sepáralas de los mensajes del usuario.
 
-- `generate(question, *, tools, history, tier, system)` recibe los herramientas ofrecidas, ordenadas por nombre. Asigna la mapa `tier` a tu modelo y pasa las instrucciones, la conversación y las herramientas a él. Devuelve una propuesta como `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` o `{"text": "12 red bottles"}`. El tiempo de ejecución ejecuta las llamadas aceptadas y proporciona sus resultados en `history` en la próxima generación.
+- `generate(question, *, tools, history, tier, system)` recibe las herramientas ofrecidas por nombre. Declara el parámetro opcional `max_parallel_reads` solo por nombre para recibir el límite del entorno. Con límite uno, el adaptador integrado de Chat Completions solicita llamadas en serie. Asocia `tier` con tu modelo y pásale instrucciones, conversación y herramientas. Devuelve una propuesta como `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` o `{"text": "12 red bottles"}`. El entorno ejecuta las llamadas aceptadas y aporta sus resultados en `history` en la siguiente generación.
 - `review(question, proposal, *, tools, history, rubric)` recibe **una** llamada ( `{"name": "stock", "args": {"sku": "red"}}`) o una respuesta de `{"text": "..."}`. Verifique esto con las preguntas, las reglas y las pruebas disponibles. Devuelva `"accept"` o proporcione una corrección, como `"retry"`. Reserve `"arguments"` para las llamadas. Un adaptador en funcionamiento necesita una revisión independiente. El mapa `tools` solo contiene las herramientas disponibles en este paso. Las lecturas anotadas incluyen `outputSchema`.
 
-Para limitar el número de tokens, se debe envolver cada generación en `Metered(value, tokens)` desde `agent_inside`. Sin un conteo completo, el número total de tokens es desconocido. Consulte el [Referencia vinculante](../../../runtime/README.md#use-the-installed-python-wheel) para obtener información sobre los tipos de datos de entrada, los veredictos, los precios, los fallos del proveedor y las rondas anteriores.
+Para elegir nivel el proveedor puede implementar `classify(question)`. El entorno omite la clasificación durante la recuperación y al agotarse el presupuesto del turno. Define precios fijos por nivel en `provider.rates`.
+
+Para limitar tokens, envuelve cada clasificación, generación y revisión en `Metered(value, tokens)` de `agent_inside`. Sin recuentos completos se desconoce el total. Consulta la [referencia del SDK](../../../runtime/README.md#use-the-installed-python-wheel) para tipos de entrada, dictámenes, precios, fallos del proveedor y turnos anteriores.

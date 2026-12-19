@@ -1,3 +1,4 @@
+import { buildAgentInsideReference } from './agent-inside-reference';
 import { execFileSync } from 'node:child_process';
 import { cp, mkdtemp, readdir, readFile, rm, writeFile, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -28,6 +29,7 @@ async function main() {
     execFileSync('tar', ['-xz', '--strip-components=1', '-C', root], {
       input: Buffer.from(await archive.arrayBuffer()),
     });
+    await buildAgentInsideReference(root, 'dist/docs/browser');
     npm(root, 'ci', '--no-audit', '--no-fund');
     npm(root, 'run', 'build');
     npm(app, 'ci', '--no-audit', '--no-fund');
@@ -60,13 +62,9 @@ async function main() {
     // Cloudflare drops trailing slashes. Keep script, worker and fetch URLs inside this directory.
     npm(app, 'run', 'build', '--', '--base-href=/projects/agent-inside/playground/');
     const dist = join(app, 'dist');
-    // definitions.js stages every module requested by the Python worker.
-    // The upstream Angular asset list omits _contracts.py and _utils.py.
-    const modulesDir = join(app, 'src/agent_inside');
-    for (const file of await readdir(modulesDir)) {
-      if (/^\w+\.py$/.test(file)) {
-        await cp(join(modulesDir, file), join(dist, 'agent_inside', file));
-      }
+    // Fail before publishing if Angular drops a module staged for the Python worker.
+    for (const file of await readdir(join(app, 'src/agent_inside'))) {
+      if (file.endsWith('.py')) await access(join(dist, 'agent_inside', file));
     }
     // Record the SDK's scripted example at build time. No provider, credentials or SDK in the frame.
     await cp('scripts/playground/record.mjs', join(app, 'record.mjs'));
@@ -96,6 +94,7 @@ async function main() {
       'pyodide/pyodide.asm.wasm',
       'python/worker.js',
       'agent_inside/__init__.py',
+      'agent_inside/_schema.py',
       'agent_inside/_contracts.py',
       'agent_inside/_utils.py',
       'agent_inside/_tools.py',

@@ -1,6 +1,6 @@
 ---
 title: "Eine Aktion unterbrechen und fortsetzen"
-sourceRevision: f28e7bf1e81edde28178682909c6338de441a1f9d6c289c7199be3bdf81ddd04
+sourceRevision: 4377f028d3cd16a45a8e60584a0696593d69ae96194b54aba50b95291ef6eb8f
 ---
 
 Ein Gast möchte eine Reservierung von zwei auf drei Personen ändern. Zeigen Sie die neue Gesamtsumme vor dem Speichern. Wenn sich der Preis während der Genehmigung ändert, fragen Sie erneut. Der Buchungsdienst muss die Berechtigungen des Aufrufers und die Version in der gleichen Transaktion überprüfen.
@@ -14,25 +14,23 @@ Wiederverwendung von [`bookingTools`](tools.md#ask-what-would-change) mit der vo
 ## Einmal registrieren und pro Anfrage entscheiden
 
 ```ts
-const agent = createAgent({
-  model,
-  tools: bookingTools,
-  auth,
-  storage: { conversations },
-  execution: { interrupts: true, version: 'booking-v1', ttlMs: 300_000 },
-});
+import { createAgent } from '@agent-inside/core';
 
-const thread = agent.startThread({ principal });
-let turn = await thread.run('Change my booking to three');
+const agent = createAgent({ model, tools: bookingTools })
+  .threads({ conversations }, { version: 'booking-v1', ttlMs: 300_000 });
+const thread = agent.startThread({ scope });
+let turn = await thread.run('Change my booking to three', { context });
 while (turn.finishReason === 'interrupted') {
   const { interruptId, summary, changes, warnings, expiresAt } = turn.interrupt;
   const approved = await showConfirmation({ summary, changes, warnings, expiresAt });
-  turn = await thread.resume({ interruptId, approved });
+  turn = await thread.resume({ interruptId, approved }, { context });
 }
 console.log(turn.finishReason, turn.text);
 ```
 
-Leiten Sie `principal` aus der authentifizierten Sitzung ab. Die `auth`-Richtlinie löst aktuelle Dienste und Berechtigungen für beide Anfragen auf. Auf HTTP-Servern speichern Sie die Thread-ID bei Unterbrechung und binden dann denselben authentifizierten Thread mit `agent.resumeThread(threadId, { principal })`. Forward nur `{ interruptId, approved }` von der expliziten Entscheidung UI. Die Laufzeit lehnt zusätzliche Felder ab. Behandeln Sie eine Freitext-Antwort niemals als Genehmigung. Manuelle Umfange müssen aus der vertrauenswürdigen Sitzung abgeleitet werden und Mitgliedschafts- und Zugriffsversionen enthalten. Geben Sie bei der Wiederaufnahme dieselben serverseitig ermittelten Tool-Einschränkungen an.
+Leiten Sie [Geltungsbereich und Kontext](http.md#per-user-tool-permissions) aus der aktuellen Serversitzung ab. Öffnen Sie bei separater Freigabeanfrage den gespeicherten Thread mit `agent.resumeThread(threadId, { scope })` erneut und übergeben Sie aktuellen Kontext an `resume`. Leiten Sie nur `{ interruptId, approved }` aus der expliziten Entscheidungsoberfläche weiter. Die Laufzeit lehnt zusätzliche Felder ab. Werten Sie Freitext nie als Freigabe.
+
+Mit `satisfies Tools<Context>` bleibt die Art jedes Tools erhalten. Prüfen Sie bei aktivierten Prüfpunkten und möglicherweise ausschließlich lesenden Tools vor dem Aufruf, ob `thread.resume` vorhanden ist. Eine reine Lesezuordnung unterstützt nur Wiederherstellung.
 
 Die standardmäßige TTL beträgt fünf Minuten. Ändern Sie `execution.version`, wenn sich die Werkzeugimplementierung oder das Schema inkompatibel ändert. Argumente müssen durch JSON Round-Trip. Die Laufzeit validiert die ursprüngliche Eingabe und überprüft das analysierte Ergebnis mit den gespeicherten Argumenten. Ein erfolgreicher `resume` gibt einen Text RunResult mit null Modellnutzung zurück. Die erste Genehmigung verwendet `reply(result)`, wenn konfiguriert. Wiederholte Genehmigungen geben `Action completed.` zurück
 
@@ -40,7 +38,9 @@ Die standardmäßige TTL beträgt fünf Minuten. Ändern Sie `execution.version`
 
 Ein erfolgreich abgeschlossenes `execute` markiert die Operation vollständig. Passen Sie Dienstfehler wie `{ ok: false }` an dieser Grenze an. Ein geworfener Fehler nach einem Anspruch kann das Ergebnis unbekannt lassen. [Vergleichen Sie es](#reconcile-an-uncertain-write), bevor Sie die Operation erneut versuchen.
 
-Setzen Sie `approval` auf `'required'`, `'not_required'` oder eine Funktion, die einen dieser Werte für den validierten Eingabe- und Anforderungskontext zurückgibt. Bieten Sie ein nebenwirkungsfreies `preview` für erforderliche und dynamische Richtlinien. Nur eine Konstante `'not_required'` darf es weglassen. Eine fehlgeschlagene oder ungültige Vorschau stoppt die Ausführung.
+Mit `preview` allein ist eine Freigabe nötig und der Chat kann die [Vorschau](tools.md#ask-what-would-change) vor einer Änderungsanfrage zeigen. Für eine Vorschau nur bei der Bestätigung verwenden Sie `approval: 'required'`.
+
+Setzen Sie für eine explizite Richtlinie `approval` auf `'required'`, `'not_required'` oder eine Funktion, die anhand validierter Eingaben und Anfragekontext einen dieser Werte liefert. Pflicht- und dynamische Richtlinien erfordern ein nebenwirkungsfreies `preview`. Nur bei konstantem `'not_required'` darf es fehlen. Eine fehlerhafte oder ungültige Vorschau stoppt die Ausführung.
 
 Geben Sie JSON von maximal 16 KiB mit einem nicht leeren `revision` und `summary`, einem `changes`-Objekt und optional einem `warnings`-Array von Strings zurück. Jede Änderung hat einen `before`-Wert, einen `after`-Wert oder beides. Fügen Sie alle wesentlichen Details in die benutzerseitige Zusammenfassung ein, einschließlich Gebühren und Warnungen.
 
@@ -84,7 +84,7 @@ Durch das Trennen, Schließen eines Streams oder Abbrechen einer HTTP-Anfrage wi
 ### Schreibvorgang mit ungewissem Ausgang abgleichen
 
 Eine Aktion kann `reconcile: async ({ idempotencyKey, context, abortSignal }) =>
-context.booking.lookupOutcome(idempotencyKey, abortSignal)` liefern. Abfragen Sie das maßgebliche Geschäftsbuch mit dem gleichen Schlüssel, den Sie in `execute` weitergeleitet haben. Geben Sie `completed`, `not_executed` (definitiv kein Effekt, einschließlich Arbeit während des Fluges) oder `unknown` zurück. Die Abwesenheit von einem schließlich konsistenten Index ist unbekannt.
+context.booking.lookupOutcome(idempotencyKey, abortSignal)` liefern. Fragen Sie das maßgebliche Buchungssystem mit demselben Schlüssel ab, den Sie in `execute` übergeben haben. Geben Sie `completed`, `not_executed` (auch bei noch laufenden Vorgängen ist eine Wirkung sicher ausgeschlossen) oder `unknown` zurück. Fehlt der Eintrag in einem Index mit verzögerter Konsistenz, bleibt das Ergebnis unbekannt.
 
 Für einen bereits zur Ausführung übernommenen Vorgang legen Sie die ursprüngliche Genehmigung erneut vor oder verwenden Sie `thread.recover(runId)` mit Checkpoints. Unter der Threadsperre überprüft die Laufzeit die Autorisierung und die Ausführungsversion erneut. Wenn der Anspruch einen Ausführungskontrollpunkt hat, muss das Budgetkonto auch mit dem gespeicherten Konto übereinstimmen. Bei Interrupts allein speichert der Claim kein Budgetkonto.
 

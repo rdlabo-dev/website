@@ -1,34 +1,35 @@
 ---
 title: "Pausar y reanudar una acción"
-sourceRevision: b28139d89ec13e230e14b741910a9c766ae0ff503ba46ae63a5893b30c21b39c
+sourceRevision: 258ef6cea1c365c7d3cf7424432fe51fe5445113d8d43e8a61575013ca38ac68
 ---
 
 Un cliente quiere ampliar una reserva de dos a tres personas. Antes de guardarla, muestra cómo cambia el total de 11 500 ¥ a 15 500 ¥. Si el precio cambia durante la aprobación, vuelve a pedir confirmación. El servicio de reservas debe verificar los permisos del solicitante y la versión de la reserva en la misma transacción.
 
 ## Definir la acción
 
-Registra las escrituras en `actions`. La aplicación se encarga de la persistencia y la idempotencia. Para [acciones sin versión](api.md#agent), solo el valor literal `True` devuelto por `approve(name, args)` permite ejecutar la acción.
+Marca las escrituras con `@tool(kind=ToolKind.ACTION)` y regístralas en `tools`. Tu aplicación garantiza persistencia e idempotencia. Para [acciones sin versión](api.md#agent), solo el literal `True` devuelto por `approve(name, args)` permite la ejecución.
 
-Configura `contract_version` para vincular cada acción de este agente a la vista previa que aprobó el usuario. En este modo, `approve(pending)` recibe la vista previa completa. El entorno de ejecución pasa a cada acción un parámetro `expected_version` que solo se admite por nombre. El modelo proporciona únicamente los argumentos de negocio.
+Define `contract_version` para vincular cada acción del agente a la vista previa aprobada por el usuario. Así, `approve(pending)` recibe la vista previa completa. El diario debe conservarla con su revisión. Sin ellas, reanudar un registro pendiente o reclamado devuelve `thread_conflict`. Cada acción recibe `expected_version` del entorno solo por nombre. El modelo aporta únicamente argumentos de negocio.
 
 Vincula `reservations` y `journal` al solicitante autenticado. En el controlador asíncrono usa el mismo `operation_id` para la escritura y el diario.
 
 ```python
-from agent_inside import Agent
+from agent_inside import Agent, ToolKind, tool
 
 async def change_booking(model, question, reservations, operation_id, journal, approve):
+    @tool(kind=ToolKind.ACTION)
     async def update_reservation(reservation_id: str, guests: int, *, expected_version: str):
         return await reservations.update_if_current(
             reservation_id, guests, expected_version, operation_id
         )
 
-    agent = Agent(model, actions=[update_reservation], contract_version="1", approve=approve)
+    agent = Agent(model, tools=[update_reservation], contract_version="1", approve=approve)
     return await agent.run(question, operation=operation_id, journal=journal)
 ```
 
 ## Reanudar la operación
 
-Para reanudar la operación, vuelve a ejecutarla con la misma pregunta, el mismo identificador y el mismo diario. Si especificas un presupuesto, asígnale una cadena `scope` estable y no vacía que identifique la cuenta y la política de facturación. Cambiar, eliminar o añadir un ámbito impide aprobar y conciliar una operación existente.
+Para una conversación guardada usa [thread.resume](conversations.md#resume-an-action). Con un `agent.run` independiente repite la misma pregunta, ID y diario. Si proporcionas un presupuesto, asigna una cadena `scope` estable y no vacía que identifique la cuenta y la política de facturación. Cambiar, quitar o añadir un ámbito impide aprobar y conciliar una operación existente.
 
 - Si la acción declara una [vista previa](tools.md#preview-a-change), ambas vías usan esa función. En caso contrario, `journal.preview(name, args)` lee la versión actual, el resumen y los cambios realizados.
 - `approve(pending)` verifica el consentimiento para esa registro en particular. Retorna `False` para posponer la acción. En caso de aprobación, devuelve el registro bajo `approved`, con los datos actuales de `authorized`, `valid` y `revision`. Si se modifica la vista previa, se requiere un nuevo consentimiento.
@@ -42,7 +43,7 @@ El [ejemplo de recuperación](examples.md#inspect-a-recovery) muestra cómo conc
 
 En una ruta autenticada de la aplicación, usa `await thread.discard(run_id, context=shop, operation=key, journal=journal)` para solicitudes con punto de control. El propietario de la conversación puede retirar esa solicitud pendiente concreta aunque pierda el permiso de ejecución o cambie el contrato de la acción. También puede hacerlo si se guardó el primer registro pero se perdió la confirmación. El hilo guarda una clave de comparación antes de escribir en el diario. Esta clave no autoriza la ejecución.
 
-Las operaciones independientes de chat o MCP siguen sujetas a las comprobaciones actuales de permisos y contrato. Para operaciones independientes de chat o MCP, pasa el registro exacto que conserva el host a `await agent.cancel_pending(record, context=shop, operation=key, journal=journal)`. Si usas un presupuesto, pasa también el `budget` original a `discard`. En ambos casos, `journal.cancel(expected, replacement)` debe comparar de forma atómica todo el registro pendiente y guardar el sustituto cancelado solo si coincide. Devuelve el valor literal `True` si se completa la operación. Vuelve a comprobar la titularidad en esa transacción.
+En una operación independiente de chat o MCP, el host controla la cancelación. Con presupuesto, pasa también el `budget` original a `discard`. Tanto `discard` como un `resume` negativo exigen que `journal.cancel(expected, replacement)` compare atómicamente todo el registro pendiente y guarde el reemplazo cancelado solo si coincide. Devuelve el literal `True` si se completa correctamente. Vuelve a comprobar la titularidad en esa transacción.
 
 Si el hilo se detiene antes de crear una entrada en el diario, `discard` llama a `journal.cancel(None, replacement)`. En la misma transacción, verifica el propietario e inserta la cancelación solo si el identificador de operación sigue sin usarse. Cualquier registro pendiente o ya reclamado debe tener prioridad.
 

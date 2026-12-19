@@ -1,6 +1,6 @@
 ---
 title: "会話"
-sourceRevision: bd6e924aa6b6d8dffbfc2bd06a0b631d6de36b91d27ecbca599cc99111f5accb
+sourceRevision: 1c0e25e20da3ba1d396259886483ae6fc019bc8a045b067db184e134de74637d
 ---
 
 [最初の空席検索](README.md#ask-about-a-table)の後なら、「6 人なら？」という質問も意味が通じます。HTTP リクエストが別々に届いても、これらのターンを同じ会話にまとめてください。
@@ -19,11 +19,11 @@ if (first.finishReason === 'completed') {
 }
 ```
 
-`storage.conversations`を設定する際には、認証されたプリンシパルや信頼できるスコープを指定してください。サーバー上で、`{ scope: [tenantId, userId] }`を共有して、ハンドルファクトリに渡すか、または直接`agent.run`に渡します。ハンドルは、他人に見られないようにしておきましょう。各ランで、現在の`context`、`allowedTools`、`budget`、`signal`をバインドしてください。不明なIDや、スコープが一致しない場合、推論の前に`thread_not_found`が返されます。[HTTP の例](http.md#share-one-agent)
+`storage.conversations` の設定時は信頼できるスコープを渡します。共有サーバーでは両方のハンドルファクトリーまたは `agent.run` に直接 `{ scope: [tenantId, userId] }` を渡します。ハンドルは非公開にします。毎回の実行時に現在の `context`、`budget`、`signal` を紐付けます。ID が不明かスコープが一致しない場合は推論前に `thread_not_found` が返ります。[HTTP の例](http.md#share-one-agent)
 
 ### 会話を永続化する
 
-デフォルトでは、エージェントは、最近100件だけのチャット履歴をメモリに保持しています。容量を変更するには、rootパッケージから`memoryThreadStore`をインポートし、`storage: { conversations: memoryThreadStore(500) }`を設定してください。これにより、チャットの回数が制限されますが、バイト数や請求に関する制限はありません。再起動を行うことで、ローカルでの履歴がクリアされます。破棄済みの ID には、推論を開始する前に `thread_not_found` が返ります。
+既定では直近に保存したチャット 100 件をメモリに保持します。容量を変えるにはルートパッケージから `memoryThreadStore` をインポートし、`agent.threads({ conversations: memoryThreadStore(500) })` を呼び出します。制限するのはチャット数で、バイト数や課金アカウント数ではありません。再起動でローカル履歴は消えます。削除済みの ID には推論前に `thread_not_found` が返ります。
 
 持続性の集合を、`storage.conversations`から`ThreadStore`に設定します。そして、`load(key)`と`save(key, snapshot)`を加えます。キーを不透明なものとして扱い、チェックポイントを含む不透明な文字列をそのまま保持します。Runsは、同じストアオブジェクトを共有し、キーをシリアル化しています。これは、1つのアイソレート内で行われています。すべてのワーカーにおいて、同じバックエンドストアを共有するすべてのインスタンスで`ThreadStore.withLock`を実装してください。たとえば、キー単位の排他ロックを提供するサービスを使ったストアでは、そのサービスに処理を委任できます。
 
@@ -62,7 +62,7 @@ import { localProvider as provider } from './examples/typescript/support/local-p
 
 const dir = await mkdtemp(join(tmpdir(), 'stock-'));
 async function connect() {
-  return createAgent({ model: aiSdk(provider), tools, storage: { conversations: await fileThreads(dir) } });
+  return createAgent({ model: aiSdk(provider), tools }).threads({ conversations: await fileThreads(dir) });
 }
 try {
   const first = await (await connect()).run('red', { scope: ['local'] });
@@ -108,7 +108,7 @@ const agent = createAgent({ model, tools: { stock, reserve } });
 
 アクションを実行すると、そのターンが終了します。`execute`が成功した後、実行時エンジニアリングは`Action completed.`を返すか、または`reply(result)`から得られた文字列を返します。このテキストにおいては、公開されているデータのみを選択してください。どのモデル呼び出しも、Actionに従って行われるわけではありません。
 
-上の例では、[ロック機能を使って、割り込みを有効にする](confirmation.md)が来るまで`Confirmation required. No action taken.`が返されます。承認が得られた後、実行時には、書き込みを行う前に再びプレビューが行われます。タイプされた応答には、[構造化されたターミナルツール](structured.md)を使用してください。
+上の例は[ロック付きストアで割り込みを有効にする](confirmation.md)まで `Confirmation required. No action taken.` を返します。承認時にランタイムはプレビューを再確認してから書き込みます。アプリ向けの型付き返信には[型付き出力](structured.md)を使います。
 
 `@agent-inside/core`から`tool`を使用して、アプリケーション用のツールを定義します。このアダプターは、SDKの承認が必要なローカルのSDKハンドラやプロバイダーツールを拒否します。
 

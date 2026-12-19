@@ -1135,6 +1135,25 @@ test('keeps documentation redirects permanent and legacy Stripe hosting isolated
           'https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/ionic-attr-type-check',
       },
       {
+        source: '/projects/eslint-plugin-rules/docs/signal-use-as-signal-template',
+        destination:
+          'https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template',
+      },
+      {
+        source: '/projects/eslint-plugin-rules/docs/no-component-writable-signal',
+        destination:
+          'https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/no-component-writable-signal',
+      },
+      {
+        source: '/projects/eslint-plugin-rules/docs/prefer-disable-handler',
+        destination:
+          'https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/prefer-disable-handler',
+      },
+      {
+        source: '/ja/projects/eslint-plugin-rules/docs/rules/deny-import-from-ionic-module',
+        destination: 'https://docs.rdlabo.dev/ja/projects/eslint-plugin-rules/docs/migration',
+      },
+      {
         source: '/docs/identity',
         destination:
           'https://docs.rdlabo.dev/projects/capacitor-stripe-identity/docs/identity-verification-sheet',

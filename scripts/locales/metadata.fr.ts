@@ -250,6 +250,8 @@ export const METADATA_FR: Readonly<Record<string, string>> = {
     'Intégration d’Apple Pay avec Capacitor Stripe | rdlabo',
   'Capacitor Stripe Google Pay Integration | rdlabo':
     'Intégration de Google Pay avec Capacitor Stripe | rdlabo',
+  'Use createPaymentSheet and presentPaymentSheet in Capacitor to accept a payment with PaymentIntent or save a payment method with SetupIntent.':
+    'Dans Capacitor, utilisez createPaymentSheet et presentPaymentSheet pour accepter un paiement avec PaymentIntent ou enregistrer un moyen de paiement avec SetupIntent.',
   'Capacitor Stripe PaymentSheet API | rdlabo': 'API PaymentSheet de Capacitor Stripe | rdlabo',
   'Capacitor Stripe Plugin Documentation | rdlabo':
     'Documentation du plugin Capacitor Stripe | rdlabo',

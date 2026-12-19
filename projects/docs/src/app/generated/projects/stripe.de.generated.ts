@@ -433,6 +433,7 @@ export const PROJECT = {
       "title": "PaymentSheet",
       "navTitle": "PaymentSheet",
       "seoTitle": "PaymentSheet-API von Capacitor Stripe | rdlabo",
+      "seoDescription": "Verwenden Sie createPaymentSheet und presentPaymentSheet in Capacitor, um mit PaymentIntent eine Zahlung anzunehmen oder mit SetupIntent eine Zahlungsmethode zu speichern.",
       "updatedAt": "2026-10-05",
       "slug": "payment-sheet",
       "file": "payment-sheet.md",

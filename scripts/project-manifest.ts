@@ -2422,6 +2422,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
             'Capacitor Stripe PaymentSheet API | rdlabo',
             'Capacitor Stripe PaymentSheet API リファレンス | rdlabo',
           ),
+          seoDescription: text(
+            'Use createPaymentSheet and presentPaymentSheet in Capacitor to accept a payment with PaymentIntent or save a payment method with SetupIntent.',
+            'Capacitor の createPaymentSheet と presentPaymentSheet を使い、PaymentIntent で決済する方法と SetupIntent で支払い方法を保存する手順を解説します。',
+          ),
           updatedAt: { en: '2026-10-05', ja: '2026-10-05', fr: '2026-10-05', de: '2026-10-05' },
         },
       ),

@@ -164,6 +164,8 @@ export const METADATA_ZH: Readonly<Record<string, string>> = {
     '使用 Capacitor Stripe 集成 Apple Pay | rdlabo',
   'Capacitor Stripe Google Pay Integration | rdlabo':
     '使用 Capacitor Stripe 集成 Google Pay | rdlabo',
+  'Use createPaymentSheet and presentPaymentSheet in Capacitor to accept a payment with PaymentIntent or save a payment method with SetupIntent.':
+    '在 Capacitor 中使用 createPaymentSheet 和 presentPaymentSheet，通过 PaymentIntent 收款或通过 SetupIntent 保存支付方式。',
   'Capacitor Stripe PaymentSheet API | rdlabo': 'Capacitor Stripe 的 PaymentSheet API | rdlabo',
   'Capacitor Stripe Plugin Documentation | rdlabo': 'Capacitor Stripe 插件文档 | rdlabo',
   'Capacitor integration': '集成 Capacitor',

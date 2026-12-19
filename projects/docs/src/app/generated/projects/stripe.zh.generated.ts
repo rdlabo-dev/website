@@ -430,6 +430,7 @@ export const PROJECT = {
       "title": "PaymentSheet",
       "navTitle": "PaymentSheet",
       "seoTitle": "Capacitor Stripe 的 PaymentSheet API | rdlabo",
+      "seoDescription": "在 Capacitor 中使用 createPaymentSheet 和 presentPaymentSheet，通过 PaymentIntent 收款或通过 SetupIntent 保存支付方式。",
       "slug": "payment-sheet",
       "file": "payment-sheet.md",
       "section": "方法",

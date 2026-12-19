@@ -1,6 +1,12 @@
 # Historical source URL discovered before ESLint rule pages had canonical docs routes.
 /src/rules/ionic-attr-type-check.ts https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/ionic-attr-type-check 301
 
+# Former ESLint guide paths and the removed IonicModule rule.
+/projects/eslint-plugin-rules/docs/signal-use-as-signal-template https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template 301
+/projects/eslint-plugin-rules/docs/no-component-writable-signal https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/no-component-writable-signal 301
+/projects/eslint-plugin-rules/docs/prefer-disable-handler https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/prefer-disable-handler 301
+/ja/projects/eslint-plugin-rules/docs/rules/deny-import-from-ionic-module https://docs.rdlabo.dev/ja/projects/eslint-plugin-rules/docs/migration 301
+
 # The adaptive setup is now part of the iOS 27 getting-started guide.
 /projects/ionic-theme-ios27/docs/ios-adaptive https://webview-native-ui.com/projects/ionic-theme-ios27/docs/readme 301
 /ja/projects/ionic-theme-ios27/docs/ios-adaptive https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/readme 301

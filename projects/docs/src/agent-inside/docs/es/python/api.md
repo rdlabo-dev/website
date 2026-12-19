@@ -1,36 +1,33 @@
 ---
 title: "Python Agent API"
-sourceRevision: cdf7d02809a5397b2a84f29dd19529a1e6d6d0cb5cfb80ef0df93f2035b748ba
+sourceRevision: 0080293febec8005b16fd6ddc8f55d19016a97f1b9d6c958a3fd89857f33f663
 ---
 
-Para empezar con un ejemplo ejecutable, prueba la [consulta de mesas](README.md#ask-about-a-table).
+Prueba el ejemplo ejecutable de [consulta de mesas](README.md#ask-about-a-table). El [índice generado de la API](reference.md) reúne todas las importaciones públicas.
 
 ## Agent
 
 ```python
 from agent_inside import Agent
 
-agent = Agent(model, reviewer=None, tools=(), actions=(), proposals=(),
-              approve=None, contract_version=None, enabled=None, storage=None)
+agent = Agent(model, tools=(),
+              approve=None, contract_version=None)
 ```
 
-Solo `model` admite el paso por posición. Pasa un [Modelo de Chat Completions](providers/README.md) o un [proveedor personalizado](providers/README.md#implement-the-provider). Por defecto, el modelo revisa las propuestas. Pasa `reviewer` para usar un proveedor distinto. `Agent(None)` puede reanudar un diario sin inferencia y lanza `TypeError` si se requiere generación.
+Solo `model` admite paso por posición. Usa un [modelo de Chat Completions](providers/README.md) o un [proveedor personalizado](providers/README.md#implement-the-provider). Su método `review` revisa propuestas. `Agent(None)` puede reanudar un diario sin inferencia y lanza `TypeError` si hace falta generar contenido.
 
-- `tools` registra [funciones de lectura](tools.md). Vincula cada función a los servicios autorizados para el solicitante.
-- `enabled(name, context)` puede ser síncrona o asíncrona. Devuelve el valor literal `True` para ofrecer la herramienta y permitir su ejecución. Comprueba el acceso al registro concreto en el manejador.
-- `actions` registra escrituras y `proposals` registra [borradores](tools.md#draft-a-change). Los nombres deben ser únicos entre todas las colecciones.
-- `storage` permite usar [hilos persistentes](conversations.md#recover-after-a-restart) con bloqueo a cargo del host.
+- `tools` registra [funciones de lectura](tools.md), escrituras y borradores juntos. Vincula cada uno a los servicios autorizados para el solicitante.
+- Define `enabled` en `@tool`. El predicado síncrono o asíncrono recibe el contexto privado. Devuelve el literal `True` para mostrar la herramienta y permitir su ejecución. Comprueba el acceso al registro concreto en el controlador.
+- Las funciones simples son lecturas. Marca las escrituras con `@tool(kind=ToolKind.ACTION)` y los [borradores](tools.md#draft-a-change) con `@tool(kind=ToolKind.PROPOSAL)`. Cada nombre debe ser único.
+- `agent.threads(store)` devuelve un agente nuevo para [hilos persistentes](conversations.md#recover-after-a-restart) con bloqueo a cargo del host.
 - `approve(name, args)` debe devolver `True` para que una escritura no versiónada pueda ejecutarse.
 - Si `contract_version` es una cadena no vacía, cada acción acepta `expected_version` solo como argumento con nombre. Usa [`approve(pending)` y un diario de operaciones](confirmation.md) para verificar la vista previa exacta.
-
-## authorized_tools
-
-`authorized_tools(requirements, *, current, scopes)` selecciona funciones a partir de un mapa que asocia cada función a una lista no vacía de permisos. El solicitante debe tener todos los permisos necesarios tanto por su pertenencia actual como por el alcance de sus credenciales. Usa el resultado para `Agent(..., tools=...)` o para [servidor MCP](mcp.md).
 
 ## Agent.run
 
 ```python
-result = await agent.run(question, context=None, output=None, max_steps=5, routing=None, max_tokens=None,
+result = await agent.run(question, context=None, instructions=None, output=None,
+                         max_steps=None, max_tokens=None,
                          journal=None, prior=(), max_parallel_reads=None,
                          steering=None, operation=None, budget=None,
                          on_event=None, run_id=None)
@@ -40,14 +37,21 @@ Por favor, envíe una pregunta en forma de texto. Todos los demás argumentos so
 
 | Opción | Finalidad |
 | --- | --- |
-| `context` | Servicios del host para esta ejecución. Un parámetro `context` que solo admita argumentos por nombre en una herramienta, vista previa o función de aprobación recibe este valor. |
-| `output` | Un [tipo de resultado público](tools.md#validate-a-read-result) para la respuesta final del modelo. |
+| `context` | Servicios del host para esta ejecución. El parámetro `context` de una herramienta, vista previa o función de aprobación recibe este valor si solo se pasa por nombre. |
+| `instructions` | Texto de confianza para generar y revisar solo en este turno. Mantén los servicios privados en `context`. |
+| `output` | [Tipo de resultado público](tools.md#validate-a-read-result) para la respuesta final del modelo. |
 | `prior` | Proporciona los pares `(question, answer)` anteriores de esta conversación. |
-| `max_steps`, `max_tokens`, `max_parallel_reads` | Limita los pasos, el uso de tokens y las lecturas simultáneas. Para contabilizar los tokens, los proveedores deben medir su consumo. |
-| `routing`, `steering` | Configura la selección del modelo o aporta correcciones durante la ejecución. Consulta [Protocolo del SDK](../../runtime/README.md#use-the-installed-python-wheel). |
-| `operation`, `journal` | Reutiliza el mismo ID de operación y el mismo diario para [recuperar una respuesta perdida](../../runtime/README.md#recover-a-lost-write-response). |
+| `max_steps`, `max_tokens`, `max_parallel_reads` | Limita pasos, consumo de tokens y lecturas simultáneas. El proveedor debe medir el consumo para contabilizar tokens. |
+| `steering` | Aporta correcciones durante la ejecución. Consulta el [protocolo del SDK](../../runtime/README.md#use-the-installed-python-wheel). |
+| `operation`, `journal` | Reutiliza el ID de operación y el diario para [recuperar una respuesta perdida](../../runtime/README.md#recover-a-lost-write-response). |
 | `budget` | Reserva y liquida cargos en una [cuenta de la aplicación](../../runtime/README.md#reserve-and-settle-a-private-test-account). |
-| `on_event`, `run_id` | Observa los avances y relaciona los eventos entre sí. Un ID de ejecución identifica una invocación. Utiliza `operation` para recuperar escrituras. |
+| `on_event`, `run_id` | Observa el progreso y relaciona eventos. Un ID de ejecución identifica una invocación. Usa `operation` para recuperar escrituras. |
+
+Cada turno admite por defecto cinco intentos de generación, incluidos borradores, correcciones y reintentos de transporte. Define `max_steps=0` para omitir llamadas al modelo. Aún puedes reanudar una aprobación guardada. El máximo es `2**32 - 1`.
+
+## Lecturas paralelas
+
+Cada paso del modelo permite una lectura por defecto. Si dependías del valor anterior de dos, pasa `max_parallel_reads=2` a `agent.run()`. Elige un entero positivo de hasta `2**53 - 1` que tus servicios puedan asumir. Solo se ejecutan juntas lecturas independientes. El entorno valida todo el lote antes de enviarlo. Un lote excesivo consume un paso sin ejecutar nada.
 
 ## Respuestas estructuradas
 
@@ -67,15 +71,15 @@ El modelo recibe instrucciones en JSON. Si el JSON no es válido o no coincide c
 
 Usa [un hilo](conversations.md) para conservar las respuestas completas en turnos posteriores.
 
-## Agent.stream
+## Agent.run_streamed
 
-Se debe iterar con `async for event in agent.stream(question, **options)`. Se deben utilizar las mismas opciones que en `run`, excepto `on_event`. Solo `run.completed` lleva el resultado final, `event["result"]`. Cerrar el iterador cancela el trabajo que aún no se ha completado. Ver el [Ejemplo de progreso](providers/README.md#progress-and-independent-review).
+Itera con `async for event in agent.run_streamed(question, **options)`. Usa las opciones de `run` salvo `on_event`. Solo `run.completed` contiene el `event["result"]` final. Cerrar el iterador cancela el trabajo pendiente. Consulta el [ejemplo de progreso](providers/README.md#progress-and-independent-review).
 
 ## Agent.handle
 
 Con Starlette instalado, devuelve `await agent.handle(request, context=shop)` desde una ruta POST autenticada. Envía un objeto JSON que solo contenga una cadena `message`. El adaptador rechaza los cuerpos de más de 1 MiB y los campos adicionales. Elige SSE con `Accept: text/event-stream`. Solo el último evento contiene la respuesta.
 
-Para obtener un resultado tipado, proporciona `output` y una función síncrona `serialize` que seleccione un diccionario público. El [ejemplo de inventario](../../examples/python/screen.py) muestra la misma tarjeta de existencias en ambos formatos. Para mostrar un borrador, pasa `serialize_proposal=lambda draft: draft["args"]` solo si todos los argumentos son públicos. En caso contrario, selecciona campos individuales. Por defecto, ningún valor del borrador sale del servidor. El host gestiona la autenticación, los límites de frecuencia y el análisis de solicitudes específico de la aplicación. Si personalizas el cuerpo de la solicitud, usa directamente `run` o `stream`.
+Para un resultado tipado, proporciona `output` y una función síncrona `serialize` que seleccione un diccionario público. El [ejemplo de inventario](../../examples/python/screen.py) muestra la misma tarjeta en ambos formatos. Para mostrar un borrador, pasa `serialize_proposal=lambda draft: draft["args"]` solo si todos los argumentos son públicos. En caso contrario, selecciona campos concretos. Por defecto ningún valor del borrador sale del servidor. El host gestiona la autenticación, los límites de frecuencia y el análisis específico de solicitudes. Para cuerpos personalizados, usa directamente `run` o `run_streamed`.
 
 ## Resultado
 

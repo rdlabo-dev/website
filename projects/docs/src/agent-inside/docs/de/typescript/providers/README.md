@@ -1,6 +1,6 @@
 ---
 title: "Verbindung auswählen"
-sourceRevision: 38062eed6a5433929917a4f9107f6c50cb9ddbfc501f8a1d635dd6c76a35f305
+sourceRevision: f3529c378c96b3438d53c56b8cad42b72b7eb84efc6eecd55f1f0b9b024766a5
 ---
 
 Behalten Sie bei einem Modellwechsel die [Abfrage freier Tische](../README.md#ask-about-a-table) bei. Wählen Sie die bereits auf Ihrem Server verfügbare Verbindung.
@@ -17,7 +17,7 @@ Beginnen Sie mit dem [direkter Chat Completions-Adapter](chat-completions.md), w
 
 Der Root-Eintrag akzeptiert direkte Anbieter ohne AI SDK oder Zod. Importieren Sie für ein AI SDK-Modell `aiSdk` aus `@agent-inside/core/ai-sdk`. Behalten Sie die Root Factory und die gleichen Anwendungswerkzeuge. Der Kern benötigt keine Cloudflare-Laufzeit oder keinen OpenRouter-Client.
 
-Ein einzelnes Modell kann die Klassifizierung, Generierung und Überprüfung handhaben. Selbst eine kurze Antwort kann drei Modellanforderungen verwenden. Das AI SDK-Preset benötigt ein Modell, das strukturierte Entscheidungen erzeugen kann. Ein benutzerdefiniertes `defineProvider` benötigt nur `generate` und Modellfähigkeiten. Der Standard-Entscheidungsadapter fordert eine einzelne Funktion namens `decide` an. Geben Sie `decide` explizit an, um einen dedizierten Klassifizierungs- und Überprüfungsdienst zu verwenden. Die direkte Laufzeit erfordert eine Funktion, die sogar für Textantworten aufruft. Nur Tools, die als Reads deklariert sind, qualifizieren sich für einen erforderlichen Lookup. Wenn keine verfügbar sind, stoppt der Lauf vor einer anderen Generation.
+Bei einem Modell überspringt automatisches Routing die Klassifizierung, wenn kein Lesezugriff auszuwählen ist. Generierung und Prüfung laufen weiter. Ein expliziter Klassifikator erhält die Anfrage trotzdem. Die AI SDK-Voreinstellung benötigt ein Modell für strukturierte Entscheidungen. Ein eigenes `defineProvider` braucht nur `generate` und Modellfähigkeiten. Der Standardadapter fordert eine einzige Funktion namens `decide` an. Übergeben Sie für einen eigenen Klassifizierungs- und Prüfdienst explizit `decide`. Die direkte Laufzeit erfordert Funktionsaufrufe auch bei Textantworten. Nur deklarierte Lesetools kommen für Pflichtabfragen infrage. Fehlen sie, stoppt der Durchlauf vor weiterer Generierung.
 
 ## Was gleich bleibt
 
@@ -30,9 +30,8 @@ Die Root-API gibt einen String in `text` für `agent.run` und `thread.run` zurü
 |                       | AI SDK-Modelle, OpenRouter, Vercel | Direkte Workers-Bindung |
 | --------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Anwendungswerkzeuge | Mit Core `tool` deklarieren | Deklarieren Sie die Operation mit `ToolKind` |
-| Reservierungen | `reservedTokens` mit `maxTurnTokens` | `reservedResponseTokens` mit `maxOutputTokens` |
 
-Für ein Projekt ohne AI SDK verwenden Sie das [SDK-freier Worker Handler](../../../examples/typescript/worker.mjs). Pass [allowedTools](../http.md#per-user-tool-permissions) pro Lauf, um den Katalog einzugrenzen. Verwenden Sie ein [Bildschirmplan](../screen.md) für UI-Vorschläge und eine Präsentation pro Bildschirm.
+Verwenden Sie ohne AI SDK den [Worker-Handler ohne SDK](../../../examples/typescript/worker.mjs). Nutzen Sie `enabled` für App-Tools. Wählen Sie für anbieterseitig ausgeführte Tools vor dem Aufruf einen Agenten nur mit erlaubten Tools. Verwenden Sie einen [Ansichtsplan](../screen.md) für UI-Vorschläge und ansichtsspezifische Darstellung.
 
 ## AI SDK
 
@@ -59,7 +58,9 @@ export function connect(languageModel: LanguageModel, count: (sku: string) => nu
 }
 ```
 
-Wechseln Sie zu einer direkten Verbindung, indem Sie die Modellkonstruktion und ihren Import ersetzen. Halten Sie den gleichen Katalog, Autorisierung und Genehmigungsspeicher. Direct `reviewer` und `models` Overrides gelten nur für direkte Verbindungen.
+Ersetzen Sie für eine direkte Verbindung Modellerstellung und Import. Behalten Sie Katalog, Autorisierung und Freigabespeicher bei. Konfigurieren Sie Prüfrouting und Modellstufen an der Verbindung.
+
+Ein einzelnes `aiSdk(languageModel)` überspringt reine Schwierigkeitseinstufungen, auch wenn Sie `jev` zur Protokollierung umschließen. Übergeben Sie `aiSdk({ models, jev })` für einen expliziten Klassifikator.
 
 Für gehostete Tools, benutzerdefinierte Ebenen oder die OpenRouter und Vercel Presets verwenden Sie `createAgent({ model: aiSdk(provider), tools })`. Beispielsweise kann der Anbieter `{ models: { routine, reasoning, advanced }, jev: aiSdkDecisions(reviewer) }` liefern. Wählen Sie Modelle nach ihren Fähigkeiten und den tatsächlichen Preisen aus. Platzieren Sie das günstigste geeignete Modell in `routine`. OpenRouter liest den Modellkatalog standardmäßig. Übergeben Sie `openRouter(key, { pricing: false })`, um die Kataloganforderung zu überspringen. Wenn der Katalog nicht verfügbar ist oder länger als eine Sekunde dauert, verwendet die Laufzeit manuelle Raten und behält ansonsten die konfigurierte Reihenfolge bei.
 

@@ -1,6 +1,6 @@
 ---
 title: "Choisir une connexion"
-sourceRevision: 168b3d30a798e8fc0d75fb9ee462a4029172ae6d7fb6bc70b671edab625dd498
+sourceRevision: 193f856a665f2368d66f614e8f72348116dc377df8d9a03315f42b7d3e446b7b
 ---
 
 Conservez les [mêmes outils](../tools.md) lorsque vous changez de modèle. Utilisez l’adaptateur Chat Completions pour un point de terminaison compatible ou implémentez `generate` et `review` pour votre propre transport.
@@ -26,14 +26,18 @@ Voir [champs de résultats et utilisation](../api.md#result) pour les chiffres e
 
 ## Progression et vérification indépendante
 
-Pour les paramètres séparés, passez deux fournisseurs à `Agent(model=primary, reviewer=judge)`. Envoyez seulement la conversation et les preuves à un examinateur autorisé. Pour réutiliser les connexions HTTP, passez `client=` avec une application `httpx.AsyncClient` à `openai_compatible`. Fermez ce client dans l'application après avoir terminé tous les essais. Sans client, l'adaptateur crée et ferme un par demande.
+Avec des points de terminaison distincts, associez la génération et l’évaluation à leurs fournisseurs respectifs. N’envoyez la conversation et les preuves qu’à un évaluateur autorisé. Pour réutiliser les connexions HTTP, passez `client=` avec un `httpx.AsyncClient` appartenant à l’application à `openai_compatible`. Fermez ce client dans l’application après toutes les exécutions. Sinon, l’adaptateur crée et ferme un client par requête.
 
 ```python
 from agent_inside import Agent
 
 async def ask(model, reviewer, question):
-    agent = Agent(model=model, reviewer=reviewer)
-    async for event in agent.stream(question):
+    class Provider:
+        generate = model.generate
+        review = reviewer.review
+
+    agent = Agent(Provider())
+    async for event in agent.run_streamed(question):
         if event["type"] == "run.completed":
             result = event["result"]
             if result.status == "completed":
@@ -45,9 +49,11 @@ Seul l'événement de flux final contient le résultat réglé. Les événements
 
 ## Implémenter le fournisseur
 
-Les deux méthodes peuvent être synchrones ou asynchrones. Votre adaptateur appelle le modèle et convertit sa réponse en valeurs Python.
+Les deux méthodes peuvent être synchrones ou asynchrones. L’adaptateur appelle le modèle et convertit sa réponse en valeurs Python. Les instructions de l’hôte propres au tour figurent dans `system` et `rubric["instructions"]`. Gardez-les distinctes des messages utilisateur.
 
-- `generate(question, *, tools, history, tier, system)` reçoit les outils proposés indexés par nom. Associez `tier` à votre modèle et transmettez-lui les instructions, la conversation et les outils. Retournez une proposition telle que `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` ou `{"text": "12 red bottles"}`. Le moteur exécute les appels acceptés et fournit leurs résultats dans `history` lors de la génération suivante.
-- `review(question, proposal, *, tools, history, rubric)` reçoit **un seul** appel (`{"name": "stock", "args": {"sku": "red"}}`) ou une réponse (`{"text": "..."}`). Vérifiez-le en regard de la question, de la grille d’évaluation et des éléments disponibles. Le dictionnaire `tools` contient uniquement les outils actuellement proposés. Les lectures annotées incluent `outputSchema`. Renvoyez `"accept"` ou un verdict de correction tel que `"retry"`. Réservez `"arguments"` pour les appels. Un adaptateur en direct a besoin d'un examen indépendant.
+- `generate(question, *, tools, history, tier, system)` reçoit les outils proposés indexés par nom. Déclarez un paramètre `max_parallel_reads` facultatif passé uniquement par mot-clé pour recevoir la limite du moteur. L’adaptateur intégré Chat Completions demande des appels en série si la limite vaut un. Associez `tier` à votre modèle et transmettez-lui les consignes, la conversation et les outils. Renvoyez une proposition comme `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` ou `{"text": "12 red bottles"}`. Le moteur exécute les appels acceptés et transmet leurs résultats dans `history` à la génération suivante.
+- `review(question, proposal, *, tools, history, rubric)` reçoit **un seul** appel (`{"name": "stock", "args": {"sku": "red"}}`) ou une réponse (`{"text": "..."}`). Vérifiez la proposition au regard de la question, de la grille d’évaluation et des preuves. Le dictionnaire `tools` contient seulement les outils proposés à cette étape. Les lectures annotées incluent `outputSchema`. Renvoyez `"accept"` ou une décision de correction comme `"retry"`. Réservez `"arguments"` aux appels. En production, l’adaptateur exige une évaluation indépendante.
 
-Pour une limite de tokens, enveloppez chaque génération et examinez dans `Metered(value, tokens)` de `agent_inside`. Sans nombre complet, le nombre total de tokens est inconnu. Voir le [référence contraignante](../../../runtime/README.md#use-the-installed-python-wheel) pour les types d'entrées, les verdicts, les prix, les défaillances du fournisseur et les tours précédents.
+Pour sélectionner le niveau, un fournisseur peut implémenter `classify(question)`. Le moteur saute la classification à la reprise ou si le budget du tour est épuisé. Définissez les tarifs fixes par niveau sur `provider.rates`.
+
+Pour limiter les tokens, encapsulez chaque classification, génération et évaluation dans `Metered(value, tokens)` de `agent_inside`. Sans décomptes complets, le total reste inconnu. Voir la [référence des liaisons](../../../runtime/README.md#use-the-installed-python-wheel) pour les types d’entrée, les décisions, la tarification, les erreurs du fournisseur et les tours précédents.

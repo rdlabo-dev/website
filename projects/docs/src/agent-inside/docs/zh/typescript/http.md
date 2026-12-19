@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: c5654c8be933bfc40ad1051e5b66a962641c850d29052c7ff4cb35fe0d56ea9d
+sourceRevision: b2d1e05bff88bf5bc86053e87684b6e64f4b26b2448ba1534bb4d586cc85f632
 ---
 
 允许员工从应用中查询库存。将每个请求绑定到调用者有权访问的餐厅。
@@ -28,7 +28,7 @@ export function POST(request) {
 
 在读取会话的线程ID之前，先序列化同一聊天会话中的请求，包括第一个请求。当多个工作线程为同一用户提供服务时，应保持线程存储和用法账本的持久性。
 
-在启动过程中，需要注册相关工具、模型提供程序、指令、压缩设置以及存储适配器。每个服务器或工作节点都应创建一个实例，且这些实例具有相同的配置。在收到请求时，需要先验证用户的身份，并确认其权限，然后再将私有上下文传递给`run`。
+每个工作进程只注册一次模型和工具，并绑定对话存储。处理请求时，先验证用户身份并解析其权限，再向 `run` 传入私有上下文。
 
 ```ts
 import { createAgent } from '@agent-inside/core';
@@ -37,8 +37,9 @@ import { tool, ToolKind, type ToolContext, type AgentStorage } from '@agent-insi
 import { openRouter } from '@agent-inside/core/openrouter';
 import { z } from 'zod';
 
-type Services = { inventory: { count(sku: string): Promise<number> } };
+type Services = { canReadStock: boolean; inventory: { count(sku: string): Promise<number> } };
 const stock = tool({
+  enabled: (ctx: Services) => ctx.canReadStock,
   kind: ToolKind.Read,
   description: 'Read the current bottle count for a SKU.',
   inputSchema: z.strictObject({ sku: z.string() }),
@@ -46,16 +47,16 @@ const stock = tool({
   execute: async ({ sku }, { context }: ToolContext<Services>) => ({ sku, count: await context.inventory.count(sku) }),
 });
 
-// 服务器启动
+// Server startup
 declare const key: string, storage: AgentStorage;
-const agent = createAgent({ model: aiSdk(openRouter(key)), tools: { stock }, storage });
+const agent = createAgent({ model: aiSdk(openRouter(key)), tools: { stock } }).threads(storage);
 
-// 要求对每一个经过身份验证的POST请求进行处理。
+// Called for each authenticated POST
 type Session = { canReadStock: boolean; tenantId: string; userId: string; threadId?: string };
 export async function handle(
   request: Request,
   session: Session,
-  context: Services,
+  context: Pick<Services, "inventory">,
   limitTokens: number,
   usedTokens: number,
 ) {
@@ -63,8 +64,7 @@ export async function handle(
   const turn = await agent.run(request, {
     scope: [tenantId, userId],
     threadId,
-    allowedTools: canReadStock ? ['stock'] : [],
-    context,
+    context: { ...context, canReadStock },
     budget: { limitTokens, usedTokens },
   });
   if (turn.finishReason === 'completed' || turn.finishReason === 'interrupted') session.threadId = turn.threadId;
@@ -85,24 +85,23 @@ export async function handle(
 
 ## 按用户设置工具权限
 
-对于[共享授权策略](../../sdk/typescript/auth/README.md)，请提供经过验证的`principal`，而不是手动输入的上下文、范围或工具名称。服务器在获取线程锁后会处理权限的分配问题。系统会根据主体、访问版本、权限以及可用的工具来划分存储的历史数据。在撤销并恢复成员资格后，需要使用新的访问版本。锁键在不同版本之间是稳定的。每次运行的预算默认都使用相同的租户和用户。
+每次请求（包括审批和恢复）都从已认证会话推导 `scope`。包含租户、用户、选定资源和撤销或重新发放时会更新的成员资格修订版本。每次请求绑定新句柄。
 
-使用您自己的`AgentAuth`，并采用像`scope: [user.id]`这样的稳定所有者密钥。这也可以作为默认计费账户的标识。只有当需要由其他账户来支付费用时，才需要提供`billingScope`。每次请求时，都从`authorize`中返回当前的`accessVersion`和`credentialVersion`。如果身份被撤销或重新颁发，那么就需要更换凭证的版本，即使权限保持不变的话。
+快照传入私有对象，访问权限会变化时传入函数。Core 获取锁后调用该函数，并在调度前重新检查可用性。返回 `null` 拒绝本轮，包括相同工具改为操作不同记录的情况。原始服务在本轮始终保持绑定。
 
-以下示例使用了手动授权方式。
+```ts
+const { tenantId, userId, shopId, revision } = session;
+const scope = [tenantId, userId, shopId, revision];
+const context = async () => {
+  const member = await membership(tenantId, userId, shopId);
+  return member?.revision === revision ? member.services : null;
+};
+return agent.handle(request, { scope, context });
+```
 
+在库存工具上设置 `enabled: (ctx: Shop) => ctx.canReadStock`。已禁用的工具无法被发现或直接执行。提交写入前，在服务中验证记录归属并重新检查可能变动的权限。
 
-从服务器端进行授权，通过 `allowedTools`。TypeScript 根据工具映射来推断名称。如果必要的话，可以为每个角色定义单独的列表。在等待 I/O 之前，系统会先获取一份快照，然后重新使用已注册的处理器。
-
-| 请求选项 | 可用的操作 |
-| ------------------------- | ------------------------------------------------------------------ |
-| 省略 | 所有已注册的工具。仅用于供所有人访问的目录中。 |
-| `allowedTools: ['stock']` | 仅库存工具 |
-| `allowedTools: []` | 没有应用程序工具。不过，该模型仍然可以回答问题或提出疑问。 |
-
-名称未知或显式传入 `undefined` 时，会在推理前抛出异常。切勿将请求中的 JSON 展开到这些选项中。底层服务仍须执行相同的授权检查，包括记录访问权限和写入审批。如果在一轮对话中途撤销权限，服务必须立即执行这一变更。
-
-这是一个按名称进行分区的明确列表，会忽略重复项以及排序顺序。如果遗漏了某些信息，那么这些信息会被单独存储。改变这个集合会使得无法访问更早的消息、观察结果以及总结信息。在权限发生变化后，需要重新开始一次聊天。如果相同的工具能够访问不同的记录，那么需要在`scope`中指定相应的权限版本，并设置一个稳定的`budget.accountId`，以保持相同的计费账户。不过，旧记录仍然遵循你的存储保留政策。
+智能体按实际工具名称划分历史，与顺序无关。权限变化后请开启新聊天。同一工具公开不同记录时，要使历史失效，可在 `scope` 中加入权限版本，并设置稳定的 `budget.accountId` 以沿用同一计费账户。旧记录仍遵循存储保留策略。
 
 当访问方式发生变化时，需要清除聊天ID，并隐藏之前的聊天记录。如果服务器首先检测到数据不匹配的情况，那么就会返回404错误。此时，需要清除该会话的无效ID，然后让用户通过下一个消息重新开始聊天。切勿自动重复发送已写入的数据。请保持相同的计费账户不变。
 
@@ -112,8 +111,9 @@ export async function handle(
 import { ToolKind, tool, type ToolContext } from '@agent-inside/core';
 import { z } from 'zod';
 
-type Services = { inventory: { count(sku: string): Promise<number> } };
+type Services = { canReadStock: boolean; inventory: { count(sku: string): Promise<number> } };
 const stock = tool({
+  enabled: (ctx: Services) => ctx.canReadStock,
   kind: ToolKind.Read,
   description: 'Read the current bottle count for a SKU.',
   inputSchema: z.strictObject({ sku: z.string() }),
@@ -178,23 +178,9 @@ if (result.finishReason === 'interrupted') {
 
 ## 返回 HTTP 响应
 
-在标准的对话中，`agent.handle(request, { context })`会处理JSON或SSE。请提供与`run`相同的可信范围或主体信息。同时，使用`run`，并且对类型化数据进行明确的输出映射。
+标准对话中，`agent.handle(request, { context })` 协商使用 JSON 或 SSE。请提供与 `run` 相同的可信作用域。带类型的数据请使用 `run` 和显式输出投影。
 
-对于自定义的回复选项和发送钩子，请使用直接模型以及`replies`。
-
-```ts
-import { createAgent } from '@agent-inside/core';
-
-const assistant = createAgent({ model: provider, models, tools, instructions, replies: {} });
-return assistant.handle(request, {
-  stream: true,
-  defer: (work) => ctx.waitUntil(work),
-});
-```
-
-默认的POST请求体为`{ message }`。当主机已经解析并验证了自定义请求后，将`{ message: validatedText }`传递给`handle`。该请求信号会在整个流程中传递。对于程序级的调用，`assistant.run(question, { signal })`会返回`{ reply, checkpoint, usage }`。回复可以是表示拒绝或失败的响应。
-
-当请求明确指定偏好`text/event-stream`时，`assistant.handle`会选择SSE作为结果。否则，它将返回JSON。明确的`stream`选项会覆盖协商结果。数据流会输出`progress`，随后是`reply`或`error`。每个`progress`事件都包含一个JSON对象，该对象包含字符串`stage`以及可选的字符串`detail`，例如`{"stage":"interpret"}`。如果不存在详细信息，则自定义SSE客户端应继续解码JSON。请先升级服务器。新客户端需要JSON，而旧服务器则拒绝接受纯文本形式的进度信息。如果在收到进度信息之前就拒绝请求，那么客户端将保持其HTTP状态，并且仍然保留JSON内容。
+自定义请求体应在处理程序中验证输入并将消息传给 `agent.run`。自定义回复使用 [带类型的输出](structured.md)，标准 JSON 端点使用 `agent.handle(request, { context })`。
 
 ### 转换助手错误
 

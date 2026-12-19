@@ -6,7 +6,7 @@ title: Getting Started
 
 Choose **Playground** above to run TypeScript or Python in your browser. Start with **Mock model**. No installation or API key is needed. Python downloads its runtime on first use. Switching SDKs or demos starts a new conversation.
 
-Try **Restaurant** to check availability, **Inventory** to look up stock, or **Shared** to compare tools with the same permissions. **Walkthrough** stops before saving. Open **Inspector** to see tool calls and review decisions. Switch from **Chat** to **MCP** to inspect public inputs and outputs without calling a model or tool. Select **Server setup** to see how the server receives the tools. Return to **Chat** to resume your conversation and draft.
+Try **Restaurant** to check availability, **Inventory** to look up stock, or **Shared** to compare tools with the same permissions. Choose **Walkthrough** → **Preview** to see stock drop from 12 bottles to 11 in the preview. **Reserve** asks for confirmation without saving the change. On desktop, drag the dividers or focus them and use the arrow keys. Press Enter to reset a divider. Open **Inspector** to see tool calls and review decisions. Switch from **Chat** to **MCP** to inspect public inputs and outputs without calling a model or tool. Select **Server setup** to see how the server receives the tools. Return to **Chat** to resume your conversation and draft.
 
 OpenRouter and Vercel AI Gateway send the conversation and tool results directly to the provider and may incur multiple charges per message. Use sample data and a temporary key with a spending limit.
 
@@ -17,7 +17,7 @@ Ask “A table for four tonight?” in chat and over MCP. Both call the same loo
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach c852d5b6b16d50130dcbdbfd4deef2a5350f547e
+git checkout --detach b2cd0370bc8f2565cf1fe84f128f35be3dde54b9
 ```
 
 Run from the repository root.

@@ -1,6 +1,6 @@
 ---
 title: "Enregistrer des fonctions typées"
-sourceRevision: 8d9695cc5add01f0a130911c3e0c231bf18781e26699e976cd4b2ee9c2e6f6e6
+sourceRevision: deb761ee80419a1d375f8f49e7ae23896f345924c1c8be7069d25cf6fe021901
 ---
 
 ## Rechercher des tables disponibles
@@ -15,29 +15,47 @@ def tables(guests: int) -> list[str]:
     return venue.find_tables(guests)
 ```
 
+Utilisez une seule liste pour tous les rôles, par exemple `tools=[tables, edit, update]`. Les fonctions ordinaires sont des lectures. Si vous migrez une liste d’écritures ou de brouillons, marquez chaque fonction avec `@tool(kind=ToolKind.ACTION)` ou `@tool(kind=ToolKind.PROPOSAL)` avant de l’enregistrer.
+
 Passez `tools=[tables]` à `Agent` ou [exposez la même recherche via MCP](mcp.md). La docstring décrit la recherche, les types des paramètres définissent les entrées et le type de retour définit le résultat public. N’enregistrez que les fonctions auxquelles l’appelant a accès. Les noms doivent être uniques.
+
+## Dates dans les outils portables
+
+Utilisez la même date ISO précise pour le chat et MCP. Pour « demain », passez à chaque tour la date d’activité de l’établissement sélectionné à partir de l’état de confiance de l’application.
+
+```python
+result = await thread.run(
+    "How many bookings tomorrow?",
+    instructions="Business date: 2026-12-19 (Saturday). Weeks start Monday.",
+)
+```
+
+La recherche attendue est `2026-12-20`. Une annotation `str` ne valide pas les dates à elle seule. Vérifiez la valeur ISO et les règles métier dans l’application. À la reprise d’une lecture, fournissez à nouveau la date d’activité initiale, même après minuit. Pour une modification, indiquez la date précise dans l’aperçu.
 
 ## Prévisualiser une modification
 
 Utilisez la même fonction d’aperçu pour un devis et pour une approbation. L’action déclare les entrées. Le paramètre `context`, à passer uniquement par mot-clé, reçoit les services privés de l’hôte. Réservez ce nom aux données de confiance. Avant la mise à niveau, renommez tout paramètre métier existant appelé `context` qui se passe uniquement par mot-clé.
 
 ```python
-from agent_inside import Agent, action
+from agent_inside import Agent, ToolKind, tool
 
 def quote(guests, *, context):
     return context.booking.preview(guests)
 
-@action(preview=quote, preview_enabled=lambda ctx: ctx.can_view)
+@tool(kind=ToolKind.ACTION, enabled=lambda ctx: ctx.can_edit, preview=quote)
 def update(guests: int, *, context, expected_version):
     """Change the number of guests."""
     return context.booking.commit(guests, expected_version, context.operation_id)
 
 def build_agent(model, approve):
-    return Agent(model, actions=[update], contract_version="1", approve=approve,
-                 enabled=lambda name, ctx: ctx.can_edit if name == "update" else ctx.can_view)
+    return Agent(model, tools=[update], contract_version="1", approve=approve)
 ```
 
-Pour « Combien coûteraient quatre places ? », appelez `await agent.run(question, context=ctx)`. La lecture disponible, `preview_update`, renvoie un résumé, les modifications et les avertissements éventuels. Elle ne peut pas consommer d’approbation. La fonction d’aperçu doit être sans effet de bord et ne renvoyer que les champs publics et une révision privée. Omettez `preview_enabled` pour garder tout l’aperçu privé.
+Pour « Combien coûteraient quatre places ? », appelez `await agent.run(question, context=ctx)`. Le chat propose `preview_update` sous le contrôle d’accès de l’action. Cette lecture renvoie un résumé, les modifications et les avertissements éventuels. La révision reste privée. Un devis ne crée pas d’approbation en attente. L’aperçu doit rester sans effet de bord et sans pagination. Renvoyez directement le contenu à afficher. Un aperçu public ne peut pas utiliser `to_model_output`, car cela modifierait le devis sans changer l’affichage de l’approbation.
+
+La lecture du chat hérite du contrôle d’accès de l’action. Ne renvoyez que les champs visibles par l’appelant et le modèle. Pour une estimation indépendante, définissez une lecture avec son propre contrôle d’accès et partagez la fonction de tarification avec l’action. Le chat limite les noms automatiques à 64 caractères et refuse les doublons.
+
+L’autorisation d’appliquer la modification est distincte. Utilisez `@tool(kind=ToolKind.READ, enabled=...)`, `@tool(kind=ToolKind.ACTION, enabled=...)` ou `@tool(kind=ToolKind.PROPOSAL, enabled=...)` pour les contrôles applicatifs. Passez un booléen ou un prédicat synchrone ou asynchrone recevant le contexte privé. Les fonctions ordinaires restent disponibles. Si les outils disponibles changent, créez un nouveau fil. Modifiez la portée du fil lorsque les mêmes outils exposent des enregistrements différents.
 
 Pour « Passez à trois places », ajoutez `operation=ctx.operation_id` et `journal=ctx.journal`. C’est seulement alors que l’action versionnée peut être proposée. L’hôte vérifie à nouveau le propriétaire, la version et l’idempotence dans la même transaction. Voir [Approbation et reprise](confirmation.md) et [Actions MCP](mcp.md#offer-a-change).
 
@@ -101,29 +119,30 @@ Comparez les [recherches de stock](examples.md#inspect-a-lookup) dans le Playgro
 Si votre fonction renvoie des champs privés, appliquez une projection au résultat avant de le valider, de le paginer ou de le communiquer au chat et à MCP. L’annotation de retour de la projection décrit le résultat public.
 
 ```python
-from agent_inside import read
+from agent_inside import ToolKind, tool
 
 def public_names(rows) -> list[str]:
     return [row["name"] for row in rows]
 
-@read(to_model_output=public_names, paginate=True)
+@tool(kind=ToolKind.READ, to_model_output=public_names, paginate=True)
 def inventory(*, context):
     """List wines in the current shop."""
     return context.shop.inventory()
 ```
 
-Dans votre application, un appel à `inventory` renvoie toujours les lignes d’origine. Avec la pagination, un premier résultat de petite taille reste inchangé. Pour un résultat plus volumineux, récupérez les extraits de texte JSON via `nextCursor` avec les mêmes filtres. Si `restarted` est vrai, supprimez les extraits précédents. Une page seule ne permet pas de déterminer le total. Chaque appel vérifie à nouveau les droits et lit les données actuelles. Pour un curseur natif, omettez `paginate`. Une action peut sélectionner une chaîne publique pour le reçu avec `@action(to_model_output=...)`. Si l’action utilise une projection, une fois l’opération terminée, `journal.reconcile` doit renvoyer sous `text` le reçu brut de même structure. Les deux chemins appliquent la même projection. Sans projection, le rapprochement doit renvoyer du texte public.
+Dans votre application, un appel à `inventory` renvoie toujours les lignes d’origine. Avec la pagination, un premier résultat de petite taille reste inchangé. Pour un résultat plus volumineux, récupérez les extraits de texte JSON via `nextCursor` avec les mêmes filtres. Si `restarted` est vrai, supprimez les extraits précédents. Une page seule ne permet pas de déterminer le total. Chaque appel vérifie à nouveau les droits et lit les données actuelles. Pour un curseur natif, omettez `paginate`. Une action peut sélectionner une chaîne publique pour le reçu avec `@tool(kind=ToolKind.ACTION, to_model_output=...)`. Si l’action utilise une projection, une fois l’opération terminée, `journal.reconcile` doit renvoyer sous `text` le reçu brut de même structure. Les deux chemins appliquent la même projection. Sans projection, le rapprochement doit renvoyer du texte public.
 
 ## Préparer une modification
 
 ```python
-from agent_inside import Agent
+from agent_inside import Agent, ToolKind, tool
 
+@tool(kind=ToolKind.PROPOSAL)
 def edit(guests: int):
     """Propose a party size for the user to review."""
 
 def draft_agent(model):
-    return Agent(model, proposals=[edit])
+    return Agent(model, tools=[edit])
 ```
 
 Après examen, la proposition est disponible dans `result.proposal` avec `name` et `args`. La fonction décrit le formulaire et n’est jamais exécutée. Affichez le brouillon dans votre application. L’écriture exige toujours sa propre autorisation et sa propre approbation.

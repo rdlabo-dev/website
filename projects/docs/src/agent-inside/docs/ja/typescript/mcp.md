@@ -1,6 +1,6 @@
 ---
 title: "チャットと MCP で読み取りを共有する"
-sourceRevision: 2b10b85ef7bc72baa4615cc9054f2adec9e655196ee9325ca6db0ec8c2735722
+sourceRevision: d17ac86ca279df19277c6a9fbe8b11b769548d1f6ef84a1adb90bded8630d802
 ---
 
 アプリ内チャットと同じツールで、外部アシスタントからも空席を検索できます。モデルはアシスタント側が用意します。[MCP パッケージ](../../sdk/typescript/mcp/README.md)を使って Streamable HTTP を提供します。
@@ -18,18 +18,14 @@ import { createMcpServer } from '@agent-inside/mcp';
 
 const mcp = createMcpServer({ name: 'restaurant', version: '1.0.0', tools });
 app.all('/mcp', requireMcpAuth, (c) => {
-  const user = c.get('principal');
-  return mcp.handle(c.req.raw, {
-    context: {},
-    allowedTools: user.canViewTables ? ['tables'] : [],
-  });
+  return mcp.handle(c.req.raw, { context: c.get('principal') });
 });
 ```
 
-あなたのミドルウェアが、認証されたユーザーを提供します。このルックアップを [呼び出し元の店舗](../../sdk/typescript/mcp/README.md#supply-a-service-per-request) にバインドしてください。
+最初の検索では公開店舗 1 件に `enabled: true` を使います。非公開のテーブルを扱う場合は共有ツールに `enabled: (user: VenueUser) => user.canViewTables` を設定し、チャットと MCP の両方に認証済みユーザーを渡します。検索を[呼び出し元の店舗](../../sdk/typescript/mcp/README.md#supply-a-service-per-request)に紐付けます。
 
-[共有カタログ](tools.md#share-a-catalog-across-requests)については、`tables.read`を`definePermissions`で宣言してください。既存のセッションや、Coreの`AgentAuth`での権限確認機能を利用して、チャットを行ってください。MCPの中間処理では、ツールの名前を一覧で表示するのではなく、同じ検索結果を`mcp.handle(request, { context, permissions })`に渡します。サービス内で、場所の所有権に関するチェックを行ってください。オプションの[Auth パッケージ](../../sdk/typescript/auth/README.md#share-one-policy-across-chat-and-mcp)は、個人用のトークンを処理することができます。また、OAuthも利用可能です。
+チャットと MCP で同じ `enabled` 述語を使います。ミドルウェアから信頼できるコンテキストを渡し、店舗の所有権はサービスで確認します。Bearer トークンの場合、呼び出し元のコンテキストを構築する際に[有効な OAuth スコープを適用](../../sdk/typescript/auth/README.md#define-your-policy)します。
 
 ## 呼び出し元が参照できる範囲を確認する
 
-空のグロースポイントは、ツールが発見されるのを防ぎ、直接の呼び出しも阻止します。公開されているフィールドのみを返します。見積もりには実行とは別に [プレビュー権限](tools.md#ask-what-would-change) を許可します。MCP上での保護された書き込みの場合、[ホストは、承認を集めて、それを受け入れなければなりません。](../../sdk/typescript/mcp/README.md#host-approval)が必要です。
+無効なツールは検出されず、直接呼び出すこともできません。公開可能なフィールドだけを返します。見積もりには実行権限とは別に[プレビューのアクセス権](tools.md#ask-what-would-change)を付与します。MCP 経由の保護された書き込みでは[ホストが承認を取得して消費する必要があります](../../sdk/typescript/mcp/README.md#host-approval)。

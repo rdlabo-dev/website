@@ -1,6 +1,6 @@
 ---
 title: "型付き関数を登録する"
-sourceRevision: 8d9695cc5add01f0a130911c3e0c231bf18781e26699e976cd4b2ee9c2e6f6e6
+sourceRevision: deb761ee80419a1d375f8f49e7ae23896f345924c1c8be7069d25cf6fe021901
 ---
 
 ## 空席を検索する
@@ -15,29 +15,47 @@ def tables(guests: int) -> list[str]:
     return venue.find_tables(guests)
 ```
 
+`tools=[tables, edit, update]` のように全役割で 1 つのリストを使います。通常の関数は読み取りです。既存の書き込みや下書きのリストを移行する場合は登録前に各関数に `@tool(kind=ToolKind.ACTION)` または `@tool(kind=ToolKind.PROPOSAL)` を付けます。
+
 `tools=[tables]` を `Agent` に渡すか、[同じ検索を MCP で提供します](mcp.md)。docstring で検索内容を説明し、引数の型で入力、戻り値の型で公開用の結果を定義します。呼び出し元が利用できる関数だけを登録してください。関数名は一意にします。
+
+## 移植可能なツールでの日付
+
+チャットと MCP には同じ具体的な ISO 日付を使います。「明日」を扱うには、選択された店舗の営業日を信頼できるアプリの状態から毎ターン渡します。
+
+```python
+result = await thread.run(
+    "How many bookings tomorrow?",
+    instructions="Business date: 2026-12-19 (Saturday). Weeks start Monday.",
+)
+```
+
+期待する検索日は `2026-12-20` です。`str` の型注釈だけでは日付を検証できません。アプリで ISO 値と業務ルールを確認します。読み取りの復旧では日付が変わっていても元の実行時の営業日を再度渡します。変更ならプレビューに具体的な日付を表示します。
 
 ## 変更をプレビューする
 
 見積もりと承認で同じプレビュー関数を使います。入力はアクションで宣言します。キーワード専用引数 `context` はホストから非公開のサービスを受け取ります。この名前は信頼できるデータ専用です。業務用のキーワード専用引数に `context` という名前を使っている場合は、アップグレード前に変更してください。
 
 ```python
-from agent_inside import Agent, action
+from agent_inside import Agent, ToolKind, tool
 
 def quote(guests, *, context):
     return context.booking.preview(guests)
 
-@action(preview=quote, preview_enabled=lambda ctx: ctx.can_view)
+@tool(kind=ToolKind.ACTION, enabled=lambda ctx: ctx.can_edit, preview=quote)
 def update(guests: int, *, context, expected_version):
     """Change the number of guests."""
     return context.booking.commit(guests, expected_version, context.operation_id)
 
 def build_agent(model, approve):
-    return Agent(model, actions=[update], contract_version="1", approve=approve,
-                 enabled=lambda name, ctx: ctx.can_edit if name == "update" else ctx.can_view)
+    return Agent(model, tools=[update], contract_version="1", approve=approve)
 ```
 
-「4 人ならいくら？」という質問には `await agent.run(question, context=ctx)` を呼び出します。利用できる読み取りは `preview_update` で、概要、変更内容、必要に応じて警告を返します。承認を消費することはできません。プレビュー関数には副作用があってはならず、公開フィールドと非公開のリビジョンだけを返す必要があります。プレビュー全体を非公開にするには `preview_enabled` を省略します。
+「4 人だといくら？」には `await agent.run(question, context=ctx)` を呼び出します。チャットではアクションのアクセスチェックに従って `preview_update` を提供します。概要、変更内容、任意の警告が返り、リビジョンは非公開です。見積もりでは保留中の承認は作成されません。プレビューには副作用やページ分割を持たせず、表示内容を直接返します。公開プレビューに `to_model_output` を使うと承認画面を変えずに見積もりだけが変わるため、使用できません。
+
+チャットでの読み取りにはアクションのアクセスチェックが適用されます。呼び出し元とモデルが参照してよいフィールドのみ返します。独立した見積もりには専用のアクセスチェックを持つ読み取りを定義し、料金計算関数をアクションと共有します。チャットでは自動生成名は 64 文字までで、重複は拒否されます。
+
+変更を適用する権限は別です。アプリのチェックには `@tool(kind=ToolKind.READ, enabled=...)`、`@tool(kind=ToolKind.ACTION, enabled=...)`、`@tool(kind=ToolKind.PROPOSAL, enabled=...)` を使います。真偽値または非公開コンテキストを受け取る同期・非同期の述語を渡します。通常の関数は引き続き利用できます。使用可能なツールが変わる場合は新しいスレッドが必要です。同じツールで別のレコードを公開する場合はスレッドのスコープを変更します。
 
 「3 人に変更して」という依頼には `operation=ctx.operation_id` と `journal=ctx.journal` も渡します。この場合に限りバージョン付きアクションを提供できます。ホストは同一トランザクション内で所有者、バージョン、冪等性を再確認します。[承認と復旧](confirmation.md)と [MCP のアクション](mcp.md#offer-a-change)を参照してください。
 
@@ -101,29 +119,30 @@ Playground で[在庫検索](examples.md#inspect-a-lookup)の結果を比較し�
 既存の関数が非公開フィールドを返す場合は、検証、ページ分割、チャットや MCP への公開の前に、結果から公開する部分を抽出します。抽出関数の戻り値の型注釈で公開用の結果を定義します。
 
 ```python
-from agent_inside import read
+from agent_inside import ToolKind, tool
 
 def public_names(rows) -> list[str]:
     return [row["name"] for row in rows]
 
-@read(to_model_output=public_names, paginate=True)
+@tool(kind=ToolKind.READ, to_model_output=public_names, paginate=True)
 def inventory(*, context):
     """List wines in the current shop."""
     return context.shop.inventory()
 ```
 
-アプリから直接 `inventory` を呼び出した場合は引き続き元の行が返ります。ページ分割を有効にしても、初回の結果が小さければそのまま返ります。大きい場合は同じフィルターと `nextCursor` を使って JSON テキストの断片を集めます。`restarted` が真なら、それまでの断片を破棄してください。1 ページだけでは総数を確定できません。呼び出しごとにアクセス権を再確認し、最新のデータを読み取ります。独自のカーソルを使う場合は `paginate` を省略します。アクションでは `@action(to_model_output=...)` で公開する処理結果の文字列を選択できます。この抽出を行うアクションでは、完了時に `journal.reconcile` からも同じ形式の抽出前の処理結果を `text` に入れて返してください。どちらの経路でも同じ抽出処理を適用します。抽出処理を指定しない場合、照合時には公開可能なテキストを返す必要があります。
+アプリで `inventory` を直接呼ぶと引き続き元の行が返ります。ページ分割を有効にしても最初の結果が小さければ変わりません。大きい場合は同じフィルターと `nextCursor` で JSON テキストの抜粋を集めます。`restarted` が真なら古い抜粋を破棄します。1 ページだけでは合計を確定できません。呼び出しごとにアクセスを再確認し、最新データを読みます。独自カーソルには `paginate` を省きます。アクションには `@tool(kind=ToolKind.ACTION, to_model_output=...)` で公開用の受領文字列を指定できます。出力を変換するアクションでは、完了時の `journal.reconcile` から同じ形式の未加工の受領データを `text` に入れて返します。両経路に同じ変換が適用されます。変換がない場合は照合で公開可能なテキストを返します。
 
 ## 変更の下書きを作成する
 
 ```python
-from agent_inside import Agent
+from agent_inside import Agent, ToolKind, tool
 
+@tool(kind=ToolKind.PROPOSAL)
 def edit(guests: int):
     """Propose a party size for the user to review."""
 
 def draft_agent(model):
-    return Agent(model, proposals=[edit])
+    return Agent(model, tools=[edit])
 ```
 
 レビュー済みの提案は `name` と `args` を含む `result.proposal` として返ります。関数はフォームを定義するだけで、実行されることはありません。アプリ内で下書きを表示してください。書き込みには別途、認可と承認が必要です。

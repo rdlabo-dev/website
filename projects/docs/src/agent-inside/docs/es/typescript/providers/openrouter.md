@@ -1,6 +1,6 @@
 ---
 title: "OpenRouter"
-sourceRevision: 9df020ce9c6726b46c9514e5888bc0dbd608a7bdf42da9ead38d0b699cad5f41
+sourceRevision: 0ecfcead85166b83f63ca22ed7abcb3f1f8c4eaa0fddfda388c4bd7dc3dab4e8
 ---
 
 En la [consulta de mesas](../README.md#ask-about-a-table), el adaptador directo puede encargarse de la generación y la revisión. Usa la configuración siguiente para delegar las decisiones en un modelo independiente.
@@ -9,7 +9,7 @@ El [proveedor de AI SDK](https://github.com/OpenRouterTeam/ai-sdk-provider) se e
 
 El ejemplo directo utiliza `OPENROUTER_API_KEY` y `OPENROUTER_MODEL` en el servidor, y envía solicitudes pagadas. El registro `turn.usage` se encuentra dentro del bucle, con el fin de analizar cada turno.
 
-Para el ajuste predeterminado AI SDK, los niveles de calidad por defecto son `openai/gpt-4o-mini`, `openai/gpt-4o` y `openai/gpt-5`. Jev tiene en cuenta la pregunta y las acciones realizadas recientemente. Cada llamada devuelve información sobre su propio uso, incluyendo las verificaciones que se realizan antes de la ejecución y la entrega del resultado.
+Para el ajuste predeterminado AI SDK, los niveles de calidad por defecto son `openai/gpt-6-luna`, `openai/gpt-6.1-terra` y `openai/gpt-6.3-astra`. Jev tiene en cuenta la pregunta y las acciones realizadas recientemente. Cada llamada devuelve información sobre su propio uso, incluyendo las verificaciones que se realizan antes de la ejecución y la entrega del resultado.
 
 Para usar credenciales, plazos o endpoints personalizados, crea la conexión con tus propios clientes.
 

@@ -1,6 +1,6 @@
 ---
 title: "在聊天和 MCP 之间共享查询"
-sourceRevision: 2b10b85ef7bc72baa4615cc9054f2adec9e655196ee9325ca6db0ec8c2735722
+sourceRevision: d17ac86ca279df19277c6a9fbe8b11b769548d1f6ef84a1adb90bded8630d802
 ---
 
 让外部助手与应用内聊天使用同一个工具查询空位。外部助手提供模型。使用 [MCP 包](../../sdk/typescript/mcp/README.md) 提供 Streamable HTTP 服务。
@@ -18,18 +18,14 @@ import { createMcpServer } from '@agent-inside/mcp';
 
 const mcp = createMcpServer({ name: 'restaurant', version: '1.0.0', tools });
 app.all('/mcp', requireMcpAuth, (c) => {
-  const user = c.get('principal');
-  return mcp.handle(c.req.raw, {
-    context: {},
-    allowedTools: user.canViewTables ? ['tables'] : [],
-  });
+  return mcp.handle(c.req.raw, { context: c.get('principal') });
 });
 ```
 
-中间件提供已认证的用户。将查询绑定到[调用者所属餐厅](../../sdk/typescript/mcp/README.md#supply-a-service-per-request)。
+首次查询使用 `enabled: true` 查询一个公开场所。对于私有餐桌，在共享工具上设置 `enabled: (user: VenueUser) => user.canViewTables`，并向聊天和 MCP 传入已认证用户。将查询绑定到 [调用者所在场所](../../sdk/typescript/mcp/README.md#supply-a-service-per-request)。
 
-对于 [共享目录](tools.md#share-a-catalog-across-requests)，使用 `definePermissions` 来声明 `tables.read`。在 Core 的 `AgentAuth` 中，利用现有的会话和权限查询功能来进行聊天操作。在 MCP 的中间件中，将相同的查询结果传递给 `mcp.handle(request, { context, permissions })`，而不是列出各种工具的名称。在服务中仍然需要保留场地所有权相关的检查功能。可选的 [认证包](../../sdk/typescript/auth/README.md#share-one-policy-across-chat-and-mcp) 可以处理个人令牌或 OAuth 的相关操作。
+聊天和 MCP 使用相同的 `enabled` 谓词。传入中间件提供的可信上下文，并在服务中保留场所归属检查。使用持有者令牌时，请在构建调用者上下文时 [应用实际生效的 OAuth 作用域](../../sdk/typescript/auth/README.md#define-your-policy)。
 
 ## 检查调用者可见的内容
 
-权限为空时，工具既不会出现在发现结果中，也无法直接调用。只返回公开字段。报价时，单独授予 [预览权限](tools.md#ask-what-would-change)，与执行权限分开。通过 MCP 执行受保护的写入时，[宿主必须获取并使用审批凭据](../../sdk/typescript/mcp/README.md#host-approval)。
+已禁用的工具无法被发现或直接调用。仅返回公开字段。报价时，请单独授予 [预览权限](tools.md#ask-what-would-change)，不与执行权限混用。通过 MCP 执行受保护写入时，[宿主必须自行收集并消耗批准记录](../../sdk/typescript/mcp/README.md#host-approval)。

@@ -1,13 +1,13 @@
 ---
 title: Erste Schritte
-sourceRevision: da32884cd330b6cddf0337142aee5c34dc4ea3ca1a22f2985c37fd0ac3091770
+sourceRevision: 490a3cd8ae7c9ecd8bcb2b04b290a85f64e860a5f69095cf46f84d9bbca4775b
 ---
 
 ## Playground
 
 Öffnen Sie oben **Playground**, um TypeScript oder Python im Browser auszuprobieren. Mit **Mock model** benötigen Sie weder eine Installation noch einen API-Schlüssel. Python lädt die Laufzeitumgebung beim ersten Start herunter. Beim Wechsel des SDK oder der Demo beginnt ein neues Gespräch.
 
-Prüfen Sie freie Tische mit **Restaurant**, fragen Sie Bestände mit **Inventory** ab oder vergleichen Sie Werkzeuge mit denselben Berechtigungen in **Shared**. **Walkthrough** hält vor dem Speichern an. **Inspector** zeigt Werkzeugaufrufe und Prüfentscheidungen. Wechseln Sie von **Chat** zu **MCP**, um öffentliche Ein- und Ausgaben ohne Modell- oder Werkzeugaufrufe zu prüfen. **Serverkonfiguration** zeigt, wie der Server die Werkzeuge erhält. In **Chat** finden Sie das Gespräch und Ihren Entwurf wieder.
+Prüfen Sie freie Tische mit **Restaurant**, fragen Sie Bestände mit **Inventory** ab oder vergleichen Sie Werkzeuge mit denselben Berechtigungen in **Shared**. Wählen Sie **Walkthrough** → **Vorschau**, um zu sehen, wie der Bestand von 12 auf 11 Flaschen sinken würde. **Reservieren** fordert eine Bestätigung an, ohne die Änderung zu speichern. Am Desktop ziehen Sie die Trennlinien oder fokussieren sie und verwenden die Pfeiltasten. Mit der Eingabetaste setzen Sie die jeweilige Trennlinie zurück. **Inspector** zeigt Werkzeugaufrufe und Prüfentscheidungen. Wechseln Sie von **Chat** zu **MCP**, um öffentliche Ein- und Ausgaben ohne Modell- oder Werkzeugaufrufe zu prüfen. **Serverkonfiguration** zeigt, wie der Server die Werkzeuge erhält. In **Chat** finden Sie das Gespräch und Ihren Entwurf wieder.
 
 Bei OpenRouter und Vercel AI Gateway werden Gespräch und Ergebnisse direkt an den Anbieter gesendet. Eine Nachricht kann mehrere kostenpflichtige Aufrufe auslösen. Verwenden Sie Beispieldaten und einen temporären Schlüssel mit Ausgabenlimit.
 
@@ -18,7 +18,7 @@ Fragen Sie im Chat und über MCP nach einem Tisch für vier Personen heute Abend
 ```sh
 git clone https://github.com/rdlabo-dev/agent-inside.git
 cd agent-inside
-git checkout --detach c852d5b6b16d50130dcbdbfd4deef2a5350f547e
+git checkout --detach b2cd0370bc8f2565cf1fe84f128f35be3dde54b9
 ```
 
 Führen Sie die Befehle im Stammverzeichnis des Repositorys aus.

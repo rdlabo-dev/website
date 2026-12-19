@@ -1,6 +1,6 @@
 ---
 title: "Vercel AI Gateway"
-sourceRevision: afb491f5541ab80acc7e074b6a7cc0da5ce50552b12c4f04629fb0173d8e8f17
+sourceRevision: 86618336cf34c96576cf314048d813e5fe43537a1dd90958d72ac39bafbdc7e6
 ---
 
 Conservez `tools` de la [recherche de tables](../README.md#ask-about-a-table). Utilisez le point d’entrée AI SDK pour transmettre la conversation via votre passerelle.
@@ -26,6 +26,6 @@ console.log(turn.text, turn.usage.totalTokens, turn.usage.cost);
 
 Pour un serveur, remplacez l’établissement de démonstration par une lecture limitée aux droits de l’utilisateur. [Associez le stockage des threads](../conversations.md#continue-a-thread) au même utilisateur et locataire avant de reprendre sur toutes les requêtes.
 
-Le préréglage envoie la classification et l'examen à `typesafe-ai/jev` par [API des décisions de Vercel](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions). AI SDK 6 gère les appels de génération et d'outil. Les niveaux par défaut sont `openai/gpt-4.1-mini`, `openai/gpt-4.1` et `openai/gpt-5`. Surpasser un niveau avec `aiSdk(provider, { routine: 'openai/gpt-4.1' })`.
+Le préréglage envoie la classification et l'examen à `typesafe-ai/jev` par [API des décisions de Vercel](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions). AI SDK 6 gère les appels de génération et d'outil. Les niveaux par défaut sont `openai/gpt-6-luna`, `openai/gpt-6.1-terra` et `openai/gpt-6.3-astra`. Surpasser un niveau avec `aiSdk(provider, { routine: 'openai/gpt-6.1-terra' })`.
 
 Les frais de la passerelle signalé incluent les décisions et les générations. Si aucun frais n'est disponible et qu'aucune [taux](../usage.md#usage-and-cost) correspondante n'a été fournie, le coût de l'ensemble du tour est `null`.

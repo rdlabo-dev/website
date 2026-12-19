@@ -1,29 +1,27 @@
 ---
 title: "Connecter un assistant à l’application du restaurant"
-sourceRevision: 9f03a647d7a31c26d7e1ce3e551a3c7cd19948ee372f2ae2e717aefc2e2a9579
+sourceRevision: ea0597876d37943e6f6a28ddd8d4a63777e3cd810557df26db8621c2293012b3
 ---
 
 Un responsable consulte le stock de vin dans le chat, sur un écran ou via un client MCP. Pour un même restaurant, les trois canaux doivent renvoyer la même quantité. Partagez la fonction de recherche et laissez [l’écran](screen.md) déterminer la présentation.
 
 ## Tester l’intégration en local
 
-Exécutez `npm ci` et `npm run example:shared` dans ce dépôt. Le [exemple de chat et de MCP](../../examples/typescript/shared.mjs) utilise un [outil d'inventaire autorisé](../../examples/typescript/support/staff-tools.mjs) pour les deux points d'entrée. Les deux clients retournent le nombre pour le même UGS.
+Exécutez `npm ci` et `npm run example:shared` dans ce dépôt. L’[exemple de chat et MCP](../../examples/typescript/shared.mjs) utilise un [outil de stock](../../examples/typescript/support/staff-tools.mjs) pour les deux points d'entrée. Les deux clients renvoient le nombre correspondant au même SKU.
 
-Pour un écran personnalisé, [inventoryScreen](../../examples/typescript/screen.mjs) utilise la même recherche. `draftReply` fournit des instructions de rédaction sans changer les données renvoyées à MCP. Utilisez un fournisseur structuré comme [Workers AI](providers/cloudflare.md). Le système de chat hors ligne utilise des modèles AI SDK et ne peut pas exécuter ce gestionnaire d'écran.
+Pour un écran personnalisé, [inventoryScreen](../../examples/typescript/screen.mjs) utilise la même recherche. L'écran élabore sa réponse à partir des mêmes champs validés que ceux que MCP renvoie. L'exemple utilise [Workers AI](providers/cloudflare.md).
 
 ```js
 import { workersProvider } from '@agent-inside/core/cloudflare';
 import { inventoryScreen } from './examples/typescript/screen.mjs';
-import { Permission } from './examples/typescript/support/staff-tools.mjs';
 
-// Appelé après l'authentification.
+// Called after authentication. Bind inventory to the authorized tenant.
 export function handleScreen(request, env, session) {
   const provider = workersProvider(env.AI, env.GATEWAY_ID);
-  const screen = inventoryScreen(provider, () => ({
-    context: { inventory: session.inventory },
-    permissions: session.canReadStock ? [Permission.Read] : [],
-  }));
-  return screen.handle(request);
+  const screen = inventoryScreen(provider);
+  return screen.handle(request, {
+    context: { inventory: session.inventory, canReadInventory: session.canReadStock },
+  });
 }
 ```
 
@@ -38,6 +36,6 @@ Un gestionnaire de restaurant demande combien de bouteilles ont été commandée
 3. **L'outil de commande applique les règles de l'application restaurant pour les quantités et les résultats de la commande précédente. Une réponse précédente ne peut à elle seule établir le nombre d'aujourd'hui.
 4. **Livraison et compte.** Core gère le contexte du modèle, vérifie les réponses rédigées, enregistre l'utilisation et gère JSON ou la livraison en streaming. L'application restaurant possède un stockage crypté des transcriptions, la période de facturation et l'interface utilisateur finale.
 
-L'application restaurant utilise [requêtes personnalisées](screen.md#custom-requests) parce qu'une réservation sélectionnée et une carte d'action ont une signification spécifique à l'application. Pour une conversation qui n'a besoin que de texte et d'historique de conversation, commencez par la [serveur d'inventaire](../../examples/typescript/server.mjs).
+Pour une réservation sélectionnée, consultez les [propositions d’écran](screen.md#custom-requests).
 
 Cet exemple décrit les chemins d’exécution du code. La [visite guidée du Playground](examples.md#inspect-a-correction) présente une correction prédéfinie et ne permet pas de prédire la précision de l’évaluation en conditions réelles.

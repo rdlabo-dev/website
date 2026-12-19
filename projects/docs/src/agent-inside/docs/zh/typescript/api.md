@@ -1,98 +1,75 @@
 ---
 title: "Agent API"
-sourceRevision: c6eacd96d1993a28faf814b1bd86f1a0e89b4380966a3e76c6f849caed935f97
+sourceRevision: e46eb16730b685b51cae8e71a15206bce69f959956adf68c6a3089ef5f6910a7
 ---
 
-请先运行[首次对话示例](README.md#ask-about-a-table)。本页介绍如何注册工具、运行一轮对话并读取结果。
+可运行示例请参阅 [首次对话](README.md#ask-about-a-table)。签名和参数见 [Core 参考](reference/core/@agent-inside.core.md)，所有公开导入项见 [API 索引](reference.md)。本页说明如何注册工具、运行一个轮次并读取结果。
 
 ## 一次注册
 
-从 `@agent-inside/core` 导入 `createAgent`，用于直接连接，其中包括 [Chat Completions](providers/chat-completions.md)、自定义传输方式以及 Workers AI。此外，根对象还会导出 `AgentOptions`、`AuthenticatedAgentOptions` 和 `Provider` 这些类型。对于单个 [AI SDK 模型](providers/README.md#ai-sdk) 来说，可以保留根工厂，并将 `model: aiSdk(languageModel)` 作为参数传递。而对于托管工具或分层路由的情况，则需要传递 `model: aiSdk(provider, models)`。预设中包含了默认的层级结构。
+直接连接时从 `@agent-inside/core` 导入 `createAgent`，包括 [Chat Completions](providers/chat-completions.md)、自定义传输和 Workers AI。根模块还导出 `AgentOptions` 和 `Provider` 类型。仅使用一个 [AI SDK 模型](providers/README.md#ai-sdk) 时，保留根工厂并传入 `model: aiSdk(languageModel)`。使用托管工具或分层路由时传入 `model: aiSdk(provider, models)`。预设包含默认层级。
 
-对于没有使用`request`或`replies`的对话情况，可以使用`@agent-inside/core`中的`type InventoryAgent = AgentOf<typeof options>`来进行依赖注入。使用`satisfies`来检查配置值，而无需扩展工具名称或执行标志。对于自定义请求和受控回复，可以使用`typeof agent`或`ReturnType<typeof buildAgent>`来直接推断出类型。如果需要使用自定义的回复格式器，则将其结果类型提供给`createAgent<Reply>`。
+依赖注入请使用 `@agent-inside/core` 中的 `type InventoryAgent = AgentOf<typeof options>`。使用 `satisfies` 检查配置字面量，避免拓宽工具名称或执行标志的类型。
 
 `AgentInput`可以接受文本或[已排序的内容部分](client-input.md)。每次调用都会启动一个运行过程。一个线程会绑定到一个所有者，并负责处理相应的对话内容。`RunResult`则负责报告该运行过程的结果。
 
-一次运行指一次调用，包括单次调用或委派操作。一轮对话指在历史记录中一起保存的问题和回答。`StreamedRun` 提供 `RunEvent` 值。读取最后的 `event.result` 或等待 `stream.result`。服务端的 `AgentEvent` 观察者仅收到状态和计量信息。界面处理程序会收到单独的 `RequestContext`，其中的权限和服务仅适用于当前的 HTTP 请求。
+一次运行对应一次调用。一轮对话是一起保存到历史中的问题和回答。`StreamedRun` 公开 `RunEvent` 值。读取最终的 `event.result` 或等待 `stream.result`。服务器端 `AgentEvent` 观察者只收到状态和用量数据。对于界面，通过 `handle` 的第二个参数传入私有服务。
 
-在工具使用这些服务的位置，需要声明这些服务。例如，可以将其处理程序标注为`execute: ({ sku }, { context }: ToolContext<Inventory>) => context.count(sku)`。代理会从注册表中获取所需的上下文信息以及工具的名称。可以在执行时传递这些服务，或者通过授权机制来提供它们。请参阅[已输入的审批示例](invocation.mts)中的说明。
+在工具使用服务的位置声明服务。例如，将处理程序标注为 `execute: ({ sku }, { context }: ToolContext<Inventory>) => context.count(sku)`。智能体从注册表推断所需上下文和工具名称。运行时传入服务。参见 [带类型的审批示例](invocation.mts)。
 
-这两种方法都接受经过验证的[Fetch Request](http.md)作为第一个参数。对于[输入屏幕请求](screen.md)，需要为`createAgent`提供`request: { schema, prepare }`。这个过程包括验证、准备以及结果的交付。普通的文本处理工具可以直接返回`turn.toResponse()`。而完成的[结构化的结果](invocation.md#get-a-typed-result)则需要使用序列化器来处理。
+两个方法也都接受已验证身份的 [Fetch 请求](http.md) 作为首个参数。在应用中验证 [自定义请求体](screen.md)。普通文本智能体可直接返回 `turn.toResponse()`。已完成的 [结构化结果](invocation.md#get-a-typed-result) 需要序列化函数。
 
 ### 模型审核
 
-保留默认配置即可进行完整审核。若以读取为主，可在创建直连、AI SDK 或结构化智能体时设置 `review`，以减少模型调用次数。
-
-```ts
-const agent = createAgent({ model, tools, review: 'writes' });
-```
-
-| 模式 | 评论者所检查的内容 |
-| --- | --- |
-| `all`（默认设置） | 查找、操作、回复以及对话摘要 |
-| `writes` | 除了已知的查询或内置回复之外的其他操作，以及对话的摘要。 |
-| `off` | 没什么，包括对话的摘要。 |
-
-如果跳过审核流程，那么不准确的回复仍有可能被发送给用户。仅仅有完成的回复并不能证明预订已经成功。因此，需要借助应用程序的执行记录来进行验证。无论采用哪种模式，分类、限制、授权、需要人工审批、模式验证以及预算限制等规则仍然适用。
+Core 审核拟议操作、回答和对话摘要。请通过应用的执行记录确认预订。授权、必要的人工审批、模式验证和预算限制各自独立生效。
 
 ## 创建智能体
 
-从 `createAgent({ model, tools })` 开始，进行 [直接连接](providers/README.md) 操作。将每个操作名称映射为 [工具](conversations.md#actions-and-existing-tools)。添加 `storage` 以保存对话记录。只需创建一次代理程序，然后在每次运行时都将其与当前调用者绑定在一起。
+对于 [直接连接](providers/README.md)，请先用 `createAgent({ model, tools })`。将每个操作名称映射到一个 [工具](conversations.md#actions-and-existing-tools)。只需创建一次智能体，每次运行时绑定当前调用者。
 
-| 方法 | 返回值 | 适用场景 |
+| 方法 | 返回值 | 使用场景 |
 | --------------------------------------- | --------------- | --------------------------------------------------- |
-| `agent.run(message, options?)` | `Promise<RunResult>` | 开始聊天，或者提供已保存的身份信息。 |
-| `agent.runStreamed(message, options?)` | `StreamedRun` | 实时跟踪进度，并等待最终结果。 |
-| `agent.startThread({ scope }?)` | `Thread` | 请保留这个新的`id`。 |
-| `agent.resumeThread(id, { scope }?)` | `Thread` | 在下次运行时，绑定已保存的ID，并检查其所有权情况。 |
-| `thread.run(message, options?)` | `Promise<RunResult>` | 继续处理该把手的拥有者以及相关的身份信息。 |
-| `thread.runStreamed(message, options?)` | `StreamedRun` | 继续推进各项进展活动。 |
-| `thread.resume(decision, options?)` | `Promise<RunResult>` | 启用了中断功能。[批准或拒绝该存储的操作](confirmation.md) |
-| `thread.recover(runId, options?)` | `Promise<RunResult>` | 已启用检查点。[恢复已保存的执行结果](execution.md) |
-| `thread.discard(runId, options?)` | `Promise<boolean>` | 已启用检查点功能。丢弃一个有效的读取检查点。 |
+| `agent.run(message, options?)` | `Promise<RunResult>` | 开始聊天或提供已保存的 ID |
+| `agent.runStreamed(message, options?)` | `StreamedRun` | 实时观察进度并等待最终结果 |
+| `agent.startThread({ scope }?)` | `Thread` | 保留使用新 `id` 的句柄 |
+| `agent.resumeThread(id, { scope }?)` | `Thread` | 绑定已保存的 ID，在下次运行时检查所有权 |
+| `thread.run(message, options?)` | `Promise<RunResult>` | 使用句柄的所有者和 ID 继续 |
+| `thread.runStreamed(message, options?)` | `StreamedRun` | 继续并接收进度事件 |
+| `thread.resume(decision, options?)` | `Promise<RunResult>` | 使用带版本的可移植操作。[批准或拒绝已保存的操作](confirmation.md) |
+| `thread.recover(runId, options?)` | `Promise<RunResult>` | 启用检查点时。[恢复已保存的运行](execution.md) |
+| `thread.discard(runId, options?)` | `Promise<boolean>` | 启用检查点时。丢弃符合条件的读取检查点。 |
 
-在配置 `storage.conversations` 或使用 [手动工具目录](tools.md#share-a-catalog-across-requests) 时，在启动或恢复线程时，或者在每次直接调用代理时，都需要提供由服务器生成的 `scope`。经过身份验证的代理则会从 `principal` 中获取所属者信息。线程 ID 用于确定对话的归属对象，而范围则决定了谁可以使用该对象。
+配置 `storage.conversations` 后，请在创建或恢复线程时，或每次直接运行智能体时，提供由服务器推导的 `scope`。线程 ID 用于选择对话，作用域标识谁可以使用它。
 
-一个负责转发宽泛的 `AgentOptions` 的工厂可能会启用检查点功能。其调用者必须提供相应的范围信息，并使用文本描述方式来表示配置细节。使用 `satisfies AgentOptions` 可以保留具体配置的确切功能特性。
+使用 `satisfies AgentOptions` 保留工具名称。通过 `agent.threads({ conversations })` 关联持久化历史。需要该存储的每个请求都要使用返回的句柄。
 
 ## 已认证的智能体
 
-当某个工具声明了权限时，需要在配置代理时指定[认证](../../sdk/typescript/auth/README.md)。当`createAuth`接收到权限目录时，代理和MCP都会在注册过程中拒绝未知的权限。不过，每个用户仍然可以获取目录中的部分权限。可以在每次运行代理时指定一个受信任的主体，或者通过`agent.startThread({ principal })`将其绑定到代理上。该策略会指定每次操作时的当前服务、权限范围以及授予的权限。调用者无法覆盖这些设置。
-
-对于依赖注入来说，请使用 `satisfies` 来验证提取出的设置是否正确。请保留所推断出的工具键和服务类型。
-
-```ts
-import { createAgent, type AuthenticatedAgentOptions, type AuthenticatedRunOptions } from '@agent-inside/core';
-import type { Principal } from '@agent-inside/auth';
-
-const options = { model, tools, auth } satisfies AuthenticatedAgentOptions<typeof tools, Principal>;
-const agent = createAgent(options);
-const request = { principal, threadId } satisfies AuthenticatedRunOptions<Principal>;
-const turn = await agent.run(message, request);
-```
+应用负责验证调用者身份。在服务器端提供 [可信上下文和作用域](http.md#per-user-tool-permissions)。每个工具用自己的 `enabled` 谓词确定是否可用。
 
 另一个独立的 MCP 服务可以使用来自 `@agent-inside/mcp` 的 `AuthenticatedMcpServerOptions<typeof tools>`。该服务的认证过程需要验证 bearer 凭证。仅依靠应用内的会话策略是无法完成这一过程的。
 
 ## 运行选项
 
-以下选项描述了一种没有认证策略的代理。对于经过认证的代理来说，需要传递 `principal`，以及可选的 `threadId`、`budget`、`limits`、`output` 和 `signal`。已经拥有身份的连接认证线程本身就已经拥有了自己的身份。使用 `ephemeral: { screen: 'inventory' }` 来存储最多 16 KiB 的 JSON 数据，这些数据可以用于运行、流式处理、恢复或继续操作。只有数据的生成及其审核过程会使用到这些数据。在每次调用时都需要重新提供这些数据。这些数据永远不会直接存储在历史记录、摘要、检查点或事件中。模型可以将这些数据复制到已保存的答案或工具参数中。请将机密信息保存在私密的环境中 `context`。
+运行、流式传输、恢复或继续时，用 `ephemeral: { screen: 'inventory' }` 传递最多 16 KiB 的 JSON 数据。只有生成及其审核会收到这些数据。每次调用都要重新传入。历史、摘要、检查点和事件不会直接存储这些数据，但模型可能将其复制到保存的回答或工具参数中。请将机密信息保留在私有的 `context` 中。
 
-接受经过验证的简历和恢复方案，包括`ephemeral`、`signal`、`limits`，同时支持检查点功能，即`budget`。请提交原始的预算账户信息。读取新模型所要求的恢复指标。
+恢复审批或检查点时，使用相同的预算账户。恢复读取会计量新的模型调用。
 
-请发送一个非空的字符串。在运行时，系统会恢复历史记录。TypeScript会根据已注册的工具来推断出工具的名称以及所需的服务上下文。一个线程句柄只能被其所属的范围所使用。在每次运行时，都需要提供相应的权限、服务以及取消操作。如果在调用任何模型或工具之前就将这些参数传递给构造函数，或者给线程句柄分配了预算，那么就会引发错误。
+发送一个非空字符串。运行时恢复历史。TypeScript 根据已注册工具推断工具名称和所需的服务上下文。线程句柄只接受其所有者的作用域。每次运行都要提供访问依据、服务和取消信息。将它们传给构造函数或在线程句柄上设置预算，都会在调用任何模型或工具之前抛出异常。
 
-| 选项 | 默认值 | 含义/意思 |
+| 选项 | 默认值 | 含义 |
 | -------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `threadId` | 新 UUID | 仅作为代理角色使用。请保存当前轮次的ID，以便后续使用。 |
-| `scope` | 对于本地、非持久性的聊天来说，这是可选的。 | 该功能对于配置好的对话存储、手动目录以及无需认证即可进行的持久性操作来说是必要的。建议使用可信的标识符，例如`[tenantId, userId]`。 |
-| `context` | 没有服务 | 传给工具处理程序的私有对象。如果工具类型要求提供上下文，则必须传入。 |
-| `allowedTools` | 所有工具 | 已注册的域名列表。请传递 `[]`，以拒绝所有应用程序工具的使用。无效的显式值 `undefined`。 |
-| `budget` | 创业公司的预算，否则则没有账户限制。 | 在启动或每次运行时，提供一定的代币数量。可以使用`{ limitTokens, usedTokens, accountId }`来共享剩余的数量。 |
-| `limits` | 启动时配置的上限 | 为本次调用[收紧步数、token 数、重试次数、输出量或超时限制](invocation.md)。 |
-| `output` | 文本 | 为 [带类型的结果](invocation.md#get-a-typed-result) 提供带有 JSON Schema 输入转换器的 Standard Schema。 |
-| `signal` | 无法取消 | 在请求中传递一个 `AbortSignal`，或者使用 abort 控制器来处理这种情况。 |
+| `threadId` | 新 UUID | 仅限智能体。按聊天保存已完成轮次的 ID。 |
+| `scope` | 本地非持久化聊天可省略 | 配置对话存储或持久化执行时必填。请使用 `[tenantId, userId]` 等可信 ID。 |
+| `context` | 无服务 | 私有对象，或返回当前上下文或 null 的函数。工具类型要求上下文时必填。 |
+| `budget` | 无 | 为每次运行提供 token 额度。使用 `{ limitTokens, usedTokens, accountId }` 共享余额。 |
+| `limits` | 运行时默认值 | 本次调用的 [收紧步数、token、重试、输出或超时限制](invocation.md)。 |
+| `output` | 文本 | 提供带 JSON Schema 输入转换器的 Standard Schema，以获得 [带类型的结果](invocation.md#get-a-typed-result)。 |
+| `instructions` | 无 | 本次调用的可信指令。 |
+| `onEvent` | 无 | 观察本次调用的事件。 |
+| `signal` | 不取消 | 传入请求或中止控制器提供的 `AbortSignal`。 |
 
-[预算](usage.md)还可以指定`maxTurnTokens`，即事务性`store`、[`holdTtlMs`](usage.md#abandoned-reservations)或`monthlyTokens`，而不是`limitTokens`。如果没有账户ID，那么每次运行的权限将遵循所有者范围。而启动权限则适用于整个代理。更改对话ID并不会重置账户。
+[预算](usage.md) 还可指定 `maxTurnTokens`、事务性 `store`、[`holdTtlMs`](usage.md#abandoned-reservations) 或 `monthlyTokens` 来替代 `limitTokens`。无账户 ID 时，每次运行的额度沿用所有者作用域。使用同一个非空 `accountId` 共享余额。更改对话 ID 绝不会重置账户。
 
 切勿将用户提供的 JSON 展开到运行选项中。应在服务器端确定权限，并在各工具内部执行访问检查。见[许可的变更](http.md#per-user-tool-permissions)。
 
@@ -117,7 +94,7 @@ const result = await agent.run('Summarize current stock', { threadId: null });
 | `usage` | 此次运行的 `totalTokens` 和以美元计的 `cost`（两者可分别为空），另有每次推理的 `calls` |
 | `budget` | 可选的结算后操作：`limitTokens`、`usedTokens`和`remainingTokens` |
 | `trace` | 服务器端路由决策、调用、审核以及工具相关操作 |
-| `errorCode` | 在失败的旋转过程中，出现了机器可识别的代码。[在你的应用程序中将其翻译出来。](http.md#translate-assistant-errors)。 |
+| `errorCode` | 本轮失败时返回的机器可读错误码。可在[应用中翻译错误消息](http.md#translate-assistant-errors)。 |
 | `toResponse()` | 包含 [客户端字段](http.md#share-one-agent) 或 HTTP 错误的信息响应 |
 
 请分别阅读`turn.usage.inputTokens`和`turn.usage.outputTokens`的内容。如果任何一项的计数缺失，那么总数就会偏离`null`这个数值。在将所报告的各项数值合并成完整的账单之前，请先检查每一项中的`usageStatus`数值是否正确。
@@ -133,7 +110,7 @@ const result = await agent.run('Summarize current stock', { threadId: null });
 | 已取消 | `cancelled` | 停止显示进度信息，同时记录已经完成的工作。 |
 | 错误 | `error` | 请检查 `errorCode` 的值，例如 `thread_not_found`、`unavailable` 或 `internal_error`。 |
 
-已完成但尚未结束的会话仍然保持其状态。在写入数据时，可以使用幂等性键，以及[协调那些不确定的结果](confirmation.md#reconcile-an-uncertain-write)。被拒绝的预订可能没有任何余额。如果结算失败，那么虽然可以获取当前的使用情况，但无法确认实际的余额。请与您的存储系统进行同步处理。
+已完成和已中断的运行都会保存状态。写入时请使用幂等键，并[核对不确定的结果](confirmation.md#reconcile-an-uncertain-write)。预留请求被拒绝时可能没有余额信息。结算失败时会保留已观测到的用量，但无法确认余额。请与存储中的记录核对。
 
 无效的配置、格式错误的ID、未知的工具名称以及格式错误的预订信息都可能导致错误。这些集成错误应该与RunResult的失败情况分开处理。如果ID的格式正确，但属于错误的范围，那么会返回`thread_not_found`。切勿在不属于该范围的ID下再次尝试该请求。
 
@@ -174,7 +151,7 @@ for await (const event of events) {
 const turn = await result;
 ```
 
-每个事件都包含了一个尝试ID（`runId`）、一个根执行ID（`rootRunId`）、一个从1开始的序号`sequence`，以及以毫秒为单位的Unix时间戳`timestamp`。可以使用这个序号来对各个尝试进行排序。系统会保留这些数字，因此，某个事件的缺失可能意味着该事件仅发生在服务器上。恢复操作会启动一个新的尝试。可以使用`usage.recorded.entry.runId`来将同一检查点下的多个尝试中的费用进行分组处理。通过`entry.id`来消除重复的数据。即使观察者无法访问或没有人读取该数据，系统仍然会使用内部账本来进行会计处理。
+每个事件带有尝试 ID（`runId`）、从 1 开始的 `sequence` 和以毫秒计的 Unix 时间戳（`timestamp`）。按序号排列同次尝试内的事件。流保留这些编号，缺号可能表示仅服务器可见的事件。恢复会启动新的尝试。使用 `usage.recorded.entry.runId` 汇总同一带检查点运行中各次尝试的费用。按 `entry.id` 去重。即使观察者失败或无人读取流，计费仍使用内部账本。
 
 无效的消息以及格式不正确的线程ID会导致在执行之前返回错误。在这种情况下，迭代器只会返回`run.completed`，而服务器观察者则不会收到任何事件。而格式正确的未知ID则会被用于存储查询，并触发相应的生命周期事件。不过，这两种情况都不会触发任何模型的执行。
 
@@ -182,12 +159,12 @@ const turn = await result;
 
 ## 观察单次运行
 
-将 `onEvent(event)` 传递给 `createAgent`，使用 `replies.onEvent` 来定义自定义的回复计划。从同一入口点导入只读的 discriminated union `AgentEvent`。每个被接受的运行都会有一个随机生成的 `runId`。在共享代理上同时进行多个运行是可能的。使用对 `(runId, stepId)` 来关联进度信息与 `turn.trace`。这些ID只是用于诊断目的，并非用于存储凭据。
+将 `onEvent(event)` 传给 `run`、`runStreamed` 或 `handle`。从同一入口导入只读可辨识联合类型 `AgentEvent`。每次接受的运行都有随机 `runId`。共享智能体上的并发运行可能交错。使用 `(runId, stepId)` 这一对值将进度与 `turn.trace` 关联。ID 仅用于诊断，不能作凭据。
 
 | 事件 | 含义/意思 |
 | --- | --- |
 | `run.started` | 该任务已开始执行。HTTP阶段的解析和配置检查则不在该任务的执行范围内。 |
-| `route.selected` | 最低难度级别，且适用于特定型号的设备。 |
+| `route.selected` | 最低难度和所选的模型层级。 |
 | `stage.started` / `stage.completed` | 这是一次分类、生成、审查或压缩的尝试。完成过程包括确定状态、记录下所生成的token，以及当模型已知时，还需要处理与模型相关的内容。 |
 | `review.completed` | 该审核步骤会将其评估结果与某个生成结果或摘要通过 `targetStepId` 进行关联。即使某个生成结果被拒绝，仍然会产生相应的成本。 |
 | `tool.started` / `tool.completed` | 在验证和审核之后进行本地派发。包含内置的回复功能。状态显示包括已完成、已提交、需要确认、被拒绝、失败以及已取消等状态。 |
@@ -208,12 +185,9 @@ const turn = await result;
 
 | 入口 | 工具注册 | 准入 |
 | ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `createAgent` | 每个模型适配器都应使用根元素`tool`作为构建器。 | `budget: { limitTokens }`，或者[特定提供商的预订](providers/README.md) |
-| [`run(request)`和`runStreamed(request)`](http.md) | 请提供 JSON 或 SSE。 | 首先，进行身份验证，并限制请求的大小。 |
-| `createAgent({ model, tools, request })` | 由`prepare`指定的便携式工具 | 在验证之后，但在准备之前，会执行`allow`操作。 |
-| `createAgent({ model, tools, replies })` | 为文本指定的读取方式，以及用于输入回复的终端工具 | 令牌配额或对`maxOutputTokens`的预留 |
-
-SDK 适配器接受通过根入口的 `tool` 构建器创建的工具。使用结构化端点时，在调用 [`assistant.handle(request)`](http.md#return-an-http-response) 之前验证请求身份和权限。
+| `createAgent` | 所有模型适配器均使用根模块的 `tool` 构建器。 | `budget: { limitTokens }` 或 [提供方特有的预留机制](providers/README.md) |
+| [`run(request)` and `runStreamed(request)`](http.md) | 提供 JSON 或 SSE | 先验证身份并限制请求大小 |
+| [`run(message, { output })`](structured.md) | 将相同工具用于带类型的回答 | 在应用中验证自定义请求 |
 
 ## 配置 TypeScript
 
@@ -221,7 +195,7 @@ SDK 适配器接受通过根入口的 `tool` 构建器创建的工具。使用�
 
 在启用 `exactOptionalPropertyTypes` 的情况下，AI SDK 6.0.220 报告了其声明文件中的通用工具类型错误。如果您的项目允许的话，`skipLibCheck` 会跳过声明检查，但仍然会对应用程序的类型进行检查。直接采用 `/structured` 的方式可以避免 AI SDK 的依赖关系，同时还能确保应用程序的声明符合所有要求。
 
-[源地图](../../sdk/typescript/core/src/README.md) 将公共 API 与路由、执行、上下文以及提供者模块相连。
+[源码结构图](../../sdk/typescript/core/src/README.md) 展示了公共 API 与路由、执行、上下文和提供方模块的对应关系。
 
 为了在一个独立的应用程序中尝试本地构建功能，请使用 [整理核心工作区](../../CONTRIBUTING.md#try-the-package-in-another-project)。
 
@@ -229,17 +203,17 @@ SDK 适配器接受通过根入口的 `tool` 构建器创建的工具。使用�
 
 先使用 `@agent-inside/core` 处理智能体、工具、权限、HTTP 请求解析和错误。用 `/client` 处理浏览器请求，用 `/provider` 连接模型，用 `/testing` 检查应用存储。
 
-| 任务 | 从国外进口 |
+| 任务 | 导入来源 |
 | --- | --- |
-| 绑定工具映射，生成预览或保护数据。 | `/tools` |
-| 返回已输入的应用程序数据 | [`/structured`](structured.md) |
-| 存储转录结果或验证检查点是否正确。 | [`/context`, `/context/schema`](context.md) |
-| 请检查经过验证的权限快照，其编号为`scopeGrant`。 | `@agent-inside/core` |
-| 请连接特定的模型 SDK。 | `/cloudflare`, `/openrouter`, `/vercel`, `/ai-sdk` |
+| 绑定工具映射或派生预览 | `/tools` |
+| 返回带类型的应用数据 | [`/structured`](structured.md) |
+| 存储对话记录或验证检查点 | [`/context`, `/context/schema`](context.md) |
+| 用 `scopeGrant` 检查已验证的权限快照 | `@agent-inside/core` |
+| 连接特定模型 SDK | `/cloudflare`, `/openrouter`, `/vercel`, `/ai-sdk` |
 
 ## 1.0 之前的兼容性
 
-[上下文指南](context.md)中列出了公共的传输记录、回复信息以及存储相关的辅助功能。而`/context`和`/context/schema`中的其他功能则属于实验性功能。内部文件则不在这些功能列表中。`turn.trace`中的详细路由安排方式以及每月的账本布局方式也属于实验性功能。如需获取生命周期相关的通知，请使用`onEvent`。版本化的线程格式则有一个独立的[仓储合同](execution.md)。
+[上下文指南](context.md) 列出处理对话记录、响应和存储的公开辅助函数。`/context/schema` 中的 `screenStep` 和 `memorySchemas` 为实验性功能。包不导出内部文件。`turn.trace` 的详细路由决策和月度账本布局仍处于实验阶段。生命周期通知请使用 `onEvent`。版本化线程格式有单独的 [存储约定](execution.md)。
 
 [API 报告](../../test/api/)列出了每个入口点的状态。
 
@@ -249,8 +223,8 @@ SDK 适配器接受通过根入口的 `tool` 构建器创建的工具。使用�
 
 | 整合 | 添加到Core | 其他依赖项 |
 | --- | --- | --- |
-| MCP 超过 HTTP | [`@agent-inside/mcp`](mcp.md) | `zod@^4.5.4` |
-| 个人代币或OAuth | [`@agent-inside/auth`](../../sdk/typescript/auth/) | `@cloudflare/workers-oauth-provider@^1.4.2` 用于 Workers OAuth |
+| 通过 HTTP 使用 MCP | [`@agent-inside/mcp`](mcp.md) | `zod@^4.5.4` |
+| 个人访问令牌或 OAuth | [`@agent-inside/auth`](../../sdk/typescript/auth/) | `@cloudflare/workers-oauth-provider@^1.4.2` 用于 Workers OAuth |
 | OpenTelemetry | [`@agent-inside/otel`](../../sdk/typescript/otel/) | `@opentelemetry/api@^1.10.0` |
 
 对于直接的 Chat Completions 连接来说，只需要 Core 就足够了。请检查你使用的导入文件，以确保没有遗漏任何必要的依赖项。
@@ -262,4 +236,4 @@ SDK 适配器接受通过根入口的 `tool` 构建器创建的工具。使用�
 | `/ai-sdk`, `/vercel` | `ai@^6.0.191`和`zod@^4.5.4` |
 | `/openrouter` | AI SDK 6，Zod 4，[OpenRouter 对等依赖](providers/openrouter.md) |
 
-在根目录 API 中的工具模式使用了“标准模式”和“标准 JSON Schema”。当工具需要使用 Zod 时，请安装 Zod 4。
+根入口 API 的工具模式使用 Standard Schema 和 Standard JSON Schema。工具需要 Zod 时，请安装 Zod 4。

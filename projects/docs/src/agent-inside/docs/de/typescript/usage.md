@@ -1,29 +1,33 @@
 ---
 title: "Nutzung und Kosten"
-sourceRevision: 667a16bcf96315e9f6adffa7bf4e183ca0b076e2591d95bae580f10ded41d35d
+sourceRevision: f47103daa94d9517db2e2fed8d746c80db89955115f77a71896ecfdb685593ef
 ---
 
 Wie viele Token hat eine Antwort verbraucht? Eine einzige Verfügbarkeitsprüfung kann mehrere Modellaufrufe erfordern. Planen Sie ein Budget für die gesamte Gesprächsrunde ein und berücksichtigen Sie dabei sowohl die Prüfung als auch die Generierung. Um den Mehraufwand bei derselben Aufgabe zu messen, [vergleichen Sie Modellaufrufe und Latenz mit dem AI SDK](../../eval/README.md#compare-with-ai-sdk).
 
-Legen Sie das Budget auf `createAgent` oder innerhalb von `replies` für einen benutzerdefinierten Antwortplan fest. Beide akzeptieren `budget: { limitTokens: 500_000, usedTokens: 120_000 }`. Eine Runde reserviert bis zu 12.000 Token oder den verbleibenden Saldo, je nachdem, welcher Wert kleiner ist. Stellen Sie `maxTurnTokens` innerhalb des Budgets ein, um diese Obergrenze zu ändern. Vor jedem neuen Aufruf wird das verfügbare Kontingent geprüft. Ein bereits laufender Aufruf kann es überschreiten. Alle gemeldeten Token werden abgerechnet. Ist das Kontingent erschöpft, antwortet der Server vor der Inferenz mit HTTP 429. Wenn eine strukturierte Gesprächsrunde vor dem nächsten Schritt die Obergrenze erreicht, gibt der Default-Handler 429 zurück oder sendet ein Fehlerereignis für einen offenen Stream. Ein benutzerdefinierter `exhausted(reason)`-Handler erhält in diesem Fall `'budget'`.
+Übergeben Sie für jeden Durchlauf ein Budget, etwa `budget: { limitTokens: 500_000, usedTokens: 120_000 }`. Pro Runde werden bis zu 12.000 Token oder das niedrigere Restguthaben reserviert. Ändern Sie diese Grenze im Budget mit `maxTurnTokens`. Jeder neue Aufruf prüft das Kontingent. Laufende Aufrufe können es überschreiten. Alle gemeldeten Token werden berechnet. Bei erschöpftem Kontingent erfolgt vor der Inferenz HTTP 429. Erreicht eine strukturierte Runde die Grenze vor dem nächsten Schritt, liefert der Standardhandler 429 oder sendet bei offenem Stream ein Fehlerereignis.
 
-`limitTokens` wird nicht automatisch zum Monatswechsel zurückgesetzt. Der Standardzähler gilt für alle Threads eines Assistenten. Mit dem optionalen `usedTokens` startet der Zähler beim bereits verbrauchten Betrag.
+`limitTokens` wird nicht kalenderabhängig zurückgesetzt. Der Standardzähler gehört zu einem Konto und umfasst dessen Threads. Optional startet `usedTokens` ihn beim bereits verbrauchten Betrag.
 
-Der standardmäßige Kontospeicher im Arbeitsspeicher bleibt so lange bestehen wie der Agent. Er speichert eine Zeile pro Konto und Abrechnungszeitraum, einschließlich der vorangegangenen Monate. Durch das Auslaufen einer Reservierung wird das Guthaben nicht gelöscht. Verwenden Sie für langlebige Dienste einen Transaktionsspeicher mit einer Aufbewahrungsrichtlinie, die verspätete Abrechnungen berücksichtigt. Sehen Sie sich das [Serverbeispiel](http.md#share-one-agent) an und liefern Sie `storage.usage` beim Start.
+Der standardmäßige In-Memory-Kontospeicher besteht so lange wie der Agent. Er behält je Konto und Abrechnungszeitraum eine Zeile, auch für frühere Monate. Das Ablaufen einer Reservierung löscht kein Guthaben. Verwenden Sie für langlebige Dienste einen transaktionalen Speicher mit Aufbewahrungsregeln für verspätete Abrechnungen. Siehe [Serverbeispiel](http.md#share-one-agent). Übergeben Sie `budget.store` pro Durchlauf.
 
-Registrieren Sie Ihre Implementierung von `BudgetStore` einmal. Der Server ermittelt die Konto-ID aus der authentifizierten Sitzung für jede Anfrage.
+## Kontingente pro Benutzer
+
+Laden Sie das aktuelle Kontingent in der authentifizierten Route. Verwenden Sie für jede Runde, Freigabe und Wiederherstellung dieselbe Serverfunktion. Brechen Sie bei Abfragefehlern ab. Ohne `budget` gilt keine Kontogrenze.
 
 ```ts
-const agent = createAgent({ model, tools, storage: { usage: transactionalStore } });
-const turn = await agent.run(message, {
-  scope: [tenantId, userId],
-  budget: { accountId: tenantId, monthlyTokens: 500_000 },
-});
+const plan = await subscriptions.current(member.id);
+const budget = {
+  store: transactionalStore,
+  accountId: JSON.stringify([tenant.id, member.id]),
+  monthlyTokens: plan?.monthlyTokens ?? 0,
+};
+const turn = await agent.run(message, { scope, context, budget, limits: { maxSteps: 3 } });
 ```
 
-Für ein [Shared Server](http.md#share-one-agent) übergeben Sie das Budget in `agent.run(message, { scope, context, budget })`, anstatt ein festes Budget festzulegen. Jeder Besitzerbereich hat ein Gleichgewicht über Threads hinweg. Geben Sie `budget.accountId` explizit an, um mehrere Benutzer für eine Organisation zu belasten. Benannte Konten verwenden einen separaten Schlüssel aus den Eigentümerbereichen, auch wenn die ID eine JSON-Darstellung eines Bereichs enthält. Verwenden Sie die gleiche Konto-ID und speichern Sie beim Start oder beim Lauf, um ein Guthaben zwischen Agenten zu teilen. Store Keys sind undurchsichtig.
+Das Standardkonto folgt dem gesamten Gesprächsbereich. Eine stabile Konto-ID erhält das Guthaben über Shops und Mitgliedschaftsänderungen hinweg. Teilen Sie einen transaktionalen Speicher zwischen Prozessen. Behalten Sie für benannte Konten ursprüngliche ID und Speicher bei.
 
-Nur das transaktionale Konto rechnet den Verbrauch ab. Der optionale `modelHistory.record` Callback zeichnet Modellstatistiken auf. Wenn dieser Callback fehlschlägt, behält die abgerechnete Gesprächsrunde seine Antwort, seine Spur und seine Verwendung. Melden Sie Statistikfehler in Ihrem Callback. Verwenden Sie einen stabilen, eindeutigen Abrechnungsschlüssel und setzen Sie die Gesamtsummen nur autorisierten Benutzern aus. Konfigurieren Sie `storage.usage` mit einem prozessübergreifenden Transaktionsspeicher. Der größere Teil der gespeicherten Nutzung und `usedTokens` gewinnt. Das starten eines chats setzt die ausgaben nicht zurück.
+Nur das transaktionale Konto rechnet Verbrauch ab. Der optionale Callback `modelHistory.record` zeichnet Modellstatistiken auf. Bei seinem Ausfall behält die abgerechnete Runde Antwort, Trace und Verbrauch. Melden Sie Statistikfehler im Callback. Verwenden Sie einen stabilen eindeutigen Abrechnungsschlüssel und zeigen Sie Summen nur autorisierten Benutzern. Konfigurieren Sie `budget.store` mit prozessübergreifendem transaktionalem Speicher. Der größere Wert aus gespeichertem Verbrauch und `usedTokens` gilt. Ein Chatstart setzt Ausgaben nicht zurück.
 
 Zum Beispiel, nach einem 300-Token-Turn, der bei 120.000 beginnt, sind die öffentlichen Felder
 
@@ -36,9 +40,9 @@ Zum Beispiel, nach einem 300-Token-Turn, der bei 120.000 beginnt, sind die öffe
 
 `agent.run()`, `thread.run()` und der abgeschlossene Stream-Turn geben die gleiche Balance neben der detaillierten Verwendung zurück. Der Restbetrag ist das Limit minus abgerechnete Nutzung, auf Null gesenkt. Ausstehende Reservierungen betreffen nur die Zulassung.
 
-Geben Sie bei der Erstellung eines strukturierten Agenten pro Anfrage einen vertrauenswürdigen aktuellen `usedTokens` (einschließlich Null) für jede Anfrage an oder verwenden Sie ein gemeinsames Transaktions-`store`. Ein Snapshot allein kann keine gleichzeitigen Anfragen koordinieren oder nach Fehlern weiterhin Gebühren erheben. Verwenden Sie bei mehreren Workern den Speicher mit einem authentifizierten `scope`. Die größere der gespeicherten und gelieferten Nutzung gewinnt. Ändern Sie den Umfang, um ein neues Zertifikat zu starten. Halten Sie den Konversationsspeicher auf die autorisierte Konversation beschränkt.
+Bei einem Agenten pro Anfrage übergeben Sie jedes Mal ein vertrauenswürdiges aktuelles `usedTokens` (auch null) oder verwenden ein gemeinsames transaktionales `store`. Ein Snapshot allein koordiniert keine parallelen Anfragen und speichert nach Fehlern keine Kosten. Verwenden Sie für mehrere Worker den Speicher mit authentifiziertem `scope`. Der größere Wert aus gespeichertem und übergebenem Verbrauch gilt. Wechseln Sie für ein neues Kontingent den Bereich. Begrenzen Sie den Gesprächsspeicher auf das autorisierte Gespräch.
 
-Für UTC-Kalendermonate behält `{ monthlyTokens: 500_000 }` den automatischen Rollover bei. Ein Eröffnungssaldo gilt nur für den ersten Monat. Die beiden Optionen verwenden separate Speicherschlüssel. Verwenden Sie `monthlyBudget` für Reservierungen in voller Größe oder ein Dollarlimit.
+Für UTC-Kalendermonate behält `{ monthlyTokens: 500_000 }` den automatischen Monatswechsel bei. Ein Anfangssaldo gilt nur im ersten Monat. Beide Optionen verwenden getrennte Speicherschlüssel. Verwenden Sie `monthlyBudget` für vollständige Reservierungen oder ein Dollarlimit. Begrenzen Sie bei Monatsbudget die generierte Ausgabe mit `limits.maxOutputTokens` am Durchlauf.
 
 ```js
 import { monthlyBudget } from '@agent-inside/core';
@@ -46,8 +50,11 @@ import { modelHistory } from '@agent-inside/core/structured';
 
 const budget = monthlyBudget({ scope: tenantId, monthlyTokens: 500_000, maxTurnTokens: 12_000 });
 const history = modelHistory();
-const agent = createAgent({ model, tools, budget, modelHistory: history });
+const agent = createAgent({ model: Object.assign(model, { modelHistory: history }), tools });
+const turn = await agent.run(message, { budget });
 ```
+
+Wenn Ihre TypeScript-Bibliothek die Budgetinstanz erneut exportiert, annotieren Sie die exportierte Variable mit `ReturnType<typeof monthlyBudget>`, damit ihre Deklaration den öffentlichen Importpfad nutzt.
 
 Verwenden Sie diese Objekte über Gesprächsrunden innerhalb des gleichen Bereichs wieder. Der Standardspeicher befindet sich im Speicher. Für gemeinsame Quoten implementieren atomaren `BudgetStore.update`. Die Buchhaltung verwendet UTC-Monate. Der Budget-Store besteht weiterhin als nicht negative Dezimalzeichenfolge auf `usd`. Initialisieren Sie leere Konten mit `usd: "0"`. Der Eintritt vergleicht die genaue Summe der abgerechneten Gebühren und offenen Reservierungen mit dem konfigurierten Limit. Dollar-Zulassung erfordert sowohl `monthlyUSD` und eine positive `reserveUSD`. Tatsächliche Gebühren können die Reservierung überschreiten. Unpriced Nutzung blockiert weitere Dollar-Eintritte für diesen Zeitraum.
 
@@ -59,9 +66,9 @@ Eine abgelaufene Reservierung gibt Kapazität frei, bricht aber die laufende Arb
 
 ## Modellnutzung und Prüfentscheidungen
 
-Übergeben Sie `modelHistory()` Generation Token, Kosten und Überprüfung zählt nach Schwierigkeitsgrad und Modell zu sammeln. Speichern Sie `history.snapshot()` und geben Sie es an `modelHistory(snapshot)` zurück, um es wiederherzustellen. Der Prüfer entscheidet, ob er eine Generation akzeptiert. Messen Sie den Erfolg der Aufgabe unabhängig. Diese Statistiken ändern niemals das ausgewählte Modell oder überschreiben die konfigurierten Preise.
+Übergeben Sie `modelHistory()` als `model.modelHistory`, um Generierungstoken, Kosten und Prüfungsanzahl nach Schwierigkeit und Modell zu erfassen. Speichern Sie `history.snapshot()` und übergeben Sie es zur Wiederherstellung erneut an `modelHistory(snapshot)`. Der Prüfer entscheidet über die Annahme einer Generierung. Messen Sie den Aufgabenerfolg unabhängig davon. Statistiken ändern weder Modellwahl noch konfigurierte Preise.
 
-Für die gemeinsame Speicherung übergeben Sie `storage: { conversations, usage }` mit einem erweiterten `ThreadStore` und einem atomaren `BudgetStore` sowie einem Budget mit `limitTokens`. Eine Reservierung kann `outcomes` (zunächst `{}`) an `reservedTokens` zurückgeben. Sein Laden erhält dann ein fünftes Vergleichsargument mit nur den Statistiken dieser Runde. Verwenden Sie `mergeOutcomes` einmal in der gleichen Transaktion wie die Verwendung.
+Verwenden Sie `agent.threads({ conversations })` für gemeinsamen Verlauf. Übergeben Sie neben `limitTokens` ein atomares `BudgetStore` als `budget.store`. Eine Reservierung kann `outcomes` (anfangs `{}`) an `reservedTokens` zurückgeben. Ihr Speicher erhält dann ein fünftes Abrechnungsargument nur mit Statistiken dieser Runde. Verwenden Sie `mergeOutcomes` einmal in derselben Transaktion wie den Verbrauch.
 
 Der Router wählt niemals unter der erforderlichen Ebene aus. Der OpenRouter-Katalog wird für eine Stunde pro Anbieter zwischengespeichert und schließt feste Anfragegebühren und Modelle ohne Tool-Support aus. Es liest auch den Cache-Preis, wenn verfügbar.
 
@@ -76,14 +83,13 @@ Jede zurückgegebene Klassifikator-, Erzeugungs-, Verdichtungs- und Überprüfun
 | Überlegungserzeugung | Entwurf „12 Flaschen | 90 | 480 |
 | Antwortprüfung | Akzeptieren | 40 | **520** |
 
-`usage.calls` listet Phase, Modell, Token und verfügbare Kostendetails auf. Jeder Aufruf verwendet zuerst die gemeldeten USD-Kosten, einschließlich Null. Der AI SDK-Pfad liest Gateway- und Provider-Metadaten und Rohauslastung. Workers AI kann auch eine Ladung mit der Log-ID auf dieser Antwort nachschlagen. Wenn der Betrag nicht verfügbar ist, schätzt die Laufzeit ihn aus dem OpenRouter-Katalog und fällt dann auf den optionalen `rates` zurück, der mit der Modell-ID eingegeben wurde. Um nur Ihre eigenen Schätzungen zu verwenden, deaktivieren Sie die Katalogpreisgestaltung. Setzen Sie `input` und `output` in USD pro Million Token. Fügen Sie Jevs Modell-ID hinzu. Setzen Sie `cachedInput` für diskontierte Cache-Reads. Nur gültige Cache-Hits innerhalb der gemeldeten Eingabeanzahl erhalten diese Rate. Wenn einem Sample sowohl Kosten als auch genügend Daten fehlen, um es zu berechnen, ist `usage.cost` der gesamten Gesprächsrunde `null`. Bekannte Probenkosten bleiben sichtbar.
+`usage.calls` führt Phase, Modell, Token und verfügbare Kostendetails auf. Vorrang haben gemeldete USD-Kosten einschließlich null. Der AI SDK-Pfad liest Gateway- und Anbietermetadaten sowie rohe Verbrauchsdaten. Workers AI kann Kosten auch per Log-ID der Antwort abrufen. Fehlt der Betrag, schätzt die Laufzeit ihn anhand des OpenRouter-Katalogs und greift danach auf optionales `model.rates` nach Modell-ID zurück. Deaktivieren Sie Katalogpreise für ausschließlich eigene Schätzungen. Setzen Sie `input` und `output` in USD pro Million Token. Geben Sie Jevs Modell-ID an. Setzen Sie `cachedInput` für rabattierte Cache-Zugriffe. Nur gültige Treffer innerhalb der gemeldeten Eingabemenge erhalten diesen Tarif. Fehlen bei einer Stichprobe Kosten und ausreichende Berechnungsdaten, ist `usage.cost` der gesamten Runde `null`. Bekannte Einzelkosten bleiben sichtbar.
 
 Wenn Preise verfügbar sind, vergleicht der Router Modelle bei oder über dem von Jev ausgewählten Schwierigkeitsgrad. Es bewegt sich nach oben, wenn weder der Stückpreis steigt, noch mindestens einer sinkt. Ein optionales `successRate` pro Modell (0 bis 1, standardmäßig 1) teilt beide Preise für diesen Vergleich. Liefern Sie es aus Ihren eigenen Bewertungsergebnissen. Null bedeutet keine beobachteten Erfolge. Fehlende Preise oder ein Kompromiss zwischen Input- und Outputkosten bewahren die Ausgangswahl. Retries können immer noch eskalieren. Die gemeldeten Gebühren verwenden diese Anpassung nie.
 
 ```js
-const agent = createAgent({
-  model,
-  tools,
+const agent = createAgent({ model, tools });
+const turn = await agent.run(message, {
   budget: {
     maxTurnTokens: 8000,
     reserve: (tokens) => account.reserve(tokens),
@@ -91,13 +97,11 @@ const agent = createAgent({
 });
 ```
 
-Für eine verwaltete Konversation gibt `reserve` entweder `{ reply: Response }` zurück, um zuzugeben, oder `{ settle: async usage => ... }`. Eine Denial überspringt Inferenz- und History-Updates. `turn.toResponse()` leitet diese vom Host bereitgestellte Antwort weiter, also bewahren Sie ihre Inhalte für Kunden auf. Die kleinere der beiden Wendegrenzen gilt, wenn `limits.maxTokens` ebenfalls gesetzt ist. Die Laufzeit begleicht die beobachtete Nutzung sogar einmal bei Ausfall oder Stornierung. Verwenden Sie `contextBytes` für das Byte-Limit für den Konversationsverlauf. Numerische `budget`-Werte werden abgelehnt.
+Bei verwalteten Gesprächen liefert `reserve` entweder `{ reply: Response }` zur Ablehnung oder `{ settle: async usage => ... }` zur Zulassung. Bei Ablehnung entfallen Inferenz und Verlaufsänderungen. `turn.toResponse()` leitet diese Hostantwort weiter. Halten Sie ihren Inhalt für Clients unbedenklich. Ist auch `limits.maxTokens` gesetzt, gilt das kleinere Rundenlimit. Die Laufzeit rechnet erfassten Verbrauch auch bei Fehler oder Abbruch einmal ab. Numerische `budget`-Werte werden abgelehnt.
 
 Bei Textagenten geben Toolausnahmen und Speicherfehler ein fehlgeschlagenes [RunResult](api.md#completion-and-recovery) zurück. Das Ergebnis behält die beobachtete Nutzung und den Saldo, wenn die Abrechnung einen zurückgegeben hat. Eine gescheiterte Einigung lässt das Gleichgewicht unbekannt. Versöhnen Sie sich mit dem Konto, bevor Sie es erneut versuchen. Ein Transport, der vor der Meldung der Nutzung fehlschlägt, kann einige Gebühren unbekannt lassen. Der Host besitzt Quotenreservierungen, Beharrlichkeit und Abrechnung.
 
-Bei strukturierten Durchläufen schätzt der Assistent intern das vorläufige Kontingent für parallele Anfragen anhand des Schrittlimits und einer geplanten Zusammenfassung. Verwenden Sie zur Abrechnung die in `settle` gemeldete `usage`. Die Schätzung erzwingt kein festes Tokenlimit.
-
-Wählen Sie für einen Transaktionsspeicher den Reservierungshelfer aus, der dem Turn-Typ entspricht. Der Root-Eintrag erfordert `reservedTokens({ store, scope, period, limitTokens, maxTurnTokens })`. Der Managed Assistant reserviert die Per Turn Decke. Mit `reservedResponseTokens` von `/structured` ist `maxOutputTokens` standardmäßig auf 2.400 eingestellt, was `workersProvider` entspricht. Die Laufzeit schätzt jede Runde mithilfe der Eingabeaufforderung, der Tools und des Ausgabelimits. Beide APIs binden `store.reserve(scope, period, estimate, limit)` und `store.settle(scope, period, id, tokens)` an die gleiche Reservierung. Der Shop gibt eine reservierte ID oder einen Besetzt- oder Limit-Status zurück. Geben Sie `{ usedTokens }` von `settle` mit der kumulativen Summe aus der gleichen Transaktion zurück, um den Token-Bericht in die Antwort aufzunehmen. Die Rückgabe von `void` hält das Gleichgewicht privat. Der Host besitzt den Kalender, die Transaktionssicherheit und den Ablauf der aufgegebenen Bestände.
+Verwenden Sie `reservedTokens` aus `@agent-inside/core` mit einer der beiden Modellverbindungen. Übergeben Sie `store`, `scope`, `period` und `limitTokens`. Setzen Sie `maxTurnTokens` für eine feste Reservierung. Sonst schätzt die Laufzeit anhand von Eingabe, Tools, Schrittlimit und `maxOutputTokens` (Standard 2.400) eine vorläufige Reservierung zur Parallelitätssteuerung. Begrenzen Sie die generierte Ausgabe mit `limits.maxOutputTokens`. Rechnen Sie gemeldeten Verbrauch gegen dieselbe Reservierung ab. Die Hilfsfunktion bindet `store.reserve(scope, period, estimate, limit)` und `store.settle(scope, period, id, tokens)` an dieselbe Reservierung. Der Speicher liefert eine reservierte ID oder einen Belegt- oder Limitstatus. Geben Sie aus `settle` den Wert `{ usedTokens }` mit der kumulierten Summe derselben Transaktion zurück, um den Tokenbericht in die Antwort aufzunehmen. Mit `void` bleibt der Saldo privat. Der Host verwaltet Kalender, Transaktionssicherheit und Ablauf ungenutzter Reservierungen.
 
 ### Eine Tokenreservierung speichern
 
@@ -120,7 +124,7 @@ Während eines rollenden Upgrades halten Sie für alte Worker ohne `createdAt` I
 
 ### Einen registrierten Lesezugriff testen
 
-Verwenden Sie für einen Request Agent `const plan = await agent.plan(input)` mit vertrauenswürdiger Testeingabe. Behandeln Sie zuerst einen sofortigen `Response`. Dann führt `await plan.read('inventory', { sku: 'red' })` den Scoped Read mit seinen Wächtern und Formatierern aus, ohne einen Modellaufruf. Das Lesen kann auf echte Dienste zugreifen. Verwenden Sie Testabhängigkeiten. Dieser Inspektionspfad überspringt HTTP-Eintritt, Tarifgrenzen und Abrechnung. Legen Sie es niemals als öffentlichen Versand-Endpunkt frei.
+Testen Sie die registrierte Lesefunktion mit vertrauenswürdigen Diensten über den [Tool-Katalog](tools.md).
 
 ### Antworten geräteübergreifend koordinieren
 
@@ -142,7 +146,7 @@ Die Reservierung erfolgt direkt aus dem Ledger. Die Verfügbarkeit von Beobachte
 
 | Option | Was die Transaktion bleiben muss | Welches Update gibt es zurück |
 | --- | --- | --- |
-| `storage.usage` | Der Account wurde von `change(account)` mutiert. Initialisieren Sie eine fehlende Zeile mit `{ tokens: 0, usd: '0', unpriced: 0, holds: {} }`. | Der von `change` zurückgegebene Wert |
+| `budget.store` | Das von `change(account)` geänderte Konto. Initialisieren Sie eine fehlende Zeile mit `{ tokens: 0, usd: '0', unpriced: 0, holds: {} }`. | Der von `change` zurückgegebene Wert |
 | `createBudget({ store, limits })` | Der undurchsichtige `snapshot` wurde von `change(previousSnapshot)` zurückgegeben. Übergeben Sie `undefined` für eine fehlende Zeile. | Das zurückgegebene `result` |
 
 Serialisieren Sie Updates pro Schlüssel. Verpflichten Sie sich, bevor Sie das Ergebnis zurückgeben, und halten Sie den vorherigen Zustand beim Ausfall.
@@ -161,7 +165,7 @@ const budget = createBudget({
 });
 ```
 
-Übergeben Sie `budget` bis `createAgent`. Jedes Limit benötigt genügend Headroom für die Reservierung, auch wenn ein Lauf letztendlich keine Tools verwendet. Ein Versand zählt einen Versuch, einschließlich einer Bestätigungsanfrage. Die genehmigung berechnet später einen zusätzlichen sender atomar, ohne die modellnutzung zu reservieren. Sinkende Kosten kein Versand.
+Übergeben Sie `budget` pro Durchlauf. Jede Grenze muss Platz für die Reservierung lassen, selbst wenn letztlich keine Tools verwendet werden. Jeder Aufruf zählt als Versuch, auch eine Bestätigungsanfrage. Eine spätere Freigabe berechnet atomar einen weiteren Aufruf ohne Reservierung von Modellverbrauch. Ablehnung kostet keinen Aufruf.
 
 Perioden verwenden UTC oder `lifetime`. Kostenlimits verwenden USD. Größe Reservierungen für den größten erwarteten Lauf. Anbieter können mehr als die Schätzung melden, nachdem die Arbeit begonnen hat. Unbekannter Verbrauch blockiert nachfolgende Reservierungen für diese Metrik und diesen Zeitraum. Ein Hold läuft standardmäßig nach 15 Minuten ab. Verspätete Abrechnung berechnet den ursprünglichen Zeitraum. Manuelle Freigabe nur dann, wenn keine Arbeit begonnen hat.
 

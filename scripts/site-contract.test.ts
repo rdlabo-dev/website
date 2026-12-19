@@ -1440,6 +1440,10 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
           );
           continue;
         }
+        if (url.pathname.startsWith('/projects/agent-inside/reference/')) {
+          assert.ok(Object.values(project.sourceLinkAliases ?? {}).includes(url.pathname), href);
+          continue;
+        }
         if (url.pathname === '/projects/agent-inside/playground') {
           assert.equal(url.searchParams.get('lang'), code);
           assert.equal(url.searchParams.get('from'), path.slice(prefix.length));

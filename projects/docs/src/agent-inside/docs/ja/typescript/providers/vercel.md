@@ -1,6 +1,6 @@
 ---
 title: "Vercel AI Gateway"
-sourceRevision: afb491f5541ab80acc7e074b6a7cc0da5ce50552b12c4f04629fb0173d8e8f17
+sourceRevision: 86618336cf34c96576cf314048d813e5fe43537a1dd90958d72ac39bafbdc7e6
 ---
 
 [空席検索](../README.md#ask-about-a-table)の `tools` はそのまま使います。AI SDK のエントリーポイントを使って、ゲートウェイ経由で会話を送信します。
@@ -26,6 +26,6 @@ console.log(turn.text, turn.usage.totalTokens, turn.usage.cost);
 
 サーバーの場合は、サンプルの「venue」を、ユーザーごとに割り当てられる読み取り装置に置き換えます。[その糸を結びつけてください。](../conversations.md#continue-a-thread)は、再び同じユーザーやテナントに割り当てられます。
 
-プリセットされたデータは、`typesafe-ai/jev`から[Vercelの決定内容はAPIです。](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions)までに分類およびレビューが送信されます。AI SDK 6つのハンドルを使って、ツールの呼び出しを行います。デフォルトの階層は、`openai/gpt-4.1-mini`、`openai/gpt-4.1`、`openai/gpt-5`です。`aiSdk(provider, { routine: 'openai/gpt-4.1' })`を使って、ある階層をオーバーライドします。
+プリセットされたデータは、`typesafe-ai/jev`から[Vercelの決定内容はAPIです。](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions)までに分類およびレビューが送信されます。AI SDK 6つのハンドルを使って、ツールの呼び出しを行います。デフォルトの階層は、`openai/gpt-6-luna`、`openai/gpt-6.1-terra`、`openai/gpt-6.3-astra`です。`aiSdk(provider, { routine: 'openai/gpt-6.1-terra' })`を使って、ある階層をオーバーライドします。
 
 Gateway が報告する料金には判断と生成の両方が含まれます。もし、どのような料金も利用できず、また、[料金](../usage.md#usage-and-cost)と一致する料金も提供されない場合、そのターンのコストは`null`となります。

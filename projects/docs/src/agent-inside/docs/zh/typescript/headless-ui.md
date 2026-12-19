@@ -1,6 +1,6 @@
 ---
 title: "显示审批卡片"
-sourceRevision: e86a715302a73808c7a7e3261c5f750a52d062c6a98d8629d2f8421aa47788b7
+sourceRevision: d4eaceae1a7c47fefc6b60550f73bffe51bca8b2df7ebf26cbcb9d6f1be00d73
 ---
 
 将[浏览器控制器](../../examples/typescript/approval-chat.mjs)与[预订操作](confirmation.md)配合使用。控制器在内存中保存一段对话。切换登录用户或对话时，请新建控制器。
@@ -31,8 +31,8 @@ function showCard({ interrupt }) {
 
 请使用你现有的、具有身份验证功能的获取工具来处理这两个端点。将该工具作为参数`fetch`传递给控制器。
 
-- `/chat` 接受 `{ message }`。将线程 ID 保存在已认证的 [服务器会话](http.md) 中并返回 `runStreamed(...).toResponse()`。
-- `/resume` 只接受 `{ threadId, interruptId, approved }`。请验证请求体，核对线程是否属于该会话，并在服务器端解析当前主体。调用 `agent.resumeThread(threadId, { principal })` 后，以 JSON 的形式返回 `(await thread.resume({ interruptId, approved })).toResponse()`。切勿将模型文本或工具参数作为审批结果发送。
+- `/chat` 接受 `{ message }`。将线程 ID 保存在已验证身份的 [服务器会话](http.md) 中并返回 `runStreamed(...).toResponse()`。
+- `/resume` 仅接受 `{ threadId, interruptId, approved }`。验证请求体，确认线程匹配此会话，并在服务器端解析当前作用域和上下文。调用 `agent.resumeThread(threadId, { scope })`，再以 JSON 返回 `(await thread.resume({ interruptId, approved }, { context })).toResponse()`。不要把模型文本或工具参数作为批准发送。
 
 ## 在界面中订阅
 

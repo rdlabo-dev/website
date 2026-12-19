@@ -1,43 +1,31 @@
 ---
 title: "Agent API"
-sourceRevision: c6eacd96d1993a28faf814b1bd86f1a0e89b4380966a3e76c6f849caed935f97
+sourceRevision: e46eb16730b685b51cae8e71a15206bce69f959956adf68c6a3089ef5f6910a7
 ---
 
-実行例は[最初の会話](README.md#ask-about-a-table)をご覧ください。ここでは、ツールの登録、ターンの実行、結果の読み取りに使う API を紹介します。
+実行例は[最初の会話](README.md#ask-about-a-table)、シグネチャとパラメーターは [Core リファレンス](reference/core/@agent-inside.core.md)、公開インポートの一覧は [API 索引](reference.md)をご覧ください。ここではツールの登録、ターンの実行、結果の読み取り方を確認できます。
 
 ## 一度だけ登録する
 
-[Chat Completions](providers/chat-completions.md)、独自の通信方式、Workers AI などの直接接続には、`@agent-inside/core` から `createAgent` をインポートします。ルートでは `AgentOptions`、`AuthenticatedAgentOptions`、`Provider` 型もエクスポートしています。[AI SDK モデル](providers/README.md#ai-sdk) が 1 つなら、ルートのファクトリーを使い、`model: aiSdk(languageModel)` を渡します。ホスト型ツールや階層別の振り分けには `model: aiSdk(provider, models)` を渡します。プリセットには既定の階層が含まれます。
+[Chat Completions](providers/chat-completions.md)、独自の通信方式、Workers AI などに直接接続するには `@agent-inside/core` から `createAgent` をインポートします。ルートは `AgentOptions` 型と `Provider` 型もエクスポートします。単一の [AI SDK モデル](providers/README.md#ai-sdk)にはルートのファクトリーをそのまま使い、`model: aiSdk(languageModel)` を渡します。ホスト型ツールや階層別ルーティングには `model: aiSdk(provider, models)` を渡します。プリセットには既定の階層が含まれます。
 
-`request` も `replies` も使わない会話の依存性注入には、`@agent-inside/core` の `type InventoryAgent = AgentOf<typeof options>` を使います。`satisfies` でツール名や実行フラグの型を広げずに設定リテラルを検査できます。カスタムリクエストや応答を制御する場合は、独自のファクトリーで `typeof agent` または `ReturnType<typeof buildAgent>` を使い、型を直接推論します。独自の応答フォーマッターを使う場合は、その結果型を `createAgent<Reply>` に渡します。
+依存性注入には `@agent-inside/core` の `type InventoryAgent = AgentOf<typeof options>` を使います。`satisfies` を使うと、ツール名や実行フラグの型を広げずに設定リテラルを検査できます。
 
 `AgentInput` はテキストまたは[順序付きのコンテンツパーツ](client-input.md)を受け取ります。呼び出すたびに実行が開始されます。スレッドによって各実行が 1 人の所有者と 1 件の会話に紐付きます。`RunResult` は実行結果を報告します。
 
-実行とは、単発の呼び出しや委任された操作も含めた 1 回の呼び出しです。ターンとは、会話履歴にまとめて保存される質問と回答の組です。`StreamedRun` から `RunEvent` の値を取得できます。最後の `event.result` を読むか `stream.result` を await してください。サーバー側の `AgentEvent` オブザーバーが受け取るのは状態と使用量の計上情報だけです。画面ハンドラーは、現在の HTTP リクエストに限定した権限とサービスを含む別の `RequestContext` を受け取ります。
+実行は 1 回の呼び出しです。ターンは会話履歴にまとめて保存される質問と回答です。`StreamedRun` は `RunEvent` の値を公開します。最後の `event.result` を読むか、`stream.result` を await します。サーバー側の `AgentEvent` オブザーバーは状態と使用量の情報だけを受け取ります。画面では `handle` の第 2 引数に非公開サービスを渡します。
 
-サービスはツールが使用する場所で宣言します。たとえば、ハンドラーに `execute: ({ sku }, { context }: ToolContext<Inventory>) => context.count(sku)` という型注釈を付けます。エージェントはレジストリから必要なコンテキストとツール名を推論します。サービスは実行時に渡すか、認可処理を通じて提供します。[型付きの承認例](invocation.mts)を参照してください。
+サービスはツールが使う場所で宣言します。例えばハンドラーに `execute: ({ sku }, { context }: ToolContext<Inventory>) => context.count(sku)` と型を付けます。エージェントはレジストリから必要なコンテキストとツール名を推論します。サービスは実行時に渡します。[型付きの承認例](invocation.mts)をご覧ください。
 
-どちらのメソッドも第 1 引数に認証済みの [Fetch Request](http.md) を受け取れます。[型付きの画面リクエスト](screen.md)の場合は `createAgent` に `request: { schema, prepare }` を渡します。これが検証、準備、応答の送信を担います。通常のテキストエージェントは `turn.toResponse()` を直接返せます。完了した[構造化された結果](invocation.md#get-a-typed-result)にはシリアライザーが必要です。
+どちらのメソッドも第 1 引数に認証済みの [Fetch Request](http.md) を受け取れます。[独自のリクエスト本文](screen.md)はアプリで検証します。通常のテキストエージェントなら `turn.toResponse()` を直接返せます。完了した[構造化結果](invocation.md#get-a-typed-result)にはシリアライザーが必要です。
 
 ### モデルによるレビュー
 
-すべての処理をレビューする場合は既定のままにします。読み取り中心の処理でモデルの呼び出し回数を減らすには、直接接続、AI SDK、構造化のいずれかのエージェントを作成する際に `review` を設定します。
-
-```ts
-const agent = createAgent({ model, tools, review: 'writes' });
-```
-
-| モード | レビュー対象 |
-| --- | --- |
-| `all`（既定） | 検索、操作、応答、会話の要約 |
-| `writes` | 既知の検索と組み込みの応答を除く操作、および会話の要約 |
-| `off` | 会話の要約を含め、すべて対象外 |
-
-レビューを省略すると、不正確な回答が利用者に届くおそれがあります。応答が完了しただけでは予約が成功したとは判断できません。アプリの実行記録で確認してください。どのモードでも分類、制約、認可、必須の人による承認、スキーマ検証、予算制限は引き続き適用されます。
+Core は提案された操作、回答、会話の要約をレビューします。予約の確定はアプリの実行記録で確認してください。認可、必要な人間の承認、スキーマ検証、予算制限はそれぞれ独立して適用されます。
 
 ## エージェントを作成する
 
-[直接接続](providers/README.md)にはまず `createAgent({ model, tools })` を使います。各操作名を[ツール](conversations.md#actions-and-existing-tools)に対応付けます。会話を永続化するには `storage` を追加します。エージェントは一度だけ作成し、実行ごとに現在の呼び出し元を紐付けます。
+[直接接続](providers/README.md)には `createAgent({ model, tools })` を使います。各操作名を[ツール](conversations.md#actions-and-existing-tools)に対応付けます。エージェントは一度だけ作成し、実行ごとに現在の呼び出し元を紐付けます。
 
 | メソッド | 戻り値 | 用途 |
 | --------------------------------------- | --------------- | --------------------------------------------------- |
@@ -47,52 +35,41 @@ const agent = createAgent({ model, tools, review: 'writes' });
 | `agent.resumeThread(id, { scope }?)` | `Thread` | 保存済み ID を紐付け、次の実行で所有権を確認する |
 | `thread.run(message, options?)` | `Promise<RunResult>` | ハンドルの所有者と ID を使って続行する |
 | `thread.runStreamed(message, options?)` | `StreamedRun` | 進捗イベントを受け取りながら続行する |
-| `thread.resume(decision, options?)` | `Promise<RunResult>` | 割り込みが有効な場合。[保存済みアクションを承認または却下する](confirmation.md) |
+| `thread.resume(decision, options?)` | `Promise<RunResult>` | バージョン付きの移植可能なアクションで[保存済みのアクションを承認または拒否](confirmation.md) |
 | `thread.recover(runId, options?)` | `Promise<RunResult>` | チェックポイントが有効な場合。[保存済みの実行を復旧する](execution.md) |
 | `thread.discard(runId, options?)` | `Promise<boolean>` | チェックポイントが有効な場合。破棄できる読み取りチェックポイントを破棄します。 |
 
-`storage.conversations` を設定した場合や[手動のツールカタログ](tools.md#share-a-catalog-across-requests)を使う場合は、スレッドの開始・再開時またはエージェントの直接実行ごとに、サーバー側で決定した `scope` を渡してください。認証付きのエージェントでは、代わりに `principal` から所有者を決定します。スレッド ID は会話を選択します。スコープはその会話を使える人を識別します。
+`storage.conversations` を設定した場合、スレッドの開始・再開時またはエージェントの直接実行ごとにサーバーで決定した `scope` を渡します。スレッド ID で会話を選択し、スコープで利用できる人を識別します。
 
-広い型の `AgentOptions` を転送するファクトリーではチェックポイントが有効な可能性があります。呼び出し側はスコープを渡し、テキストでやり取りする必要があります。具体的な設定で使える機能を正確に保持するには `satisfies AgentOptions` を使います。
+`satisfies AgentOptions` でツール名を保持します。`agent.threads({ conversations })` で永続履歴を紐付けます。ストアが必要なすべてのリクエストに、返されたハンドルを使います。
 
 ## 認証付きエージェント
 
-ツールが権限を宣言する場合は、エージェントに [認証](../../sdk/typescript/auth/README.md) を設定します。`createAuth` に権限カタログを渡すと、Agent と MCP はどちらも登録時に未知のツール権限を拒否します。ユーザーごとにカタログの一部だけを提供することもできます。エージェントの実行ごとに信頼できる認証主体を渡すか、`agent.startThread({ principal })` で一度だけ紐付けます。各ターンでポリシーが現在のサービス、スコープ、権限を提供します。呼び出し元はこれらを上書きできません。
-
-依存性注入では、抽出した設定を `satisfies` で検証します。推論されたツールキーとサービス型を保持してください。
-
-```ts
-import { createAgent, type AuthenticatedAgentOptions, type AuthenticatedRunOptions } from '@agent-inside/core';
-import type { Principal } from '@agent-inside/auth';
-
-const options = { model, tools, auth } satisfies AuthenticatedAgentOptions<typeof tools, Principal>;
-const agent = createAgent(options);
-const request = { principal, threadId } satisfies AuthenticatedRunOptions<Principal>;
-const turn = await agent.run(message, request);
-```
+アプリが呼び出し元を認証します。サーバーで[信頼できるコンテキストとスコープ](http.md#per-user-tool-permissions)を渡します。各ツールは `enabled` 述語で利用可否を判断します。
 
 別の MCP サービスでは `@agent-inside/mcp` の `AuthenticatedMcpServerOptions<typeof tools>` を使えます。その認証処理では Bearer 認証情報を検証する必要があります。アプリ内のセッションポリシーだけでは検証できません。
 
 ## 実行オプション
 
-以下は認証ポリシーがないエージェントのオプションです。認証付きのエージェントには `principal` と、必要に応じて `threadId`、`budget`、`limits`、`output`、`signal` を渡します。紐付け済みの認証付きスレッドは、すでに自身の識別情報を保持しています。実行、ストリーミング、復旧、続行時には `ephemeral: { screen: 'inventory' }` で最大 16 KiB の JSON データを渡せます。このデータが渡るのは生成とそのレビューだけです。呼び出すたびに指定し直してください。履歴、要約、チェックポイント、イベントに直接保存されることはありません。ただしモデルが回答やツール引数にコピーし、保存される場合があります。秘密情報は非公開の `context` に保持してください。
+実行、ストリーミング、復旧、続行時には `ephemeral: { screen: 'inventory' }` で最大 16 KiB の JSON データを渡せます。このデータは生成とそのレビューにだけ渡ります。呼び出しごとに渡し直してください。履歴、要約、チェックポイント、イベントに直接保存されませんが、モデルが保存対象の回答やツール引数に転記する可能性があります。機密情報は非公開の `context` に保持します。
 
-認証付きの再開と復旧では `ephemeral`、`signal`、`limits`、さらにチェックポイントを使用する場合は `budget` を受け付けます。元の予算アカウントを渡してください。読み取りの復旧時には新たなモデル呼び出し分を計測します。
+承認の再開やチェックポイントからの復旧には同じ予算アカウントを使います。読み取りの復旧では新たなモデル呼び出しの使用量が計測されます。
 
-空でない文字列を 1 つ送信します。履歴はランタイムが復元します。TypeScript は登録されたツールからツール名と必要なサービスコンテキストを推論します。スレッドハンドルが受け付けるのは所有者のスコープだけです。権限、サービス、キャンセル情報は実行ごとに指定します。これらをコンストラクターに渡したりスレッドハンドルに予算を指定したりすると、モデルやツールを呼び出す前に例外が発生します。
+空でない文字列を 1 つ送ります。履歴はランタイムが復元します。TypeScript は登録済みツールからツール名と必要なサービスコンテキストを推論します。スレッドハンドルに渡せるのは所有者スコープだけです。アクセス情報、サービス、キャンセル情報は毎回の実行時に渡します。これらをコンストラクターに渡したりハンドルに予算を設定したりすると、モデルやツールの呼び出し前に例外が発生します。
 
 | オプション | 既定値 | 意味 |
 | -------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `threadId` | 新しい UUID | エージェントのみ。完了したターンの ID をチャットごとに保存します。 |
-| `scope` | 永続化しないローカルチャットでは省略可 | 会話ストアを設定した場合、手動カタログ、認証なしの永続実行では必須です。`[tenantId, userId]` などの信頼できる ID を使います。 |
-| `context` | サービスなし | ツールハンドラーに渡す非公開オブジェクト。必須コンテキストを型で指定したツールでは必須です。 |
-| `allowedTools` | すべてのツール | 登録済みの名前の明示的なリスト。すべてのアプリツールを拒否するには `[]` を渡します。明示的な `undefined` は無効です。 |
-| `budget` | 起動時の予算。未設定ならアカウント制限なし | 起動時または実行ごとにトークンの上限を指定します。残高を共有するには `{ limitTokens, usedTokens, accountId }` を使います。 |
-| `limits` | 起動時の上限 | 今回の呼び出し用の [ステップ数、トークン数、再試行回数、出力、タイムアウトを制限](invocation.md)。 |
+| `scope` | ローカルの永続化しないチャットでは任意 | 会話ストアを設定した場合と永続実行では必須。`[tenantId, userId]` など信頼できる ID を使います。 |
+| `context` | サービスなし | 非公開オブジェクト、または現在のコンテキストか null を返す関数。コンテキストが必須の型を持つツールでは必須です。 |
+| `budget` | なし | 実行ごとのトークン枠を渡します。残高の共有には `{ limitTokens, usedTokens, accountId }` を使います。 |
+| `limits` | ランタイムの既定値 | 今回の呼び出しに限り[ステップ数、トークン、再試行、出力、タイムアウトを制限](invocation.md)します。 |
 | `output` | テキスト | [型付きの結果](invocation.md#get-a-typed-result)を取得するには、JSON Schema 入力コンバーターを備えた Standard Schema を指定します。 |
+| `instructions` | なし | この呼び出しに使う信頼できる指示。 |
+| `onEvent` | なし | この呼び出しのイベントを監視します。 |
 | `signal` | キャンセルなし | リクエストまたは中止コントローラーの `AbortSignal` を渡します。 |
 
-[予算](usage.md)では `maxTurnTokens`、トランザクション対応の `store`、[`holdTtlMs`](usage.md#abandoned-reservations)、または `limitTokens` の代わりに `monthlyTokens` も指定できます。アカウント ID がない場合、実行ごとの上限は所有者のスコープに従います。起動時の上限はエージェント全体に適用されます。会話 ID を変更してもアカウントはリセットされません。
+[予算](usage.md)には `maxTurnTokens`、トランザクション対応の `store`、[`holdTtlMs`](usage.md#abandoned-reservations)、または `limitTokens` の代わりに `monthlyTokens` も指定できます。アカウント ID がない場合、実行ごとの枠は所有者スコープに従います。残高を共有するには同じ空でない `accountId` を使います。会話 ID を変更してもアカウントはリセットされません。
 
 ユーザーの JSON をそのまま実行オプションに展開しないでください。サーバーで権限を決定し、各ツール内でアクセスを制御します。[権限の変更](http.md#per-user-tool-permissions)を参照してください。
 
@@ -174,7 +151,7 @@ for await (const event of events) {
 const turn = await result;
 ```
 
-各イベントには、試行 ID（`runId`）、ルート実行 ID（`rootRunId`）、1 から始まる `sequence`、ミリ秒単位の Unix タイムスタンプ（`timestamp`）が含まれます。試行内では連番で順序を判断します。ストリームでも番号が維持されるため、欠番はサーバー限定イベントの可能性があります。復旧すると新しい試行が始まります。同じチェックポイント付き実行で複数の試行にまたがる料金を集計するには `usage.recorded.entry.runId` を使ってください。`entry.id` で重複を除きます。オブザーバーが失敗した場合や誰もストリームを読まない場合も、使用量の計上には内部台帳を使います。
+各イベントには試行 ID（`runId`）、1 から始まる `sequence`、ミリ秒単位の Unix 時刻（`timestamp`）が付きます。試行内での順序は連番で確認します。ストリームでも番号は維持されるため、欠番はサーバー専用イベントを示す場合があります。復旧すると新しい試行が始まります。同じチェックポイント付き実行の試行をまたいで料金をまとめるには `usage.recorded.entry.runId` を使い、`entry.id` で重複を除きます。オブザーバーが失敗した場合も、ストリームが読まれなかった場合も内部台帳で集計します。
 
 無効なメッセージや形式が不正なスレッド ID は、実行前にエラーの RunResult を返します。この場合、イテレーターは `run.completed` だけを返し、サーバーオブザーバーにはイベントが届きません。形式が正しく未登録の ID はストアを検索するため実行に入り、開始・終了の両イベントを発行します。どちらもモデルは呼び出しません。
 
@@ -182,7 +159,7 @@ const turn = await result;
 
 ## 実行状況の監視
 
-独自の応答プランでは `replies.onEvent` と共に `onEvent(event)` を `createAgent` に渡します。同じエントリーポイントから読み取り専用の判別可能なユニオン型 `AgentEvent` をインポートします。受け付けられた実行ごとにランダムな `runId` が生成されます。共有エージェントでは同時実行のイベントが混在する場合があります。`(runId, stepId)` の組を使って進捗を `turn.trace` と関連付けます。ID は診断用であり、認証情報としては使えません。
+`onEvent(event)` を `run`、`runStreamed`、`handle` に渡します。同じエントリーポイントから読み取り専用の判別可能なユニオン型 `AgentEvent` をインポートします。受理した実行ごとにランダムな `runId` が付きます。共有エージェントの並行実行ではイベントが入り交じることがあります。`(runId, stepId)` の組で進捗と `turn.trace` を対応付けます。ID は診断専用で、認証には使えません。
 
 | イベント | 意味 |
 | --- | --- |
@@ -210,10 +187,7 @@ const turn = await result;
 | ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `createAgent` | どのモデルアダプターでもルートの `tool` ビルダーを使います。 | `budget: { limitTokens }` または [プロバイダー固有の予約](providers/README.md) |
 | [`run(request)` と `runStreamed(request)`](http.md) | JSON または SSE を提供 | 先に認証とリクエストサイズの制限を行う |
-| `createAgent({ model, tools, request })` | `prepare` でスコープを限定した移植可能なツール | `allow` を検証後、準備前に実行 |
-| `createAgent({ model, tools, replies })` | テキストには名前付きの読み取り、型付き応答には終了ツール | トークン上限または `maxOutputTokens` 付きの予約 |
-
-SDK アダプターはルートの `tool` ビルダーで作成したツールを受け付けます。構造化エンドポイントでは、[`assistant.handle(request)`](http.md#return-an-http-response) の呼び出し前にリクエストを認証・認可してください。
+| [`run(message, { output })`](structured.md) | 同じツールで型付き応答を返す | 独自のリクエストはアプリで検証 |
 
 ## TypeScript のセットアップ
 
@@ -231,7 +205,7 @@ SDK アダプターはルートの `tool` ビルダーで作成したツール�
 
 | タスク | インポート元 |
 | --- | --- |
-| ツールマップの紐付け、プレビューの派生、読み取りの保護 | `/tools` |
+| ツールマップを紐付ける、またはプレビューを生成 | `/tools` |
 | 型付きのアプリデータを返す | [`/structured`](structured.md) |
 | 会話記録の保存やチェックポイントの検証 | [`/context`, `/context/schema`](context.md) |
 | `scopeGrant` で検証済みの権限スナップショットを確認 | `@agent-inside/core` |
@@ -239,7 +213,7 @@ SDK アダプターはルートの `tool` ビルダーで作成したツール�
 
 ## 1.0 より前の互換性
 
-[コンテキストのガイド](context.md)に会話記録、応答、保存用の公開ヘルパーを掲載しています。`/context` と `/context/schema` のその他のエクスポートは実験的です。内部ファイルはパッケージのエクスポートから除外しています。`turn.trace` の詳しい振り分け判断と月次台帳のレイアウトは実験的です。ライフサイクルの通知には `onEvent` を使います。バージョン付きスレッド形式には別の[ストレージの仕様](execution.md)があります。
+[コンテキストガイド](context.md)に、公開されている会話記録、返信、ストレージのヘルパーをまとめています。`/context/schema` の `screenStep` と `memorySchemas` は実験的です。内部ファイルはパッケージのエクスポートから除外されます。`turn.trace` の詳細なルーティング判定と月次台帳の構造も実験的です。ライフサイクル通知には `onEvent` を使います。バージョン付きのスレッド形式には別の[ストレージ仕様](execution.md)があります。
 
 [API のレポート](../../test/api/)にすべてのエントリーポイントの状態を掲載しています。
 

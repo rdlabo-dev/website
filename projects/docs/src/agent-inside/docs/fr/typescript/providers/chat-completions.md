@@ -1,6 +1,6 @@
 ---
 title: "Chat Completions compatible avec OpenAI"
-sourceRevision: b3bdca661485e17b8690414c7bad1ca9a3a928c48d53590d8b8dc65d260563a5
+sourceRevision: b4c31278096f8ddb35c85584f9f3395984f700781ad51bf79b2e1a906a30d0bc
 ---
 
 Gardez `tools` de la [recherche de tables](../README.md#ask-about-a-table) accessible dans la portée actuelle et configurez la connexion au modèle avec votre propre point de terminaison.
@@ -31,13 +31,22 @@ L'adaptateur TypeScript utilise fetch et le contrat de fournisseur direct exista
 
 ## Choisir un vérificateur
 
-Utilisez `createAgent({ model, reviewer })` pour connecter deux modèles directs. Chacun peut utiliser sa propre racine d'API, son identifiant de modèle et ses identifiants. Ne choisissez qu'un critère d'évaluation fiable qui peut recevoir la question, la conversation et la preuve. Pour l'entrée racine, migrez `createAgent({ provider })` vers `createAgent({ model: provider })`. La vieille clé est rejetée. Pour une connexion à niveaux, utilisez `createAgent({ model, models: { routine: 'small', reasoning: 'medium', advanced: 'large' } })` avec des ID déclarés par cette connexion.
+Choisissez les modèles sur la connexion. Les points de terminaison d’évaluation peuvent recevoir la question, la conversation et les preuves. Utilisez uniquement ceux autorisés à traiter ces données.
 
-Pour les décisions intégrées, un modèle efficace unique saute la prédiction de difficulté lorsqu'il n'y a pas de questions de routage supplémentaires. Une réponse simple prend maintenant deux demandes, génération et examen. Lire la sélection, les contraintes, la classification explicite et le routage multi-modèle conservent leurs classificateurs.
+### Migrer les évaluateurs indépendants
 
-### Migrer les vérificateurs indépendants
+Pour rediriger uniquement les évaluations vers un second préréglage de connexion directe, composez les connexions avant d'appeler `createAgent`. Conservez la classification sur la connexion principale.
 
-La classification reste maintenant sur la connexion principale, même si un examinateur distinct avait l'habitude de recevoir ces demandes. Vérifiez que le paramètre principal peut recevoir les questions de routage et leur contexte. Un classificateur explicite fonctionne même avec un modèle. La chaîne de niveau de connexion `reviewer` sélectionne un modèle sur ce même paramètre pour la classification et l'examen par défaut. Un `reviewer` de niveau agent ne remplace que l'examen, en utilisant son propre paramètre et ses propres références.
+```js
+const main = primary(primary.models);
+const judge = secondary(secondary.models);
+const model = {
+  ...main,
+  models: primary.models,
+  jev: input => input.questions.review ? judge.jev(input) : main.jev(input),
+};
+const agent = createAgent({ model, tools });
+```
 
 Pour nécessiter une classification, passez `decide` à `defineProvider` ou fournissez une connexion directe à `{ models, jev, transport }`. La diffusion d'une connexion intégrée et l'emballage ou le remplacement de sa `jev` préserve la politique de routage intégrée. Si vous avez déjà remplacé `jev` de cette façon pour forcer la classification, enregistrez-la comme `decide`.
 

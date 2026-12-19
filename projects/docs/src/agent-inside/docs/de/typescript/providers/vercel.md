@@ -1,6 +1,6 @@
 ---
 title: "Vercel AI Gateway"
-sourceRevision: afb491f5541ab80acc7e074b6a7cc0da5ce50552b12c4f04629fb0173d8e8f17
+sourceRevision: 86618336cf34c96576cf314048d813e5fe43537a1dd90958d72ac39bafbdc7e6
 ---
 
 Verwenden Sie weiterhin `tools` aus der [Abfrage freier Tische](../README.md#ask-about-a-table). Senden Sie das Gespräch über den Einstiegspunkt für das AI SDK an Ihr Gateway.
@@ -26,6 +26,6 @@ console.log(turn.text, turn.usage.totalTokens, turn.usage.cost);
 
 Ersetzen Sie bei einem Server den Beispiel-Ort durch einen benutzerscoped Reader. [Binden Sie den Thread-Speicher](../conversations.md#continue-a-thread) an den gleichen Benutzer und Mandanten, bevor es über alle Anforderungen hinweg wieder aufgenommen wird.
 
-Das Preset sendet Klassifizierung und Überprüfung an `typesafe-ai/jev` bis [Entscheidungs-API von Vercel](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions). AI SDK 6 übernimmt Erzeugungs- und Tool-Aufrufe. Die Standardebenen sind `openai/gpt-4.1-mini`, `openai/gpt-4.1` und `openai/gpt-5`. Überschreiben Sie ein Tier mit `aiSdk(provider, { routine: 'openai/gpt-4.1' })`.
+Das Preset sendet Klassifizierung und Überprüfung an `typesafe-ai/jev` bis [Entscheidungs-API von Vercel](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions). AI SDK 6 übernimmt Erzeugungs- und Tool-Aufrufe. Die Standardebenen sind `openai/gpt-6-luna`, `openai/gpt-6.1-terra` und `openai/gpt-6.3-astra`. Überschreiben Sie ein Tier mit `aiSdk(provider, { routine: 'openai/gpt-6.1-terra' })`.
 
 Die gemeldeten Gateway-Gebühren umfassen Entscheidungen und Generationen. Wenn keine Ladung verfügbar ist und kein passendes [Sätze](../usage.md#usage-and-cost) geliefert wurde, betragen die Kosten für die gesamte Runde `null`.

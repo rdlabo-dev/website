@@ -1,43 +1,31 @@
 ---
 title: "Agent API"
-sourceRevision: c6eacd96d1993a28faf814b1bd86f1a0e89b4380966a3e76c6f849caed935f97
+sourceRevision: e46eb16730b685b51cae8e71a15206bce69f959956adf68c6a3089ef5f6910a7
 ---
 
-Ein lauffähiges Beispiel finden Sie unter [Erstes Gespräch](README.md#ask-about-a-table). Hier erfahren Sie, wie Sie Tools registrieren, eine Gesprächsrunde ausführen und das Ergebnis auslesen.
+Das [erste Gespräch](README.md#ask-about-a-table) ist ein ausführbares Beispiel. Signaturen und Parameter finden Sie in der [Core-Referenz](reference/core/@agent-inside.core.md), alle öffentlichen Importe im [API-Index](reference.md). Hier erfahren Sie, wie Sie Tools registrieren, eine Runde ausführen und ihr Ergebnis lesen.
 
 ## Einmalig registrieren
 
-Importieren Sie `createAgent` aus `@agent-inside/core` für direkte Verbindungen, einschließlich [Chat Completions](providers/chat-completions.md), benutzerdefinierte Transporte und Workers AI. Die Wurzel exportiert auch die Typen `AgentOptions`, `AuthenticatedAgentOptions` und `Provider`. Für ein einzelnes [AI SDK-Modell](providers/README.md#ai-sdk) behalten Sie die Wurzelfabrik und übergeben Sie `model: aiSdk(languageModel)`. Für gehostete Tools oder gestuftes Routing, Übergeben Sie `model: aiSdk(provider, models)`. Presets beinhalten Standard-Tiers.
+Importieren Sie `createAgent` aus `@agent-inside/core` für direkte Verbindungen wie [Chat Completions](providers/chat-completions.md), eigene Transporte und Workers AI. Das Stammmodul exportiert auch die Typen `AgentOptions` und `Provider`. Für ein einzelnes [AI SDK-Modell](providers/README.md#ai-sdk) behalten Sie die Factory des Stammmoduls und übergeben `model: aiSdk(languageModel)`. Für gehostete Tools oder mehrstufiges Routing übergeben Sie `model: aiSdk(provider, models)`. Voreinstellungen enthalten Standardstufen.
 
-Für ein Gespräch ohne `request` oder `replies` verwenden Sie `type InventoryAgent = AgentOf<typeof options>` aus `@agent-inside/core` für die Abhängigkeitsinjektion. Verwenden Sie `satisfies`, um Konfigurationsliterale zu überprüfen, ohne Toolnamen oder Ausführungsflags zu erweitern. Für benutzerdefinierte Anfragen und kontrollierte Antworten, schließen Sie den Typ direkt mit `typeof agent` oder `ReturnType<typeof buildAgent>` auf Ihrer eigenen Fabrik. Geben Sie für einen benutzerdefinierten Antwortformatierer den Ergebnistyp an `createAgent<Reply>` an.
+Verwenden Sie `type InventoryAgent = AgentOf<typeof options>` aus `@agent-inside/core` für Dependency Injection. Prüfen Sie Konfigurationsliterale mit `satisfies`, ohne die Typen der Toolnamen oder Ausführungsflags zu erweitern.
 
 `AgentInput` akzeptiert Text oder [bestellte Inhaltsteile](client-input.md). Jeder Aufruf beginnt einen Run. Ein thread binds läuft zu einem besitzer und gespräch. Ein `RunResult` meldet das Ergebnis eines Laufs.
 
-Ein Run ist ein Aufruf, einschließlich eines einmaligen Aufrufs oder einer delegierten Operation. Eine Gesprächsrunde ist die Frage und Antwort, die zusammen in der Konversationsgeschichte gespeichert sind. `StreamedRun` zeigt `RunEvent`-Werte. Lesen Sie das letzte `event.result` oder warten Sie auf `stream.result`. Serverseitige `AgentEvent`-Beobachter erhalten nur Status und Buchhaltung. Der Bildschirmhandler erhält einen separaten `RequestContext` mit Berechtigungen und Diensten, die auf die aktuelle HTTP-Anfrage abgestimmt sind.
+Ein Durchlauf ist ein Aufruf. Eine Runde umfasst Frage und Antwort, die gemeinsam im Verlauf gespeichert werden. `StreamedRun` liefert `RunEvent`-Werte. Lesen Sie das abschließende `event.result` oder warten Sie auf `stream.result`. Serverseitige `AgentEvent`-Beobachter erhalten nur Status und Abrechnung. Für eine Ansicht übergeben Sie private Dienste im zweiten Argument von `handle`.
 
-Deklarieren Sie Dienste, bei denen ein Tool sie verwendet. Zum Beispiel annotieren seinen Handler als `execute: ({ sku }, { context }: ToolContext<Inventory>) => context.count(sku)`. Der Agent leitet die erforderlichen Kontext- und Toolnamen aus der Registry ab. Bestehen Sie die Dienste zur Ausführungszeit oder liefern Sie sie durch Autorisierung. Siehe [Typgenehmigungsbeispiel](invocation.mts).
+Deklarieren Sie Dienste dort, wo ein Tool sie verwendet. Annotieren Sie etwa seinen Handler mit `execute: ({ sku }, { context }: ToolContext<Inventory>) => context.count(sku)`. Der Agent leitet Kontext und Toolnamen aus dem Register ab. Übergeben Sie die Dienste zur Laufzeit. Siehe [typisiertes Freigabebeispiel](invocation.mts).
 
-Beide Methoden akzeptieren auch ein authentifiziertes [Anfrage abrufen](http.md) als erstes Argument. Für ein [Typisierte Bildschirmanforderung](screen.md) liefern `request: { schema, prepare }` zu `createAgent`. Es besitzt Validierung, Vorbereitung und Antwortzustellung. Gewöhnliche Textagenten können `turn.toResponse()` direkt zurückgeben. Ein abgeschlossenes [Strukturiertes Ergebnis](invocation.md#get-a-typed-result) erfordert einen Serializer.
+Beide Methoden akzeptieren als erstes Argument auch einen authentifizierten [Fetch Request](http.md). Validieren Sie [eigene Anfragekörper](screen.md) in der App. Normale Textagenten können `turn.toResponse()` direkt zurückgeben. Ein abgeschlossenes [strukturiertes Ergebnis](invocation.md#get-a-typed-result) benötigt einen Serialisierer.
 
 ### Modellprüfung
 
-Behalten Sie den Standard für die vollständige Überprüfung. Um Modellaufrufe auf schreibintensive Workloads zu reduzieren, legen Sie `review` fest, wenn Sie einen direkten, AI SDK oder strukturierten Agent erstellen.
-
-```ts
-const agent = createAgent({ model, tools, review: 'writes' });
-```
-
-| Modus | Was der Prüfer überprüft |
-| --- | --- |
-| `all` (Standard) | Lookups, Operationen, Antworten und Gesprächszusammenfassungen |
-| `writes` | Sonstige Vorgänge als bekannte Nachschlagewerke oder eingebaute Antworten sowie Zusammenfassungen von Gesprächen |
-| `off` | Nichts, einschließlich konversationszusammenfassungen |
-
-Durch das Überspringen der Überprüfung können ungenaue Antworten Benutzer erreichen. Eine ausgefüllte Antwort allein kann nicht feststellen, dass eine Buchung erfolgreich war. Verwenden Sie dafür den Ausführungsprotokoll der App. Klassifizierung, Einschränkungen, Autorisierung, erforderliche menschliche Genehmigung, Schemavalidierung und Budgetlimits gelten immer noch in jedem Modus.
+Core prüft vorgeschlagene Vorgänge, Antworten und Gesprächszusammenfassungen. Bestätigen Sie Buchungen anhand des Ausführungsprotokolls Ihrer App. Autorisierung, erforderliche menschliche Freigabe, Schemavalidierung und Budgetgrenzen gelten unabhängig voneinander.
 
 ## Agenten erstellen
 
-Beginnen Sie mit `createAgent({ model, tools })` für ein [Direktanschluss](providers/README.md). Ordnet jeden Operationsnamen einem [Tool](conversations.md#actions-and-existing-tools) zu. Fügen Sie `storage` hinzu, um Gespräche fortzusetzen. Erstellen Sie den Agenten einmal und binden Sie den aktuellen Aufrufer bei jedem Durchlauf.
+Beginnen Sie für eine [direkte Verbindung](providers/README.md) mit `createAgent({ model, tools })`. Ordnen Sie jedem Vorgangsnamen ein [Tool](conversations.md#actions-and-existing-tools) zu. Erstellen Sie den Agenten einmal und binden Sie bei jedem Durchlauf den aktuellen Aufrufer.
 
 | Methode | Renditen | Wann man es benutzt |
 | --------------------------------------- | --------------- | --------------------------------------------------- |
@@ -47,52 +35,41 @@ Beginnen Sie mit `createAgent({ model, tools })` für ein [Direktanschluss](prov
 | `agent.resumeThread(id, { scope }?)` | `Thread` | Binden Sie eine gespeicherte ID und überprüfen Sie den Besitz beim nächsten Lauf |
 | `thread.run(message, options?)` | `Promise<RunResult>` | Weiter mit dem Besitzer und der ID des Handles |
 | `thread.runStreamed(message, options?)` | `StreamedRun` | Weiter mit den Fortschrittsveranstaltungen |
-| `thread.resume(decision, options?)` | `Promise<RunResult>` | Mit Interrupts aktiviert. [Genehmigen oder ablehnen einer gespeicherten Aktion](confirmation.md) |
+| `thread.resume(decision, options?)` | `Promise<RunResult>` | Mit einer versionierten portablen Aktion. [Gespeicherte Aktion freigeben oder ablehnen](confirmation.md) |
 | `thread.recover(runId, options?)` | `Promise<RunResult>` | Mit Checkpoints aktiviert. [Wiederherstellen einer gespeicherten Ausführung](execution.md) |
 | `thread.discard(runId, options?)` | `Promise<boolean>` | Mit Checkpoints aktiviert. Verwerfen Sie einen berechtigten Lese-Checkpoint. |
 
-Wenn Sie `storage.conversations` konfigurieren oder ein [Handwerkzeugkatalog](tools.md#share-a-catalog-across-requests) verwenden, geben Sie ein vom Server abgeleitetes `scope` an, wenn Sie einen Thread starten oder fortsetzen, oder bei jedem direkten Agentenlauf. Authentifizierte Agenten leiten den Besitzer stattdessen von `principal` ab. Eine thread-id wählt eine konversation aus. Ein Scope identifiziert, wer es verwenden darf.
+Wenn Sie `storage.conversations` konfigurieren, übergeben Sie beim Starten oder Fortsetzen eines Threads oder bei jedem direkten Agentenaufruf einen serverseitig ermittelten Wert `scope`. Die Thread-ID wählt ein Gespräch aus. Der Geltungsbereich bestimmt, wer es verwenden darf.
 
-Eine Fabrik, die einen breiten `AgentOptions` weiterleitet, kann Kontrollpunkte ermöglichen. Seine Aufrufer müssen einen umfang angeben und textwechsel verwenden. Verwenden Sie `satisfies AgentOptions`, um die genauen Fähigkeiten einer konkreten Konfiguration beizubehalten.
+Mit `satisfies AgentOptions` behalten Sie die Toolnamen bei. Binden Sie mit `agent.threads({ conversations })` dauerhaften Verlauf an. Verwenden Sie das zurückgegebene Handle für jede Anfrage, die diesen Speicher benötigt.
 
 ## Authentifizierte Agenten
 
-Wenn ein Tool Berechtigungen deklariert, konfigurieren Sie den Agent mit [auth](../../sdk/typescript/auth/README.md). Wenn `createAuth` einen Berechtigungskatalog erhält, lehnen sowohl Agent als auch MCP unbekannte Werkzeugberechtigungen bei der Registrierung ab. Jeder Benutzer kann weiterhin eine Teilmenge des Katalogs erhalten. Übergeben Sie bei jedem Agentenlauf einen vertrauenswürdigen Principal oder binden Sie ihn einmal mit `agent.startThread({ principal })`. Die Police bietet die aktuellen Dienstleistungen, den Umfang und die Berechtigungen auf jeder Runde. Aufrufer können sie nicht überschreiben.
-
-Für Dependency Injection validieren Sie extrahierte Einstellungen mit `satisfies`. Bewahren Sie die abgeleiteten Tool-Schlüssel und Diensttypen auf.
-
-```ts
-import { createAgent, type AuthenticatedAgentOptions, type AuthenticatedRunOptions } from '@agent-inside/core';
-import type { Principal } from '@agent-inside/auth';
-
-const options = { model, tools, auth } satisfies AuthenticatedAgentOptions<typeof tools, Principal>;
-const agent = createAgent(options);
-const request = { principal, threadId } satisfies AuthenticatedRunOptions<Principal>;
-const turn = await agent.run(message, request);
-```
+Ihre App authentifiziert den Aufrufer. Stellen Sie serverseitig [vertrauenswürdigen Kontext und Geltungsbereich](http.md#per-user-tool-permissions) bereit. Jedes Tool entscheidet mit seinem Prädikat `enabled` über die Verfügbarkeit.
 
 Ein separater MCP-Dienst kann `AuthenticatedMcpServerOptions<typeof tools>` von `@agent-inside/mcp` verwenden. Seine Auth muss die Inhaberberechtigungen überprüfen. Eine In-App-Sitzungsrichtlinie allein kann das nicht.
 
 ## Ausführungsoptionen
 
-Die folgenden Optionen beschreiben einen Agenten ohne Auth Policy. Für einen authentifizierten Agenten geben Sie `principal` plus optional `threadId`, `budget`, `limits`, `output` und `signal` an. Ein gebundener authentifizierter Thread besitzt bereits seine Identität. Verwenden Sie `ephemeral: { screen: 'inventory' }` für bis zu 16 KiB JSON-Daten zum Laufen, Streamen, Wiederherstellen oder Fortsetzen. Nur die Generation und ihre Überprüfung erhalten diese Daten. Liefern Sie es bei jedem Aufruf. Es wird niemals direkt in der Geschichte, Zusammenfassungen, Checkpoints oder Ereignissen gespeichert. Ein Modell kann es in eine gespeicherte Antwort oder ein Tool-Argument kopieren. Bewahre Geheimnisse im privaten `context`.
+Übergeben Sie mit `ephemeral: { screen: 'inventory' }` bis zu 16 KiB JSON-Daten bei Ausführung, Streaming, Wiederherstellung oder Fortsetzung. Nur Generierung und Prüfung erhalten diese Daten. Übergeben Sie sie bei jedem Aufruf erneut. Sie werden nie direkt in Verlauf, Zusammenfassungen, Prüfpunkten oder Ereignissen gespeichert. Ein Modell kann sie in eine gespeicherte Antwort oder ein Tool-Argument kopieren. Bewahren Sie Geheimnisse im privaten `context` auf.
 
-Authentifizierter Lebenslauf und Wiederherstellung akzeptieren `ephemeral`, `signal`, `limits` und, mit Checkpoints, `budget`. Übergeben Sie das ursprüngliche Budgetkonto. Read Recovery Meter neue Modellaufrufe.
+Verwenden Sie bei Fortsetzung einer Freigabe oder Wiederherstellung eines Prüfpunkts dasselbe Budgetkonto. Bei der Wiederherstellung von Lesezugriffen werden neue Modellaufrufe erfasst.
 
-Senden Sie eine nicht leere Zeichenfolge. Die Laufzeit stellt die Geschichte wieder her. TypeScript leitet die Toolnamen und den erforderlichen Servicekontext aus den registrierten Tools ab. Ein Thread-Handle akzeptiert nur seinen Besitzerumfang. Lieferberechtigungen, Dienste und Stornierungen bei jedem Lauf. Diese an den Konstruktor weiterzugeben oder ein Budget auf den Thread-Handle zu setzen, bevor ein Modell oder Tool aufgerufen wird.
+Senden Sie eine einzige nicht leere Zeichenfolge. Die Laufzeit stellt den Verlauf wieder her. TypeScript leitet Toolnamen und erforderlichen Dienstkontext aus den registrierten Tools ab. Ein Thread-Handle akzeptiert nur seinen Eigentümerbereich. Übergeben Sie Zugriffsangaben, Dienste und Abbruchsignal bei jedem Durchlauf. Übergabe an den Konstruktor oder ein Budget am Thread-Handle löst vor jedem Modell- oder Tool-Aufruf einen Fehler aus.
 
 | Option | Ausfall | Bedeutung |
 | -------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `threadId` | Neue UUID | Nur Agent. Speichern Sie die ID der abgeschlossenen Gesprächsrunde pro Chat. |
-| `scope` | Optional für lokalen, nicht dauerhaften chat. | Erforderlich für konfigurierte Konversationsspeicher, manuelle Kataloge und eine dauerhafte Ausführung ohne Auth. Verwenden Sie vertrauenswürdige IDs wie `[tenantId, userId]`. |
-| `context` | Keine Dienstleistungen | Privates objekt wurde an werkzeughandler übergeben. Erforderlich für Tools, die mit einem erforderlichen Kontext typisiert wurden. |
-| `allowedTools` | Alle Tools | Explizite Liste der registrierten Namen. Übergeben Sie `[]`, um jedes App-Tool zu verweigern. Explizites `undefined` ist ungültig. |
-| `budget` | Startbudget, sonst kein Kontolimit | Geben Sie beim Start oder pro Lauf eine Token-Zulage an. Verwenden Sie `{ limitTokens, usedTokens, accountId }`, um ein Guthaben zu teilen. |
-| `limits` | Anlaufobergrenzen | [Schmale Schritte, Token, Retries, Output oder Timeout](invocation.md) für diesen Aufruf. |
+| `scope` | Optional für lokalen Chat ohne Persistenz | Pflicht bei konfiguriertem Gesprächsspeicher und dauerhafter Ausführung. Verwenden Sie vertrauenswürdige IDs wie `[tenantId, userId]`. |
+| `context` | Keine Dienste | Privates Objekt oder Funktion, die den aktuellen Kontext oder null liefert. Pflicht für Tools mit erforderlichem Kontexttyp. |
+| `budget` | Keines | Tokenkontingent pro Durchlauf angeben. Mit `{ limitTokens, usedTokens, accountId }` ein Guthaben teilen. |
+| `limits` | Laufzeitvorgaben | [Schritte, Token, Wiederholungen, Ausgabe oder Zeitlimit](invocation.md) für diesen Aufruf einschränken. |
 | `output` | Text | Liefern Sie ein Standardschema mit einem JSON Schema Eingangswandler für einen [typisiertes Ergebnis](invocation.md#get-a-typed-result). |
+| `instructions` | Keine | Vertrauenswürdige Anweisungen für diesen Aufruf. |
+| `onEvent` | Keine | Ereignisse dieses Aufrufs beobachten. |
 | `signal` | Keine Löschung | Übergeben Sie einen `AbortSignal` von der Anforderung oder einen Abbruchcontroller. |
 
-Der [Haushaltsmittel](usage.md) kann auch `maxTurnTokens`, einen transaktionalen `store`, [`holdTtlMs`](usage.md#abandoned-reservations) oder `monthlyTokens` anstelle von `limitTokens` angeben. Ohne Konto-ID folgt eine pro-Run-Zulage dem Eigentümerumfang. Eine Startzulage deckt den gesamten Agenten ab. Das Ändern einer Konversations-ID setzt niemals ein Konto zurück.
+Das [Budget](usage.md) kann auch `maxTurnTokens`, ein transaktionales `store`, [`holdTtlMs`](usage.md#abandoned-reservations) oder `monthlyTokens` statt `limitTokens` angeben. Ohne Konto-ID richtet sich das Durchlaufkontingent nach dem Eigentümerbereich. Verwenden Sie dasselbe nicht leere `accountId` für ein gemeinsames Guthaben. Eine geänderte Gesprächs-ID setzt nie ein Konto zurück.
 
 Verbreiten Sie niemals Benutzer JSON in Run-Optionen. Ableiten von Berechtigungen auf dem Server und Erzwingen des Zugriffs innerhalb jedes Tools. Siehe [Berechtigungsänderungen](http.md#per-user-tool-permissions).
 
@@ -174,7 +151,7 @@ for await (const event of events) {
 const turn = await result;
 ```
 
-Jedes Ereignis trägt eine Versuchs-ID (`runId`), eine Root-Ausführungs-ID (`rootRunId`), einen einbasierenden `sequence` und einen Unix-Zeitstempel in Millisekunden (`timestamp`). Verwenden Sie die Sequenz für die Bestellung innerhalb eines Versuchs. Der stream behält diese zahlen bei, so dass eine lücke ein server-ereignis bedeuten kann. Eine Erholung beginnt einen neuen Versuch. Verwenden Sie `usage.recorded.entry.runId`, um Ladungen über Versuche des gleichen Checkpoint-Laufs zu gruppieren. Deduplizieren durch `entry.id`. Die Buchhaltung verwendet das interne Ledger, auch wenn der Beobachter versagt oder niemand den Stream liest.
+Jedes Ereignis enthält eine Versuchs-ID (`runId`), eine bei eins beginnende `sequence` und einen Unix-Zeitstempel in Millisekunden (`timestamp`). Sortieren Sie innerhalb eines Versuchs nach der Sequenz. Der Stream behält diese Nummern bei. Lücken können auf rein serverseitige Ereignisse hinweisen. Eine Wiederherstellung startet einen neuen Versuch. Gruppieren Sie mit `usage.recorded.entry.runId` die Kosten aller Versuche desselben Durchlaufs mit Prüfpunkt. Entfernen Sie Duplikate anhand von `entry.id`. Die Abrechnung verwendet das interne Hauptbuch auch bei ausgefallenem Beobachter oder ungelesenem Stream.
 
 Ungültige Nachrichten und fehlerhafte Thread-IDs geben einen Fehler RunResult vor der Ausführung zurück. In diesem Fall liefert der Iterator nur `run.completed` und der Serverbeobachter erhält keine Ereignisse. Eine wohlgeformte unbekannte ID geht in die Ausführung für die Speichersuche ein und sendet beide Lebenszyklusereignisse aus. Keiner der beiden Fälle ruft ein Modell auf.
 
@@ -182,7 +159,7 @@ Die Ausführung beginnt sofort. Der Verbrauch von `events` ist optional. Ein gü
 
 ## Eine Ausführung beobachten
 
-Übergeben Sie `onEvent(event)` zu `createAgent` mit `replies.onEvent` für benutzerdefinierte Antwortpläne. Importieren Sie die Readonly diskriminierte Vereinigung `AgentEvent` aus dem gleichen Einstiegspunkt. Jeder akzeptierte Lauf hat einen zufälligen `runId`. Concurrent Runs auf einem Shared Agent können ineinandergreifen. Verwenden Sie das Paar `(runId, stepId)`, um den Fortschritt mit `turn.trace` zu korrelieren. IDs sind diagnostische, niemals Anmeldeinformationen.
+Übergeben Sie `onEvent(event)` an `run`, `runStreamed` oder `handle`. Importieren Sie den schreibgeschützten diskriminierten Union-Typ `AgentEvent` vom selben Einstiegspunkt. Jeder akzeptierte Durchlauf erhält ein zufälliges `runId`. Gleichzeitige Durchläufe desselben Agenten können sich überlagern. Ordnen Sie mit dem Paar `(runId, stepId)` den Fortschritt `turn.trace` zu. IDs dienen nur zur Diagnose, nie als Anmeldedaten.
 
 | Veranstaltung | Bedeutung |
 | --- | --- |
@@ -210,10 +187,7 @@ Callbacks laufen synchron in Event-Reihenfolge. Zurückgegebene Versprechen werd
 | ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `createAgent` | Verwenden Sie den Root `tool` Builder mit jedem Modelladapter. | `budget: { limitTokens }` oder ein [Anbieterspezifische Reservierung](providers/README.md) |
 | [`run(request)` und `runStreamed(request)`](http.md) | JSON oder SSE bedienen | Authentifizierung und Begrenzung der Anforderungsgröße zuerst |
-| `createAgent({ model, tools, request })` | Portable Tools von `prepare` | `allow` läuft nach Validierung und vor der Vorbereitung |
-| `createAgent({ model, tools, replies })` | Benannt liest für Text, Terminal-Tools für typisierte Antworten | Token-Zulage oder Reservierung bei `maxOutputTokens` |
-
-SDK-Adapter akzeptieren Tools, die mit dem Root `tool` Builder erstellt wurden. Für einen strukturierten Endpunkt authentifizieren und autorisieren Sie die Anforderung, bevor Sie [`assistant.handle(request)`](http.md#return-an-http-response) aufrufen.
+| [`run(message, { output })`](structured.md) | Dieselben Tools für typisierte Antworten verwenden | Eigene Anfragen in der App validieren |
 
 ## TypeScript einrichten
 
@@ -231,7 +205,7 @@ Beginnen Sie mit `@agent-inside/core` für Agenten, Tools, Berechtigungen, HTTP-
 
 | Aufgabe | Einfuhr aus |
 | --- | --- |
-| Binden Sie eine Toolmap, leiten Sie eine Vorschau ab oder lesen Sie Guard | `/tools` |
+| Tool-Zuordnung binden oder Vorschau ableiten | `/tools` |
 | Rückgabe typisierter Anwendungsdaten | [`/structured`](structured.md) |
 | Transkripte speichern oder Checkpoints validieren | [`/context`, `/context/schema`](context.md) |
 | Überprüfen Sie einen verifizierten Berechtigungs-Snapshot mit `scopeGrant` | `@agent-inside/core` |
@@ -239,7 +213,7 @@ Beginnen Sie mit `@agent-inside/core` für Agenten, Tools, Berechtigungen, HTTP-
 
 ## Kompatibilität vor Version 1.0
 
-Das [Kontextleitfaden](context.md) listet die öffentlichen Transkript-, Antwort- und Speicherhelfer auf. Andere Exporte von `/context` und `/context/schema` sind experimentell. Interne Dateien sind vom Paketexport ausgeschlossen. Detaillierte Routing-Entscheidungen in `turn.trace` und das monatliche Ledger-Layout sind experimentell. Verwenden Sie `onEvent` für Lifecycle-Benachrichtigungen. Das versionierte Thread-Format hat einen separaten [Lagerhaltungsvertrag](execution.md).
+Der [Kontextleitfaden](context.md) führt öffentliche Hilfsfunktionen für Transkripte, Antworten und Speicherung auf. `screenStep` und `memorySchemas` in `/context/schema` sind experimentell. Interne Dateien sind von Paketexporten ausgeschlossen. Detaillierte Routingentscheidungen in `turn.trace` und die Struktur des monatlichen Hauptbuchs sind experimentell. Verwenden Sie `onEvent` für Lebenszyklusmeldungen. Für das versionierte Thread-Format gilt ein eigener [Speichervertrag](execution.md).
 
 Der [API-Bericht](../../test/api/) listet den Status jedes Einstiegspunkts auf.
 

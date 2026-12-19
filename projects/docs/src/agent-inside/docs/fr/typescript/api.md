@@ -1,95 +1,75 @@
 ---
 title: "API de l’agent"
-sourceRevision: c6eacd96d1993a28faf814b1bd86f1a0e89b4380966a3e76c6f849caed935f97
+sourceRevision: e46eb16730b685b51cae8e71a15206bce69f959956adf68c6a3089ef5f6910a7
 ---
 
-Pour un exemple exécutable, consultez la [première conversation](README.md#ask-about-a-table). Cette page explique comment enregistrer les outils, exécuter un tour et lire le résultat.
+La [première conversation](README.md#ask-about-a-table) donne un exemple exécutable. Consultez la [Référence de Core](reference/core/@agent-inside.core.md) pour les signatures et paramètres, ou l’[index de l’API](reference.md) pour tous les imports publics. Vous trouverez ici comment enregistrer les outils, exécuter un tour et lire son résultat.
 
 ## Enregistrer une seule fois
 
-Importez `createAgent` à partir de `@agent-inside/core` pour les connexions directes, y compris les transports personnalisés [Chat Completions](providers/chat-completions.md), et Workers AI. La racine exporte également les types `AgentOptions`, `AuthenticatedAgentOptions` et `Provider`. Pour un seul [Modèle AI SDK](providers/README.md#ai-sdk), gardez l'usine racine et passez `model: aiSdk(languageModel)`. Pour les outils hébergés ou le routage à plusieurs niveaux, passez `model: aiSdk(provider, models)`.
+Importez `createAgent` depuis `@agent-inside/core` pour les connexions directes, notamment [Chat Completions](providers/chat-completions.md), les transports personnalisés et Workers AI. Le module racine exporte aussi les types `AgentOptions` et `Provider`. Pour un seul [modèle AI SDK](providers/README.md#ai-sdk), gardez la fabrique racine et passez `model: aiSdk(languageModel)`. Pour les outils hébergés ou le routage par niveau, passez `model: aiSdk(provider, models)`. Les préréglages incluent les niveaux par défaut.
 
-Pour une conversation sans `request` ou `replies`, utilisez `type InventoryAgent = AgentOf<typeof options>` de `@agent-inside/core` pour l'injection de dépendance. Utilisez `satisfies` pour vérifier la configuration littérale sans élargir les noms d'outils ou les drapeaux d'exécution. Pour les demandes personnalisées et les réponses contrôlées, déduire le type directement avec `typeof agent` ou `ReturnType<typeof buildAgent>` sur votre propre usine. Pour une réponse personnalisée, fournissez son type de résultat à `createAgent<Reply>`.
+Utilisez `type InventoryAgent = AgentOf<typeof options>` de `@agent-inside/core` pour l’injection de dépendances. `satisfies` permet de vérifier les littéraux de configuration sans élargir les types des noms d’outils ou des indicateurs d’exécution.
 
 `AgentInput` accepte le texte ou [pièces de contenu commandées](client-input.md). Chaque appel commence une exécution. Un thread se lie à un propriétaire et à une conversation. Un `RunResult` rapporte le résultat d'une exécution.
 
-Une exécution est une invocation, y compris un appel unique ou une opération déléguée. Un tour est la question et la réponse stockées ensemble dans l’historique de la conversation. `StreamedRun` expose les valeurs de `RunEvent`. Lire le `event.result` final ou attendre `stream.result`. Les observateurs `AgentEvent` côté serveur reçoivent le statut et la comptabilité seulement. Le gestionnaire d'écran reçoit un `RequestContext` séparé avec des permissions et des services étendus à la requête HTTP actuelle.
+Une exécution correspond à un appel. Un tour réunit une question et sa réponse dans l’historique. `StreamedRun` expose des valeurs `RunEvent`. Lisez la valeur finale `event.result` ou attendez `stream.result`. Les observateurs `AgentEvent` côté serveur reçoivent seulement l’état et les données de consommation. Pour une interface, passez les services privés en second argument de `handle`.
 
-Déclarez les services lorsqu'un outil les utilise. Par exemple, annotez son gestionnaire comme `execute: ({ sku }, { context }: ToolContext<Inventory>) => context.count(sku)`. L'agent indique le contexte requis et les noms d'outils du registre. Passez les services au moment de l'exécution ou fournissez-les par autorisation. Voir [Exemple d ' homologation](invocation.mts).
+Déclarez les services là où l’outil les utilise. Par exemple, annotez son gestionnaire avec `execute: ({ sku }, { context }: ToolContext<Inventory>) => context.count(sku)`. L’agent déduit le contexte requis et les noms d’outils du registre. Passez les services à l’exécution. Voir l’[exemple d’approbation typée](invocation.mts).
 
-Les deux méthodes acceptent également un [Demande de saisie](http.md) authentifié comme premier argument. Pour une [requête typée de l'écran](screen.md), fournir `request: { schema, prepare }` à `createAgent`. Elle est propriétaire de la validation, de la préparation et de la livraison des réponses. Les agents de texte ordinaires peuvent renvoyer directement `turn.toResponse()`. Un [résultat structuré](invocation.md#get-a-typed-result) complété nécessite un serializer.
+Les deux méthodes acceptent aussi une [requête Fetch](http.md) authentifiée comme premier argument. Validez [corps de requête personnalisés](screen.md) dans l’application. Les agents de texte ordinaires peuvent renvoyer directement `turn.toResponse()`. Une opération [résultat structuré](invocation.md#get-a-typed-result) terminée exige un sérialiseur.
 
 ### Vérification par le modèle
 
-Gardez la valeur par défaut pour un examen complet. Pour réduire les appels de modèle sur les charges de travail lues-lourdes, définissez `review` lors de la création d'un agent direct, AI SDK ou structuré.
-
-```ts
-const agent = createAgent({ model, tools, review: 'writes' });
-```
-
-| Mode | Ce que l'examinateur vérifie |
-| --- | --- |
-| `all` (par défaut) | Recherches, opérations, réponses et résumés de conversation |
-| `writes` | Opérations autres que les recherches connues ou les réponses intégrées, ainsi que les résumés de conversation |
-| `off` | Rien, y compris les résumés de conversation |
-Une réponse complète ne peut à elle seule établir qu'une réservation a été effectuée. Utilisez le dossier d'exécution de l'application pour cela. La classification, les contraintes, l'autorisation, l'approbation humaine requise, la validation du schéma et les limites budgétaires s'appliquent toujours dans chaque mode.
+Core évalue les opérations proposées, les réponses et les résumés de conversation. Confirmez les réservations avec le journal d’exécution de l’application. Les droits, l’approbation humaine requise, la validation du schéma et les limites de budget s’appliquent indépendamment.
 
 ## Créer un agent
 
-Commencez par `createAgent({ model, tools })` pour un [connexion directe](providers/README.md). Placez chaque nom d'opération sur un [outil](conversations.md#actions-and-existing-tools). Ajoutez `storage` pour persister les conversations. Créez l'agent une fois et liez l'appelant courant à chaque exécution.
+Pour une [connexion directe](providers/README.md), commencez avec `createAgent({ model, tools })`. Associez chaque nom d’opération à un [outil](conversations.md#actions-and-existing-tools). Créez l’agent une seule fois et liez l’appelant actuel à chaque exécution.
 
-| Méthode                                  | Retourne         | Quand l'utiliser                                      |
+| Méthode | Valeur de retour | Quand l’utiliser |
 | --------------------------------------- | --------------- | --------------------------------------------------- |
-| `agent.run(message, options?)`          | `Promise<RunResult>` | Démarrer un chat ou fournir un ID sauvegardé                   |
-| `agent.runStreamed(message, options?)`  | `StreamedRun`  | Observer le progrès en direct et attendre le résultat final    |
-| `agent.startThread({ scope }?)`         | `Thread`        | Gardez une référence avec un nouveau `id`                       |
-| `agent.resumeThread(id, { scope }?)`    | `Thread`        | Restaure un identifiant enregistré et vérifie la propriété à la prochaine exécution |
-| `thread.run(message, options?)`         | `Promise<RunResult>` | Continuer avec le propriétaire et l'identité de la poignée             |
-| `thread.runStreamed(message, options?)` | `StreamedRun`  | Continuer avec les événements de progrès                       |
-| `thread.resume(decision, options?)` | `Promise<RunResult>` | Avec des interruptions activées. [Approuver ou refuser une action stockée](confirmation.md) |
-| `thread.recover(runId, options?)` | `Promise<RunResult>` | Avec des points de contrôle activés. [Récupérer une exécution sauvegardée](execution.md) |
-| `thread.discard(runId, options?)` | `Promise<boolean>` | Avec des points de contrôle activés. Jeter un point de contrôle de lecture admissible. |
-Lorsque vous configurez `storage.conversations` ou utilisez un [catalogue manuel des outils](tools.md#share-a-catalog-across-requests), fournissez un `scope` dérivé du serveur lorsque vous démarrez ou reprendz un thread, ou sur chaque exécution d'agent direct. Les agents authentifiés dérivent le propriétaire de `principal` à la place. Un thread ID sélectionne une conversation. Une portée identifie qui peut l'utiliser.
+| `agent.run(message, options?)` | `Promise<RunResult>` | Démarrer un chat ou fournir un identifiant enregistré |
+| `agent.runStreamed(message, options?)` | `StreamedRun` | Observer la progression en direct et attendre le résultat final |
+| `agent.startThread({ scope }?)` | `Thread` | Conserver un handle avec un nouveau `id` |
+| `agent.resumeThread(id, { scope }?)` | `Thread` | Lier un identifiant enregistré et vérifier le propriétaire à la prochaine exécution |
+| `thread.run(message, options?)` | `Promise<RunResult>` | Continuer avec le propriétaire et l’identifiant du handle |
+| `thread.runStreamed(message, options?)` | `StreamedRun` | Continuer avec les événements de progression |
+| `thread.resume(decision, options?)` | `Promise<RunResult>` | Avec une action portable versionnée. [Approuver ou refuser une action enregistrée](confirmation.md) |
+| `thread.recover(runId, options?)` | `Promise<RunResult>` | Avec les points de contrôle activés. [Reprendre une exécution enregistrée](execution.md) |
+| `thread.discard(runId, options?)` | `Promise<boolean>` | Avec les points de contrôle activés. Abandonner un point de contrôle de lecture admissible. |
 
-Une usine qui fait suivre un large `AgentOptions` peut activer des points de contrôle. Ses appelants doivent fournir une portée et utiliser des tours de texte. Utilisez `satisfies AgentOptions` pour conserver les capacités exactes d'une configuration en béton.
+Si vous configurez `storage.conversations`, fournissez une valeur `scope` issue du serveur à la création ou à la reprise d’un fil, ou à chaque exécution directe de l’agent. L’identifiant de fil sélectionne une conversation. La portée détermine qui peut l’utiliser.
+
+Utilisez `satisfies AgentOptions` pour conserver les noms d’outils. Associez l’historique persistant avec `agent.threads({ conversations })`. Utilisez le handle renvoyé pour chaque requête nécessitant ce stockage.
 
 ## Agents authentifiés
 
-Lorsqu'un outil déclare les permissions, configurer l'agent avec [auth](../../sdk/typescript/auth/README.md). Lorsque `createAuth` reçoit un catalogue d'autorisations, Agent et MCP rejettent les autorisations d'outils inconnues lors de l'enregistrement. Chaque utilisateur peut encore recevoir un sous-ensemble du catalogue. Passez un principal de confiance sur chaque agent exécutez ou liez-le une fois avec `agent.startThread({ principal })`. La politique fournit les services actuels, la portée et les autorisations à chaque tour. Les appelants ne peuvent pas les surpasser.
-
-Pour l'injection de dépendance, validez les paramètres extraits avec `satisfies`. Conservez les clés d'outil et les types de service inférés.
-
-```ts
-import { createAgent, type AuthenticatedAgentOptions, type AuthenticatedRunOptions } from '@agent-inside/core';
-import type { Principal } from '@agent-inside/auth';
-
-const options = { model, tools, auth } satisfies AuthenticatedAgentOptions<typeof tools, Principal>;
-const agent = createAgent(options);
-const request = { principal, threadId } satisfies AuthenticatedRunOptions<Principal>;
-const turn = await agent.run(message, request);
-```
+L’application authentifie l’appelant. Fournissez [contexte et portée de confiance](http.md#per-user-tool-permissions) côté serveur. Chaque outil détermine sa disponibilité avec son prédicat `enabled`.
 
 Un service MCP distinct peut utiliser `AuthenticatedMcpServerOptions<typeof tools>` de `@agent-inside/mcp`. Son autorité doit vérifier les références au porteur. Une politique de session in-app ne peut pas à elle seule le faire.
 
 ## Options d’exécution
 
-Les options suivantes décrivent un agent sans politique d'autorisation. Pour un agent authentifié, passez `principal` plus `threadId`, `budget`, `limits`, `output` et `signal` en option. Un fil authentifié lié possède déjà son identité. Utilisez `ephemeral: { screen: 'inventory' }` pour jusqu'à 16 KiB de données JSON sur l'exécution, le streaming, la récupération ou la poursuite. Seule la génération et son examen reçoivent ces données. Réapprovisionnez-le sur chaque invocation. Il n'est jamais directement stocké dans l’historique, les résumés, les points de contrôle ou les événements. Un modèle peut le copier dans une réponse enregistrée ou un argument d'outil. Gardez des secrets dans `context`.
+Utilisez `ephemeral: { screen: 'inventory' }` pour transmettre jusqu’à 16 Kio de JSON à l’exécution, en streaming, à la reprise ou à la poursuite. Seules la génération et son évaluation reçoivent ces données. Fournissez-les à chaque appel. Elles ne sont jamais directement enregistrées dans l’historique, les résumés, les points de contrôle ou les événements. Un modèle peut les copier dans une réponse enregistrée ou un argument d’outil. Gardez les secrets dans le contexte privé `context`.
 
-Suspension et récupération authentifiées acceptent `ephemeral`, `signal`, `limits` et, avec des points de contrôle, `budget`. Passez le compte budgétaire original. Lire les appels de nouveaux modèles de récupération.
+À la reprise d’une approbation ou d’un point de contrôle, utilisez le même compte budgétaire. La reprise d’une lecture comptabilise les nouveaux appels au modèle.
 
-Envoyez une chaîne non vide. L'exécution restaure l’historique. TypeScript indique les noms d'outils et le contexte de service requis à partir des outils enregistrés. Une poignée de thread n'accepte que sa portée propriétaire. Autorisations de fourniture, services et annulation sur chaque exécution. Passer ces derniers au constructeur ou mettre un budget sur la poignée de fil lance avant qu'un modèle ou un outil ne soit appelé.
+Envoyez une chaîne non vide. Le moteur restaure l’historique. TypeScript déduit les noms d’outils et le contexte de service requis des outils enregistrés. Un handle de fil n’accepte que la portée de son propriétaire. Fournissez les droits, les services et l’annulation à chaque exécution. Les passer au constructeur ou associer un budget au handle lève une exception avant tout appel au modèle ou à un outil.
 
-| Option         | Par défaut                                    | Signification                                                                                                          |
+| Option | Par défaut | Signification |
 | -------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `threadId`     | Nouveau UUID                                   | Enregistrez l'identité du tour par chat.                                                               |
-| `scope`        | Facultatif pour le chat local, non durable | Requis pour les magasins de conversation configurés, les catalogues manuels et l'exécution durable sans auth. Utilisez des ID de confiance tels que `[tenantId, userId]`.           |
-| `context`      | Pas de services                                | Objet privé passé aux gestionnaires d'outils. Nécessaire pour les outils tapés avec un contexte requis.                        |
-| `allowedTools` | Tous les outils                                  | Liste explicite des noms enregistrés. Passez `[]` pour refuser chaque outil d'application. `undefined` explicite est invalide.            |
-| `budget`       | Budget de démarrage, sinon pas de limite de compte | Fournissez une allocation de jeton au démarrage ou par exécution. Utilisez `{ limitTokens, usedTokens, accountId }` pour partager un solde. |
-| `limits` | Plafonds de démarrage | [Étapes étroites, tokens, retries, sortie ou timeout](invocation.md) pour cet appel. |
-| `output` | Texte | Fournir un schéma standard avec un convertisseur d'entrée JSON Schema pour un [résultat typé](invocation.md#get-a-typed-result). |
-| `signal`       | Pas d'annulation                            | Passez un `AbortSignal` de la requête ou d'un contrôleur d'abandon.                                                   |
-Le [Budget](usage.md) peut également spécifier `maxTurnTokens`, un `store`, [`holdTtlMs`](usage.md#abandoned-reservations) ou `monthlyTokens` transactionnel au lieu de `limitTokens`. Sans identifiant de compte, une allocation par exécution suit la portée du propriétaire. Une allocation de démarrage couvre l'agent entier. Changer un identifiant de conversation ne réinitialise jamais un compte.
+| `threadId` | Nouvel UUID | Agent uniquement. Conservez l’identifiant du tour terminé pour chaque chat. |
+| `scope` | Facultatif pour un chat local non persistant | Obligatoire pour les stockages de conversations configurés et l’exécution persistante. Utilisez des identifiants fiables comme `[tenantId, userId]`. |
+| `context` | Aucun service | Objet privé ou fonction renvoyant le contexte actuel ou null. Obligatoire si le type de l’outil exige un contexte. |
+| `budget` | Aucun | Fournissez un quota de tokens par exécution. Utilisez `{ limitTokens, usedTokens, accountId }` pour partager un solde. |
+| `limits` | Valeurs par défaut du moteur | [Réduire les limites d’étapes, de tokens, de tentatives, de sortie ou de durée](invocation.md) pour cet appel. |
+| `output` | Texte | Fournissez un Standard Schema avec convertisseur d’entrée JSON Schema pour obtenir un [résultat typé](invocation.md#get-a-typed-result). |
+| `instructions` | Aucun | Consignes fiables pour cet appel. |
+| `onEvent` | Aucun | Observer les événements de cet appel. |
+| `signal` | Pas d’annulation | Passez un `AbortSignal` de la requête ou d’un contrôleur d’annulation. |
+
+Le [budget](usage.md) peut aussi indiquer `maxTurnTokens`, un `store` transactionnel, [`holdTtlMs`](usage.md#abandoned-reservations) ou `monthlyTokens` à la place de `limitTokens`. Sans identifiant de compte, le quota par exécution suit la portée du propriétaire. Utilisez le même `accountId` non vide pour partager un solde. Changer l’identifiant de conversation ne réinitialise jamais le compte.
 
 Ne jamais diffuser l'utilisateur JSON dans les options d'exécution. Dériver les permissions sur le serveur et faire appliquer l'accès à l'intérieur de chaque outil. Voir [changements d'autorisation](http.md#per-user-tool-permissions).
 
@@ -105,30 +85,32 @@ Omettre `threadId` pour démarrer un chat. Passez une carte d'identité existant
 
 Utilisez `turn.finishReason` pour réduire `RunResult`. Lors du succès, lisez la réponse de `turn.text`. Pour les objets terminaux spécifiques à une application, voir [réponses structurées](structured.md).
 
-| Champ          | Contrat                                                                                                |
+| Champ | Contrat |
 | -------------- | ------------------------------------------------------------------------------------------------------- |
-| `text`         | Réponse acceptée ou message d'échec en anglais                                                              |
-| `runId`        | ID d'exécution côté serveur. Utilisez-le pour [récupération des points de contrôle](execution.md). |
-| `output`       | Résultats validés sur un [typé](invocation.md#get-a-typed-result) rempli seulement |
-| `threadId`     | ID tenté par cette exécution. Un premier tour échoué ne crée pas de conversation sauvegardée.                            |
-| `usage`        | Cette exécution est `totalTokens` et USD `cost` (chaque fois nulle indépendamment), plus `calls` par inférence                   |
-| `budget`       | Option après le règlement `limitTokens`, `usedTokens` et `remainingTokens`                              |
-| `trace`        | Décisions de routage côté serveur, appels, revues et activité d'outil                                         |
-| `errorCode`    | Code lisible par machine sur un tour raté. [Traduire dans votre application](http.md#translate-assistant-errors). |
-| `toResponse()` | Répondez avec le [champs clients](http.md#share-one-agent) ou une erreur HTTP                       |
-Lire `turn.usage.inputTokens` et `turn.usage.outputTokens` indépendamment. Un compte manquant sur n'importe quel appel fait ce côté du total `null`. Vérifiez `usageStatus` de chaque appel avant de traiter les totaux déclarés comme une facture complète.
+| `text` | Réponse acceptée ou message d’échec en anglais |
+| `runId` | Identifiant d’exécution côté serveur pour la [reprise depuis un point de contrôle](execution.md). |
+| `output` | Résultat validé uniquement pour une [exécution typée](invocation.md#get-a-typed-result) terminée |
+| `threadId` | Identifiant tenté lors de cette exécution. Un premier tour en échec ne crée aucune conversation enregistrée. |
+| `usage` | `totalTokens` et `cost` en USD pour cette exécution (chacun peut être nul), plus `calls` par inférence |
+| `budget` | Après règlement, `limitTokens`, `usedTokens` et `remainingTokens` facultatifs |
+| `trace` | Décisions de routage, appels, évaluations et activité des outils côté serveur |
+| `errorCode` | Code exploitable par programme en cas d’échec du tour. [Traduction dans l’application](http.md#translate-assistant-errors). |
+| `toResponse()` | Réponse Fetch contenant les [champs du client](http.md#share-one-agent) ou une erreur HTTP |
+
+Lisez `turn.usage.inputTokens` et `turn.usage.outputTokens` indépendamment. Si un appel omet un décompte, la partie correspondante du total vaut `null`. Vérifiez `usageStatus` pour chaque appel avant de traiter les totaux fournis comme une facture complète.
 
 ## Finalisation et reprise
 
-| FinishReason   | Valeur             | Que faire                                                                    |
+| FinishReason | Valeur | Marche à suivre |
 | -------------- | ----------------- | ----------------------------------------------------------------------------- |
-| Achevé      | `completed`       | Afficher la réponse et conserver l'ID                                          |
-| Interruption    | `interrupted` | Afficher `turn.interrupt.summary`, conserver l'ID du thread et recueillir une décision explicite. |
-| MaxSteps       | `max_steps`       | Demander des éclaircissements ou revoir la limite d'étape                                |
-| BudgetExceeded | `budget_exceeded` | Vérifier les fonds restants avant une autre tentative                                  |
-| Annulé      | `cancelled`       | Arrêter d'afficher les progrès et de rendre compte des travaux déjà effectués                    |
-| Erreur          | `error`           | Vérifiez `errorCode`, p.ex. `thread_not_found`, `unavailable` ou `internal_error` |
-Les parcours terminés et interrompus persistent dans leur état. Utilisez les touches idempotence pour écrire et [concilier les résultats incertains](confirmation.md#reconcile-an-uncertain-write). Une réserve rejetée peut ne pas avoir d'équilibre. Une défaillance de règlement conserve l'usage observé, mais ne peut confirmer un équilibre. Réconciliez-le avec votre stockage.
+| Completed | `completed` | Afficher la réponse et conserver l’identifiant |
+| Interrupted | `interrupted` | Affichez `turn.interrupt.summary`, conservez l’identifiant du fil et demandez une décision explicite. |
+| MaxSteps | `max_steps` | Demander des précisions ou revoir la limite d’étapes |
+| BudgetExceeded | `budget_exceeded` | Vérifier le solde avant de réessayer |
+| Cancelled | `cancelled` | Arrêter d’afficher la progression et comptabiliser le travail réalisé |
+| Error | `error` | Vérifier `errorCode`, par exemple `thread_not_found`, `unavailable` ou `internal_error` |
+
+Les exécutions terminées et interrompues conservent leur état. Utilisez des clés d’idempotence pour les écritures et pensez à [rapprocher les résultats incertains](confirmation.md#reconcile-an-uncertain-write). Une réservation refusée peut ne pas indiquer de solde. Si le règlement échoue, la consommation observée reste disponible mais le solde est incertain. Vérifiez-le dans votre stockage.
 
 Configuration non valide, ID malformés, noms d'outils inconnus et autorisations de réservation malformées peuvent lancer. Gérez ces erreurs d'intégration séparément d'un RunResult échoué. Un ID bien formé sous la mauvaise portée renvoie `thread_not_found`. Ne reessayez jamais cette requête sous un ID non visualisé.
 
@@ -169,7 +151,7 @@ for await (const event of events) {
 const turn = await result;
 ```
 
-Chaque événement porte un ID de tentative (`runId`), un ID d'exécution racine (`rootRunId`), un `sequence` unique et un horodatage Unix en millisecondes (`timestamp`). Utilisez la séquence pour commander dans une tentative. Le flux conserve ces nombres, de sorte qu'un écart peut signifier un événement uniquement serveur. Une reprise commence une nouvelle tentative. Utilisez `usage.recorded.entry.runId` pour grouper les charges à travers les tentatives de la même course de contrôle. Dupliquer par `entry.id`. La comptabilité utilise le registre interne même lorsque l'observateur échoue ou que personne ne lit le flux.
+Chaque événement porte un identifiant de tentative (`runId`), un numéro `sequence` à partir de 1 et un horodatage Unix en millisecondes (`timestamp`). Ordonnez les événements d’une tentative selon ce numéro. Le flux conserve les numéros, donc une lacune peut signaler un événement réservé au serveur. La reprise ouvre une nouvelle tentative. Utilisez `usage.recorded.entry.runId` pour regrouper les frais de plusieurs tentatives d’une même exécution avec point de contrôle. Dédupliquez selon `entry.id`. La comptabilité utilise le registre interne même si l’observateur échoue ou que personne ne lit le flux.
 
 Les messages non valides et les ID de thread malformés renvoient une erreur RunResult avant l'exécution. Dans ce cas, l'itérateur ne produit que `run.completed` et l'observateur du serveur ne reçoit aucun événement. Un ID inconnu bien formé entre l'exécution pour la recherche de stockage et émet les deux événements du cycle de vie.
 
@@ -177,18 +159,19 @@ L'exécution commence immédiatement. La consommation de `events` est facultativ
 
 ## Observer une exécution
 
-Passer `onEvent(event)` à `createAgent` avec `replies.onEvent` pour des plans de réponse personnalisés. Importer l'union en lecture seule discriminée `AgentEvent` à partir du même point d'entrée. Chaque exécution acceptée a un `runId` aléatoire. Concurrent fonctionne sur un agent partagé peut se croiser. Utilisez la paire `(runId, stepId)` pour corréler les progrès avec `turn.trace`.
+Passez `onEvent(event)` à `run`, `runStreamed` ou `handle`. Importez l’union discriminée en lecture seule `AgentEvent` depuis le même point d’entrée. Chaque exécution acceptée a un `runId` aléatoire. Les exécutions concurrentes d’un agent partagé peuvent s’entrelacer. Utilisez la paire `(runId, stepId)` pour associer la progression à `turn.trace`. Les identifiants servent au diagnostic, jamais à l’authentification.
 
 | Événement | Signification |
 | --- | --- |
-| `run.started` | L'exécution est entrée. L'analyse HTTP et les vérifications de configuration sont en dehors de l'exécution. |
+| `run.started` | Début de l’exécution. L’analyse HTTP et les vérifications de configuration ont lieu en dehors de l’exécution. |
 | `route.selected` | Difficulté minimale et niveau de modèle sélectionné. |
-| `stage.started` / `stage.completed` | Une tentative de classification, de génération, d'examen ou de compactage. L'achèvement comprend l'état, les tokens déclarés et le modèle lorsqu'il est connu. |
-| `review.completed` | L'étape d'examen relie son verdict à une génération ou un résumé via `targetStepId`. Une génération rejetée coûte toujours des tokens. |
-| `tool.started` / `tool.completed` | Expédition locale après validation et examen. Comprend des outils de réponse intégrés. L'achèvement distingue complété, proposé, confirmation_obligatoire, rejeté, échoué et annulé. |
-| `usage.recorded` | Serveur seulement. Une entrée d'utilisation immuable par appel de modèle tenté ou envoi d'outils. |
-| `run.completed` | Un statut final après le règlement et toute histoire écrire, y compris les échecs et l'annulation. Comprend totalTokens et un code d'erreur stable lorsque disponible. |
-`startedAt` est un temps Unix en millisecondes. `durationMs` mesure le temps écoulé. Le travail neigé peut référencer un outil de fermeture avec `parentStepId`. Utilisez `tool.completed.status` pour inspecter une action locale. Voir [confirmation et reprise](confirmation.md).
+| `stage.started` / `stage.completed` | Une tentative de classification, de génération, d’évaluation ou de compactage. À la fin, l’événement indique le statut, les tokens déclarés et le modèle si connu. |
+| `review.completed` | L’évaluation relie sa décision à une génération ou à un résumé via `targetStepId`. Une génération rejetée consomme aussi des tokens. |
+| `tool.started` / `tool.completed` | Exécution locale après validation et évaluation, outils de réponse intégrés compris. Les statuts finaux distinguent completed, proposed, confirmation_required, rejected, failed et cancelled. |
+| `usage.recorded` | Serveur uniquement. Une entrée de consommation immuable par tentative d’appel du modèle ou d’exécution d’un outil. |
+| `run.completed` | Un seul statut final après règlement et sauvegarde éventuelle de l’historique, même en cas d’échec ou d’annulation. Inclut totalTokens et un errorCode stable si disponibles. |
+
+`startedAt` indique l’heure Unix en millisecondes. `durationMs` mesure la durée écoulée. Les opérations imbriquées peuvent référencer l’outil parent avec `parentStepId`. Utilisez `tool.completed.status` pour examiner une Action locale. Voir [confirmation et reprise](confirmation.md).
 
 L'observateur ne reçoit que des métadonnées. Conserver les noms de modèles et d'outils sans renseignements personnels. Les arguments, le texte rapide, les sorties, les ID de thread, la portée et les détails d'exception restent hors des événements d'observateur. Les événements relatifs à l'avancement des travaux correspondent à `runStreamed()`. Le flux de confiance porte en outre un ID de thread au démarrage et un RunResult sur le succès ou un échec résolu. HTTP SSE conserve son propre format de fil. La réception des en-têtes n'implique pas l'achèvement.
 
@@ -200,13 +183,11 @@ Les rappels s'exécutent synchronement dans l'ordre des événements. Les promes
 
 ## Choisir la limite
 
-| Point d'entrée               | Enregistrement des outils                                       | Admission                                                                         |
+| Point d’entrée | Enregistrement des outils | Admission |
 | ------------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `createAgent`             | Utilisez le constructeur racine `tool` avec chaque adaptateur modèle. | `budget: { limitTokens }` ou [réservation spécifique au fournisseur](providers/README.md) |
-| [`run(request)` et `runStreamed(request)`](http.md) | Servir JSON ou SSE | Authentifier et limiter la taille de la demande d'abord |
-| `createAgent({ model, tools, request })` | Outils portables visés par `prepare`                        | `allow` fonctionne après validation et avant la préparation                              |
-| `createAgent({ model, tools, replies })` | Lectures nominées pour texte, outils de terminal pour les réponses typées  | Indemnité symbolique ou réservation avec `maxOutputTokens`                           |
-Les adaptateurs SDK acceptent les outils créés avec le constructeur racine `tool`. Pour un paramètre structuré, authentifiez et autorisez la demande avant d'appeler [`assistant.handle(request)`](http.md#return-an-http-response).
+| `createAgent` | Utiliser le constructeur racine `tool` avec tous les adaptateurs de modèle. | `budget: { limitTokens }` ou un [réservation propre au fournisseur](providers/README.md) |
+| [`run(request)` and `runStreamed(request)`](http.md) | Servir du JSON ou du SSE | Authentifier et limiter d’abord la taille de la requête |
+| [`run(message, { output })`](structured.md) | Réutiliser les outils pour les réponses typées | Valider les requêtes personnalisées dans l’application |
 
 ## Configuration TypeScript
 
@@ -222,16 +203,17 @@ Pour essayer la construction locale dans une application séparée, [emballer l'
 
 Commencez par `@agent-inside/core` pour les agents, les outils, les permissions, l'analyse des requêtes HTTP et les erreurs. Utilisez `/client` pour les requêtes du navigateur, `/provider` pour connecter un modèle et `/testing` pour vérifier les magasins d'applications.
 
-| Tâche | Importation de |
+| Tâche | Module d’importation |
 | --- | --- |
-| Associer des outils, générer un aperçu ou protéger les lectures | `/tools` |
-| Données d'application typées de retour | [`/structured`](structured.md) |
-| Conservez les transcriptions ou validez les points de contrôle | [`/context`, `/context/schema`](context.md) |
-| Vérifiez un instantané d'autorisation vérifié avec `scopeGrant` | `@agent-inside/core` |
-| Connectez un modèle spécifique SDK | `/cloudflare`, `/openrouter`, `/vercel`, `/ai-sdk` |
+| Lier une table d’outils ou dériver un aperçu | `/tools` |
+| Renvoyer des données applicatives typées | [`/structured`](structured.md) |
+| Conserver les transcriptions ou valider les points de contrôle | [`/context`, `/context/schema`](context.md) |
+| Vérifier un instantané de droits validé avec `scopeGrant` | `@agent-inside/core` |
+| Connecter un SDK de modèle particulier | `/cloudflare`, `/openrouter`, `/vercel`, `/ai-sdk` |
+
 ## Compatibilité avant la version 1.0
 
-Le [guide contextuel](context.md) énumère les transcripts publics, les répondeurs et les aides au stockage. D'autres exportations de `/context` et `/context/schema` sont expérimentales. Les dossiers internes sont exclus des exportations de paquets. Les décisions détaillées de routage en `turn.trace` et la mise en page mensuelle du grand livre sont expérimentales. Utilisez `onEvent` pour les notifications de cycle de vie. Le format de thread versionné a un [contrat de stockage](execution.md) séparé.
+Le [guide du contexte](context.md) répertorie les utilitaires publics de transcription, de réponse et de stockage. `screenStep` et `memorySchemas` dans `/context/schema` sont expérimentaux. Les fichiers internes sont exclus des exports du paquet. Les décisions de routage détaillées de `turn.trace` et le format du registre mensuel sont expérimentaux. Utilisez `onEvent` pour les notifications du cycle de vie. Le format versionné des fils a un [contrat de stockage](execution.md) distinct.
 
 Le [Rapports d'API](../../test/api/) énumère l'état de chaque point d'entrée.
 
@@ -246,6 +228,8 @@ Démarrez avec `@agent-inside/core`. Installez toutes les extensions à la même
 | OpenTelemetry | [`@agent-inside/otel`](../../sdk/typescript/otel/) | `@opentelemetry/api@^1.10.0` |
 Pour une connexion directe Chat Completions, Core seul suffit. Vérifiez les importations que vous utilisez pour des dépendances supplémentaires.
 
+Core suffit pour une connexion directe à Chat Completions. Vérifiez les dépendances supplémentaires des modules importés.
+
 | Importation de Core | Installer avec Core |
 | --- | --- |
 | Racine, `/client`, `/provider`, `/testing`, `/context`, `/structured` | Rien |
@@ -253,3 +237,5 @@ Pour une connexion directe Chat Completions, Core seul suffit. Vérifiez les imp
 | `/ai-sdk`, `/vercel` | `ai@^6.0.191` et `zod@^4.5.4` |
 | `/openrouter` | AI SDK 6, Zod 4 et [pairs OpenRouter](providers/openrouter.md) |
 Les schémas d'outils de l'API racine utilisent le schéma standard et le schéma standard JSON. Installez Zod 4 lorsque vos outils utilisent Zod.
+
+Les schémas d’outils de l’API racine utilisent Standard Schema et Standard JSON Schema. Installez Zod 4 pour les outils qui utilisent Zod.

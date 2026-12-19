@@ -1,6 +1,6 @@
 ---
 title: TypeScript
-sourceRevision: 633d4d26f6d7b5c0443c14eb67f2cc070c71f7ad8e932d6536cb3e5c0c87c73d
+sourceRevision: 6f886fa06ab1433bba1f71b09c161220d8316bb978338d7e4bc3106db301e8e0
 ---
 
 先询问四人桌，再直接更改人数，无需重复整个问题。
@@ -15,11 +15,7 @@ npm install @agent-inside/core 'zod@^4.5.4'
 
 可以复用已有的[模型连接](providers/README.md)。使用 [AI SDK](providers/README.md#ai-sdk) 时，设置 `const model = aiSdk(languageModel)`，保留原来的 `createAgent` 和工具。
 
-Node.js 22.19+ · Chat Completions
-
-在服务器上设置 `OPENROUTER_API_KEY` 和 `OPENROUTER_MODEL`。选择支持强制指定函数和 `parallel_tool_calls` 的模型。**生成和审核都会产生费用。**
-
-保存文件: `first.mjs` → `node first.mjs`
+要用单个文件试运行整个对话，请使用 Node.js 22.19+ 并将以下内容保存为 `first.mjs`。在服务器上设置 `OPENROUTER_API_KEY` 和 `OPENROUTER_MODEL`。选择支持强制选择函数和 `parallel_tool_calls` 的 Chat Completions 模型。运行 `node first.mjs`。**这会发起付费请求**，包括审核调用。
 
 ```js
 import { ToolKind, createAgent, tool } from '@agent-inside/core';
@@ -45,6 +41,7 @@ const venue = {
 const tools = {
   tables: tool({
     kind: ToolKind.Read,
+    enabled: true,
     description: 'Find tables tonight',
     inputSchema: z.object({ guests: z.int().min(1) }),
     outputSchema: z.array(z.string()),
@@ -56,7 +53,7 @@ const chat = createAgent({ model, tools }).startThread();
 for (const question of ['A table for four tonight?', 'For six?']) {
   const turn = await chat.run(question);
   if (turn.finishReason !== 'completed') throw new Error(turn.finishReason);
-  console.log(turn.text); // 先是 19 点或 20 点，然后只有 20 点
+  console.log(turn.text); // “7 or 8 pm” then “Only 8 pm”
 }
 ```
 
@@ -66,4 +63,6 @@ for (const question of ['A table for four tonight?', 'For six?']) {
 
 ## 集成到应用
 
-改用[按调用者权限限定范围的查询](http.md#pass-private-context-to-a-read)，隔离每位顾客的[对话](conversations.md)，通过 [MCP](mcp.md) 向外部助手提供查询。查询不会保留座位。修改预订时需请求[批准](confirmation.md)。
+用 [限定在调用者权限范围内的查询](http.md#pass-private-context-to-a-read) 替换示例场所。请保护 [每位顾客的对话](conversations.md) 的隐私。要让外部助手查询相同时段，请 [通过 MCP 提供查询](mcp.md)。
+
+查询不会保留餐桌。要修改预订，请 [请求审批](confirmation.md)。

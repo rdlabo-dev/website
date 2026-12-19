@@ -1,6 +1,6 @@
 ---
 title: "暂停和恢复操作"
-sourceRevision: f28e7bf1e81edde28178682909c6338de441a1f9d6c289c7199be3bdf81ddd04
+sourceRevision: 4377f028d3cd16a45a8e60584a0696593d69ae96194b54aba50b95291ef6eb8f
 ---
 
 顾客希望将预订人数从两人改为三人。保存前请展示新总价。若审批期间价格有变，请重新征求同意。预订服务必须在同一事务中检查调用者的权限和预订版本。
@@ -14,25 +14,23 @@ sourceRevision: f28e7bf1e81edde28178682909c6338de441a1f9d6c289c7199be3bdf81ddd04
 ## 一次注册，按请求决策
 
 ```ts
-const agent = createAgent({
-  model,
-  tools: bookingTools,
-  auth,
-  storage: { conversations },
-  execution: { interrupts: true, version: 'booking-v1', ttlMs: 300_000 },
-});
+import { createAgent } from '@agent-inside/core';
 
-const thread = agent.startThread({ principal });
-let turn = await thread.run('Change my booking to three');
+const agent = createAgent({ model, tools: bookingTools })
+  .threads({ conversations }, { version: 'booking-v1', ttlMs: 300_000 });
+const thread = agent.startThread({ scope });
+let turn = await thread.run('Change my booking to three', { context });
 while (turn.finishReason === 'interrupted') {
   const { interruptId, summary, changes, warnings, expiresAt } = turn.interrupt;
   const approved = await showConfirmation({ summary, changes, warnings, expiresAt });
-  turn = await thread.resume({ interruptId, approved });
+  turn = await thread.resume({ interruptId, approved }, { context });
 }
 console.log(turn.finishReason, turn.text);
 ```
 
-从已认证的会话中派生出`principal`。`auth`策略能够处理当前的服务请求，并允许对多个请求进行授权。在HTTP服务器上，需要保存中断时的线程ID，然后将其与`agent.resumeThread(threadId, { principal })`进行关联。只有`{ interruptId, approved }`会从显式决策界面中被转发过来。运行时会拒绝多余的字段。切勿将自由输入的回复视为有效的批准。手动定义的权限必须来自可信的会话，并且必须包含成员资格和访问权限的相关信息。在恢复操作时，需要应用与服务器相关的工具限制。
+根据当前服务器会话推导 [作用域与上下文](http.md#per-user-tool-permissions)。单独请求审批时，用 `agent.resumeThread(threadId, { scope })` 重新打开已保存的线程，并将最新上下文传给 `resume`。仅转发明确决策界面提供的 `{ interruptId, approved }`。运行时拒绝多余字段。切勿将自由文本回复视为批准。
+
+使用 `satisfies Tools<Context>` 保留每个工具的种类。若启用了检查点且工具可能只有读取操作，调用前请检查 `thread.resume` 是否存在。只读映射仅支持恢复。
 
 默认 TTL 为五分钟。工具实现或模式发生不兼容变更时，请更新 `execution.version`。参数必须能通过 JSON 无损往返。运行时重新验证原始输入，并将解析结果与已保存的参数进行核对。成功的 `resume` 返回文本 RunResult，模型用量为零。如果配置了 `reply(result)`，首次批准会使用它。重复批准返回 `Action completed.`
 
@@ -40,7 +38,9 @@ console.log(turn.finishReason, turn.text);
 
 `execute` 成功返回即表示操作完成。请在这里处理 `{ ok: false }` 等服务错误。若在认领操作后抛出错误，操作结果可能无法确定。重试前请先[核对结果](#reconcile-an-uncertain-write)。
 
-将验证后的输入和请求上下文的值设置为 `approval` 到 `'required'`、`'not_required'`，或者一个能返回上述其中一个值的函数。对于必填项和动态参数，需要提供没有副作用的 `preview`。只有常量 `'not_required'` 可以省略它。如果操作失败或输入无效，则执行将停止。
+仅设置 `preview` 时，操作需要审批，聊天可在变更请求前展示 [显示预览](tools.md#ask-what-would-change)。若预览仅用于确认，请使用 `approval: 'required'`。
+
+指定显式策略时，将 `approval` 设为 `'required'`、`'not_required'` 或根据已验证输入和请求上下文返回其中一个值的函数。强制和动态策略需提供无副作用的 `preview`。仅常量 `'not_required'` 可省略它。预览失败或无效时停止执行。
 
 返回不超过 16 KiB 的普通 JSON，其中须包含非空的 `revision` 和 `summary`、一个 `changes` 对象，还可包含字符串数组 `warnings`。每项变更应提供 `before` 值、`after` 值或两者。面向用户的摘要应涵盖所有重要细节，包括费用和警告。
 
@@ -83,8 +83,8 @@ async function reviewPreview(display: Omit<ToolPreview, 'revision'>) {
 
 ### 核对结果不确定的写入
 
-该操作可以提供 `reconcile: async ({ idempotencyKey, context, abortSignal }) =>
-context.booking.lookupOutcome(idempotencyKey, abortSignal)` 的结果。请使用您在 `execute` 中传递的相同密钥来查询权威的业务账本。返回 `completed`、`not_executed`（实际上没有任何效果，包括正在进行的操作），或者 `unknown`。该操作是否出现在最终一致的索引中，目前尚不清楚。
+Action 可提供 `reconcile: async ({ idempotencyKey, context, abortSignal }) =>
+context.booking.lookupOutcome(idempotencyKey, abortSignal)`。使用在 `execute` 中转发的同一键查询权威业务账本。返回 `completed`、`not_executed`（确定无影响，包括进行中的工作）或 `unknown`。最终一致性索引中查不到时结果仍未知。
 
 对于已认领的操作，重新提交原始批准信息，或在启用检查点时使用 `thread.recover(runId)`。运行时会在线程锁内重新检查授权和执行版本。若认领记录附有执行检查点，预算账户也必须与保存的账户一致。如果仅启用中断，认领记录不会保存预算账户。
 

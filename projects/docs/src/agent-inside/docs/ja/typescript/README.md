@@ -1,6 +1,6 @@
 ---
 title: TypeScript
-sourceRevision: 633d4d26f6d7b5c0443c14eb67f2cc070c71f7ad8e932d6536cb3e5c0c87c73d
+sourceRevision: 6f886fa06ab1433bba1f71b09c161220d8316bb978338d7e4bc3106db301e8e0
 ---
 
 4 人分の空席を尋ねた後、質問全体を繰り返さずに人数を変えてみます。
@@ -45,6 +45,7 @@ const venue = {
 const tools = {
   tables: tool({
     kind: ToolKind.Read,
+    enabled: true,
     description: 'Find tables tonight',
     inputSchema: z.object({ guests: z.int().min(1) }),
     outputSchema: z.array(z.string()),
@@ -56,7 +57,7 @@ const chat = createAgent({ model, tools }).startThread();
 for (const question of ['A table for four tonight?', 'For six?']) {
   const turn = await chat.run(question);
   if (turn.finishReason !== 'completed') throw new Error(turn.finishReason);
-  console.log(turn.text); // 19 時か 20 時、次は 20 時のみ
+  console.log(turn.text); // “7 or 8 pm” then “Only 8 pm”
 }
 ```
 
@@ -66,4 +67,6 @@ for (const question of ['A table for four tonight?', 'For six?']) {
 
 ## アプリに組み込む
 
-例を[呼び出し元の権限に応じた検索](http.md#pass-private-context-to-a-read)に替え、[会話](conversations.md)は利用者ごとに分けます。外部アシスタントにも [MCP](mcp.md) で検索を提供できます。検索だけでは席を確保できません。予約の変更には[承認](confirmation.md)を求めます。
+例を[呼び出し元の権限に応じた検索](http.md#pass-private-context-to-a-read)に替え、[会話](conversations.md)は利用者ごとに分けます。外部アシスタントにも [MCP](mcp.md) で検索を提供できます。
+
+検索では席は確保されません。予約の変更には[承認を求めてください](confirmation.md)。

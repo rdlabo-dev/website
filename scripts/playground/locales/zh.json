@@ -89,7 +89,6 @@
   "This demo only checks availability tonight. Try “4 guests”.": "此演示仅查询今晚的空桌。试试输入“4 guests”。",
   "Try “red”, “blue” or “rosé” to check stock.": "试试输入“red”、“blue”或“rosé”查询库存。",
   "Try “Stock red” or “Shortage blue”.": "试试输入“Stock red”或“Shortage blue”。",
-  "Start with Check red, then choose Use six, Cases, Reserve or Budget.": "先选择“查询红酒”，再选择“用掉六瓶”、“整箱”、“预订”或“预算”。",
   "Try a lookup": "试试查询",
   "Local demo · No API key": "本地演示 · 无需 API 密钥",
   "Open Playground": "打开 Playground",
@@ -100,5 +99,9 @@
   "Availability": "可用时段",
   "Select a party size to check tonight’s tables.": "选择用餐人数，查询今晚的空桌。",
   "Mock model": "模拟模型",
-  "Run failed. Check your key, provider access and usage limits.": "运行失败。请检查密钥、访问权限和用量限制。"
+  "Run failed. Check your key, provider access and usage limits.": "运行失败。请检查密钥、访问权限和用量限制。",
+  "Start with Check red, then choose Use six, Cases, Preview, Reserve or Budget.": "先选择“查询红酒”，再选择“用掉六瓶”、“整箱”、“预览”、“预订”或“预算”。",
+  "Preview": "预览",
+  "Resize code": "调整代码区宽度",
+  "Resize chat and Inspector": "调整聊天区和 Inspector 的高度"
 }

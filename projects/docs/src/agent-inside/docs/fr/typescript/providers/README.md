@@ -1,22 +1,23 @@
 ---
 title: "Choisir une connexion"
-sourceRevision: 38062eed6a5433929917a4f9107f6c50cb9ddbfc501f8a1d635dd6c76a35f305
+sourceRevision: f3529c378c96b3438d53c56b8cad42b72b7eb84efc6eecd55f1f0b9b024766a5
 ---
 
 Conservez la [recherche de tables](../README.md#ask-about-a-table) lorsque vous changez de modèle. Choisissez la connexion dont dispose déjà votre serveur.
 
 Commencez par le [adaptateur direct Chat Completions](chat-completions.md) si votre point de départ supporte la sélection forcée de fonctions et `parallel_tool_calls`. Si votre application utilise déjà un modèle AI SDK, conservez-le et utilisez le [Adaptateur AI SDK](#ai-sdk). Les deux chemins acceptent les mêmes outils d'application.
 
-| Mise en œuvre | Modèles de réponse | Classement et examen (Jev) |
+| Mise en œuvre | Modèles de réponse | Classification et évaluation (Jev) |
 | ------------------------------------------ | ---------------------------------------- | ---------------------------------------- |
-| [Chat Completions](chat-completions.md) | Modèle de texte compatible OpenAI | Appel de fonction séparé sur le même ou un autre paramètre |
-| [AI SDK](#ai-sdk)                          | Un ou plusieurs modèles d'appel d'outils compatibles | `aiSdkDecisions(model)` ou votre fonction de décision |
-| [OpenRouter](openrouter.md)    | OpenRouter fournisseur AI SDK               | `openRouterJev(client.alpha.decisions)`  |
-| [Vercel AI Gateway](vercel.md) | Passerelle AI SDK                           | Décisions de passerelle avec `typesafe-ai/jev` |
-| [Cloudflare AI](cloudflare.md) | Liaison Workers AI                       | `workersJev(env.AI, env.GATEWAY_ID)`     |
-L'entrée racine accepte les fournisseurs directs sans AI SDK ou Zod. Pour un modèle AI SDK, importez `aiSdk` depuis `@agent-inside/core/ai-sdk`. Gardez l'usine racine et les mêmes outils d'application. Aucun client d'exécution Cloudflare ou OpenRouter n'est requis par le noyau.
+| [Chat Completions](chat-completions.md) | Modèle de texte compatible OpenAI | Appel de fonction distinct au même point de terminaison ou à un autre |
+| [AI SDK](#ai-sdk) | Un ou plusieurs modèles compatibles avec l’appel d’outils | `aiSdkDecisions(model)` ou votre fonction de décision |
+| [OpenRouter](openrouter.md) | Fournisseur AI SDK pour OpenRouter | `openRouterJev(client.alpha.decisions)` |
+| [Vercel AI Gateway](vercel.md) | AI SDK Gateway | Gateway Decisions avec `typesafe-ai/jev` |
+| [Cloudflare AI](cloudflare.md) | liaison Workers AI | `workersJev(env.AI, env.GATEWAY_ID)` |
 
-Un modèle unique peut gérer la classification, la génération et l'examen. Même une réponse courte peut utiliser trois demandes de modèle. Le préréglage AI SDK a besoin d'un modèle qui peut produire des décisions structurées. Un `defineProvider` personnalisé n'a besoin que de capacités `generate` et de modèles. L'adaptateur de décision par défaut demande une fonction unique nommée `decide`. Fournir `decide` explicitement pour utiliser un service de classification et d'examen dédié. L'exécution directe nécessite une fonction appelant même pour les réponses texte. Seuls les outils déclarés comme des lectures sont admissibles à une recherche obligatoire. Si aucun n'est disponible, l'exécution s'arrête avant une autre génération.
+Le point d’entrée racine accepte des fournisseurs directs sans AI SDK ni Zod. Pour un modèle AI SDK, importez `aiSdk` depuis `@agent-inside/core/ai-sdk`. Gardez la fabrique racine et les mêmes outils applicatifs. Le cœur n’exige ni moteur Cloudflare ni client OpenRouter.
+
+Avec un modèle unique, le routage automatique saute la classification si aucune lecture n’est à sélectionner. La génération et l’évaluation continuent. Un classificateur explicite reçoit toujours la requête. Le préréglage AI SDK exige un modèle pouvant produire des décisions structurées. Un `defineProvider` personnalisé n’a besoin que de `generate` et des capacités du modèle. L’adaptateur de décision par défaut demande une seule fonction nommée `decide`. Fournissez explicitement `decide` pour un service dédié à la classification et à l’évaluation. Le moteur direct exige l’appel de fonctions même pour les réponses textuelles. Seuls les outils déclarés comme lectures conviennent à une recherche obligatoire. Si aucun n’est disponible, l’exécution s’arrête avant une nouvelle génération.
 
 ## Ce qui reste identique
 
@@ -26,11 +27,11 @@ L'API root retourne une chaîne de caractères dans `text` pour `agent.run` et `
 
 ## Importance du transport
 
-|                       | Modèles AI SDK, OpenRouter, Vercel            | Workers directs ayant force obligatoire                                                                                                 |
+|  | Modèles AI SDK, OpenRouter, Vercel | Liaison directe à Workers |
 | --------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Outils d'application | Déclarer avec Core `tool`                  | Déclarez l'opération avec `ToolKind`                                                                  |
-| Réserves          | `reservedTokens` avec `maxTurnTokens`        | `reservedResponseTokens` avec `maxOutputTokens`                                                                        |
-Pour un projet sans AI SDK, utilisez le [Gestionnaire de travail sans SDK](../../../examples/typescript/worker.mjs). Passez [allowedTools](../http.md#per-user-tool-permissions) par run pour restreindre le catalogue. Utilisez un [plan d'écran](../screen.md) pour les propositions d'interface utilisateur et la présentation par écran.
+| Outils de l’application | Déclarer avec `tool` de Core | Déclarer l’opération avec `ToolKind` |
+
+Pour un projet sans AI SDK, utilisez le [Gestionnaire Worker sans SDK](../../../examples/typescript/worker.mjs). Appliquez `enabled` aux outils applicatifs. Pour les outils exécutés par le fournisseur, sélectionnez un agent ne contenant que les outils autorisés avant l’appel au fournisseur. Utilisez un [plan d’écran](../screen.md) pour les propositions d’interface et la présentation par écran.
 
 ## AI SDK
 
@@ -57,7 +58,9 @@ export function connect(languageModel: LanguageModel, count: (sku: string) => nu
 }
 ```
 
-Passez à une connexion directe en remplaçant la construction du modèle et son importation. Conservez le même catalogue, autorisation et stockage d'approbation. Les dérogations directes `reviewer` et `models` ne s'appliquent qu'aux connexions directes.
+Pour passer à une connexion directe, remplacez la création du modèle et son import. Conservez le catalogue, les autorisations et le stockage des approbations. Configurez le routage des évaluations et les niveaux de modèle sur la connexion.
+
+Un seul `aiSdk(languageModel)` évite la classification portant uniquement sur la difficulté, même si vous enveloppez `jev` pour la journalisation. Pour exécuter un classificateur explicite, passez `aiSdk({ models, jev })`.
 
 Pour les outils hébergés, les niveaux personnalisés ou les préréglages OpenRouter et Vercel, utilisez `createAgent({ model: aiSdk(provider), tools })`. Par exemple, le fournisseur peut fournir `{ models: { routine, reasoning, advanced }, jev: aiSdkDecisions(reviewer) }`. Choisissez des modèles par capacité et vos tarifs réels. Placez le modèle le moins cher approprié en `routine`. OpenRouter lit le catalogue de modèles par défaut. Passez `openRouter(key, { pricing: false })` pour sauter la demande de catalogue. Si le catalogue n'est pas disponible ou prend plus d'une seconde, l'exécution utilise n'importe quel taux manuel et conserve autrement l'ordre configuré.
 

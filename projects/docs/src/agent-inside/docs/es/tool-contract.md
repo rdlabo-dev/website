@@ -1,6 +1,6 @@
 ---
 title: "Contrato de herramientas portable"
-sourceRevision: b14e59e411b6f7f84762a1fea992765b0aa0428796d70ce298b91ca01d318fc7
+sourceRevision: e31c1ffdf667f5c05e42aeb403489a7e82572879f78cf4ace491430edab39262
 ---
 
 «¿Qué mesas quedan libres?» consulta datos. «Pon cuatro» prepara el formulario. «Cambia mi reserva» puede dar lugar a una escritura. Declara estas diferencias una sola vez para que cada adaptador sepa cómo tratar la solicitud.
@@ -11,9 +11,9 @@ Para ver ejemplos de implementación, consulte [herramientas de TypeScript](type
 
 La lectura permite recuperar datos, sin que se produzcan cambios en la información. Solo se pueden realizar operaciones de lectura. Una propuesta devuelve argumentos validados al host, sin que sea necesario ejecutar ningún proceso de tratamiento de datos. Una acción, por su parte, puede cambiar el estado del negocio. Los adaptadores de proveedores describen estas herramientas y permiten la traducción de mensajes
 
-1. Filtrar el catálogo según todas las permisos requeridos. Rechazar aquellos catálogos que no contengan permisos o que estén vacíos. Verificar nuevamente el acceso a las llamadas designadas, incluyendo la llamada MCP.
-2. Valida la entrada del proveedor, aplica las transformaciones del esquema una sola vez por envío y ejecuta los controles de entrada configurados. Detente si algo falla. Conserva una instantánea JSON independiente como evidencia y para reproducir la operación. Usa el valor validado para la vista previa y la ejecución.
-3. Se debe determinar si se requiere alguna aprobación previa para llevar a cabo una acción. Las acciones pueden ser “requeridas”, “no requeridas”, o una función que devuelva uno de esos valores. El host puede requerir una aprobación adicional. Las decisiones inválidas detienen la ej
+1. Ofrece solo herramientas habilitadas dentro del ámbito verificado de las credenciales. Aplica el mismo control a llamadas directas y vuelve a verificar el destino antes de ejecutar.
+2. Valida la entrada del proveedor y aplica transformaciones de esquema una vez por invocación. Detente ante fallos. Guarda una instantánea JSON independiente como prueba y para reproducir la operación. Usa el valor validado para la vista previa y ejecución.
+3. Determina si hace falta aprobación. Las acciones TypeScript con vista previa sin política explícita la requieren. Las políticas explícitas son required, not_required o una función que devuelve uno de esos valores. El host puede exigir otra aprobación. Las decisiones no válidas detienen la ejecución.
 4. Se requiere una vista previa cuando el proceso de aprobación es necesario y es dinámico. Se debe detener el proceso si la vista previa o el canal de aprobación confiable no están disponibles.
 5. Revisar nuevamente el acceso y la cancelación antes de invocar al controlador correspondiente. Validar el resultado final antes de proyectarlo en el modelo. Un flujo asincrónico solo proporciona el último elemento producido. Un flujo vacío no produce ningún resultado. Dejar de procesar los elementos producidos durante interrupciones o fallos, incluyendo casos de tiempo de espera excesivo.
 
@@ -21,7 +21,7 @@ La lectura permite recuperar datos, sin que se produzcan cambios en la informaci
 
 La vista previa es de solo lectura e incluye una revisión y un resumen con contenido, un objeto de cambios con una clave por campo y, opcionalmente, advertencias en un array de cadenas. Cada cambio incluye el valor anterior, el posterior o ambos en formato JSON. Rechaza las representaciones JSON con pérdida de datos, los números no finitos y las vistas previas excesivamente grandes. El límite por vista previa es de 16 KiB de JSON compacto en UTF-8. Los datos de la vista previa nunca sustituyen a la entrada de ejecución.
 
-Se debe mantener las pruebas de aprobación y las revisiones internas fuera de los datos de los modelos y de los resultados de las herramientas externas. Una solicitud de previsualización o una consulta explícita a `previewOf` revela solo los campos relevantes, así como los cambios y las advertencias. El host debe autorizar la divulgación de todos los campos anidados. Una predicción nunca consume la aprobación ni llama al gestor de acciones. La aplicación debe mantener su función de callback de previsualización libre de efectos secundarios. Al solicitar una decisión del modelo, se deben enviar solo los campos relevantes. Una decisión del modelo para continuar no puede satisfacer la aprobación humana.
+Excluye las pruebas de aprobación y la revisión interna de las entradas del modelo y los resultados externos. El chat deriva una lectura de una acción con vista previa en Python y cuando TypeScript omite `approval`. Hereda el acceso de la acción. Para estimaciones independientes o MCP registra otra lectura. Esta devuelve solo resumen, cambios y advertencias. El host debe autorizar la divulgación de cada campo anidado. Una previsión nunca consume aprobaciones ni invoca el controlador de la acción. La aplicación debe mantener la vista previa sin efectos secundarios. Para pedir una decisión al modelo envía solo los campos visibles pertinentes. Su decisión de continuar no sustituye la aprobación humana.
 
 La aprobación debe estar vinculada al principal, al inquilino, al nombre de la herramienta, a la versión del contrato, a los datos normalizados y a la vista previa completa. Al reanudar la operación, se deben verificar la identidad, los permisos actuales y la fecha de vencimiento. Se debe validar nuevamente los datos guardados y comparar el resultado normalizado con los datos reales. Se recalcula la vista previa a partir de los datos reales. Se comparan todos los campos de forma recursiva, ignorando el orden de los objetos y manteniendo el orden del array. Si hay cambios en la vista previa, es necesario
 

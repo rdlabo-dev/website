@@ -1,6 +1,6 @@
 ---
 title: "兼容 OpenAI 的 Chat Completions"
-sourceRevision: b3bdca661485e17b8690414c7bad1ca9a3a928c48d53590d8b8dc65d260563a5
+sourceRevision: b4c31278096f8ddb35c85584f9f3395984f700781ad51bf79b2e1a906a30d0bc
 ---
 
 保留[空桌查询](../README.md#ask-about-a-table)中的 `tools`，将模型连接改为自己的端点。
@@ -29,15 +29,24 @@ TypeScript适配器使用了“fetch”机制，同时还使用了现有的直�
 - 该工具可用于生成和审核数据。如果缺少某些计数或价格信息，那么总数值就会无法得到准确的计算。该适配器不会下载价格目录信息。
 - 请保留对智能体结束原因的检查。单次模型响应中出现 `finish_reason: "tool_calls"` 只表示中间步骤。
 
-
 ## 选择审核模型
 
-使用 `createAgent({ model, reviewer })` 来连接两个直接模型。每个模型都可以使用自己的 API 根节点、模型标识符以及凭据。请选择一个可信的审核端点，以便能够接收问题、对话以及相关证据。对于根节点的设置，需要将 `createAgent({ provider })` 迁移到 `createAgent({ model: provider })` 中。旧的密钥将被拒绝使用。对于分层连接，则应使用 `createAgent({ model, models: { routine: 'small', reasoning: 'medium', advanced: 'large' } })`，并指定该连接的 ID。
+在连接上选择模型。审核端点可接收问题、对话和证据。仅使用获准处理这些数据的端点。
 
-对于内置的决策流程来说，当没有额外的路由问题时，只需要使用一个有效的模型来预测难度。现在，一个简单的解决方案需要两个步骤：生成结果和审核结果。读取选择信息、设定约束条件、明确分类以及多模型路由仍然需要用到相应的分类器。
-### 迁移独立审核模型
+### 迁移独立审核器
 
-现在，分类工作仍然基于主要连接进行，即使有单独的评审员负责处理这些请求也是如此。请确保主要端点能够接收相关的路由信息及其相关上下文信息。即使只有一个模型被使用，也可以进行明确的分类操作。连接级别的`reviewer`字符串会指定用于分类和默认评审的模型。而代理级别的`reviewer`则只覆盖评审部分，使用自己的端点以及相应的凭据来进行处理。
+要仅将审核请求路由到第二个直连预设，请在调用 `createAgent` 之前组合两个连接。分类仍使用主连接。
+
+```js
+const main = primary(primary.models);
+const judge = secondary(secondary.models);
+const model = {
+  ...main,
+  models: primary.models,
+  jev: input => input.questions.review ? judge.jev(input) : main.jev(input),
+};
+const agent = createAgent({ model, tools });
+```
 
 需要进行分类处理的话，请将`decide`从`defineProvider`处传递过来，或者直接提供`{ models, jev, transport }`连接。通过扩展内置连接，并对其进行封装或替换`jev`，可以保留内置的路由策略。如果你之前已经通过这种方式替换了`jev`以实现分类处理，那么应该将其注册为`decide`。
 

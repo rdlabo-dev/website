@@ -1,53 +1,57 @@
 ---
 title: "Python Agent API"
-sourceRevision: cdf7d02809a5397b2a84f29dd19529a1e6d6d0cb5cfb80ef0df93f2035b748ba
+sourceRevision: 0080293febec8005b16fd6ddc8f55d19016a97f1b9d6c958a3fd89857f33f663
 ---
 
-先运行[查询空桌的示例](README.md#ask-about-a-table)。
+可运行的示例请参阅 [查询空桌](README.md#ask-about-a-table)。查看 [自动生成的 API 索引](reference.md)，了解所有公开导入项。
 
 ## Agent
 
 ```python
 from agent_inside import Agent
 
-agent = Agent(model, reviewer=None, tools=(), actions=(), proposals=(),
-              approve=None, contract_version=None, enabled=None, storage=None)
+agent = Agent(model, tools=(),
+              approve=None, contract_version=None)
 ```
 
-只有 `model` 可以按位置传入。请传入[Chat Completions 模型](providers/README.md)或[自定义提供商](providers/README.md#implement-the-provider)。默认由模型审核提案。若要使用另一提供商，请传入 `reviewer`。`Agent(None)` 无需推理就能从日志恢复；若需要生成内容，则会抛出 `TypeError`。
+只有 `model` 可以按位置传入。传入 [Chat Completions 模型](providers/README.md) 或 [自定义提供方](providers/README.md#implement-the-provider)。提供方的 `review` 方法会审核提案。`Agent(None)` 可以在不推理的情况下恢复日志，需要生成时抛出 `TypeError`。
 
-- 通过 `tools` 注册[读取函数](tools.md)。将各函数绑定到调用者有权使用的服务。
-- `enabled(name, context)` 可同步或异步执行。只有返回字面值 `True` 才会公开该工具并允许调用。请在处理程序中检查对具体记录的访问权限。
-- `actions` 注册写入操作，`proposals` 注册[草稿](tools.md#draft-a-change)。名称在所有集合中必须唯一。
-- `storage` 支持由宿主加锁的[持久化线程](conversations.md#recover-after-a-restart)。
-- 为了进行未版本化的写入操作，`approve(name, args)`必须返回`True`的值。
-- 当 `contract_version` 设为非空字符串时，每个操作的 `expected_version` 参数都必须按关键字传入。通过 [`approve(pending)` 和操作日志](confirmation.md) 检查预览是否完全一致。
-
-## authorized_tools
-
-`authorized_tools(requirements, *, current, scopes)` 从可调用对象到非空权限列表的映射中选择函数。调用者当前的成员权限与凭据作用域都必须包含每一项所需权限。可将结果用于 `Agent(..., tools=...)` 或[MCP 服务器](mcp.md)。
+- `tools` 统一注册 [读取函数](tools.md)、写入操作和草稿。将每项绑定到调用者有权访问的服务。
+- 在 `@tool` 上设置 `enabled`。谓词接收私有上下文，可同步或异步执行。只有返回字面值 `True` 才会公开该工具并允许调用。请在处理程序中检查对具体记录的访问权限。
+- 普通函数用于读取。用 `@tool(kind=ToolKind.ACTION)` 标记写入，用 `@tool(kind=ToolKind.PROPOSAL)` 标记 [草稿](tools.md#draft-a-change)。每个名称必须唯一。
+- `agent.threads(store)` 返回新智能体，用于由宿主加锁的 [持久化线程](conversations.md#recover-after-a-restart)。
+- 执行无版本的写入要求 `approve(name, args)` 返回 `True`。
+- 若将 `contract_version` 设为非空字符串，每项操作都接收仅限关键字传递的 `expected_version`。请使用 [`approve(pending)` 和日志](confirmation.md) 核对确切的预览。
 
 ## Agent.run
 
 ```python
-result = await agent.run(question, context=None, output=None, max_steps=5, routing=None, max_tokens=None,
+result = await agent.run(question, context=None, instructions=None, output=None,
+                         max_steps=None, max_tokens=None,
                          journal=None, prior=(), max_parallel_reads=None,
                          steering=None, operation=None, budget=None,
                          on_event=None, run_id=None)
 ```
 
-请以文本形式提出您的问题。其他所有信息都只是作为关键词来使用而已。
+以文本形式传入问题。其余参数都必须按关键字传入。
 
 | 选项 | 用途 |
-| --- | --- |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `context` | 宿主为本次运行提供的服务。工具、预览或审批回调通过仅限关键字传递的 `context` 参数接收此值。 |
+| `instructions` | 仅用于本轮生成和审核的可信文本。请将私有服务保留在 `context` 中。 |
 | `output` | 模型最终回答的[公开结果类型](tools.md#validate-a-read-result)。 |
-| `prior` | 从本次对话中提前提供 `(question, answer)` 对数据。 |
-| `max_steps`, `max_tokens`, `max_parallel_reads` | 限制操作步骤、令牌的使用量以及同时进行的读取操作的数量。进行令牌管理时，需要使用有计量功能的服务来提供支持。 |
-| `routing`, `steering` | 在运行过程中，可以配置模型的选择或提供相应的修正措施。详情请参阅[具有约束力的协议](../../runtime/README.md#use-the-installed-python-wheel)。 |
-| `operation`, `journal` | 请重复使用相同的操作ID和日志到[恢复丢失的响应](../../runtime/README.md#recover-a-lost-write-response)。 |
-| `budget` | 为[应用账户](../../runtime/README.md#reserve-and-settle-a-private-test-account)保留并结算相关费用。 |
-| `on_event`, `run_id` | 观察进展，并将各种事件进行关联。运行ID用于标识某个具体的调用操作。在写入恢复时，可以使用`operation`来表示相关的操作。 |
+| `prior` | 提供本次对话中先前的 `(question, answer)` 对。 |
+| `max_steps`, `max_tokens`, `max_parallel_reads` | 限制步数、token 用量和并发读取数。统计 token 需要能计量用量的提供方。 |
+| `steering` | 在运行中提供更正。参见 [绑定协议](../../runtime/README.md#use-the-installed-python-wheel)。 |
+| `operation`, `journal` | 复用同一操作 ID 和日志以 [恢复丢失的响应](../../runtime/README.md#recover-a-lost-write-response)。 |
+| `budget` | 通过 [应用账户](../../runtime/README.md#reserve-and-settle-a-private-test-account) 预留和结算费用。 |
+| `on_event`, `run_id` | 观察进度并关联事件。运行 ID 标识一次调用。恢复写入时请使用 `operation`。 |
+
+每轮默认允许五次生成尝试，包括草稿、更正和传输重试。设置 `max_steps=0` 可跳过模型调用，已保存的审批仍可恢复。上限为 `2**32 - 1`。
+
+## 并行读取
+
+模型每步默认允许一次读取。如果依赖之前默认的两次读取，请向 `agent.run()` 传入 `max_parallel_reads=2`。使用不超过 `2**53 - 1` 的正整数，选择服务可以承受的上限。仅独立的读取操作可以并行执行。运行时在调度前检查整个批次。超限的批次消耗一步，但不执行任何操作。
 
 ## 结构化回答
 
@@ -67,15 +71,15 @@ async def inventory_card(agent, shop):
 
 使用[线程](conversations.md)将已完成的回答带入后续轮次。
 
-## Agent.stream
+## Agent.run_streamed
 
-使用 `async for event in agent.stream(question, **options)` 进行迭代。使用与 `run` 相同的选项，不过要去掉 `on_event`。只有 `run.completed` 会保留最终的 `event["result"]`。关闭迭代器会终止尚未完成的工作。请参阅 [进步的例子](providers/README.md#progress-and-independent-review) 中的说明。
+使用 `async for event in agent.run_streamed(question, **options)` 迭代。除 `on_event` 外，选项与 `run` 相同。仅 `run.completed` 携带最终的 `event["result"]`。关闭迭代器会取消未完成的工作。参见 [进度示例](providers/README.md#progress-and-independent-review)。
 
 ## Agent.handle
 
 安装 Starlette 后，在已验证身份的 POST 路由中返回 `await agent.handle(request, context=shop)`。发送仅包含一个 `message` 字符串的 JSON 对象。适配器会拒绝超过 1 MiB 的请求体和多余字段。用 `Accept: text/event-stream` 选择 SSE。只有最终事件包含回答。
 
-要获得带类型的结果，请传入 `output` 和同步的 `serialize` 函数，选择要公开的字典。[库存示例](../../examples/python/screen.py)展示了两种格式下相同的库存卡片。渲染草稿时，仅在全部参数都可公开时传入 `serialize_proposal=lambda draft: draft["args"]`，否则请逐个选择字段。默认情况下草稿值不会离开服务器。宿主负责身份验证、限流和应用特有的请求解析。对于自定义请求体，请直接使用 `run` 或 `stream`。
+要获得带类型的结果，请传入 `output` 和同步的 `serialize` 函数，选择要公开的字典。[库存示例](../../examples/python/screen.py) 展示了两种格式下相同的库存卡片。渲染草稿时，仅在全部参数都可公开时传入 `serialize_proposal=lambda draft: draft["args"]`，否则请逐个选择字段。默认情况下草稿值不会离开服务器。宿主负责身份验证、限流和应用特有的请求解析。对于自定义请求体，请直接使用 `run` 或 `run_streamed`。
 
 ## 结果
 

@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI"
-sourceRevision: f316611107f363359f60bba321389dce52f4d956c365bdf7d4a52cdbd1a721c5
+sourceRevision: c705a880c2a3adb4aa5e084158108dafdab893bc36259fba485683b020037ac1
 ---
 
 将 Worker 的 AI 绑定与[空桌查询](../README.md#ask-about-a-table)中的 `tools` 一起使用。
@@ -23,9 +23,9 @@ console.log(turn.text, turn.usage.totalTokens);
 
 在模块作用域中导入依赖，在处理程序中运行示例。将示例餐厅替换为已授权的服务，并用 [管理这家商店](../conversations.md#continue-a-thread) 处理追问。使用 `turn.text` 显示结果。配置 [操作回复](../conversations.md#actions-and-existing-tools) 来格式化成功写入后的回复。
 
-若不想依赖 AI SDK，可搭配 `createAgent` 和 Zod 使用 [Worker 直接处理程序](../../../examples/typescript/worker.mjs)。餐厅应用在同一个 Workers 传输层上使用[自定义请求模式和限定作用域的读取操作](../tools.md#define-tools-that-share-a-scope)。
+要完全跳过 AI SDK 的依赖，请使用 [直接使用 Worker 处理程序](../../../examples/typescript/worker.mjs) 与 `createAgent` 和 Zod 4。餐厅应用程序使用相同的 Workers 运输层级上的 [限定作用域的读取](../tools.md#define-tools-that-share-a-scope)。
 
-直接连接的预设使用 `gpt-6-luna`、`gpt-6.1-terra` 和 `gpt-6.2-astra`。网关必须有权访问所选模型。可使用 `models: { routine: 'your-model-id' }` 覆盖任意层级，指定的 ID 不含 `openai/` 前缀。自定义请求体请使用 [屏幕示例](../screen.md#use-a-custom-request-and-propose-screen-actions)。常规层的默认输出上限为 1,200 个 token，其他层为 2,400 个。必要时可覆盖 `maxOutputTokens` 或为每个模型提供 `settings`。
+直连预设使用 `gpt-6-luna`、`gpt-6.1-terra` 和 `gpt-6.3-astra`。请确保网关有权访问所选模型，并在连接上选择层级。自定义请求体请参见 [界面示例](../screen.md#use-a-custom-request-and-propose-screen-actions)。常规层级默认最多输出 1,200 个 token，其他层级为 2,400 个。需要时可覆盖 `maxOutputTokens` 或为各模型提供 `settings`。
 
 餐厅应用传入绝对截止时间，并在核验成员资格后解析工具私有上下文。核心负责 JSON、流式传输和检查点交付。应用自行选择接受的 HTTP 格式并映射应用错误。分类、重试、审核和所有摘要更新共用同一笔月度额度预留。
 
@@ -43,7 +43,7 @@ app.post('/stock', (c) => answerStock(c.env, c.req.raw, c.get('readStock')));
 
 ## 改用 HTTP 凭据
 
-这个工人使用其AI绑定功能来处理[Jev](https://developers.cloudflare.com/ai/models/typesafe/jev-1.14.0/)和[Workers AI Chat Completions 端点](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/)，以生成答案。AI SDK提供程序则负责处理数据格式问题。该路径同时使用了绑定功能以及HTTP的凭证信息。[这家餐厅的应用程序](#direct-binding)则同时使用了这两种功能。
+此 Worker 通过 AI 绑定调用 [Jev](https://developers.cloudflare.com/ai/models/typesafe/jev-1.14.0/)，并通过 [Workers AI Chat Completions 端点](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/) 生成回答。AI SDK 提供方负责处理传输格式。这种方式同时需要绑定和 HTTP 凭据。[餐厅应用](#direct-binding) 则在两个环节都使用绑定。
 
 ## 配置 Worker
 
@@ -85,8 +85,7 @@ export function ask(env, question, storage, session, tools) {
       advanced: env.ADVANCED_MODEL,
     }),
     tools,
-    storage,
-  });
+  }).threads(storage);
   return agent.run(question, { scope: [session.tenantId, session.userId], threadId: session.threadId });
 }
 ```

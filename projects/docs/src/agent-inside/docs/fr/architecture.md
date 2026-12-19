@@ -1,6 +1,6 @@
 ---
 title: "Pourquoi nous avons créé Agent Inside"
-sourceRevision: 9904b2554d45c673bf37dd9da7ff4d58edbbab034a82cd9acd251ebe10ad4150
+sourceRevision: 69bf60bea2e5f93278b4b32fae1c2130cb6bec467ebd66ae1693224852cac18c
 ---
 
 Un responsable de restaurant demande « Avons-nous une table pour quatre demain à 19 h ? » L’application sait déjà vérifier les disponibilités. Elle connaît le restaurant du responsable, la définition d’une journée de service et les tables libres.
@@ -15,13 +15,14 @@ Si une table a été prise pendant que le gestionnaire lisait l'aperçu, le serv
 
 Supposons que vous utilisiez déjà AI SDK pour le chat et le SDK MCP officiel pour HTTP. Une nouvelle règle permet à un invité de se renseigner sur les prix via MCP mais nécessite une confirmation dans votre application pour changer la réservation.
 
-| Travail | Avec enregistrement séparé | Avec Agent Inside |
+| Tâche | Avec des enregistrements distincts | Avec Agent Inside |
 | --- | --- | --- |
-| Offrez un devis | Connectez la même fonction de citation et le même schéma d'entrée aux deux enregistrements. | Ajoutez une permission de prévisualisation à [une action](typescript/tools.md#ask-what-would-change). Les deux adaptateurs exposent `preview_update`. |
-| Restreindre l'accès | Appliquer la politique à la conversation, à la découverte de MCP et aux appels directs. | Passez le catalogue aux deux adaptateurs. Dérivez les autorisations de chaque appelant à partir de votre login ou jeton. |
-| Confirmer dans le chat | Enregistrer le changement proposé et le comparer aux conditions actuelles lors de l'approbation. | Fournissez un stockage de thread verrouillé. L'agent enregistre la commande et demande une nouvelle décision si l'aperçu change. |
-| Sauvegarder la réservation | Vérifiez la propriété, la version et l'idempotence dans le service. | Gardez ces mêmes vérifications. L'action reçoit la version approuvée et la clé d'idempotence. |
-Si votre intégration existante centralise déjà ces contrôles, les économies peuvent être faibles. Vous pouvez également [ne servir que les PCM](../sdk/typescript/mcp/README.md#connect-a-route) sans utiliser d'agent. Pour le chat, [mesurer les décisions supplémentaires](../eval/README.md#compare-with-ai-sdk) contre votre propre latence et les limites de coûts.
+| Proposer un devis | Reliez la même fonction de devis et le même schéma d’entrée aux deux enregistrements. | Partagez [une action](typescript/tools.md#ask-what-would-change) avec son aperçu automatique dans le chat. |
+| Restreindre l’accès | Appliquez la règle au chat, à la découverte MCP et aux appels directs. | Partagez les outils. Évaluez `enabled` à partir du contexte de confiance de la requête. |
+| Confirmer dans le chat | Enregistrez la modification proposée et comparez-la avec les termes actuels lors de l'approbation. | Fournissez un stockage de fils avec verrouillage. L’agent enregistre la commande et sollicite une nouvelle décision si l’aperçu change. |
+| Enregistrer la réservation | Vérifiez la propriété, la version et l'idempotence dans le service. | Conservez ces vérifications. L’action reçoit la version approuvée et la clé d’idempotence. |
+
+Si votre intégration existante centralise déjà ces vérifications, les économies peuvent être minimes. Vous pouvez également utiliser [exposer uniquement MCP](../sdk/typescript/mcp/README.md#connect-a-route) sans exécuter d'agent. Pour le chat, utilisez [mesurer les décisions supplémentaires](../eval/README.md#compare-with-ai-sdk) en fonction de vos propres limites de latence et de coût.
 
 ## Limites d’exécution
 
@@ -37,6 +38,8 @@ Un agent définit les opérations et le fournisseur disponibles. Un exécutable 
 | Exécuter → transport | Projeter les réponses publiques explicitement. Gardez les invites, les arguments et les ID d'exécution côté serveur. |
 Un point de contrôle identifie l'opération originale. Chaque nouvelle tentative a son propre ID d'observation et ne comptabilise que pour de nouveaux travaux. La récupération revérifie la propriété, la version d'exécution et la portée de facturation. Réconciliez l'incertitude écrit avant de continuer. La durée de vie inclut la persistance et la libération de verrous même après l'envoi des en-têtes HTTP.
 
+Un point de contrôle identifie l'opération originale. Chaque nouvelle tentative possède son propre identifiant d'observation et ne prend en compte que le travail nouveau. La récupération vérifie à nouveau la propriété, la version d'exécution et l'étendue de facturation. Elle réconcilie les écritures incertaines avant de poursuivre. La durée de vie comprend la persistance et la libération du verrouillage même après l'envoi des en-têtes HTTP.
+
 Voir [recouvrement](typescript/execution.md), [Utilisation](typescript/usage.md) et [Essais de distribution](../test/README.md). L'exécution doit dépendre des contrats d'exploitation et de fournisseur. Les liaisons SDK, la conversion de schéma et l'exportation de télémétrie appartiennent aux bords. Le [matrice de pairs](typescript/api.md#compatibility-before-10) actuel décrit les dépendances installées.
 
 ## Une réservation sur plusieurs tours
@@ -51,6 +54,8 @@ Voir [recouvrement](typescript/execution.md), [Utilisation](typescript/usage.md)
 | Le modèle est mal calculé à partir de résultats valides                             | Réviser en utilisant ces résultats. Un modèle plus fort peut aider.                     |
 | L'examen n'est pas disponible ou les arguments rejetés se répètent sans nouvelles preuves | Arrêtez avant l’exécution et comptabilisez les travaux terminés.                       |
 L'assistant géré garde un index compact de la conversation complète et une fenêtre récente séparée dans la formulation originale. Un checkpoint examiné couvre les tours plus anciens. Les messages entre ce checkpoint et la fenêtre récente restent disponibles. Une recherche passée est un instantané. Vérifiez à nouveau la disponibilité actuelle avant de compter sur elle.
+
+L'assistant géré conserve un index compact de la conversation complète et une fenêtre récente séparée dans le texte original. Un point de contrôle examiné couvre les échanges antérieurs. Les messages entre ce point de contrôle et la fenêtre récente restent disponibles. Une recherche passée est une capture d'écran. Vérifiez à nouveau la disponibilité actuelle avant de vous en fier.
 
 ## La boucle d’un tour
 
@@ -90,11 +95,11 @@ flowchart TD
   D -->|Unavailable| L
 ```
 
-- **Démarrer bon marché lorsque cela est justifié.** Lors du classement, le niveau de routine nécessite une confiance d'au moins 0,8 par défaut. Un verdict incertain ou manquant fixe un minimum de raisonnement. Une décision avancée explicite gagne. Le classificateur reçoit un texte récent pour les suivis (jusqu'à six messages et 512 unités de code UTF-16 par message). La formulation seule ne force jamais un niveau. Un `reasoningSignal(question, hasPriorContext)` optionnel peut imposer un minimum spécifique à l'application.
-- **Vérifier avant l'exécution.** La valeur par défaut est un appel local. Avec [lectures parallèles](typescript/execution.md#parallel-reads), l'exécution valide l'ensemble du lot et examine chaque lecture séparément avant de commencer n'importe quel. Les lots de lecture/écriture mixtes sont rejetés. Le fournisseur peut déjà avoir exécuté des outils côté serveur. Leurs résultats sont rejoués.
-- **Garder le progrès.** Un argument réussi lu, corrigé, une nouvelle recherche, une clarification ou une explication reste au niveau actuel. La sortie de modèle non valide, une tâche mal comprise, des faits non étayés ou un raisonnement erroné peuvent promouvoir un niveau. Un verdict `lookup` peut demander une autre lecture autorisée avant un écrit.
-- **Couvercle de chaque génération.** Le chemin AI SDK géré est par défaut à quatre étapes. [Catalogues en lecture seule avec lectures multiples et schéma de sortie publique](typescript/tools.md#reviewing-related-reads) cinq. Lorsqu'il reste une génération de recherche requise, l'agent l'utilise pour expliquer ce qui manque. L'examinateur vérifie toujours cette explication. Les plans structurés par défaut à deux propositions avec la possibilité d'une version finale. Un `maxSteps` explicite comprend des ébauches et des corrections.
-- ** Échec en toute sécurité.** Un examen manquant termine le tour comme indisponible. Répéter les arguments rejetés sans nouvelle preuve termine le tour sans envoi. Lancer à partir d'un outil termine le tour. Retour `undefined` rejette l'appel, ainsi faire avant tout effet secondaire. L'hôte doit autoriser les opérations et faire des écritures idémpotent.
+- **Commencez à moindre coût si la situation le justifie.** Lors de la classification, le niveau de routine nécessite une confiance d'au moins 0,8 par défaut. Un verdict incertain ou manquant fixe un minimum de raisonnement. Une décision avancée explicite l'emporte. Le classificateur reçoit du texte récent pour les suivis (jusqu'à six messages et 512 unités de code UTF-16 par message). La formulation seule ne force jamais un niveau.
+- **Vérifiez avant d’exécuter.** La valeur par défaut est un appel local. Avec [lectures parallèles](typescript/execution.md#parallel-reads), le moteur valide l'ensemble du lot et examine chaque lecture séparément avant de commencer la moindre. Les lots mixtes de lecture/écriture sont rejetés. Le fournisseur a peut-être déjà exécuté des outils côté serveur. Leurs résultats sont rejoués.
+- **Conservez les progrès réalisés.** Une lecture réussie, un argument corrigé, une nouvelle recherche, une clarification ou une explication reste au niveau actuel. Une sortie de modèle invalide, une tâche mal comprise, des faits non pris en charge ou une raisonnement erroné peuvent promouvoir un niveau supérieur. Un verdict `lookup` peut demander une autre lecture autorisée avant une écriture.
+- **Comptez chaque génération.** Chaque tour est par défaut limité à cinq tentatives, y compris les ébauches, les corrections et les retentissements de transport. La visibilité de l'outil ne modifie pas cette limite. Lorsqu'une recherche requise ne laisse plus qu'une génération, l'agent l'utilise pour expliquer ce qui manque. L'évaluateur vérifie toujours cette explication.
+- **Gérez les échecs sans risque.** Un avis manquant met fin au tour en le marquant comme indisponible. Répéter des arguments rejetés sans nouvelles preuves met fin au tour sans envoi. Jeter depuis un outil met fin au tour. Retourner `undefined` rejette l'appel, alors faites-le avant tout effet secondaire. L'hôte doit autoriser les opérations et rendre les écritures idempotentes.
 
 Le classificateur reçoit la question, les messages récents et l'affichage du contexte antérieur. L'examen envoie des messages modélisés, y compris les résultats de l'outil, et la proposition. Seules les données autorisées pour les deux services. Les crochets `retain` et `references` de l'outil affectent l'historique ultérieur.
 

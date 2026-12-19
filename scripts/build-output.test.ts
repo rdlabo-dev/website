@@ -733,3 +733,29 @@ test('Agent Inside serves one static playground and preserves the source SDK and
     }
   }
 });
+
+test('Agent Inside exposes pinned API indexes and Core signatures from each localized guide', async () => {
+  const project = '/projects/agent-inside';
+  const root = 'dist/docs/browser';
+  for (const [sdk, target] of [
+    ['typescript', 'typescript'],
+    ['typescript', 'typescript/core/agent-inside-core'],
+    ['python', 'python'],
+  ]) {
+    const url = project + '/reference/' + target;
+    const reference = new JSDOM(await readFile(root + url + '/index.html', 'utf8'));
+    assert.ok(reference.window.document.querySelector('main h1')?.textContent);
+    assert.ok(reference.window.document.querySelector('main code'));
+    reference.window.close();
+    for (const { subPath } of PUBLISHED_DOCS_LOCALES) {
+      const guide =
+        root + (subPath ? '/' + subPath : '') + project + '/docs/' + sdk + '-api/index.html';
+      const dom = new JSDOM(await readFile(guide, 'utf8'));
+      assert.ok(
+        dom.window.document.querySelector(`article a[href="${url}"]`),
+        guide + ' -> ' + url,
+      );
+      dom.window.close();
+    }
+  }
+});

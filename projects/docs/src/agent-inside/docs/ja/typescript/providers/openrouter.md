@@ -1,6 +1,6 @@
 ---
 title: "OpenRouter"
-sourceRevision: 9df020ce9c6726b46c9514e5888bc0dbd608a7bdf42da9ead38d0b699cad5f41
+sourceRevision: 0ecfcead85166b83f63ca22ed7abcb3f1f8c4eaa0fddfda388c4bd7dc3dab4e8
 ---
 
 [空席検索](../README.md#ask-about-a-table)では、直接接続用のアダプターで生成とレビューの両方を処理できます。判断を別のモデルに任せるには次のように設定します。
@@ -9,7 +9,7 @@ sourceRevision: 9df020ce9c6726b46c9514e5888bc0dbd608a7bdf42da9ead38d0b699cad5f41
 
 具体的な例としては、サーバー上で`OPENROUTER_API_KEY`と`OPENROUTER_MODEL`を使用し、有料のリクエストを送信するというものです。ループ内のLog`turn.usage`を使用して、各ターンを確認します。
 
-AI SDKのプリセットでは、デフォルトの階層は`openai/gpt-4o-mini`、`openai/gpt-4o`、`openai/gpt-5`です。Jevは、この問題や、最近の動向について考察している。各コールは、実行前のチェックや実行後の処理など、独自の使用状況を返します。
+AI SDKのプリセットでは、デフォルトの階層は`openai/gpt-6-luna`、`openai/gpt-6.1-terra`、`openai/gpt-6.3-astra`です。Jevは、この問題や、最近の動向について考察している。各コールは、実行前のチェックや実行後の処理など、独自の使用状況を返します。
 
 カスタムの認証情報や締切日、または別のエンドポイントが必要な場合は、自分のクライアントを使って接続を構築してください。
 

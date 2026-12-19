@@ -1,36 +1,33 @@
 ---
 title: "API de l’agent Python"
-sourceRevision: cdf7d02809a5397b2a84f29dd19529a1e6d6d0cb5cfb80ef0df93f2035b748ba
+sourceRevision: 0080293febec8005b16fd6ddc8f55d19016a97f1b9d6c958a3fd89857f33f663
 ---
 
-Vous trouverez un exemple exécutable dans la section [Rechercher une table](README.md#ask-about-a-table).
+Commencez par la [recherche de table](README.md#ask-about-a-table) pour un exemple exécutable. Consultez l’[index généré de l’API](reference.md) pour tous les imports publics.
 
 ## Agent
 
 ```python
 from agent_inside import Agent
 
-agent = Agent(model, reviewer=None, tools=(), actions=(), proposals=(),
-              approve=None, contract_version=None, enabled=None, storage=None)
+agent = Agent(model, tools=(),
+              approve=None, contract_version=None)
 ```
 
-Seul `model` peut être positionnel. Passez un [Modèle Chat Completions](providers/README.md) ou un [fournisseur personnalisé](providers/README.md#implement-the-provider). Le modèle examine les propositions par défaut. Passez `reviewer` pour utiliser un fournisseur séparé. `Agent(None)` peut reprendre une revue sans inférence et élève `TypeError` si une génération est nécessaire.
+Seul `model` peut être positionnel. Passez un [modèle Chat Completions](providers/README.md) ou un [fournisseur personnalisé](providers/README.md#implement-the-provider). La méthode `review` du fournisseur vérifie les propositions. `Agent(None)` peut reprendre un journal sans inférence et lève `TypeError` si une génération est nécessaire.
 
-- `tools` enregistre [fonctions de lecture](tools.md). Reliez chacun à l'appelant des services autorisés.
-- `enabled(name, context)` peut être synchrone ou asynchrone. Renvoyez la valeur littérale `True` pour exposer l’outil et autoriser son exécution. Vérifiez l’accès à l’enregistrement visé dans le gestionnaire.
-- `actions` enregistre les écritures et `proposals` les [brouillons](tools.md#draft-a-change). Les noms doivent être uniques dans l’ensemble des collections.
-- `storage` permet de conserver des [fils persistants](conversations.md#recover-after-a-restart) verrouillés par l’hôte.
-- `approve(name, args)` doit retourner `True` pour un écriture non-versionnée à exécuter.
-- Avec `contract_version` réglé sur une chaîne non vide, chaque action prend un `expected_version` uniquement par mot-clé. Utilisez [`approve(pending)` et un journal](confirmation.md) pour vérifier l'aperçu exact.
-
-## authorized_tools
-
-`authorized_tools(requirements, *, current, scopes)` sélectionne les fonctions d'un mappage de callables vers des listes d'autorisations non vides. L'appelant doit avoir toutes les permissions requises dans les champs d'adhésion et de reconnaissance actuels. Utilisez le résultat pour `Agent(..., tools=...)` ou [Serveur MCP](mcp.md).
+- `tools` enregistre ensemble les [fonctions de lecture](tools.md), les écritures et les brouillons. Associez chaque outil aux services autorisés pour l’appelant.
+- Définissez `enabled` sur `@tool`. Le prédicat reçoit le contexte privé et peut être synchrone ou asynchrone. Renvoyez la valeur littérale `True` pour exposer l’outil et autoriser son exécution. Vérifiez l’accès à l’enregistrement visé dans le gestionnaire.
+- Les fonctions ordinaires sont des lectures. Marquez les écritures avec `@tool(kind=ToolKind.ACTION)` et les [brouillons](tools.md#draft-a-change) avec `@tool(kind=ToolKind.PROPOSAL)`. Chaque nom doit être unique.
+- `agent.threads(store)` renvoie un nouvel agent pour les [fils persistants](conversations.md#recover-after-a-restart) avec verrouillage par l’hôte.
+- Pour exécuter une écriture non versionnée, `approve(name, args)` doit renvoyer `True`.
+- Si `contract_version` est une chaîne non vide, chaque action accepte `expected_version` uniquement par mot-clé. Vérifiez l’aperçu exact avec [`approve(pending)` et un journal](confirmation.md).
 
 ## Agent.run
 
 ```python
-result = await agent.run(question, context=None, output=None, max_steps=5, routing=None, max_tokens=None,
+result = await agent.run(question, context=None, instructions=None, output=None,
+                         max_steps=None, max_tokens=None,
                          journal=None, prior=(), max_parallel_reads=None,
                          steering=None, operation=None, budget=None,
                          on_event=None, run_id=None)
@@ -38,16 +35,24 @@ result = await agent.run(question, context=None, output=None, max_steps=5, routi
 
 Passez une question en texte. Tous les autres arguments sont par mot-clé seulement.
 
-| Option | Objet |
-| --- | --- |
-| `context` | Services fournis par l’hôte pour cette exécution. Un outil, un aperçu ou un rappel d’approbation reçoit cette valeur via le paramètre nommé obligatoire en tant que mot-clé `context`. |
-| `output` | [Type du résultat public](tools.md#validate-a-read-result) pour la réponse finale du modèle. |
-| `prior` | Fournissez des paires de `(question, answer)` plus tôt dans cette conversation. |
-| `max_steps`, `max_tokens`, `max_parallel_reads` | Limiter les étapes, l'utilisation du jeton et les lectures simultanées. La comptabilité du jeton exige des fournisseurs de compteurs. |
-| `routing`, `steering` | Configurez la sélection du modèle ou les corrections de fourniture pendant un essai. Voir le [Protocole contraignant](../../runtime/README.md#use-the-installed-python-wheel). |
-| `operation`, `journal` | Réutiliser la même opération ID et journal à [récupérer une réponse perdue](../../runtime/README.md#recover-a-lost-write-response). |
-| `budget` | Réserve et règlement des charges contre un [compte d'application](../../runtime/README.md#reserve-and-settle-a-private-test-account). |
-| `on_event`, `run_id` | Observez le progrès et les événements de corrélation. Un ID d'exécution identifie une invocation. Utilisez `operation` pour la récupération d'écriture. |
+| Option | Rôle |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `context` | Services fournis par l’hôte pour cette exécution. Un outil, un aperçu ou un rappel d’approbation reçoit cette valeur via le paramètre `context` passé uniquement par mot-clé. |
+| `instructions` | Consignes fiables de génération et d’évaluation pour ce tour uniquement. Conservez les services privés dans `context`. |
+| `output` | Un [type de résultat public](tools.md#validate-a-read-result) pour la réponse finale du modèle. |
+| `prior` | Fournissez les paires `(question, answer)` précédentes de cette conversation. |
+| `max_steps`, `max_tokens`, `max_parallel_reads` | Limitez les étapes, les tokens et les lectures simultanées. Le décompte des tokens exige des fournisseurs qui en mesurent l’utilisation. |
+| `steering` | Envoyez des corrections en cours d’exécution. Voir le [protocole de liaison](../../runtime/README.md#use-the-installed-python-wheel). |
+| `operation`, `journal` | Réutilisez le même identifiant d’opération et le même journal pour [récupérer une réponse perdue](../../runtime/README.md#recover-a-lost-write-response). |
+| `budget` | Réservez et réglez les frais sur un [compte de l’application](../../runtime/README.md#reserve-and-settle-a-private-test-account). |
+| `on_event`, `run_id` | Suivez la progression et associez les événements. L’identifiant d’exécution désigne un appel. Utilisez `operation` pour reprendre une écriture. |
+
+Par défaut, un tour permet cinq tentatives de génération, brouillons, corrections et nouvelles tentatives de transport compris. Définissez `max_steps=0` pour éviter les appels au modèle. Une approbation enregistrée peut toujours reprendre. Le maximum est `2**32 - 1`.
+
+## Lectures parallèles
+
+Une étape du modèle permet par défaut une seule lecture. Si vous comptiez sur l’ancienne valeur de deux lectures, passez `max_parallel_reads=2` à `agent.run()`. Choisissez un entier positif inférieur ou égal à `2**53 - 1` que vos services peuvent prendre en charge. Seules les lectures indépendantes peuvent s’exécuter ensemble. Le moteur vérifie tout le lot avant l’envoi. Un lot trop grand consomme une étape sans rien exécuter.
+
 ## Réponses structurées
 
 ```python
@@ -66,15 +71,15 @@ Le modèle reçoit des consignes au format JSON. Si le JSON est invalide ou ne r
 
 Utilisez [un fil](conversations.md) pour réutiliser les réponses terminées dans les tours suivants.
 
-## Agent.stream
+## Agent.run_streamed
 
-Itérer avec `async for event in agent.stream(question, **options)`. Utilisez les mêmes options que `run` sauf `on_event`. Seul `run.completed` porte le `event["result"]` final. La fermeture de l'itérateur annule le travail inachevé. Voir [exemple de progrès](providers/README.md#progress-and-independent-review).
+Parcourez les événements avec `async for event in agent.run_streamed(question, **options)`. Utilisez les mêmes options que pour `run` sauf `on_event`. Seul `run.completed` contient le résultat final `event["result"]`. Fermer l’itérateur annule les travaux inachevés. Voir l’[exemple de suivi](providers/README.md#progress-and-independent-review).
 
 ## Agent.handle
 
 Après installation de Starlette, renvoyez `await agent.handle(request, context=shop)` depuis une route POST authentifiée. Envoyez un objet JSON contenant uniquement une chaîne `message`. L’adaptateur rejette les corps de plus de 1 Mio et les champs supplémentaires. Choisissez SSE avec `Accept: text/event-stream`. Seul le dernier événement contient la réponse.
 
-Pour obtenir un résultat typé, fournissez `output` et une fonction synchrone `serialize` qui sélectionne un dictionnaire public. L’[exemple de stock](../../examples/python/screen.py) montre la même fiche dans les deux formats. Pour afficher un brouillon, ne passez `serialize_proposal=lambda draft: draft["args"]` que si tous les arguments sont publics. Sinon, sélectionnez les champs individuellement. Par défaut, aucune valeur du brouillon ne quitte le serveur. L’hôte gère l’authentification, les limites de débit et l’analyse des requêtes propres à l’application. Pour un corps personnalisé, utilisez directement `run` ou `stream`.
+Pour un résultat typé, fournissez `output` et une fonction synchrone `serialize` qui sélectionne un dictionnaire public. L’[exemple de stock](../../examples/python/screen.py) présente la même fiche de stock dans les deux formats. Pour afficher un brouillon, ne passez `serialize_proposal=lambda draft: draft["args"]` que si tous les arguments sont publics. Sinon, sélectionnez chaque champ. Par défaut, aucune valeur du brouillon ne quitte le serveur. L’hôte gère l’authentification, les limites de débit et l’analyse des requêtes propres à l’application. Pour un corps personnalisé, utilisez directement `run` ou `run_streamed`.
 
 ## Résultat
 

@@ -1,6 +1,6 @@
 ---
 title: "选择连接方式"
-sourceRevision: 168b3d30a798e8fc0d75fb9ee462a4029172ae6d7fb6bc70b671edab625dd498
+sourceRevision: 193f856a665f2368d66f614e8f72348116dc377df8d9a03315f42b7d3e446b7b
 ---
 
 更换模型时可以保留[原有工具](../tools.md)。如果端点兼容 Chat Completions，可直接使用相应的适配器。若使用自定义传输方式，请实现 `generate` 和 `review`。
@@ -26,14 +26,18 @@ model = openai_compatible(
 
 ## 进度和独立审核
 
-对于不同的端点，需要向`Agent(model=primary, reviewer=judge)`传递两个提供者。只有将对话内容以及相关证据发送给经过授权的审核人员才是正确的做法。为了重复使用HTTP连接，需要将`client=`与应用程序拥有的`httpx.AsyncClient`一起传递给`openai_compatible`。在所有操作完成后，应在应用程序中关闭该客户端。如果没有客户端，那么适配器会为每个请求创建一个新的客户端，然后再将其关闭。
+使用不同端点时，将生成和审核分别绑定到对应的提供方。仅向获授权的审核器发送对话和证据。要复用 HTTP 连接，请将 `client=` 和应用拥有的 `httpx.AsyncClient` 传给 `openai_compatible`。所有运行结束后由应用关闭该客户端。未提供客户端时，适配器为每个请求创建并关闭一个客户端。
 
 ```python
 from agent_inside import Agent
 
 async def ask(model, reviewer, question):
-    agent = Agent(model=model, reviewer=reviewer)
-    async for event in agent.stream(question):
+    class Provider:
+        generate = model.generate
+        review = reviewer.review
+
+    agent = Agent(Provider())
+    async for event in agent.run_streamed(question):
         if event["type"] == "run.completed":
             result = event["result"]
             if result.status == "completed":
@@ -45,9 +49,11 @@ async def ask(model, reviewer, question):
 
 ## 实现提供方
 
-这两种方法都可以是同步的，也可以是非同步的。你的适配器会调用模型，并将模型的响应结果转换为Python种数值形式。
+两种方法均可同步或异步执行。适配器调用模型并将其响应转换为 Python 值。每轮的宿主指令包含在 `system` 和 `rubric["instructions"]` 中。请将其与用户消息分开。
 
-- `generate(question, *, tools, history, tier, system)` 接收了以名称命名的工具。将地图 `tier` 映射到你的模型中，并将指令、对话以及工具传递给它。返回诸如 `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` 或 `{"text": "12 red bottles"}` 这样的结果。运行时会执行被接受的请求，并在下一次运行时在 `history` 中提供相应的结果。
-- `review(question, proposal, *, tools, history, rubric)` 接收 **一个** 调用（`{"name": "stock", "args": {"sku": "red"}}`）或回答（`{"text": "..."}`）。请根据问题、评审标准和证据进行核对。`tools` 映射只包含当前提供的工具。带注解的读取操作包含 `outputSchema`。返回 `"accept"` 或表示需要修正的判定，例如 `"retry"`。`"arguments"` 仅用于调用。接入实际服务的适配器需要独立审核。
+- `generate(question, *, tools, history, tier, system)` 接收按名称索引的可用工具。声明仅限关键字传递的可选参数 `max_parallel_reads`，以接收运行时限制。上限为一时，内置 Chat Completions 适配器请求串行调用。将 `tier` 映射到模型，并向其传入指令、对话和工具。返回 `{"calls": [{"name": "stock", "args": {"sku": "red"}}]}` 或 `{"text": "12 red bottles"}` 等提案。运行时执行已接受的调用，在下一次生成时通过 `history` 提供结果。
+- `review(question, proposal, *, tools, history, rubric)` 接收 **一** 次调用（`{"name": "stock", "args": {"sku": "red"}}`）或回答（`{"text": "..."}`）。根据问题、评审标准和证据核对。`tools` 映射仅包含当前提供的工具。带注解的读取工具包含 `outputSchema`。返回 `"accept"` 或要求更正的判定，如 `"retry"`。`"arguments"` 仅用于调用。实际部署的适配器需要独立审核。
 
-对于令牌限制而言，需要将每一轮的生成结果用`Metered(value, tokens)`包裹起来，然后再将其提交给`agent_inside`进行审核。如果没有完整的计数结果，那么总的token 数量就无法确定。有关输入类型、评判标准、价格、服务提供商的问题以及之前的轮次信息，请参考[具有约束力的参考依据](../../../runtime/README.md#use-the-installed-python-wheel)中的相关内容。
+提供方可实现 `classify(question)` 来选择层级。恢复时或本轮预算耗尽时，运行时跳过分类。在 `provider.rates` 上设置各层级的固定价格。
+
+要限制 token，请用 `agent_inside` 中的 `Metered(value, tokens)` 包装每次分类、生成和审核。统计不完整时，token 总数未知。输入类型、判定、定价、提供方故障及之前的轮次请参阅 [绑定参考](../../../runtime/README.md#use-the-installed-python-wheel)。

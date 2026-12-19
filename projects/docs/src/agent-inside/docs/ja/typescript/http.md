@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: c5654c8be933bfc40ad1051e5b66a962641c850d29052c7ff4cb35fe0d56ea9d
+sourceRevision: b2d1e05bff88bf5bc86053e87684b6e64f4b26b2448ba1534bb4d586cc85f632
 ---
 
 スタッフがアプリから在庫を確認できるようにします。各リクエストを、呼び出し元がアクセスできるレストランに紐付けます。
@@ -28,7 +28,7 @@ JSONのPOSTメッセージを`{ "message": "How many bottles?" }`と共に送信
 
 同じチャットに対するリクエストを、セッションのスレッドIDを読み取る前に、一つずつ並べて処理します。最初のリクエストも同様です。同じユーザーを複数のワーカーで処理する場合は、スレッドストアと使用量台帳を永続化します。
 
-起動時には、ツール、モデルプロバイダー、インストラクション、コンパクション設定、およびストレージアダプターを登録する必要があります。各サーバーやワーカーに対して、共通の設定を使用して、1つのインスタンスを作成します。要求があった時には、ユーザーを認証し、彼らの権限を確認した後で、プライベートなコンテキストを`run`に渡します。
+ワーカーごとに一度モデルとツールを登録し、会話ストアを紐付けます。リクエスト時にユーザーを認証し、権限を解決してから `run` に非公開コンテキストを渡します。
 
 ```ts
 import { createAgent } from '@agent-inside/core';
@@ -37,8 +37,9 @@ import { tool, ToolKind, type ToolContext, type AgentStorage } from '@agent-insi
 import { openRouter } from '@agent-inside/core/openrouter';
 import { z } from 'zod';
 
-type Services = { inventory: { count(sku: string): Promise<number> } };
+type Services = { canReadStock: boolean; inventory: { count(sku: string): Promise<number> } };
 const stock = tool({
+  enabled: (ctx: Services) => ctx.canReadStock,
   kind: ToolKind.Read,
   description: 'Read the current bottle count for a SKU.',
   inputSchema: z.strictObject({ sku: z.string() }),
@@ -48,14 +49,14 @@ const stock = tool({
 
 // サーバー起動時
 declare const key: string, storage: AgentStorage;
-const agent = createAgent({ model: aiSdk(openRouter(key)), tools: { stock }, storage });
+const agent = createAgent({ model: aiSdk(openRouter(key)), tools: { stock } }).threads(storage);
 
-// 認証済みの POST ごとに呼び出されます。
+// 認証済みの POST ごとに呼び出します。
 type Session = { canReadStock: boolean; tenantId: string; userId: string; threadId?: string };
 export async function handle(
   request: Request,
   session: Session,
-  context: Services,
+  context: Pick<Services, "inventory">,
   limitTokens: number,
   usedTokens: number,
 ) {
@@ -63,8 +64,7 @@ export async function handle(
   const turn = await agent.run(request, {
     scope: [tenantId, userId],
     threadId,
-    allowedTools: canReadStock ? ['stock'] : [],
-    context,
+    context: { ...context, canReadStock },
     budget: { limitTokens, usedTokens },
   });
   if (turn.finishReason === 'completed' || turn.finishReason === 'interrupted') session.threadId = turn.threadId;
@@ -85,24 +85,23 @@ export async function handle(
 
 ## ユーザーごとのツール権限
 
-[共有されている認証ポリシー](../../sdk/typescript/auth/README.md)については、手動で入力するコンテキスト名、スコープ名、ツール名の代わりに、確認された`principal`を提供してください。サーバーは、スレッドロックを取得した後に、権限を決定します。保存されている履歴情報を、主キー、アクセスバージョン、権限、利用可能なツールなどによって分類して表示します。メンバーシップを取り消した後、新しいアクセスバージョンを使用してください。このロックキーは、どのバージョンでも安定して機能します。ペルーンの予算は、スコープに関係なく、同じテナントとユーザーが使用されます。
+承認と復旧を含むすべてのリクエストで認証済みセッションから `scope` を導出します。テナント、ユーザー、選択したリソース、権限の取り消しや再発行で変わるメンバーシップのリビジョンを含めます。リクエストごとに新しいハンドルを紐付けます。
 
-独自の `AgentAuth` を使う場合、`scope: [user.id]` などの固定の所有者キーを使います。これは、デフォルトの請求アカウントを指定するものです。別のアカウントに課金すべき場合だけ `billingScope` を指定します。各リクエスト時に、`authorize`から現在の`accessVersion`と`credentialVersion`を返します。アイデンティティが無効になり、再発行される場合でも、権限が同じであっても、認証情報のバージョンを変更する必要があります。
+スナップショットには非公開オブジェクト、変動する権限には関数を渡します。Core はロック取得後に関数を呼び、実行直前に利用可否を再確認します。同じツールが別のレコードを操作するようになった場合など、ターンを拒否するには `null` を返します。元のサービスはターン中そのまま紐付きます。
 
-以下の例では、手動での認証が使用されています。
+```ts
+const { tenantId, userId, shopId, revision } = session;
+const scope = [tenantId, userId, shopId, revision];
+const context = async () => {
+  const member = await membership(tenantId, userId, shopId);
+  return member?.revision === revision ? member.services : null;
+};
+return agent.handle(request, { scope, context });
+```
 
+在庫ツールに `enabled: (ctx: Shop) => ctx.canReadStock` を設定します。無効なツールは検出も直接実行もできません。書き込みを確定する前にサービスでレコードの所有権を検証し、変動するアクセス権を再確認します。
 
-サーバー側の認証を通過しました。`allowedTools`TypeScriptは、ツールマップから各名前を推測しています。必要であれば、各ロールごとにリストを一度だけ定義してください。実行時には、I/Oの待ち時間の前にスナップショットを取得し、登録されているハンドラーを再利用します。
-
-| リクエストのオプション | 利用可能な操作 |
-| ------------------------- | ------------------------------------------------------------------ |
-| 省略時 | すべての登録されたツールです。この機能は、すべての人がアクセスできるカタログ用にのみ使用してください。 |
-| `allowedTools: ['stock']` | スタックされているツールのみです。 |
-| `allowedTools: []` | アプリケーションツールはありません。このモデルは、依然として質問に答えたり、質問を投げかけたりすることができます。 |
-
-不明な名前の場合、また、推論の前に明確に `undefined` をスローする必要があります。決して、リクエストJSONをこれらのオプションに分けることはしないでください。基盤となるサービスにおいても、同じ認証処理を維持する必要があります。つまり、レコードへのアクセスや、書き込みを行う際の承認処理も同様です。アクセスを取り消すには、サービス側がその変更を実施する必要があります。
-
-明示的なリストでは、重複と順序を無視して名前の集合ごとに履歴を分割します。省略や明示的なリストの記載には、別々のパーティションが使用されます。名前の集合が変わると、以前のメッセージ、観測結果、要約にはアクセスできなくなります。権限が変更された後、新しいチャットを開始してください。同じツールで閲覧できるレコードが変わった場合に履歴を無効にするには、`scope` に権限のバージョンを含めます。同じ課金アカウントを使い続けるには `budget.accountId` に固定値を設定します。古い記録については、引き続き、ご自身の保存ポリシーの対象となります。
+エージェントは順序にかかわらず有効なツール名の組で履歴を分けます。権限変更後は新しいチャットを開始します。同じツールが別のレコードを公開する場合に履歴を無効化するには `scope` に権限バージョンを含め、課金アカウントを維持するために固定の `budget.accountId` を設定します。古いレコードには引き続きストレージの保持ポリシーが適用されます。
 
 アクセスが変更された場合は、チャットIDを削除し、以前のトランスクリプトも非表示にしてください。もし、サーバーが最初に不一致を検出した場合は、404エラーを返し、そのセッションの古いIDをクリアし、ユーザーに次のメッセージで新しいチャットを開始するように促します。可能性のある書き込みを、決して再実行してはいけません。同じ請求アカウントを維持してください。
 
@@ -112,8 +111,9 @@ export async function handle(
 import { ToolKind, tool, type ToolContext } from '@agent-inside/core';
 import { z } from 'zod';
 
-type Services = { inventory: { count(sku: string): Promise<number> } };
+type Services = { canReadStock: boolean; inventory: { count(sku: string): Promise<number> } };
 const stock = tool({
+  enabled: (ctx: Services) => ctx.canReadStock,
   kind: ToolKind.Read,
   description: 'Read the current bottle count for a SKU.',
   inputSchema: z.strictObject({ sku: z.string() }),
@@ -178,23 +178,9 @@ if (result.finishReason === 'interrupted') {
 
 ## HTTP レスポンスを返す
 
-標準の会話では、`agent.handle(request, { context })` がネゴシエーションにより JSON または SSE を選びます。`run`と同じ信頼性の高い範囲やプリンターを提供してください。`run`を使用し、タイプ化されたデータに対して明示的な出力プロジェクションを行います。
+標準の会話では `agent.handle(request, { context })` が JSON と SSE を切り替えます。`run` と同じ信頼できるスコープを渡します。型付きデータには `run` を使い、出力する項目を明示します。
 
-カスタムな返信の選択肢や配信のハックについては、直接モデルと`replies`を使用してください。
-
-```ts
-import { createAgent } from '@agent-inside/core';
-
-const assistant = createAgent({ model: provider, models, tools, instructions, replies: {} });
-return assistant.handle(request, {
-  stream: true,
-  defer: (work) => ctx.waitUntil(work),
-});
-```
-
-POST の既定の本文は `{ message }` です。ホストが独自のリクエストを解析・検証済みなら、`{ message: validatedText }` を `handle` に渡します。リクエストの中断シグナルはターン全体に伝わります。プログラムから呼び出す場合、`assistant.run(question, { signal })` は `{ reply, checkpoint, usage }` を返します。応答が拒否や失敗を示す場合もあります。
-
-`assistant.handle`は、リクエストが明示的に`text/event-stream`を優先する場合、SSEを選択します。そうでなければ、JSONが返されます。明示的な`stream`オプションを指定すると、ネゴレーションの結果は無効になります。そのストリームからは、`progress`が出てきて、その後に`reply`または`error`が続きます。各`progress`のイベントには、JSON個のオブジェクトが含まれており、そのオブジェクトには、文字列`stage`や、オプションとして文字列`detail`が付けられています。例えば、`{"stage":"interpret"}`のような形です。カスタムで設定されたSSEのクライアントは、詳細がない場合でもJSONを解読する必要があります。まずは、サーバーをアップグレードしてください。新しいクライアントは、JSONを要求しており、以前のサーバーからのプレースホルダなしの進捗情報は受け入れない。進捗通知の前に拒否された場合は HTTP ステータスと JSON 本文が維持されます。
+独自の本文ではハンドラーで入力を検証し、メッセージを `agent.run` に渡します。独自の応答には[型付き出力](structured.md)を、標準の JSON エンドポイントには `agent.handle(request, { context })` を使います。
 
 ### アシスタントのエラーを変換する
 

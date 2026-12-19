@@ -1,34 +1,35 @@
 ---
 title: "アクションの一時停止と再開"
-sourceRevision: b28139d89ec13e230e14b741910a9c766ae0ff503ba46ae63a5893b30c21b39c
+sourceRevision: 258ef6cea1c365c7d3cf7424432fe51fe5445113d8d43e8a61575013ca38ac68
 ---
 
 2 人の予約を 3 人に変更する例です。保存する前に、料金が 11,500 円から 15,500 円に変わることを示します。承認中に料金が変わったら、改めて承認を求めます。予約サービスでは、呼び出し元の権限とバージョンを同一トランザクション内で確認してください。
 
 ## アクションを定義する
 
-書き込みは `actions` に登録します。永続化と冪等性の確保はアプリが担います。[バージョン管理のないアクション](api.md#agent)の場合は、`approve(name, args)` がリテラルの `True` を返したときだけ実行が許可されます。
+書き込みには `@tool(kind=ToolKind.ACTION)` を付けて `tools` に登録します。永続化と冪等性はアプリ側で管理します。[バージョンのないアクション](api.md#agent)は、`approve(name, args)` がリテラルの `True` を返した場合のみ実行できます。
 
-`contract_version` を設定すると、このエージェントの全アクションが利用者の承認したプレビューに紐付きます。このモードでは、`approve(pending)` がプレビュー全体を受け取ります。各アクションはランタイムからキーワード専用引数 `expected_version` を受け取ります。モデルが指定するのは業務上の引数だけです。
+`contract_version` を設定すると、このエージェントの全アクションがユーザーの承認したプレビューに紐付きます。このモードでは `approve(pending)` がプレビュー全体を受け取ります。ジャーナルにはプレビューとリビジョンを保持してください。これらを欠いたまま保留中または実行権取得済みのレコードを再開すると `thread_conflict` が返ります。各アクションはランタイムからキーワード専用引数 `expected_version` を受け取ります。モデルが渡すのは業務上の引数だけです。
 
 `reservations` と `journal` を認証済みの呼び出し元に紐付けます。非同期ハンドラー内では、書き込みとジャーナルに同じ `operation_id` を使います。
 
 ```python
-from agent_inside import Agent
+from agent_inside import Agent, ToolKind, tool
 
 async def change_booking(model, question, reservations, operation_id, journal, approve):
+    @tool(kind=ToolKind.ACTION)
     async def update_reservation(reservation_id: str, guests: int, *, expected_version: str):
         return await reservations.update_if_current(
             reservation_id, guests, expected_version, operation_id
         )
 
-    agent = Agent(model, actions=[update_reservation], contract_version="1", approve=approve)
+    agent = Agent(model, tools=[update_reservation], contract_version="1", approve=approve)
     return await agent.run(question, operation=operation_id, journal=journal)
 ```
 
 ## 操作を再開する
 
-同じ質問、ID、ジャーナルで再実行すると、処理を再開できます。予算を指定する場合は、アカウントと課金ポリシーを識別できる固定の空でない文字列を `scope` に設定します。スコープを変更、削除、追加すると、既存の操作を承認・照合できなくなります。
+保存済みの会話には [thread.resume](conversations.md#resume-an-action) を使います。単独の `agent.run` は同じ質問、ID、ジャーナルで再実行します。予算を渡す場合は、アカウントと課金ポリシーを識別する空でない固定文字列 `scope` を指定します。スコープの変更、削除、追加を行うと、既存の操作を承認したり照合したりできなくなります。
 
 - アクションが[プレビュー](tools.md#preview-a-change)を宣言している場合、どちらの経路でもその関数を使います。それ以外の場合、`journal.preview(name, args)` が現在のリビジョン、概要、変更内容を読み取ります。
 - `approve(pending)` は、その記録と完全に一致する内容に同意があることを確認します。判断を保留する場合は `False` を返します。承認する場合、`approved` に記録を格納し、最新の `authorized`、`valid`、`revision` と共に返します。プレビューが変わった場合は改めて同意が必要です。
@@ -42,7 +43,7 @@ async def change_booking(model, question, reservations, operation_id, journal, a
 
 チェックポイントを保存したリクエストでは、認証済みのアプリのルートから `await thread.discard(run_id, context=shop, operation=key, journal=journal)` を呼び出します。会話の所有者は、実行権限を失った後やアクションの仕様が変わった後でも、その保留中のリクエストを取り下げられます。初回の保留記録を保存した後に応答が届かなかった場合も同様です。スレッドはジャーナルへの書き込み前に照合キーを保存します。このキーで実行は許可されません。
 
-単独のチャットや MCP 操作では、現在の権限と仕様に基づくチェックが引き続き適用されます。単独のチャットや MCP 操作の場合は、ホストが保持する記録をそのまま `await agent.cancel_pending(record, context=shop, operation=key, journal=journal)` に渡します。予算を使っている場合は、元の `budget` も `discard` に渡してください。どちらの場合も、`journal.cancel(expected, replacement)` で保留中の記録全体を比較し、完全に一致した場合だけキャンセル済みの記録に置き換えて保存します。比較と保存はアトミックに実行し、成功時にはリテラルの `True` を返します。同じトランザクション内で所有者も再確認してください。
+単独のチャットや MCP 操作ではホストがキャンセルを管理します。予算を使う場合は元の `budget` も `discard` に渡します。`discard` と拒否を示す `resume` のどちらでも、`journal.cancel(expected, replacement)` が保留レコード全体を不可分に比較し、一致した場合に限りキャンセル済みのレコードで置き換えて保存する必要があります。成功時にはリテラルの `True` を返します。同じトランザクションで所有権を再確認してください。
 
 ジャーナルに記録が作成される前にスレッドが停止すると、`discard` は `journal.cancel(None, replacement)` を呼び出します。同じトランザクション内で所有者を確認し、操作 ID がまだ使われていない場合だけキャンセルの記録を挿入します。保留中の記録や取得済みの実行権があれば、そちらを優先してください。
 

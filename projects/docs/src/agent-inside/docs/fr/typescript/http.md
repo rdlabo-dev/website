@@ -1,6 +1,6 @@
 ---
 title: "HTTP"
-sourceRevision: c5654c8be933bfc40ad1051e5b66a962641c850d29052c7ff4cb35fe0d56ea9d
+sourceRevision: b2d1e05bff88bf5bc86053e87684b6e64f4b26b2448ba1534bb4d586cc85f632
 ---
 
 Permettez au personnel de consulter les stocks dans votre application. Associez chaque requête au restaurant auquel l’appelant a accès.
@@ -28,7 +28,7 @@ Envoyez un POST JSON avec `{ "message": "How many bottles?" }`. Le gestionnaire 
 
 Sérialiser les demandes pour le même chat avant de lire l'ID de thread de session, y compris la première requête. Gardez le magasin de thread et l'utilisation du registre durable lorsque plusieurs Workers servent le même utilisateur.
 
-Au démarrage, enregistrez les outils, le fournisseur de modèles, les instructions, les paramètres de compactage et les adaptateurs de stockage. Créez une instance par serveur ou Worker avec une configuration commune. Au moment de la demande, authentifiez l'utilisateur et résolvez ses autorisations avant de passer un contexte privé à `run`.
+Enregistrez le modèle et les outils une fois par worker et associez le stockage des conversations. À chaque requête, authentifiez l’utilisateur et déterminez ses droits avant de passer un contexte privé à `run`.
 
 ```ts
 import { createAgent } from '@agent-inside/core';
@@ -37,8 +37,9 @@ import { tool, ToolKind, type ToolContext, type AgentStorage } from '@agent-insi
 import { openRouter } from '@agent-inside/core/openrouter';
 import { z } from 'zod';
 
-type Services = { inventory: { count(sku: string): Promise<number> } };
+type Services = { canReadStock: boolean; inventory: { count(sku: string): Promise<number> } };
 const stock = tool({
+  enabled: (ctx: Services) => ctx.canReadStock,
   kind: ToolKind.Read,
   description: 'Read the current bottle count for a SKU.',
   inputSchema: z.strictObject({ sku: z.string() }),
@@ -46,16 +47,16 @@ const stock = tool({
   execute: async ({ sku }, { context }: ToolContext<Services>) => ({ sku, count: await context.inventory.count(sku) }),
 });
 
-// Démarrage du serveur
+// Server startup
 declare const key: string, storage: AgentStorage;
-const agent = createAgent({ model: aiSdk(openRouter(key)), tools: { stock }, storage });
+const agent = createAgent({ model: aiSdk(openRouter(key)), tools: { stock } }).threads(storage);
 
-// Appelé pour chaque POST authentifié
+// Called for each authenticated POST
 type Session = { canReadStock: boolean; tenantId: string; userId: string; threadId?: string };
 export async function handle(
   request: Request,
   session: Session,
-  context: Services,
+  context: Pick<Services, "inventory">,
   limitTokens: number,
   usedTokens: number,
 ) {
@@ -63,8 +64,7 @@ export async function handle(
   const turn = await agent.run(request, {
     scope: [tenantId, userId],
     threadId,
-    allowedTools: canReadStock ? ['stock'] : [],
-    context,
+    context: { ...context, canReadStock },
     budget: { limitTokens, usedTokens },
   });
   if (turn.finishReason === 'completed' || turn.finishReason === 'interrupted') session.threadId = turn.threadId;
@@ -85,22 +85,23 @@ Les réponses texte complétées comprennent `data.text`, `data.finishReason`, `
 
 ## Autorisations par utilisateur et par outil
 
-Pour le [politique d'autorisation partagée](../../sdk/typescript/auth/README.md), fournissez un `principal` vérifié au lieu des noms de contexte, de portée ou d'outil manuels. Le serveur résout les permissions après l'acquisition du verrouillage du thread. Il partitionne l'historique stocké par le principal, la version d'accès, les permissions et les outils disponibles. Utilisez une nouvelle version d'accès après la révocation et la restauration de l'adhésion. La clé de verrouillage est stable entre les versions. Un budget par exercice par défaut pour le même locataire et l'utilisateur dans tous les domaines.
+Déduisez `scope` de la session authentifiée à chaque requête, y compris à l’approbation et à la reprise. Incluez le locataire, l’utilisateur, la ressource sélectionnée et une révision d’adhésion qui change à chaque révocation ou renouvellement. Liez un nouveau handle par requête.
 
-Avec votre propre `AgentAuth`, utilisez une clé propriétaire stable telle que `scope: [user.id]`. Cela identifie également le compte de facturation par défaut. Approvisionnement `billingScope` seulement quand un compte différent doit payer. Retourne les `accessVersion` et `credentialVersion` actuels de `authorize` sur chaque requête. Changez la version des justificatifs lorsque l'identité est révoquée et réémise, même si les autorisations sont identiques.
+Passez un objet privé pour un instantané ou une fonction si les droits évoluent. Core appelle la fonction après acquisition du verrou puis revérifie la disponibilité avant l’appel. Renvoyez `null` pour refuser le tour, notamment si les mêmes outils agissent désormais sur d’autres enregistrements. Les services initiaux restent liés durant le tour.
 
-Les exemples suivants utilisent l'autorisation manuelle.
+```ts
+const { tenantId, userId, shopId, revision } = session;
+const scope = [tenantId, userId, shopId, revision];
+const context = async () => {
+  const member = await membership(tenantId, userId, shopId);
+  return member?.revision === revision ? member.services : null;
+};
+return agent.handle(request, { scope, context });
+```
 
- Passez `allowedTools` à partir de l'autorisation côté serveur. TypeScript infère les noms de la carte des outils. Définissez les listes une fois par rôle si cela est utile. L'exécution prend un instantané avant d'attendre les E/S et réutilise les gestionnaires enregistrés.
+Définissez `enabled: (ctx: Shop) => ctx.canReadStock` sur l’outil de stock. Un outil désactivé est exclu de la découverte et des appels directs. Vérifiez la propriété de l’enregistrement et contrôlez à nouveau les droits variables dans le service avant de valider l’écriture.
 
-| Option de demande            | Opérations disponibles                                               |
-| ------------------------- | ------------------------------------------------------------------ |
-| Omis                   | Tous les outils enregistrés. Utilisez seulement pour un catalogue tout le monde peut accéder.  |
-| `allowedTools: ['stock']` | Seul l'outil stock                                                |
-| `allowedTools: []`        | Aucun outil d'application. Le modèle peut toujours répondre ou poser des questions. |
-Noms inconnus et passage explicite de `undefined` lancer avant inférence. Ne jamais répandre la requête JSON dans ces options. Gardez les mêmes vérifications d'autorisation sur le service sous-jacent, y compris l'accès aux enregistrements et l'approbation pour les écrits.
-
-Une liste explicite partitions historiques par l'ensemble de noms, ignorant les duplicatas et l'ordre. L'omission et une liste explicite utilisent des partitions séparées. La modification de l'ensemble empêche l'accès aux messages, observations et résumés antérieurs. Commencez une nouvelle conversation après un changement de permission. Pour invalider l'historique lorsque les mêmes outils exposent des enregistrements différents, incluez une version d'autorisation dans `scope` et définissez un `budget.accountId` stable pour garder le même compte de facturation. Les anciens documents demeurent assujettis à votre politique de conservation.
+L’agent partitionne l’historique selon les noms effectifs des outils, quel que soit leur ordre. Après un changement de droits, ouvrez un nouveau chat. Pour invalider l’historique lorsque les mêmes outils exposent d’autres enregistrements, incluez une version des droits dans `scope` et fixez une valeur `budget.accountId` stable pour conserver le même compte de facturation. Votre politique de conservation reste applicable aux anciens enregistrements.
 
 Lorsque l'accès change, effacez l'identifiant de chat et masquez la transcription précédente. Si le serveur détecte d'abord un défaut de match, retournez le 404, effacez l'identifiant d'arrêt de la session et laissez l'utilisateur démarrer une nouvelle conversation avec son message suivant. Ne rejouez jamais automatiquement une écriture possible. Gardez le même compte de facturation.
 
@@ -110,8 +111,9 @@ Lorsque l'accès change, effacez l'identifiant de chat et masquez la transcripti
 import { ToolKind, tool, type ToolContext } from '@agent-inside/core';
 import { z } from 'zod';
 
-type Services = { inventory: { count(sku: string): Promise<number> } };
+type Services = { canReadStock: boolean; inventory: { count(sku: string): Promise<number> } };
 const stock = tool({
+  enabled: (ctx: Services) => ctx.canReadStock,
   kind: ToolKind.Read,
   description: 'Read the current bottle count for a SKU.',
   inputSchema: z.strictObject({ sku: z.string() }),
@@ -176,23 +178,9 @@ Le client gère JSON, les événements UTF-8 en streaming, l'annulation via `sig
 
 ## Renvoyer une réponse HTTP
 
-Pour une conversation standard, `agent.handle(request, { context })` négocie JSON ou SSE. Fournissez la même portée ou le même principal de confiance que pour `run`. Utilisez `run` et une projection de sortie explicite pour les données typées.
+Pour une conversation standard, `agent.handle(request, { context })` négocie JSON ou SSE. Fournissez la même portée fiable que pour `run`. Utilisez `run` et une projection explicite de sortie pour les données typées.
 
-Pour les choix de réponse personnalisés et les crochets de livraison, utilisez un modèle direct et `replies`.
-
-```ts
-import { createAgent } from '@agent-inside/core';
-
-const assistant = createAgent({ model: provider, models, tools, instructions, replies: {} });
-return assistant.handle(request, {
-  stream: true,
-  defer: (work) => ctx.waitUntil(work),
-});
-```
-
-Le corps par défaut de POST est `{ message }`. Lorsqu'un hôte a déjà analysé et validé une requête personnalisée, passez `{ message: validatedText }` à `handle`. Le signal de requête se propage dans l'ensemble du tour. Pour les appels programmatiques, `assistant.run(question, { signal })` retourne `{ reply, checkpoint, usage }`. La réponse peut être une réponse pour un déni ou un échec.
-
-`assistant.handle` sélectionne SSE lorsque la requête préfère explicitement `text/event-stream`. Sinon, il renvoie JSON. Une option `stream` explicite remplace la négociation. Le flux émet `progress` suivi de `reply` ou `error`. Chaque événement `progress` porte un objet JSON avec une chaîne `stage` et une chaîne optionnelle `detail`, par exemple `{"stage":"interpret"}`. Les clients SSE personnalisés doivent décoder JSON même lorsqu'il n'y a pas de détail. Mettez le serveur à niveau d'abord. Le nouveau client a besoin de JSON et rejette les progrès en texte clair à partir de serveurs plus anciens. Un refus avant le progrès conserve son statut HTTP et son corps JSON.
+Pour les corps personnalisés, validez l’entrée dans votre gestionnaire et transmettez le message à `agent.run`. Utilisez [sortie typée](structured.md) pour les réponses personnalisées ou `agent.handle(request, { context })` pour le point de terminaison JSON standard.
 
 ### Traduire les erreurs de l’assistant
 

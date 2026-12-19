@@ -74,11 +74,39 @@ try {
       await page.locator('.reply p').first().waitFor();
       assert.match(await page.locator('.reply p').first().innerText(), /12/);
       await page.getByLabel(labels.Message, { exact: true }).fill('draft');
+      for (const [label, key] of [
+        ['Resize code', 'ArrowRight'],
+        ['Resize chat and Inspector', 'ArrowDown'],
+      ]) {
+        const divider = page.getByRole('separator', { name: labels[label], exact: true });
+        await divider.waitFor();
+        const initial = await divider.getAttribute('aria-valuenow');
+        assert(initial);
+        await divider.press(key);
+        await page.waitForFunction(
+          ([el, value]) => el.getAttribute('aria-valuenow') !== value,
+          [await divider.elementHandle(), initial],
+        );
+        await divider.press('Enter');
+        await page.waitForFunction(
+          ([el, value]) => el.getAttribute('aria-valuenow') === value,
+          [await divider.elementHandle(), initial],
+        );
+      }
       await page.getByText('MCP', { exact: true }).click();
       await page.getByText('Chat', { exact: true }).click();
       assert.equal(await page.locator('input[aria-label]').first().inputValue(), 'draft');
       await page.locator('header a').first().click();
       await page.waitForURL(from);
+      await page.goto(guide + '/docs/' + sdk + '-confirmation');
+      await page.locator('article a[href*="demo=walkthrough"]').first().click();
+      const log = page.getByRole('log');
+      await log.getByText(/12 red bottles/).waitFor();
+      const choices = page.locator('.suggestions');
+      await choices.getByRole('button', { name: labels.Preview, exact: true }).click();
+      await log.getByText(/11 bottles/).waitFor();
+      await choices.getByRole('button', { name: labels.Reserve, exact: true }).click();
+      await log.getByText(/from 12 to 11 bottles.*Reserve one red bottle/).waitFor();
       console.log(lang, sdk, 'OK');
     }
   }

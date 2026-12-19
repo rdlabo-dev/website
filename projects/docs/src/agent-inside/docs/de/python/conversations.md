@@ -1,33 +1,41 @@
 ---
 title: "Gespräche"
-sourceRevision: 575c8b660a941c9b3bdd66b1e56996a6e268e1dd8673978c69f3239afe46ac60
+sourceRevision: 8ca1c07f76b758e9cec2eb9088c1c03891d1abc50421d440738f6e1c0c167f68
 ---
 
-Die Rückfrage „Und für sechs?“ bezieht sich auf [die erste Verfügbarkeitsprüfung](README.md). Erstellen Sie einmal einen Thread und rufen Sie für jede Gesprächsrunde `await thread.run(question, context=shop)` auf. `thread.stream` akzeptiert dieselben Optionen. Ein Thread verarbeitet seine Gesprächsrunden nacheinander und fügt nur abgeschlossene Frage-Antwort-Paare hinzu. Korrigiert ein Benutzer seine Anfrage während der Ausführung, enthält die gespeicherte Frage alle von der Steuerungswarteschlange bestätigten Korrekturen in ihrer Reihenfolge. Noch nicht verarbeitete Korrekturen bleiben in der Warteschlange. Siehe [Ausführungsoptionen](api.md).
+„Für sechs?“ ergibt nach [der ersten Verfügbarkeitsprüfung](README.md) Sinn. Erstellen Sie einmal einen Thread und rufen Sie pro Runde `await thread.run(question, context=shop)` auf. `thread.run_streamed` akzeptiert dieselben Optionen. Jeder Thread verarbeitet Runden nacheinander und speichert nur vollständige Frage-Antwort-Paare. Bei Korrekturen während einer Runde enthält die gespeicherte Frage alle von der Steuerungswarteschlange bestätigten Korrekturen in Reihenfolge. Unverarbeitete Korrekturen bleiben in der Warteschlange. Siehe [Ausführungsoptionen](api.md).
 
 ## Ein Gespräch fortsetzen
 
-Speichern Sie einen Snapshot in einem vertrauenswürdigen Speicher. Suchen Sie ihn anhand von authentifiziertem Mandanten und Benutzer. Laden Sie die aktuellen Dienste des Aufrufers bei jeder Anfrage separat.
+Binden Sie einmal einen Speicher an und verwenden Sie einen vertrauenswürdigen Eigentümerbereich aus der App.
 
 ```python
-async def reply(agent, question, shop, owner, saved=None):
-    thread = (agent.resume_thread(saved, scope=owner) if saved is not None
-              else agent.start_thread(scope=owner))
-    result = await thread.run(question, context=shop)
-    return result, thread.snapshot()
+async def reply(agent, store, owner, question, shop, thread_id=None):
+    saved = agent.threads(store)
+    thread = (saved.resume_thread(thread_id, scope=owner) if thread_id is not None
+              else saved.start_thread(scope=owner))
+    return thread.id, await thread.run(question, context=shop)
 ```
 
-Verwenden Sie für den Eigentümer eine stabile, nicht leere Zeichenfolge. In einem anderen Geltungsbereich ist keine Wiederaufnahme möglich. Akzeptieren Sie niemals einen Snapshot oder Geltungsbereich vom Client. Der Snapshot enthält Thread-ID, Geltungsbereich und Transkript, aber weder Dienste noch Freigaberechte. Können mehrere Prozesse ein Gespräch bearbeiten, sperren Sie den Speicher vom Laden über die Ausführung bis zum Speichern. Legen Sie eine Aufbewahrungsfrist für gespeicherte Antworten fest. Wenn Sie den Verlauf selbst verwalten, können Sie `agent.run(question, prior=pairs)` geordnete Frage-Antwort-Paare übergeben.
+Verwenden Sie eine stabile, nicht leere Eigentümerkennung. Akzeptieren Sie nie einen vom Client gelieferten Bereich. Wechseln Sie ihn, wenn dieselben Tools andere Datensätze zeigen. Bei geändertem Toolbestand beginnen Sie einen neuen Thread. Legen Sie Aufbewahrungsregeln für gespeicherte Antworten fest. Bei eigener Verlaufsverwaltung akzeptiert `agent.run(question, prior=pairs)` geordnete Frage-Antwort-Paare.
 
 ## Eine Aktion fortsetzen
 
-Der Verlauf liefert dem Modell Kontext. Eine ausstehende Freigabe oder ein Schreibvorgang mit ungewissem Ausgang benötigt zusätzlich die [ursprüngliche Vorgangs-ID und das Journal](confirmation.md).
+Zeigen Sie bei gespeicherten Threads die ausstehende Vorschau aus dem [Journal](confirmation.md) und binden Sie die Benutzerentscheidung an das zurückgegebene `interrupt_id`.
+
+```python
+async def decide(thread, pending, approved, journal, shop):
+    return await thread.resume(pending.interrupt_id, approved=approved,
+                               journal=journal, context=shop)
+```
+
+Für die Freigabe muss der Host-Callback `approve` weiterhin den genauen Datensatz und die aktuellen Rechte prüfen. Eine geänderte Vorschau erfordert eine neue Entscheidung. Verwenden Sie nach Antwortverlust `recover`. Damit lässt sich keine offene Änderung freigeben.
 
 ## Nach einem Neustart wiederherstellen
 
 [Starten Sie das SQLite-Beispiel](../../examples/python/thread.py) mit `python -I examples/python/thread.py`. Nach einem Verbindungsabbruch öffnet es die Datenbank erneut und beantwortet eine Rückfrage anhand der abgeschlossenen Gesprächsrunde.
 
-Für dauerhafte Gespräche übergeben Sie `storage=store` an `Agent`. Der Host stellt einen asynchronen Kontextmanager `store(scope, thread_id)` bereit, der während der gesamten Gesprächsrunde eine exklusive Sperre hält. Er liefert ein Objekt mit den asynchronen Methoden `load()` und `save(snapshot)`. Beim Laden erhalten Sie das gespeicherte Dictionary oder bei einem neuen Gespräch `None`. Jeder Speichervorgang muss unabhängig abgeschlossen werden, auch wenn der Rest der Gesprächsrunde unterbrochen wird. Verwenden Sie einen vertrauenswürdigen Eigentümerbereich und ein separates Vorgangsjournal.
+Verwenden Sie für dauerhafte Gespräche `agent.threads(store)`. Der Host stellt einen asynchronen Kontextmanager `store(scope, thread_id)` mit exklusiver Sperre für die ganze Runde bereit. Er liefert ein Objekt mit asynchronen Methoden `load()` und `save(snapshot)`. Beim Laden wird das gespeicherte Dictionary oder für neue Gespräche `None` zurückgegeben. Jeder Speichervorgang muss unabhängig abgeschlossen werden, selbst bei Abbruch der Runde. Verwenden Sie einen vertrauenswürdigen Eigentümerbereich und ein separates Vorgangsjournal.
 
 ```python
 async def resume(agent, owner, thread_id, run_id, shop):
@@ -35,6 +43,4 @@ async def resume(agent, owner, thread_id, run_id, shop):
     return await thread.recover(run_id, context=shop)
 ```
 
-Beginnen Sie mit `agent.start_thread(scope=owner)`. Bewahren Sie die Thread-ID auf und übergeben Sie vor Beginn der Arbeit eine eindeutige, serverseitig erzeugte `run_id` an `thread.run`. Bei der Wiederherstellung startet ein Lesezugriff erneut mit der gespeicherten Frage und dem abgeschlossenen Verlauf. Stellen Sie die aktuellen Zugriffsrechte und das ursprüngliche Budget erneut bereit. Ein dauerhaftes Budget erfordert einen stabilen, nicht leeren Wert für `budget.scope`. Wiederherstellen und Verwerfen erfordern denselben Kontobereich. Speichern Sie den Saldo in einem vertrauenswürdigen Speicher. Ein budgetbedingter Stopp während der Freigabe lässt die ausstehende Entscheidung verfügbar. Der Thread speichert eine Korrektur, bevor er sie gegenüber der Warteschlange bestätigt. Wiederholte Inferenz kann Kosten verursachen.
-
-Verwenden Sie für Aktionen einen versionierten Agenten und übergeben Sie bei beiden Aufrufen die ursprünglichen Werte für `operation` und `journal`. Bereits beanspruchte Vorgänge werden durch Abgleich fortgesetzt. Starten Sie niemals einen neuen Vorgang, um ein ungewisses Ergebnis zu umgehen. Beenden Sie ausstehende Anfragen mit [discard](confirmation.md#cancel-before-dispatch). Gesprächsrunden mit Checkpoints lehnen `output` ab. Verwenden Sie für typisierte Gesprächsrunden einen über Snapshots verwalteten Thread.
+Beginnen Sie mit `agent.start_thread(scope=owner)`. Behalten Sie die Thread-ID und übergeben Sie vor Arbeitsbeginn ein eindeutiges, serverseitig erzeugtes `run_id` an `thread.run`. Die Wiederherstellung startet eine Abfrage mit gespeicherter Frage und abgeschlossenem Verlauf neu. Übergeben Sie aktuelle Zugriffsrechte und ursprüngliches Budget erneut. Ein dauerhaftes Budget benötigt ein stabiles, nicht leeres `budget.scope`. Wiederherstellung und Verwerfen erfordern denselben Kontobereich. Speichern Sie den Kontostand vertrauenswürdig. Bei einem Budgetstopp während der Freigabe bleibt die Entscheidung offen. Der Thread speichert Korrekturen vor der Bestätigung an die Warteschlange. Erneute Inferenz kann Kosten verursachen. Verwenden Sie für Aktionen einen versionierten Agenten und bei beiden Aufrufen die ursprünglichen Werte `operation` und `journal`. Beanspruchte Vorgänge werden per Abgleich fortgesetzt. Umgehen Sie ungewisse Ergebnisse nie durch neue Vorgänge. Beenden Sie offene Anfragen mit [discard](confirmation.md#cancel-before-dispatch). Runden mit Prüfpunkten lehnen `output` ab. Verwenden Sie für typisierte Runden einen lokalen Thread.

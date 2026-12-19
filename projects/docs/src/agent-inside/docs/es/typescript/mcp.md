@@ -1,6 +1,6 @@
 ---
 title: "Compartir consultas entre el chat y MCP"
-sourceRevision: 2b10b85ef7bc72baa4615cc9054f2adec9e655196ee9325ca6db0ec8c2735722
+sourceRevision: d17ac86ca279df19277c6a9fbe8b11b769548d1f6ef84a1adb90bded8630d802
 ---
 
 Permite que un asistente externo consulte la disponibilidad con la misma herramienta que el chat de la aplicación. El asistente aporta el modelo. Usa el [paquete MCP](../../sdk/typescript/mcp/README.md) para ofrecer Streamable HTTP.
@@ -18,18 +18,14 @@ import { createMcpServer } from '@agent-inside/mcp';
 
 const mcp = createMcpServer({ name: 'restaurant', version: '1.0.0', tools });
 app.all('/mcp', requireMcpAuth, (c) => {
-  const user = c.get('principal');
-  return mcp.handle(c.req.raw, {
-    context: {},
-    allowedTools: user.canViewTables ? ['tables'] : [],
-  });
+  return mcp.handle(c.req.raw, { context: c.get('principal') });
 });
 ```
 
-El middleware proporciona el usuario autenticado. Vincula la consulta a [restaurante del solicitante](../../sdk/typescript/mcp/README.md#supply-a-service-per-request).
+La primera consulta usa `enabled: true` para un solo restaurante público. Para mesas privadas define `enabled: (user: VenueUser) => user.canViewTables` en la herramienta compartida y pasa el usuario autenticado al chat y MCP. Vincula la consulta al [restaurante del solicitante](../../sdk/typescript/mcp/README.md#supply-a-service-per-request).
 
-Para un [catálogo compartido](tools.md#share-a-catalog-across-requests), declare `tables.read` con `definePermissions`. Utilice su sesión existente y la búsqueda de permisos en Core’s `AgentAuth` para realizar chat. En el middleware de MCP, transmita el mismo resultado de la búsqueda a `mcp.handle(request, { context, permissions })`, en lugar de listar los nombres de las herramientas. Mantenga los controles de propiedad del lugar en el servicio. El [Paquete de autenticación](../../sdk/typescript/auth/README.md#share-one-policy-across-chat-and-mcp) opcional puede manejar tokens personales o OAuth.
+Usa el mismo predicado `enabled` en chat y MCP. Pasa contexto fiable del middleware y comprueba la titularidad del restaurante en el servicio. Para tokens de portador [aplica los ámbitos OAuth efectivos](../../sdk/typescript/auth/README.md#define-your-policy) al crear el contexto del solicitante.
 
 ## Comprobar qué puede ver quien llama
 
-Un conjunto vacío de permisos oculta las herramientas en el descubrimiento e impide las llamadas directas. Devuelve solo campos públicos. Para cotizar, concede [acceso a la vista previa](tools.md#ask-what-would-change) por separado del permiso de ejecución. Para una escritura protegida por MCP, [El host debe recopilar y obtener la aprobación necesaria.](../../sdk/typescript/mcp/README.md#host-approval).
+Una herramienta deshabilitada queda oculta y no admite llamadas directas. Devuelve solo campos públicos. Para presupuestos concede [acceso a la vista previa](tools.md#ask-what-would-change) aparte de la ejecución. Para escrituras protegidas por MCP [el host debe obtener y consumir la aprobación](../../sdk/typescript/mcp/README.md#host-approval).

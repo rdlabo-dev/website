@@ -89,7 +89,6 @@
   "This demo only checks availability tonight. Try “4 guests”.": "This demo only checks availability tonight. Try “4 guests”.",
   "Try “red”, “blue” or “rosé” to check stock.": "Try “red”, “blue” or “rosé” to check stock.",
   "Try “Stock red” or “Shortage blue”.": "Try “Stock red” or “Shortage blue”.",
-  "Start with Check red, then choose Use six, Cases, Reserve or Budget.": "Start with Check red, then choose Use six, Cases, Reserve or Budget.",
   "Try a lookup": "Try a lookup",
   "Local demo · No API key": "Local demo · No API key",
   "Open Playground": "Open Playground",
@@ -100,5 +99,9 @@
   "Availability": "Availability",
   "Select a party size to check tonight’s tables.": "Select a party size to check tonight’s tables.",
   "Mock model": "Mock model",
-  "Run failed. Check your key, provider access and usage limits.": "Run failed. Check your key, provider access and usage limits."
+  "Run failed. Check your key, provider access and usage limits.": "Run failed. Check your key, provider access and usage limits.",
+  "Start with Check red, then choose Use six, Cases, Preview, Reserve or Budget.": "Start with Check red, then choose Use six, Cases, Preview, Reserve or Budget.",
+  "Preview": "Preview",
+  "Resize code": "Resize code",
+  "Resize chat and Inspector": "Resize chat and Inspector"
 }

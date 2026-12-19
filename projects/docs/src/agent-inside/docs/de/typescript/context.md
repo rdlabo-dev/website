@@ -1,6 +1,6 @@
 ---
 title: "Verlauf und aktuelle Nachrichten"
-sourceRevision: 0dbd96761a6d606b382b7a4b9c6ea720131f248e67bc5c8e81577a9e05aef699
+sourceRevision: 6ff3161c0aef7213bf40bf668d70b68df0be5ca08af5a39d10a8aff7eadd0fea
 ---
 
 Für die Frage „Warum hast du gestern 12 gesagt und heute 14?“ brauchen Sie beide Beobachtungen mit Datum. Eine neue Abfrage liefert nur den heutigen Wert. Auf der letzten Seite des Chats steht möglicherweise nur etwas über die Lieferung.
@@ -13,64 +13,39 @@ Für die Frage „Warum hast du gestern 12 gesagt und heute 14?“ brauchen Sie 
 | `state.checkpoint` | Eine rezensierte Zusammenfassung früherer Runden und die letzte Antwort, die sie abdeckt. |
 | Modelleingang | Stellen Sie den verbatim-Schwanz wieder her, wählen Sie die letzten Gesprächsrunden und datierten Beobachtungen aus und packen Sie dann die kombinierte Historie unter 16 KiB. |
 
-Stellen Sie `recentCount` ein, um auszuwählen, wie viele Nachrichten in `state.recent` gespeichert werden sollen. Es beeinflusst auch, welche jüngsten Gesprächsrunden das Modell wörtlich sieht. Mit `recentCount: 0` ist das Array leer, aber das Modell kann immer noch ausstehende Nachrichten, Zusammenfassungen und relevante vergangene Beobachtungen empfangen. Starten Sie einen neuen Thread, wenn Sie eine Konversation ohne vorherigen Kontext benötigen.
+Beginnen Sie für ein Gespräch ohne bisherigen Kontext einen neuen Thread.
 
-[Kompaktierung](../../sdk/typescript/core/src/context/compaction.ts) hält die neuesten drei Runden standardmäßig außerhalb der Zusammenfassung. Die Verdichtung beginnt bei sechs älteren Gesprächsrunden oder 4 KiB serialisiertem älterem Text, je nachdem, was zuerst kommt. Um einen der beiden Schwellenwerte zu ändern, setzen Sie `compaction` auf `createAgent` oder `replies.compaction` für gespeicherte Gespräche und Threads.
-
-```ts
-const agent = createAgent({
-  model,
-  tools,
-  compaction: { turns: 12, bytes: 8192 },
-});
-```
-
-Beide Felder sind optionale positive ganze Zahlen. Ausgelassene Felder behalten ihre Standardwerte bei. Legen Sie für die Geschichte des Kunden die gleiche Option auf `transcriptFormat` oder `openTranscript` fest, wo der Batch geplant ist. Korrekturen zählen mit ihrer ursprünglichen Frage. Die Bytezahl umfasst UTF-8 JSON String-Codierung und einen Trennzeichen pro Eintrag. Das Ändern dieser Schwellenwerte lässt das aktuelle Fenster und die Batch-Limits pro Anforderung intakt.
+Die [Verdichtung](../../sdk/typescript/core/src/context/compaction.ts) lässt standardmäßig die neuesten drei Runden außerhalb der Zusammenfassung. Sie beginnt ab sechs älteren Runden oder 4 KiB serialisiertem älterem Text, je nachdem, was zuerst eintritt. Bei clientseitigem Verlauf setzen Sie die Schwellenwerte bei der Stapelplanung in `transcriptFormat` oder `openTranscript`. Korrekturen zählen zur ursprünglichen Frage. Gezählt werden UTF-8-kodierte JSON-Zeichenfolgen und je ein Trennzeichen pro Eintrag. Änderungen lassen das aktuelle Fenster und die Stapelgrenzen je Anfrage unverändert.
 
 Das Routinemodell führt eine Gruppe von bis zu acht Einträgen zum letzten Checkpoint zusammen. Wenn eine einzelne Runde die Batchgröße überschreitet, teilt die Laufzeit sie an Unicode-Codepunktgrenzen auf. Jeder Teil zieht seine eigene Generation und Jev Überprüfung gegen die Quelle. Der Checkpoint rückt erst nach dem Passieren aller Teile vor. Ein fehlendes oder abgelehntes Urteil lässt den vorherigen Kontrollpunkt an Ort und Stelle. Die nächste Anfrage wird an der gleichen Grenze fortgesetzt. Speichern Sie den gesamten Zustand. Der kompakte Index allein kann die Originale nicht rekonstruieren. Ältere Zustände ohne `pending` bleiben lesbar, aber zuvor verworfener Text erfordert das ursprüngliche Transkript.
 
 ### Client und Server trennen
 
-Für einen Server, der bereits den Konversationszustand fortsetzt, konfigurieren Sie `storage.conversations` auf dem Agenten. Wenn der Client das verschlüsselte Transkript besitzt, importieren Sie `openTranscript` aus `@agent-inside/core/context`. Dieser Eintrag lädt weder AI SDK noch Zod zur Laufzeit. Siehe [vorgeschriebene Peers nach Einspeisepunkt](api.md#compatibility-before-10).
+Speichert der Server bereits den Gesprächszustand, verwenden Sie `agent.threads({ conversations })`. Verwaltet der Client das verschlüsselte Transkript, importieren Sie `openTranscript` aus `@agent-inside/core/context`. Dieser Einstiegspunkt lädt zur Laufzeit weder AI SDK noch Zod. Siehe [erforderliche Peer-Abhängigkeiten je Einstiegspunkt](api.md#compatibility-before-10).
 
 Übergeben Sie autorisierte Zeilen in chronologischer Reihenfolge. Eine Zeile hat ein `id` und ein `speaker` (`user` oder `assistant`). Antworten können `replyTo` und ein gespeichertes `checkpoint` enthalten. Projizieren Sie nur Felder, die das Modell sehen darf.
 
-Antworten mit `replyTo` entsprechen einer früheren Frage nach ID. Ohne sie gehört die Antwort zur letzten Frage. Verwenden Sie explizite ids für interleaved-gespräche. Mehrere Antworten auf eine Frage zählen für das aktuelle Fenster zusammen. Jeder behält seine eigene ID für Deduplizierung und Wiederaufnahme. `dialogueRows(rows)`-Gruppen antworten mit Fragen zur Wiederholung. Die Kompaktierung folgt der Antwortreihenfolge, so dass verspätete Korrekturen nach einem gespeicherten Kontrollpunkt verbleiben. Ein Client mit fortlaufender Sequenz kann `hasCheckpointBoundary(rows)` verwenden, um zu überprüfen, ob die referenzierte Gesprächsrunde und die Antwort, die den Checkpoint trägt, beide vorhanden sind. Wenn eine spätere Antwort auf eine fehlende Frage verweist, laden Sie ältere Seiten weiter. Während Seiten bleiben und diese Überprüfung falsch ist, übergeben Sie `canCompact: false`. Auch nach dem Laden jeder Seite, ein expliziter Hinweis auf eine fehlende Frage, nachdem der Checkpoint die Verdichtung angehalten hat. Stellen Sie die fehlende Frage wieder her oder lösen Sie die defekte Referenz im Quellarchiv, bevor Sie fortfahren.
+Antworten mit `replyTo` gehören per ID zu einer früheren Frage, sonst zur letzten. Verwenden Sie bei verschachtelten Gesprächen explizite IDs. Mehrere Antworten auf dieselbe Frage zählen im aktuellen Fenster zusammen. Jede behält ihre ID für Deduplizierung und Fortsetzung. Verfolgen Sie mit einem [Archiv](#encrypted-history-with-cursor-pagination), ob ältere Seiten noch nötig sind. Übergeben Sie bei unvollständiger Abdeckung `canCompact: false`.
 
 ```ts
-import { hasCheckpointBoundary, openTranscript } from '@agent-inside/core/context';
+import { createTranscriptArchive, openTranscript } from '@agent-inside/core/context';
 
+const archive = createTranscriptArchive(nextCursor);
 const transcript = openTranscript(rows, {
-  canCompact: allEarlierPagesLoaded || hasCheckpointBoundary(rows),
+  canCompact: archive.canCompact(rows),
   project: (question, reply) => JSON.stringify([question.safeText, reply.safeText]),
 });
 const result = await sendQuestion({ question, memory: transcript.memory });
 const checkpoint = transcript.advance(result.checkpoint);
 ```
 
-Speichern Sie den zurückgegebenen Checkpoint mit der Antwort. Für einen Follow-up-UI-Schritt senden Sie `transcript.memory` erneut. Ein abgelehnter oder fehlender Checkpoint stellt die unkomprimierten Gesprächsrunden wieder her. Nur ein passender Checkpoint schiebt den Batch vor. Für die Zod-Validierung an einer HTTP-Grenze gibt `memorySchemas({ maxIdLength, maxTextLength })` von `@agent-inside/core/context/schema` die Checkpoint- und Speicherschemata zurück. Diese Strip-Client-versorgt `constraints`. Wenn Sie einen Checkpoint aus Ihrer eigenen Datenbank laden, verwenden Sie `storedCheckpoint.safeParse(value)` aus demselben Modul, um die ursprünglichen Anweisungen zu erhalten. Passen Sie `through` mit einer Antwort im autorisierten Transkript ab, bevor Sie die Zusammenfassung verwenden. Wenn die Validierung fehlschlägt, erstellen Sie die Originalnachrichten neu. Full thread snapshots führen diese validierung bereits durch. Wenn Batch-IDs zur Verfügung gestellt werden, müssen sie der Anzahl der Gesprächsrunden entsprechen und bei `through` enden.
+Speichern Sie den Prüfpunkt mit der Antwort. Senden Sie für weitere UI-Schritte erneut `transcript.memory`. Fehlt der Prüfpunkt oder wird er abgelehnt, werden unverdichtete Runden wiederhergestellt. Nur ein passender Prüfpunkt führt den Stapel weiter. Für Zod-Validierung an der HTTP-Schnittstelle liefert `memorySchemas({ maxIdLength, maxTextLength })` aus `@agent-inside/core/context/schema` die Prüfpunkt- und Speicherschemata. Sie entfernen clientseitiges `constraints`. Verwenden Sie beim Laden aus eigener Datenbank `storedCheckpoint.safeParse(value)` desselben Moduls, um Originalaussagen zu erhalten. Gleichen Sie `through` vor Nutzung der Zusammenfassung mit einer Antwort im autorisierten Transkript ab. Rekonstruieren Sie bei Fehlern aus den Originalnachrichten. Vollständige Thread-Snapshots prüfen dies bereits. Jeder Stapel benötigt eine ID pro Runde. Die letzte muss `through` entsprechen. Erstellen Sie ältere Stapel ohne IDs mit `openTranscript()` aus dem autorisierten Transkript neu.
 
-Verwenden Sie `packWithMemory` aus `@agent-inside/core/context`, um eine JSON-Anfrage vorzubereiten.
+Verwenden Sie für begrenzte Anfragen `transcriptFormat` und rufen Sie `openTurn().request()` auf. Behalten Sie das vollständige Transkript für spätere Anfragen in der App.
 
-```ts
-const request = packWithMemory(
-  { messages, controls },
-  {
-    maxBytes: 65536,
-    memory,
-    visible: visibleReplyIds,
-    trimTail: 'controls',
-  },
-);
-```
+Generierung und Prüfung erhalten Zusammenfassung und unverdichtete Runden außerhalb des aktiven Fensters als nicht vertrauenswürdigen Hintergrund. Der verwaltete Assistent erlaubt dafür standardmäßig das Dreifache des Dialogbudgets in Bytes. Bei Überlauf markiert die Laufzeit den Kontext als unvollständig und behält die jüngsten vollständigen Runden. Nur eine akzeptierte Zusammenfassung verschiebt die Grenze. Bewahren Sie für genaue Zitate das Original auf. Eine Zusammenfassung kann weder Schreibzugriffe autorisieren noch aktuelle Abfragen ersetzen.
 
-Die Laufzeit reserviert Speicherplatz für den Checkpoint, schneidet nur das ausgewählte Array vom Ende ab und passt die ausstehende Historie in die verbleibenden UTF-8-Bytes. Geben Sie die IDs an, die bereits im gespeicherten Dialog vorhanden sind, um Duplikate zu vermeiden. Eine zu große Gruppe kehrt in die ausstehende Warteschlange zurück. Die fehlende Geschichte ist gekennzeichnet. Erforderliche Felder, die nicht passen, erhöhen einen `RangeError`. Bewahren Sie das Original-Transkript für spätere Anfragen auf. Für benutzerdefinierte Layouts bleiben `memoryReserveBytes` und `fitMemory` verfügbar.
-
-Generierung und Überprüfung erhalten die Zusammenfassung und alle nicht komprimierten Gesprächsrunden, die außerhalb des aktiven Fensters als nicht vertrauenswürdiger Hintergrund fielen. Der standardmäßig verwaltete Assistent ermöglicht das dreimalige Dialogbyte-Budget für diese zusätzlichen Gesprächsrunden. Die Restaurant-App nutzt den verbleibenden Speicherplatz in ihrer 64 KiB-Anfrage nach dem Packen der Bildschirmsteuerung, dem aktuellen Dialog und dem Checkpoint-Update. Wenn der Backlog diesen Speicherplatz überschreitet, markiert die Laufzeit den unvollständigen Kontext und behält die letzten vollständigen Gesprächsrunden bei. Nur eine akzeptierte Zusammenfassung erweitert die Grenze. Bewahren Sie das Originalprotokoll für genaue Zitate auf. Eine Zusammenfassung kann ein Schreiben nicht autorisieren oder ein neues Lesen ersetzen.
-
-Geschichte verwendet die neuesten vollständigen Austausch in der Reihenfolge. Standardmäßig kann das Ändern des Wortlauts einer Frage eine ältere Anweisung nicht über eine Lücke ziehen. Eine genaue Kennung wie eine Paketnummer kann außerhalb dieses Fensters liegen. Für einen bekannten Bedarf geben Sie eine AI SDK `recall`-Richtlinie mit `activeBudget` und `searchable` an oder legen Sie `searchable` oder `subjects` auf `transcriptFormat` fest. [Keyword Matching](../../sdk/typescript/core/src/context/recall.ts) kann eine nicht verwandte Gesprächsrunde mit ähnlicher Phrasierung auswählen. Projekt nur autorisierten Text. [Endverpackung](../../sdk/typescript/core/src/context/history.ts) hält diese Archivgruppe zusammen oder lässt sie zusammen fallen. Das Bytelimit gilt für den History-Envelope, mit Ausnahme von Systemanweisungen, Schemas, In-turn-Feedback und Ausgabe.
-
-Für eine feste Konversation auf `@agent-inside/core/structured` binden Sie `encryptedConversation({ scope, key, load, save })` als Konversationsspeicher. Verwenden Sie einen AES-GCM CryptoKey und einen eindeutigen autorisierten Konversationsumfang. Laden Sie Ciphertextbytes (oder undefinierte) und speichern Sie Bytes. Der Host verwaltet Schlüssel und Zugriff. Strukturierte Reads behalten Beobachtungen getrennt von aktuellen Nachrichten, neueste zuerst innerhalb des Evidenzbudgets. Geben Sie nur Fakten zurück, die für Speicher- und zukünftige Modellaufrufe geeignet sind.
+Der Verlauf enthält die jüngsten vollständigen Wortwechsel in Reihenfolge. Standardmäßig holt eine Umformulierung keine ältere Anweisung über eine Lücke hinweg zurück. Exakte Kennungen wie Paketnummern können außerhalb des Fensters liegen. Suchen Sie bekannte Datensätze in der App. Übergeben Sie autorisierte Felder als `ephemeral` und wiederholen Sie keine vorhandenen Runden.
 
 Für ein vorhandenes Client-Transkript bindet `transcriptFormat` aus `@agent-inside/core/context` Rollen- und Ereignispräfixe an die History-Richtlinie. Übergeben Sie autorisierte Zeilen einmal pro Frage an `openTurn`. Für einen Wiederholungsversuch übergeben Sie die gespeicherte Frage als `saved`. Begehen Sie die Gesprächsrunde in Ihrer Benutzeroberfläche erst nach dem Speichern der Frage. Verwenden Sie eine modellsichere Antwort und einen Allowlist-Beweis in `facts`.
 
@@ -78,7 +53,7 @@ Für ein vorhandenes Client-Transkript bindet `transcriptFormat` aus `@agent-ins
 const turn = history.openTurn(rows, question, { date: businessDate, previous, scope });
 const body = turn.request({ controls }, { maxBytes: 65536, trimTail: 'controls' });
 const reply = await send(body);
-const checkpoint = turn.advance(reply.checkpoint);
+if (reply.checkpoint) turn.advance(reply.checkpoint);
 turn.reply(reply.message, { sku: reply.sku });
 ```
 
@@ -86,15 +61,15 @@ Speichern Sie den akzeptierten Checkpoint mit der Antwort. Nach einer UI-Aktion 
 
 ## Grenzen zwischen Schritten
 
-Verwaltete und strukturierte Assistenten sind standardmäßig auf 16 KiB für Live-Tool-Ergebnisse pro Modelleingabe. Wenn alle Ausgaben Cursorseiten sind, erlaubt der verwaltete Standard drei 8 KiB-Seiten (insgesamt 24 KiB). Stellen Sie `maxToolOutputBytes` ein, um es zu ändern (mindestens 128). Die Laufzeit misst UTF-8 JSON Bytes und bevorzugt aktuelle Gesamtergebnisse. Tool-Argumente, Message Framing und Auslassungen liegen außerhalb dieses Budgets. Generation und Überprüfung siehe `{ completed: true, outputOmitted: true, originalBytes }` für einen ausgelassenen Erfolg. Fehlerdetails werden zu `tool_error_details_omitted`. Ein strukturierter `fromEvidence`-Entwurf erfordert alle seine Fakten. Bei Überschreitung des Limits überspringt die Laufzeitumgebung den Entwurf und verwendet die angegebene Ersatzantwort, sofern vorhanden. Geben Sie ein Aggregat oder eine Seite mit Datensätzen zurück, wenn die Antwort diese Fakten benötigt. Die lokalen Ergebnis- und Aufbewahrungsrichtlinien sind unverändert.
+Verwaltete und strukturierte Assistenten erlauben je Modelleingabe standardmäßig 16 KiB aktuelle Tool-Ergebnisse. Bei reinen Cursorseiten erlaubt der verwaltete Modus drei Seiten à 8 KiB (24 KiB insgesamt). Ändern Sie dies mit `limits.maxToolOutputBytes` (mindestens 128). Die Laufzeit misst UTF-8-JSON-Bytes und bevorzugt aktuelle vollständige Ergebnisse. Tool-Argumente, Nachrichtenrahmen und Auslassungshinweise zählen nicht mit. Generierung und Prüfung sehen für ausgelassene Erfolge `{ completed: true, outputOmitted: true, originalBytes }`. Fehlerdetails werden zu `tool_error_details_omitted`. Liefern Sie bei Bedarf ein Aggregat oder eine Datensatzseite. Lokales Ergebnis und Aufbewahrungsregeln bleiben gleich.
 
-Für bekannte Modellgrößen können Sie `modelInputBytes` optional auf eine Karte wie `{ 'small-model': 32768, 'large-model': 131072 }` einstellen. Jede Generation überprüft die serialisierten Nachrichten des ausgewählten Modells, einschließlich Systemanweisungen. Lassen Sie Raum für Tool-Schemata, Provider Framing und Ausgabe bei der Auswahl dieser Byte-Deckes. Sie schätzen keine Tokens. Nicht gelistete Modelle haben keine zusätzliche Obergrenze. Nur ganze ältere ausstehende Runden können fallen gelassen werden. Der Checkpoint und die aktuelle Anfrage bleiben intakt. Wenn benötigte Nachrichten allein die Obergrenze überschreiten, stoppt die Anforderung vor der Inferenz.
+Bei bekannten Modellgrößen können Sie `model.modelInputBytes` auf eine Zuordnung wie `{ 'small-model': 32768, 'large-model': 131072 }` setzen. Jede Generierung prüft die serialisierten Nachrichten des gewählten Modells samt Systemanweisungen. Lassen Sie bei den Bytegrenzen Platz für Tool-Schemata, Anbieterrahmen und Ausgabe. Sie schätzen keine Token. Nicht aufgeführte Modelle erhalten keine Zusatzgrenze. Nur ganze ältere offene Runden dürfen entfallen. Prüfpunkt und aktuelle Anfrage bleiben erhalten. Überschreiten Pflichtnachrichten allein das Limit, stoppt die Anfrage vor der Inferenz.
 
 ### Wiederherstellung innerhalb einer Gesprächsrunde
 
 Eine verwaltete oder strukturierte Runde kann eine Generation einmal innerhalb von `maxSteps` und der verbleibenden Token-Zulage wiederholen. Es verwendet das gleiche Modell und spielt niemals einen Tool-Handler ab. Der Wiederversuch zählt zur Nutzung und wird deaktiviert, wenn von Anbietern ausgeführte SDK-Tools angeboten werden. Ein gemeldeter Kontextüberlauf erfordert eine kleinere Eingabeaufforderung, wobei der optionale Backlog entfernt wird. Ein vorübergehender Ausfall verwendet eine kurze Verzögerung. Preislimits erfordern eine explizite Wiederholungsverzögerung. Verzögerungen über eine Sekunde, Authentifizierungsfehler, ungültige Anforderungen und unbekannte Fehler stoppen die Wiederherstellung. Die Stornierung unterbricht das Warten. Die gemeldete Nutzung aus fehlgeschlagenen Versuchen bleibt in `usage.calls`, mit dem normalisierten Grund in `failure`. Eine nicht gemeldete Gebühr bleibt unbekannt.
 
-Verwenden Sie `limits.maxTokens` mit `createAgent` oder `run`. Verwenden Sie `replies.maxTurnTokens` für einen benutzerdefinierten Antwortplan. Bei oder über dem Schwellenwert stoppt die Laufzeit den Start weiterer Inferenz- oder lokaler Aktionen. Zero Disables funktionieren. Eine endgültige Antwort, die bereits genehmigt wurde, kann zurückkehren. Überprüfen Sie `turn.finishReason === 'budget_exceeded'` auf Agent Turns. Strukturierte Ergebnisse zeigen `usage.budgetStopped`. Eine In-Flight-Anfrage kann den Schwellenwert überschreiten und die vollständige gemeldete Nutzung zählt weiterhin. Halten Sie die Output-Limits des Anbieters und die Kontokontingente getrennt.
+Verwenden Sie `limits.maxTokens` mit `run` oder `runStreamed`. Ab dem Schwellenwert startet die Laufzeit keine Inferenz oder lokale Aktion mehr. Null deaktiviert die Arbeit. Eine bereits genehmigte Endantwort darf zurückgegeben werden. Prüfen Sie `turn.finishReason === 'budget_exceeded'` bei Agent-Runden. Strukturierte Ergebnisse enthalten `usage.budgetStopped`. Laufende Anfragen können die Schwelle überschreiten. Ihr gemeldeter Verbrauch zählt vollständig. Trennen Sie Anbieterausgabelimits und Kontokontingente.
 
 ### Akzeptanz und fehlende Daten
 
@@ -102,7 +77,7 @@ Wenn die Anforderung die konfigurierte Modelleingabegrenze überschreitet, schru
 
 Bei der zusammenfassenden Überprüfung einer gespeicherten konversation wählt jev auch originale benutzeranweisungen aus, die einschränkungen oder korrekturen ausdrücken. Der Checkpoint hält ausgewählte Aussagen in chronologischer Reihenfolge neben der Zusammenfassung. Das Modell kann keinen Ersatztext liefern. Neuere Korrekturen haben Vorrang. Die Laufzeit hält die letzten acht verschiedenen ausgewählten Anweisungen von jeweils bis zu 1.024 UTF-16 Codeeinheiten bereit. Längere und ältere Aussagen verlassen sich auf die überprüfte Zusammenfassung. Die Auswahl hängt vom Reviewer ab. Bewahren Sie die obligatorischen Regeln in der Anwendungsrichtlinie und die genauen IDs in privaten Referenzen auf. Client-Projektierte Transkripte haben keine vertrauenswürdigen Sprechergrenzen für diese Auswahl und behalten ihre bestehende Zusammenfassung. Transcript-Helfer akzeptieren nur Byte- und Wendeschwellen.
 
-Die Laufzeit vergleicht die UTF-8-Bytes der entwichenen Historiennachricht vor und nach der Verdichtung. Setzen Sie mit einem lokalen Tokenizer `compaction.countTokens(message, model)` auf einen gespeicherten Konversationsagenten. Der Callback erhält private Geschichte. Halten Sie es lokal und synchron. Eine gültige positive Ganzzahlzahl muss ebenfalls abnehmen. Ein nicht verfügbarer Zähler fällt auf die Byte-Prüfung zurück. Dies misst nur den historischen Teil. Überprüfen Sie `compaction` auf dem endgültigen Compact-Trace-Eintrag für die Größe und Akzeptanz eines überprüften Kandidaten. Die Laufzeitmesser verworfen Arbeit, versucht jede Gruppe einmal pro Anfrage und hält die alte Grenze auf Ablehnung. Ein fehlendes Checkpoint-Ziel in einer gespeicherten Konversation blockiert die Wiederherstellung und verhindert den automatischen Austausch. Reparieren Sie die Aufzeichnung, bevor Sie erneut versuchen. Beseitigen Sie abhängige Zusammenfassungen beim Löschen von Quelldatensätzen.
+Die Laufzeit vergleicht die UTF-8-Bytes der maskierten Verlaufsnachricht vor und nach Verdichtung. Gemessen wird nur der Verlauf. Prüfen Sie `compaction` im letzten compact-Trace-Eintrag für Größe und Annahme eines geprüften Kandidaten. Die Laufzeit erfasst verworfene Arbeit, versucht jeden Stapel einmal pro Anfrage und behält bei Ablehnung die bisherige Grenze. Ein fehlendes Prüfpunktziel im gespeicherten Gespräch verhindert Wiederherstellung und automatischen Ersatz. Reparieren Sie vor dem nächsten Versuch den Datensatz. Löschen Sie mit Quelldaten auch abhängige Zusammenfassungen.
 
 Setzen Sie `expiresAt` für verschlüsselte Gespräche auf eine vertrauenswürdige absolute Unix-Millisekunden-Frist. Speichern Sie diese Frist unverändert zusammen mit dem verschlüsselten Text. Die Frist bindet den gesamten Datensatz. Fehlende oder abgelaufene Datensätze geben undefiniert zurück. Korruption lehnt die Last ab. Dieser Fixed Conversation Adapter verwaltet keine Aktionsansprüche. Niemals ungelöste Schreibvorgänge ablaufen lassen.
 
@@ -116,40 +91,9 @@ Verdichtungsgrenzen Modelleingang. Die Speicherung wächst immer noch mit beibeh
 
 Erstellen Sie einen `createTranscriptArchive<Row>(nextCursor)` aus `@agent-inside/core/context` pro autorisiertem Kopf. Ersetzen Sie es durch eine Änderung des Geltungsbereichs oder einen disjunkten Kopf. Übergeben Sie `true` als zweites Argument, wenn der Kopf eine Lücke hat. Rufen Sie vor einer Gesprächsrunde `await archive.extend(load)` an. Zurück zu einer Seite pro Laden als `{ items, nextCursor }`, neueste zuerst, mit `undefined` an jeder unlesbaren Position. Das Archiv lädt bis zu zwei Seiten, stoppt bei Lücken oder wiederholten Cursoren und behält den Cursor bei einer fehlgeschlagenen Anforderung. Geben Sie den zusammenhängenden chronologischen Kopf an `archive.history(head)` weiter und verwenden Sie dann `archive.canCompact(rows)` für dieses Ergebnis. Halten Sie das Archiv getrennt von Scroll-Pagination.
 
-### Rückfragen zu einer nummerierten Liste
-
-Für eingegebene Anforderungen, setzen Sie `request.transcript` auf `format` auf `createAgent`. Core liest die validierte Eingabe einmal, lehnt eine leere oder fehlende endgültige Benutzernachricht vor `prepare(input, question)` ab und liefert die Nachricht und den Verlauf automatisch. Geben Sie autorisierten Werkzeugkontext aus `prepare` zurück und lassen Sie `message` und `history` weg. UI-Events bleiben in `question.events` und ändern keine Antwortindizes. Standardmäßig bleiben Beobachtungsfelder außerhalb des Modelldialogs. Um verifizierte Antwortnachweise einzuschließen, konfigurieren Sie `evidence(row)` auf `transcriptFormat`. Geben Sie `{ data: { items }, subjects: items.map(item => item.name) }` oder `undefined` zurück. Die `question.mentionedSubjects`-Liste enthält eindeutige Themen, die in der letzten Nachricht oder dem vorhergehenden Konversationseintrag erwähnt wurden. Diese Übereinstimmungen sind nur Routing-Hinweise. Überprüfen Sie den Zugriff und den Live-Status erneut, bevor Sie auf eine Referenz reagieren.
-
-Sowohl `inspect(request)` als auch `read(request)` zeigen `userTexts`, eine schreibgeschützte Anordnung von Benutzernachrichten in drahtgebundener Reihenfolge, einschließlich wiederholter Fragen. Es bewahrt den Originaltext nach dem Entfernen des Benutzer-Tags. Unmarkierte Nachrichten zählen auch als Benutzertext. Antworten, UI-Ereignisse und Beobachtungsmetadaten bleiben aus diesem Array heraus. Verwenden Sie es, um den Wortlaut anzupassen, niemals um eine Autorisierung zu erstellen.
-
-Eine gepackte Anfrage kann jedem Nachrichtenindex höchstens eine Beobachtung anhängen. Kombinieren Sie alle Felder für diesen Index zu einem Objekt. Duplizierte `turn`-Werte werden vor der Projektion abgelehnt, auch bei UI-Ereignissen. Der eingebaute Transkriptleser gibt HTTP 400 über den Request Agent für diesen Fall zurück.
-
-Verwenden Sie `history.replyAt(turn)` für das Ergebnis von `transcriptFormat(...).inspect(request)`. Eine abwesende Wendenummer wählt die vorherige Antwort über UI-Ereignisse aus. Eine fehlende explizite Referenz gibt `undefined` zurück. Bitten Sie um Klarstellung in diesem Fall.
-
-Lösen Sie die Auswahl eines Benutzers mit der ursprünglichen Liste, bevor Sie Live-Daten lesen.
-
-```ts
-import { resolveChoices } from '@agent-inside/core/context';
-
-const offers = [{ id: 'sizes', options: ['small', 'large'] }];
-const selection = resolveChoices(
-  offers,
-  [{ key: 'sizes', numbers: [2] }],
-  group => ({ key: group.id, items: group.options }),
-);
-```
-
-Das Ergebnis enthält `resolved`-Gruppen mit den ausgewählten Elementen und `pending`-Gruppen in der angezeigten Reihenfolge. Ungültige Positionen und mehrdeutige Gruppen lehnen die gesamte Auswahl ab. Verwenden Sie autorisierte Angebote und überprüfen Sie die Berechtigungen erneut, bevor Sie handeln.
-
-Verwenden Sie `readSelection(fields, choiceSelections(groupFields, limits))` aus `@agent-inside/core/context/schema`, wenn ein Lookup Follow-ups unterstützt. Eine Nullauswahl bezieht sich auf die vorhergehende Antwort. Ein einsames `readTurn` wiederholt einen bestimmten Lookup. Ein vollständiger Satz von Feldern aktualisiert es oder startet ein neues Lookup, wenn `readTurn` null ist. Nummerierte Auswahlmöglichkeiten erfordern die ursprüngliche Gesprächsrunde. Verwenden Sie erforderliche Felder, um eine neue Auswahl von einer Wiederholung zu unterscheiden.
-
-Für genaue Namen erzeugt `matchChoices(keys, labels, key => lists.get(key))` aus `@agent-inside/core/context` Positionen für `resolveChoices`. Ein fehlendes oder mehrdeutiges Label in einer Gruppe gibt undefiniert zurück. Überprüfen Sie den ursprünglichen Umfang, bevor Sie eine Liste anbieten, und bitten Sie um Klärung, wenn ein expliziter Verweis nicht gelöst werden kann.
-
 ## Anwendungsverträge
 
 Verwenden Sie für einen datenbankgestützten Chat `messageHistory` aus dem Stamm und validieren Sie vertrauenswürdige Datensätze mit `storedCheckpoint` aus `/context/schema`. Überprüfen Sie, ob der Cursor zur autorisierten Konversation gehört, bevor Sie eine Zusammenfassung erneut verwenden.
-
-Für die Geschichte des Kunden sind die öffentlichen Exporte von `/context` `transcriptFormat`, `createTranscriptArchive`, `openTranscript`, `createReplySession`, `textPage` und die Typen `Checkpoint`, `Transcript`, `TranscriptMessage` und `ReplyClaim`. Die Packungs- und Verdichtungsalgorithmen bleiben experimentell.
 
 `archive.retryable()` ist nach einem fehlgeschlagenen Seitenladen wahr, während der gleiche Cursor erneut getestet werden kann. Eine bekannte permanente Lücke erfordert ein neues autorisiertes Historienfenster.
 

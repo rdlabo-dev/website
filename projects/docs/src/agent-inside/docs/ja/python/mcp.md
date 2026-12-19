@@ -1,6 +1,6 @@
 ---
 title: "チャットと MCP でツールを共有する"
-sourceRevision: cff86d919db261f1df67f9be612a60f2bf565bbac2ad54b8e8ad07b622c8ceeb
+sourceRevision: e150dd932d2772ad536893ef4b0e915d78320ebd8e24e436a09f2d46cc5bdd0a
 ---
 
 アプリ内チャットと同じ Python 関数を使って、外部アシスタントからも空席を検索できます。モデルはアシスタント側が用意します。サーバーでは[公式 Python SDK](https://github.com/modelcontextprotocol/python-sdk) を使ってステートレスな Streamable HTTP を提供します。更新には[バージョン付きアクションを提供](#offer-a-change)します。[承認とコミット](confirmation.md)はアプリが制御します。
@@ -17,7 +17,7 @@ python -m pip install './sdk/python[mcp]'
 店舗を認証済みの呼び出し元に紐付けます。認証レイヤーから取得した現在の所属情報と認証情報のスコープを使います。どちらの値も、モデルの引数や MCP リクエストのメタデータからは取得しません。
 
 ```python
-from agent_inside import Agent, authorized_tools
+from agent_inside import Agent
 from agent_inside.mcp import create_mcp_server
 
 def tools_for(principal):
@@ -27,8 +27,7 @@ def tools_for(principal):
             raise ValueError("Expected at least one guest")
         return principal.venue.find_tables(guests)
 
-    return authorized_tools({tables: ["tables.read"]},
-                            current=principal.permissions, scopes=principal.scopes)
+    return [tables] if principal.can_view_tables and "tables.read" in principal.scopes else []
 
 def chat(model, principal):
     return Agent(model, tools=tools_for(principal))
@@ -44,7 +43,7 @@ app = create_mcp_server(
 ## 呼び出し元が参照できる範囲を確認する
 
 - `tools(request)` は同期でも非同期でも構いません。許可された、副作用のない関数だけを返してください。空のリストを返すとすべての読み取りが非表示になります。一覧取得時も呼び出し時もカタログを再解決します。名前を直接指定した場合も同様です。
-- `authorized_tools` は両方の許可リストにすべての必要な権限が含まれることを求めます。ホスト側ですでに関数を絞り込んでいる場合は、そのリストをそのまま返してください。オブジェクト単位の確認はサービス側で行います。書き込みハンドラーを読み取りとして登録してはいけません。
+- 対象店舗をサービスで確認します。書き込みハンドラーを読み取り一覧に含めないでください。
 - クライアントには docstring、引数のスキーマ、宣言した出力スキーマ、[公開用の結果](tools.md#select-public-fields)が公開されます。検索処理で公開フィールドを選択してください。アダプターは実行前に不正な入力を拒否し、ハンドラーの例外の詳細は公開しません。
 - 応答には JSON テキストと構造化された内容が含まれます。古いプロトコルではレコードを最上位に置き、オブジェクト以外の値を `result` に格納します。`PublicStock | None` の場合、該当するレコードがなければ `{"result": null}` になります。MCP を有効にする前に[公開されるフィールド](tools.md#validate-a-read-result)を確認してください。結果の上限は 1 MiB です。
 - `allowed_hosts` には HTTP のホスト名を指定し、標準以外のポートを使う場合はポート番号も含めます。必要に応じて、信頼するブラウザーのオリジンを `allowed_origins` に記載します。既定の上限は、サーバーインスタンスごとに毎秒 100 回のツール呼び出しです。`max_calls_per_second` をローカルで設定し、複数インスタンスをまたぐ制限はゲートウェイで適用してください。
@@ -67,7 +66,7 @@ def booking_server(agent):
     )
 ```
 
-`operation` リゾルバーを指定しない場合、アダプターは書き込みを非表示にします。対象になるのはバージョン付きアクションだけです。直接呼び出した場合はモデルの推論を行いません。リゾルバーは固定の業務 ID と永続ジャーナルを、認証済みのテナント、ユーザー、意図した操作に紐付ける必要があります。再試行時にも同じものを使い、モデルが指定した引数から識別情報を導出しないでください。未完了の操作には元の通信経路を使い続けます。同じ ID で別の呼び出しを行うと競合します。
+リクエストリゾルバーがリストを返すと読み取りと下書きが公開されます。見積もりは独立した読み取りとして登録します。チャットの自動プレビューは MCP には公開されません。`operation` リゾルバーがない場合、アダプターは書き込みを非表示にします。対象はバージョン付きアクションだけです。直接呼び出しではモデル推論を行いません。リゾルバーは認証済みのテナント、ユーザー、操作に固定の業務 ID と永続ジャーナルを紐付け、再試行でも再利用します。モデルの引数から本人情報を導出してはいけません。未完了の操作は元の通信経路で続けます。同じ ID で異なる呼び出しを行うと競合します。
 
 `confirmation_required` が返ったら、アプリ内で非公開の保留記録を確認します。フォームによる入力要求に対応するクライアントは再確認を依頼できますが、その応答で承認を与えることはできません。その他のクライアントは同じ引数で再度呼び出せます。アプリは[操作に完全に一致する承認](confirmation.md#resume-the-operation)を検証し、実行権をアトミックに取得する必要があります。MCP 経由で伝わるのはステータスだけです。応答が失われるとサーバーは処理結果の照合を試み、後続の呼び出しで照合を再開できます。`outcome_unknown` の場合は元の ID を保持し、業務上の記録を確認してください。二度目の書き込みを始めてはいけません。`thread_conflict` が返ったら処理を止め、操作の紐付けを確認します。`not_executed` が確定した場合は新しい操作が必要です。
 

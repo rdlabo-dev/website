@@ -1,38 +1,38 @@
 ---
 title: "Options d’exécution"
-sourceRevision: 0486cc8f75bd70a0a9d2add5c9304489c26b2c23a17672568ec9539f9e1ba2c2
+sourceRevision: 4e68b7ae64d684201fc4b00b5d31518e1b0f62492991e45326dc9323f43af296
 ---
 
-Une recherche depuis l’écran de réservation peut nécessiter un délai plus court que la production d’un rapport en arrière-plan. Définissez les valeurs par défaut sur l’agent et réduisez les délais pour cet écran. Consultez [l’exemple avec vérification des types](invocation.mts) pour la configuration complète.
+Une recherche depuis un écran de réservation peut exiger un délai plus court qu’un rapport en arrière-plan. Fixez les limites de la requête en cours. Appliquez les [limites par utilisateur](usage.md#per-user-allowances) dans l’application. Voir l’[exemple avec vérification des types](invocation.mts) pour la configuration complète.
 
-## Définir les plafonds et les réduire par requête
+## Fixer des limites pour une exécution
 
 ```ts
-const agent = createAgent({
-  model,
-  tools,
-  limits: { maxSteps: 5, maxTokens: 10000, maxRetries: 1, timeoutMs: 30000 },
-});
+const agent = createAgent({ model, tools });
+const defaults = { instructions: 'Report exact counts.', onEvent: observe };
 
 const turn = await agent.run(message, {
+  ...defaults,
   limits: { maxSteps: 3, maxOutputTokens: 800 },
   budget: { accountId, limitTokens, usedTokens },
   signal: request.signal,
 });
 ```
 
-`limits` s'applique à une invocation. Chaque champ utilise la valeur configurée plus serrée. `budget` possède un compte cumulatif, des réservations et un règlement. `signal` permet l'annulation externe. Ne jamais copier JSON sans confiance dans ces options. Dériver le compte et les plafonds sur le serveur.
+`limits` s’applique à un seul appel. `budget` gère le compte cumulé, les réservations et le règlement. `signal` permet l’annulation externe. Ne copiez jamais de JSON non fiable dans ces options. Déterminez le compte et les plafonds sur le serveur.
 
-| Limite | Ce que ça compte |
+| Limite | Éléments comptabilisés |
 | --- | --- |
-| `maxSteps` | Les tentatives de génération, y compris les ébauches, les corrections et les relevés de transport. |
-| `maxTokens` | L'admission à travers la classification, la génération, l'examen et le compactage. Zéro désactive le travail modèle. La dernière réponse en cours peut franchir le seuil et est facturée en entier. |
-| `maxOutputTokens` | Les transports directs personnalisés doivent déclarer et mettre en œuvre le support. |
-| `maxRetries` | Les tentatives de récupération à travers les échecs de génération rétryable, par défaut. Zéro désactive la récupération de transport. |
-| `timeoutMs` | Date limite coopérative commençant avant la file d'attente. La première date limite ou l'annulation de l'appelant gagne. |
-Pour comparer les fournisseurs, définissez le même `maxSteps` explicite. Les quotas de génération par défaut varient selon le chemin d'exécution. Un workflow qui lit deux sources puis écrit une réponse nécessite au moins trois générations de tentatives si chaque lecture est proposée séparément. Une correction peut consommer une autre tentative. Les lectures parallèles peuvent s'exécuter simultanément après des examens individuels. Ces revues fonctionnent séquentiellement et consomment également des tokens.
+| `maxToolOutputBytes` | Taille maximale en octets d’une réponse d’outil avant pagination. |
+| `maxSteps` | Tentatives de génération, brouillons, corrections et nouvelles tentatives de transport compris. |
+| `maxTokens` | Admission pour la classification, la génération, l’évaluation et le compactage. Zéro désactive le travail du modèle. La dernière réponse en cours peut dépasser le seuil et est facturée intégralement. |
+| `maxOutputTokens` | Plafond du fournisseur par génération, résumés compris. Les transports directs personnalisés doivent déclarer et implémenter cette prise en charge. |
+| `maxRetries` | Tentatives de reprise en cas d’échec de génération récupérable, une par défaut. Zéro désactive la reprise du transport. Les corrections issues de l’évaluation comptent toujours dans les étapes. |
+| `timeoutMs` | Délai coopératif commençant avant la mise en file. La première échéance ou annulation de l’appelant prévaut. |
 
-Étapes, bouchons de sortie et timeouts sont des entiers sûrs positifs. Les temps d'attente doivent correspondre à une minuterie signée 32 bits. Voir [lectures parallèles](execution.md) pour l'entier positif `maxParallelReads`. D'autres limites permettent zéro. Utilisez `limits.maxSteps` et `limits.maxTokens` au démarrage ou par requête. Les limites erronées sont rejetées avant inférence. Une limite n'augmente jamais une réserve plus petite. L'annulation ne peut pas faire reculer un écrit. L'exécution attend un travail et un règlement exceptionnels, même lorsqu'un gestionnaire ignore le signal. Passer le signal aux opérations en aval. Les demandes de modèle non liées à l'intérieur des outils d'application sont à l'extérieur du compteur d'exécution.
+Tous les fournisseurs autorisent par défaut cinq tentatives de génération. Définissez `maxSteps: 0` pour éviter les appels au modèle. Le maximum est de 4 294 967 295. Si chaque lecture est proposée séparément, lire deux sources puis rédiger une réponse exige au moins trois tentatives de génération. Une correction peut consommer une tentative supplémentaire. Les lectures parallèles peuvent s’exécuter ensemble après évaluation individuelle. Ces évaluations sont séquentielles et consomment aussi des tokens.
+
+Les plafonds de sortie et les délais sont des entiers positifs sûrs. Les délais doivent tenir dans un minuteur signé de 32 bits. Voir [lectures parallèles](execution.md) pour l’entier positif `maxParallelReads`. `maxToolOutputBytes` exige au moins 128 octets. Utilisez `limits.maxSteps` et `limits.maxTokens` par requête. Les limites mal placées sont refusées avant l’inférence. Une limite ne relève jamais une réservation inférieure. L’annulation ne peut pas annuler une écriture déjà effectuée. Le moteur attend la fin des opérations et le règlement même si un gestionnaire ignore le signal. Transmettez ce signal aux opérations en aval. Les requêtes de modèle indépendantes dans les outils applicatifs ne sont pas comptabilisées par le moteur.
 
 ## Obtenir un résultat typé
 
@@ -71,51 +71,3 @@ Pour un [chat Action](conversations.md#actions-and-existing-tools) avec un sché
 ### Décisions avant exécution
 
 Le serveur `onEvent` reçoit `tool.rejected` une fois par lot de proposition rejeté, avec un ID d'exécution et une raison seulement. Les raisons sont notamment l'absence d'outils, l'invalidité des arguments, les appels multiples, le rejet d'un examen et l'épuisement du budget. Aucun nom ou input n'est exposé aux clients. Un échec après l’exécution utilise `tool.completed` à la place. Une tentative ratée sans nombre fiable a `usageStatus: 'unknown'` dans `turn.usage.calls`. Un compte partiel est une limite inférieure. Un nombre manquant contribue zéro au total sans impliquer une demande gratuite. Les totaux comprennent les relevés et les estimations explicites de l'adaptateur. Voir [sources d'utilisation et de coûts](usage.md#read-the-provenance-of-a-charge).
-
-## Déléguer une recherche publique
-
-`asTool` permet à un parent de poser une question séparée à un agent en lecture seule. Importez-la à partir de `@agent-inside/core`.
-
-```ts
-const inventory = createAgent({ model, tools: { stock } });
-const concierge = createAgent({
-  model,
-  tools: { inventory: asTool(inventory, { description: 'Look up public stock by SKU' }) },
-});
-```
-
-Utilisez des outils de lecture publics explicites qui ne nécessitent aucun service privé. L'enfant reçoit le message sélectionné et le signal d'annulation du parent. Il ne reçoit aucune conversation, pièces jointes, lettres d'identité ou contexte d'application.
-
-Le parent se réserve et règle l'utilisation une fois. Chaque tentative d'enfant conserve ses propres identifiants de charge et signale ses identifiants parent et racine à l'observateur. Le jeton plus serré et les limites de délai s'appliquent. Les allocations d'expédition comprennent les outils pour enfants. Des séances contenant une délégation sérialisent des lectures et permettent au plus trois invocations d'enfants au total, un niveau profond. L'enfant ne peut avoir son propre budget, son propre permis, son propre historique ou son propre stockage. L'exécution durable et l'obligation d'un MCP autonome rejettent ces délégations.
-
-### Déléguer une action à approuver
-
-Laissez un enfant proposer des arguments pour une action portable unique. Le parent possède l'approbation durable. Les deux catalogues doivent utiliser le même nom d'action.
-
-```ts
-const stock = createAgent({ model, tools: { reserve } });
-const parent = createAgent({
-  model,
-  tools: { reserve: asTool(stock, { action: 'reserve', description: 'Reserve stock' }) },
-  storage: { conversations },
-  execution: { interrupts: true, version: 'stock-v1' },
-});
-const thread = parent.startThread({ scope: [userId] });
-const result = await thread.run('Reserve one bottle of red');
-```
-
-Utilisez un stockage partagé avec `withLock`. Définissez `approval: 'required'` et fournissez un `preview` avec une révision, un résumé et des modifications. Seule une décision humaine sur l'opération stockée peut autoriser un enfant à écrire. Pour un parent authentifié, inclure `permissions` dans les options de délégation. L'enfant ne reçoit aucun service parental, y compris au moment du curriculum vitae et de la réconciliation. N'utilisez que des actions dont les gestionnaires peuvent vérifier leur cible sans ces services.
-
-Afficher la confirmation à l'utilisateur et [reprendre le thread parent](execution.md) avec leur décision. Un nouveau Worker peut rouvrir ce fil avec la même identité. Il revérifie l'accès et la commande exacte avant de réclamer l'écriture. Aucun modèle ne fonctionne à la reprise. Utilisez la clé idempotence et implémentez `reconcile` pour des résultats incertains. Modifier la version d'exécution parentale chaque fois que le contrat d'enfant change. Ce mode exclut les points de contrôle, la délégation imbriquée et la liaison MCP.
-
-### Délégation et outils partagés
-
-Garder les outils d'affaires dans une carte partagée. Ajouter `asTool()` seulement à la copie de l'agent. `bindTools` et MCP rejettent les délégués parce qu'ils ont besoin d'un jeu parent.
-
-```ts
-const tools = { stock };
-const agent = createAgent({ model, tools: { ...tools, wine: asTool(wineAgent, { description: 'Search wines' }) } });
-const mcp = createMcpServer({ name: 'inventory', version: '1', tools });
-```
-
-Le `run.completed` de l'enfant indique sa raison d'être. L'outil parent rapporte `failed`, `cancelled`, `max_steps` ou `budget_exceeded` pour les délégations défaillantes. Les messages d'exception restent privés.

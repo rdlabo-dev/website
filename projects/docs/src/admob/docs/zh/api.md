@@ -1,6 +1,6 @@
 ---
 title: "API"
-sourceRevision: "8df38a0f82a40427561ea517d78c0d33f5deff34539ebb398e16591449231128"
+sourceRevision: "8326a65afcfdb2d3ac44f96384302850315995d116565a3f82971c8b0545d304"
 ---
 * [`initialize(...)`](#initialize)
 * [`trackingAuthorizationStatus()`](#trackingauthorizationstatus)
@@ -1107,6 +1107,7 @@ addListener(eventName: RewardInterstitialAdPluginEvents.AdImpression, listenerFu
 | ---------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
 | **`testingDevices`**               | <code>string[]</code>                                             | 当 {@link <a href="#admobinitializationoptions">AdMobInitializationOptions.initializeForTesting</a>} 为 `true` 时，注册为测试设备的设备 ID。这些设备的请求只会收到测试广告，不会产生无效流量。 |                    | 1.2.0 |
 | **`initializeForTesting`**         | <code>boolean</code>                                              | 是否将 {@link <a href="#admobinitializationoptions">AdMobInitializationOptions.testingDevices</a>} 中的设备注册为测试设备。                                                                                                                | <code>false</code> | 1.2.0 |
+| **`coarseLocationCollectionEnabled`** | <code>boolean</code> | 如果应用已获得位置权限，允许 Google Mobile Ads 在 Android 上为广告请求收集大致位置。此选项不会请求权限，在 iOS 上无效。 | <code>false</code> | 9.1.0 |
 | **`tagForChildDirectedTreatment`** | <code>boolean</code>                                              | 为配合美国《儿童在线隐私保护法》(COPPA)，提供名为 tagForChildDirectedTreatment 的设置。                                                                                                                   |                    | 3.1.0 |
 | **`tagForUnderAgeOfConsent`**      | <code>boolean</code>                                              | 启用此功能后，后续所有广告请求都将包含 Tag For Users under the Age of Consent in Europe (TFUA) 参数，用于标记欧洲未达同意年龄的用户。                                                                                                        |                    | 3.1.0 |
 | **`maxAdContentRating`**           | <code><a href="#maxadcontentrating">MaxAdContentRating</a></code> | 适用于所有广告请求的最高内容分级。超出此级别的广告会被排除。                                                                                                                                                |                    | 3.1.0 |

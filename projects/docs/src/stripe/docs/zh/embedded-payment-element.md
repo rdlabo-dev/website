@@ -1,6 +1,6 @@
 ---
 title: "Embedded Payment Element"
-sourceRevision: "48b70497c1db160b8be1d1fe17c9de48550fb098b3d212ec863eeedc2cf3a02f"
+sourceRevision: "7f03cb35fe01450debc4e35a2b837e419a36c735f0cfedd4eba4d760d13965d3"
 ---
 
 # 在订单页面嵌入付款方式
@@ -9,10 +9,10 @@ sourceRevision: "48b70497c1db160b8be1d1fe17c9de48550fb098b3d212ec863eeedc2cf3a02
 
 ## 安装
 
-Payment 9.0.0 使用支持 Capacitor 9 的 WebView Native UI Engine 1.2.0。Android 和 Swift Package Manager 会自动解析相应的原生依赖。使用 CocoaPods 时，如需嵌入付款组件，还要安装匹配的本地 pod。
+Payment 9.0.2 使用支持 Capacitor 9 的 WebView Native UI Engine 1.2.1。Android 和 Swift Package Manager 会自动解析相应的原生依赖。使用 CocoaPods 时，如需嵌入付款组件，还要安装匹配的本地 pod。
 
 ```sh
-npm install --save-exact @webview-native-ui/engine@1.2.0
+npm install --save-exact @webview-native-ui/engine@1.2.1
 ```
 
 在 Podfile 中找到应用现有的 target，在调用 `capacitor_pods` 后添加以下两行，然后运行 `npx cap sync ios`。如果项目采用非标准目录结构，请调整这两个路径。
@@ -24,7 +24,7 @@ pod 'CapacitorCommunityStripe/Embedded', :path => '../../node_modules/@capacitor
 
 ## Ionic 浮层
 
-如果 Ionic 应用会在付款方式选择器上方显示模态框、提醒框或其他浮层，请将 `@webview-native-ui/engine@1.2.0` 安装为应用依赖。在应用启动时启用一次浮层跟踪，确保在显示任何浮层之前完成。
+如果 Ionic 应用会在付款方式选择器上方显示模态框、提醒框或其他浮层，请将 `@webview-native-ui/engine@1.2.1` 安装为应用依赖。在应用启动时启用一次浮层跟踪，确保在显示任何浮层之前完成。
 
 ```ts
 import { enableSupportIonicOverlays } from '@webview-native-ui/engine/ionic';

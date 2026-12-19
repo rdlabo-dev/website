@@ -6,7 +6,7 @@ headingAliases:
   redirect-based-payment-methods-on-ios: "リダイレクトベースの支払い方法（ios）"
 ---
 
-`Stripe` をインポートし、[公開可能キー](https://dashboard.stripe.com/apikeys)を指定して `initialize` を呼び出します。JavaScript ランタイムごとに一度、支払い UI を作成・表示する前に実行してください。
+各 JavaScript ランタイムで支払い UI を作成・表示する前に、`Stripe` をインポートし、[公開可能キー](https://dashboard.stripe.com/apikeys)を指定して `initialize` を呼び出してください。
 
 ```ts
 import { Stripe } from '@capacitor-community/stripe';
@@ -33,6 +33,8 @@ await Stripe.initialize({
   stripeAccount: 'acct_xxxxxxxxxxxxx',
 });
 ```
+
+iOS で同じアプリセッション中にプラットフォームアカウントに戻すには、次の支払い UI を作成する前に、プラットフォームの公開可能キーで `await Stripe.initialize({ publishableKey })` を呼び出し、`stripeAccount` は省略します。
 
 Android の Google Pay は、アプリケーションメタデータの `com.getcapacitor.community.stripe.stripe_account` も読み取れます。[Google Pay](/docs/google-pay)を参照してください。
 

@@ -1,0 +1,4 @@
+{
+  "Allow Google Mobile Ads to collect coarse location for ad requests on Android when the app already has location permission. Does not request permission. Ignored on iOS.": "Android でアプリが位置情報の権限を取得済みの場合に、Google Mobile Ads が広告リクエスト用におおよその位置情報を収集することを許可します。この設定で権限を要求することはありません。iOS では無効です。",
+  "Configures the Stripe SDK. Call this before using any payment method.": "Stripe SDK を設定します。支払い方法を利用する前に呼び出してください。"
+}

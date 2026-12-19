@@ -142,3 +142,18 @@ test('keeps fork-fetched portal pages editable in the canonical repository', () 
     },
   );
 });
+
+test('Stripe install examples use the installed plugin without changing the Capacitor baseline', async () => {
+  for (const suffix of ['', '-billing', '-identity', '-terminal']) {
+    const packageName = '@capacitor-community/stripe' + suffix;
+    const install = 'npm install --save-exact ' + packageName + '@';
+    const baseline = '\n| Capacitor | 9.0.0 |\n' + install + '8.0.0';
+    const project = { packageName, repositoryUrl: 'https://github.com/capacitor-community/stripe' };
+    const ref = await resolveEnglishSourceRef(project);
+    const firstPatch = ref.slice(1).replace(/\d+$/, '0');
+    assert.equal(
+      await pinPackageSourceLinks(project, install + firstPatch + baseline),
+      install + ref.slice(1) + baseline,
+    );
+  }
+});

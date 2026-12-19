@@ -1,6 +1,6 @@
 ---
 title: "快速入门"
-sourceRevision: "270af1f0bcacd42e9aebc4390bf7f45a0a2a46896ee7c5948484b56f18d76e22"
+sourceRevision: "6ce90e011b523771008d8a1532283aafd982a342a719f13bd2885c60c642d726"
 ---
 # @capacitor-community/stripe-billing
 
@@ -9,7 +9,7 @@ sourceRevision: "270af1f0bcacd42e9aebc4390bf7f45a0a2a46896ee7c5948484b56f18d76e2
 ## 安装
 
 ```sh
-npm install --save-exact @capacitor-community/stripe-billing@9.0.0
+npm install --save-exact @capacitor-community/stripe-billing@9.0.2
 npx cap sync ios
 ```
 

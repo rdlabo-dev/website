@@ -12,10 +12,10 @@ Capacitor 向けのコミュニティ製ネイティブ AdMob プラグインで
 
 このプラグインには Google Mobile Ads SDK が同梱されています。パッケージを入れたあと、AdMob の **アプリ** ID を AndroidManifest / Info.plist に追加します。アプリ ID と SKAdNetwork（Apple の広告コンバージョン ID）は Google の Get started（[Android](https://developers.google.com/admob/android/quick-start?hl=ja) / [iOS](https://developers.google.com/admob/ios/quick-start?hl=ja)）を見てください。Mobile Ads の依存関係を二重に足さないでください。
 
-AdMob 9.0.0 は Capacitor 9、iOS 16 以降、Android API 26 以降に対応します。
+AdMob 9.1.0 は Capacitor 9、iOS 16 以降、Android API 26 以降に対応します。
 
 ```bash
-npm install --save-exact @capacitor-community/admob@9.0.0
+npm install --save-exact @capacitor-community/admob@9.1.0
 npx cap sync
 ```
 
@@ -23,7 +23,7 @@ Capacitor 8 では `npm install @capacitor-community/admob@8` のあとに `npx 
 
 ### Google Mobile Ads SDK の版
 
-AdMob 9.0.0 は Android で Google Mobile Ads Next-Gen **1.2.1**、iOS で Google Mobile Ads **13.13.0**（Swift Package Manager と CocoaPods）を使用します。バージョンを固定する理由は[移行ガイド](/docs/migration)を参照してください。
+AdMob 9.1.0 は Android で Google Mobile Ads Next-Gen **1.7.0**、iOS で Google Mobile Ads **13.13.0**（Swift Package Manager と CocoaPods）を使用します。バージョンを固定する理由は[移行ガイド](/docs/migration)を参照してください。
 
 ### Android の設定
 
@@ -49,7 +49,7 @@ AdMob 9.0.0 は Android で Google Mobile Ads Next-Gen **1.2.1**、iOS で Googl
 
 | 変数 | アーティファクト | デフォルト |
 | --- | --- | --- |
-| `mobileAdsNextGenVersion` | `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` | `1.2.1` |
+| `mobileAdsNextGenVersion` | `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` | `1.7.0` |
 | `userMessagingPlatformVersion` | `com.google.android.ump:user-messaging-platform` | `4.0.0` |
 | `androidxCoreKTXVersion` | `androidx.core:core-ktx` | `1.15.0` |
 

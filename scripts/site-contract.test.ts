@@ -1471,3 +1471,38 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     }
   }
 });
+
+test('localized Capacitor guides keep install pins and Japanese API descriptions', async () => {
+  const { PROJECT_LOADERS } =
+    await import('../projects/docs/src/app/generated/project-loaders.generated');
+  for (const id of [
+    'admob',
+    'stripe',
+    'stripe-billing',
+    'stripe-terminal',
+    'stripe-identity',
+  ] as const) {
+    const project = projectDefinitions.find((entry) => entry.id === id)!;
+    const { version } = JSON.parse(
+      await readFile(join('node_modules', project.packageName, 'package.json'), 'utf8'),
+    );
+    for (const { code } of PUBLISHED_DOCS_LOCALES) {
+      const { pages } = await PROJECT_LOADERS[id][code]();
+      const html = pages.map((page) => page.html).join('\n');
+      assert.ok(html.includes(project.packageName + '@' + version), id + ' ' + code);
+      if (code !== 'ja') continue;
+      const api = pages.find((page) => page.slug === 'api')!;
+      if (id === 'admob') {
+        assert.match(api.html, /coarseLocationCollectionEnabled/);
+        assert.match(api.html, /おおよその位置情報/);
+      }
+      if (id === 'stripe') {
+        assert.match(api.html, /Stripe SDK を設定します/);
+        assert.match(
+          pages.find((page) => page.slug === 'initialize')!.html,
+          /Stripe SDK を設定します/,
+        );
+      }
+    }
+  }
+});

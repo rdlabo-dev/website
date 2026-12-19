@@ -4,7 +4,7 @@ code: []
 scrollActiveLine: []
 ---
 
-Reference generated from the public API metadata for `@capacitor-community/stripe` v9.0.0. Platform limits, inherited option fields, result listener lifecycle, and server responsibilities are documented on the method pages.
+Reference generated from the public API metadata for `@capacitor-community/stripe` v9.0.2. Platform limits, inherited option fields, result listener lifecycle, and server responsibilities are documented on the method pages.
 
 For the exported `EmbeddedPaymentElement.create()` helper and its mounted `confirm()` and `destroy()` methods, see [Embedded Payment Element](/docs/embedded-payment-element).
 

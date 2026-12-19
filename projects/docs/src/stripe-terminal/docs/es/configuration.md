@@ -2,12 +2,12 @@
 title: "Configuración"
 code: []
 scrollActiveLine: []
-sourceRevision: "4cc65ba2e67e0714f596d7ddfa79cdf90b7c81485654952c253a18bc0ea9fec4"
+sourceRevision: "a04295d9ea94ee34dc0f5d87c63452b70b6bf5a0b89ac2962fcdaef0b2ab4c8c"
 ---
 Instala Stripe Terminal y sincroniza los proyectos nativos de Capacitor.
 
 ```bash
-npm install --save-exact @capacitor-community/stripe-terminal@9.0.0
+npm install --save-exact @capacitor-community/stripe-terminal@9.0.2
 npx cap sync
 ```
 
@@ -15,8 +15,8 @@ Para una aplicación de Capacitor 8, instala la versión 8 del plugin con `npm i
 
 Esta guía explica la versión 9 del plugin con Capacitor 9. Demostraciones oficiales:
 
-- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/angular)
-- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/app-on-devices)
+- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/angular)
+- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/app-on-devices)
 
 | Requisito             | Mínimo |
 | ----------------------- | ------- |

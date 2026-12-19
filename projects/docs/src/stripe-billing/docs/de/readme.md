@@ -1,6 +1,6 @@
 ---
 title: "Erste Schritte"
-sourceRevision: "270af1f0bcacd42e9aebc4390bf7f45a0a2a46896ee7c5948484b56f18d76e22"
+sourceRevision: "6ce90e011b523771008d8a1532283aafd982a342a719f13bd2885c60c642d726"
 ---
 # @capacitor-community/stripe-billing
 
@@ -9,7 +9,7 @@ Optionale, experimentelle Integration des Stripe BillingSDK für **iOS ab Versio
 ## Installation
 
 ```sh
-npm install --save-exact @capacitor-community/stripe-billing@9.0.0
+npm install --save-exact @capacitor-community/stripe-billing@9.0.2
 npx cap sync ios
 ```
 
@@ -21,7 +21,7 @@ Das [BillingSDK](https://github.com/stripe-samples/billing-ios-sdk) ist experime
 
 Das Backend authentifiziert die Nutzer, ordnet ihnen den jeweiligen Stripe Customer zu, erstellt für jede Anfrage eine neue Customer Session, verwaltet den Katalog und prüft die Zugriffsberechtigungen. Die App verwaltet die Listener, zeigt die native Oberfläche und die Berechtigungen an und ruft bei einem Kontowechsel `reset` auf. Das Anzeigen der Kaufoberfläche bestätigt noch keine Zahlung.
 
-Mit der [Angular-Demo für Billing](https://github.com/capacitor-community/stripe/blob/v9.0.0/demo/angular/README.md#billing-demo-on-ios) können Sie die Integration mit einem Fingertipp testen. Die anonymen Testzugangsdaten sind ausschließlich für die Demo vorgesehen. In der Produktion benötigt die App eine eigene Authentifizierung.
+Mit der [Angular-Demo für Billing](https://github.com/capacitor-community/stripe/blob/v9.0.2/demo/angular/README.md#billing-demo-on-ios) können Sie die Integration mit einem Fingertipp testen. Die anonymen Testzugangsdaten sind ausschließlich für die Demo vorgesehen. In der Produktion benötigt die App eine eigene Authentifizierung.
 
 ## API
 

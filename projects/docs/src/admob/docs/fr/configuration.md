@@ -1,6 +1,6 @@
 ---
 title: "Initialisation"
-sourceRevision: "56cbc904da57ae784c704393d96b18ed5fcbac31779ccb97ef73c20b0d4872f6"
+sourceRevision: "b63ade52efefbf62fc093a0e6001fd7d34ae506a1d8c136586f514a21ca8196d"
 ---
 # Configuration
 
@@ -10,7 +10,7 @@ Les identifiants d’application natifs doivent figurer dans AndroidManifest / I
 
 ## CocoaPods
 
-Swift Package Manager résout automatiquement WebView Native UI Engine. Avec CocoaPods, utilisez la version compatible d’Engine 1.x (1.2.0 ou ultérieure) installée avec le paquet npm AdMob.
+Swift Package Manager résout automatiquement WebView Native UI Engine. Avec CocoaPods, utilisez la version compatible d’Engine 1.x (1.2.1 ou ultérieure) installée avec le paquet npm AdMob.
 
 Dans `ios/App/Podfile`, ajoutez le pod à la cible de l’application, en dehors du bloc `def capacitor_pods` généré.
 

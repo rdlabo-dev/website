@@ -443,7 +443,7 @@ async function generateProject(
     : JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
   const docsJsonPath = join(packageRoot, 'dist/docs.json');
   const apiTranslations: Record<string, string> =
-    requiresDocsTranslationReview(locale) && (await fileExists(docsJsonPath))
+    (locale === 'ja' || requiresDocsTranslationReview(locale)) && (await fileExists(docsJsonPath))
       ? JSON.parse(
           await readFile(join(root, `projects/docs/src/locale/api.${locale}.json`), 'utf8'),
         )
@@ -690,6 +690,15 @@ async function generateProject(
       locale,
     ).replace('loading="lazy"', 'loading="eager" fetchpriority="high"');
     const htmlDocument = new JSDOM(html).window.document;
+    // Japanese API translations are incremental. Both docgen tables and expanded
+    // signatures carry plain descriptions. Leave code and links untouched.
+    if (locale === 'ja' && (slug === 'api' || expanded !== body)) {
+      for (const element of htmlDocument.querySelectorAll('p, td')) {
+        if (element.childElementCount) continue;
+        const text = element.textContent.trim().replace(/\s+/g, ' ');
+        if (Object.hasOwn(apiTranslations, text)) element.textContent = apiTranslations[text];
+      }
+    }
     if (repositoryPath && repositoryRef) {
       const sourceUrl = repositoryRawUrl(repositoryUrl, repositoryRef, repositoryPath);
       for (const image of htmlDocument.querySelectorAll('img[src]')) {

@@ -1,6 +1,6 @@
 ---
 title: "API"
-sourceRevision: "8df38a0f82a40427561ea517d78c0d33f5deff34539ebb398e16591449231128"
+sourceRevision: "8326a65afcfdb2d3ac44f96384302850315995d116565a3f82971c8b0545d304"
 ---
 * [`initialize(...)`](#initialize)
 * [`trackingAuthorizationStatus()`](#trackingauthorizationstatus)
@@ -1113,6 +1113,7 @@ Registriert einen Listener für Erlösereignisse auf Impressionsebene bei Reward
 | ---------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
 | **`testingDevices`**               | <code>string[]</code>                                             | Geräte-IDs, die als Testgeräte registriert werden, wenn {@link <a href="#admobinitializationoptions">AdMobInitializationOptions.initializeForTesting</a>} `true` ist. Anfragen von registrierten Geräten erhalten Testanzeigen und erzeugen keinen ungültigen Traffic. |                    | 1.2.0 |
 | **`initializeForTesting`**         | <code>boolean</code>                                              | Ob {@link <a href="#admobinitializationoptions">AdMobInitializationOptions.testingDevices</a>} als Testgeräte registriert werden sollen.                                                                                                                | <code>false</code> | 1.2.0 |
+| **`coarseLocationCollectionEnabled`** | <code>boolean</code> | Erlaubt Google Mobile Ads unter Android, den ungefähren Standort für Anzeigenanfragen zu erfassen, wenn die App bereits über eine Standortberechtigung verfügt. Fordert keine Berechtigung an. Unter iOS ohne Wirkung. | <code>false</code> | 9.1.0 |
 | **`tagForChildDirectedTreatment`** | <code>boolean</code>                                              | Für die Anforderungen des Children’s Online Privacy Protection Act (COPPA) gibt es die Einstellung tagForChildDirectedTreatment.                                                                                                                   |                    | 3.1.0 |
 | **`tagForUnderAgeOfConsent`**      | <code>boolean</code>                                              | Bei Verwendung dieser Funktion wird allen zukünftigen Anzeigenanfragen ein TFUA-Parameter für Nutzer unterhalb des europäischen Einwilligungsalters hinzugefügt.                                                                                                        |                    | 3.1.0 |
 | **`maxAdContentRating`**           | <code><a href="#maxadcontentrating">MaxAdContentRating</a></code> | Maximale Inhaltsbewertung für alle Anzeigenanfragen. Anzeigen mit einer höheren Bewertung werden ausgeschlossen.                                                                                                                                                |                    | 3.1.0 |

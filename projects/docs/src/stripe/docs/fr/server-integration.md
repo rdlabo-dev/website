@@ -2,7 +2,7 @@
 title: "Intégration serveur"
 code: []
 scrollActiveLine: []
-sourceRevision: "8fadef8537ceab16fe785239d67ff6e11224a024d3f357bf58d9245d442851a0"
+sourceRevision: "825e6226afd0ad887b0ffded3127a10acead0195ed9e7cd82a6ec0713759ec96"
 ---
 `@capacitor-community/stripe` accepte uniquement des valeurs pouvant être utilisées côté client. Votre backend crée les PaymentIntents, SetupIntents, Customers et clés éphémères avec la clé secrète Stripe. Le plugin n’appelle jamais l’API secrète.
 
@@ -69,4 +69,4 @@ Apple Pay utilise un secret client de PaymentIntent. Sur le Web, Google Pay util
 
 Traitez `Canceled` comme la fermeture de la feuille par le client. Traitez `Failed` et `FailedToLoad` comme des erreurs. Lorsque l’Intent précédent ne peut plus être confirmé, ne réessayez qu’après avoir créé un nouvel Intent.
 
-Le serveur de démonstration officiel qui renvoie les structures ci-dessus se trouve dans [capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/server).
+Le serveur de démonstration officiel qui renvoie les structures ci-dessus se trouve dans [capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/server).

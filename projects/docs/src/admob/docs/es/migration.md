@@ -1,25 +1,31 @@
 ---
 title: "Migración"
-sourceRevision: "4d28f8875b7d27db2d1a823a66b11154a3600f074431011d93d48479b8ce3cb2"
+sourceRevision: "d5f4d0a3196803f3057c862350ae8d0b5acf77b990b5d6066956955c413633c0"
 headingAliases:
   "versiones-del-sdk-de-google-mobile-ads-en-la-serie-v8": "versiones-del-google-mobile-ads-sdk-en-la-serie-v8"
 ---
 # Guía de migración
 
+## Cambios en 9.1.0
+
+Android ahora usa Google Mobile Ads Next-Gen 1.7.0. Antes de compilar, elimina cualquier ajuste de `mobileAdsNextGenVersion` que fije una versión anterior a 1.7.0. Los SDK anteriores carecen de la API de configuración de ubicación.
+
+El plugin desactiva por defecto la recopilación automática de la ubicación aproximada para las solicitudes de anuncios, incluso si la aplicación ya tiene permiso de ubicación. Para activarla, pasa `coarseLocationCollectionEnabled: true` a `AdMob.initialize()`. Esta opción no solicita permisos de Android y no tiene efecto en iOS. Consulta la [guía de segmentación de Google](https://developers.google.com/admob/android/next-gen/targeting#collect_coarse_location).
+
 ## Capacitor 9
 
-Si tu aplicación usa Capacitor 9, instala AdMob 9.0.0 y sincroniza los proyectos nativos.
+Si tu aplicación usa Capacitor 9, instala AdMob 9.1.0 y sincroniza los proyectos nativos.
 
 ```sh
-npm install --save-exact @capacitor-community/admob@9.0.0
+npm install --save-exact @capacitor-community/admob@9.1.0
 npx cap sync
 ```
 
 Para las aplicaciones que permanecen en Capacitor 8, instale el complemento v8 con `npm install @capacitor-community/admob@8`. Luego, ejecute `npx cap sync`.
 
-Android utiliza ahora Google Mobile Ads Next-Gen 1.2.1 y requiere API 26 o posterior. Elimina de tu aplicación la dependencia anterior `com.google.android.gms:play-services-ads` y comprueba que tus adaptadores de mediación sean compatibles con Next-Gen. Este SDK no admite ajustes globales de silencio ni volumen. En Android, los métodos de silencio y volumen del plugin se resuelven sin modificar la reproducción. iOS utiliza Google Mobile Ads 13.13.0.
+Android utiliza ahora Google Mobile Ads Next-Gen 1.7.0 y requiere API 26 o posterior. Elimina de tu aplicación la dependencia anterior `com.google.android.gms:play-services-ads` y comprueba que tus adaptadores de mediación sean compatibles con Next-Gen. Este SDK no admite ajustes globales de silencio ni volumen. En Android, los métodos de silencio y volumen del plugin se resuelven sin modificar la reproducción. iOS utiliza Google Mobile Ads 13.13.0.
 
-AdMob 9.0.0 usa WebView Native UI Engine de la serie 1.x a partir de la versión 1.2.0. Engine 1.2.0 declara compatibilidad con Capacitor 9. Si al probar `9.0.0-0` añadiste una entrada en `overrides` de npm para la dependencia entre pares `@capacitor/core` de Engine, elimínala al actualizar. Si usas CocoaPods, sigue las instrucciones para [configurar el pod local de Engine](/docs/configuration#cocoapods).
+AdMob 9.1.0 usa WebView Native UI Engine de la serie 1.x a partir de la versión 1.2.1. Engine 1.2.0 declara compatibilidad con Capacitor 9. Si al probar `9.0.0-0` añadiste una entrada en `overrides` de npm para la dependencia entre pares `@capacitor/core` de Engine, elimínala al actualizar. Si usas CocoaPods, sigue las instrucciones para [configurar el pod local de Engine](/docs/configuration#cocoapods).
 
 ## Cambios en la versión 8.2.0
 

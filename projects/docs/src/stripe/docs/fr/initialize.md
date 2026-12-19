@@ -2,9 +2,9 @@
 title: "Initialiser votre projet"
 code: []
 scrollActiveLine: []
-sourceRevision: "afeacc834bfd0c6be9487c8d40c7a7eb1c1dd6b89ffe346cfa921cde06920888"
+sourceRevision: "4a4117e90cbef96dedbb7a8bdaa81d392efb156a5c2e1f46588504feed585f72"
 ---
-Importez `Stripe` et appelez `initialize` avec une [clé publique](https://dashboard.stripe.com/apikeys). Faites-le une seule fois par environnement JavaScript, avant de créer ou de présenter une interface de paiement.
+Dans chaque environnement JavaScript, importez `Stripe` et appelez `initialize` avec une [clé publique](https://dashboard.stripe.com/apikeys) avant de créer ou d’afficher une interface de paiement.
 
 ```ts
 import { Stripe } from '@capacitor-community/stripe';
@@ -32,6 +32,8 @@ await Stripe.initialize({
   stripeAccount: 'acct_xxxxxxxxxxxxx',
 });
 ```
+
+Sur iOS, pour revenir au compte de la plateforme pendant la même session, appelez `await Stripe.initialize({ publishableKey })` avec la clé publique de la plateforme, sans `stripeAccount`, avant de créer la prochaine interface de paiement.
 
 Sur Android, Google Pay peut également lire `com.getcapacitor.community.stripe.stripe_account` dans les métadonnées de l’application. Consultez [Google Pay](/docs/google-pay).
 

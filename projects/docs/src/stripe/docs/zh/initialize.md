@@ -2,9 +2,9 @@
 title: "在项目中初始化"
 code: []
 scrollActiveLine: []
-sourceRevision: "afeacc834bfd0c6be9487c8d40c7a7eb1c1dd6b89ffe346cfa921cde06920888"
+sourceRevision: "4a4117e90cbef96dedbb7a8bdaa81d392efb156a5c2e1f46588504feed585f72"
 ---
-导入 `Stripe`，然后使用[可发布密钥](https://dashboard.stripe.com/apikeys)调用 `initialize`。每个 JavaScript 运行时只需初始化一次，并须在创建或展示任何支付界面前完成。
+在每个 JavaScript 运行时中，请先导入 `Stripe`，并使用[可发布密钥](https://dashboard.stripe.com/apikeys)调用 `initialize`，再创建或显示支付界面。
 
 ```ts
 import { Stripe } from '@capacitor-community/stripe';
@@ -32,6 +32,8 @@ await Stripe.initialize({
   stripeAccount: 'acct_xxxxxxxxxxxxx',
 });
 ```
+
+在 iOS 上，如需在同一应用会话中切换回平台账户，请在创建下一个支付界面前，使用平台的可发布密钥调用 `await Stripe.initialize({ publishableKey })`，并省略 `stripeAccount`。
 
 在 Android 平台上，Google Pay 还可以从应用元数据中提取`com.getcapacitor.community.stripe.stripe_account`相关信息。详情请参阅[Google Pay](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/google-pay)。
 

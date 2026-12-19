@@ -7,7 +7,7 @@ scrollActiveLine: []
 `@capacitor-community/stripe` をインストールし、ネイティブプロジェクトを同期します。Capacitor 9 ではプラグインが自動登録されるため、`MainActivity` の編集や `registerPlugin` の手動呼び出しは不要です。
 
 ```bash
-npm install --save-exact @capacitor-community/stripe@9.0.0
+npm install --save-exact @capacitor-community/stripe@9.0.2
 npx cap sync
 ```
 

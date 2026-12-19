@@ -1,6 +1,6 @@
 ---
 title: "Vercel AI Gateway"
-sourceRevision: afb491f5541ab80acc7e074b6a7cc0da5ce50552b12c4f04629fb0173d8e8f17
+sourceRevision: 86618336cf34c96576cf314048d813e5fe43537a1dd90958d72ac39bafbdc7e6
 ---
 
 Conserva las `tools` de la [consulta de mesas](../README.md#ask-about-a-table). Usa el punto de entrada de AI SDK para enviar la conversación a través de tu pasarela.
@@ -26,6 +26,6 @@ console.log(turn.text, turn.usage.totalTokens, turn.usage.cost);
 
 Para un servidor, reemplace el “sample venue” por un lector de tipo “user-scoped”. [Asegúrelo con un hilo.](../conversations.md#continue-a-thread) debe pertenecer al mismo usuario y al mismo inquilino antes de que se pueda continuar con las solicitudes.
 
-La clasificación y la revisión se envían a `typesafe-ai/jev` a través de [Las decisiones de Vercel son API.](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions). AI SDK 6 se encarga de la generación de información y de la llamada a las herramientas correspondientes. Los niveles predeterminados son `openai/gpt-4.1-mini`, `openai/gpt-4.1` y `openai/gpt-5`. Es posible anular un nivel con el uso de `aiSdk(provider, { routine: 'openai/gpt-4.1' })`.
+La clasificación y la revisión se envían a `typesafe-ai/jev` a través de [Las decisiones de Vercel son API.](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions). AI SDK 6 se encarga de la generación de información y de la llamada a las herramientas correspondientes. Los niveles predeterminados son `openai/gpt-6-luna`, `openai/gpt-6.1-terra` y `openai/gpt-6.3-astra`. Es posible anular un nivel con el uso de `aiSdk(provider, { routine: 'openai/gpt-6.1-terra' })`.
 
 Los costos reportados por Gateway incluyen decisiones y generaciones. Si algún costo no está disponible, y no se proporciona ningún valor correspondiente a [tarifas](../usage.md#usage-and-cost), entonces el costo total de esa ronda será `null`.

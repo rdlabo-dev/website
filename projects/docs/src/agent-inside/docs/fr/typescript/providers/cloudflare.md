@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI"
-sourceRevision: 08a3b4441cf6f1c51599f04d265ab3a9f0d10fd56a01de5bf56657209268752e
+sourceRevision: c705a880c2a3adb4aa5e084158108dafdab893bc36259fba485683b020037ac1
 ---
 
 Utilisez la liaison AI de votre Worker avec `tools` de la [recherche de tables](../README.md#ask-about-a-table).
@@ -25,7 +25,7 @@ Gardez les importations à la portée du module et exécutez l'exemple à l'int�
 
 Pour éviter complètement la dépendance à AI SDK, utilisez le [gestionnaire Worker direct](../../../examples/typescript/worker.mjs) avec `createAgent` et Zod 4. L'application de restaurant utilise des [lectures à portée limitée](../tools.md#define-tools-that-share-a-scope) via le même transport Workers.
 
-Le préréglage de connexion directe utilise `gpt-6-luna`, `gpt-6.1-terra` et `gpt-6.2-astra`. Votre passerelle doit avoir accès aux modèles sélectionnés. Choisissez les niveaux sur la connexion. Pour les corps de requête personnalisés, utilisez l’[exemple d’interface](../screen.md#use-a-custom-request-and-propose-screen-actions). Les limites de sortie par défaut sont de 1 200 jetons pour les tâches routinières et de 2 400 pour les autres niveaux. Suprimez le `maxOutputTokens` ou fournissez le `settings` par modèle si nécessaire.
+Le préréglage de connexion directe utilise `gpt-6-luna`, `gpt-6.1-terra` et `gpt-6.3-astra`. Votre passerelle doit avoir accès aux modèles sélectionnés. Choisissez les niveaux sur la connexion. Pour les corps de requête personnalisés, utilisez l’[exemple d’interface](../screen.md#use-a-custom-request-and-propose-screen-actions). Les limites de sortie par défaut sont de 1 200 jetons pour les tâches routinières et de 2 400 pour les autres niveaux. Suprimez le `maxOutputTokens` ou fournissez le `settings` par modèle si nécessaire.
 
 L'application restaurant passe un délai absolu et résout le contexte d'outil privé après vérification de l'adhésion. Le cœur gère JSON, streaming et livraison de points de contrôle. L'application sélectionne son format HTTP accepté et cartographie les erreurs d'application.
 

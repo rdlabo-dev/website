@@ -43,6 +43,13 @@ export async function buildAgentInsideReference(root: string, destination: strin
     }
     for (const link of doc.querySelectorAll('a[href]')) {
       const href = link.getAttribute('href')!;
+      if (
+        href ===
+        'https://github.com/rdlabo-dev/agent-inside/blob/main/docs/typescript/providers/openrouter.md'
+      ) {
+        link.setAttribute('href', '/projects/agent-inside/docs/typescript-providers-openrouter');
+        continue;
+      }
       if (/^https:\/\//.test(href)) continue;
       const [relative, hash] = href.split('#');
       const target = relative ? posix.join(posix.dirname(file), relative) : file;

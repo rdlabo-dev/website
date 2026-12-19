@@ -1,6 +1,6 @@
 ---
 title: "Vercel AI Gateway"
-sourceRevision: afb491f5541ab80acc7e074b6a7cc0da5ce50552b12c4f04629fb0173d8e8f17
+sourceRevision: 86618336cf34c96576cf314048d813e5fe43537a1dd90958d72ac39bafbdc7e6
 ---
 
 保留[空桌查询](../README.md#ask-about-a-table)中的 `tools`。通过 AI SDK 入口将对话发送至网关。
@@ -26,6 +26,6 @@ console.log(turn.text, turn.usage.totalTokens, turn.usage.cost);
 
 对于服务器来说，需要将示例中的“场地”替换为用户级的读取器。在继续处理请求之前，需要将[绑定线程存储功能](../conversations.md#continue-a-thread)分配给同一个用户和租户。
 
-预置的发送分类和审核信息到`typesafe-ai/jev`到[Vercel的決定API](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions)之间。AI SDK6负责生成数据和调用工具。默认的层级为`openai/gpt-4.1-mini`、`openai/gpt-4.1`和`openai/gpt-5`。可以使用`aiSdk(provider, { routine: 'openai/gpt-4.1' })`来覆盖某个层级。
+预置的发送分类和审核信息到`typesafe-ai/jev`到[Vercel的決定API](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-decisions)之间。AI SDK6负责生成数据和调用工具。默认的层级为`openai/gpt-6-luna`、`openai/gpt-6.1-terra`和`openai/gpt-6.3-astra`。可以使用`aiSdk(provider, { routine: 'openai/gpt-6.1-terra' })`来覆盖某个层级。
 
 根据《Gateway》的收费标准，包括决策和各个阶段的费用。如果某个费用无法获取，或者没有提供相应的[费率](../usage.md#usage-and-cost)，那么整个轮次的花费就是`null`。

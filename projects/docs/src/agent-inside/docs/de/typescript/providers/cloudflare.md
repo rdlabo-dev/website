@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI"
-sourceRevision: 08a3b4441cf6f1c51599f04d265ab3a9f0d10fd56a01de5bf56657209268752e
+sourceRevision: c705a880c2a3adb4aa5e084158108dafdab893bc36259fba485683b020037ac1
 ---
 
 Verwenden Sie die KI-Bindung Ihres Workers mit `tools` aus der [Abfrage freier Tische](../README.md#ask-about-a-table).
@@ -25,7 +25,7 @@ Behalten Sie Importe im Modulumfang und führen Sie das Beispiel in Ihrem Handle
 
 Um ganz auf AI SDK zu verzichten, verwenden Sie den [direkten Worker-Handler](../../../examples/typescript/worker.mjs) mit `createAgent` und Zod 4. Die Restaurant-App nutzt [bereichsgebundene Abfragen](../tools.md#define-tools-that-share-a-scope) über denselben Workers-Transport.
 
-Die direkte Voreinstellung verwendet `gpt-6-luna`, `gpt-6.1-terra` und `gpt-6.2-astra`. Ihr Gateway braucht Zugriff auf die gewählten Modelle. Wählen Sie Stufen an der Verbindung. Für eigene Anfragekörper siehe [Ansichtsbeispiel](../screen.md#use-a-custom-request-and-propose-screen-actions). Standardmäßig sind 1.200 Ausgabetoken für Routine und 2.400 für andere Stufen erlaubt. Überschreiben Sie bei Bedarf `maxOutputTokens` oder übergeben Sie pro Modell `settings`.
+Die direkte Voreinstellung verwendet `gpt-6-luna`, `gpt-6.1-terra` und `gpt-6.3-astra`. Ihr Gateway braucht Zugriff auf die gewählten Modelle. Wählen Sie Stufen an der Verbindung. Für eigene Anfragekörper siehe [Ansichtsbeispiel](../screen.md#use-a-custom-request-and-propose-screen-actions). Standardmäßig sind 1.200 Ausgabetoken für Routine und 2.400 für andere Stufen erlaubt. Überschreiben Sie bei Bedarf `maxOutputTokens` oder übergeben Sie pro Modell `settings`.
 
 Die restaurant-app überschreitet eine absolute frist und löst den privaten tool-kontext nach Überprüfung der mitgliedschaft. Der Kern übernimmt JSON, Streaming und Checkpoint-Lieferung. Die App wählt das akzeptierte HTTP-Format aus und bildet Anwendungsfehler ab. Eine einzige monatliche Reservierung umfasst die Klassifizierung, Wiederholung, Überprüfung und jede zusammenfassende Aktualisierung.
 

@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI"
-sourceRevision: 08a3b4441cf6f1c51599f04d265ab3a9f0d10fd56a01de5bf56657209268752e
+sourceRevision: c705a880c2a3adb4aa5e084158108dafdab893bc36259fba485683b020037ac1
 ---
 
 Usa el enlace de IA del Worker con las `tools` de la [consulta de mesas](../README.md#ask-about-a-table).
@@ -25,7 +25,7 @@ Mantén las importaciones en el ámbito del módulo y ejecuta el ejemplo en el c
 
 Para prescindir de AI SDK usa el [controlador Worker directo](../../../examples/typescript/worker.mjs) con `createAgent` y Zod 4. La aplicación del restaurante utiliza [lecturas de ámbito limitado](../tools.md#define-tools-that-share-a-scope) sobre el mismo transporte de Workers.
 
-El preajuste directo usa `gpt-6-luna`, `gpt-6.1-terra` y `gpt-6.2-astra`. La puerta de enlace debe acceder a los modelos elegidos. Elige niveles en la conexión. Para cuerpos propios consulta el [ejemplo de pantalla](../screen.md#use-a-custom-request-and-propose-screen-actions). Los límites predeterminados son 1200 tokens de salida para rutina y 2400 para los otros niveles. Si hace falta sustituye `maxOutputTokens` o pasa `settings` por modelo.
+El preajuste directo usa `gpt-6-luna`, `gpt-6.1-terra` y `gpt-6.3-astra`. La puerta de enlace debe acceder a los modelos elegidos. Elige niveles en la conexión. Para cuerpos propios consulta el [ejemplo de pantalla](../screen.md#use-a-custom-request-and-propose-screen-actions). Los límites predeterminados son 1200 tokens de salida para rutina y 2400 para los otros niveles. Si hace falta sustituye `maxOutputTokens` o pasa `settings` por modelo.
 
 La aplicación del restaurante proporciona un plazo absoluto y determina el contexto privado de las herramientas tras comprobar la pertenencia del usuario. El núcleo gestiona JSON, la transmisión en directo y la entrega de puntos de control. La aplicación selecciona el formato de HTTP que acepta y traduce los errores propios de la aplicación. Una única reserva mensual cubre la clasificación, el reintento, la revisión y cualquier actualización del resumen.
 

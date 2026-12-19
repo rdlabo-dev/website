@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI"
-sourceRevision: 08a3b4441cf6f1c51599f04d265ab3a9f0d10fd56a01de5bf56657209268752e
+sourceRevision: c705a880c2a3adb4aa5e084158108dafdab893bc36259fba485683b020037ac1
 ---
 
 [空席検索](../README.md#ask-about-a-table)の `tools` と Worker の AI バインディングを組み合わせます。
@@ -25,7 +25,7 @@ console.log(turn.text, turn.usage.totalTokens);
 
 AI SDK への依存を完全に省くには `createAgent` と Zod 4 で[直接接続用 Worker ハンドラー](../../../examples/typescript/worker.mjs)を使います。レストランアプリは同じ Workers の通信経路で[スコープ付きの読み取り](../tools.md#define-tools-that-share-a-scope)を使います。
 
-直接接続のプリセットは `gpt-6-luna`、`gpt-6.1-terra`、`gpt-6.2-astra` を使います。ゲートウェイから選択モデルにアクセスできる必要があります。階層は接続に設定します。独自のリクエスト本文には[画面の例](../screen.md#use-a-custom-request-and-propose-screen-actions)を使います。既定の出力上限は通常の階層で 1,200 トークン、その他で 2,400 トークンです。必要に応じて `maxOutputTokens` を上書きするかモデル別の `settings` を指定します。
+直接接続のプリセットは `gpt-6-luna`、`gpt-6.1-terra`、`gpt-6.3-astra` を使います。ゲートウェイから選択モデルにアクセスできる必要があります。階層は接続に設定します。独自のリクエスト本文には[画面の例](../screen.md#use-a-custom-request-and-propose-screen-actions)を使います。既定の出力上限は通常の階層で 1,200 トークン、その他で 2,400 トークンです。必要に応じて `maxOutputTokens` を上書きするかモデル別の `settings` を指定します。
 
 そのレストラン向けのアプリは、定められた締め切りを無事に通過しました。また、会員資格を確認した後、プライベートな情報も処理されました。コアは、JSONの処理、ストリーミング処理、チェックポイントの配信を行います。このアプリは、受け入れ可能なHTTP形式を選択し、アプリケーションのエラーを処理します。分類、再試行、レビュー、要約の更新を 1 回の月次予算枠の予約でまかないます。
 

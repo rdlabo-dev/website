@@ -298,7 +298,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '/docs/typescript-screen',
       'typescript/usage.md#usage-and-cost': '/docs/typescript-usage',
     },
-    englishDocsRef: '83aaf0adb0e242c769e5e1297bde68071578d708',
+    englishDocsRef: 'b2cd0370bc8f2565cf1fe84f128f35be3dde54b9',
     entryGuideSlugs: ['typescript', 'python', 'sdk-differences'],
     category: 'developer-tools',
     icon: 'server',
@@ -403,6 +403,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/providers/openrouter.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'Vercel AI Gateway',
@@ -411,6 +412,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/providers/vercel.md',
         'TypeScript',
         'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'MCP server',

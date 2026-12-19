@@ -1,6 +1,6 @@
 ---
 title: "Cloudflare AI"
-sourceRevision: 08a3b4441cf6f1c51599f04d265ab3a9f0d10fd56a01de5bf56657209268752e
+sourceRevision: c705a880c2a3adb4aa5e084158108dafdab893bc36259fba485683b020037ac1
 ---
 
 将 Worker 的 AI 绑定与[空桌查询](../README.md#ask-about-a-table)中的 `tools` 一起使用。
@@ -25,7 +25,7 @@ console.log(turn.text, turn.usage.totalTokens);
 
 要完全跳过 AI SDK 的依赖，请使用 [直接使用 Worker 处理程序](../../../examples/typescript/worker.mjs) 与 `createAgent` 和 Zod 4。餐厅应用程序使用相同的 Workers 运输层级上的 [限定作用域的读取](../tools.md#define-tools-that-share-a-scope)。
 
-直连预设使用 `gpt-6-luna`、`gpt-6.1-terra` 和 `gpt-6.2-astra`。请确保网关有权访问所选模型，并在连接上选择层级。自定义请求体请参见 [界面示例](../screen.md#use-a-custom-request-and-propose-screen-actions)。常规层级默认最多输出 1,200 个 token，其他层级为 2,400 个。需要时可覆盖 `maxOutputTokens` 或为各模型提供 `settings`。
+直连预设使用 `gpt-6-luna`、`gpt-6.1-terra` 和 `gpt-6.3-astra`。请确保网关有权访问所选模型，并在连接上选择层级。自定义请求体请参见 [界面示例](../screen.md#use-a-custom-request-and-propose-screen-actions)。常规层级默认最多输出 1,200 个 token，其他层级为 2,400 个。需要时可覆盖 `maxOutputTokens` 或为各模型提供 `settings`。
 
 餐厅应用传入绝对截止时间，并在核验成员资格后解析工具私有上下文。核心负责 JSON、流式传输和检查点交付。应用自行选择接受的 HTTP 格式并映射应用错误。分类、重试、审核和所有摘要更新共用同一笔月度额度预留。
 

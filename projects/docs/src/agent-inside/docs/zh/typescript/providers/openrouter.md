@@ -1,6 +1,6 @@
 ---
 title: "OpenRouter"
-sourceRevision: 9df020ce9c6726b46c9514e5888bc0dbd608a7bdf42da9ead38d0b699cad5f41
+sourceRevision: 0ecfcead85166b83f63ca22ed7abcb3f1f8c4eaa0fddfda388c4bd7dc3dab4e8
 ---
 
 对于[空桌查询](../README.md#ask-about-a-table)，直接适配器可以同时处理生成和审核。使用以下配置可将决策交给独立模型。
@@ -9,7 +9,7 @@ sourceRevision: 9df020ce9c6726b46c9514e5888bc0dbd608a7bdf42da9ead38d0b699cad5f41
 
 这个直接的例子中，服务器使用了`OPENROUTER_API_KEY`和`OPENROUTER_MODEL`，并发送了付费请求。在循环内部，可以查看日志`turn.usage`，以了解每一轮的操作情况。
 
-对于AI SDK预设，默认的层级分别为`openai/gpt-4o-mini`、`openai/gpt-4o`和`openai/gpt-5`。Jev会考虑当前的问题以及最近的操作情况。每次调用都会产生相应的使用数据，包括执行前的检查以及交付过程中的相关数据。
+对于AI SDK预设，默认的层级分别为`openai/gpt-6-luna`、`openai/gpt-6.1-terra`和`openai/gpt-6.3-astra`。Jev会考虑当前的问题以及最近的操作情况。每次调用都会产生相应的使用数据，包括执行前的检查以及交付过程中的相关数据。
 
 如需自定义凭据、时限或端点，请用自己的客户端创建连接。
 

@@ -65,6 +65,15 @@ export async function pinPackageSourceLinks(
   if (!version) return content;
 
   const tag = `${project.releaseTagPrefix ?? 'v'}${version}`;
+  // The Stripe monorepo can retain an older patch in its installation examples.
+  // Keep historical release lines and the Capacitor minimum intact.
+  if (project.repositoryUrl === 'https://github.com/capacitor-community/stripe') {
+    const install = 'npm install --save-exact ' + project.packageName + '@';
+    const series = version.slice(0, version.lastIndexOf('.') + 1);
+    content = content.replace(/^npm install --save-exact [^\s]+@\d+\.\d+\.\d+$/gm, (line) =>
+      line.startsWith(install + series) ? install + version : line,
+    );
+  }
   const assetTag = project.englishDocsAssetsRef
     ? await resolveEnglishSourceRef({ ...project, englishDocsRef: project.englishDocsAssetsRef })
     : tag;

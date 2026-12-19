@@ -2,12 +2,12 @@
 title: "平台配置"
 code: []
 scrollActiveLine: []
-sourceRevision: "0a58f43121be9deef0c055188da8782ae1c1a4b66b0624e3493bf20ae4bcc19d"
+sourceRevision: "489f9a2868982d995faa750a6d2a47043ab8054f265fc3cf176ccd6ec5c20326"
 ---
 安装 `@capacitor-community/stripe` 并同步原生项目。Capacitor 9 会自动注册插件，无需编辑 `MainActivity` 或手动调用 `registerPlugin`。
 
 ```bash
-npm install --save-exact @capacitor-community/stripe@9.0.0
+npm install --save-exact @capacitor-community/stripe@9.0.2
 npx cap sync
 ```
 

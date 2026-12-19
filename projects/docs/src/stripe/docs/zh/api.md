@@ -2,9 +2,9 @@
 title: "API"
 code: []
 scrollActiveLine: []
-sourceRevision: "7a3dc80a44be80437d38a146f5520536916d364bfa0502a50052c3c96e720b78"
+sourceRevision: "ab1994a27ee24f8dc7de701692b45620cf0fe7d0fc9251b9244f9defa2120121"
 ---
-根据 `@capacitor-community/stripe` v9.0.0 的公共 API 元数据生成的参考文档。各方法页介绍平台限制、继承的选项字段、结果监听器生命周期和服务器职责。
+根据 `@capacitor-community/stripe` v9.0.2 的公共 API 元数据生成的参考文档。各方法页介绍平台限制、继承的选项字段、结果监听器生命周期和服务器职责。
 
 有关导出的 `EmbeddedPaymentElement.create()` 函数及挂载后可用的 `confirm()` 和 `destroy()` 方法，请参阅 [Embedded Payment Element](/docs/embedded-payment-element)。
 

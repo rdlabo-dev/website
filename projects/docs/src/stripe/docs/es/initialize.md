@@ -2,9 +2,9 @@
 title: "Inicialización en tu proyecto"
 code: []
 scrollActiveLine: []
-sourceRevision: "afeacc834bfd0c6be9487c8d40c7a7eb1c1dd6b89ffe346cfa921cde06920888"
+sourceRevision: "4a4117e90cbef96dedbb7a8bdaa81d392efb156a5c2e1f46588504feed585f72"
 ---
-Importa la biblioteca `Stripe` y llama a la función `initialize`, utilizando una [clave de publicación](https://dashboard.stripe.com/apikeys). Haga esto una vez durante el tiempo de ejecución del JavaScript, antes de crear o presentar cualquier interfaz de pago.
+En cada entorno de ejecución de JavaScript, importa `Stripe` y llama a `initialize` con una [clave publicable](https://dashboard.stripe.com/apikeys) antes de crear o mostrar una interfaz de pago.
 
 ```ts
 import { Stripe } from '@capacitor-community/stripe';
@@ -32,6 +32,8 @@ await Stripe.initialize({
   stripeAccount: 'acct_xxxxxxxxxxxxx',
 });
 ```
+
+En iOS, para volver a la cuenta de la plataforma en la misma sesión de la aplicación, llama a `await Stripe.initialize({ publishableKey })` con la clave publicable de la plataforma y omite `stripeAccount` antes de crear la siguiente interfaz de pago.
 
 En Android, Google Pay también puede leer la información relacionada con el archivo `com.getcapacitor.community.stripe.stripe_account`, que se encuentra en los metadatos de la aplicación. Para más información, vea [Google Pay](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/google-pay).
 

@@ -2,12 +2,12 @@
 title: "配置"
 code: []
 scrollActiveLine: []
-sourceRevision: "4cc65ba2e67e0714f596d7ddfa79cdf90b7c81485654952c253a18bc0ea9fec4"
+sourceRevision: "a04295d9ea94ee34dc0f5d87c63452b70b6bf5a0b89ac2962fcdaef0b2ab4c8c"
 ---
 安装 Stripe Terminal 软件，并同步现有的 Capacitor 项目。
 
 ```bash
-npm install --save-exact @capacitor-community/stripe-terminal@9.0.0
+npm install --save-exact @capacitor-community/stripe-terminal@9.0.2
 npx cap sync
 ```
 
@@ -15,8 +15,8 @@ npx cap sync
 
 此指南适用于搭配 Capacitor 9 的 v9 版插件。官方示例：
 
-- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/angular)
-- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v9.0.0/demo/app-on-devices)
+- [Tap to Pay / Internet / Bluetooth](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/angular)
+- [Apps on Devices](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/app-on-devices)
 
 | 要求             | 最低要求 |
 | ----------------------- | ------- |

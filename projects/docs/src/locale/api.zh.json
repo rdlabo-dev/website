@@ -65,7 +65,7 @@
   "Configuration for the Tap to Pay UX (Android only).": "Tap to Pay 的交互配置（仅限 Android）。",
   "Configure the Tap to Pay UX appearance (Android only).\nCall this after initialize() but before connectReader().\nHas no effect on iOS or web platforms.": "配置 Tap to Pay 的界面样式（仅限 Android）。在 initialize() 之后、connectReader() 之前调用。在 iOS 和 Web 上不生效。",
   "Configures an opt-in Android LiteRT-LM fallback used when Gemini Nano is unavailable.\nThe model must already exist as an app asset or a readable app-managed file. iOS and Web reject this API.": "配置 Android 上可选择启用的 LiteRT-LM 备用模型，在 Gemini Nano 不可用时使用。模型必须已作为应用资源存在，或存放在应用管理的可读文件中。iOS 和 Web 会拒绝此 API 调用。",
-  "Configures the Stripe SDK. Call this once before using any payment method.": "配置 Stripe SDK。在使用任何付款方式前调用一次。",
+  "Configures the Stripe SDK. Call this before using any payment method.": "配置 Stripe SDK。请在使用任何付款方式前调用。",
   "Configures the simulated reader used in test mode. Call before the\noperation whose behavior you want to simulate.\n\n[*Stripe docs reference*](https://stripe.dev/stripe-terminal-android/external/com.stripe.stripeterminal.external.models/-simulator-configuration/index.html)": "配置测试模式使用的模拟读卡器。在执行需要模拟其行为的操作之前调用。\n\n[*Stripe 文档*](https://stripe.dev/stripe-terminal-android/external/com.stripe.stripeterminal.external.models/-simulator-configuration/index.html)",
   "Confirms the PaymentIntent most recently collected by the reader.": "确认读卡器最近采集的 PaymentIntent。",
   "Confirms the payment details collected by `presentPaymentFlow()`.": "确认 `presentPaymentFlow()` 采集的付款信息。",
@@ -565,5 +565,6 @@
   "`.litertlm` model path. Use `/android_asset/...` for bundled assets or an absolute app-managed file path.": "`.litertlm` 模型路径。应用内置资源使用 `/android_asset/...`，应用管理的文件使用绝对路径。",
   "iOS Only properties. These properties are not available on Android.": "仅适用于 iOS 的属性，在 Android 上不可用。",
   "iOS only. Emitted after Apple Pay creates its Stripe PaymentMethod.": "仅适用于 iOS。在 Apple Pay 创建 Stripe PaymentMethod 后触发。",
-  "iOS only. Emitted when the customer selects a shipping contact. Use the\nsupplied `updateId` with `updateApplePaySheet()`.": "仅适用于 iOS。顾客选择收货联系人时触发。调用 `updateApplePaySheet()` 时传入所提供的 `updateId`。"
+  "iOS only. Emitted when the customer selects a shipping contact. Use the\nsupplied `updateId` with `updateApplePaySheet()`.": "仅适用于 iOS。顾客选择收货联系人时触发。调用 `updateApplePaySheet()` 时传入所提供的 `updateId`。",
+  "Allow Google Mobile Ads to collect coarse location for ad requests on Android\nwhen the app already has location permission. Does not request permission.\nIgnored on iOS.": "如果应用已获得位置权限，允许 Google Mobile Ads 在 Android 上为广告请求收集大致位置。此选项不会请求权限，在 iOS 上无效。"
 }

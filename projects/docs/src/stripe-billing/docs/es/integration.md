@@ -1,6 +1,6 @@
 ---
 title: "Integración de suscripciones en iOS"
-sourceRevision: "36a8637cafdfea5e66e7065017b192ca27efc133986a61948d46e5e47d8ee502"
+sourceRevision: "e356796838dcb3b43266cdf184f2bd6d93d3897f9d6f38199ba35695a39de271"
 ---
 # Suscripciones de iOS con Stripe Billing
 
@@ -11,7 +11,7 @@ Este paquete integra el [BillingSDK experimental de Stripe](https://docs.stripe.
 Usa Swift Package Manager con Capacitor 9 e iOS 16 o posterior.
 
 ```sh
-npm install --save-exact @capacitor-community/stripe-billing@9.0.0
+npm install --save-exact @capacitor-community/stripe-billing@9.0.2
 npx cap sync ios
 ```
 

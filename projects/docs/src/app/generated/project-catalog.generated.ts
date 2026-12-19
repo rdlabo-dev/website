@@ -1263,7 +1263,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "9.0.0",
+    "version": "9.0.2",
     "description": "Integrate Stripe PaymentSheet, Apple Pay, and Google Pay in Capacitor apps with @capacitor-community/stripe for iOS, Android, and web.",
     "path": "/projects/capacitor-stripe",
     "pages": [
@@ -1368,7 +1368,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "payments",
-    "version": "9.0.0",
+    "version": "9.0.2",
     "description": "Stripe Billing subscriptions for Capacitor apps on iOS.",
     "path": "/projects/capacitor-stripe-billing",
     "pages": [
@@ -1403,7 +1403,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "identity",
-    "version": "9.0.0",
+    "version": "9.0.2",
     "description": "Stripe Identity SDK bindings for Capacitor applications.",
     "path": "/projects/capacitor-stripe-identity",
     "pages": [
@@ -1438,7 +1438,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/stripe",
     "category": "capacitor-plugins",
     "icon": "terminal",
-    "version": "9.0.0",
+    "version": "9.0.2",
     "description": "Stripe Terminal SDK bindings for Capacitor applications.",
     "path": "/projects/capacitor-stripe-terminal",
     "pages": [
@@ -1487,7 +1487,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/capacitor-community/admob",
     "category": "capacitor-plugins",
     "icon": "ads",
-    "version": "9.0.0",
+    "version": "9.1.0",
     "description": "Native Google AdMob ads for Capacitor applications.",
     "path": "/projects/capacitor-admob",
     "pages": [

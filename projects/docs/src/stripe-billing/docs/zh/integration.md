@@ -1,6 +1,6 @@
 ---
 title: "iOS 订阅集成"
-sourceRevision: "36a8637cafdfea5e66e7065017b192ca27efc133986a61948d46e5e47d8ee502"
+sourceRevision: "e356796838dcb3b43266cdf184f2bd6d93d3897f9d6f38199ba35695a39de271"
 ---
 # 在 iOS 上通过 Stripe Billing 提供订阅
 
@@ -11,7 +11,7 @@ sourceRevision: "36a8637cafdfea5e66e7065017b192ca27efc133986a61948d46e5e47d8ee50
 在 Capacitor 9 以及 iOS 16 或更高版本中，可以使用 Swift Package Manager 来管理相关包。
 
 ```sh
-npm install --save-exact @capacitor-community/stripe-billing@9.0.0
+npm install --save-exact @capacitor-community/stripe-billing@9.0.2
 npx cap sync ios
 ```
 

@@ -1,6 +1,6 @@
 ---
 title: "快速入门"
-sourceRevision: "b6fd2aea7a685ab5aa3b60fd61663406622802e4e0fc36e5707f408be877e62b"
+sourceRevision: "dc6c26330466b427caafd43c78d4b2516b5da26cca5fbfc79d823fcd0ed00e40"
 ---
 <!-- rdlabo-docs-omit -->
 <p align="center"><br><img src="https://user-images.githubusercontent.com/236501/85893648-1c92e880-b7a8-11ea-926d-95355b8175c7.png" width="128" height="128" /></p>
@@ -41,7 +41,7 @@ sourceRevision: "b6fd2aea7a685ab5aa3b60fd61663406622802e4e0fc36e5707f408be877e62
 
 ## 演示
 
-[演示代码。](https://github.com/capacitor-community/admob/tree/v9.0.0/demo)
+[演示代码。](https://github.com/capacitor-community/admob/tree/v9.1.0/demo)
 
 ### 屏幕截图
 
@@ -71,10 +71,10 @@ sourceRevision: "b6fd2aea7a685ab5aa3b60fd61663406622802e4e0fc36e5707f408be877e62
 
 此插件已包含 Google Mobile Ads SDK。安装软件包后，在 AndroidManifest 或 Info.plist 中添加 AdMob **应用 ID**。Google 的 [Android](https://developers.google.com/admob/android/quick-start) 和 [iOS](https://developers.google.com/admob/ios/quick-start) 入门指南介绍了应用 ID 和 SKAdNetwork 标识符（Apple 用于广告转化的标识符）。不要重复添加 Mobile Ads 依赖。
 
-AdMob 9.0.0 适用于 Capacitor 9，要求 iOS 16 或更高版本、Android API 级别 26 或更高版本。
+AdMob 9.1.0 适用于 Capacitor 9，要求 iOS 16 或更高版本、Android API 级别 26 或更高版本。
 
 ```bash
-npm install --save-exact @capacitor-community/admob@9.0.0
+npm install --save-exact @capacitor-community/admob@9.1.0
 npx cap sync
 ```
 
@@ -82,7 +82,7 @@ Capacitor 8 应用应使用 v8 插件：运行 `npm install @capacitor-community
 
 ### Google Mobile Ads SDK 版本
 
-AdMob 9.0.0 在 Android 上使用 Google Mobile Ads Next-Gen **1.2.1**，在 iOS 上使用 Google Mobile Ads **13.13.0**（Swift Package Manager 和 CocoaPods）。有关固定这些版本的原因，请参阅[迁移指南](/docs/migration)。
+AdMob 9.1.0 在 Android 上使用 Google Mobile Ads Next-Gen **1.7.0**，在 iOS 上使用 Google Mobile Ads **13.13.0**（Swift Package Manager 和 CocoaPods）。有关固定这些版本的原因，请参阅[迁移指南](/docs/migration)。
 
 ### Android 配置
 
@@ -108,7 +108,7 @@ AdMob 9.0.0 在 Android 上使用 Google Mobile Ads Next-Gen **1.2.1**，在 iOS
 
 | 变量                       | 构件                                         | 默认值  |
 | ------------------------------ | ------------------------------------------------ | -------- |
-| `mobileAdsNextGenVersion` | `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` | `1.2.1` |
+| `mobileAdsNextGenVersion` | `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` | `1.7.0` |
 | `userMessagingPlatformVersion` | `com.google.android.ump:user-messaging-platform` | `4.0.0`  |
 | `androidxCoreKTXVersion`       | `androidx.core:core-ktx`                         | `1.15.0` |
 
@@ -1329,6 +1329,7 @@ addListener(eventName: RewardInterstitialAdPluginEvents.AdImpression, listenerFu
 | ---------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
 | **`testingDevices`**               | <code>string[]</code>                                             | 当 {@link <a href="#admobinitializationoptions">AdMobInitializationOptions.initializeForTesting</a>} 为 `true` 时，注册为测试设备的设备 ID。这些设备的请求只会收到测试广告，不会产生无效流量。 |                    | 1.2.0 |
 | **`initializeForTesting`**         | <code>boolean</code>                                              | 是否将 {@link <a href="#admobinitializationoptions">AdMobInitializationOptions.testingDevices</a>} 中的设备注册为测试设备。                                                                                                                | <code>false</code> | 1.2.0 |
+| **`coarseLocationCollectionEnabled`** | <code>boolean</code> | 如果应用已获得位置权限，允许 Google Mobile Ads 在 Android 上为广告请求收集大致位置。此选项不会请求权限，在 iOS 上无效。 | <code>false</code> | 9.1.0 |
 | **`tagForChildDirectedTreatment`** | <code>boolean</code>                                              | 为配合美国《儿童在线隐私保护法》(COPPA)，提供名为 tagForChildDirectedTreatment 的设置。                                                                                                                   |                    | 3.1.0 |
 | **`tagForUnderAgeOfConsent`**      | <code>boolean</code>                                              | 启用此功能后，后续所有广告请求都将包含 Tag For Users under the Age of Consent in Europe (TFUA) 参数，用于标记欧洲未达同意年龄的用户。                                                                                                        |                    | 3.1.0 |
 | **`maxAdContentRating`**           | <code><a href="#maxadcontentrating">MaxAdContentRating</a></code> | 适用于所有广告请求的最高内容分级。超出此级别的广告会被排除。                                                                                                                                                |                    | 3.1.0 |

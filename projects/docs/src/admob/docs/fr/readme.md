@@ -1,6 +1,6 @@
 ---
 title: "Premiers pas"
-sourceRevision: "b6fd2aea7a685ab5aa3b60fd61663406622802e4e0fc36e5707f408be877e62b"
+sourceRevision: "dc6c26330466b427caafd43c78d4b2516b5da26cca5fbfc79d823fcd0ed00e40"
 ---
 <!-- rdlabo-docs-omit -->
 <p align="center"><br><img src="https://user-images.githubusercontent.com/236501/85893648-1c92e880-b7a8-11ea-926d-95355b8175c7.png" width="128" height="128" /></p>
@@ -41,7 +41,7 @@ Créé avec [contributors-img](https://contrib.rocks).
 
 ## Démonstration
 
-[Code de la démonstration.](https://github.com/capacitor-community/admob/tree/v9.0.0/demo)
+[Code de la démonstration.](https://github.com/capacitor-community/admob/tree/v9.1.0/demo)
 
 ### Captures d’écran
 
@@ -71,10 +71,10 @@ Plugin de la communauté Capacitor pour AdMob natif. Il encapsule le Google Mobi
 
 Ce plugin inclut déjà le Google Mobile Ads SDK. Installez le package, puis ajoutez votre identifiant d’**application** AdMob dans AndroidManifest / Info.plist. Les guides de démarrage Google pour [Android](https://developers.google.com/admob/android/quick-start) et [iOS](https://developers.google.com/admob/ios/quick-start) expliquent les identifiants d’application et les identifiants SKAdNetwork (identifiants de conversion publicitaire d’Apple) ; n’ajoutez pas une seconde dépendance Mobile Ads.
 
-AdMob 9.0.0 cible Capacitor 9, iOS 16 ou ultérieur et Android à partir du niveau d’API 26.
+AdMob 9.1.0 cible Capacitor 9, iOS 16 ou ultérieur et Android à partir du niveau d’API 26.
 
 ```bash
-npm install --save-exact @capacitor-community/admob@9.0.0
+npm install --save-exact @capacitor-community/admob@9.1.0
 npx cap sync
 ```
 
@@ -82,7 +82,7 @@ Pour une application Capacitor 8, exécutez `npm install @capacitor-community/ad
 
 ### Versions du SDK Google Mobile Ads
 
-AdMob 9.0.0 utilise Google Mobile Ads Next-Gen **1.2.1** sur Android et Google Mobile Ads **13.13.0** sur iOS (Swift Package Manager et CocoaPods). Le [guide de migration](/docs/migration) explique le choix des versions.
+AdMob 9.1.0 utilise Google Mobile Ads Next-Gen **1.7.0** sur Android et Google Mobile Ads **13.13.0** sur iOS (Swift Package Manager et CocoaPods). Le [guide de migration](/docs/migration) explique le choix des versions.
 
 ### Configuration Android
 
@@ -108,7 +108,7 @@ Vous pouvez laisser ces valeurs non définies. Redéfinissez-les dans le fichier
 
 | Variable                       | Artefact                                         | Valeur par défaut  |
 | ------------------------------ | ------------------------------------------------ | -------- |
-| `mobileAdsNextGenVersion` | `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` | `1.2.1` |
+| `mobileAdsNextGenVersion` | `com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk` | `1.7.0` |
 | `userMessagingPlatformVersion` | `com.google.android.ump:user-messaging-platform` | `4.0.0`  |
 | `androidxCoreKTXVersion`       | `androidx.core:core-ktx`                         | `1.15.0` |
 
@@ -1335,6 +1335,7 @@ addListener(eventName: RewardInterstitialAdPluginEvents.AdImpression, listenerFu
 | ---------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
 | **`testingDevices`**               | <code>string[]</code>                                             | Identifiants des appareils à enregistrer comme appareils de test lorsque {@link <a href="#admobinitializationoptions">AdMobInitializationOptions.initializeForTesting</a>} vaut `true`. Les requêtes provenant des appareils enregistrés reçoivent des annonces de test et ne génèrent pas de trafic incorrect. |                    | 1.2.0 |
 | **`initializeForTesting`**         | <code>boolean</code>                                              | Indique si {@link <a href="#admobinitializationoptions">AdMobInitializationOptions.testingDevices</a>} doit être enregistré comme appareils de test.                                                                                                                | <code>false</code> | 1.2.0 |
+| **`coarseLocationCollectionEnabled`** | <code>boolean</code> | Autorise Google Mobile Ads à recueillir la position approximative pour les demandes d’annonces sur Android si l’application dispose déjà de l’autorisation de localisation. Ne demande aucune autorisation. Sans effet sur iOS. | <code>false</code> | 9.1.0 |
 | **`tagForChildDirectedTreatment`** | <code>boolean</code>                                              | Pour l’application de la loi américaine Children’s Online Privacy Protection Act (COPPA), un paramètre nommé tagForChildDirectedTreatment est disponible.                                                                                                                   |                    | 3.1.0 |
 | **`tagForUnderAgeOfConsent`**      | <code>boolean</code>                                              | Lorsque cette fonction est utilisée, un paramètre Tag For Users under the Age of Consent in Europe (TFUA), destiné aux utilisateurs n’ayant pas atteint l’âge du consentement en Europe, est inclus dans toutes les demandes d’annonces suivantes.                                                                                                        |                    | 3.1.0 |
 | **`maxAdContentRating`**           | <code><a href="#maxadcontentrating">MaxAdContentRating</a></code> | Classification maximale du contenu publicitaire appliquée à toutes les demandes d’annonces. Les annonces de classification supérieure sont exclues.                                                                                                                                                |                    | 3.1.0 |

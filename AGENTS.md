@@ -116,6 +116,8 @@ When revisions differ, generation fails before generated output is written. A mi
 
 ## Documentation portal generation pipeline
 
+Do not add unsolicited development-status or SDK compatibility disclaimers to guides, translations, generated HTML, or agent Markdown. Preserve the source author’s own guidance.
+
 ### English resolution
 
 `docs:generate` loads English from GitHub raw by default — not from the local filesystem. Resolution order:

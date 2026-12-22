@@ -2,12 +2,12 @@
 title: "Plattformkonfiguration"
 code: []
 scrollActiveLine: []
-sourceRevision: "489f9a2868982d995faa750a6d2a47043ab8054f265fc3cf176ccd6ec5c20326"
+sourceRevision: "362a97a1a20a5e779bba685212c691fecc0e83e88871d69c372c2df58df89ddb"
 ---
 Installieren Sie `@capacitor-community/stripe` und synchronisieren Sie die nativen Projekte. Capacitor 9 registriert das Plugin automatisch. Sie müssen daher weder `MainActivity` bearbeiten noch einen manuellen Aufruf `registerPlugin` hinzufügen.
 
 ```bash
-npm install --save-exact @capacitor-community/stripe@9.0.2
+npm install --save-exact @capacitor-community/stripe@9.0.4
 npx cap sync
 ```
 

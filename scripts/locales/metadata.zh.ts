@@ -1,5 +1,17 @@
 /** Simplified Chinese translations keyed by the exact English manifest text. */
 export const METADATA_ZH: Readonly<Record<string, string>> = {
+  Tools: '工具',
+  'Agent loop': '智能体循环',
+  Approval: '审批',
+  Recovery: '恢复',
+  'TypeScript Models': 'TypeScript 模型',
+  'TypeScript MCP': 'TypeScript MCP',
+  'TypeScript Preview and approval': 'TypeScript 预览与审批',
+  'TypeScript Upgrade to 0.3': 'TypeScript 升级到 0.3',
+  'Python Models': 'Python 模型',
+  'Python MCP': 'Python MCP',
+  'Python Preview and approval': 'Python 预览与审批',
+  'Python Upgrade to 0.3': 'Python 升级到 0.3',
   Architecture: '架构',
   'Portable tool contract': '可移植工具契约',
   'Define tools': '定义工具',

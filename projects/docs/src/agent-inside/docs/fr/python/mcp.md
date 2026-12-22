@@ -1,77 +1,54 @@
 ---
-title: "Partager des outils entre le chat et MCP"
-sourceRevision: e150dd932d2772ad536893ef4b0e915d78320ebd8e24e436a09f2d46cc5bdd0a
+title: "Protéger un outil et demander une modification"
+sourceRevision: f74dca4c5798c18cf86ba3f10d3c8b8552c9485c5e0f042198eaaba10032fcd9
 ---
 
-Un assistant externe peut vérifier les disponibilités avec la même fonction Python que le chat intégré. L’assistant fournit le modèle. Le serveur utilise le [SDK Python officiel](https://github.com/modelcontextprotocol/python-sdk) pour Streamable HTTP sans état. Pour les mises à jour, [proposez une action versionnée](#offer-a-change). L’application contrôle [l’approbation et la validation de l’écriture](confirmation.md).
+Commencez par le [serveur en lecture seule](README.md#expose-the-same-lookup-over-mcp). Fournissez un contexte de confiance issu de l’hôte à chaque appel. Si votre application vérifie déjà les appelants, passez ce contexte directement et sautez la configuration OAuth.
 
-Utilisez CPython 3.12+ sous Linux (x86_64, arm64), macOS arm64 ou Windows x86_64. Ajoutez `chat` si vous utilisez aussi le fournisseur Chat Completions intégré.
+## Utiliser un émetteur OAuth existant
 
-```sh
-# À partir de la racine du dépôt avec Rust installé
-python -m pip install './sdk/python[mcp]'
-```
+Le vérificateur de l’émetteur doit contrôler la signature ou le résultat de l’introspection, l’émetteur, l’expiration et les revendications, puis renvoyer la ressource et les portées **réelles**. Ne complétez jamais un jeton sans audience avec l’audience attendue. Le SDK MCP contrôle la ressource et les portées requises. Associez l’identité vérifiée aux droits actuels dans l’application. Excluez les jetons des arguments d’outils, des données de fil et des entrées du modèle. Gardez la limitation de débit active sur l’hôte.
 
-## Partager une règle d’autorisation
-
-Reliez le lieu à l'appelant authentifié. Utilisez l'adhésion actuelle et les champs d'application du titre de compétence de votre couche d'authentification. Aucune valeur ne provient d'arguments de modèle ou de métadonnées de requête MCP.
+Utilisez le complément MCP du wheel. Le SDK Python officiel fournit le middleware et les métadonnées de ressource. Fournissez ensemble son TokenVerifier et ses AuthSettings.
 
 ```python
-from agent_inside import Agent
+from mcp.server.auth.settings import AuthSettings
 from agent_inside.mcp import create_mcp_server
 
-def tools_for(principal):
-    def tables(guests: int) -> list[str]:
-        """Find tables tonight"""
-        if guests < 1:
-            raise ValueError("Expected at least one guest")
-        return principal.venue.find_tables(guests)
-
-    return [tables] if principal.can_view_tables and "tables.read" in principal.scopes else []
-
-def chat(model, principal):
-    return Agent(model, tools=tools_for(principal))
-
-app = create_mcp_server(
-    "restaurant", allowed_hosts=["booking.example.com"],
-    tools=lambda request: tools_for(request.state.user),
-)
+app = create_mcp_server("venue", version="1", tools=tools,
+    allowed_hosts=["example.org"], context=lambda req: resolve_guest(req.user.access_token.subject),
+    auth=AuthSettings(issuer_url="https://login.example.org/oauth",
+        resource_server_url="https://example.org/mcp", validate_token_resource=True,
+        required_scopes=["booking"]), token_verifier=verifier)
 ```
 
-Exécutez l'application ASGI retournée avec la gestion du cycle de vie activée. Protégez `/mcp` avec votre intergiciel d'authentification. Vérifiez les identifiants et chargez l'utilisateur, le locataire, les permissions et les champs actuels dans `request.state.user` sur chaque demande. Rejeter les demandes non authentifiées avant l’exécution. Pour une application montée, lancez `app.router.lifespan_context(app)` dans la durée de vie des parents.
+Utilisez un seul émetteur de confiance et refusez tout accès propre à un client si son identité manque. Testez la découverte à l’adresse `/.well-known/oauth-protected-resource/mcp`, une audience invalide (401) et une portée insuffisante (403). Voir les [tests ASGI](../../test/mcp_change.py).
 
-## Vérifier ce que l’appelant peut voir
+## Approuver une modification dans l’hôte
 
-- `tools(request)` peut être synchrone ou asynchrone. Ne renvoyez que des fonctions autorisées sans effets de bord. Une liste vide masque toutes les lectures. Le catalogue est réévalué à chaque énumération et à chaque appel, même par nom.
-- Vérifiez l’établissement visé dans le service. N’incluez aucun gestionnaire d’écriture dans la liste des lectures.
-- Le client voit les docstrings, les schémas des paramètres, les schémas de sortie déclarés et le [résultat public](tools.md#select-public-fields). Sélectionnez les champs publics lors de la recherche. L’adaptateur rejette les entrées invalides avant l’appel et masque les détails des exceptions du gestionnaire.
-- Les réponses contiennent du texte JSON et des données structurées. Les anciennes versions du protocole conservent les enregistrements à la racine et placent les valeurs non objets sous `result`. Avec `PublicStock | None`, un enregistrement absent donne `{"result": null}`. Vérifiez [les champs publics](tools.md#validate-a-read-result) avant d’activer MCP. Les résultats sont limités à 1 Mio.
-- Indiquez les noms d’hôte HTTP et les ports non standard dans `allowed_hosts`. Si nécessaire, ajoutez les origines de navigateur de confiance à `allowed_origins`. La limite par défaut est de 100 appels d’outils par seconde et par instance de serveur. Configurez `max_calls_per_second` localement et appliquez les quotas distribués à la passerelle.
-
-## Proposer une modification
-
-Reprenez [l’agent et l’aperçu](tools.md#preview-a-change) du chat. Le serveur attend qu’un middleware authentifie la requête et fournisse un identifiant d’opération fiable, un journal et des services propres à la requête.
+Réutilisez les [outils de réservation](drafts.md#from-a-question-to-a-confirmed-change) du chat. Partagez les outils, le stockage et la version du contrat avec l’agent chargé de la reprise des modifications. Ici, l’hôte recueille l’[approbation](../concepts/approval.md).
 
 ```python
-from agent_inside.mcp import create_mcp_server
+async def approve(*, thread_id, action_id, interrupt, context):
+    return await confirm_in_app(context, thread_id, action_id, interrupt)
 
-def booking_server(agent):
-    def operation(request, name, args):
-        ctx = request.state.booking
-        return ctx.operation_id, ctx.journal
-
-    return create_mcp_server(
-        "booking", tools=agent, allowed_hosts=["booking.example.com"],
-        context=lambda request: request.state.booking, operation=operation,
-    )
+options = dict(tools=booking_tools, storage=storage, version="booking-v1")
+app = create_mcp_server("venue", **options,
+    approve=approve, context=authenticated_guest, allowed_hosts=["example.org"])
 ```
 
-Un résolveur de requête qui renvoie une liste expose les lectures et les brouillons. Enregistrez les estimations comme lectures distinctes. Les aperçus automatiques du chat restent hors de MCP. Sans résolveur `operation`, l’adaptateur masque les écritures. Seules les actions versionnées sont admissibles. Un appel direct évite l’inférence du modèle. Le résolveur doit associer un identifiant métier stable et un journal persistant au locataire et à l’utilisateur authentifiés ainsi qu’à l’opération prévue. Réutilisez-les en cas de nouvelle tentative. Ne déduisez jamais l’identité des arguments du modèle. Gardez les opérations en attente sur leur transport initial. Un appel différent avec le même identifiant provoque un conflit.
+Pour la reprise, appelez `await Agent(**options).thread(id=thread_id).restore(context=context)` avec le même propriétaire autorisé. La version du serveur MCP identifie aussi le contrat enregistré. Une version différente renvoie `thread_conflict`. Résolvez les opérations en cours avec la version initiale avant de changer de version.
 
-Sur `confirmation_required`, examinez l’enregistrement privé en attente dans l’application. Les clients prenant en charge la saisie par formulaire peuvent demander une nouvelle vérification. Leur réponse ne vaut pas approbation. Les autres clients peuvent répéter l’appel avec les mêmes arguments. L’application doit vérifier et réserver de façon atomique [l’approbation exacte](confirmation.md#resume-the-operation). Seul le statut transite par MCP. Si la réponse se perd, le serveur tente de retrouver le reçu. Un appel ultérieur peut reprendre ce rapprochement. Pour `outcome_unknown`, gardez l’identifiant initial et vérifiez l’enregistrement métier. Ne lancez jamais une seconde écriture. Pour `thread_conflict`, arrêtez-vous et vérifiez l’association de l’opération. Un statut `not_executed` confirmé impose une nouvelle opération.
+Avant d’attendre, l’hôte doit enregistrer l’identifiant du fil. Il présente l’offre complète dans une interface de confiance et renvoie un booléen correspondant à la décision de cet utilisateur authentifié. N’acceptez jamais d’indicateur d’approbation dans les arguments MCP. Ce parcours n’exécute aucun modèle. Un refus produit un reçu de refus. En cas d’approbation, les droits, la révision, les conditions et l’expiration sont revérifiés et la prise en charge est enregistrée avant l’envoi. Seuls le statut et le texte public du reçu transitent par MCP.
 
-## Ressources et prompts
+En cas d’erreur ou de déconnexion, **ne relancez pas tools/call**. Rouvrez le fil enregistré avec l’[agent de l’hôte](drafts.md#from-a-question-to-a-confirmed-change). Un nouvel appel MCP crée une autre offre. [Vérifiez d’abord le reçu initial](../concepts/recovery.md). Aucune réponse du client MCP, même à une demande de saisie, ne vaut à elle seule approbation liée à une identité. L’hôte gère la confirmation et la reprise.
 
-Fournissez les informations du serveur à `create_mcp_server` via `title`, `description`, `website_url`, `icons` et `instructions`. Pour un outil, utilisez `tool_metadata={"tables": {"title": "Table availability"}}`. Seuls `title`, `icons` et `_meta` peuvent compléter les outils visibles.
+## Ajouter des outils à un serveur existant
 
-Réutilisez les rappels asynchrones du SDK MCP installé pour `on_list_resources`, `on_list_resource_templates`, `on_read_resource`, `on_list_prompts`, `on_get_prompt` et `on_completion`. Chacun reçoit le contexte et les paramètres de la requête du SDK. Vérifiez l’identité authentifiée dans chaque rappel, y compris pour les lectures directes et les demandes de prompts. Les droits sur les outils ne donnent pas accès aux ressources ni aux prompts.
+Enregistrez les outils avant de connecter un transport. L’hôte gère l’authentification, la limitation de débit, le contrôle des origines ainsi que les ressources et les prompts éventuels.
+
+Importez `register_tools` depuis `agent_inside.mcp`. Appelez `register_tools(server, tools=tools, context=resolve_guest)` sur un Server de bas niveau du SDK. Le rappel reçoit la requête, qui peut être absente avec un transport local. L’adaptateur prend en charge les deux gestionnaires d’outils et refuse un serveur qui gère déjà des outils. Pour les actions, fournissez `storage` et `approve` comme ci-dessus et alignez la version du serveur sur celle du contrat.
+
+Voir les [tests d’enregistrement](../../test/mcp_read.py).
+
+Pour les outils avec des paramètres `x-mcp-header`, laissez `Server.get_tool_input_schema` non défini. Le SDK MCP vérifie la requête au regard des outils visibles par l’appelant. Une recherche personnalisée remplacerait ce contrôle.

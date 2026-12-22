@@ -1127,7 +1127,11 @@ test('keeps documentation redirects permanent and legacy Stripe hosting isolated
     return { source, destination };
   });
   assert.deepEqual(
-    parsedRedirects.filter(({ destination }) => destination.startsWith('https://docs.rdlabo.dev/')),
+    parsedRedirects.filter(
+      ({ source, destination }) =>
+        !source.includes('/projects/agent-inside/docs/') &&
+        destination.startsWith('https://docs.rdlabo.dev/'),
+    ),
     [
       {
         source: '/src/rules/ionic-attr-type-check.ts',
@@ -1201,6 +1205,19 @@ test('keeps documentation redirects permanent and legacy Stripe hosting isolated
       ),
     ],
   );
+  const legacyGuides = parsedRedirects.filter(({ source }) =>
+    source.includes('/projects/agent-inside/docs/'),
+  );
+  const slugs = new Set(
+    projectDefinitions.find((p) => p.id === 'agent-inside')!.pages.map((p) => p.slug),
+  );
+  assert.equal(legacyGuides.length, 32 * PUBLISHED_DOCS_LOCALES.length);
+  for (const { source, destination } of legacyGuides) {
+    const prefix = source.slice(0, source.lastIndexOf('/') + 1);
+    assert.ok(destination.startsWith('https://docs.rdlabo.dev' + prefix));
+    assert.ok(slugs.has(destination.split('/').at(-1)!));
+    assert.ok(!slugs.has(source.split('/').at(-1)!));
+  }
   const redirectSources = parsedRedirects.map(({ source }) => source);
   const docsIdentityIndex = redirectSources.indexOf('/docs/identity');
   const docsSplatIndex = redirectSources.indexOf('/docs/*');
@@ -1439,7 +1456,16 @@ test('declares authorized Ionic and Capacitor documentation translations', async
 test('Agent Inside keeps all related guides and their fragments in the selected locale', async () => {
   const project = projectDefinitions.find(({ id }) => id === 'agent-inside');
   assert.ok(project);
-  assert.ok(project.pages.length >= 37);
+  assert.deepEqual(
+    project.pages.map((p) => p.file).sort(),
+    [
+      'README.md',
+      ...['tools', 'agent-loop', 'approval', 'recovery'].map((name) => 'concepts/' + name + '.md'),
+      ...['typescript', 'python'].flatMap((sdk) =>
+        ['README', 'drafts', 'models', 'mcp', 'migration'].map((name) => sdk + '/' + name + '.md'),
+      ),
+    ].sort(),
+  );
   for (const { code, subPath } of PUBLISHED_DOCS_LOCALES) {
     const { PROJECT_LOADERS } =
       await import('../projects/docs/src/app/generated/project-loaders.generated');

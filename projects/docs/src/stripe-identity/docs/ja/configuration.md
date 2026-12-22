@@ -7,7 +7,7 @@ scrollActiveLine: []
 Stripe Identity をインストールし、Capacitor のネイティブプロジェクトを同期します。
 
 ```bash
-npm install --save-exact @capacitor-community/stripe-identity@9.0.2
+npm install --save-exact @capacitor-community/stripe-identity@9.0.4
 npx cap sync
 ```
 

@@ -2,11 +2,11 @@
 title: "Tap to Pay"
 code: ["tap-to-pay/tap-to-pay.ts.md"]
 scrollActiveLine: [{"id":"","activeLine":{"tap-to-pay.ts":[1,1]}},{"id":"prérequis-des-plateformes","activeLine":{"tap-to-pay.ts":[1,1]}},{"id":"ordre-de-configuration","activeLine":{"tap-to-pay.ts":[8,11]}},{"id":"vérifier-l’association-du-compte","activeLine":{"tap-to-pay.ts":[11,16]}},{"id":"configuration-de-l’interface","activeLine":{"tap-to-pay.ts":[16,23]}},{"id":"rechercher-et-connecter","activeLine":{"tap-to-pay.ts":[23,36]}},{"id":"limitations","activeLine":{"tap-to-pay.ts":[1,1]}}]
-sourceRevision: "b69d016b55dcf9e851a15e91ae6f1f8245d406436ebf7ca5b02137c9193d56fd"
+sourceRevision: "c9f33d92843bb50c32101ccc1e4cc85d9c9e86ba0e5de05951779a3e1e1f5ea2"
 ---
 Tap to Pay permet d’encaisser des paiements sans contact sur un téléphone ou une tablette compatible, sans lecteur de carte séparé. Utilisez `TerminalConnectTypes.TapToPay` après la [configuration](/docs/configuration) et la mise en place d’un [jeton de connexion](/docs/collect-a-payment) fonctionnel.
 
-La démo officielle présente Tap to Pay, Internet et Bluetooth dans [demo/angular](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/angular).
+La démo officielle présente Tap to Pay, Internet et Bluetooth dans [demo/angular](https://github.com/capacitor-community/stripe/tree/v9.0.4/demo/angular).
 
 ## Prérequis des plateformes
 

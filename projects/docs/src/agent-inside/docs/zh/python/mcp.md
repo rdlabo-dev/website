@@ -1,77 +1,54 @@
 ---
-title: "在聊天和 MCP 之间共享工具"
-sourceRevision: e150dd932d2772ad536893ef4b0e915d78320ebd8e24e436a09f2d46cc5bdd0a
+title: "保护工具并请求变更"
+sourceRevision: f74dca4c5798c18cf86ba3f10d3c8b8552c9485c5e0f042198eaaba10032fcd9
 ---
 
-外部助手可以使用与应用内聊天相同的 Python 函数查询可用时段。助手提供模型。服务器使用[官方 Python SDK](https://github.com/modelcontextprotocol/python-sdk) 实现无状态 Streamable HTTP。若要更新数据，请[提供带版本的操作](#offer-a-change)。应用负责[审批和提交](confirmation.md)。
+从[只读服务器](README.md#expose-the-same-lookup-over-mcp)开始。每次调用都要提供可信的宿主上下文。如果应用已经验证了调用者身份，可以直接传入该上下文，跳过 OAuth 配置。
 
-请使用 Linux（x86_64、arm64）、macOS arm64 或 Windows x86_64 上的 CPython 3.12+。如果还使用内置的 Chat Completions 提供方，请加上 `chat`。
+## 使用现有的 OAuth 签发方
 
-```sh
-# 安装 Rust 后，在仓库根目录运行
-python -m pip install './sdk/python[mcp]'
-```
+签发方的验证器必须验证签名或进行令牌内省，检查签发方、有效期和声明，并返回**实际的**资源和权限范围。如果令牌缺少受众信息，切勿自行填入预期受众。MCP SDK 会检查资源和所需的权限范围。将已验证的身份映射到应用中的当前权限。不要将令牌放入工具参数、线程数据或模型输入中。请保持宿主的速率限制处于启用状态。
 
-## 共享权限规则
-
-将该场所与经过身份验证的调用者进行关联。使用当前的会员信息以及认证层提供的凭证范围。这两个值都不是来自模型参数或MCP请求元数据中的内容。
+安装 wheel 包的 MCP 可选依赖。官方 Python SDK 提供中间件和资源元数据。请同时提供该 SDK 的 TokenVerifier 和 AuthSettings。
 
 ```python
-from agent_inside import Agent
+from mcp.server.auth.settings import AuthSettings
 from agent_inside.mcp import create_mcp_server
 
-def tools_for(principal):
-    def tables(guests: int) -> list[str]:
-        """Find tables tonight"""
-        if guests < 1:
-            raise ValueError("Expected at least one guest")
-        return principal.venue.find_tables(guests)
-
-    return [tables] if principal.can_view_tables and "tables.read" in principal.scopes else []
-
-def chat(model, principal):
-    return Agent(model, tools=tools_for(principal))
-
-app = create_mcp_server(
-    "restaurant", allowed_hosts=["booking.example.com"],
-    tools=lambda request: tools_for(request.state.user),
-)
+app = create_mcp_server("venue", version="1", tools=tools,
+    allowed_hosts=["example.org"], context=lambda req: resolve_guest(req.user.access_token.subject),
+    auth=AuthSettings(issuer_url="https://login.example.org/oauth",
+        resource_server_url="https://example.org/mcp", validate_token_resource=True,
+        required_scopes=["booking"]), token_verifier=verifier)
 ```
 
-启用 lifespan 协议运行返回的 ASGI 应用。在 `/mcp` 前接入身份验证中间件。每次请求都要核验凭据，将当前用户、租户、权限和作用域载入 `request.state.user`。调度前拒绝未经身份验证的请求。若为挂载的应用，请在父应用的 lifespan 中运行 `app.router.lifespan_context(app)`。
+只使用一个可信的签发方。若请求访问特定客人的数据却没有用户身份，请拒绝请求。测试 `/.well-known/oauth-protected-resource/mcp` 的发现功能，以及受众无效（401）和权限范围不足（403）的情况。参见 [ASGI 测试](../../test/mcp_change.py)。
 
-## 检查调用者可见的内容
+## 在宿主中审批变更
 
-- `tools(request)` 可同步或异步执行。仅返回已获授权且无副作用的函数。空列表隐藏所有读取操作。列出或调用工具时都会重新解析目录，按名称调用也不例外。
-- 在服务中检查目标场所。读取列表中不得包含写入处理程序。
-- 客户端可以看到文档字符串、参数模式、声明的输出模式和 [公开结果](tools.md#select-public-fields)。请在查询中筛选公开字段。适配器会在调度前拒绝无效输入，并隐藏处理程序的异常详情。
-- 响应包含 JSON 文本和结构化内容。旧版协议将记录保留在顶层，把非对象值包装在 `result` 下。对于 `PublicStock | None`，找不到记录时返回 `{"result": null}`。启用 MCP 前，请检查 [哪些字段可公开](tools.md#validate-a-read-result)。结果大小上限为 1 MiB。
-- 在 `allowed_hosts` 中填写 HTTP 主机名，包括非标准端口。必要时在 `allowed_origins` 中列出可信的浏览器来源。默认每个服务器实例每秒最多调用工具 100 次。在本地配置 `max_calls_per_second`，并在网关执行分布式配额限制。
-
-## 提供变更操作
-
-复用聊天中的[智能体和预览](tools.md#preview-a-change)。此服务器要求中间件验证请求身份并提供可信的操作 ID、日志和请求范围内的服务。
+复用聊天中的[预订工具](drafts.md#from-a-question-to-a-confirmed-change)。与负责恢复变更的智能体共用同一套工具、存储和契约版本。这里由宿主获取[审批决定](../concepts/approval.md)。
 
 ```python
-from agent_inside.mcp import create_mcp_server
+async def approve(*, thread_id, action_id, interrupt, context):
+    return await confirm_in_app(context, thread_id, action_id, interrupt)
 
-def booking_server(agent):
-    def operation(request, name, args):
-        ctx = request.state.booking
-        return ctx.operation_id, ctx.journal
-
-    return create_mcp_server(
-        "booking", tools=agent, allowed_hosts=["booking.example.com"],
-        context=lambda request: request.state.booking, operation=operation,
-    )
+options = dict(tools=booking_tools, storage=storage, version="booking-v1")
+app = create_mcp_server("venue", **options,
+    approve=approve, context=authenticated_guest, allowed_hosts=["example.org"])
 ```
 
-返回列表的请求解析器公开读取工具和草稿。将估价注册为单独的读取工具。MCP 不提供聊天的自动预览。没有 `operation` 解析器时，适配器会隐藏写入操作。只有带版本的操作才符合条件。直接调用会跳过模型推理。解析器必须将稳定的业务 ID 和持久化日志绑定到已验证的租户、用户和目标操作。重试时复用它们，绝不能从模型参数推断身份。待处理操作应继续使用原来的传输方式。使用相同 ID 发起不同调用会导致冲突。
+恢复时，使用同一位获授权所有者的身份调用 `await Agent(**options).thread(id=thread_id).restore(context=context)`。MCP 服务器版本也用于标识已存储的契约。版本不同会返回 `thread_conflict`。切换前请使用原版本处理完尚未完成的操作。
 
-收到 `confirmation_required` 时，在应用中审核待处理的私有记录。支持表单信息收集的客户端可以请求重新检查，但其响应不能授予批准。其他客户端可以用相同参数再次调用。应用必须以原子方式核验并领取[完全匹配的批准记录](confirmation.md#resume-the-operation)。MCP 仅传递状态。如果响应丢失，服务器会尝试核对回执，后续调用可以继续核对。遇到 `outcome_unknown` 时，保留原 ID 并检查业务记录，切勿再次写入。遇到 `thread_conflict` 时，停止操作并检查绑定关系。确认 `not_executed` 后需要发起新操作。
+宿主必须在等待前记录线程 ID，在可信界面中显示完整方案，并用布尔值返回这位已验证身份的用户对该方案的决定。切勿接受 MCP 参数中的审批标志。该流程不会运行模型。拒绝后会返回拒绝回执。批准变更后，系统会重新检查权限、修订版本、条款和有效期，并在调度前保存操作认领记录。只有状态和公开回执文本会通过 MCP 传输。
 
-## 资源和提示词
+发生错误或断开连接时，**不要再次发起 tools/call**。请使用[宿主的智能体](drafts.md#from-a-question-to-a-confirmed-change)重新打开已记录的线程。新的 MCP 调用会创建另一份方案。请先[核实原回执](../concepts/recovery.md)。任何 MCP 客户端响应，包括仅通过 elicitation 收集的回复，都不能作为与身份绑定的审批。确认与恢复由宿主负责。
 
-将 `title`、`description`、`website_url`、`icons` 和 `instructions` 传给 `create_mcp_server`，提供服务器信息。工具可以使用 `tool_metadata={"tables": {"title": "Table availability"}}`。可见工具只能附加 `title`、`icons` 和 `_meta`。
+## 向现有服务器添加工具
 
-对 `on_list_resources`、`on_list_resource_templates`、`on_read_resource`、`on_list_prompts`、`on_get_prompt` 和 `on_completion` 复用已安装的 MCP SDK 的异步回调。每个回调都会收到 SDK 请求上下文和参数。请在每个回调中检查已验证的主体，包括直接读取和提示词请求。工具授权不包含资源或提示词访问权限。
+请先注册工具，再连接传输层。宿主负责身份验证、速率限制、来源检查，以及资源和提示词的管理。
+
+从 `agent_inside.mcp` 导入 `register_tools`。在底层 SDK Server 上调用 `register_tools(server, tools=tools, context=resolve_guest)`。回调会接收请求，使用本地传输时可能没有请求。适配器会接管两个工具处理程序，若服务器已经在处理工具请求，则拒绝注册。对于变更操作，请像上文一样提供 `storage` 和 `approve`，并将服务器版本设为契约版本。
+
+参见[注册测试](../../test/mcp_read.py)。
+
+对于带有 `x-mcp-header` 参数的工具，请不要设置 `Server.get_tool_input_schema`。MCP SDK 会根据调用者可见的工具检查请求。自定义查询会覆盖这项检查。

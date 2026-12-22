@@ -1,6 +1,6 @@
 ---
 title: "迁移"
-sourceRevision: "d5f4d0a3196803f3057c862350ae8d0b5acf77b990b5d6066956955c413633c0"
+sourceRevision: "114394e9680bdc2d72fbf09215088d01f292dcb7b26debd1ed304b7802d028e9"
 ---
 # 迁移指南
 
@@ -12,10 +12,10 @@ Android 现使用 Google Mobile Ads Next-Gen 1.7.0。构建前，请移除将 `m
 
 ## Capacitor 9
 
-对于 Capacitor 9 应用，请安装 AdMob 9.1.0，然后同步原生项目。
+对于 Capacitor 9 应用，请安装 AdMob 9.1.2，然后同步原生项目。
 
 ```sh
-npm install --save-exact @capacitor-community/admob@9.1.0
+npm install --save-exact @capacitor-community/admob@9.1.2
 npx cap sync
 ```
 
@@ -23,7 +23,7 @@ npx cap sync
 
 目前，Android 系统使用的是 Google Mobile Ads Next-Gen 1.7.0 版本，要求使用 API 26 或更高版本。请从应用中移除旧的`com.google.android.gms:play-services-ads`依赖项，并确认你的应用是否支持 Next-Gen 功能。Next-Gen SDK 不支持全局静音或音量控制功能。该插件的 Android 版本相关功能可以通过直接修改播放设置来实现效果，而 iOS 则使用的是 Google Mobile Ads 13.13.0 版本。
 
-AdMob 9.1.0 使用 WebView Native UI Engine 1.x 系列中的 1.2.1 或更高版本。Engine 1.2.0 声明支持 Capacitor 9。如果你在测试 `9.0.0-0` 时，曾为 Engine 的对等依赖 `@capacitor/core` 添加 npm `overrides` 条目，请在升级时移除该条目。使用 CocoaPods 时，请按[本地 Engine pod 配置说明](/docs/configuration#cocoapods)进行配置。
+AdMob 9.1.2 使用 WebView Native UI Engine 1.x 系列中的 1.2.3 或更高版本。Engine 1.2.0 声明支持 Capacitor 9。如果你在测试 `9.0.0-0` 时，曾为 Engine 的对等依赖 `@capacitor/core` 添加 npm `overrides` 条目，请在升级时移除该条目。使用 CocoaPods 时，请按[本地 Engine pod 配置说明](/docs/configuration#cocoapods)进行配置。
 
 ## 8.2.0 的变化
 

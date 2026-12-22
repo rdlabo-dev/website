@@ -4,7 +4,7 @@ code: []
 scrollActiveLine: []
 ---
 
-`@capacitor-community/stripe` v9.0.2 の公開 API メタデータから生成したリファレンスです。プラットフォームの制限、継承されるオプションフィールド、結果リスナーのライフサイクル、サーバーの責務は各メソッドページで説明しています。
+`@capacitor-community/stripe` v9.0.4 の公開 API メタデータから生成したリファレンスです。プラットフォームの制限、継承されるオプションフィールド、結果リスナーのライフサイクル、サーバーの責務は各メソッドページで説明しています。
 
 エクスポートされる `EmbeddedPaymentElement.create()` と、マウント後の `confirm()` および `destroy()` の使い方は [Embedded Payment Element](/docs/embedded-payment-element) を参照してください。
 

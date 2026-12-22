@@ -1,6 +1,6 @@
 ---
 title: "快速入门"
-sourceRevision: "dc6c26330466b427caafd43c78d4b2516b5da26cca5fbfc79d823fcd0ed00e40"
+sourceRevision: "04d4642924d859ae123ac5201862684089bcc1ecaf006c285bdda6ff0a9508e0"
 ---
 <!-- rdlabo-docs-omit -->
 <p align="center"><br><img src="https://user-images.githubusercontent.com/236501/85893648-1c92e880-b7a8-11ea-926d-95355b8175c7.png" width="128" height="128" /></p>
@@ -41,7 +41,7 @@ sourceRevision: "dc6c26330466b427caafd43c78d4b2516b5da26cca5fbfc79d823fcd0ed00e4
 
 ## 演示
 
-[演示代码。](https://github.com/capacitor-community/admob/tree/v9.1.0/demo)
+[演示代码。](https://github.com/capacitor-community/admob/tree/v9.1.2/demo)
 
 ### 屏幕截图
 
@@ -71,10 +71,10 @@ sourceRevision: "dc6c26330466b427caafd43c78d4b2516b5da26cca5fbfc79d823fcd0ed00e4
 
 此插件已包含 Google Mobile Ads SDK。安装软件包后，在 AndroidManifest 或 Info.plist 中添加 AdMob **应用 ID**。Google 的 [Android](https://developers.google.com/admob/android/quick-start) 和 [iOS](https://developers.google.com/admob/ios/quick-start) 入门指南介绍了应用 ID 和 SKAdNetwork 标识符（Apple 用于广告转化的标识符）。不要重复添加 Mobile Ads 依赖。
 
-AdMob 9.1.0 适用于 Capacitor 9，要求 iOS 16 或更高版本、Android API 级别 26 或更高版本。
+AdMob 9.1.2 适用于 Capacitor 9，要求 iOS 16 或更高版本、Android API 级别 26 或更高版本。
 
 ```bash
-npm install --save-exact @capacitor-community/admob@9.1.0
+npm install --save-exact @capacitor-community/admob@9.1.2
 npx cap sync
 ```
 
@@ -82,7 +82,7 @@ Capacitor 8 应用应使用 v8 插件：运行 `npm install @capacitor-community
 
 ### Google Mobile Ads SDK 版本
 
-AdMob 9.1.0 在 Android 上使用 Google Mobile Ads Next-Gen **1.7.0**，在 iOS 上使用 Google Mobile Ads **13.13.0**（Swift Package Manager 和 CocoaPods）。有关固定这些版本的原因，请参阅[迁移指南](/docs/migration)。
+AdMob 9.1.2 在 Android 上使用 Google Mobile Ads Next-Gen **1.7.0**，在 iOS 上使用 Google Mobile Ads **13.13.0**（Swift Package Manager 和 CocoaPods）。有关固定这些版本的原因，请参阅[迁移指南](/docs/migration)。
 
 ### Android 配置
 

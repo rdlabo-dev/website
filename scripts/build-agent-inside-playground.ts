@@ -29,9 +29,29 @@ async function main() {
     execFileSync('tar', ['-xz', '--strip-components=1', '-C', root], {
       input: Buffer.from(await archive.arrayBuffer()),
     });
-    await buildAgentInsideReference(root, 'dist/docs/browser');
-    npm(root, 'ci', '--no-audit', '--no-fund');
-    npm(root, 'run', 'build');
+    // 0.3 removed the generated reference tree. Keep the published 0.2 URLs as an archive.
+    const legacy = await fetch(
+      'https://codeload.github.com/rdlabo-dev/agent-inside/tar.gz/fae175c3bca73418ea6a757f9bd021fcb621dbc8',
+    );
+    if (!legacy.ok) throw Error('Reference download failed: ' + legacy.status);
+    const archiveRoot = await mkdtemp(join(root, 'archive-'));
+    execFileSync('tar', ['-xz', '--strip-components=1', '-C', archiveRoot], {
+      input: Buffer.from(await legacy.arrayBuffer()),
+    });
+    await buildAgentInsideReference(archiveRoot, 'dist/docs/browser');
+    // Use the release binaries, including the Rust runtime, for the two local file dependencies.
+    for (const name of ['core', 'mcp']) {
+      const installed = join('node_modules/@agent-inside', name);
+      const sdk = join(root, 'sdk/typescript', name);
+      const version = async (path: string) =>
+        JSON.parse(await readFile(join(path, 'package.json'), 'utf8')).version;
+      if ((await version(installed)) !== (await version(sdk)))
+        throw Error('SDK version mismatch: ' + name);
+      await cp(join(installed, 'dist'), join(sdk, 'dist'), { recursive: true });
+    }
+    for (const file of ['turn.js', 'turn_bg.wasm']) {
+      await cp(join(root, 'sdk/typescript/core/dist', file), join(app, 'python', file));
+    }
     npm(app, 'ci', '--no-audit', '--no-fund');
     const languages = await Promise.all(
       PUBLISHED_DOCS_LOCALES.map(async ({ code, name }) => ({
@@ -94,11 +114,11 @@ async function main() {
       'pyodide/pyodide.asm.wasm',
       'python/worker.js',
       'agent_inside/__init__.py',
-      'agent_inside/_schema.py',
-      'agent_inside/_contracts.py',
-      'agent_inside/_utils.py',
-      'agent_inside/_tools.py',
-      'agent_inside/_mcp_tools.py',
+      'agent_inside/_agent.py',
+      'agent_inside/_types.py',
+      'agent_inside/_tool.py',
+      'agent_inside/_callbacks.py',
+      'agent_inside/_limits.py',
     ])
       await access(join(dist, asset));
     await cp(dist, 'dist/docs/browser/projects/agent-inside/playground', { recursive: true });

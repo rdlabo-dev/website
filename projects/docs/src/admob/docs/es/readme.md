@@ -1,6 +1,6 @@
 ---
 title: "Primeros pasos"
-sourceRevision: "dc6c26330466b427caafd43c78d4b2516b5da26cca5fbfc79d823fcd0ed00e40"
+sourceRevision: "04d4642924d859ae123ac5201862684089bcc1ecaf006c285bdda6ff0a9508e0"
 ---
 <!-- rdlabo-docs-omit -->
 <p align="center"><br><img src="https://user-images.githubusercontent.com/236501/85893648-1c92e880-b7a8-11ea-926d-95355b8175c7.png" width="128" height="128" /></p>
@@ -41,7 +41,7 @@ Creado con [contributors-img](https://contrib.rocks).
 
 ## Demostración
 
-[Código de la demostración.](https://github.com/capacitor-community/admob/tree/v9.1.0/demo)
+[Código de la demostración.](https://github.com/capacitor-community/admob/tree/v9.1.2/demo)
 
 ### Capturas de pantalla
 
@@ -71,10 +71,10 @@ Plugin de la comunidad de Capacitor para integrar AdMob de forma nativa. Utiliza
 
 El plugin ya incluye Google Mobile Ads SDK. Instala el paquete y añade el ID de tu **aplicación** de AdMob en AndroidManifest o Info.plist. Las guías de inicio de Google para [Android](https://developers.google.com/admob/android/quick-start) e [iOS](https://developers.google.com/admob/ios/quick-start) explican los ID de aplicación y los identificadores SKAdNetwork que usa Apple para medir conversiones publicitarias. No añadas una segunda dependencia de Mobile Ads.
 
-AdMob 9.1.0 es compatible con Capacitor 9, iOS 16 o posterior y Android a partir del nivel de API 26.
+AdMob 9.1.2 es compatible con Capacitor 9, iOS 16 o posterior y Android a partir del nivel de API 26.
 
 ```bash
-npm install --save-exact @capacitor-community/admob@9.1.0
+npm install --save-exact @capacitor-community/admob@9.1.2
 npx cap sync
 ```
 
@@ -82,7 +82,7 @@ Si tu aplicación usa Capacitor 8, instala la versión 8 del plugin con `npm ins
 
 ### Versiones del SDK de Google Mobile Ads
 
-AdMob 9.1.0 utiliza Google Mobile Ads Next-Gen **1.7.0** en Android y Google Mobile Ads **13.13.0** en iOS (con Swift Package Manager y CocoaPods). Consulta la [guía de migración](/docs/migration) para saber por qué se fijan estas versiones.
+AdMob 9.1.2 utiliza Google Mobile Ads Next-Gen **1.7.0** en Android y Google Mobile Ads **13.13.0** en iOS (con Swift Package Manager y CocoaPods). Consulta la [guía de migración](/docs/migration) para saber por qué se fijan estas versiones.
 
 ### Configuración de Android
 

@@ -1,6 +1,6 @@
 ---
 title: "Migration"
-sourceRevision: "d5f4d0a3196803f3057c862350ae8d0b5acf77b990b5d6066956955c413633c0"
+sourceRevision: "114394e9680bdc2d72fbf09215088d01f292dcb7b26debd1ed304b7802d028e9"
 headingAliases:
   "versions-du-sdk-google-mobile-ads-dans-la-v8": "versions-du-google-mobile-ads-sdk-dans-la-v8"
 ---
@@ -14,10 +14,10 @@ Par défaut, le plugin désactive la collecte automatique de la position approxi
 
 ## Capacitor 9
 
-Pour une application Capacitor 9, installez AdMob 9.1.0 et synchronisez les projets natifs.
+Pour une application Capacitor 9, installez AdMob 9.1.2 et synchronisez les projets natifs.
 
 ```sh
-npm install --save-exact @capacitor-community/admob@9.1.0
+npm install --save-exact @capacitor-community/admob@9.1.2
 npx cap sync
 ```
 
@@ -25,7 +25,7 @@ Si votre application reste sur Capacitor 8, installez le plugin v8 avec `npm ins
 
 Android utilise désormais Google Mobile Ads Next-Gen 1.7.0 et exige le niveau d’API 26 ou ultérieur. Supprimez l’ancienne dépendance `com.google.android.gms:play-services-ads` de votre application et vérifiez la compatibilité des adaptateurs de médiation avec Next-Gen. Ce SDK ne propose aucun réglage global du volume ou de la coupure du son. Sur Android, les promesses des méthodes correspondantes du plugin se résolvent sans modifier la lecture. iOS utilise Google Mobile Ads 13.13.0.
 
-AdMob 9.1.0 utilise WebView Native UI Engine 1.x à partir de la version 1.2.1. Engine 1.2.0 déclare sa compatibilité avec Capacitor 9. Si vous avez ajouté une entrée npm `overrides` pour la dépendance pair `@capacitor/core` d’Engine afin de tester `9.0.0-0`, supprimez-la lors de la mise à niveau. Avec CocoaPods, suivez les instructions de [configuration du pod Engine local](/docs/configuration#cocoapods).
+AdMob 9.1.2 utilise WebView Native UI Engine 1.x à partir de la version 1.2.3. Engine 1.2.0 déclare sa compatibilité avec Capacitor 9. Si vous avez ajouté une entrée npm `overrides` pour la dépendance pair `@capacitor/core` d’Engine afin de tester `9.0.0-0`, supprimez-la lors de la mise à niveau. Avec CocoaPods, suivez les instructions de [configuration du pod Engine local](/docs/configuration#cocoapods).
 
 ## Changements dans la version 8.2.0
 

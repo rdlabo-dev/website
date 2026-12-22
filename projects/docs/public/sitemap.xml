@@ -56,855 +56,363 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/getting-started</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/getting-started</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/getting-started</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/getting-started</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/getting-started</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/getting-started</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/developer-guide</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/developer-guide</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/developer-guide</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/developer-guide</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/developer-guide</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/developer-guide</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/sdk-differences</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/tools</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/sdk-differences</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/tools</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/sdk-differences</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/tools</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/sdk-differences</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/tools</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/sdk-differences</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/tools</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/sdk-differences</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/tools</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/architecture</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/agent-loop</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/architecture</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/agent-loop</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/architecture</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/agent-loop</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/architecture</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/agent-loop</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/architecture</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/agent-loop</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/architecture</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/agent-loop</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/tool-contract</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/approval</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/tool-contract</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/approval</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/tool-contract</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/approval</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/tool-contract</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/approval</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/tool-contract</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/approval</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/tool-contract</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/approval</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-tools</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/recovery</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-tools</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/recovery</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-tools</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/recovery</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-tools</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/recovery</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-tools</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/recovery</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-tools</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/recovery</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-providers</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-providers</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-providers</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-providers</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-providers</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-providers</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-providers-chat-completions</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-providers-chat-completions</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-providers-chat-completions</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-providers-chat-completions</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-providers-chat-completions</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-providers-chat-completions</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-providers-cloudflare</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-providers-cloudflare</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-providers-cloudflare</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-providers-cloudflare</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-providers-cloudflare</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-providers-cloudflare</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-providers-openrouter</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-providers-openrouter</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-providers-openrouter</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-providers-openrouter</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-providers-openrouter</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-providers-openrouter</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-providers-vercel</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-providers-vercel</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-providers-vercel</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-providers-vercel</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-providers-vercel</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-providers-vercel</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-examples</loc>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-examples</loc>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-examples</loc>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-examples</loc>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-examples</loc>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-examples</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-client-input</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-client-input</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-client-input</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-client-input</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-client-input</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-client-input</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-context</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-context</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-context</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-context</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-context</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-context</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-structured</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-structured</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-structured</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-structured</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-structured</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-structured</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-http</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-http</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-http</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-http</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-http</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-http</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-execution</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-execution</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-execution</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-execution</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-execution</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-execution</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-invocation</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-invocation</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-invocation</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-invocation</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-invocation</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-invocation</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-store-recipes</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-store-recipes</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-store-recipes</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-store-recipes</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-store-recipes</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-store-recipes</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-usage</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-usage</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-usage</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-usage</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-usage</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-usage</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-tool-migration</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-tool-migration</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-tool-migration</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-tool-migration</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-tool-migration</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-tool-migration</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-screen</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-screen</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-screen</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-screen</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-screen</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-screen</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-headless-ui</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-headless-ui</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-headless-ui</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-headless-ui</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-headless-ui</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-headless-ui</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-restaurant</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-restaurant</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-restaurant</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-restaurant</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-restaurant</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-restaurant</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-tools</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-tools</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-tools</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-tools</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-tools</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-tools</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-providers</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-providers</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-providers</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-providers</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-providers</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-providers</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-models</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-mcp</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-conversations</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-drafts</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-confirmation</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-examples</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-examples</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-examples</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-examples</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-examples</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-examples</loc>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-api</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-migration</loc>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/cf-workers-native</loc>
@@ -3173,27 +2681,27 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/vanilla-js</loc>
@@ -3241,27 +2749,27 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/react</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/react</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe/docs/react</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/react</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/react</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/react</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/learn/event-listeners</loc>
@@ -3287,51 +2795,51 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/server-integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/server-integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe/docs/server-integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/server-integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/server-integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/server-integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/initialize</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/initialize</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe/docs/initialize</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/initialize</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/initialize</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/initialize</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/payment-sheet</loc>
@@ -3379,27 +2887,27 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/embedded-payment-element</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/embedded-payment-element</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe/docs/embedded-payment-element</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/embedded-payment-element</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/embedded-payment-element</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/embedded-payment-element</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/apple-pay</loc>
@@ -3447,27 +2955,27 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-billing</loc>
@@ -3489,51 +2997,51 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-billing/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe-billing/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe-billing/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-billing/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-billing/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-billing/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-billing/docs/integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe-billing/docs/integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe-billing/docs/integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-billing/docs/integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-billing/docs/integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-billing/docs/integration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-billing/docs/api</loc>
@@ -3577,27 +3085,27 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-identity/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe-identity/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe-identity/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-identity/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-identity/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-identity/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-identity/docs/identity-verification-sheet</loc>
@@ -3624,27 +3132,27 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-identity/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe-identity/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe-identity/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-identity/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-identity/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-identity/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal</loc>
@@ -3666,27 +3174,27 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe-terminal/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe-terminal/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-terminal/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-terminal/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-terminal/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/collect-a-payment</loc>
@@ -3735,51 +3243,51 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-terminal/docs/tap-to-pay</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-stripe-terminal/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-stripe-terminal/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-stripe-terminal/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-stripe-terminal/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-stripe-terminal/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob</loc>
@@ -3801,51 +3309,51 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-admob/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-admob/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/readme</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-admob/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-admob/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/configuration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/consent</loc>
@@ -4027,51 +3535,51 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/migration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-admob/docs/migration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-admob/docs/migration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob/docs/migration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/migration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/migration</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-admob/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/capacitor-admob/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/capacitor-admob/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/capacitor-admob/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/capacitor-admob/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/capacitor-admob/docs/api</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-22</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/capacitor-facebook-login</loc>

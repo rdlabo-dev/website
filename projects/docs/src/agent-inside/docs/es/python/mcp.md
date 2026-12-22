@@ -1,77 +1,54 @@
 ---
-title: Compartir herramientas entre el chat y MCP
-sourceRevision: e150dd932d2772ad536893ef4b0e915d78320ebd8e24e436a09f2d46cc5bdd0a
+title: "Proteger una herramienta y solicitar un cambio"
+sourceRevision: f74dca4c5798c18cf86ba3f10d3c8b8552c9485c5e0f042198eaaba10032fcd9
 ---
 
-Permite que un asistente externo consulte la disponibilidad con la misma función de Python que usa el chat de la aplicación. El asistente aporta el modelo. El servidor utiliza el [SDK oficial de Python](https://github.com/modelcontextprotocol/python-sdk) para ofrecer Streamable HTTP sin estado. Para realizar cambios, [ofrece una acción versionada](#offer-a-change). La aplicación controla la [aprobación y la confirmación de la transacción](confirmation.md).
+Empieza con el [servidor de solo lectura](README.md#expose-the-same-lookup-over-mcp). Pasa contexto fiable del host en cada llamada. Si tu aplicación ya verifica a los solicitantes, pasa ese contexto directamente y omite la configuración de OAuth.
 
-Usa CPython 3.12 o superior en Linux (x86_64, arm64), macOS arm64 o Windows x86_64. Incluye `chat` si también usas el proveedor integrado de Chat Completions.
+## Usar un emisor OAuth existente
 
-```sh
-# Desde la raíz del repositorio con Rust instalado
-python -m pip install './sdk/python[mcp]'
-```
+El verificador del emisor debe validar la firma o introspección, el emisor, la caducidad y las declaraciones, y devolver el recurso y los ámbitos **reales**. Nunca añadas la audiencia esperada a un token que no la indique. El SDK de MCP comprueba el recurso y los ámbitos necesarios. Asocia la identidad verificada a los permisos vigentes de la aplicación. Excluye los tokens de argumentos de herramientas, datos del hilo y entradas del modelo. Mantén activo el límite de frecuencia del host.
 
-## Compartir una regla de permisos
-
-Vincula el restaurante al solicitante autenticado. Obtén la pertenencia actual al grupo y los ámbitos de la credencial de la capa de autenticación. Ningún valor procede de los argumentos del modelo ni de los metadatos de la solicitud MCP.
+Usa el extra MCP del paquete wheel. El SDK oficial de Python proporciona middleware y metadatos de recursos. Pasa juntos su TokenVerifier y AuthSettings.
 
 ```python
-from agent_inside import Agent
+from mcp.server.auth.settings import AuthSettings
 from agent_inside.mcp import create_mcp_server
 
-def tools_for(principal):
-    def tables(guests: int) -> list[str]:
-        """Find tables tonight"""
-        if guests < 1:
-            raise ValueError("Expected at least one guest")
-        return principal.venue.find_tables(guests)
-
-    return [tables] if principal.can_view_tables and "tables.read" in principal.scopes else []
-
-def chat(model, principal):
-    return Agent(model, tools=tools_for(principal))
-
-app = create_mcp_server(
-    "restaurant", allowed_hosts=["booking.example.com"],
-    tools=lambda request: tools_for(request.state.user),
-)
+app = create_mcp_server("venue", version="1", tools=tools,
+    allowed_hosts=["example.org"], context=lambda req: resolve_guest(req.user.access_token.subject),
+    auth=AuthSettings(issuer_url="https://login.example.org/oauth",
+        resource_server_url="https://example.org/mcp", validate_token_resource=True,
+        required_scopes=["booking"]), token_verifier=verifier)
 ```
 
-Ejecuta la aplicación ASGI devuelta con el protocolo de ciclo de vida activado. Protege `/mcp` con tu middleware de autenticación. En cada solicitud, verifica las credenciales y carga el usuario actual, el inquilino, los permisos y los ámbitos en `request.state.user`. Rechaza las solicitudes sin autenticar antes de enviarlas al controlador. En una aplicación montada, ejecuta `app.router.lifespan_context(app)` en el ciclo de vida de la aplicación principal.
+Usa un único emisor de confianza y deniega el acceso específico del cliente si falta la identidad del usuario. Prueba el descubrimiento en `/.well-known/oauth-protected-resource/mcp`, una audiencia no válida (401) y un ámbito insuficiente (403). Consulta las [pruebas ASGI](../../test/mcp_change.py).
 
-## Comprobar qué puede ver quien llama
+## Aprobar un cambio en el host
 
-- `tools(request)` puede ser síncrona o asíncrona. Devuelve únicamente funciones autorizadas sin efectos secundarios. Una lista vacía oculta todas las lecturas. Tanto al enumerar como al invocar herramientas se vuelve a resolver el catálogo, incluso en llamadas por nombre.
-- Verifica el restaurante de destino en el servicio. Excluye los controladores de escritura de la lista de lecturas.
-- El cliente ve las cadenas de documentación, los esquemas de parámetros, los esquemas de salida declarados y el [resultado público](tools.md#select-public-fields). Selecciona los campos públicos en la consulta. El adaptador rechaza las entradas no válidas antes de invocar el controlador y mantiene en privado los detalles de sus excepciones.
-- Las respuestas incluyen texto JSON y contenido estructurado. Las versiones anteriores del protocolo mantienen los registros en el nivel superior y encapsulan los valores que no son objetos bajo `result`. Con `PublicStock | None`, si falta un registro se devuelve `{"result": null}`. Comprueba [qué campos son públicos](tools.md#validate-a-read-result) antes de activar MCP. Los resultados tienen un límite de 1 MiB.
-- Especifica en `allowed_hosts` los nombres de host HTTP con los puertos no estándar incluidos. Si es necesario, indica los orígenes de navegador de confianza en `allowed_origins`. El límite predeterminado es de 100 llamadas a herramientas por segundo y por instancia del servidor. Configura `max_calls_per_second` localmente y aplica cuotas distribuidas en la puerta de enlace.
-
-## Ofrecer un cambio
-
-Usa el mismo [agente y la misma vista previa](tools.md#preview-a-change) que en el chat. El servidor espera que el middleware autentique la solicitud y proporcione un identificador de operación de confianza, un diario y servicios específicos de la solicitud.
+Usa las [herramientas de reservas](drafts.md#from-a-question-to-a-confirmed-change) del chat. Comparte herramientas, almacenamiento y versión del contrato con el agente que recupera cambios. Aquí el host obtiene la [aprobación](../concepts/approval.md).
 
 ```python
-from agent_inside.mcp import create_mcp_server
+async def approve(*, thread_id, action_id, interrupt, context):
+    return await confirm_in_app(context, thread_id, action_id, interrupt)
 
-def booking_server(agent):
-    def operation(request, name, args):
-        ctx = request.state.booking
-        return ctx.operation_id, ctx.journal
-
-    return create_mcp_server(
-        "booking", tools=agent, allowed_hosts=["booking.example.com"],
-        context=lambda request: request.state.booking, operation=operation,
-    )
+options = dict(tools=booking_tools, storage=storage, version="booking-v1")
+app = create_mcp_server("venue", **options,
+    approve=approve, context=authenticated_guest, allowed_hosts=["example.org"])
 ```
 
-Un resolutor de solicitudes que devuelve una lista expone lecturas y borradores. Registra los presupuestos como lectura aparte. Las vistas previas automáticas del chat quedan fuera de MCP. Sin un mecanismo que resuelva `operation`, el adaptador oculta las escrituras. Solo admite acciones versionadas. Una llamada directa omite la inferencia del modelo. El mecanismo de resolución debe vincular un identificador de negocio estable y un diario persistente al inquilino autenticado, al usuario y a la operación prevista. Reutiliza ambos en los reintentos y nunca deduzcas la identidad de los argumentos del modelo. Mantén las operaciones pendientes en el transporte original. Una llamada distinta con el mismo identificador provoca un conflicto.
+Para recuperar, llama a `await Agent(**options).thread(id=thread_id).restore(context=context)` con el mismo propietario autorizado. La versión del servidor MCP también identifica el contrato guardado. Otra versión devuelve `thread_conflict`. Resuelve las operaciones pendientes con la versión original antes de cambiar.
 
-Si recibes `confirmation_required`, revisa el registro privado pendiente en la aplicación. Los clientes que admiten la solicitud de datos mediante formularios pueden pedir otra comprobación. Su respuesta no puede conceder la aprobación. Otros clientes pueden repetir la llamada con los mismos argumentos. La aplicación debe verificar y reclamar de forma atómica la [aprobación exacta](confirmation.md#resume-the-operation). Por MCP solo se transmite el estado. Si se pierde una respuesta, el servidor intenta conciliar el comprobante y una llamada posterior puede reanudar la conciliación. Ante `outcome_unknown`, conserva el identificador original y consulta el registro de negocio. Nunca inicies una segunda escritura. Ante `thread_conflict`, detente y comprueba la vinculación de la operación. Si se confirma `not_executed`, se necesita una operación nueva.
+El host debe guardar el ID del hilo antes de esperar, mostrar la oferta completa en una interfaz fiable y devolver un booleano con la decisión de ese usuario autenticado. Nunca aceptes indicadores de aprobación en argumentos MCP. Aquí no se ejecuta ningún modelo. El rechazo devuelve un comprobante de rechazo. Si se aprueba, se verifican otra vez permisos, revisión, condiciones y caducidad y se registra la toma de control de la operación antes de ejecutarla. Por MCP solo se transmiten estado y texto público del comprobante.
 
-## Recursos y prompts
+Si hay un error o se pierde la conexión, **no envíes otro tools/call**. Vuelve a abrir el hilo registrado con el [agente del host](drafts.md#from-a-question-to-a-confirmed-change). Una nueva llamada MCP crea otra oferta. [Comprueba primero el comprobante original](../concepts/recovery.md). Ninguna respuesta del cliente MCP, incluida la mera solicitud de datos, cuenta como aprobación vinculada a una identidad. El host controla la confirmación y la recuperación.
 
-Pasa `title`, `description`, `website_url`, `icons` e `instructions` a `create_mcp_server` como información del servidor. Para una herramienta, usa `tool_metadata={"tables": {"title": "Table availability"}}`. Solo se permite añadir `title`, `icons` y `_meta` a las herramientas visibles.
+## Añadir herramientas a un servidor existente
 
-Reutiliza las funciones de devolución de llamada asíncronas del SDK de MCP instalado para `on_list_resources`, `on_list_resource_templates`, `on_read_resource`, `on_list_prompts`, `on_get_prompt` y `on_completion`. Cada una recibe el contexto y los parámetros de la solicitud del SDK. Comprueba la identidad autenticada en cada función, incluso en las lecturas directas y las solicitudes de prompts. Los permisos de las herramientas no autorizan el acceso a recursos ni a prompts.
+Registra las herramientas antes de conectar un transporte. El host gestiona autenticación, límites de frecuencia, verificación de origen y cualquier recurso o prompt.
+
+Importa `register_tools` de `agent_inside.mcp`. Llama a `register_tools(server, tools=tools, context=resolve_guest)` en un Server de bajo nivel del SDK. La función recibe la solicitud, que puede faltar en un transporte local. El adaptador asume ambos controladores de herramientas y rechaza servidores que ya gestionen herramientas. Para acciones proporciona `storage` y `approve` como antes y usa la versión del contrato como versión del servidor.
+
+Consulta las [pruebas de registro](../../test/mcp_read.py).
+
+Para herramientas con parámetros `x-mcp-header` deja `Server.get_tool_input_schema` sin definir. El SDK de MCP coteja la solicitud con las herramientas visibles para el solicitante. Una búsqueda personalizada sustituiría esa comprobación.

@@ -6,10 +6,10 @@ iOS または Android アプリで注文内容と支払いボタンを Web 側�
 
 ## インストール
 
-Payment 9.0.2 は、Capacitor 9 に対応した WebView Native UI Engine 1.2.1 を使用します。Android と Swift Package Manager では対応するネイティブ依存関係が自動的に解決されます。CocoaPods で埋め込み決済を使う場合は、対応するローカル Pod もインストールしてください。
+Payment 9.0.4 は、Capacitor 9 に対応した WebView Native UI Engine 1.2.3 を使用します。Android と Swift Package Manager では対応するネイティブ依存関係が自動的に解決されます。CocoaPods で埋め込み決済を使う場合は、対応するローカル Pod もインストールしてください。
 
 ```sh
-npm install --save-exact @webview-native-ui/engine@1.2.1
+npm install --save-exact @webview-native-ui/engine@1.2.3
 ```
 
 Podfile 内の既存のアプリターゲットで、`capacitor_pods` の呼び出しの後に次の行を追加し、`npx cap sync ios` を実行します。プロジェクト構成が標準と異なる場合は、両方のパスを調整してください。
@@ -21,7 +21,7 @@ pod 'CapacitorCommunityStripe/Embedded', :path => '../../node_modules/@capacitor
 
 ## Ionic のオーバーレイ
 
-Ionic アプリで支払い方法の選択欄の上にモーダルやアラートなどを表示する場合は、アプリの依存関係に `@webview-native-ui/engine@1.2.1` を追加します。オーバーレイを初めて表示する前に、アプリの起動時に一度だけオーバーレイの追跡を有効にしてください。
+Ionic アプリで支払い方法の選択欄の上にモーダルやアラートなどを表示する場合は、アプリの依存関係に `@webview-native-ui/engine@1.2.3` を追加します。オーバーレイを初めて表示する前に、アプリの起動時に一度だけオーバーレイの追跡を有効にしてください。
 
 ```ts
 import { enableSupportIonicOverlays } from '@webview-native-ui/engine/ionic';

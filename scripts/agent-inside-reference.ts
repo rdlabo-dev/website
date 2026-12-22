@@ -47,7 +47,7 @@ export async function buildAgentInsideReference(root: string, destination: strin
         href ===
         'https://github.com/rdlabo-dev/agent-inside/blob/main/docs/typescript/providers/openrouter.md'
       ) {
-        link.setAttribute('href', '/projects/agent-inside/docs/typescript-providers-openrouter');
+        link.setAttribute('href', '/projects/agent-inside/docs/typescript-models');
         continue;
       }
       if (/^https:\/\//.test(href)) continue;
@@ -66,7 +66,7 @@ export async function buildAgentInsideReference(root: string, destination: strin
       join(directory, 'index.html'),
       `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${title} · Agent Inside</title>
+<meta name="robots" content="noindex,follow"><title>${title} · Agent Inside 0.2 archive</title>
 <style>
 :root{color-scheme:light dark;font:16px/1.65 system-ui,sans-serif;--line:color-mix(in srgb,currentColor 16%,transparent)}
 body{max-width:64rem;margin:auto;padding:1.5rem clamp(1rem,5vw,4rem) 5rem;overflow-wrap:anywhere}
@@ -78,7 +78,7 @@ code,pre{font: .94em/1.6 ui-monospace,monospace;background:color-mix(in srgb,cur
 pre{padding:1rem;overflow:auto}pre code{background:none}table{display:block;overflow:auto;border-collapse:collapse}
 td,th{padding:.5rem;text-align:left;border:1px solid var(--line)}:target{scroll-margin-top:1rem;background:color-mix(in srgb,#599aff 18%,transparent)}
 </style></head><body>
-<nav><a href="/projects/agent-inside/docs/${sdk}-api">Agent Inside · Guide</a><a href="${base}/typescript">TypeScript API</a><a href="${base}/python">Python API</a></nav>
+<p>Agent Inside 0.2 archive · <a href="/projects/agent-inside/docs/${sdk}-migration">Upgrade to 0.3</a></p><nav><a href="/projects/agent-inside/docs/${sdk}">Agent Inside · Guide</a><a href="${base}/typescript">TypeScript API</a><a href="${base}/python">Python API</a></nav>
 <main>${doc.body.innerHTML}</main></body></html>`,
     );
     doc.defaultView?.close();

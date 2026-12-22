@@ -2,11 +2,11 @@
 title: "Tap to Pay"
 code: ["tap-to-pay/tap-to-pay.ts.md"]
 scrollActiveLine: [{"id":"","activeLine":{"tap-to-pay.ts":[1,1]}},{"id":"requisitos-previos-de-la-plataforma","activeLine":{"tap-to-pay.ts":[1,1]}},{"id":"pasos-de-configuración","activeLine":{"tap-to-pay.ts":[8,11]}},{"id":"comprueba-la-vinculación-de-la-cuenta","activeLine":{"tap-to-pay.ts":[11,16]}},{"id":"configuración-de-la-experiencia-de-usuario","activeLine":{"tap-to-pay.ts":[16,23]}},{"id":"busca-y-conecta","activeLine":{"tap-to-pay.ts":[23,36]}},{"id":"limitaciones","activeLine":{"tap-to-pay.ts":[1,1]}}]
-sourceRevision: "b69d016b55dcf9e851a15e91ae6f1f8245d406436ebf7ca5b02137c9193d56fd"
+sourceRevision: "c9f33d92843bb50c32101ccc1e4cc85d9c9e86ba0e5de05951779a3e1e1f5ea2"
 ---
 Tap to Pay permite realizar pagos sin contacto, utilizando un teléfono o tableta compatible, sin necesidad de utilizar un lector de tarjetas separado. Para utilizar esta función, se debe activar `TerminalConnectTypes.TapToPay` después de configurar la conexión [adecuadamente](https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/configuration), y asegurarse de que el [token de conexión](https://docs.rdlabo.dev/projects/capacitor-stripe-terminal/docs/collect-a-payment) funcione correctamente.
 
-La demo oficial incluye ejemplos de Tap to Pay, Internet y Bluetooth en [demo/angular](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/angular).
+La demo oficial incluye ejemplos de Tap to Pay, Internet y Bluetooth en [demo/angular](https://github.com/capacitor-community/stripe/tree/v9.0.4/demo/angular).
 
 ## Requisitos previos de la plataforma
 

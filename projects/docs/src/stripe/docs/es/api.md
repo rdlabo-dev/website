@@ -2,9 +2,9 @@
 title: "API"
 code: []
 scrollActiveLine: []
-sourceRevision: "ab1994a27ee24f8dc7de701692b45620cf0fe7d0fc9251b9244f9defa2120121"
+sourceRevision: "6d519ea66ba9dfff072511bef36c43f4dfa9e6b06abba790be3888c2d213d981"
 ---
-Referencia generada a partir de los metadatos públicos de la API de `@capacitor-community/stripe` v9.0.2. Las páginas de cada método explican las limitaciones por plataforma, los campos de opciones heredados, el ciclo de vida de los listeners de resultados y las responsabilidades del servidor.
+Referencia generada a partir de los metadatos públicos de la API de `@capacitor-community/stripe` v9.0.4. Las páginas de cada método explican las limitaciones por plataforma, los campos de opciones heredados, el ciclo de vida de los listeners de resultados y las responsabilidades del servidor.
 
 Consulta [Embedded Payment Element](/docs/embedded-payment-element) para usar la función exportada `EmbeddedPaymentElement.create()` y los métodos `confirm()` y `destroy()` del elemento montado.
 

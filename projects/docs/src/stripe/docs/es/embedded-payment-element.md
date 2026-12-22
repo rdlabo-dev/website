@@ -1,6 +1,6 @@
 ---
 title: "Embedded Payment Element"
-sourceRevision: "7f03cb35fe01450debc4e35a2b837e419a36c735f0cfedd4eba4d760d13965d3"
+sourceRevision: "fffdb690da07bf25b7a6a6f5d236db7e356a25e4465e0fa6fcdc78909bfc98c2"
 ---
 
 # Integrar los métodos de pago en la pantalla del pedido
@@ -9,10 +9,10 @@ Usa el Embedded Payment Element nativo de Stripe en iOS o Android si el resumen 
 
 ## Instalación
 
-Payment 9.0.2 utiliza WebView Native UI Engine 1.2.1, compatible con Capacitor 9. Android y Swift Package Manager resuelven automáticamente la dependencia nativa correspondiente. Para integrar el selector con CocoaPods, instala también el pod local correspondiente.
+Payment 9.0.4 utiliza WebView Native UI Engine 1.2.3, compatible con Capacitor 9. Android y Swift Package Manager resuelven automáticamente la dependencia nativa correspondiente. Para integrar el selector con CocoaPods, instala también el pod local correspondiente.
 
 ```sh
-npm install --save-exact @webview-native-ui/engine@1.2.1
+npm install --save-exact @webview-native-ui/engine@1.2.3
 ```
 
 Dentro del target existente de la aplicación en el Podfile, añade estas líneas después de la llamada a `capacitor_pods` y ejecuta `npx cap sync ios`. Ajusta ambas rutas si la estructura de tu proyecto difiere de la habitual.
@@ -24,7 +24,7 @@ pod 'CapacitorCommunityStripe/Embedded', :path => '../../node_modules/@capacitor
 
 ## Superposiciones de Ionic
 
-Si tu aplicación Ionic muestra ventanas modales, alertas u otras superposiciones sobre el selector de métodos de pago, instala `@webview-native-ui/engine@1.2.1` como dependencia de la aplicación. Activa el seguimiento de superposiciones una sola vez al iniciar la aplicación, antes de mostrar la primera.
+Si tu aplicación Ionic muestra ventanas modales, alertas u otras superposiciones sobre el selector de métodos de pago, instala `@webview-native-ui/engine@1.2.3` como dependencia de la aplicación. Activa el seguimiento de superposiciones una sola vez al iniciar la aplicación, antes de mostrar la primera.
 
 ```ts
 import { enableSupportIonicOverlays } from '@webview-native-ui/engine/ionic';

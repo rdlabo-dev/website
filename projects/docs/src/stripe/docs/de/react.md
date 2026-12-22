@@ -2,7 +2,7 @@
 title: "React-Schnellstart"
 code: []
 scrollActiveLine: []
-sourceRevision: "c6ea913f43094edd38932e1daca3ebd97b08617c48a86f696b80741d9d92781f"
+sourceRevision: "1880387bdf077a30f0bfc8472399d4b56ea64ed62d3a7462f6c0261f941604e5"
 ---
 Umschließen Sie die Anwendung mit `CapacitorStripeProvider`. Der Provider ruft `Stripe.initialize` auf, prüft die Verfügbarkeit von Apple Pay und Google Pay und registriert im Web `stripe-pwa-elements`.
 
@@ -59,4 +59,4 @@ Rufen Sie `paymentIntentClientSecret` über Ihr Backend mit Authentifizierung ab
 
 Registrieren Sie Ergebnis-Listener einmal beim Anwendungsstart, nicht innerhalb eines Zahlungs-Schaltflächenhandlers. Siehe [Ereignis-Listener](/docs/learn/event-listeners).
 
-Die offizielle React-Demo befindet sich unter [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/react).
+Die offizielle React-Demo befindet sich unter [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.4/demo/react).

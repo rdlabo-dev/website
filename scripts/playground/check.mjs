@@ -98,7 +98,7 @@ try {
       assert.equal(await page.locator('input[aria-label]').first().inputValue(), 'draft');
       await page.locator('header a').first().click();
       await page.waitForURL(from);
-      await page.goto(guide + '/docs/' + sdk + '-confirmation');
+      await page.goto(guide + '/docs/' + sdk + '-drafts');
       await page.locator('article a[href*="demo=walkthrough"]').first().click();
       const log = page.getByRole('log');
       await log.getByText(/12 red bottles/).waitFor();

@@ -1,12 +1,12 @@
 ---
 title: "Outil · Python"
-sourceRevision: 1d88648045fa1ec446d5bc159e0b027691b6df47dc27105f440fe6a8b805a0cd
+sourceRevision: 5ca63085c6f6c19c4ed1fbd4dfadce82ce72474b3779eea8cdd8e7e2ff4c9a1f
 ---
 
 Un outil de lecture est une fonction que vous pouvez appeler directement. Pour permettre à un autre appelant de l’utiliser, passez cette même fonction à un [agent](agent.md) ou à un [serveur MCP](mcp.md).
 
 ```sh
-python -m pip install agent-inside==0.3.0
+python -m pip install agent-inside
 ```
 
 Le wheel prend en charge CPython standard 3.12+ sous Linux (glibc 2.17+, x86-64 ou arm64), macOS arm64 et Windows x86-64.
@@ -49,6 +49,8 @@ Le nom de la fonction devient le nom de l’outil dans le chat et MCP.
 
 Pour les enregistrements, un [TypedDict](../../test/tools.py) permet d’exposer les créneaux et les tarifs disponibles tout en excluant les notes privées.
 
+Le SDK préserve les contraintes `Annotated`, les validateurs et les sérialiseurs de Pydantic. Les appels directs en Python utilisent les noms des paramètres et renvoient des valeurs Python validées. Les agents et MCP utilisent les alias d’entrée du schéma et reçoivent des résultats sérialisés. Lors de la mise à niveau, vérifiez les annotations existantes, surtout les validateurs ou alias auparavant ignorés. Choisissez des validateurs et des fonctions de création des valeurs par défaut sans effets de bord. La validation peut se répéter à la reprise de l’approbation.
+
 Gardez le paramètre `context` de l’appelant accessible uniquement par mot-clé. Le SDK le fournit séparément des arguments du modèle.
 
 ## Contexte et droits d’accès
@@ -73,7 +75,7 @@ booking(context=context)
 
 ## Actions
 
-Les agents et MCP exigent une approbation pour les modifications. Par défaut, appeler une action comme une fonction l’exécute immédiatement.
+Les agents et MCP exigent une approbation pour les modifications. Par défaut, un appel direct vérifie `enabled`, valide l’entrée puis exécute immédiatement l’action.
 
 | Option | Rôle |
 | --- | --- |
@@ -84,32 +86,8 @@ Les agents et MCP exigent une approbation pour les modifications. Par défaut, a
 
 Choisissez une option d’aperçu. Fournissez `reconcile` pour les agents et MCP. Chaque agent ou serveur MCP refuse les identifiants en double, y compris ceux des lectures. Voir la [définition de l’action](approval.md#define-an-action) et la [référence Python](../reference/python.md#tool).
 
-## Afficher un aperçu et enregistrer via le même point de terminaison
+Utilisez toujours await pour les actions. Les lectures directes conservent le mode d’appel synchrone ou asynchrone de la fonction d’origine.
 
-Pour un formulaire doté de son propre processus d’approbation, activez le mode aperçu dans le code du serveur. Passez la réservation authentifiée en contexte. N’acceptez du client que les données d’entrée et, éventuellement, l’empreinte.
+Réservez `preview` et `hash` à l’appelant. Si vous partagez un gestionnaire avec un agent, donnez une valeur par défaut aux paramètres `revision` et `action_id`, qui se passent uniquement par mot-clé, et traitez leur absence lors des appels directs.
 
-```python
-def quote(guests, *, context):
-    return context.quote(guests)
-
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
-def update(guests: int, *, context) -> int:
-    return context.save(guests)
-
-
-async def submit(booking, guests, received_hash=None):
-    return await update(guests, context=booking, preview=True, hash=received_hash)
-```
-
-1. Omettez l’empreinte pour obtenir `{preview, hash}`. Affichez le résumé, les changements et les éventuels avertissements. La révision reste privée.
-2. Après confirmation, envoyez les mêmes données et la même empreinte. Si l’empreinte correspond, l’action s’exécute une fois par appel sans régénérer l’aperçu et renvoie la sortie validée. Sinon, vous recevez un nouvel aperçu. Donnez à la réponse de prévisualisation une structure distincte de celle de votre sortie.
-3. Avant d’écrire, revérifiez les droits, la cible et les conditions actuelles dans votre service. L’empreinte couvre l’identifiant de l’outil et l’entrée JSON validée. Tout le monde peut la calculer. Elle ne prouve ni le consentement ni l’actualité des données et ne peut empêcher la réexécution d’une requête déjà envoyée.
-
-Si le gestionnaire de modification renvoie `{"status":"version_conflict"}`, l’appel direct renvoie uniquement `{"status":"not_executed"}`. Rechargez l’enregistrement et demandez une nouvelle décision. Le schéma de réussite ne s’applique qu’aux écritures terminées.
-
-Le mode aperçu utilise la même entrée JSON normalisée pour le calcul de l’empreinte, l’aperçu et l’exécution. Utilisez des clés de type chaîne et des tableaux explicites lorsque l’ordre importe. Conservez le même SDK pour les deux requêtes.
-
-Les appels directs vérifient `enabled` et valident l’entrée et la sortie d’exécution. Ils ne fournissent ni révision ni identifiant d’action gérés par le SDK. Votre application gère l’approbation et les envois en double. Pour permettre la récupération à partir d’un stockage persistant, utilisez [l’approbation dans un fil](approval.md).
-
-Pour les actions, réservez `preview` et `hash` à l’appelant. Pour prendre en charge les deux modes d’appel, donnez une valeur par défaut aux paramètres nommés obligatoirement passés par mot-clé `revision` et `action_id`, et traitez explicitement leur absence.
+[Afficher un aperçu et enregistrer via le même point de terminaison](approval.md#preview-and-save-on-one-endpoint)

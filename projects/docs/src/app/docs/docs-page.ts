@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { movedAgentInsideFragment } from './agent-inside-fragments';
 import { playgroundUrl } from './agent-inside-playground';
 import { HeadingLinksDirective } from '../../../../../shared/heading-links';
 import { CodePanel } from './code-panel';
@@ -85,7 +86,7 @@ import { canonicalHomePath, localizedFragmentPath, localizedPublicPath } from '.
                 >{{ proj.category }}</span
               >
               <h1 id="document-title">{{ doc.title }}</h1>
-              @if (proj.id === 'agent-inside') {
+              @if (proj.id === 'agent-inside' && doc.slug !== 'getting-started') {
                 <a class="inline-flex mb-4 font-semibold underline underline-offset-4" [href]="playground()">Playground →</a>
               }
               <div appHeadingLinks [innerHTML]="doc.html | safeHtml"></div>
@@ -286,6 +287,14 @@ export class DocsPageComponent implements OnInit, AfterViewInit {
     if (!isPlatformBrowser(this.#platformId)) return;
     this.#route.fragment.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((fragment) => {
       if (!fragment) return;
+      const page = this.page();
+      if (this.project()?.id === 'agent-inside' && page) {
+        const destination = movedAgentInsideFragment(this.#locale, page.slug, fragment);
+        if (destination) {
+          this.#document.location.replace(destination);
+          return;
+        }
+      }
       this.#document.defaultView?.requestAnimationFrame(() => {
         (
           this.#document.getElementById(fragment) ??

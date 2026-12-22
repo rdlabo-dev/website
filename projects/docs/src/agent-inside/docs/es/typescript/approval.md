@@ -1,9 +1,11 @@
 ---
-title: "Implementar la aprobación · TypeScript"
-sourceRevision: fe1786671a4a9670184e673f77c5a1f6bc865fdbbc5ef20300949c888ed6870f
+title: "TypeScript Vista previa y aprobación"
+sourceRevision: 297fdd9cf6b79a90f8d1f2d10a3e7ca5a703b3e0d88869c32606dbc8ac1d8520
 ---
 
-Una acción puede empezar en el chat o en un formulario. En ambos casos se genera una oferta que el usuario puede revisar antes de que la aplicación guarde nada.
+Usa un hilo para que el SDK espere la aprobación y vuelva a comprobar la oferta. El chat, MCP y los formularios que usan `agent.run(proposal)` admiten este flujo.
+
+La llamada directa a una acción ejecuta el manejador de inmediato por defecto. Con [`preview: true`](#preview-and-save-on-one-endpoint), si el hash coincide, se ejecuta sin otro presupuesto. Tu aplicación gestiona la confirmación y la recuperación.
 
 ## Definir una acción
 
@@ -45,13 +47,13 @@ const update = tool({
 const bookingTools = { update }
 ```
 
-Usa la misma herramienta para el formulario, el chat y MCP. Al guardar directamente, el servicio autenticado proporciona `context.approval` con la `revision` aprobada y un `actionId` estable para ese envío. Lee ambos valores de tu propio registro de aprobación. Nunca los deduzcas del hash de la entrada. En las llamadas de agentes y MCP, el flujo de aprobación gestionado proporciona ambos valores.
+El ID de herramienta `booking.update` permanece fijo. Cada oferta del hilo recibe su propio `actionId` e incluye la `revision` aprobada. Para guardar directamente, carga ambos valores del registro de aprobación de tu aplicación para ese cliente, esa reserva y esa entrada.
 
 Al confirmar la escritura, `change` debe comprobar el acceso, el número de comensales y la revisión aprobada y guardar como máximo una vez por ID de acción, todo de forma atómica. Durante la recuperación, `receipt` devuelve el comprobante correspondiente, `not_executed` si la escritura ya no puede llegar a confirmarse o `unknown` si el resultado es incierto.
 
 ## Almacenamiento de hilos
 
-Las acciones de los agentes y de MCP requieren almacenamiento persistente de hilos. Las [llamadas directas](README.md#preview-and-save-on-one-endpoint) no lo necesitan. Aquí `db` es el adaptador de base de datos de tu aplicación, ya limitado al titular autenticado y a la reserva. Estos métodos de ejemplo guardan las instantáneas como texto JSON.
+Las acciones de los agentes y de MCP requieren almacenamiento persistente de hilos. Las [llamadas directas](#preview-and-save-on-one-endpoint) no lo necesitan. Aquí `db` es el adaptador de base de datos de tu aplicación, ya limitado al titular autenticado y a la reserva. Estos métodos de ejemplo guardan las instantáneas como texto JSON.
 
 ```ts
 import type { ThreadStorage } from '@agent-inside/core'
@@ -151,6 +153,57 @@ if (result.actionStatus === 'completed') {
   renderBooking(current)
 }
 ```
+
+## Vista previa y guardado en un mismo endpoint
+
+Este ejemplo define una herramienta independiente para las llamadas directas.
+
+Para una reserva de uno a cuatro comensales, usa el mismo endpoint para mostrar el precio y guardar el cambio. Activa el modo de vista previa en el servidor. Acepta del cliente solo el número de comensales y el hash opcional. Tu aplicación proporciona la reserva autenticada.
+
+```ts
+import { tool } from '@agent-inside/core'
+import { z } from 'zod'
+
+const update = tool({
+  id: 'booking.update',
+  description: 'Change the guest count',
+  inputSchema: z.object({ guests: z.int().min(1).max(4) }),
+  outputSchema: z.object({ guests: z.int() }),
+  enabled: (booking: Booking) => booking.canChange,
+  preview: ({ guests }, { context }) => context.quote(guests),
+  execute: ({ guests }, { context }) => context.save(guests),
+})
+
+function submit(booking: Booking, guests: number, hash?: string) {
+  return update({ guests }, { context: booking, preview: true, hash })
+}
+```
+
+### Vista previa
+
+Devuelve desde `quote` un valor para `summary`, un valor privado para `revision` y un objeto `changes` no vacío. Las dos cadenas no pueden estar vacías ni contener solo espacios. El campo opcional `warnings` es un array de cadenas. La vista previa serializada debe caber en 16 KiB.
+
+Llama a `await submit(booking, 4)`. Muestra el resumen, los cambios y las advertencias de `preview`. Conserva el valor de `hash` devuelto para la confirmación. La revisión se mantiene privada.
+
+Para las vistas previas directas y las acciones de agentes y MCP, devuelve valores simples compatibles con JSON desde las transformaciones del esquema.
+
+### Confirmación
+
+Tras validar la entrada, el SDK calcula `hash` aplicando SHA-256 al array JSON `[toolId, normalizedInput]`. Usa el mismo SDK en ambas solicitudes.
+
+| Decisión del cliente | Llamada al servidor | Resultado |
+| --- | --- | --- |
+| Confirmar cuatro comensales | `await submit(booking, 4, hash)` | Ejecutar `save` sin otro presupuesto y devolver el resultado validado. |
+| Cambiar a tres comensales | `await submit(booking, 3, hash)` | Mostrar la nueva vista previa y volver a preguntar. |
+| Cancelar | Sin llamada | La reserva no cambia. |
+
+El modo de vista previa pasa JSON normalizado a ambos callbacks. Usa cadenas como claves y arrays explícitos cuando importe el orden. Distingue la salida de éxito de `{preview, hash}`.
+
+### Conflictos de versión
+
+Si la revisión cambió y no se escribió nada, devuelve `{"status":"version_conflict"}`. Quien llama recibe `{"status":"not_executed"}`. Obtén una nueva vista previa y vuelve a pedir confirmación.
+
+Las llamadas directas no proporcionan una revisión ni un ID de acción gestionados por el SDK. Para poder recuperar la operación incluso tras un reinicio, usa la [aprobación en el hilo](#define-an-action).
 
 ## Más información
 

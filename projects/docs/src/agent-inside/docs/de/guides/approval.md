@@ -1,9 +1,23 @@
 ---
 title: "Freigabe"
-sourceRevision: 2469deb5969fb71c2ce235a9bd4d4dd7778d8b56a582d64f737ec777b62d43b6
+sourceRevision: bb1caeee648a44abd4712f17a32611d1be68ec4be70332ce19d175fdfeb8b6ef
 ---
 
-Ein Gast hat für zwei reserviert und fragt, was ein Abendessen für vier kosten würde. Das [Buchungsbeispiel](../../test/booking.ts) verwendet für Angebot und Änderung dieselbe Preisfunktion.
+## Wer bittet um Bestätigung?
+
+| Aufruf der Aktion | Ablauf |
+| --- | --- |
+| Direkter Aufruf | Der Handler wird sofort ausgeführt. Ihre App holt vorher alle nötigen Freigaben ein. |
+| Direkter Aufruf im Vorschaumodus | Fehlt der Hashwert oder stimmt er nicht überein, wird eine Vorschau zurückgegeben. Bei Übereinstimmung läuft der Handler ohne erneute Vorschau. |
+| Agent oder MCP | Das SDK speichert ein Angebot. Ihre App bittet den Gast um eine Entscheidung. Bei der Freigabe prüft das SDK die Bedingungen erneut. |
+
+Nach der Eingabevalidierung berechnet das SDK `hash`, indem es SHA-256 auf das JSON-Array `[toolId, normalizedInput]` anwendet.
+
+Ein Formular, das `agent.run(proposal)` aufruft, verwendet auch ohne Modell die Freigabe im Thread.
+
+## Freigabe im Thread
+
+Ein Gast hat für zwei Personen reserviert.
 
 | Vorgang | Was der Gast sieht | Gespeicherte Gästezahl |
 | --- | --- | --- |
@@ -13,35 +27,45 @@ Ein Gast hat für zwei reserviert und fragt, was ein Abendessen für vier kosten
 
 ## Was der Benutzer freigibt
 
-Zeigen Sie die vollständige Vorschau mit Ziel, Änderungen, Warnungen und Ablaufzeit. Die Laufzeit gibt dem Gast 15 Minuten für die Entscheidung. Eine Ablehnung schließt das Angebot ohne Ausführung.
+Zeigen Sie bei jedem Angebot im Thread Ziel, Änderungen, Warnungen und Ablaufzeit an. Angebote laufen nach 15 Minuten ab. Eine Ablehnung schließt das Angebot, ohne einen Schreibauftrag zu senden.
 
-Die Thread-ID kennzeichnet das Gespräch. Die Aktions-ID kennzeichnet **das angezeigte Angebot**. Senden Sie diese ID mit der Entscheidung. Wer beim Klick das neueste Angebot abruft, könnte die Entscheidung auf andere Bedingungen anwenden.
+Öffnen Sie das Gespräch mit der Thread-ID erneut. Übermitteln Sie die Entscheidung zusammen mit der Aktions-ID **des angezeigten Angebots**.
 
-## Bedingte Anfragen
+<a id="when-a-request-is-conditional"></a>
+<a id="when-the-price-changes"></a>
 
-Bei „Nur stornieren, wenn ich alles erstattet bekomme“ prüfen Sie die aktuelle Erstattung in der Vorschau. Brechen Sie bei unbekannter oder teilweiser Erstattung ab, auch wenn der Prüfer die Anfrage akzeptiert. Wiederholen Sie die Prüfung in der Schreibtransaktion, falls sich die Bedingungen seit der letzten Vorschau geändert haben.
+## Bedingte Anfragen und Preisänderungen
 
-## Wenn sich der Preis ändert
+Bei „Nur stornieren, wenn ich alles erstattet bekomme“ fahren Sie nur fort, wenn die Vorschau die vollständige Erstattung bestätigt. Prüfen Sie dies in der Schreibtransaktion erneut.
 
-Angenommen, der Preis steigt bei geöffneter Bestätigungsansicht. Bei der Freigabe wird die Vorschau erneut ausgeführt und auf Revision, Zusammenfassung, Änderungen und Warnungen geprüft. Weichen die Bedingungen ab, zeigen Sie das neue Angebot und warten Sie auf eine neue Entscheidung.
+Angenommen, der Preis für vier Personen steigt von 20.000 ¥ auf 22.000 ¥, während der Gast überlegt.
 
-## Garantien des Hosts
-
-- **Zugriff.** Erstellen Sie für jeden Aufruf den authentifizierten Kontext neu. Beschränken Sie Dienst und Speicher auch bei Ansichtswechsel auf den ursprünglichen Eigentümer und die Buchung.
-- **Speicher.** Sorgen Sie für eine exklusive Thread-Sperre und dauerhaften Speicher. Jeder Speichervorgang muss vor der Rückkehr festgeschrieben sein, auch beim Erfassen des Ausführungsrechts vor dem Versand des Auftrags. Die SQLite-Beispiele trennen Sperre und Datentransaktion.
-- **Versionierung.** Ändern Sie die Vertragsversion, wenn sich die Bedeutung eines gespeicherten Vorgangs ändert.
-- **Commit.** Prüfen Sie in einer atomaren Operation aktuelle Berechtigungen und freigegebene Revision und erzwingen Sie die Eindeutigkeit der Aktions-ID. Melden Sie Erfolg erst nach dem Commit. Das SDK validiert das Ergebnis anhand des Ausgabeschemas.
-
-Geben Sie `{status: "version_conflict"}` nur zurück, wenn der Dienst jede Wirkung ausgeschlossen hat. Lösen Sie bei ungewissem Ausgang einen Fehler aus und [prüfen Sie den ursprünglichen Beleg](recovery.md).
+- **Freigabe im Thread.** Das SDK erstellt die Vorschau erneut und vergleicht Revision, Zusammenfassung, Änderungen und Warnungen. Zeigen Sie das neue Angebot an und bitten Sie mit der neuen Aktions-ID erneut um Freigabe.
+- **Direkte Vorschau.** Ihr Dienst prüft die freigegebene Revision beim Commit. Haben sich die Bedingungen geändert, zeigen Sie den neuen Kostenvoranschlag an und fragen Sie erneut.
 
 [TypeScript-Implementierung](../typescript/approval.md) · [Python-Implementierung](../python/approval.md)
 
 ## MCP
 
-Zeichnen Sie die Thread-ID auf, bevor Sie auf eine Entscheidung warten. Zeigen Sie das vollständige Angebot in einer vertrauenswürdigen App-Oberfläche. Tool-Argumente und MCP-Eingabeaufforderungen allein belegen keine Freigabe des authentifizierten Benutzers.
+Speichern Sie die Thread-ID, bevor Sie um eine Entscheidung bitten. Zeigen Sie das vollständige Angebot in einer vertrauenswürdigen App-Oberfläche. Ändern sich die Bedingungen, stellen Sie den ursprünglichen Thread in Ihrer App wieder her, um das neue Angebot anzuzeigen und eine neue Entscheidung einzuholen.
 
-Während der Bestätigung läuft kein Modell. Eine Ablehnung liefert einen Ablehnungsbeleg. Bei der Entscheidung werden nur Status und öffentlicher Belegtext über MCP übertragen.
-
-Die Serverversion kennzeichnet den gespeicherten Vertrag. Bei Abweichung erhalten Sie `thread_conflict`. Klären Sie offene Änderungen mit der ursprünglichen Version. Nach Verbindungsabbruch **`tools/call` nicht wiederholen**. Ein neuer Aufruf erzeugt ein separates Angebot. [Stellen Sie den ursprünglichen Thread wieder her](recovery.md#restore-the-operation), mit denselben Tools, demselben Eigentümer, Speicher und derselben Vertragsversion.
+Während der Bestätigung läuft kein Modell. Eine Ablehnung liefert einen Ablehnungsbeleg. MCP erhält für die Entscheidung nur den Status und den öffentlichen Belegtext.
 
 [TypeScript-Server](../typescript/mcp.md#approve-a-change-in-the-host) · [Python-Server](../python/mcp.md#approve-a-change-in-the-host)
+
+<a id="what-the-host-guarantees"></a>
+
+## Checkliste für den Produktivbetrieb
+
+### Alle Änderungen
+
+- **Zugriff.** Erstellen Sie für jeden Aufruf den authentifizierten Kontext neu. Beschränken Sie den Dienst und alle gespeicherten Daten auf den ursprünglichen Eigentümer und die ursprüngliche Ressource.
+- **Commit.** Prüfen Sie in einer einzigen Transaktion erneut die Berechtigungen und die freigegebene Revision und verhindern Sie doppelte Schreibvorgänge anhand der Aktions-ID oder der Übermittlungs-ID Ihrer App. Melden Sie den Erfolg erst nach dem Commit. Das SDK validiert das Ergebnis anhand des Ausgabeschemas.
+- **Wiederherstellung.** Geben Sie `{"status":"version_conflict"}` nur zurück, wenn nichts geschrieben wurde. Lösen Sie bei ungewissem Ergebnis einen Fehler aus. Prüfen Sie bei direkten Aufrufen den Dienstbeleg anhand der Übermittlungs-ID. Bei Agenten und MCP [stellen Sie den ursprünglichen Thread wieder her](recovery.md#restore-the-operation).
+
+### Agenten und MCP
+
+- **Speicher.** Verwenden Sie persistenten Speicher mit einer exklusiven Sperre pro Thread über alle Worker hinweg. Jeder Speichervorgang muss vor der Rückkehr festgeschrieben sein, auch beim Erfassen des Ausführungsrechts vor dem Versand des Auftrags. Die SQLite-Beispiele trennen die Sperre von der Datentransaktion.
+- **Versionierung.** Ändern Sie die Vertragsversion, wenn sich die Bedeutung eines gespeicherten Vorgangs ändert. MCP verwendet die Serverversion. Bei Abweichungen wird `thread_conflict` zurückgegeben. Schließen Sie ausstehende Änderungen mit der ursprünglichen Version ab.
+- **MCP-Freigabe.** Holen Sie die Entscheidung des authentifizierten Nutzers im Host ein. Toolargumente und MCP Elicitation allein belegen keine Freigabe.
+- **MCP-Verbindungsabbrüche.** Stellen Sie den Thread mit denselben Tools, demselben Eigentümer, demselben Speicher und derselben Vertragsversion wieder her. Eine Wiederholung von `tools/call` erzeugt ein separates Angebot.

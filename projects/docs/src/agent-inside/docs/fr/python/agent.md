@@ -1,6 +1,6 @@
 ---
 title: "Agent · Python"
-sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
+sourceRevision: d5dd4667fbfcbaa2c7d32800f1c1b00e5c64665cae6573ba96fdbcd6099bd51d
 ---
 
 Un agent permet au modèle d’appeler vos outils. Ici, le modèle déduit le nombre de convives de la question et `tables` fournit les créneaux disponibles.
@@ -10,7 +10,7 @@ Un agent permet au modèle d’appeler vos outils. Ici, le modèle déduit le no
 Définissez `OPENAI_API_KEY` sur le serveur. Cet exemple envoie des requêtes payantes.
 
 ```sh
-python -m pip install agent-inside==0.3.0 openai
+python -m pip install agent-inside openai
 ```
 
 ```python
@@ -84,7 +84,7 @@ La première réponse devrait inclure 19:00 et 20:00. Seul le créneau de 20:00 
 
 | Appel | Durée de vie |
 | --- | --- |
-| `agent.run` avec des lectures seules | Aucun fil, même avec un stockage. Pour réutiliser l’historique de l’application, passez les paires question-réponse dans `prior`. |
+| `agent.run` en lecture seule | Aucun fil, même avec un stockage. Pour l’historique géré par l’application, passez les paires de questions et réponses dans `prior`. Si vous passez `prior` à `thread.run`, vous obtenez `thread_conflict`. |
 | `thread.run` | En mémoire par défaut. Configurez un stockage pour rouvrir la conversation plus tard. |
 | `agent.run` avec des actions disponibles | Un nouveau fil à chaque appel, même pour une question. |
 
@@ -116,6 +116,6 @@ Si le résultat est incertain, [vérifiez le reçu d’origine](../guides/recove
 
 ## async agent.handle()
 
-`await agent.handle(scope, receive, send, context=context)` traite une requête ASGI. Utilisez un seul [point de terminaison HTTP](../guides/http.md) pour le chat, l’approbation et la reprise.
+`await agent.handle(scope, receive, send, context=context)` traite une requête ASGI. Utilisez un seul [point de terminaison HTTP](../guides/http.md) pour le chat, l’approbation et la récupération. Sans modèle, il peut reprendre ou restaurer les actions enregistrées. Les questions renvoient `thread_conflict` (HTTP 409 pour JSON).
 
 [Référence Python](../reference/python.md#agent) · [Contexte et historique](../guides/context.md) · [Fichiers et réponses typées](inputs.md)

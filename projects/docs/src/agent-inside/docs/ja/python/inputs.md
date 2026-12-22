@@ -1,6 +1,6 @@
 ---
 title: "入出力 · Python"
-sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
+sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
 ---
 
 1 ターン分の `files` または `output` を `agent.run` または `thread.run` に渡します。[チャットの例](agent.md)では、最初の `agent.run` 呼び出しとその出力処理を `async with AsyncOpenAI() as client:` の中で置き換えます。各呼び出しの完了を待つ間はクライアントを開いたままにします。
@@ -10,7 +10,7 @@ sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
 
 ## files
 
-ファイルを 1 つ以上、順番に渡します。各 MIME タイプとバイト列をペアにします。
+ファイルを 1 つ以上、順番に渡します。各 MIME タイプとバイト列をペアにします。ファイル名を指定するには、`("application/pdf", menu_pdf, "menu.pdf")` のように空白以外の文字を含む文字列を 3 番目の要素として追加します。独自のアダプターも同じ 2 要素または 3 要素を受け取ります。Chat Completions は PDF にファイル名を使います。Google には表示名として渡されます。
 
 ```python
 await agent.run("Which dish on the menu is in this photo?", files=[

@@ -1,6 +1,6 @@
 ---
 title: "Agent · Python"
-sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
+sourceRevision: d5dd4667fbfcbaa2c7d32800f1c1b00e5c64665cae6573ba96fdbcd6099bd51d
 ---
 
 Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Modell die Gästezahl der Frage und `tables` liefert die verfügbaren Zeiten.
@@ -10,7 +10,7 @@ Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Mod
 Setzen Sie `OPENAI_API_KEY` auf dem Server. Die Ausführung dieses Beispiels sendet kostenpflichtige Anfragen.
 
 ```sh
-python -m pip install agent-inside==0.3.0 openai
+python -m pip install agent-inside openai
 ```
 
 ```python
@@ -84,7 +84,7 @@ Die erste Antwort sollte 19:00 und 20:00 enthalten. Für sechs passt nur 20:00.
 
 | Aufruf | Lebensdauer |
 | --- | --- |
-| `agent.run` nur mit Abfragen | Kein Thread, auch bei konfiguriertem Speicher. Frage-Antwort-Paare für App-Verlauf als `prior` übergeben. |
+| `agent.run` mit reinen Lesevorgängen | Kein Thread, auch bei konfiguriertem Speicher. Übergeben Sie Frage-Antwort-Paare als `prior` für den App-Verlauf. Wird `prior` an `thread.run` übergeben, lautet das Ergebnis `thread_conflict`. |
 | `thread.run` | Standardmäßig im Arbeitsspeicher. Speicher konfigurieren, um das Gespräch später erneut zu öffnen. |
 | `agent.run` mit verfügbaren Aktionen | Bei jedem Aufruf ein neuer Thread, auch bei Fragen. |
 
@@ -116,6 +116,6 @@ Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../guides/recove
 
 ## async agent.handle()
 
-`await agent.handle(scope, receive, send, context=context)` verarbeitet eine ASGI-Anfrage. Nutzen Sie einen gemeinsamen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung.
+`await agent.handle(scope, receive, send, context=context)` verarbeitet eine ASGI-Anfrage. Nutzen Sie einen gemeinsamen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung. Ohne Modell kann der Endpunkt gespeicherte Aktionen fortsetzen oder wiederherstellen. Fragen führen zu `thread_conflict` (HTTP 409 bei JSON).
 
 [Python-Referenz](../reference/python.md#agent) · [Kontext und Verlauf](../guides/context.md) · [Dateien und typisierte Antworten](inputs.md)

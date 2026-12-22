@@ -1,11 +1,23 @@
 ---
-title: "0.2 から 0.3 へのアップグレード · TypeScript"
-sourceRevision: 3c08cdc44308b6a992920c9fc63e782d31563d99cd30eed32a089919640d4f0f
+title: "移行 · TypeScript"
+sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
 ---
+
+## 0.3.0 以降の変更点
+
+`preview` または `previewInChat` を使うすべてのアクションに固定の `id` を付けます。例として `tool({ ...options, id: 'booking.update' })` のように指定します。読み取りでは省略できます。指定する ID はエージェントまたは MCP サーバー内ですべて一意でなければなりません。既存のツール名は維持します。
+
+デプロイ前に[保留中の承認と書き込みを確認](../guides/recovery.md#switch-traffic-safely)してください。保存した提案や引き受け済みの書き込みに元のツール ID がない場合、再開時に `thread_conflict` が返ります。書き込みを再試行する前に、アクション ID を使って元のサービスで確認します。
+
+エージェントと MCP では `reconcile` とストレージを引き続き使います。ツールを直接呼び出すこともでき、その場合は既定で直ちに実行されます。共通のハンドラーでは、`revision` と `actionId` が[直接呼び出し](approval.md#define-an-action)で渡されない場合を考慮する必要があります。
+
+エージェントと MCP のアクションでスキーマによる変換を確認します。従来クラスのインスタンスを返していた変換も含め、通常の JSON データを返してください。
+
+## 0.2 から 0.3 へのアップグレード
 
 0.2 から移行する前に、[保留中の書き込みを解決し、安全にストレージを切り替えてください](../guides/recovery.md#switch-traffic-safely)。
 
-## アプリを更新する
+### アプリを更新する
 
 [コア SDK](README.md) と利用中の [MCP または認証パッケージ](mcp.md)を一緒にアップグレードします。公開された SDK には Rust ランタイムが含まれます。
 
@@ -13,21 +25,21 @@ sourceRevision: 3c08cdc44308b6a992920c9fc63e782d31563d99cd30eed32a089919640d4f0f
 
 MCP 用に `enabled` を明示的に設定します。業務サービスで権限を再確認してください。発行者を変更する前に、古いトークンエンドポイントを廃止し、不要な認可とトークンを失効させます。新しいリソースには改めて認可を求めてください。
 
-## Chat Completions エンドポイントを引き続き使う
+### Chat Completions エンドポイントを引き続き使う
 
 既存の URL、API キー、モデル ID を再利用します。会話を始める前に接続を変更します。
 
-`openAICompatible`（`@agent-inside/core/provider` からインポート）を置き換えます。`@ai-sdk/openai@4` をインストールし、`createOpenAI` を `@ai-sdk/openai` からインポートして、`createOpenAI({ baseURL, apiKey }).chat(id)` を[モデル](models.md)として渡します。
+`openAICompatible`（`@agent-inside/core/provider` からインポート）を置き換えます。`@ai-sdk/openai` をインストールし、`createOpenAI` を `@ai-sdk/openai` からインポートして、`createOpenAI({ baseURL, apiKey }).chat(id)` を[モデル](models.md)として渡します。
 
-## 承認が必要な書き込みを移行する
+### 承認が必要な書き込みを移行する
 
-`tools` に読み取りと変更をまとめて登録します。各アクションにはプレビューと処理記録の検索（`reconcile`）が必要です。エージェントに永続化した `storage` と契約の `version` を渡します。[人による承認](../guides/approval.md)は明示的に取得してください。
+`tools` に読み取りと変更をまとめて登録します。エージェントの各アクションにはプレビューと処理記録の検索（`reconcile`）が必要です。エージェントには永続ストレージ（`storage`）と契約のバージョン（`version`）を指定します。[人による承認](../guides/approval.md)を明示的に求めます。
 
 `kind: ToolKind.Action` と `approval` を削除します。`result.actionId` を使うのは `result.interrupt` がある場合です。この ID を `resume` に `actionId` として渡し、従来の `interruptId` を置き換えます。実行時と処理記録の検索時には `actionId` が `idempotencyKey` に代わります。コミット時は `revision` を使い、従来の `expectedVersion` を置き換えます。
 
 変更を確認または復旧するには[スレッドを開き直します](approval.md#from-a-question-to-a-confirmed-change)。0.2 の判断を 0.3 のアクションに再適用してはいけません。
 
-## その他の変更
+### その他の変更
 
 | 以前の使い方 | 0.3 での使い方 |
 | --- | --- |

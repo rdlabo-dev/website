@@ -1,12 +1,12 @@
 ---
 title: "Serveur MCP · TypeScript"
-sourceRevision: 4cbd8687b6a123b55af767aec8d0f0fe19b3c14d45ab76a8ad6debd4272a7939
+sourceRevision: 0814f460ffc6d403d93b7dac2fb6323d514b46e8b6779f6f458f449a75076800
 ---
 
 Lancez un serveur local proposant une recherche publique. Le client MCP exécute sa propre boucle, vous n’avez donc besoin ni de modèle ni de clé d’API.
 
 ```sh
-npm install @agent-inside/core@0.3.0 @agent-inside/mcp@0.3.0 zod@^4.5.4 @hono/node-server@2
+npm install @agent-inside/core @agent-inside/mcp zod @hono/node-server
 ```
 
 ## createMcpServer
@@ -107,7 +107,8 @@ const tools = bookingTools
 const version = 'booking-v1'
 const server = createMcpServer({
   name: 'venue', tools, storage, version,
-  async approve({ threadId, actionId, context, ...interrupt }) {
+  // Les champs de l’aperçu et expiresAt restent aussi accessibles au premier niveau.
+  async approve({ threadId, actionId, context, interrupt }) {
     return await confirmInApp(context, threadId, actionId, interrupt)
   },
 })

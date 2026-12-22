@@ -1,9 +1,11 @@
 ---
-title: "Implementar la aprobación · Python"
-sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
+title: "Python Vista previa y aprobación"
+sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
 ---
 
-Una acción puede empezar en el chat o en un formulario. En ambos casos se genera una oferta que el usuario puede revisar antes de que la aplicación guarde nada.
+Usa un hilo para que el SDK espere la aprobación y vuelva a comprobar la oferta. El chat, MCP y los formularios que usan `agent.run(proposal)` admiten este flujo.
+
+La llamada directa a una acción ejecuta el manejador de inmediato por defecto. Con [`preview=True`](#preview-and-save-on-one-endpoint), si el hash coincide, se ejecuta sin otro presupuesto. Tu aplicación gestiona la confirmación y la recuperación.
 
 ## Definir una acción
 
@@ -50,7 +52,7 @@ def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt
 booking_tools = [update]
 ```
 
-Usa la misma herramienta para el formulario, el chat y MCP. Al guardar directamente, el servicio autenticado proporciona `context.approval` con la `revision` aprobada y un `action_id` estable para ese envío. Lee ambos valores de tu propio registro de aprobación. Nunca los deduzcas del hash de la entrada. En las llamadas de agentes y MCP, el flujo de aprobación gestionado proporciona ambos valores.
+El ID de herramienta `booking.update` permanece fijo. Cada oferta del hilo recibe su propio `action_id` e incluye la `revision` aprobada. Para guardar directamente, carga ambos valores del registro de aprobación de tu aplicación para ese cliente, esa reserva y esa entrada.
 
 Mantén `context`, `revision` y `action_id` como argumentos que solo se pasan por nombre. Asigna cualquier campo de negocio llamado `action_id` a un argumento de herramienta con otro nombre.
 
@@ -58,7 +60,7 @@ Al confirmar la escritura, `change` debe comprobar el acceso, el número de come
 
 ## Almacenamiento de hilos
 
-Las acciones de los agentes y de MCP requieren almacenamiento persistente de hilos. Las [llamadas directas](README.md#preview-and-save-on-one-endpoint) no lo necesitan. Aquí `db` es el adaptador de base de datos de tu aplicación, ya limitado al titular autenticado y a la reserva. Estos métodos de ejemplo guardan las instantáneas como texto JSON.
+Las acciones de los agentes y de MCP requieren almacenamiento persistente de hilos. Las [llamadas directas](#preview-and-save-on-one-endpoint) no lo necesitan. Aquí `db` es el adaptador de base de datos de tu aplicación, ya limitado al titular autenticado y a la reserva. Estos métodos de ejemplo guardan las instantáneas como texto JSON.
 
 ```python
 import json
@@ -165,6 +167,56 @@ if result.action_status == "completed":
     show_notice("Reservation updated.")
     render_booking(context.current())
 ```
+
+## Vista previa y guardado en un mismo endpoint
+
+Este ejemplo define una herramienta independiente para las llamadas directas.
+
+Para una reserva de uno a cuatro comensales, usa el mismo endpoint para mostrar el precio y guardar el cambio. Activa el modo de vista previa en el servidor. Acepta del cliente solo el número de comensales y el hash opcional. Tu aplicación proporciona la reserva autenticada.
+
+```python
+from typing import Annotated
+from pydantic import Field
+from agent_inside import tool
+
+type Guests = Annotated[int, Field(ge=1, le=4)]
+
+def quote(guests: Guests, *, context):
+    return context.quote(guests)
+
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
+def update(guests: Guests, *, context) -> int:
+    return context.save(guests)
+
+async def submit(booking, guests, received_hash=None):
+    return await update(guests, context=booking, preview=True, hash=received_hash)
+```
+
+### Vista previa
+
+Devuelve desde `quote` un valor para `summary`, un valor privado para `revision` y un objeto `changes` no vacío. Las dos cadenas no pueden estar vacías ni contener solo espacios. El campo opcional `warnings` es un array de cadenas. La vista previa serializada debe caber en 16 KiB.
+
+Llama a `await submit(booking, 4)`. Muestra el resumen, los cambios y las advertencias de `preview`. Conserva el valor de `hash` devuelto para la confirmación. La revisión se mantiene privada.
+
+Para las vistas previas directas, usa valores compatibles con JSON tras la validación. Las acciones de agentes y MCP también admiten modelos tipados de Pydantic, que se reconstruyen a partir de la entrada guardada al reanudar la operación.
+
+### Confirmación
+
+Tras validar la entrada, el SDK calcula `hash` aplicando SHA-256 al array JSON `[toolId, normalizedInput]`. Usa el mismo SDK en ambas solicitudes.
+
+| Decisión del cliente | Llamada al servidor | Resultado |
+| --- | --- | --- |
+| Confirmar cuatro comensales | `await submit(booking, 4, hash)` | Ejecutar `save` sin otro presupuesto y devolver el resultado validado. |
+| Cambiar a tres comensales | `await submit(booking, 3, hash)` | Mostrar la nueva vista previa y volver a preguntar. |
+| Cancelar | Sin llamada | La reserva no cambia. |
+
+El modo de vista previa pasa JSON normalizado a ambos callbacks. Usa cadenas como claves y arrays explícitos cuando importe el orden. Distingue la salida de éxito de `{preview, hash}`.
+
+### Conflictos de versión
+
+Si la revisión cambió y no se escribió nada, devuelve `{"status":"version_conflict"}`. Quien llama recibe `{"status":"not_executed"}`. Obtén una nueva vista previa y vuelve a pedir confirmación.
+
+Las llamadas directas no proporcionan una revisión ni un ID de acción gestionados por el SDK. Para poder recuperar la operación incluso tras un reinicio, usa la [aprobación en el hilo](#define-an-action).
 
 ## Más información
 

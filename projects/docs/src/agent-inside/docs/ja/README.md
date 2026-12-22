@@ -13,7 +13,7 @@ sourceRevision: 4f5e7c4feb6098828d18e4af510b5a8128229cd8a6745a209dd1fba1c78e385f
 
 <a id="shared-guides"></a>
 
-## 共通ガイド
+## ガイド
 
 - [コンテキストと履歴](guides/context.md)
   - [ページ分割](guides/context.md#paging)

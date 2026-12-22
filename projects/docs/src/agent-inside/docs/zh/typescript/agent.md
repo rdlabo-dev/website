@@ -1,6 +1,6 @@
 ---
 title: "智能体 · TypeScript"
-sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
+sourceRevision: b0e5152d38b6f87cf390aef55137b2fd3f6dc6caed86765748652357a5df68b7
 ---
 
 智能体让模型能够调用你的工具。在这里，模型从问题中提取用餐人数，`tables` 则提供可用时段。
@@ -10,7 +10,7 @@ sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
 在服务器上设置 `OPENAI_API_KEY`。运行此示例会发出付费请求。
 
 ```sh
-npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4 zod@^4.5.4
+npm install @agent-inside/core @ai-sdk/openai zod
 ```
 
 ```ts
@@ -79,7 +79,7 @@ const followUp = await thread.run('What about six?')
 
 | 调用 | 生命周期 |
 | --- | --- |
-| `agent.run` 只有读取操作 | 即使配置了存储也没有线程。要使用应用的历史记录，请将问答对作为 `prior` 传入。 |
+| `agent.run` 只有读取操作 | 即使配置了存储也没有线程。要使用应用的历史记录，请将问答对作为 `prior` 传入。将 `prior` 传给 `thread.run` 会返回 `thread_conflict`。 |
 | `thread.run` | 默认保存在内存中。配置存储后，可在以后重新打开对话。 |
 | `agent.run` 有可用的变更操作 | 每次调用都创建新线程，即使只是提问。 |
 
@@ -111,6 +111,6 @@ const result = await thread.restore({ context })
 
 ## async agent.handle()
 
-`return agent.handle(request, { context })` 用于处理 Fetch 请求。使用同一个 [HTTP 端点](../guides/http.md)处理聊天、审批和恢复。
+`return agent.handle(request, { context })` 用于处理 Fetch 请求。使用同一个 [HTTP 端点](../guides/http.md)处理聊天、审批和恢复。如果未配置模型，端点仍能继续处理或恢复已保存的变更操作。提问时会返回 `thread_conflict`（JSON 响应的 HTTP 状态码为 409）。
 
 [TypeScript 参考](../reference/@agent-inside.core.md#createagent) · [上下文与历史记录](../guides/context.md) · [文件与带类型的回复](inputs.md)

@@ -1,6 +1,6 @@
 ---
 title: "MCP 授权"
-sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
+sourceRevision: 45e21d1b311afe228f8ccbe853a2a0dbaf32f3184f6c306eed27210c10fb2251
 ---
 
 有了访问令牌，调用者或许就能访问预订服务器。应用仍需决定对方可以读取或修改**哪一笔预订**。
@@ -21,7 +21,7 @@ sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
 
 ## TypeScript
 
-要使用此验证器，请运行 `npm install @agent-inside/auth@0.3.0`。将资源路径和相应的元数据路径都路由到此 Fetch 处理程序。遵循官方 OAuthTokenVerifier 契约。凭据无效时，验证器应返回 SDK 的令牌无效错误。请提供 MCP `server` 和一个将已验证身份映射到应用权限的 `resolveGuest` 函数。
+要使用此验证器，请运行 `npm install @agent-inside/auth`。将资源路径和相应的元数据路径都路由到此 Fetch 处理程序。遵循官方 OAuthTokenVerifier 契约。凭据无效时，验证器应返回 SDK 的令牌无效错误。请提供 MCP `server` 和一个将已验证身份映射到应用权限的 `resolveGuest` 函数。
 
 ```ts
 import { protectMcp } from '@agent-inside/auth'

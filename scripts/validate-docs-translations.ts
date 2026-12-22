@@ -5,7 +5,12 @@ import { apiMarkdown } from './docgen-api';
 import { assertReviewedDocsTranslation, translateApiText } from './docs-translation-review';
 import { extractPackageReadmeParts } from './package-markdown';
 import { fetchEnglishProjectMarkdown, fetchEnglishProjectReadme } from './package-repository';
-import { localize, projectCategoryDefinitions, projectDefinitions } from './project-manifest';
+import {
+  localize,
+  documentationSources,
+  projectCategoryDefinitions,
+  projectDefinitions,
+} from './project-manifest';
 
 async function main(): Promise<void> {
   const root = resolve(process.cwd());
@@ -55,7 +60,7 @@ async function main(): Promise<void> {
   for (const project of projects) {
     const cache = new Map<string, string>();
     const sources = new Map<string, string>();
-    for (const page of project.pages) {
+    for (const page of documentationSources(project)) {
       sources.set(
         page.file,
         page.localEnglishSource

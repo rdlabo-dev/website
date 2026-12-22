@@ -331,6 +331,57 @@ function repositoryReadmePaths(project: {
   return scopedDirectory ? [`${scopedDirectory}/README.md`, 'README.md'] : ['README.md'];
 }
 
+// Keep the portal's introduction and approval tutorials aligned with the pinned SDK sources.
+async function agentInsideGuide(
+  repositoryUrl: string,
+  ref: string,
+  file: string,
+  cache: Map<string, string>,
+): Promise<FetchedEnglishMarkdown | undefined> {
+  const read = async (path: string) => {
+    const source = await fetchFirstRepositoryPath(repositoryUrl, ref, [path], cache);
+    if (!source) throw new Error('Missing Agent Inside source: ' + path);
+    return source;
+  };
+  if (file === 'introduction.md') {
+    const root = await read('README.md');
+    const end = root.content.indexOf('\n<a id="how-the-harness-runs-a-turn"></a>');
+    if (end < 0) throw new Error('Review the Agent Inside introduction boundary');
+    return { ...root, content: root.content.slice(0, end).trimEnd() + '\n' };
+  }
+  const sdk = /^(typescript|python)\/(README|approval)\.md$/.exec(file)?.[1];
+  if (!sdk) return;
+  const tool = await read('docs/' + sdk + '/README.md');
+  const section = 'Preview and save on one endpoint';
+  const anchor = '#preview-and-save-on-one-endpoint';
+  const start = tool.content.indexOf('## ' + section + '\n');
+  if (start < 0 || tool.content.slice(start + 3).includes('\n## '))
+    throw new Error('Review the Agent Inside preview section boundary');
+  if (file.endsWith('/README.md')) {
+    return {
+      ...tool,
+      content: tool.content.slice(0, start) + '[' + section + '](approval.md' + anchor + ')\n',
+    };
+  }
+  const approval = await read('docs/' + file);
+  const marker = '## Further reading';
+  if (!approval.content.includes(marker)) throw new Error('Missing Agent Inside approval section');
+  const preview = tool.content
+    .slice(start)
+    .trimEnd()
+    .replaceAll('](approval.md)', '](#define-an-action)')
+    .replace(
+      '## ' + section,
+      '## ' + section + '\n\nThis example defines a separate tool for direct calls.',
+    );
+  return {
+    ...approval,
+    content: approval.content
+      .replaceAll('](README.md' + anchor + ')', '](' + anchor + ')')
+      .replace(marker, () => preview + '\n\n' + marker),
+  };
+}
+
 export async function fetchEnglishProjectMarkdown(
   project: {
     repositoryUrl: string;
@@ -348,6 +399,10 @@ export async function fetchEnglishProjectMarkdown(
     repositoryUrl: project.englishDocsRepositoryUrl ?? project.repositoryUrl,
   };
   const ref = await resolveEnglishSourceRef(project);
+  if (project.sourceDirectory === 'agent-inside') {
+    const guide = await agentInsideGuide(project.repositoryUrl, ref, file, cache);
+    if (guide) return guide;
+  }
   const shouldFallbackToRepositoryReadme = file === 'readme.md' || file === 'getting-started.md';
   const fromPackage = await fetchFirstRepositoryPath(
     project.repositoryUrl,

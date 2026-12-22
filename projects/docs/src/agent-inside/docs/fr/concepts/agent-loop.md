@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: 2652339bea2cdaf87839b46d8fa499ceeb9cae2f397d9cad6d79f3da0466b948
+sourceRevision: f265d64efd9c01ca134c570db1c05d279df013e24d17588c1796cd3f987224b2
 ---
 
 « Combien coûterait le dîner pour quatre ? » et « Passez ma réservation à quatre » peuvent tous deux produire `{ "guests": 4 }`. Le schéma d’entrée accepte les deux. Seule la seconde demande appelle une modification.
@@ -33,7 +33,29 @@ Lorsque des actions sont disponibles, Agent Harness vérifie que les réponses f
 
 ## Approbation humaine
 
-L’évaluateur peut se tromper. Il ne peut ni accorder un accès ni approuver une écriture. L’application présente les conditions au client, recueille sa décision et vérifie la révision approuvée lors de l’enregistrement. Le [reçu du service](../guides/recovery.md#verify-the-receipt) établit ce qui s’est passé.
+L’évaluateur peut se tromper. Il ne peut ni accorder un accès ni approuver une écriture. Lorsqu’une modification est proposée, Agent Harness enregistre un aperçu et suspend l’exécution. Votre application transmet la décision du client avec l’identifiant d’action de l’aperçu actuel encore valide. Aucun modèle ne s’exécute pendant la confirmation.
+
+```mermaid
+flowchart TD
+    Offer[Show the saved preview] --> Decision{Guest decision}
+    Decision -->|Decline| Decline[Record the refusal]
+    Decision -->|Approve| Check[Recheck access and expiry, then compare previews]
+    Check -->|Access lost or expired| Stop[Stop without writing]
+    Check -->|Terms changed| New[Save a new preview and action ID]
+    New --> Offer
+    Check -->|Same terms| Claim[Claim the action before writing]
+    Claim -->|Expired after claim| Skip[Record that no change was made]
+    Claim -->|Still valid| Write[App checks access and revision at commit]
+    Write -->|Version conflict| Skip
+    Write -->|Success| Receipt[Save the receipt]
+    Write -->|Outcome unknown| Hold[Keep the claim pending]
+```
+
+L’application vérifie la révision approuvée lors de l’enregistrement. Le [reçu du service](../guides/recovery.md#verify-the-receipt) établit ce qui s’est passé.
+
+## Limite du nombre d’étapes et nouvelles tentatives
+
+À la dernière étape, le modèle peut répondre ou proposer une modification, mais il ne peut plus demander de recherche. Si la validation d’une réponse structurée échoue et qu’il reste une étape, Agent Harness réessaie une seule fois sans outils. Si la réponse révisée échoue à la validation ou à l’évaluation, le tour s’arrête.
 
 ## Compromis
 

@@ -1,13 +1,13 @@
 ---
 title: "Modelos · TypeScript"
-sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
+sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
 ---
 
 Para usar herramientas, elige un modelo que admita llamadas a funciones. Por defecto, el mismo modelo revisa las llamadas propuestas.
 
 ## Conectar un modelo
 
-Configura `OPENAI_API_KEY` en el servidor. Instala `@ai-sdk/openai@4` junto con `@agent-inside/core`. El ejemplo usa tu herramienta `tables` existente.
+Configura `OPENAI_API_KEY` en el servidor. Instala `@ai-sdk/openai` junto con `@agent-inside/core`. El ejemplo usa tu herramienta `tables` existente.
 
 ```ts
 import { openai } from '@ai-sdk/openai'
@@ -44,7 +44,7 @@ Las funciones disponibles dependen del modelo y del endpoint. Las [pruebas de tr
 
 ## Elegir un revisor independiente
 
-Para revisar con Google las llamadas propuestas, instala `@ai-sdk/google@4` y configura `GOOGLE_GENERATIVE_AI_API_KEY` junto con `OPENAI_API_KEY`. Este ejemplo usa tu herramienta `tables`.
+Para revisar con Google las llamadas propuestas, instala `@ai-sdk/google` y configura `GOOGLE_GENERATIVE_AI_API_KEY` junto con `OPENAI_API_KEY`. Este ejemplo usa tu herramienta `tables`.
 
 ```ts
 import { createAgent } from '@agent-inside/core'

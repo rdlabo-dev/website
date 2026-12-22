@@ -1,6 +1,6 @@
 ---
 title: "Ein- und Ausgaben · TypeScript"
-sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
+sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
 ---
 
 Übergeben Sie für eine Runde `files` oder `output` an `agent.run` oder `thread.run`. Diese Beispiele verwenden einen [konfigurierten Agenten](agent.md).
@@ -10,7 +10,7 @@ sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
 
 ## files
 
-Übergeben Sie eine oder mehrere Dateien in der gewünschten Reihenfolge. Jeder Eintrag kann ein `File`, ein typisierter `Blob` oder `{ mediaType, data: Uint8Array, filename? }` sein. Hier enthält `photoBytes` ein JPEG und `menuPdf` ist eine PDF-Datei.
+Übergeben Sie eine oder mehrere Dateien in der gewünschten Reihenfolge. Jeder Eintrag kann ein `File`, ein typisierter `Blob` oder `{ mediaType, data: Uint8Array, filename? }` sein. Falls angegeben, müssen `filename` oder `File.name` Zeichenketten sein, die nicht nur aus Leerraum bestehen und nicht leer sind. Hier enthält `photoBytes` ein JPEG und `menuPdf` ist eine PDF-Datei.
 
 ```ts
 await agent.run('Which dish on the menu is in this photo?', {
@@ -26,9 +26,9 @@ Generierung und Prüfung erhalten die Dateien bei jeder Inferenz dieser Runde. D
 
 ## output
 
-Installieren Sie für dieses Beispiel Zod mit `npm install zod@^4.5.4`.
+Installieren Sie für dieses Beispiel Zod mit `npm install zod`.
 
-Mit `output` legen Sie die Struktur der endgültigen Antwort fest. Das Ausgabeschema eines Tools gilt für die vom Dienst zurückgegebenen Daten. Für möglichst breite Modellunterstützung machen Sie alle Felder zu Pflichtfeldern und verbieten Sie zusätzliche Felder.
+Verwenden Sie für `output` ein Objektschema, um die endgültige Antwort zu strukturieren. Das SDK prüft vor der Generierung den Typ des JSON-Schemas. Das Ausgabeschema eines Tools gilt für die vom Dienst zurückgegebenen Daten. Für möglichst breite Modellunterstützung machen Sie alle Felder zu Pflichtfeldern und verbieten Sie zusätzliche Felder.
 
 ```ts
 import { z } from 'zod'

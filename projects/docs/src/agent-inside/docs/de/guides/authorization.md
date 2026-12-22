@@ -1,6 +1,6 @@
 ---
 title: "MCP-Autorisierung"
-sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
+sourceRevision: 45e21d1b311afe228f8ccbe853a2a0dbaf32f3184f6c306eed27210c10fb2251
 ---
 
 Ein Zugriffstoken kann den Aufruf des Buchungsservers erlauben. Ihre App muss weiterhin entscheiden, **welche Buchung** der Aufrufer lesen oder ändern darf.
@@ -21,7 +21,7 @@ Verwenden Sie für eine geschützte Ressource einen vertrauenswürdigen Ausstell
 
 ## TypeScript
 
-Führen Sie für diesen Prüfer `npm install @agent-inside/auth@0.3.0` aus. Leiten Sie sowohl die Ressource als auch ihren Metadatenpfad an diesen Fetch-Handler. Verwenden Sie den offiziellen OAuthTokenVerifier-Vertrag. Geben Sie bei ungültigen Anmeldedaten im Prüfer den SDK-Fehler für ungültige Token zurück. Stellen Sie Ihr MCP-Objekt `server` und eine Funktion `resolveGuest` bereit, die verifizierte Identitäten den App-Berechtigungen zuordnet.
+Führen Sie für diesen Prüfer `npm install @agent-inside/auth` aus. Leiten Sie sowohl die Ressource als auch ihren Metadatenpfad an diesen Fetch-Handler. Verwenden Sie den offiziellen OAuthTokenVerifier-Vertrag. Geben Sie bei ungültigen Anmeldedaten im Prüfer den SDK-Fehler für ungültige Token zurück. Stellen Sie Ihr MCP-Objekt `server` und eine Funktion `resolveGuest` bereit, die verifizierte Identitäten den App-Berechtigungen zuordnet.
 
 ```ts
 import { protectMcp } from '@agent-inside/auth'

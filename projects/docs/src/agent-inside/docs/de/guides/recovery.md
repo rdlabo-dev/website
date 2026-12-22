@@ -1,9 +1,12 @@
 ---
 title: "Wiederherstellung"
-sourceRevision: 60e39d53404f6b408c027f39be7502b4c0aa79cb85e9560a9a827548b37f738b
+sourceRevision: b9d27d99ae53a67f24cc318bcfbb899e6f9a931d5d95fbef7bd68ec74fbff01b
 ---
 
-Der Gast hat auf **Bestätigen** geklickt und die Verbindung ist abgebrochen. Die Buchung könnte bereits geändert sein. **Stellen Sie den ursprünglichen Thread wieder her, bevor Sie einen erneuten Versuch anbieten.**
+Nach dem Klick auf **Bestätigen** brach die Verbindung ab. Prüfen Sie das Ergebnis, bevor Sie einen erneuten Versuch anbieten.
+
+- **Agent oder MCP.** Stellen Sie den ursprünglichen Thread wieder her. Das gilt auch für Formularvorschläge, die über einen Agenten ohne Modell übermittelt wurden.
+- **Direkter Aufruf.** Suchen Sie die Übermittlung in Ihrem Dienst anhand der Anfrage-ID Ihrer App.
 
 ## Vorgang wiederherstellen
 
@@ -41,11 +44,15 @@ Eine wiederholte identische Entscheidung kann den jüngsten Beleg liefern. Eine 
 
 ## Gespeicherter Zustand
 
-Rust speichert abgeschlossene Frage-Antwort-Paare und den autorisierten Katalog. Bei der Freigabe kommen die aktuelle Frage, die Aktions-ID, der Aufruf, die Bedingungen und das Ablaufdatum hinzu. Vor dem Versand behält der Vorgang nur Zustand, ID, Namen und Frage. Bei Abschluss wird die Frage Teil des Dialogs. Für eine erneute Zustellung reichen die letzte Aktions-ID und der zugehörige Status.
+Rust speichert abgeschlossene Frage-Antwort-Paare und den autorisierten Katalog. Bei der Freigabe kommen die aktuelle Frage, Aktions-ID, Tool-ID, Aufruf, Bedingungen und Ablaufzeit hinzu. Vor dem Versand behält der Vorgang nur Zustand, Aktions-ID, Tool-ID, registrierten Namen und Frage. Bei Abschluss wird die Frage Teil des Dialogs. Für eine erneute Zustellung reichen die letzte Aktions-ID und der zugehörige Status.
 
 ## Datenverkehr sicher umstellen
 
-Frühere Snapshot-Formate werden nicht automatisch migriert.
+Ein ausstehendes Angebot oder ein Schreibvorgang mit erfasstem Ausführungsrecht erfordert den ursprünglich registrierten Namen und die ursprüngliche Tool-ID. Fehlt die Tool-ID oder weicht sie ab, wird vor Vorschau, Ausführung oder Belegsuche `thread_conflict` zurückgegeben. Belege abgeschlossener Vorgänge und der Verlauf lassen sich weiterhin öffnen, wenn Eigentümer, Katalog und Vertragsversion übereinstimmen.
+
+Schließen Sie beim Umstieg von Snapshots ohne Tool-IDs ausstehende Freigaben in der alten Bereitstellung ab oder bitten Sie in einem neuen Thread erneut um Bestätigung. Ist das Ausführungsrecht für einen Schreibvorgang bereits erfasst, **prüfen Sie vor einem erneuten Versuch den ursprünglichen Dienst anhand der Aktions-ID**. Ein Konflikt beweist nicht, dass der Schreibvorgang fehlgeschlagen ist. Ergänzen Sie fehlende IDs nicht aus dem heutigen Katalog.
+
+Verwenden Sie bei einer schrittweisen Aktualisierung für inkompatible Bereitstellungen getrennte Vertragsversionen und Speichernamensräume. Frühere Snapshot-Formate werden nicht automatisch migriert.
 
 1. Pausieren Sie neue Schreibzugriffe auf der alten Bereitstellung. Schließen Sie dort offene Freigaben ab oder lassen Sie sie ablaufen. Gleichen Sie ungewisse Schreibvorgänge vor einem erneuten Versuch mit dem ursprünglichen Dienst ab.
 2. Halten Sie alte Snapshots getrennt. Starten Sie 0.3-Threads in einem neuen Speichernamensraum für den authentifizierten Benutzer und die Ressource. Verwenden Sie eine alte Freigabe nie erneut für ein neues Tool.

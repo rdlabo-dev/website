@@ -1,6 +1,6 @@
 ---
 title: "Entradas y salidas · Python"
-sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
+sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
 ---
 
 Pasa `files` o `output` a `agent.run` o `thread.run` para un turno. En el [ejemplo de chat](agent.md), sustituye la primera llamada a `agent.run` y su bloque de impresión dentro de `async with AsyncOpenAI() as client:`. Mantén abierto el cliente mientras esperas cada llamada.
@@ -10,7 +10,7 @@ Pasa `files` o `output` a `agent.run` o `thread.run` para un turno. En el [ejemp
 
 ## files
 
-Pasa uno o más archivos en orden. Empareja cada tipo MIME con los bytes correspondientes.
+Pasa uno o más archivos en orden. Empareja cada tipo MIME con los bytes correspondientes. Para indicar un nombre de archivo, añade como tercer elemento una cadena que no esté en blanco, por ejemplo `("application/pdf", menu_pdf, "menu.pdf")`. Los adaptadores propios reciben los mismos dos o tres elementos. Chat Completions usa los nombres de archivo para los PDF. Google los recibe como nombres para mostrar.
 
 ```python
 await agent.run("Which dish on the menu is in this photo?", files=[

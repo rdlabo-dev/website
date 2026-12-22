@@ -1,12 +1,12 @@
 ---
 title: "Herramienta · TypeScript"
-sourceRevision: 20c171f7e07336b5ad4a7c722a0c0b602db8c2e9158487223a8005044db430b1
+sourceRevision: 2b009c4aa3181c51a33cce08b13627e4963cde9210aac5af997e3c091a5c9ff6
 ---
 
 Una herramienta de lectura es una función que puedes invocar directamente. Pasa esa misma función a un [agente](agent.md) o [servidor MCP](mcp.md) para que otros puedan usarla.
 
 ```sh
-npm install @agent-inside/core@0.3.0 zod@^4.5.4
+npm install @agent-inside/core zod
 ```
 
 El ejemplo se ejecuta en Node.js 24 y usa Zod, aunque puedes [reutilizar otro validador](#schemas).
@@ -79,7 +79,7 @@ await booking({}, { context })
 
 ## Acciones
 
-Los agentes y MCP requieren aprobación para los cambios. Al llamar a una acción como función, esta se ejecuta de inmediato por defecto.
+Los agentes y MCP requieren aprobación para los cambios. Una llamada directa a una acción comprueba `enabled`, valida la entrada y, por defecto, ejecuta la acción de inmediato.
 
 | Opción | Finalidad |
 | --- | --- |
@@ -90,32 +90,4 @@ Los agentes y MCP requieren aprobación para los cambios. Al llamar a una acció
 
 Elige una opción de vista previa. Proporciona `reconcile` para agentes y MCP. Cada agente o servidor MCP rechaza los ID duplicados, incluidos los de las lecturas. Consulta la [definición de acciones](approval.md#define-an-action) y la [referencia de TypeScript](../reference/@agent-inside.core.md#tool).
 
-## Vista previa y guardado en un mismo endpoint
-
-Si el formulario tiene su propio flujo de aprobación, activa el modo de vista previa en el código del servidor. Pasa la reserva autenticada como contexto. Acepta del cliente únicamente la entrada y el hash opcional.
-
-```ts
-const update = tool({
-  id: 'booking.update',
-  description: 'Change the guest count',
-  inputSchema: z.object({ guests: z.int().min(1).max(4) }),
-  outputSchema: z.object({ guests: z.int() }),
-  enabled: (booking: Booking) => booking.canChange,
-  preview: ({ guests }, { context }) => context.quote(guests),
-  execute: ({ guests }, { context }) => context.save(guests),
-})
-
-function submit(booking: Booking, guests: number, hash?: string) {
-  return update({ guests }, { context: booking, preview: true, hash })
-}
-```
-
-1. Omite el hash para obtener `{preview, hash}`. Muestra el resumen, los cambios y las advertencias que haya. La revisión se mantiene privada.
-2. Tras la confirmación, envía la misma entrada y el hash recibido. Si el hash coincide, la acción se ejecuta una vez por llamada sin volver a generar la vista previa y devuelve la salida validada. Si no coincide, se devuelve una vista previa nueva. La respuesta de la vista previa debe tener una estructura distinta de la salida.
-3. Antes de escribir, vuelve a comprobar en tu servicio el acceso, el destino y las condiciones actuales. El hash abarca el ID de la herramienta y la entrada JSON validada. Cualquiera puede calcularlo. No demuestra que haya consentimiento ni que los datos estén actualizados, y tampoco impide que se repitan las solicitudes.
-
-Si el manejador del cambio devuelve `{"status":"version_conflict"}`, la llamada directa solo devuelve `{"status":"not_executed"}`. Vuelve a cargar el registro y solicita una nueva decisión. El esquema de éxito solo se aplica a las escrituras completadas.
-
-El modo de vista previa usa la misma entrada JSON normalizada para calcular el hash, generar la vista previa y ejecutar la acción. Usa cadenas como claves y arrays explícitos cuando importe el orden. Usa el mismo SDK en ambas solicitudes.
-
-Las llamadas directas comprueban `enabled` y validan la entrada y el resultado de la ejecución. No proporcionan una revisión ni un ID de acción gestionados por el SDK. Tu aplicación se encarga de la aprobación y de gestionar los envíos duplicados. Para poder recuperar la operación incluso tras un reinicio, usa la [aprobación en el hilo](approval.md).
+[Vista previa y guardado en un mismo endpoint](approval.md#preview-and-save-on-one-endpoint)

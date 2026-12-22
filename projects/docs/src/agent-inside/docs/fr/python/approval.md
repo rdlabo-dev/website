@@ -1,9 +1,11 @@
 ---
-title: "Implémenter l’approbation · Python"
-sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
+title: "Python Aperçu et approbation"
+sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
 ---
 
-Une action peut commencer dans le chat ou dans un formulaire. Dans les deux cas, l’utilisateur peut examiner l’offre avant que l’application enregistre quoi que ce soit.
+Utilisez un fil pour que le SDK attende l’approbation et revérifie l’offre. Le chat, MCP et les formulaires utilisant `agent.run(proposal)` prennent tous en charge ce processus.
+
+Par défaut, un appel direct de l’action exécute immédiatement le gestionnaire. Avec [`preview=True`](#preview-and-save-on-one-endpoint), si l’empreinte correspond, le gestionnaire s’exécute sans nouveau devis. Votre application gère la confirmation et la récupération.
 
 ## Définir une action
 
@@ -50,7 +52,7 @@ def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt
 booking_tools = [update]
 ```
 
-Utilisez le même outil pour un formulaire, le chat et MCP. Lors d’un enregistrement direct, le service authentifié fournit dans `context.approval` la valeur approuvée de `revision` et un `action_id` stable pour cet envoi. Lisez ces valeurs dans votre propre registre d’approbation. Ne les déduisez jamais de l’empreinte des données d’entrée. Les appels de l’agent et de MCP fournissent les deux valeurs via le processus d’approbation géré par le SDK.
+L’identifiant de l’outil `booking.update` reste fixe. Chaque offre du fil reçoit son propre `action_id` et contient la valeur approuvée de `revision`. Pour un enregistrement direct, chargez ces deux valeurs depuis le registre d’approbation de l’application pour ce client, cette réservation et cette entrée.
 
 Passez `context`, `revision` et `action_id` uniquement par mot-clé. Associez tout champ métier nommé `action_id` à un argument d’outil distinct.
 
@@ -58,7 +60,7 @@ Lors de la validation, `change` doit vérifier les droits, le nombre de convives
 
 ## Stockage des fils
 
-Les actions des agents et de MCP nécessitent un stockage persistant des fils. Les [appels directs](README.md#preview-and-save-on-one-endpoint) peuvent s’en passer. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation concernée. Ces méthodes enregistrent les instantanés sous forme de texte JSON.
+Les actions des agents et de MCP nécessitent un stockage persistant des fils. Les [appels directs](#preview-and-save-on-one-endpoint) peuvent s’en passer. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation concernée. Ces méthodes enregistrent les instantanés sous forme de texte JSON.
 
 ```python
 import json
@@ -165,6 +167,56 @@ if result.action_status == "completed":
     show_notice("Reservation updated.")
     render_booking(context.current())
 ```
+
+## Afficher un aperçu et enregistrer via le même point de terminaison
+
+Cet exemple définit un outil distinct pour les appels directs.
+
+Pour réserver une table pour une à quatre personnes, utilisez le même point de terminaison pour afficher le prix et enregistrer la modification. Activez le mode aperçu sur le serveur. N’acceptez du client que le nombre de convives et, éventuellement, l’empreinte. Votre application fournit la réservation authentifiée.
+
+```python
+from typing import Annotated
+from pydantic import Field
+from agent_inside import tool
+
+type Guests = Annotated[int, Field(ge=1, le=4)]
+
+def quote(guests: Guests, *, context):
+    return context.quote(guests)
+
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
+def update(guests: Guests, *, context) -> int:
+    return context.save(guests)
+
+async def submit(booking, guests, received_hash=None):
+    return await update(guests, context=booking, preview=True, hash=received_hash)
+```
+
+### Aperçu
+
+Renvoyez un `summary` et une `revision` privée contenant chacun au moins un caractère autre qu’une espace, ainsi qu’un objet `changes` non vide, depuis `quote`. Le champ facultatif `warnings` est un tableau de chaînes. L’aperçu sérialisé ne doit pas dépasser 16 Kio.
+
+Appelez `await submit(booking, 4)`. Affichez le résumé, les modifications et les avertissements de `preview`. Conservez la valeur de `hash` pour la confirmation. La révision reste privée.
+
+Pour les aperçus en appel direct, utilisez des valeurs compatibles avec JSON après validation. Les actions des agents et de MCP acceptent aussi les modèles Pydantic typés, reconstruits à la reprise à partir de l’entrée enregistrée.
+
+### Confirmation
+
+Après validation de l’entrée, le SDK calcule `hash` en appliquant SHA-256 au tableau JSON `[toolId, normalizedInput]`. Utilisez le même SDK pour les deux requêtes.
+
+| Décision du client | Appel côté serveur | Résultat |
+| --- | --- | --- |
+| Confirmer pour quatre | `await submit(booking, 4, hash)` | Exécuter `save` sans nouveau devis et renvoyer le résultat validé. |
+| Passer à trois | `await submit(booking, 3, hash)` | Afficher le nouvel aperçu et redemander confirmation. |
+| Annuler | Aucun appel | La réservation reste inchangée. |
+
+Le mode aperçu transmet du JSON normalisé aux deux fonctions de rappel. Utilisez des clés de type chaîne et des tableaux explicites lorsque l’ordre importe. Distinguez la sortie en cas de réussite de `{preview, hash}`.
+
+### Conflits de version
+
+Si la révision a changé et qu’aucune écriture n’a eu lieu, renvoyez `{"status":"version_conflict"}`. L’appelant reçoit `{"status":"not_executed"}`. Obtenez un nouvel aperçu et redemandez confirmation.
+
+Les appels directs ne fournissent ni révision ni identifiant d’action gérés par le SDK. Pour permettre la récupération à partir d’un stockage persistant, utilisez [l’approbation dans un fil](#define-an-action).
 
 ## Pour en savoir plus
 

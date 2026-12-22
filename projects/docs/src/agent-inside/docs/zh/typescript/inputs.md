@@ -1,6 +1,6 @@
 ---
 title: "输入与输出 · TypeScript"
-sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
+sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
 ---
 
 在单轮对话中，可将 `files` 或 `output` 传给 `agent.run` 或 `thread.run`。以下示例使用[已配置的智能体](agent.md)。
@@ -10,7 +10,7 @@ sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
 
 ## files
 
-按顺序传入一个或多个文件。每一项可以是 `File`、指定了类型的 `Blob` 或 `{ mediaType, data: Uint8Array, filename? }`。这里的 `photoBytes` 包含 JPEG 字节数据，`menuPdf` 是一个 PDF 文件。
+按顺序传入一个或多个文件。每一项可以是 `File`、指定了类型的 `Blob` 或 `{ mediaType, data: Uint8Array, filename? }`。如果提供了 `filename` 或 `File.name`，其值必须是非空白字符串。这里的 `photoBytes` 包含 JPEG 字节数据，`menuPdf` 是一个 PDF 文件。
 
 ```ts
 await agent.run('Which dish on the menu is in this photo?', {
@@ -26,9 +26,9 @@ await agent.run('Which dish on the menu is in this photo?', {
 
 ## output
 
-本示例需要 Zod，请运行 `npm install zod@^4.5.4` 进行安装。
+本示例需要 Zod，请运行 `npm install zod` 进行安装。
 
-通过 `output` 指定最终回答的格式。工具的输出模式适用于服务返回的数据。为了兼容更多模型，请将所有字段都设为必填，并禁止额外字段。
+通过 `output` 指定对象模式，约束最终回答的格式。SDK 会在生成前检查 JSON Schema 类型。工具的输出模式适用于服务返回的数据。为了兼容更多模型，请将所有字段都设为必填，并禁止额外字段。
 
 ```ts
 import { z } from 'zod'

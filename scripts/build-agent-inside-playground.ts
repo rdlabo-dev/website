@@ -11,8 +11,6 @@ async function main() {
   const docsRef = project.englishDocsRef;
   if (!docsRef || !/^[a-f0-9]{40}$/.test(docsRef))
     throw Error('Pin the API reference to a reviewed commit');
-  // The newer Python bridge needs direct_catalog, absent from the published 0.3.0 WASM.
-  const ref = 'ebfb81c2c184d6c143baa2ba3ef87d4a7d599779';
   const root = await mkdtemp(join(tmpdir(), 'agent-inside-build-'));
   const app = join(root, 'playground');
   // The upstream SDK and Playground run their own npm scripts. Do not pass deployment credentials.
@@ -34,13 +32,11 @@ async function main() {
         input: Buffer.from(await archive.arrayBuffer()),
       });
     }
-    await extract(ref, root);
+    await extract(docsRef, root);
     const archiveRoot = await mkdtemp(join(root, 'archive-'));
     await extract('fae175c3bca73418ea6a757f9bd021fcb621dbc8', archiveRoot);
     await buildAgentInsideReference(archiveRoot, 'dist/docs/browser', 'archive');
-    const currentRoot = await mkdtemp(join(root, 'reference-'));
-    await extract(docsRef, currentRoot);
-    await buildAgentInsideReference(currentRoot, 'dist/docs/browser', 'current');
+    await buildAgentInsideReference(root, 'dist/docs/browser', 'current');
     // Use the release binaries, including the Rust runtime, for the two local file dependencies.
     for (const name of ['core', 'mcp']) {
       const installed = join('node_modules/@agent-inside', name);

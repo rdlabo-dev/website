@@ -1,12 +1,12 @@
 ---
 title: "MCP-Server · Python"
-sourceRevision: 88382e200c09f56bfa30dfec94eeca79356fbf08f2ff71b2a7707e6d8dc75030
+sourceRevision: ed10b8aa779ef18e8f70371921846873abecb104263be292d152c11a3208cb5b
 ---
 
 Starten Sie einen lokalen Server mit einer öffentlichen Abfrage. Der MCP-Client führt seine eigene Schleife aus, sodass Sie weder ein Modell noch einen API-Schlüssel benötigen.
 
 ```sh
-python -m pip install "agent-inside[mcp]==0.3.0" uvicorn
+python -m pip install "agent-inside[mcp]" uvicorn
 ```
 
 ## create_mcp_server

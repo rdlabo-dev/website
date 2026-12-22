@@ -1,13 +1,13 @@
 ---
 title: "モデル · TypeScript"
-sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
+sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
 ---
 
 ツールには関数呼び出しに対応したモデルを使います。既定では同じモデルが呼び出し案をレビューします。
 
 ## モデルに接続する
 
-サーバーに `OPENAI_API_KEY` を設定します。`@ai-sdk/openai@4` と `@agent-inside/core` を一緒にインストールします。この例では既存の `tables` ツールを使います。
+サーバーに `OPENAI_API_KEY` を設定します。`@ai-sdk/openai` と `@agent-inside/core` を一緒にインストールします。この例では既存の `tables` ツールを使います。
 
 ```ts
 import { openai } from '@ai-sdk/openai'
@@ -44,7 +44,7 @@ AI SDK の `LanguageModelV4` モデルを使います。
 
 ## 別のレビュアーを選ぶ
 
-Google で呼び出し案をレビューするには `@ai-sdk/google@4` をインストールし、`GOOGLE_GENERATIVE_AI_API_KEY` を `OPENAI_API_KEY` と併せて設定します。この例では既存の `tables` ツールを使います。
+Google で呼び出し案をレビューするには `@ai-sdk/google` をインストールし、`GOOGLE_GENERATIVE_AI_API_KEY` を `OPENAI_API_KEY` と併せて設定します。この例では既存の `tables` ツールを使います。
 
 ```ts
 import { createAgent } from '@agent-inside/core'

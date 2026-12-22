@@ -1,6 +1,6 @@
 ---
 title: "Un outil, trois usages"
-sourceRevision: cc43d89e036327c7aae1da3ae79051b815a5b7fc0d5ca6e2c657d82af52b2125
+sourceRevision: 7b0aa4b835e461d0209b7639b1442c9368242692cc293411001eb55a23c00829
 ---
 
 Votre service de réservation tient déjà compte des horaires d’ouverture, du nombre de convives et des réservations existantes. Comment utiliser ces mêmes règles dans le chat et avec MCP ?
@@ -26,6 +26,12 @@ flowchart TD
 | Application | Votre code transmet le nombre de convives du formulaire. | Quand votre code appelle `tables`. |
 | Chat intégré | Le modèle déduit `4` de « Une table pour quatre ? » | Quand [Agent Harness](agent-loop.md) accepte l’appel proposé. |
 | MCP | Le client envoie `{"guests": 4}`. | Quand le serveur reçoit un appel d’outil autorisé. |
+
+## Et pour les modifications ?
+
+La même action `update` peut modifier une réservation depuis un formulaire, le chat ou MCP. Par défaut, un appel direct applique la modification immédiatement. Utilisez cette méthode si votre application gère déjà la confirmation.
+
+Pour obtenir une [approbation dans un fil](../guides/approval.md), soumettez une proposition à un agent ou exposez l’action via MCP. Même un formulaire peut utiliser `agent.run(proposal)` sans modèle.
 
 ## Ce qui reste dans l’application
 

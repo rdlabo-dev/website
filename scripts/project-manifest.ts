@@ -246,6 +246,15 @@ const capacitorPluginsUpdatedAt = {
   zh: '2026-12-22',
 } as const;
 
+// Agent Inside's upstream index supplies navigation but is not a standalone guide.
+export function documentationSources(project: ProjectDefinition): readonly ProjectPageDefinition[] {
+  if (project.id !== 'agent-inside') return project.pages;
+  return [
+    { ...project.pages[0], file: 'README.md', title: text('Agent Inside', 'Agent Inside') },
+    ...project.pages,
+  ];
+}
+
 const agentInsideUpdatedAt = {
   en: '2026-12-22',
   ja: '2026-12-22',
@@ -296,7 +305,13 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     shortName: 'Agent Inside',
     packageName: '@agent-inside/core',
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
+    releaseNotesUrl: 'https://github.com/rdlabo-dev/agent-inside/releases',
     sourceLinkAliases: {
+      'README.md#models-and-structured-output': '/docs/typescript-models',
+      'docs/typescript/README.md': '/docs/typescript',
+      'docs/python/README.md': '/docs/python',
+      'examples/typescript/serverless-nestjs/':
+        'https://github.com/rdlabo-dev/agent-inside/tree/6bd20f9f6d80f7598741d8eded19a85b5ab38575/examples/typescript/serverless-nestjs/',
       'reference/typescript.md': '/projects/agent-inside/reference/current/typescript',
       'reference/python.md': '/projects/agent-inside/reference/current/python',
       'reference/@agent-inside.core.md#tool':
@@ -311,31 +326,34 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'reference/python.md#tool': '/projects/agent-inside/reference/current/python#tool',
       '../playground': 'https://docs.rdlabo.dev/projects/agent-inside/playground/',
       '../test':
-        'https://github.com/rdlabo-dev/agent-inside/tree/d227c22e564b0f9284d7a03821fe7229e5d90892/test',
+        'https://github.com/rdlabo-dev/agent-inside/tree/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test',
     },
-    englishDocsRef: 'd227c22e564b0f9284d7a03821fe7229e5d90892',
+    englishDocsRef: '6bd20f9f6d80f7598741d8eded19a85b5ab38575',
     entryGuideSlugs: ['motivation', 'context', 'typescript'],
     category: 'developer-tools',
     icon: 'server',
     adapter: 'markdown',
     sourceHeadingAliases: ['ja'],
     description: text(
-      'Share tools and permissions between in-app chat and an MCP server.',
-      'アプリ内チャットと MCP サーバーでツールと権限を共有します。',
+      'An AI agent that lives inside your app.',
+      'あなたのアプリに組み込める AI エージェント。',
     ),
-    headline: text('One tool for chat and MCP', 'チャットと MCP で同じツールを使う'),
+    headline: text(
+      'An AI agent that lives inside your app.',
+      'あなたのアプリに組み込める AI エージェント。',
+    ),
     overview: text(
-      'Expose an existing function to an assistant. Use the signed-in session to decide which records it can read.',
-      '既存の関数をアシスタントから呼び出せるようにし、ログイン中のセッションに基づいて読み取れるレコードを決めます。',
+      'Users can operate the app they already know in their own words. They can see what will change and decide whether to proceed.',
+      'ユーザーは使い慣れたアプリを自分の言葉で操作できます。何が変わるかを確認して、実行するかどうかを自分で決められます。',
     ),
     featuresHeading: text('Features', '機能'),
     features: [],
     pages: [
       page(
-        'Getting Started',
+        'Introduction',
         'はじめに',
         'getting-started',
-        'README.md',
+        'introduction.md',
         'Quickstart',
         'クイックスタート',
         { updatedAt: agentInsideUpdatedAt },
@@ -386,36 +404,28 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'コンテキストと履歴',
         'context',
         'guides/context.md',
-        'Shared guides',
-        '共通ガイド',
+        'Guides',
+        'ガイド',
         {
           updatedAt: agentInsideUpdatedAt,
         },
       ),
-      page('Approval', '承認', 'approval', 'guides/approval.md', 'Shared guides', '共通ガイド', {
+      page('Approval', '承認', 'approval', 'guides/approval.md', 'Guides', 'ガイド', {
         updatedAt: agentInsideUpdatedAt,
       }),
-      page('Recovery', '復旧', 'recovery', 'guides/recovery.md', 'Shared guides', '共通ガイド', {
+      page('Recovery', '復旧', 'recovery', 'guides/recovery.md', 'Guides', 'ガイド', {
         updatedAt: agentInsideUpdatedAt,
       }),
-      page(
-        'Chat over HTTP',
-        'HTTP 経由のチャット',
-        'http',
-        'guides/http.md',
-        'Shared guides',
-        '共通ガイド',
-        {
-          updatedAt: agentInsideUpdatedAt,
-        },
-      ),
+      page('Chat over HTTP', 'HTTP 経由のチャット', 'http', 'guides/http.md', 'Guides', 'ガイド', {
+        updatedAt: agentInsideUpdatedAt,
+      }),
       page(
         'MCP authorization',
         'MCP の認可',
         'authorization',
         'guides/authorization.md',
-        'Shared guides',
-        '共通ガイド',
+        'Guides',
+        'ガイド',
         { updatedAt: agentInsideUpdatedAt },
       ),
       page(

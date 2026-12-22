@@ -1,12 +1,12 @@
 ---
 title: "MCP 服务器 · Python"
-sourceRevision: 88382e200c09f56bfa30dfec94eeca79356fbf08f2ff71b2a7707e6d8dc75030
+sourceRevision: ed10b8aa779ef18e8f70371921846873abecb104263be292d152c11a3208cb5b
 ---
 
 在本地启动一台提供公开查询的服务器。MCP 客户端自行运行循环，因此无需模型或 API 密钥。
 
 ```sh
-python -m pip install "agent-inside[mcp]==0.3.0" uvicorn
+python -m pip install "agent-inside[mcp]" uvicorn
 ```
 
 ## create_mcp_server

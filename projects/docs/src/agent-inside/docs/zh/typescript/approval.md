@@ -1,9 +1,11 @@
 ---
-title: "实现审批 · TypeScript"
-sourceRevision: fe1786671a4a9670184e673f77c5a1f6bc865fdbbc5ef20300949c888ed6870f
+title: "TypeScript 预览与审批"
+sourceRevision: 297fdd9cf6b79a90f8d1f2d10a3e7ca5a703b3e0d88869c32606dbc8ac1d8520
 ---
 
-变更操作可以从聊天或表单发起。两者都会生成一份方案，供用户在应用保存任何内容之前查看。
+如果希望 SDK 暂停执行以等待审批并重新核对方案，请使用线程。聊天、MCP 和调用 `agent.run(proposal)` 的表单都支持这一流程。
+
+直接调用变更操作时，默认会立即执行处理程序。如果设置了 [`preview: true`](#preview-and-save-on-one-endpoint)，哈希值匹配时就会执行，无需重新报价。应用负责确认和恢复。
 
 ## 定义变更操作
 
@@ -45,13 +47,13 @@ const update = tool({
 const bookingTools = { update }
 ```
 
-表单、聊天和 MCP 可以共用这个工具。直接保存时，经过身份验证的服务通过 `context.approval` 提供获批的 `revision` 和本次提交的稳定标识符 `actionId`。请从自己的审批记录中读取这两个值，切勿从输入的哈希值推导它们。通过智能体和 MCP 调用时，托管审批流程会提供这两个值。
+工具 ID `booking.update` 保持不变。线程中的每份方案都有自己的 `actionId`，并携带获批的 `revision`。直接保存时，请从应用中与这位客人、这笔预订和本次输入对应的审批记录中读取这两个值。
 
 提交时，`change` 必须在同一次原子操作中检查访问权限和用餐人数、核对获批的修订版本，并确保每个操作 ID 最多保存一次。恢复时，`receipt` 返回匹配的回执；若写入已不可能提交，则返回 `not_executed`；若结果不确定，则返回 `unknown`。
 
 ## 线程存储
 
-通过智能体和 MCP 执行变更操作需要持久化线程存储。[直接调用](README.md#preview-and-save-on-one-endpoint)则无需此类存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
+通过智能体和 MCP 执行变更操作需要持久化线程存储。[直接调用](#preview-and-save-on-one-endpoint)则无需此类存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
 
 ```ts
 import type { ThreadStorage } from '@agent-inside/core'
@@ -152,6 +154,57 @@ if (result.actionStatus === 'completed') {
   renderBooking(current)
 }
 ```
+
+## 在同一端点预览和保存
+
+本示例单独定义了一个用于直接调用的工具。
+
+对于一至四人的预订，使用同一个端点显示价格和保存变更。在服务器上设置预览模式。只接受客户端提供的用餐人数和可选的哈希值。应用负责提供已通过身份验证的预订。
+
+```ts
+import { tool } from '@agent-inside/core'
+import { z } from 'zod'
+
+const update = tool({
+  id: 'booking.update',
+  description: 'Change the guest count',
+  inputSchema: z.object({ guests: z.int().min(1).max(4) }),
+  outputSchema: z.object({ guests: z.int() }),
+  enabled: (booking: Booking) => booking.canChange,
+  preview: ({ guests }, { context }) => context.quote(guests),
+  execute: ({ guests }, { context }) => context.save(guests),
+})
+
+function submit(booking: Booking, guests: number, hash?: string) {
+  return update({ guests }, { context: booking, preview: true, hash })
+}
+```
+
+### 预览
+
+请返回非空白的 `summary`、非空白的私有 `revision` 和非空的 `changes` 对象，作为 `quote` 的结果。可选的 `warnings` 是字符串数组。序列化后的预览不得超过 16 KiB。
+
+调用 `await submit(booking, 4)`。显示 `preview` 中的摘要、变更内容和警告。保留返回的 `hash`，供确认时使用。修订版本不对外公开。
+
+直接预览、智能体变更操作和 MCP 变更操作中的模式转换都应返回与 JSON 兼容的普通数据。
+
+### 确认
+
+SDK 验证输入后，对 JSON 数组 `[toolId, normalizedInput]` 应用 SHA-256 算法来计算 `hash`。两次请求请使用同一个 SDK。
+
+| 客人的决定 | 服务器调用 | 结果 |
+| --- | --- | --- |
+| 确认四人 | `await submit(booking, 4, hash)` | 直接执行 `save`，无需重新报价，返回已验证的结果。 |
+| 改为三人 | `await submit(booking, 3, hash)` | 显示新预览并再次请求确认。 |
+| 取消 | 不调用 | 预订保持不变。 |
+
+在预览模式下，两个回调收到的都是规范化的 JSON。若顺序很重要，请使用字符串键和显式数组。成功时返回的输出结构应与 `{preview, hash}` 不同。
+
+### 版本冲突
+
+如果修订版本已变且没有写入任何内容，请返回 `{"status":"version_conflict"}`。调用者会收到 `{"status":"not_executed"}`。请获取新的预览并再次请求确认。
+
+直接调用不会提供由 SDK 管理的修订版本或操作 ID。若需借助持久化记录恢复操作，请使用[线程审批](#define-an-action)。
 
 ## 延伸阅读
 

@@ -1,6 +1,6 @@
 ---
-title: "HTTP"
-sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
+title: "HTTP 経由のチャット"
+sourceRevision: 1d29d093f5a4c648c1846a2acbb6c91990e162ada15a698c81412e6a83a5e960
 ---
 
 認証済みの 1 つの POST ルートで、新しい質問、追加の質問、判断、失われた応答の復旧リクエストを扱います。複数のリクエストにまたがって会話を続けるには、[TypeScript](../typescript/approval.md#thread-storage) または [Python](../python/approval.md#thread-storage) でスレッドのストレージを設定します。
@@ -14,6 +14,8 @@ sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
 ```ts
 app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context') }))
 ```
+
+JSON 応答の場合、処理の振り分け前や振り分け中に Fetch リクエストが中止されると、シグナルの中止理由で Promise が拒否されることがあります。書き込みを再試行する前に保留中のアクションを復元してください。
 
 Workers ではパッケージの `workerd` 条件により Wasm の静的インポートが選択されます。手動でバンドルする場合はこの条件を有効にし、インポートした `.wasm` をコンパイル済みモジュールとして含めます。
 
@@ -114,7 +116,7 @@ data: {"finishReason":"completed","text":"19:00"}
 
 ストリーミング開始後のステータスは 200 のままです。`finishReason` を `result` イベントで読み、`thread_conflict` や `limit` を確認します。処理の振り分けで捕捉されなかったエラーがあると、`error` が `{"finishReason":"error"}` を伴って `result` の代わりに送出されます。
 
-切断するとクライアントの応答待ちが終了します。Fetch では実行依頼前にキャンセルすると書き込みを防げます。実行開始後はサーバーが引き続き処理記録を保存します。別の変更を提案する前に[結果が不明な書き込みを復元](recovery.md)してください。
+切断するとクライアントの応答待ちが終了します。Fetch と ASGI では、実行を依頼する前にキャンセルすると書き込みは行われません。実行開始後はサーバーが処理記録の保存まで続行します。プロセスの終了やストレージ障害で結果が不確かになることはあります。別の変更を提案する前に[結果が不確かな書き込みを復元](recovery.md)してください。
 
 ## 制限
 

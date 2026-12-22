@@ -1,13 +1,13 @@
 ---
 title: "模型 · TypeScript"
-sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
+sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
 ---
 
 要使用工具，请选择支持函数调用的模型。默认由同一模型审核提议的调用。
 
 ## 连接模型
 
-在服务器上设置 `OPENAI_API_KEY`。同时安装 `@ai-sdk/openai@4` 和 `@agent-inside/core`。此示例使用你现有的 `tables` 工具。
+在服务器上设置 `OPENAI_API_KEY`。同时安装 `@ai-sdk/openai` 和 `@agent-inside/core`。此示例使用你现有的 `tables` 工具。
 
 ```ts
 import { openai } from '@ai-sdk/openai'
@@ -44,7 +44,7 @@ const agent = createAgent({ model, tools: { tables } })
 
 ## 选择独立的审核模型
 
-要使用 Google 审核提议的调用，请安装 `@ai-sdk/google@4`，并同时设置 `GOOGLE_GENERATIVE_AI_API_KEY` 和 `OPENAI_API_KEY`。此示例使用你的 `tables` 工具。
+要使用 Google 审核提议的调用，请安装 `@ai-sdk/google`，并同时设置 `GOOGLE_GENERATIVE_AI_API_KEY` 和 `OPENAI_API_KEY`。此示例使用你的 `tables` 工具。
 
 ```ts
 import { createAgent } from '@agent-inside/core'

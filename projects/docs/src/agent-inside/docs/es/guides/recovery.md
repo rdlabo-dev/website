@@ -1,9 +1,12 @@
 ---
 title: "Recuperación"
-sourceRevision: 60e39d53404f6b408c027f39be7502b4c0aa79cb85e9560a9a827548b37f738b
+sourceRevision: b9d27d99ae53a67f24cc318bcfbb899e6f9a931d5d95fbef7bd68ec74fbff01b
 ---
 
-El cliente pulsó **Confirmar** y se perdió la conexión. Es posible que la reserva ya haya cambiado. **Recupera el hilo original antes de ofrecer otro intento.**
+Se perdió la conexión tras pulsar **Confirmar**. Comprueba el resultado antes de ofrecer un nuevo intento.
+
+- **Agente o MCP.** Restaura el hilo original. Esto incluye las propuestas de formularios enviadas a través de un agente sin modelo.
+- **Llamada directa.** Busca el envío en tu servicio con el ID de solicitud de tu aplicación.
 
 ## Recuperar la operación
 
@@ -41,11 +44,15 @@ Repetir una decisión idéntica puede devolver el último comprobante. Una decis
 
 ## Estado almacenado
 
-Rust registra los pares completos de preguntas y respuestas y el catálogo autorizado. La aprobación añade la pregunta actual, el ID de acción, la llamada, las condiciones y el vencimiento. Antes del envío, la operación conserva solo el estado, el ID, el nombre y la pregunta. Al resolverse, la pregunta se incorpora al diálogo. Para una nueva entrega solo hacen falta el último ID de acción y su estado.
+Rust registra los pares completos de preguntas y respuestas y el catálogo autorizado. La aprobación añade la pregunta actual, el ID de acción, el ID de herramienta, la llamada, las condiciones y el vencimiento. Antes del envío, la operación conserva solo el estado, el ID de acción, el ID de herramienta, el nombre registrado y la pregunta. Al resolverse, la pregunta se incorpora al diálogo. Para una nueva entrega solo hacen falta el último ID de acción y su estado.
 
 ## Redirigir el tráfico de forma segura
 
-No hay migración automática desde formatos anteriores de instantáneas.
+Una oferta pendiente o una escritura cuyo derecho de ejecución ya se registró requiere el nombre registrado y el ID de herramienta originales. Si el ID cambia o falta, se devuelve `thread_conflict` antes de la vista previa, la ejecución o la consulta del comprobante. Los comprobantes de operaciones completadas y el historial siguen disponibles si coinciden el titular, el catálogo y la versión del contrato.
+
+Al migrar desde instantáneas sin ID de herramienta, completa las aprobaciones pendientes en el despliegue anterior o pide una nueva confirmación en un hilo nuevo. Si ya se registró el derecho a ejecutar una escritura, **consulta el servicio original por ID de acción antes de reintentarla**. Un conflicto no demuestra que la escritura haya fallado. No rellenes los ID ausentes con los del catálogo actual.
+
+En una actualización gradual, mantén versiones de contrato y espacios de nombres de almacenamiento separados para los despliegues incompatibles. No hay migración automática desde formatos anteriores de instantáneas.
 
 1. Pausa las escrituras nuevas en el despliegue anterior. Resuelve allí las aprobaciones pendientes o deja que caduquen. Concilia las escrituras inciertas con el servicio original antes de reintentar.
 2. Separa las instantáneas antiguas. Inicia hilos 0.3 en un espacio de almacenamiento nuevo limitado al usuario autenticado y al recurso. Nunca reutilices una aprobación antigua con una herramienta nueva.

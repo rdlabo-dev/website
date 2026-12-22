@@ -7,7 +7,6 @@ export const METADATA_ZH: Readonly<Record<string, string>> = {
   'TypeScript Inputs and outputs': 'TypeScript · 输入和输出',
   'Python Inputs and outputs': 'Python · 输入和输出',
   Concepts: '基本概念',
-  'Shared guides': '通用指南',
   'Upgrade to 0.3': '升级到 0.3',
   'Context and history': '上下文与历史记录',
   'Chat over HTTP': '通过 HTTP 聊天',
@@ -63,11 +62,10 @@ export const METADATA_ZH: Readonly<Record<string, string>> = {
   Python: 'Python',
   'SDK differences': 'SDK 差异',
 
-  'Share tools and permissions between in-app chat and an MCP server.':
-    '让应用内聊天与 MCP 服务器共用工具和权限。',
-  'One tool for chat and MCP': '在聊天和 MCP 中使用同一个工具',
-  'Expose an existing function to an assistant. Use the signed-in session to decide which records it can read.':
-    '让助手调用现有函数，并根据已登录的会话确定它可以读取哪些记录。',
+  Introduction: '简介',
+  'An AI agent that lives inside your app.': '内置于应用中的 AI 智能体。',
+  'Users can operate the app they already know in their own words. They can see what will change and decide whether to proceed.':
+    '用户可以用自己的话操作熟悉的应用。他们可以查看哪些内容将发生变化，再决定是否继续。',
 
   'Embedded Payment Element': 'Embedded Payment Element',
   'Embed the native payment method selector in an iOS or Android order screen and confirm payment from your own button.':

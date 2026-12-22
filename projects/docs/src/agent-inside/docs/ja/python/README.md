@@ -1,12 +1,12 @@
 ---
 title: "ツール · Python"
-sourceRevision: 1d88648045fa1ec446d5bc159e0b027691b6df47dc27105f440fe6a8b805a0cd
+sourceRevision: 5ca63085c6f6c19c4ed1fbd4dfadce82ce72474b3779eea8cdd8e7e2ff4c9a1f
 ---
 
 読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
 
 ```sh
-python -m pip install agent-inside==0.3.0
+python -m pip install agent-inside
 ```
 
 wheel は Linux（glibc 2.17 以上、x86-64 または arm64）、macOS arm64、Windows x86-64 の標準 CPython 3.12 以上に対応します。
@@ -49,6 +49,8 @@ print(", ".join(times))  # 19:00, 20:00
 
 レコードでは [TypedDict](../../test/tools.py) を使うと、非公開のメモを除外しながら空き時間と料金を公開できます。
 
+SDK は Pydantic の `Annotated` の制約、バリデーター、シリアライザーを維持します。Python から直接呼び出す場合は引数名を使い、検証済みの Python の値が返ります。エージェントと MCP はスキーマの入力エイリアスを使い、シリアライズ済みの結果を受け取ります。アップグレード時は既存の型注釈、特に以前は無視されていたバリデーターやエイリアスを確認します。バリデーターとデフォルトファクトリーには副作用のないものを使います。承認処理の再開時に再検証されることがあります。
+
 呼び出し元の `context` はキーワード専用引数にします。SDK がモデルの引数とは別に渡します。
 
 ## コンテキストと権限
@@ -73,7 +75,7 @@ booking(context=context)
 
 ## アクション
 
-エージェントと MCP では変更に承認が必要です。アクションを関数として呼び出すと、既定では直ちに実行されます。
+エージェントと MCP では変更に承認が必要です。アクションを直接呼び出すと、`enabled` の確認と入力の検証を行った後、既定では直ちに実行します。
 
 | オプション | 役割 |
 | --- | --- |
@@ -84,32 +86,8 @@ booking(context=context)
 
 プレビューのオプションを 1 つ選びます。エージェントと MCP には `reconcile` を指定します。各エージェントと MCP サーバーは、読み取りの ID も含めて重複した ID を拒否します。[アクションの定義](approval.md#define-an-action)と [Python リファレンス](../reference/python.md#tool)を参照してください。
 
-## 1 つのエンドポイントでプレビューと保存を行う
+アクションは必ず await します。直接読み取る場合は元の関数と同じ同期または非同期の呼び出し規約に従います。
 
-独自の承認フローを持つフォームでは、サーバー側のコードでプレビューモードを設定します。認証済みの予約をコンテキストとして渡します。クライアントから受け付けるのは入力と任意のハッシュだけです。
+`preview` と `hash` は呼び出し元のために予約します。エージェントとハンドラーを共有する場合は、キーワード専用引数の `revision` と `action_id` に既定値を設定し、直接呼び出しで渡されなかった場合を処理します。
 
-```python
-def quote(guests, *, context):
-    return context.quote(guests)
-
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
-def update(guests: int, *, context) -> int:
-    return context.save(guests)
-
-
-async def submit(booking, guests, received_hash=None):
-    return await update(guests, context=booking, preview=True, hash=received_hash)
-```
-
-1. ハッシュを省略すると `{preview, hash}` が返ります。概要、変更内容、警告があればその内容を表示します。リビジョンは非公開のままです。
-2. 確認後、同じ入力とハッシュを送信します。ハッシュが一致すれば、再度プレビューを生成せずに呼び出しごとに 1 回実行し、検証済みの出力を返します。一致しない場合は新しいプレビューが返ります。プレビューの応答と実行結果の形式は区別できるようにしてください。
-3. 書き込む前にサービス側でアクセス権、対象、現在の条件を再確認します。ハッシュの対象はツール ID と検証済みの JSON 入力です。誰でも計算できるため、同意や情報の新しさの証明にはならず、リプレイも防げません。
-
-変更ハンドラーが `{"status":"version_conflict"}` を返すと、直接呼び出しは `{"status":"not_executed"}` だけを返します。レコードを再取得し、改めて判断を求めます。成功時のスキーマは完了した書き込みにだけ適用されます。
-
-プレビューモードでは、ハッシュの計算、プレビュー、実行に同じ正規化済み JSON 入力を使います。キーには文字列を使い、順序が重要な場合は明示的に配列を使います。両方のリクエストで同じ SDK を使ってください。
-
-直接呼び出しでは `enabled` を確認し、入力と実行結果を検証します。SDK が管理するリビジョンやアクション ID は渡されません。承認と重複送信への対応はアプリが担います。永続化した状態から復旧するには[スレッドでの承認](approval.md)を使います。
-
-アクションでは `preview` と `hash` を呼び出し元のために予約します。両方の呼び出し方法に対応するには、キーワード専用引数の `revision` と `action_id` に既定値を設定し、渡されなかった場合を明示的に処理します。
+[1 つのエンドポイントでプレビューと保存を行う](approval.md#preview-and-save-on-one-endpoint)

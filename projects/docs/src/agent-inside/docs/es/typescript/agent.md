@@ -1,6 +1,6 @@
 ---
 title: "Agente · TypeScript"
-sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
+sourceRevision: b0e5152d38b6f87cf390aef55137b2fd3f6dc6caed86765748652357a5df68b7
 ---
 
 Un agente permite al modelo invocar tus herramientas. Aquí el modelo obtiene el número de comensales de la pregunta y `tables` aporta los horarios disponibles.
@@ -10,7 +10,7 @@ Un agente permite al modelo invocar tus herramientas. Aquí el modelo obtiene el
 Define `OPENAI_API_KEY` en el servidor. Ejecutar este ejemplo genera solicitudes que conllevan un coste.
 
 ```sh
-npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4 zod@^4.5.4
+npm install @agent-inside/core @ai-sdk/openai zod
 ```
 
 ```ts
@@ -79,7 +79,7 @@ La primera respuesta debería incluir las 19:00 y las 20:00. Para seis solo sirv
 
 | Llamada | Duración |
 | --- | --- |
-| `agent.run` solo con lecturas | Sin hilo, incluso con almacenamiento. Pasa pares de pregunta y respuesta como `prior` para el historial de la aplicación. |
+| `agent.run` solo con lecturas | No hay hilo, ni siquiera con almacenamiento. Pasa pares de preguntas y respuestas como `prior` para el historial de la aplicación. Pasar `prior` a `thread.run` devuelve `thread_conflict`. |
 | `thread.run` | En memoria por defecto. Configura almacenamiento para reabrir la conversación más tarde. |
 | `agent.run` con acciones disponibles | Se crea un hilo por llamada, incluso para una pregunta. |
 
@@ -111,6 +111,6 @@ Si el resultado es incierto, [verifica el comprobante original](../guides/recove
 
 ## async agent.handle()
 
-`return agent.handle(request, { context })` atiende una solicitud Fetch. Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación.
+`return agent.handle(request, { context })` atiende una solicitud Fetch. Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación. Sin modelo, el endpoint puede reanudar o restaurar acciones guardadas. Las preguntas devuelven `thread_conflict` (HTTP 409 para JSON).
 
 [Referencia de TypeScript](../reference/@agent-inside.core.md#createagent) · [Contexto e historial](../guides/context.md) · [Archivos y respuestas tipadas](inputs.md)

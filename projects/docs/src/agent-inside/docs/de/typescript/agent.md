@@ -1,6 +1,6 @@
 ---
 title: "Agent · TypeScript"
-sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
+sourceRevision: b0e5152d38b6f87cf390aef55137b2fd3f6dc6caed86765748652357a5df68b7
 ---
 
 Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Modell die Gästezahl der Frage und `tables` liefert die verfügbaren Zeiten.
@@ -10,7 +10,7 @@ Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Mod
 Setzen Sie `OPENAI_API_KEY` auf dem Server. Die Ausführung dieses Beispiels sendet kostenpflichtige Anfragen.
 
 ```sh
-npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4 zod@^4.5.4
+npm install @agent-inside/core @ai-sdk/openai zod
 ```
 
 ```ts
@@ -79,7 +79,7 @@ Die erste Antwort sollte 19:00 und 20:00 enthalten. Für sechs passt nur 20:00.
 
 | Aufruf | Lebensdauer |
 | --- | --- |
-| `agent.run` nur mit Abfragen | Kein Thread, auch bei konfiguriertem Speicher. Frage-Antwort-Paare für App-Verlauf als `prior` übergeben. |
+| `agent.run` mit reinen Lesevorgängen | Kein Thread, auch bei konfiguriertem Speicher. Übergeben Sie Frage-Antwort-Paare als `prior` für den App-Verlauf. Wird `prior` an `thread.run` übergeben, lautet das Ergebnis `thread_conflict`. |
 | `thread.run` | Standardmäßig im Arbeitsspeicher. Speicher konfigurieren, um das Gespräch später erneut zu öffnen. |
 | `agent.run` mit verfügbaren Aktionen | Bei jedem Aufruf ein neuer Thread, auch bei Fragen. |
 
@@ -111,6 +111,6 @@ Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../guides/recove
 
 ## async agent.handle()
 
-`return agent.handle(request, { context })` verarbeitet eine Fetch-Anfrage. Nutzen Sie einen gemeinsamen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung.
+`return agent.handle(request, { context })` verarbeitet eine Fetch-Anfrage. Nutzen Sie einen gemeinsamen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung. Ohne Modell kann der Endpunkt gespeicherte Aktionen fortsetzen oder wiederherstellen. Fragen führen zu `thread_conflict` (HTTP 409 bei JSON).
 
 [TypeScript-Referenz](../reference/@agent-inside.core.md#createagent) · [Kontext und Verlauf](../guides/context.md) · [Dateien und typisierte Antworten](inputs.md)

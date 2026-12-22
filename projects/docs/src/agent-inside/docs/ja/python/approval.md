@@ -1,6 +1,6 @@
 ---
 title: "承認の実装 · Python"
-sourceRevision: 4d22c5065aa749ec3f16ce3cb0897673bf11ae83c7b8bf7a2db26ccd753cfac0
+sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
 ---
 
 アクションはチャットとフォームのどちらからでも始められます。どちらの場合も、アプリが何かを保存する前に利用者が提案を確認できます。
@@ -37,13 +37,20 @@ def preview(guests: Guests, *, context):
 def lookup(*, context, action_id):
     return context.receipt(action_id)
 
-@tool(enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
-def update(guests: Guests, *, context, revision, action_id) -> Receipt:
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
+def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt:
     """Change the number of guests on my booking"""
+    if revision is None and action_id is None:
+        approval = context.approval
+        revision, action_id = approval.revision, approval.action_id
+    if not revision or not action_id:
+        raise ValueError("Missing approval")
     return context.change(guests, revision, action_id)
 
 booking_tools = [update]
 ```
+
+フォーム、チャット、MCP で同じツールを使います。直接保存する場合、認証済みのサービスは `context.approval` に承認済みの `revision` と、その送信に対する固定の `action_id` を設定します。どちらもアプリ自身の承認記録から読み取ってください。入力のハッシュから導出してはいけません。エージェントと MCP の呼び出しでは、管理された承認フローを通じて両方の値が渡されます。
 
 `context`、`revision`、`action_id` はキーワード専用引数にします。業務データに `action_id` というフィールドがあれば、別名のツール引数に対応付けます。
 
@@ -51,7 +58,7 @@ booking_tools = [update]
 
 ## スレッドのストレージ
 
-アクションには永続ストレージが必要です。ここで `db` はアプリのデータベースアダプターで、すでに認証済みの所有者と対象の予約に範囲が限定されています。この例のメソッドはスナップショットを JSON テキストとして保存します。
+エージェントと MCP のアクションにはスレッドの永続ストレージが必要です。[直接呼び出し](README.md#preview-and-save-on-one-endpoint)には不要です。ここで `db` はアプリのデータベースアダプターで、すでに認証済みの所有者と対象の予約に範囲が限定されています。この例のメソッドはスナップショットを JSON テキストとして保存します。
 
 ```python
 import json

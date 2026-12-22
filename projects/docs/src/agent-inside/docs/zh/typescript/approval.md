@@ -1,6 +1,6 @@
 ---
 title: "实现审批 · TypeScript"
-sourceRevision: e5a6585191cf2f5692bb7c151ff16bf05f3bb4b3c23d9c55fc3ffa6236f093f7
+sourceRevision: fe1786671a4a9670184e673f77c5a1f6bc865fdbbc5ef20300949c888ed6870f
 ---
 
 变更操作可以从聊天或表单发起。两者都会生成一份方案，供用户在应用保存任何内容之前查看。
@@ -25,6 +25,7 @@ import { tool, type ToolContext } from '@agent-inside/core'
 import { z } from 'zod'
 
 const update = tool({
+  id: 'booking.update',
   description: 'Change the number of guests on my booking',
   enabled: (booking: Booking) => booking.canChange,
   inputSchema: z.strictObject({ guests: z.int().min(1).max(4) }),
@@ -32,19 +33,25 @@ const update = tool({
   previewInChat({ guests }, { context }: ToolContext<Booking>) {
     return context.quote(guests)
   },
-  execute: ({ guests }, { context, revision, actionId }) =>
-    context.change(guests, revision, actionId),
+  execute({ guests }, { context, revision, actionId }) {
+    revision ??= context.approval?.revision
+    actionId ??= context.approval?.actionId
+    if (!revision || !actionId) throw new Error('Missing approval')
+    return context.change(guests, revision, actionId)
+  },
   reconcile: ({ context, actionId }) => context.receipt(actionId),
 })
 
 const bookingTools = { update }
 ```
 
+表单、聊天和 MCP 可以共用这个工具。直接保存时，经过身份验证的服务通过 `context.approval` 提供获批的 `revision` 和本次提交的稳定标识符 `actionId`。请从自己的审批记录中读取这两个值，切勿从输入的哈希值推导它们。通过智能体和 MCP 调用时，托管审批流程会提供这两个值。
+
 提交时，`change` 必须在同一次原子操作中检查访问权限和用餐人数、核对获批的修订版本，并确保每个操作 ID 最多保存一次。恢复时，`receipt` 返回匹配的回执；若写入已不可能提交，则返回 `not_executed`；若结果不确定，则返回 `unknown`。
 
 ## 线程存储
 
-变更操作需要持久化存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
+通过智能体和 MCP 执行变更操作需要持久化线程存储。[直接调用](README.md#preview-and-save-on-one-endpoint)则无需此类存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
 
 ```ts
 import type { ThreadStorage } from '@agent-inside/core'

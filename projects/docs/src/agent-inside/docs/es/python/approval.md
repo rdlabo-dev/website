@@ -1,6 +1,6 @@
 ---
 title: "Implementar la aprobación · Python"
-sourceRevision: 4d22c5065aa749ec3f16ce3cb0897673bf11ae83c7b8bf7a2db26ccd753cfac0
+sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
 ---
 
 Una acción puede empezar en el chat o en un formulario. En ambos casos se genera una oferta que el usuario puede revisar antes de que la aplicación guarde nada.
@@ -37,13 +37,20 @@ def preview(guests: Guests, *, context):
 def lookup(*, context, action_id):
     return context.receipt(action_id)
 
-@tool(enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
-def update(guests: Guests, *, context, revision, action_id) -> Receipt:
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
+def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt:
     """Change the number of guests on my booking"""
+    if revision is None and action_id is None:
+        approval = context.approval
+        revision, action_id = approval.revision, approval.action_id
+    if not revision or not action_id:
+        raise ValueError("Missing approval")
     return context.change(guests, revision, action_id)
 
 booking_tools = [update]
 ```
+
+Usa la misma herramienta para el formulario, el chat y MCP. Al guardar directamente, el servicio autenticado proporciona `context.approval` con la `revision` aprobada y un `action_id` estable para ese envío. Lee ambos valores de tu propio registro de aprobación. Nunca los deduzcas del hash de la entrada. En las llamadas de agentes y MCP, el flujo de aprobación gestionado proporciona ambos valores.
 
 Mantén `context`, `revision` y `action_id` como argumentos que solo se pasan por nombre. Asigna cualquier campo de negocio llamado `action_id` a un argumento de herramienta con otro nombre.
 
@@ -51,7 +58,7 @@ Al confirmar la escritura, `change` debe comprobar el acceso, el número de come
 
 ## Almacenamiento de hilos
 
-Las acciones requieren almacenamiento persistente. Aquí `db` es el adaptador de base de datos de tu aplicación, ya limitado al titular autenticado y a la reserva. Estos métodos de ejemplo guardan las instantáneas como texto JSON.
+Las acciones de los agentes y de MCP requieren almacenamiento persistente de hilos. Las [llamadas directas](README.md#preview-and-save-on-one-endpoint) no lo necesitan. Aquí `db` es el adaptador de base de datos de tu aplicación, ya limitado al titular autenticado y a la reserva. Estos métodos de ejemplo guardan las instantáneas como texto JSON.
 
 ```python
 import json

@@ -1,6 +1,6 @@
 ---
 title: "Implémenter l’approbation · Python"
-sourceRevision: 4d22c5065aa749ec3f16ce3cb0897673bf11ae83c7b8bf7a2db26ccd753cfac0
+sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
 ---
 
 Une action peut commencer dans le chat ou dans un formulaire. Dans les deux cas, l’utilisateur peut examiner l’offre avant que l’application enregistre quoi que ce soit.
@@ -37,13 +37,20 @@ def preview(guests: Guests, *, context):
 def lookup(*, context, action_id):
     return context.receipt(action_id)
 
-@tool(enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
-def update(guests: Guests, *, context, revision, action_id) -> Receipt:
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
+def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt:
     """Change the number of guests on my booking"""
+    if revision is None and action_id is None:
+        approval = context.approval
+        revision, action_id = approval.revision, approval.action_id
+    if not revision or not action_id:
+        raise ValueError("Missing approval")
     return context.change(guests, revision, action_id)
 
 booking_tools = [update]
 ```
+
+Utilisez le même outil pour un formulaire, le chat et MCP. Lors d’un enregistrement direct, le service authentifié fournit dans `context.approval` la valeur approuvée de `revision` et un `action_id` stable pour cet envoi. Lisez ces valeurs dans votre propre registre d’approbation. Ne les déduisez jamais de l’empreinte des données d’entrée. Les appels de l’agent et de MCP fournissent les deux valeurs via le processus d’approbation géré par le SDK.
 
 Passez `context`, `revision` et `action_id` uniquement par mot-clé. Associez tout champ métier nommé `action_id` à un argument d’outil distinct.
 
@@ -51,7 +58,7 @@ Lors de la validation, `change` doit vérifier les droits, le nombre de convives
 
 ## Stockage des fils
 
-Les actions nécessitent un stockage persistant. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation concernée. Ces méthodes enregistrent les instantanés sous forme de texte JSON.
+Les actions des agents et de MCP nécessitent un stockage persistant des fils. Les [appels directs](README.md#preview-and-save-on-one-endpoint) peuvent s’en passer. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation concernée. Ces méthodes enregistrent les instantanés sous forme de texte JSON.
 
 ```python
 import json

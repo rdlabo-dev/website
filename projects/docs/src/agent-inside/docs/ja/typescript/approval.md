@@ -1,6 +1,6 @@
 ---
 title: "承認の実装 · TypeScript"
-sourceRevision: e5a6585191cf2f5692bb7c151ff16bf05f3bb4b3c23d9c55fc3ffa6236f093f7
+sourceRevision: fe1786671a4a9670184e673f77c5a1f6bc865fdbbc5ef20300949c888ed6870f
 ---
 
 アクションはチャットとフォームのどちらからでも始められます。どちらの場合も、アプリが何かを保存する前に利用者が提案を確認できます。
@@ -25,6 +25,7 @@ import { tool, type ToolContext } from '@agent-inside/core'
 import { z } from 'zod'
 
 const update = tool({
+  id: 'booking.update',
   description: 'Change the number of guests on my booking',
   enabled: (booking: Booking) => booking.canChange,
   inputSchema: z.strictObject({ guests: z.int().min(1).max(4) }),
@@ -32,19 +33,25 @@ const update = tool({
   previewInChat({ guests }, { context }: ToolContext<Booking>) {
     return context.quote(guests)
   },
-  execute: ({ guests }, { context, revision, actionId }) =>
-    context.change(guests, revision, actionId),
+  execute({ guests }, { context, revision, actionId }) {
+    revision ??= context.approval?.revision
+    actionId ??= context.approval?.actionId
+    if (!revision || !actionId) throw new Error('Missing approval')
+    return context.change(guests, revision, actionId)
+  },
   reconcile: ({ context, actionId }) => context.receipt(actionId),
 })
 
 const bookingTools = { update }
 ```
 
+フォーム、チャット、MCP で同じツールを使います。直接保存する場合、認証済みのサービスは `context.approval` に承認済みの `revision` と、その送信に対する固定の `actionId` を設定します。どちらもアプリ自身の承認記録から読み取ってください。入力のハッシュから導出してはいけません。エージェントと MCP の呼び出しでは、管理された承認フローを通じて両方の値が渡されます。
+
 コミット時に `change` はアクセス権、人数、承認済みのリビジョンを確認し、アクション ID ごとに最大 1 回だけ保存します。これらはすべてアトミックに行う必要があります。復旧時には `receipt` が一致する処理記録を返します。今後も書き込みがコミットされることがない場合は `not_executed`、結果が不確かな場合は `unknown` を返します。
 
 ## スレッドのストレージ
 
-アクションには永続ストレージが必要です。ここで `db` はアプリのデータベースアダプターで、すでに認証済みの所有者と対象の予約に範囲が限定されています。この例のメソッドはスナップショットを JSON テキストとして保存します。
+エージェントと MCP のアクションにはスレッドの永続ストレージが必要です。[直接呼び出し](README.md#preview-and-save-on-one-endpoint)には不要です。ここで `db` はアプリのデータベースアダプターで、すでに認証済みの所有者と対象の予約に範囲が限定されています。この例のメソッドはスナップショットを JSON テキストとして保存します。
 
 ```ts
 import type { ThreadStorage } from '@agent-inside/core'

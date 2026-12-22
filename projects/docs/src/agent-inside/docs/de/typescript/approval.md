@@ -1,6 +1,6 @@
 ---
 title: "Freigabe implementieren · TypeScript"
-sourceRevision: e5a6585191cf2f5692bb7c151ff16bf05f3bb4b3c23d9c55fc3ffa6236f093f7
+sourceRevision: fe1786671a4a9670184e673f77c5a1f6bc865fdbbc5ef20300949c888ed6870f
 ---
 
 Eine Aktion kann im Chat oder in einem Formular beginnen. In beiden Fällen entsteht ein Angebot, das der Nutzer prüfen kann, bevor die App etwas speichert.
@@ -25,6 +25,7 @@ import { tool, type ToolContext } from '@agent-inside/core'
 import { z } from 'zod'
 
 const update = tool({
+  id: 'booking.update',
   description: 'Change the number of guests on my booking',
   enabled: (booking: Booking) => booking.canChange,
   inputSchema: z.strictObject({ guests: z.int().min(1).max(4) }),
@@ -32,19 +33,25 @@ const update = tool({
   previewInChat({ guests }, { context }: ToolContext<Booking>) {
     return context.quote(guests)
   },
-  execute: ({ guests }, { context, revision, actionId }) =>
-    context.change(guests, revision, actionId),
+  execute({ guests }, { context, revision, actionId }) {
+    revision ??= context.approval?.revision
+    actionId ??= context.approval?.actionId
+    if (!revision || !actionId) throw new Error('Missing approval')
+    return context.change(guests, revision, actionId)
+  },
   reconcile: ({ context, actionId }) => context.receipt(actionId),
 })
 
 const bookingTools = { update }
 ```
 
+Verwenden Sie dasselbe Tool für Formular, Chat und MCP. Beim direkten Speichern stellt der authentifizierte Dienst `context.approval` mit der freigegebenen `revision` und einer für diese Übermittlung stabilen `actionId` bereit. Lesen Sie beide Werte aus Ihrem eigenen Freigabeprotokoll. Leiten Sie sie niemals aus dem Hashwert der Eingabe ab. Bei Agenten- und MCP-Aufrufen liefert der verwaltete Freigabeprozess beide Werte.
+
 Beim Commit muss `change` in einem atomaren Vorgang die Zugriffsrechte, die Gästezahl und die freigegebene Revision prüfen und höchstens einmal pro Aktions-ID speichern. Bei der Wiederherstellung liefert `receipt` den passenden Beleg, `not_executed`, wenn der Schreibvorgang definitiv nicht mehr abgeschlossen werden kann, oder `unknown` bei ungewissem Ergebnis.
 
 ## Thread-Speicher
 
-Aktionen erfordern persistenten Speicher. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
+Aktionen von Agenten und MCP benötigen persistenten Thread-Speicher. [Direkte Aufrufe](README.md#preview-and-save-on-one-endpoint) kommen ohne ihn aus. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
 
 ```ts
 import type { ThreadStorage } from '@agent-inside/core'

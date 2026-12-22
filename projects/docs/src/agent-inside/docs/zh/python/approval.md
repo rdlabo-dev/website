@@ -1,6 +1,6 @@
 ---
 title: "实现审批 · Python"
-sourceRevision: 4d22c5065aa749ec3f16ce3cb0897673bf11ae83c7b8bf7a2db26ccd753cfac0
+sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
 ---
 
 变更操作可以从聊天或表单发起。两者都会生成一份方案，供用户在应用保存任何内容之前查看。
@@ -37,13 +37,20 @@ def preview(guests: Guests, *, context):
 def lookup(*, context, action_id):
     return context.receipt(action_id)
 
-@tool(enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
-def update(guests: Guests, *, context, revision, action_id) -> Receipt:
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
+def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt:
     """Change the number of guests on my booking"""
+    if revision is None and action_id is None:
+        approval = context.approval
+        revision, action_id = approval.revision, approval.action_id
+    if not revision or not action_id:
+        raise ValueError("Missing approval")
     return context.change(guests, revision, action_id)
 
 booking_tools = [update]
 ```
+
+表单、聊天和 MCP 可以共用这个工具。直接保存时，经过身份验证的服务通过 `context.approval` 提供获批的 `revision` 和本次提交的稳定标识符 `action_id`。请从自己的审批记录中读取这两个值，切勿从输入的哈希值推导它们。通过智能体和 MCP 调用时，托管审批流程会提供这两个值。
 
 `context`、`revision` 和 `action_id` 都必须设为仅限关键字传递的参数。将名为 `action_id` 的业务字段映射到另一个名称不同的工具参数。
 
@@ -51,7 +58,7 @@ booking_tools = [update]
 
 ## 线程存储
 
-变更操作需要持久化存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
+通过智能体和 MCP 执行变更操作需要持久化线程存储。[直接调用](README.md#preview-and-save-on-one-endpoint)则无需此类存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
 
 ```python
 import json

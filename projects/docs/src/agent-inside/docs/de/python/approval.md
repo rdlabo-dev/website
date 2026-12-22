@@ -1,6 +1,6 @@
 ---
 title: "Freigabe implementieren · Python"
-sourceRevision: 4d22c5065aa749ec3f16ce3cb0897673bf11ae83c7b8bf7a2db26ccd753cfac0
+sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
 ---
 
 Eine Aktion kann im Chat oder in einem Formular beginnen. In beiden Fällen entsteht ein Angebot, das der Nutzer prüfen kann, bevor die App etwas speichert.
@@ -37,13 +37,20 @@ def preview(guests: Guests, *, context):
 def lookup(*, context, action_id):
     return context.receipt(action_id)
 
-@tool(enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
-def update(guests: Guests, *, context, revision, action_id) -> Receipt:
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
+def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt:
     """Change the number of guests on my booking"""
+    if revision is None and action_id is None:
+        approval = context.approval
+        revision, action_id = approval.revision, approval.action_id
+    if not revision or not action_id:
+        raise ValueError("Missing approval")
     return context.change(guests, revision, action_id)
 
 booking_tools = [update]
 ```
+
+Verwenden Sie dasselbe Tool für Formular, Chat und MCP. Beim direkten Speichern stellt der authentifizierte Dienst `context.approval` mit der freigegebenen `revision` und einer für diese Übermittlung stabilen `action_id` bereit. Lesen Sie beide Werte aus Ihrem eigenen Freigabeprotokoll. Leiten Sie sie niemals aus dem Hashwert der Eingabe ab. Bei Agenten- und MCP-Aufrufen liefert der verwaltete Freigabeprozess beide Werte.
 
 Lassen Sie `context`, `revision` und `action_id` nur als Schlüsselwortargumente zu. Ordnen Sie ein Geschäftsfeld namens `action_id` einem anders benannten Toolargument zu.
 
@@ -51,7 +58,7 @@ Beim Commit muss `change` in einem atomaren Vorgang die Zugriffsrechte, die Gäs
 
 ## Thread-Speicher
 
-Aktionen erfordern persistenten Speicher. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
+Aktionen von Agenten und MCP benötigen persistenten Thread-Speicher. [Direkte Aufrufe](README.md#preview-and-save-on-one-endpoint) kommen ohne ihn aus. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
 
 ```python
 import json

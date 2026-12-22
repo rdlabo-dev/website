@@ -1,6 +1,6 @@
 ---
 title: "Tool · Python"
-sourceRevision: 020c57ddee0acda307d534937c73b4e7506341882847bcbc497cc4eedabcde14
+sourceRevision: 1d88648045fa1ec446d5bc159e0b027691b6df47dc27105f440fe6a8b805a0cd
 ---
 
 Ein Lesetool ist eine direkt aufrufbare Funktion. Übergeben Sie dieselbe Funktion an einen [Agenten](agent.md) oder [MCP-Server](mcp.md), damit andere Aufrufer sie nutzen können.
@@ -73,12 +73,43 @@ booking(context=context)
 
 ## Aktionen
 
-Eine Abfrage liefert Daten. Eine Aktion schlägt eine Änderung vor und wartet auf Freigabe.
+Agenten und MCP erfordern für Änderungen eine Freigabe. Wenn Sie eine Aktion als Funktion aufrufen, wird sie standardmäßig sofort ausgeführt.
 
 | Option | Zweck |
 | --- | --- |
+| `id` | Jeder Aktion eine stabile ID wie `booking.update` zuweisen. Bei Lesevorgängen ist sie optional. |
 | `preview` | Der entscheidenden Person die Änderung zeigen. |
 | `preview_in_chat` | Auch dem Modell erlauben, eine schreibgeschützte Schätzung anzufordern. |
 | `reconcile` | Bei Antwortverlust den Beleg per Aktions-ID abrufen. |
 
-Wählen Sie eine Vorschauoption und übergeben Sie `reconcile`. Siehe [Aktionsdefinition](approval.md#define-an-action) und [Python-Referenz](../reference/python.md#tool).
+Wählen Sie eine Vorschauoption. Geben Sie für Agenten und MCP `reconcile` an. Jeder Agent oder MCP-Server lehnt doppelte IDs ab, auch bei Lesevorgängen. Siehe [Aktionsdefinition](approval.md#define-an-action) und [Python-Referenz](../reference/python.md#tool).
+
+## Vorschau und Speichern über denselben Endpunkt
+
+Aktivieren Sie bei einem Formular mit eigenem Freigabeprozess den Vorschaumodus im Servercode. Übergeben Sie die authentifizierte Buchung als Kontext. Akzeptieren Sie vom Client nur die Eingabe und den optionalen Hashwert.
+
+```python
+def quote(guests, *, context):
+    return context.quote(guests)
+
+
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
+def update(guests: int, *, context) -> int:
+    return context.save(guests)
+
+
+async def submit(booking, guests, received_hash=None):
+    return await update(guests, context=booking, preview=True, hash=received_hash)
+```
+
+1. Lassen Sie den Hashwert weg, um `{preview, hash}` zu erhalten. Zeigen Sie die Zusammenfassung, die Änderungen und etwaige Warnungen an. Die Revision bleibt vertraulich.
+2. Senden Sie nach der Bestätigung dieselbe Eingabe zusammen mit dem erhaltenen Hashwert. Bei Übereinstimmung wird die Aktion einmal pro Aufruf ohne erneute Vorschau ausgeführt und die validierte Ausgabe zurückgegeben. Bei Abweichungen erhalten Sie eine neue Vorschau. Die Struktur der Vorschauantwort muss sich von der Ihrer Ausgabe unterscheiden.
+3. Prüfen Sie in Ihrem Dienst vor dem Schreiben erneut die Zugriffsrechte, das Ziel und die aktuellen Bedingungen. Der Hashwert umfasst die Tool-ID und die validierte JSON-Eingabe. Jeder kann ihn berechnen. Er belegt weder die Zustimmung noch die Aktualität und kann die erneute Ausführung wiederholter Anfragen nicht verhindern.
+
+Gibt der Änderungshandler `{"status":"version_conflict"}` zurück, liefert der direkte Aufruf nur `{"status":"not_executed"}`. Laden Sie den Datensatz neu und bitten Sie um eine neue Entscheidung. Das Erfolgsschema gilt nur für abgeschlossene Schreibvorgänge.
+
+Im Vorschaumodus dient dieselbe normalisierte JSON-Eingabe zur Hashberechnung, zur Vorschau und zur Ausführung. Verwenden Sie Zeichenketten als Schlüssel und bei relevanter Reihenfolge explizite Arrays. Nutzen Sie für beide Anfragen dasselbe SDK.
+
+Direkte Aufrufe prüfen `enabled` und validieren die Eingabe und das Ausführungsergebnis. Sie stellen weder eine verwaltete Revision noch eine verwaltete Aktions-ID bereit. Ihre App ist für die Freigabe und den Umgang mit Mehrfacheinsendungen zuständig. Für eine Wiederherstellung über Neustarts hinweg verwenden Sie die [Freigabe im Thread](approval.md).
+
+Reservieren Sie bei Aktionen `preview` und `hash` für den Aufrufer. Um beide Wege zu unterstützen, geben Sie den nur per Schlüsselwort übergebbaren Parametern `revision` und `action_id` Standardwerte und behandeln Sie ihr Fehlen ausdrücklich.

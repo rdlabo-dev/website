@@ -1,6 +1,6 @@
 ---
 title: "Implementar la aprobación · TypeScript"
-sourceRevision: e5a6585191cf2f5692bb7c151ff16bf05f3bb4b3c23d9c55fc3ffa6236f093f7
+sourceRevision: fe1786671a4a9670184e673f77c5a1f6bc865fdbbc5ef20300949c888ed6870f
 ---
 
 Una acción puede empezar en el chat o en un formulario. En ambos casos se genera una oferta que el usuario puede revisar antes de que la aplicación guarde nada.
@@ -25,6 +25,7 @@ import { tool, type ToolContext } from '@agent-inside/core'
 import { z } from 'zod'
 
 const update = tool({
+  id: 'booking.update',
   description: 'Change the number of guests on my booking',
   enabled: (booking: Booking) => booking.canChange,
   inputSchema: z.strictObject({ guests: z.int().min(1).max(4) }),
@@ -32,19 +33,25 @@ const update = tool({
   previewInChat({ guests }, { context }: ToolContext<Booking>) {
     return context.quote(guests)
   },
-  execute: ({ guests }, { context, revision, actionId }) =>
-    context.change(guests, revision, actionId),
+  execute({ guests }, { context, revision, actionId }) {
+    revision ??= context.approval?.revision
+    actionId ??= context.approval?.actionId
+    if (!revision || !actionId) throw new Error('Missing approval')
+    return context.change(guests, revision, actionId)
+  },
   reconcile: ({ context, actionId }) => context.receipt(actionId),
 })
 
 const bookingTools = { update }
 ```
 
+Usa la misma herramienta para el formulario, el chat y MCP. Al guardar directamente, el servicio autenticado proporciona `context.approval` con la `revision` aprobada y un `actionId` estable para ese envío. Lee ambos valores de tu propio registro de aprobación. Nunca los deduzcas del hash de la entrada. En las llamadas de agentes y MCP, el flujo de aprobación gestionado proporciona ambos valores.
+
 Al confirmar la escritura, `change` debe comprobar el acceso, el número de comensales y la revisión aprobada y guardar como máximo una vez por ID de acción, todo de forma atómica. Durante la recuperación, `receipt` devuelve el comprobante correspondiente, `not_executed` si la escritura ya no puede llegar a confirmarse o `unknown` si el resultado es incierto.
 
 ## Almacenamiento de hilos
 
-Las acciones requieren almacenamiento persistente. Aquí `db` es el adaptador de base de datos de tu aplicación, ya limitado al titular autenticado y a la reserva. Estos métodos de ejemplo guardan las instantáneas como texto JSON.
+Las acciones de los agentes y de MCP requieren almacenamiento persistente de hilos. Las [llamadas directas](README.md#preview-and-save-on-one-endpoint) no lo necesitan. Aquí `db` es el adaptador de base de datos de tu aplicación, ya limitado al titular autenticado y a la reserva. Estos métodos de ejemplo guardan las instantáneas como texto JSON.
 
 ```ts
 import type { ThreadStorage } from '@agent-inside/core'

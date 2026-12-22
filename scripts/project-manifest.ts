@@ -311,9 +311,9 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'reference/python.md#tool': '/projects/agent-inside/reference/current/python#tool',
       '../playground': 'https://docs.rdlabo.dev/projects/agent-inside/playground/',
       '../test':
-        'https://github.com/rdlabo-dev/agent-inside/tree/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test',
+        'https://github.com/rdlabo-dev/agent-inside/tree/d227c22e564b0f9284d7a03821fe7229e5d90892/test',
     },
-    englishDocsRef: '088aa17f6137f7d57dc65650fb06a2389ba94e3f',
+    englishDocsRef: 'd227c22e564b0f9284d7a03821fe7229e5d90892',
     entryGuideSlugs: ['motivation', 'context', 'typescript'],
     category: 'developer-tools',
     icon: 'server',

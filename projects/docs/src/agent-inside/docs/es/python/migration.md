@@ -1,5 +1,5 @@
 ---
-title: "Actualizar de 0.2 a 0.3"
+title: "Actualizar de 0.2 a 0.3 · Python"
 sourceRevision: 56beebfec7c37be80670d9930688a2250f96f34d7bbefcd3c596e1587a6c2478
 ---
 

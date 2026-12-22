@@ -1022,7 +1022,7 @@ export const PROJECT = {
       "editUrl": "https://github.com/rdlabo-dev/website/edit/main/projects/docs/src/agent-inside/docs/ja/python/mcp.md"
     },
     {
-      "title": "0.2 から 0.3 へのアップグレード",
+      "title": "0.2 から 0.3 へのアップグレード · TypeScript",
       "navTitle": "TypeScript 0.3 への移行",
       "updatedAt": "2026-12-22",
       "slug": "typescript-migration",
@@ -1057,7 +1057,7 @@ export const PROJECT = {
       "editUrl": "https://github.com/rdlabo-dev/website/edit/main/projects/docs/src/agent-inside/docs/ja/typescript/migration.md"
     },
     {
-      "title": "0.2 から 0.3 へのアップグレード",
+      "title": "0.2 から 0.3 へのアップグレード · Python",
       "navTitle": "Python 0.3 への移行",
       "updatedAt": "2026-12-22",
       "slug": "python-migration",

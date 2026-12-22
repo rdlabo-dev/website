@@ -2036,12 +2036,12 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "0.2 から 0.3 へのアップグレード",
+        "title": "0.2 から 0.3 へのアップグレード · TypeScript",
         "navTitle": "TypeScript 0.3 への移行",
         "section": "0.3 への移行"
       },
       "python-migration": {
-        "title": "0.2 から 0.3 へのアップグレード",
+        "title": "0.2 から 0.3 へのアップグレード · Python",
         "navTitle": "Python 0.3 への移行",
         "section": "0.3 への移行"
       }
@@ -3102,12 +3102,12 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "Passer de la version 0.2 à la version 0.3",
+        "title": "Passer de la version 0.2 à la version 0.3 · TypeScript",
         "navTitle": "TypeScript Migration vers la version 0.3",
         "section": "Migration vers la version 0.3"
       },
       "python-migration": {
-        "title": "Passer de la version 0.2 à la version 0.3",
+        "title": "Passer de la version 0.2 à la version 0.3 · Python",
         "navTitle": "Python Migration vers la version 0.3",
         "section": "Migration vers la version 0.3"
       }
@@ -4171,12 +4171,12 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "Von 0.2 auf 0.3 aktualisieren",
+        "title": "Von 0.2 auf 0.3 aktualisieren · TypeScript",
         "navTitle": "TypeScript Umstieg auf 0.3",
         "section": "Upgrade auf 0.3"
       },
       "python-migration": {
-        "title": "Von 0.2 auf 0.3 aktualisieren",
+        "title": "Von 0.2 auf 0.3 aktualisieren · Python",
         "navTitle": "Python Umstieg auf 0.3",
         "section": "Upgrade auf 0.3"
       }
@@ -5242,12 +5242,12 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "Actualizar de 0.2 a 0.3",
+        "title": "Actualizar de 0.2 a 0.3 · TypeScript",
         "navTitle": "TypeScript Migración a la versión 0.3",
         "section": "Actualización a 0.3"
       },
       "python-migration": {
-        "title": "Actualizar de 0.2 a 0.3",
+        "title": "Actualizar de 0.2 a 0.3 · Python",
         "navTitle": "Python Migración a la versión 0.3",
         "section": "Actualización a 0.3"
       }
@@ -6319,12 +6319,12 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "从 0.2 升级到 0.3",
+        "title": "从 0.2 升级到 0.3 · TypeScript",
         "navTitle": "TypeScript 升级到 0.3",
         "section": "升级到 0.3"
       },
       "python-migration": {
-        "title": "从 0.2 升级到 0.3",
+        "title": "从 0.2 升级到 0.3 · Python",
         "navTitle": "Python 升级到 0.3",
         "section": "升级到 0.3"
       }

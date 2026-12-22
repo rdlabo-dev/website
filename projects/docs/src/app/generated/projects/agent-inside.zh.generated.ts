@@ -1022,7 +1022,7 @@ export const PROJECT = {
       "editUrl": "https://github.com/rdlabo-dev/website/edit/main/projects/docs/src/agent-inside/docs/zh/python/mcp.md"
     },
     {
-      "title": "从 0.2 升级到 0.3",
+      "title": "从 0.2 升级到 0.3 · TypeScript",
       "navTitle": "TypeScript 升级到 0.3",
       "updatedAt": "2026-12-22",
       "slug": "typescript-migration",
@@ -1057,7 +1057,7 @@ export const PROJECT = {
       "editUrl": "https://github.com/rdlabo-dev/website/edit/main/projects/docs/src/agent-inside/docs/zh/typescript/migration.md"
     },
     {
-      "title": "从 0.2 升级到 0.3",
+      "title": "从 0.2 升级到 0.3 · Python",
       "navTitle": "Python 升级到 0.3",
       "updatedAt": "2026-12-22",
       "slug": "python-migration",

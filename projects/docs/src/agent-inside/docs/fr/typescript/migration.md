@@ -1,5 +1,5 @@
 ---
-title: "Passer de la version 0.2 à la version 0.3"
+title: "Passer de la version 0.2 à la version 0.3 · TypeScript"
 sourceRevision: 3c08cdc44308b6a992920c9fc63e782d31563d99cd30eed32a089919640d4f0f
 ---
 

@@ -1022,7 +1022,7 @@ export const PROJECT = {
       "editUrl": "https://github.com/rdlabo-dev/website/edit/main/projects/docs/src/agent-inside/docs/de/python/mcp.md"
     },
     {
-      "title": "Von 0.2 auf 0.3 aktualisieren",
+      "title": "Von 0.2 auf 0.3 aktualisieren · TypeScript",
       "navTitle": "TypeScript Umstieg auf 0.3",
       "updatedAt": "2026-12-22",
       "slug": "typescript-migration",
@@ -1057,7 +1057,7 @@ export const PROJECT = {
       "editUrl": "https://github.com/rdlabo-dev/website/edit/main/projects/docs/src/agent-inside/docs/de/typescript/migration.md"
     },
     {
-      "title": "Von 0.2 auf 0.3 aktualisieren",
+      "title": "Von 0.2 auf 0.3 aktualisieren · Python",
       "navTitle": "Python Umstieg auf 0.3",
       "updatedAt": "2026-12-22",
       "slug": "python-migration",

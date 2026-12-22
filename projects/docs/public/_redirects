@@ -1,106 +1,3 @@
-# Historical source URL discovered before ESLint rule pages had canonical docs routes.
-/src/rules/ionic-attr-type-check.ts https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/ionic-attr-type-check 301
-
-# Former ESLint guide paths and the removed IonicModule rule.
-/projects/eslint-plugin-rules/docs/signal-use-as-signal-template https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template 301
-/projects/eslint-plugin-rules/docs/no-component-writable-signal https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/no-component-writable-signal 301
-/projects/eslint-plugin-rules/docs/prefer-disable-handler https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/prefer-disable-handler 301
-/ja/projects/eslint-plugin-rules/docs/rules/deny-import-from-ionic-module https://docs.rdlabo.dev/ja/projects/eslint-plugin-rules/docs/migration 301
-
-# The adaptive setup is now part of the iOS 27 getting-started guide.
-/projects/ionic-theme-ios27/docs/ios-adaptive https://webview-native-ui.com/projects/ionic-theme-ios27/docs/readme 301
-/ja/projects/ionic-theme-ios27/docs/ios-adaptive https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/readme 301
-
-# Animation is a stable iOS 27 guide; preserve the former URL.
-/projects/ionic-theme-ios27/docs/experimental-animation https://webview-native-ui.com/projects/ionic-theme-ios27/docs/animation 301
-/ja/projects/ionic-theme-ios27/docs/experimental-animation https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/animation 301
-
-# Legacy Stripe documentation routes. stripe.capacitorjs.jp preserves the
-# request path when forwarding to docs.rdlabo.dev, so resolve it at the edge
-# before Angular's compatibility routes render a client-side redirect page.
-/docs/identity https://docs.rdlabo.dev/projects/capacitor-stripe-identity/docs/identity-verification-sheet 301
-/docs/* https://docs.rdlabo.dev/projects/capacitor-stripe/docs/:splat 301
-/stripe https://docs.rdlabo.dev/projects/capacitor-stripe 301
-/stripe/docs/* https://docs.rdlabo.dev/projects/capacitor-stripe/docs/:splat 301
-/ja/docs/identity https://docs.rdlabo.dev/ja/projects/capacitor-stripe-identity/docs/identity-verification-sheet 301
-/ja/docs/* https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/:splat 301
-/ja/stripe https://docs.rdlabo.dev/ja/projects/capacitor-stripe 301
-/ja/stripe/docs/* https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/:splat 301
-
-# iOS 27 2.0.0 separates Web theme layout from the Native UI plugin.
-/projects/ionic-theme-ios27/docs/native-ui-shell https://webview-native-ui.com/projects/capacitor-native-ui/docs/native-ui 301
-/projects/ionic-theme-ios27/docs/vertical-bars https://webview-native-ui.com/projects/capacitor-native-ui/docs/vertical-bars 301
-/projects/ionic-theme-ios27/docs/iphone-duo https://webview-native-ui.com/projects/ionic-theme-ios27/docs/vertical-bars-layout 301
-/projects/ionic-theme-ios27/docs/iphone-duo-with-original-theme https://webview-native-ui.com/projects/capacitor-native-ui/docs/ionic-vertical-bars 301
-/projects/ionic-theme-ios27/docs/api https://webview-native-ui.com/projects/ionic-theme-ios27/docs/setup 301
-/projects/ionic-theme-ios27/docs/e2e-testing https://webview-native-ui.com/projects/ionic-theme-ios27/docs/readme 301
-/ja/projects/ionic-theme-ios27/docs/native-ui-shell https://webview-native-ui.com/ja/projects/capacitor-native-ui/docs/native-ui 301
-/ja/projects/ionic-theme-ios27/docs/vertical-bars https://webview-native-ui.com/ja/projects/capacitor-native-ui/docs/vertical-bars 301
-/ja/projects/ionic-theme-ios27/docs/iphone-duo https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/vertical-bars-layout 301
-/ja/projects/ionic-theme-ios27/docs/iphone-duo-with-original-theme https://webview-native-ui.com/ja/projects/capacitor-native-ui/docs/ionic-vertical-bars 301
-/ja/projects/ionic-theme-ios27/docs/api https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/setup 301
-/ja/projects/ionic-theme-ios27/docs/e2e-testing https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/readme 301
-/fr/projects/ionic-theme-ios27/docs/native-ui-shell https://webview-native-ui.com/fr/projects/capacitor-native-ui/docs/native-ui 301
-/fr/projects/ionic-theme-ios27/docs/vertical-bars https://webview-native-ui.com/fr/projects/capacitor-native-ui/docs/vertical-bars 301
-/fr/projects/ionic-theme-ios27/docs/iphone-duo https://webview-native-ui.com/fr/projects/ionic-theme-ios27/docs/vertical-bars-layout 301
-/fr/projects/ionic-theme-ios27/docs/iphone-duo-with-original-theme https://webview-native-ui.com/fr/projects/capacitor-native-ui/docs/ionic-vertical-bars 301
-/fr/projects/ionic-theme-ios27/docs/api https://webview-native-ui.com/fr/projects/ionic-theme-ios27/docs/setup 301
-/fr/projects/ionic-theme-ios27/docs/e2e-testing https://webview-native-ui.com/fr/projects/ionic-theme-ios27/docs/readme 301
-/de/projects/ionic-theme-ios27/docs/native-ui-shell https://webview-native-ui.com/de/projects/capacitor-native-ui/docs/native-ui 301
-/de/projects/ionic-theme-ios27/docs/vertical-bars https://webview-native-ui.com/de/projects/capacitor-native-ui/docs/vertical-bars 301
-/de/projects/ionic-theme-ios27/docs/iphone-duo https://webview-native-ui.com/de/projects/ionic-theme-ios27/docs/vertical-bars-layout 301
-/de/projects/ionic-theme-ios27/docs/iphone-duo-with-original-theme https://webview-native-ui.com/de/projects/capacitor-native-ui/docs/ionic-vertical-bars 301
-/de/projects/ionic-theme-ios27/docs/api https://webview-native-ui.com/de/projects/ionic-theme-ios27/docs/setup 301
-/de/projects/ionic-theme-ios27/docs/e2e-testing https://webview-native-ui.com/de/projects/ionic-theme-ios27/docs/readme 301
-
-# workers-capacitor is now the independent cf-workers-native project.
-/projects/workers-capacitor https://docs.rdlabo.dev/projects/cf-workers-native 301
-/projects/workers-capacitor/ https://docs.rdlabo.dev/projects/cf-workers-native 301
-/projects/workers-capacitor/* https://docs.rdlabo.dev/projects/cf-workers-native/:splat 301
-/projects/cf-workers-mobile https://docs.rdlabo.dev/projects/cf-workers-native 301
-/projects/cf-workers-mobile/ https://docs.rdlabo.dev/projects/cf-workers-native 301
-/projects/cf-workers-mobile/* https://docs.rdlabo.dev/projects/cf-workers-native/:splat 301
-/ja/projects/workers-capacitor https://docs.rdlabo.dev/ja/projects/cf-workers-native 301
-/ja/projects/workers-capacitor/ https://docs.rdlabo.dev/ja/projects/cf-workers-native 301
-/ja/projects/workers-capacitor/* https://docs.rdlabo.dev/ja/projects/cf-workers-native/:splat 301
-/ja/projects/cf-workers-mobile https://docs.rdlabo.dev/ja/projects/cf-workers-native 301
-/ja/projects/cf-workers-mobile/ https://docs.rdlabo.dev/ja/projects/cf-workers-native 301
-/ja/projects/cf-workers-mobile/* https://docs.rdlabo.dev/ja/projects/cf-workers-native/:splat 301
-/fr/projects/workers-capacitor https://docs.rdlabo.dev/fr/projects/cf-workers-native 301
-/fr/projects/workers-capacitor/ https://docs.rdlabo.dev/fr/projects/cf-workers-native 301
-/fr/projects/workers-capacitor/* https://docs.rdlabo.dev/fr/projects/cf-workers-native/:splat 301
-/fr/projects/cf-workers-mobile https://docs.rdlabo.dev/fr/projects/cf-workers-native 301
-/fr/projects/cf-workers-mobile/ https://docs.rdlabo.dev/fr/projects/cf-workers-native 301
-/fr/projects/cf-workers-mobile/* https://docs.rdlabo.dev/fr/projects/cf-workers-native/:splat 301
-/de/projects/workers-capacitor https://docs.rdlabo.dev/de/projects/cf-workers-native 301
-/de/projects/workers-capacitor/ https://docs.rdlabo.dev/de/projects/cf-workers-native 301
-/de/projects/workers-capacitor/* https://docs.rdlabo.dev/de/projects/cf-workers-native/:splat 301
-/de/projects/cf-workers-mobile https://docs.rdlabo.dev/de/projects/cf-workers-native 301
-/de/projects/cf-workers-mobile/ https://docs.rdlabo.dev/de/projects/cf-workers-native 301
-/de/projects/cf-workers-mobile/* https://docs.rdlabo.dev/de/projects/cf-workers-native/:splat 301
-
-# Engine 0.0.7 reorganized the integration and reference guides.
-/projects/webview-native-ui-engine/docs/capacitor-plugin https://webview-native-ui.com/projects/webview-native-ui-engine/docs/getting-started/capacitor 301
-/projects/webview-native-ui-engine/docs/cordova-plugin https://webview-native-ui.com/projects/webview-native-ui-engine/docs/getting-started/cordova 301
-/projects/webview-native-ui-engine/docs/projection-containers https://webview-native-ui.com/projects/webview-native-ui-engine/docs/reference/containers 301
-/projects/webview-native-ui-engine/docs/projection https://webview-native-ui.com/projects/webview-native-ui-engine/docs/reference/projection 301
-/ja/projects/webview-native-ui-engine/docs/capacitor-plugin https://webview-native-ui.com/ja/projects/webview-native-ui-engine/docs/getting-started/capacitor 301
-/ja/projects/webview-native-ui-engine/docs/cordova-plugin https://webview-native-ui.com/ja/projects/webview-native-ui-engine/docs/getting-started/cordova 301
-/ja/projects/webview-native-ui-engine/docs/projection-containers https://webview-native-ui.com/ja/projects/webview-native-ui-engine/docs/reference/containers 301
-/ja/projects/webview-native-ui-engine/docs/projection https://webview-native-ui.com/ja/projects/webview-native-ui-engine/docs/reference/projection 301
-/fr/projects/webview-native-ui-engine/docs/capacitor-plugin https://webview-native-ui.com/fr/projects/webview-native-ui-engine/docs/getting-started/capacitor 301
-/fr/projects/webview-native-ui-engine/docs/cordova-plugin https://webview-native-ui.com/fr/projects/webview-native-ui-engine/docs/getting-started/cordova 301
-/fr/projects/webview-native-ui-engine/docs/projection-containers https://webview-native-ui.com/fr/projects/webview-native-ui-engine/docs/reference/containers 301
-/fr/projects/webview-native-ui-engine/docs/projection https://webview-native-ui.com/fr/projects/webview-native-ui-engine/docs/reference/projection 301
-/de/projects/webview-native-ui-engine/docs/capacitor-plugin https://webview-native-ui.com/de/projects/webview-native-ui-engine/docs/getting-started/capacitor 301
-/de/projects/webview-native-ui-engine/docs/cordova-plugin https://webview-native-ui.com/de/projects/webview-native-ui-engine/docs/getting-started/cordova 301
-/de/projects/webview-native-ui-engine/docs/projection-containers https://webview-native-ui.com/de/projects/webview-native-ui-engine/docs/reference/containers 301
-/de/projects/webview-native-ui-engine/docs/projection https://webview-native-ui.com/de/projects/webview-native-ui-engine/docs/reference/projection 301
-
-# WebView Native UI migrations are handled by workers/webview-docs-redirect.mjs.
-# Keep broad migration rules out of this file: rules after the first wildcard
-# count toward Cloudflare's 100 dynamic-rule limit, even for exact paths.
-
 # Agent Inside 0.3 guide consolidation
 /projects/agent-inside/docs/developer-guide https://docs.rdlabo.dev/projects/agent-inside/docs/getting-started 301
 /projects/agent-inside/docs/sdk-differences https://docs.rdlabo.dev/projects/agent-inside/docs/getting-started 301
@@ -294,3 +191,106 @@
 /zh/projects/agent-inside/docs/python-confirmation https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-drafts 301
 /zh/projects/agent-inside/docs/python-examples https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python 301
 /zh/projects/agent-inside/docs/python-api https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-migration 301
+
+# Historical source URL discovered before ESLint rule pages had canonical docs routes.
+/src/rules/ionic-attr-type-check.ts https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/ionic-attr-type-check 301
+
+# Former ESLint guide paths and the removed IonicModule rule.
+/projects/eslint-plugin-rules/docs/signal-use-as-signal-template https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/signal-use-as-signal-template 301
+/projects/eslint-plugin-rules/docs/no-component-writable-signal https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/no-component-writable-signal 301
+/projects/eslint-plugin-rules/docs/prefer-disable-handler https://docs.rdlabo.dev/projects/eslint-plugin-rules/docs/rules/prefer-disable-handler 301
+/ja/projects/eslint-plugin-rules/docs/rules/deny-import-from-ionic-module https://docs.rdlabo.dev/ja/projects/eslint-plugin-rules/docs/migration 301
+
+# The adaptive setup is now part of the iOS 27 getting-started guide.
+/projects/ionic-theme-ios27/docs/ios-adaptive https://webview-native-ui.com/projects/ionic-theme-ios27/docs/readme 301
+/ja/projects/ionic-theme-ios27/docs/ios-adaptive https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/readme 301
+
+# Animation is a stable iOS 27 guide; preserve the former URL.
+/projects/ionic-theme-ios27/docs/experimental-animation https://webview-native-ui.com/projects/ionic-theme-ios27/docs/animation 301
+/ja/projects/ionic-theme-ios27/docs/experimental-animation https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/animation 301
+
+# Legacy Stripe documentation routes. stripe.capacitorjs.jp preserves the
+# request path when forwarding to docs.rdlabo.dev, so resolve it at the edge
+# before Angular's compatibility routes render a client-side redirect page.
+/docs/identity https://docs.rdlabo.dev/projects/capacitor-stripe-identity/docs/identity-verification-sheet 301
+/docs/* https://docs.rdlabo.dev/projects/capacitor-stripe/docs/:splat 301
+/stripe https://docs.rdlabo.dev/projects/capacitor-stripe 301
+/stripe/docs/* https://docs.rdlabo.dev/projects/capacitor-stripe/docs/:splat 301
+/ja/docs/identity https://docs.rdlabo.dev/ja/projects/capacitor-stripe-identity/docs/identity-verification-sheet 301
+/ja/docs/* https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/:splat 301
+/ja/stripe https://docs.rdlabo.dev/ja/projects/capacitor-stripe 301
+/ja/stripe/docs/* https://docs.rdlabo.dev/ja/projects/capacitor-stripe/docs/:splat 301
+
+# iOS 27 2.0.0 separates Web theme layout from the Native UI plugin.
+/projects/ionic-theme-ios27/docs/native-ui-shell https://webview-native-ui.com/projects/capacitor-native-ui/docs/native-ui 301
+/projects/ionic-theme-ios27/docs/vertical-bars https://webview-native-ui.com/projects/capacitor-native-ui/docs/vertical-bars 301
+/projects/ionic-theme-ios27/docs/iphone-duo https://webview-native-ui.com/projects/ionic-theme-ios27/docs/vertical-bars-layout 301
+/projects/ionic-theme-ios27/docs/iphone-duo-with-original-theme https://webview-native-ui.com/projects/capacitor-native-ui/docs/ionic-vertical-bars 301
+/projects/ionic-theme-ios27/docs/api https://webview-native-ui.com/projects/ionic-theme-ios27/docs/setup 301
+/projects/ionic-theme-ios27/docs/e2e-testing https://webview-native-ui.com/projects/ionic-theme-ios27/docs/readme 301
+/ja/projects/ionic-theme-ios27/docs/native-ui-shell https://webview-native-ui.com/ja/projects/capacitor-native-ui/docs/native-ui 301
+/ja/projects/ionic-theme-ios27/docs/vertical-bars https://webview-native-ui.com/ja/projects/capacitor-native-ui/docs/vertical-bars 301
+/ja/projects/ionic-theme-ios27/docs/iphone-duo https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/vertical-bars-layout 301
+/ja/projects/ionic-theme-ios27/docs/iphone-duo-with-original-theme https://webview-native-ui.com/ja/projects/capacitor-native-ui/docs/ionic-vertical-bars 301
+/ja/projects/ionic-theme-ios27/docs/api https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/setup 301
+/ja/projects/ionic-theme-ios27/docs/e2e-testing https://webview-native-ui.com/ja/projects/ionic-theme-ios27/docs/readme 301
+/fr/projects/ionic-theme-ios27/docs/native-ui-shell https://webview-native-ui.com/fr/projects/capacitor-native-ui/docs/native-ui 301
+/fr/projects/ionic-theme-ios27/docs/vertical-bars https://webview-native-ui.com/fr/projects/capacitor-native-ui/docs/vertical-bars 301
+/fr/projects/ionic-theme-ios27/docs/iphone-duo https://webview-native-ui.com/fr/projects/ionic-theme-ios27/docs/vertical-bars-layout 301
+/fr/projects/ionic-theme-ios27/docs/iphone-duo-with-original-theme https://webview-native-ui.com/fr/projects/capacitor-native-ui/docs/ionic-vertical-bars 301
+/fr/projects/ionic-theme-ios27/docs/api https://webview-native-ui.com/fr/projects/ionic-theme-ios27/docs/setup 301
+/fr/projects/ionic-theme-ios27/docs/e2e-testing https://webview-native-ui.com/fr/projects/ionic-theme-ios27/docs/readme 301
+/de/projects/ionic-theme-ios27/docs/native-ui-shell https://webview-native-ui.com/de/projects/capacitor-native-ui/docs/native-ui 301
+/de/projects/ionic-theme-ios27/docs/vertical-bars https://webview-native-ui.com/de/projects/capacitor-native-ui/docs/vertical-bars 301
+/de/projects/ionic-theme-ios27/docs/iphone-duo https://webview-native-ui.com/de/projects/ionic-theme-ios27/docs/vertical-bars-layout 301
+/de/projects/ionic-theme-ios27/docs/iphone-duo-with-original-theme https://webview-native-ui.com/de/projects/capacitor-native-ui/docs/ionic-vertical-bars 301
+/de/projects/ionic-theme-ios27/docs/api https://webview-native-ui.com/de/projects/ionic-theme-ios27/docs/setup 301
+/de/projects/ionic-theme-ios27/docs/e2e-testing https://webview-native-ui.com/de/projects/ionic-theme-ios27/docs/readme 301
+
+# workers-capacitor is now the independent cf-workers-native project.
+/projects/workers-capacitor https://docs.rdlabo.dev/projects/cf-workers-native 301
+/projects/workers-capacitor/ https://docs.rdlabo.dev/projects/cf-workers-native 301
+/projects/workers-capacitor/* https://docs.rdlabo.dev/projects/cf-workers-native/:splat 301
+/projects/cf-workers-mobile https://docs.rdlabo.dev/projects/cf-workers-native 301
+/projects/cf-workers-mobile/ https://docs.rdlabo.dev/projects/cf-workers-native 301
+/projects/cf-workers-mobile/* https://docs.rdlabo.dev/projects/cf-workers-native/:splat 301
+/ja/projects/workers-capacitor https://docs.rdlabo.dev/ja/projects/cf-workers-native 301
+/ja/projects/workers-capacitor/ https://docs.rdlabo.dev/ja/projects/cf-workers-native 301
+/ja/projects/workers-capacitor/* https://docs.rdlabo.dev/ja/projects/cf-workers-native/:splat 301
+/ja/projects/cf-workers-mobile https://docs.rdlabo.dev/ja/projects/cf-workers-native 301
+/ja/projects/cf-workers-mobile/ https://docs.rdlabo.dev/ja/projects/cf-workers-native 301
+/ja/projects/cf-workers-mobile/* https://docs.rdlabo.dev/ja/projects/cf-workers-native/:splat 301
+/fr/projects/workers-capacitor https://docs.rdlabo.dev/fr/projects/cf-workers-native 301
+/fr/projects/workers-capacitor/ https://docs.rdlabo.dev/fr/projects/cf-workers-native 301
+/fr/projects/workers-capacitor/* https://docs.rdlabo.dev/fr/projects/cf-workers-native/:splat 301
+/fr/projects/cf-workers-mobile https://docs.rdlabo.dev/fr/projects/cf-workers-native 301
+/fr/projects/cf-workers-mobile/ https://docs.rdlabo.dev/fr/projects/cf-workers-native 301
+/fr/projects/cf-workers-mobile/* https://docs.rdlabo.dev/fr/projects/cf-workers-native/:splat 301
+/de/projects/workers-capacitor https://docs.rdlabo.dev/de/projects/cf-workers-native 301
+/de/projects/workers-capacitor/ https://docs.rdlabo.dev/de/projects/cf-workers-native 301
+/de/projects/workers-capacitor/* https://docs.rdlabo.dev/de/projects/cf-workers-native/:splat 301
+/de/projects/cf-workers-mobile https://docs.rdlabo.dev/de/projects/cf-workers-native 301
+/de/projects/cf-workers-mobile/ https://docs.rdlabo.dev/de/projects/cf-workers-native 301
+/de/projects/cf-workers-mobile/* https://docs.rdlabo.dev/de/projects/cf-workers-native/:splat 301
+
+# Engine 0.0.7 reorganized the integration and reference guides.
+/projects/webview-native-ui-engine/docs/capacitor-plugin https://webview-native-ui.com/projects/webview-native-ui-engine/docs/getting-started/capacitor 301
+/projects/webview-native-ui-engine/docs/cordova-plugin https://webview-native-ui.com/projects/webview-native-ui-engine/docs/getting-started/cordova 301
+/projects/webview-native-ui-engine/docs/projection-containers https://webview-native-ui.com/projects/webview-native-ui-engine/docs/reference/containers 301
+/projects/webview-native-ui-engine/docs/projection https://webview-native-ui.com/projects/webview-native-ui-engine/docs/reference/projection 301
+/ja/projects/webview-native-ui-engine/docs/capacitor-plugin https://webview-native-ui.com/ja/projects/webview-native-ui-engine/docs/getting-started/capacitor 301
+/ja/projects/webview-native-ui-engine/docs/cordova-plugin https://webview-native-ui.com/ja/projects/webview-native-ui-engine/docs/getting-started/cordova 301
+/ja/projects/webview-native-ui-engine/docs/projection-containers https://webview-native-ui.com/ja/projects/webview-native-ui-engine/docs/reference/containers 301
+/ja/projects/webview-native-ui-engine/docs/projection https://webview-native-ui.com/ja/projects/webview-native-ui-engine/docs/reference/projection 301
+/fr/projects/webview-native-ui-engine/docs/capacitor-plugin https://webview-native-ui.com/fr/projects/webview-native-ui-engine/docs/getting-started/capacitor 301
+/fr/projects/webview-native-ui-engine/docs/cordova-plugin https://webview-native-ui.com/fr/projects/webview-native-ui-engine/docs/getting-started/cordova 301
+/fr/projects/webview-native-ui-engine/docs/projection-containers https://webview-native-ui.com/fr/projects/webview-native-ui-engine/docs/reference/containers 301
+/fr/projects/webview-native-ui-engine/docs/projection https://webview-native-ui.com/fr/projects/webview-native-ui-engine/docs/reference/projection 301
+/de/projects/webview-native-ui-engine/docs/capacitor-plugin https://webview-native-ui.com/de/projects/webview-native-ui-engine/docs/getting-started/capacitor 301
+/de/projects/webview-native-ui-engine/docs/cordova-plugin https://webview-native-ui.com/de/projects/webview-native-ui-engine/docs/getting-started/cordova 301
+/de/projects/webview-native-ui-engine/docs/projection-containers https://webview-native-ui.com/de/projects/webview-native-ui-engine/docs/reference/containers 301
+/de/projects/webview-native-ui-engine/docs/projection https://webview-native-ui.com/de/projects/webview-native-ui-engine/docs/reference/projection 301
+
+# WebView Native UI migrations are handled by workers/webview-docs-redirect.mjs.
+# Keep broad migration rules out of this file: rules after the first wildcard
+# count toward Cloudflare's 100 dynamic-rule limit, even for exact paths.

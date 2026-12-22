@@ -65,9 +65,21 @@ export async function pinPackageSourceLinks(
   if (!version) return content;
 
   const tag = `${project.releaseTagPrefix ?? 'v'}${version}`;
-  // The Stripe monorepo can retain an older patch in its installation examples.
+  // The 9.1.2 release retains 9.1.0 examples. Keep the historical heading and API Since column.
+  if (project.packageName === '@capacitor-community/admob' && version === '9.1.2') {
+    content = content
+      .replaceAll('AdMob 9.1.0', 'AdMob 9.1.2')
+      .replaceAll(
+        'WebView Native UI Engine 1.2.1 or later',
+        'WebView Native UI Engine 1.2.3 or later',
+      );
+  }
+  // Upstream installation examples can retain an older patch.
   // Keep historical release lines and the Capacitor minimum intact.
-  if (project.repositoryUrl === 'https://github.com/capacitor-community/stripe') {
+  if (
+    project.repositoryUrl === 'https://github.com/capacitor-community/stripe' ||
+    project.packageName === '@capacitor-community/admob'
+  ) {
     const install = 'npm install --save-exact ' + project.packageName + '@';
     const series = version.slice(0, version.lastIndexOf('.') + 1);
     content = content.replace(/^npm install --save-exact [^\s]+@\d+\.\d+\.\d+$/gm, (line) =>

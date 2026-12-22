@@ -1,6 +1,6 @@
 ---
 title: "初始化"
-sourceRevision: "b63ade52efefbf62fc093a0e6001fd7d34ae506a1d8c136586f514a21ca8196d"
+sourceRevision: "ee485f8f144264fa74a863a36d3fcfc84a788467da77e277452e518f0727bb9e"
 ---
 # 配置
 
@@ -10,7 +10,7 @@ sourceRevision: "b63ade52efefbf62fc093a0e6001fd7d34ae506a1d8c136586f514a21ca8196
 
 ## CocoaPods
 
-Swift Package Manager 会自动解析 WebView Native UI Engine 依赖。使用 CocoaPods 时，请使用随 AdMob npm 包一起安装的兼容版 Engine 1.x（1.2.1 或更高版本）。
+Swift Package Manager 会自动解析 WebView Native UI Engine 依赖。使用 CocoaPods 时，请使用随 AdMob npm 包一起安装的兼容版 Engine 1.x（1.2.3 或更高版本）。
 
 将以下内容添加到 `ios/App/Podfile` 文件中的 target 部分，具体位置在生成的 `def capacitor_pods` 块之外：
 

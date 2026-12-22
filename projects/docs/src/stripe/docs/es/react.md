@@ -2,7 +2,7 @@
 title: "Inicio rápido con React"
 code: []
 scrollActiveLine: []
-sourceRevision: "c6ea913f43094edd38932e1daca3ebd97b08617c48a86f696b80741d9d92781f"
+sourceRevision: "1880387bdf077a30f0bfc8472399d4b56ea64ed62d3a7462f6c0261f941604e5"
 ---
 Envuelve la aplicación en `CapacitorStripeProvider`. Este proveedor llama a `Stripe.initialize`, comprueba la disponibilidad de Apple Pay y Google Pay y registra `stripe-pwa-elements` en la web.
 
@@ -59,4 +59,4 @@ El servidor autenticado de tu aplicación proporciona `paymentIntentClientSecret
 
 Los resultados de los receptores de eventos se registran una vez, al inicio de la aplicación, y no dentro del proceso de manejo de los botones de pago. Para más información, vea [Receptores de eventos](https://docs.rdlabo.dev/projects/capacitor-stripe/docs/learn/event-listeners).
 
-La demostración oficial de React se encuentra en [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/react).
+La demostración oficial de React se encuentra en [capacitor-community/stripe/demo/react](https://github.com/capacitor-community/stripe/tree/v9.0.4/demo/react).

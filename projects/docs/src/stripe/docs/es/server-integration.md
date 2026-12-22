@@ -2,7 +2,7 @@
 title: "Integración con el servidor"
 code: []
 scrollActiveLine: []
-sourceRevision: "825e6226afd0ad887b0ffded3127a10acead0195ed9e7cd82a6ec0713759ec96"
+sourceRevision: "5fc295e0e478ff61a5f71f0b9af821d2cbfd30b619f51ff6ee603ef7942cabb6"
 ---
 `@capacitor-community/stripe` solo acepta valores que pueden enviarse al cliente. Tu servidor crea los PaymentIntent, SetupIntent, Customer y claves efímeras con la clave secreta de Stripe. El complemento nunca llama a la API que requiere esa clave.
 
@@ -69,4 +69,4 @@ En el dispositivo, `Completed` indica que la interfaz completó su flujo. No dem
 
 Trata `Canceled` como el cierre de la hoja por parte del cliente y `Failed` y `FailedToLoad` como errores. Si el Intent anterior ya no se puede confirmar, crea uno nuevo antes de reintentar.
 
-El servidor de demostración oficial que muestra las formas mencionadas anteriormente es [capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.2/demo/server).
+El servidor de demostración oficial que muestra las formas mencionadas anteriormente es [capacitor-community/stripe/demo/server](https://github.com/capacitor-community/stripe/tree/v9.0.4/demo/server).

@@ -2,11 +2,11 @@
 export const PROJECT_LOADERS = {
   "agent-inside": {
     en: () => import('./projects/agent-inside.en.generated').then((module) => module.PROJECT),
-    ja: () => Promise.all([import('./projects/agent-inside.ja.generated'), import('./projects/agent-inside.ja.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
-    fr: () => Promise.all([import('./projects/agent-inside.fr.generated'), import('./projects/agent-inside.fr.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
-    de: () => Promise.all([import('./projects/agent-inside.de.generated'), import('./projects/agent-inside.de.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
-    es: () => Promise.all([import('./projects/agent-inside.es.generated'), import('./projects/agent-inside.es.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
-    zh: () => Promise.all([import('./projects/agent-inside.zh.generated'), import('./projects/agent-inside.zh.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
+    ja: () => import('./projects/agent-inside.ja.generated').then((module) => module.PROJECT),
+    fr: () => import('./projects/agent-inside.fr.generated').then((module) => module.PROJECT),
+    de: () => import('./projects/agent-inside.de.generated').then((module) => module.PROJECT),
+    es: () => import('./projects/agent-inside.es.generated').then((module) => module.PROJECT),
+    zh: () => import('./projects/agent-inside.zh.generated').then((module) => module.PROJECT),
   },
   "cf-workers-native": {
     en: () => import('./projects/cf-workers-native.en.generated').then((module) => module.PROJECT),

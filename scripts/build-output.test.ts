@@ -709,10 +709,10 @@ test('Agent Inside serves one static playground and preserves the source SDK and
     const base = 'dist/docs/browser/' + (subPath ? subPath + '/' : '') + 'projects/agent-inside';
     for (const [route, selector] of [
       ['', '.project-actions a'],
-      ['/docs/python-tools', 'article a[href*="/playground?"]'],
+      ['/docs/tools', 'article a[href*="/playground?"]'],
       ['/docs/python-mcp', 'article a[href*="/playground?"]'],
-      ['/docs/typescript-examples', 'article p a[href*="/playground?"]'],
-      ['/docs/typescript-confirmation', 'article a[href*="/playground?"]'],
+      ['/docs/typescript', 'article a[href*="/playground?"]'],
+      ['/docs/typescript-drafts', 'article a[href*="/playground?"]'],
     ]) {
       const dom = new JSDOM(await readFile(base + route + '/index.html', 'utf8'));
       const link = dom.window.document.querySelector(selector);
@@ -723,9 +723,9 @@ test('Agent Inside serves one static playground and preserves the source SDK and
       assert.equal(url.searchParams.get('from'), route.split('/').pop() || 'getting-started');
       assert.equal(url.searchParams.get('sdk'), route.includes('python') ? 'py' : null);
       const demos: Record<string, string> = {
-        '/docs/python-tools': 'inventory',
+        '/docs/tools': 'inventory',
         '/docs/python-mcp': 'shared',
-        '/docs/typescript-confirmation': 'walkthrough',
+        '/docs/typescript-drafts': 'walkthrough',
       };
       assert.equal(url.searchParams.get('demo'), demos[route] ?? null);
       assert.equal(url.searchParams.get('view'), route.endsWith('-mcp') ? 'mcp' : null);
@@ -734,7 +734,7 @@ test('Agent Inside serves one static playground and preserves the source SDK and
   }
 });
 
-test('Agent Inside exposes pinned API indexes and Core signatures from each localized guide', async () => {
+test('Agent Inside keeps archived API links usable and identifies the migration path', async () => {
   const project = '/projects/agent-inside';
   const root = 'dist/docs/browser';
   for (const [sdk, target] of [
@@ -746,16 +746,13 @@ test('Agent Inside exposes pinned API indexes and Core signatures from each loca
     const reference = new JSDOM(await readFile(root + url + '/index.html', 'utf8'));
     assert.ok(reference.window.document.querySelector('main h1')?.textContent);
     assert.ok(reference.window.document.querySelector('main code'));
+    assert.ok(
+      reference.window.document.querySelector(`a[href="${project}/docs/${sdk}-migration"]`),
+    );
+    assert.match(reference.window.document.title, /0.2 archive/);
     reference.window.close();
     for (const { subPath } of PUBLISHED_DOCS_LOCALES) {
-      const guide =
-        root + (subPath ? '/' + subPath : '') + project + '/docs/' + sdk + '-api/index.html';
-      const dom = new JSDOM(await readFile(guide, 'utf8'));
-      assert.ok(
-        dom.window.document.querySelector(`article a[href="${url}"]`),
-        guide + ' -> ' + url,
-      );
-      dom.window.close();
+      await access(join(root, subPath, project, 'docs', sdk + '-migration', 'index.html'));
     }
   }
 });

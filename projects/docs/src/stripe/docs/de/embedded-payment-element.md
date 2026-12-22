@@ -1,6 +1,6 @@
 ---
 title: "Embedded Payment Element"
-sourceRevision: "7f03cb35fe01450debc4e35a2b837e419a36c735f0cfedd4eba4d760d13965d3"
+sourceRevision: "fffdb690da07bf25b7a6a6f5d236db7e356a25e4465e0fa6fcdc78909bfc98c2"
 ---
 
 # Zahlungsmethoden in die Bestellansicht einbetten
@@ -9,10 +9,10 @@ Mit dem nativen Embedded Payment Element von Stripe können Sie die Bestellüber
 
 ## Installation
 
-Payment 9.0.2 verwendet WebView Native UI Engine 1.2.1, die Capacitor 9 unterstützt. Android und Swift Package Manager lösen die passende native Abhängigkeit automatisch auf. Für einen eingebetteten Checkout mit CocoaPods müssen Sie zusätzlich den passenden lokalen Pod installieren.
+Payment 9.0.4 verwendet WebView Native UI Engine 1.2.3, die Capacitor 9 unterstützt. Android und Swift Package Manager lösen die passende native Abhängigkeit automatisch auf. Für einen eingebetteten Checkout mit CocoaPods müssen Sie zusätzlich den passenden lokalen Pod installieren.
 
 ```sh
-npm install --save-exact @webview-native-ui/engine@1.2.1
+npm install --save-exact @webview-native-ui/engine@1.2.3
 ```
 
 Fügen Sie im Podfile die folgenden Zeilen im vorhandenen App-Target nach dem Aufruf von `capacitor_pods` ein und führen Sie `npx cap sync ios` aus. Passen Sie bei einer abweichenden Projektstruktur beide Pfade an.
@@ -24,7 +24,7 @@ pod 'CapacitorCommunityStripe/Embedded', :path => '../../node_modules/@capacitor
 
 ## Ionic-Overlays
 
-Wenn Ihre Ionic-App modale Dialoge, Warnmeldungen oder andere Overlays über der Zahlungsmethodenauswahl anzeigt, installieren Sie `@webview-native-ui/engine@1.2.1` als App-Abhängigkeit. Aktivieren Sie die Overlay-Erkennung einmal beim Start, bevor Sie das erste Overlay anzeigen.
+Wenn Ihre Ionic-App modale Dialoge, Warnmeldungen oder andere Overlays über der Zahlungsmethodenauswahl anzeigt, installieren Sie `@webview-native-ui/engine@1.2.3` als App-Abhängigkeit. Aktivieren Sie die Overlay-Erkennung einmal beim Start, bevor Sie das erste Overlay anzeigen.
 
 ```ts
 import { enableSupportIonicOverlays } from '@webview-native-ui/engine/ionic';

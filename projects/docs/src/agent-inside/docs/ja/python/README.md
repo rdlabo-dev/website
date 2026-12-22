@@ -1,67 +1,94 @@
 ---
-title: Python
-sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
+title: "Python を始める"
+sourceRevision: cfef100b9ba2f6a62659285da1efa0a668f967b68b19b8660581a4a90ba9cf37
 ---
 
-「今夜、4 人で入れますか？」と尋ねると、モデルが Python 関数を呼び出します。型ヒントで入力を、docstring で呼び出すタイミングを伝えます。
+4 人分の夕食代を計算し、`total` をチャットや MCP でも使ってみましょう。
 
-[Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) で **Python** と **モックモデル** を選びます。**5 人** を選ぶと、空席のある時間が 20 時だけに絞られます。インストールも API キーも不要です。
+## 自分の関数をラップする
 
-## 空席を問い合わせる
-
-Linux（x86_64、arm64）、macOS arm64、Windows x86_64 のいずれかで CPython 3.12 以降を使います。
+wheel は Linux（glibc 2.17 以上、x86-64 と arm64）、macOS arm64、Windows x86-64 の標準 CPython 3.12 以上に対応しています。仮想環境を使ってください。コードを `lookup.py` として保存し、`python lookup.py` を実行します。
 
 ```sh
-# Rust をインストールし、リポジトリのルートで実行
-python -m pip install './sdk/python[chat]'
+python -m pip install agent-inside==0.3.0
 ```
 
-サーバーで `OPENROUTER_API_KEY` と `OPENROUTER_MODEL` を設定し、関数を指定でき、`parallel_tool_calls` に対応するモデルを選びます。**生成とレビューの両方に料金がかかります。**
+```python
+from agent_inside import tool
 
-保存先: `first.py` → `python first.py`
+@tool()
+def total(guests: int) -> int:
+    """Dinner price in yen"""
+    if guests < 1:
+        raise ValueError("Expected a positive guest count")
+    return guests * 5000
+
+print(total(4))
+```
+
+**20000** と表示されます。アプリからはモデルを介さずにこの[読み取りツール](../concepts/tools.md)を呼べます。
+
+## チャットで質問する
+
+[Playground でチャットを試してみましょう](https://docs.rdlabo.dev/projects/agent-inside/playground/)。モックモデルなら API キーは不要です。
+
+この検索で有料モデルを使うには、サーバーに `OPENAI_API_KEY` を設定し、検索処理のファイルに次の例を追記します。
+
+`python -m pip install openai`
 
 ```python
 import asyncio
-import os
+from openai import AsyncOpenAI
 from agent_inside import Agent
-from agent_inside.providers import openai_compatible
-
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected at least one guest")
-    if guests > 6:
-        return []
-    return ["7 pm", "8 pm"] if guests <= 4 else ["8 pm"]
-
-model = openai_compatible(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=os.environ["OPENROUTER_API_KEY"],
-    model=os.environ["OPENROUTER_MODEL"],
-)
-agent = Agent(model=model, tools=[tables])
+from agent_inside.providers import create_openai
 
 async def main():
-    thread = agent.start_thread()
-    for question in ("A table for four tonight?", "For six?"):
-        result = await thread.run(question)
-        if result.finish_reason != "completed":
-            raise RuntimeError(result.finish_reason)
-        print(result.text)
+    async with AsyncOpenAI() as client:
+        openai = create_openai(client)
+        agent = Agent(openai("gpt-4.1"), tools=[total])
+        reply = await agent.run("What would dinner for four cost in yen?")
+        if reply.finish_reason != "completed":
+            raise RuntimeError(reply.finish_reason)
+        print(reply.text)
 
 asyncio.run(main())
 ```
 
-4 人なら 19 時か 20 時、6 人なら 20 時だけです。回答の表現は変わります。`guests <= 4` を `guests <= 6` に変えると、どちらも同じ時間を選べます。
+ファイルを再実行します。回答には 20,000 円と示されるはずです。表現はモデルが決めます。追加の質問をするには `thread = agent.thread()` で始め、各ターンで `await thread.run(question)` を使います。[エージェントループの仕組み](../concepts/agent-loop.md)を参照してください。これらの呼び出しはクライアントのブロック内で行います。[共有ストレージを使う](../concepts/agent-loop.md#choose-a-conversation-lifetime)と、リクエストをまたいでスレッドを開き直せます。
 
-2 回目の質問では、[スレッド](conversations.md)に残っている最初のやり取りを使います。
+## 同じ検索を MCP で公開する
 
-次に「明日 6 人なら？」と尋ね、今夜の空席しか分からないと説明し、明日の空席を断定しないことを確認します。[レビューの仕組み](../architecture.md#the-turn-loop)
+[元の検索処理](#wrap-your-own-function)から始め、サーバーの読み込み時に有料のモデル呼び出しが発生しないようチャットのブロックを除きます。今回は公開料金なので `@tool()` を `@tool(enabled=True)` に変更します。非公開ツールでは、認証済みの呼び出し元の権限を確認する必要があります。検索処理のファイルにサーバー設定を追記してください。
 
-## アプリに組み込む
+`python -m pip install "agent-inside[mcp]==0.3.0"`
 
-例を[呼び出し元の権限に応じた検索](tools.md)に替え、[会話](conversations.md)は利用者ごとに分けます。外部アシスタントにも [MCP](mcp.md) で検索を提供できます。
+```python
+from agent_inside.mcp import create_mcp_server
 
-画面に表示するには、[型付きの結果](api.md#agenthandle)を JSON または SSE で返します。
+app = create_mcp_server("dinner", version="1", tools=[total], allowed_hosts=["example.org"])
+```
 
-検索だけでは席を確保できません。予約の変更には[承認](confirmation.md)を求めます。
+`example.org` を自分のホストに置き換え、`app` を ASGI アプリとしてマウントします。エンドポイントを公開する前に[リクエストを認証](mcp.md)してください。MCP クライアントから `total` を `{"guests": 4}` で呼び出すと 20,000 円が返ります。
+
+## 変更を承認・復旧する
+
+[予約ツール](../../test/booking.py)から始めます。[変更のプレビュー、承認の依頼、失われた応答の復旧](drafts.md#from-a-question-to-a-confirmed-change)を試しましょう。書き込みの確認にはサービスの処理記録を使います。
+
+## 既存のサーバーを使う
+
+`agent.handle` を HTTP リクエスト用の ASGI ハンドラーとしてマウントします。非公開ツールでは、リクエストごとにログイン中のユーザーのコンテキストを渡します。JSON とストリーミングの応答については [ASGI の例](../../test/app_http.py)を参照してください。
+
+POST で JSON を送信します。進捗イベントを受け取るには `text/event-stream` を指定します。ハンドラーは `Accept` の重みを使い、既定では JSON を選択します。どちらの形式も受け入れられない場合はエージェントの実行前に 406 を返します。
+
+## Python の型を再利用する
+
+公開する結果を戻り値の型注釈で宣言します。[予約の例](../../test/booking.py)では処理記録に `TypedDict` を使います。ホストの `context` はキーワード専用引数にして、モデルが渡す引数に含まれないようにします。
+
+## 次のステップ
+
+- [既存フォームで変更案を作成・編集・承認する](drafts.md)
+- [モデルへの接続、ファイル、型付き応答](models.md)
+- [MCP を保護し、変更を承認する](mcp.md)
+- [結果をページ単位で取得し、会話の制限を理解する](../../BUILD.md#paging-and-conversation-limits)
+- [HTTP でチャットを提供する](../../BUILD.md#app-http-endpoint)
+- [以前の SDK との違い](migration.md)

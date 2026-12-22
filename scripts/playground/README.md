@@ -1,6 +1,6 @@
 # Agent Inside Playground
 
-The site builds the SDK and the browser app from the same reviewed commit in
+The site verifies the published core and MCP SDK versions against the Playground commit in
 `scripts/project-manifest.ts`. The weekly **Check Agent Inside updates** workflow
 only reads GitHub metadata. Review the comparison before changing the pin.
 
@@ -23,10 +23,9 @@ demo. Unknown topics use Restaurant.
 
 | Guide topic | Demo | View |
 | --- | --- | --- |
-| tools, tool-migration, structured | Inventory | Chat |
+| tools | Inventory | Chat |
 | mcp | Shared | MCP |
-| tool-contract | Shared | Chat |
-| confirmation, usage, execution, conversations, context, store-recipes, invocation | Walkthrough | Chat |
+| drafts, approval, recovery, agent-loop | Walkthrough | Chat |
 | Other topics and examples | Restaurant | Chat |
 
 Keep dictionary keys and the provider placeholder intact. Suggestions use
@@ -41,8 +40,7 @@ visitors use the standalone app.
 
 ## SDK references
 
-The Playground build also renders the pinned Python and TypeScript API indexes
-and TypeDoc pages under `/projects/agent-inside/reference/`. These generated
-files share the original English SDK comments across locales. The translated
-guides link to them through `sourceLinkAliases`. The build checks the staged
-Python modules, reference links and fragment IDs before deployment.
+The 0.3 release removed the old TypeDoc and Python indexes. Existing URLs under
+`/projects/agent-inside/reference/` serve a noindex 0.2 archive with links to the
+current guides and migration instructions. The build checks archived fragments
+and stages the published runtime for Python as well as TypeScript.

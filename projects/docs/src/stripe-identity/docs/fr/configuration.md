@@ -2,12 +2,12 @@
 title: "Configuration"
 code: []
 scrollActiveLine: []
-sourceRevision: "ec92974dbffe7d05ae91ce65c9c4202d8092a98aa34977e108b8918f442f8fc3"
+sourceRevision: "e2d7f135afa4d8b8b9438e22c12dc88257ed5e505cf9bef875bd488b70300ffc"
 ---
 Installez Stripe Identity et synchronisez les projets Capacitor natifs.
 
 ```bash
-npm install --save-exact @capacitor-community/stripe-identity@9.0.2
+npm install --save-exact @capacitor-community/stripe-identity@9.0.4
 npx cap sync
 ```
 

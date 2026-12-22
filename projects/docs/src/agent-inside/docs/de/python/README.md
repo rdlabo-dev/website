@@ -1,67 +1,94 @@
 ---
-title: Python
-sourceRevision: b5741c6bf44e1b8aa8365f7e140738169c326873f4f02be7e87d86297ceab98e
+title: "Einstieg in Python"
+sourceRevision: cfef100b9ba2f6a62659285da1efa0a668f967b68b19b8660581a4a90ba9cf37
 ---
 
-Fragen Sie nach einem Tisch für vier heute Abend. Das Modell ruft eine Python-Funktion auf. Typhinweise beschreiben die Eingaben, der Docstring erklärt, wann der Aufruf sinnvoll ist.
+Berechnen Sie den Preis eines Abendessens für vier. Verwenden Sie `total` anschließend im Chat oder über MCP.
 
-[Probieren Sie den Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) mit **Python** und **Mock model** aus. Wählen Sie **5 Gäste**. Nun ist nur noch 20 Uhr verfügbar. Sie benötigen weder eine Installation noch einen API-Schlüssel.
+## Eigene Funktion einbinden
 
-## Nach einem Tisch fragen
-
-CPython 3.12+ · Linux (x86_64, arm64), macOS arm64, Windows x86_64
+Die Wheels unterstützen Standard-CPython 3.12+ unter Linux mit glibc 2.17+ (x86-64 und arm64), macOS arm64 und Windows x86-64. Verwenden Sie eine virtuelle Umgebung. Speichern Sie den Code als `lookup.py` und führen Sie `python lookup.py` aus.
 
 ```sh
-# Im Stammverzeichnis mit installiertem Rust
-python -m pip install './sdk/python[chat]'
+python -m pip install agent-inside==0.3.0
 ```
 
-Setzen Sie `OPENROUTER_API_KEY` und `OPENROUTER_MODEL` auf dem Server. Wählen Sie ein Modell, das die Vorgabe einer Funktion und `parallel_tool_calls` unterstützt. **Generierung und Prüfung sind kostenpflichtig.**
+```python
+from agent_inside import tool
 
-Datei: `first.py` → `python first.py`
+@tool()
+def total(guests: int) -> int:
+    """Dinner price in yen"""
+    if guests < 1:
+        raise ValueError("Expected a positive guest count")
+    return guests * 5000
+
+print(total(4))
+```
+
+Die Ausgabe ist **20000**. Ihre App kann dieses [Lesetool](../concepts/tools.md) ohne Modell aufrufen.
+
+## Im Chat fragen
+
+[Probieren Sie den Chat im Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) mit dem simulierten Modell aus. Sie benötigen keinen API-Schlüssel.
+
+Für ein kostenpflichtiges Modell setzen Sie `OPENAI_API_KEY` auf Ihrem Server und hängen dieses Beispiel an die Datei mit der Abfrage an.
+
+`python -m pip install openai`
 
 ```python
 import asyncio
-import os
+from openai import AsyncOpenAI
 from agent_inside import Agent
-from agent_inside.providers import openai_compatible
-
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected at least one guest")
-    if guests > 6:
-        return []
-    return ["7 pm", "8 pm"] if guests <= 4 else ["8 pm"]
-
-model = openai_compatible(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=os.environ["OPENROUTER_API_KEY"],
-    model=os.environ["OPENROUTER_MODEL"],
-)
-agent = Agent(model=model, tools=[tables])
+from agent_inside.providers import create_openai
 
 async def main():
-    thread = agent.start_thread()
-    for question in ("A table for four tonight?", "For six?"):
-        result = await thread.run(question)
-        if result.finish_reason != "completed":
-            raise RuntimeError(result.finish_reason)
-        print(result.text)
+    async with AsyncOpenAI() as client:
+        openai = create_openai(client)
+        agent = Agent(openai("gpt-4.1"), tools=[total])
+        reply = await agent.run("What would dinner for four cost in yen?")
+        if reply.finish_reason != "completed":
+            raise RuntimeError(reply.finish_reason)
+        print(reply.text)
 
 asyncio.run(main())
 ```
 
-Für vier gibt es 19 oder 20 Uhr, für sechs nur 20 Uhr. Der Wortlaut kann variieren. Ersetzen Sie `guests <= 4` durch `guests <= 6`, um beiden Gruppen dieselbe Auswahl zu geben.
+Führen Sie die Datei erneut aus. Die Antwort sollte 20.000 ¥ nennen. Das Modell wählt den Wortlaut. Beginnen Sie für Folgefragen mit `thread = agent.thread()` und verwenden Sie `await thread.run(question)` in jeder Runde. Siehe [Funktionsweise der Agentenschleife](../concepts/agent-loop.md). Lassen Sie diese Aufrufe im Clientblock. [Verwenden Sie gemeinsamen Speicher](../concepts/agent-loop.md#choose-a-conversation-lifetime), um Threads über Anfragen hinweg erneut zu öffnen.
 
-Die zweite Frage greift auf den ersten Austausch im [Thread](conversations.md) zurück.
+## Dieselbe Abfrage über MCP anbieten
 
-Fragen Sie nun „Für sechs morgen?“. Die Antwort sollte erklären, dass nur Zeiten für heute Abend bekannt sind, und keine Aussage zu morgen machen. [Prüfung](../architecture.md#the-turn-loop)
+Beginnen Sie mit der [ursprünglichen Abfrage](#wrap-your-own-function) und lassen Sie den Chatblock weg, damit beim Laden des Servers kein kostenpflichtiger Modellaufruf startet. Ändern Sie für diesen öffentlichen Preis `@tool()` in `@tool(enabled=True)`. Private Tools benötigen eine Rechteprüfung für den authentifizierten Aufrufer. Hängen Sie die Serverkonfiguration an die Abfragedatei an.
 
-## In die App integrieren
+`python -m pip install "agent-inside[mcp]==0.3.0"`
 
-Ersetzen Sie die Beispielzeiten durch [eine Abfrage mit den Rechten des Aufrufers](tools.md). Halten Sie [das Gespräch jedes Gastes](conversations.md) privat. Damit ein externer Assistent dieselben Zeiten prüfen kann, [bieten Sie die Abfrage über MCP an](mcp.md).
+```python
+from agent_inside.mcp import create_mcp_server
 
-Für eine Bildschirmansicht können Sie [ein typisiertes Ergebnis](api.md#agenthandle) über JSON oder SSE bereitstellen.
+app = create_mcp_server("dinner", version="1", tools=[total], allowed_hosts=["example.org"])
+```
 
-Eine Suche reserviert keinen Tisch. Fordern Sie für Änderungen eine [Bestätigung](confirmation.md) an.
+Ersetzen Sie `example.org` durch Ihren Host und binden Sie `app` als ASGI-App ein. [Authentifizieren Sie Anfragen](mcp.md), bevor Sie den Endpunkt bereitstellen. Ein MCP-Client kann `total` mit `{"guests": 4}` aufrufen und erhält 20.000 ¥.
+
+## Änderung freigeben und wiederherstellen
+
+Beginnen Sie mit den [Buchungstools](../../test/booking.py). [Zeigen Sie die Änderung als Vorschau, bitten Sie um Freigabe und stellen Sie verlorene Antworten wieder her](drafts.md#from-a-question-to-a-confirmed-change). Bestätigen Sie Schreibzugriffe anhand des Dienstbelegs.
+
+## Vorhandenen Server verwenden
+
+Binden Sie `agent.handle` als ASGI-Handler für HTTP-Anfragen ein. Übergeben Sie bei privaten Tools mit jeder Anfrage den Kontext des angemeldeten Benutzers. Siehe [ASGI-Beispiel](../../test/app_http.py) für JSON- und Streaming-Antworten.
+
+Senden Sie JSON per POST. Fordern Sie `text/event-stream` für Fortschrittsereignisse an. Der Handler berücksichtigt `Accept`-Gewichtungen, verwendet standardmäßig JSON und liefert vor der Agentenausführung 406, wenn keines der Formate akzeptiert wird.
+
+## Python-Typen wiederverwenden
+
+Deklarieren Sie das öffentliche Ergebnis in der Rückgabetypannotation. Das [Buchungsbeispiel](../../test/booking.py) verwendet ein `TypedDict` für den Beleg. Übergeben Sie `context` des Hosts nur per Schlüsselwort, damit es nicht in Modellargumente gelangt.
+
+## Nächste Schritte
+
+- [Änderung in einem vorhandenen Formular entwerfen, bearbeiten und freigeben](drafts.md)
+- [Modellverbindungen, Dateien und typisierte Antworten](models.md)
+- [MCP schützen und Änderungen freigeben](mcp.md)
+- [Ergebnisse seitenweise abrufen und Gesprächsgrenzen verstehen](../../BUILD.md#paging-and-conversation-limits)
+- [Chat über HTTP anbieten](../../BUILD.md#app-http-endpoint)
+- [Unterschiede zum vorherigen SDK](migration.md)

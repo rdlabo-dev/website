@@ -1,5 +1,17 @@
 /** Reviewed French translations keyed by the exact English manifest text. */
 export const METADATA_FR: Readonly<Record<string, string>> = {
+  Tools: 'Outils',
+  'Agent loop': 'Boucle de l’agent',
+  Approval: 'Approbation',
+  Recovery: 'Reprise',
+  'TypeScript Models': 'TypeScript Modèles',
+  'TypeScript MCP': 'TypeScript MCP',
+  'TypeScript Preview and approval': 'TypeScript Aperçu et approbation',
+  'TypeScript Upgrade to 0.3': 'TypeScript Migration vers la version 0.3',
+  'Python Models': 'Python Modèles',
+  'Python MCP': 'Python MCP',
+  'Python Preview and approval': 'Python Aperçu et approbation',
+  'Python Upgrade to 0.3': 'Python Migration vers la version 0.3',
   Architecture: 'Architecture',
   'Portable tool contract': 'Contrat d’outil portable',
   'Define tools': 'Définir des outils',

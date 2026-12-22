@@ -1,6 +1,6 @@
 ---
 title: "工具 · TypeScript"
-sourceRevision: 1b8103efabebfa1afeb27b0eb0b78538d60111ed97e1cf028a7fa51e1a84d87b
+sourceRevision: 9c92c77219aa432c7bf81ff86ca1431ae59be9f84f57f6782b4afd8222b5b226
 ---
 
 读取工具是可以直接调用的函数。要让其他调用方使用它，请将同一个函数传给[智能体](agent.md)或 [MCP 服务器](mcp.md)。
@@ -87,4 +87,4 @@ await booking({}, { context })
 | `previewInChat` | 还允许模型请求只读的估价结果。 |
 | `reconcile` | 若回复丢失，按操作 ID 查询回执。 |
 
-选择一个预览选项并提供 `reconcile`。参见[变更操作定义](drafts.md#define-an-action)和 [TypeScript 参考](../api/@agent-inside.core.md#tool)。
+选择一个预览选项并提供 `reconcile`。参见[变更操作定义](approval.md#define-an-action)和 [TypeScript 参考](../reference/@agent-inside.core.md#tool)。

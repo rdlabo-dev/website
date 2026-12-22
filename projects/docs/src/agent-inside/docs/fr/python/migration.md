@@ -1,9 +1,9 @@
 ---
 title: "Passer de la version 0.2 à la version 0.3"
-sourceRevision: eda2e92a893108153186bdf4c0e56412760ed03d603dc9d05f14274769cb1a22
+sourceRevision: 56beebfec7c37be80670d9930688a2250f96f34d7bbefcd3c596e1587a6c2478
 ---
 
-Avant de quitter la version 0.2, [résolvez les écritures en attente et changez de stockage en toute sécurité](../concepts/recovery.md#switch-traffic-safely).
+Avant de quitter la version 0.2, [résolvez les écritures en attente et changez de stockage en toute sécurité](../guides/recovery.md#switch-traffic-safely).
 
 ## Mettre à jour votre application
 
@@ -21,11 +21,11 @@ Remplacez le complément `agent-inside[chat]` par `agent-inside` et `openai`. Re
 
 ## Migrer une écriture soumise à approbation
 
-Enregistrez les modifications avec les lectures dans `tools`. Chaque action exige un aperçu et une recherche de reçu (`reconcile`). Fournissez à l’agent un stockage persistant `storage` et une version de contrat `version`. Exigez une [approbation humaine](../concepts/approval.md) explicite.
+Enregistrez les modifications avec les lectures dans `tools`. Chaque action exige un aperçu et une recherche de reçu (`reconcile`). Fournissez à l’agent un stockage persistant `storage` et une version de contrat `version`. Exigez une [approbation humaine](../guides/approval.md) explicite.
 
 Remplacez `actions` et `contract_version` par `tools` et `version`. Utilisez un fil enregistré à la place de `operation` et `journal` propres à chaque exécution. Acceptez `context`, `revision` (anciennement `expected_version`) et `action_id` uniquement par mot-clé. Utilisez `action_id` pour dédupliquer l’écriture et retrouver son reçu.
 
-[Rouvrez le fil](drafts.md#from-a-question-to-a-confirmed-change) pour confirmer ou récupérer une modification. Ne rejouez jamais une décision de la version 0.2 sur une action de la version 0.3.
+[Rouvrez le fil](approval.md#from-a-question-to-a-confirmed-change) pour confirmer ou récupérer une modification. Ne rejouez jamais une décision de la version 0.2 sur une action de la version 0.3.
 
 ## Autres changements
 

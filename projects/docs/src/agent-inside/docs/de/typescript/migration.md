@@ -1,9 +1,9 @@
 ---
 title: "Von 0.2 auf 0.3 aktualisieren"
-sourceRevision: 5010f49af8a55448793a0a7f862a15033bbb9de726255238e507abb08e605c57
+sourceRevision: 3c08cdc44308b6a992920c9fc63e782d31563d99cd30eed32a089919640d4f0f
 ---
 
-[Schließen Sie offene Schreibvorgänge ab und stellen Sie den Speicher sicher um](../concepts/recovery.md#switch-traffic-safely), bevor Sie Version 0.2 verlassen.
+[Schließen Sie offene Schreibvorgänge ab und stellen Sie den Speicher sicher um](../guides/recovery.md#switch-traffic-safely), bevor Sie Version 0.2 verlassen.
 
 ## App aktualisieren
 
@@ -21,11 +21,11 @@ Ersetzen Sie `openAICompatible` aus `@agent-inside/core/provider`. Installieren 
 
 ## Einen freigegebenen Schreibvorgang migrieren
 
-Registrieren Sie Änderungen zusammen mit Lesevorgängen in `tools`. Jede Aktion benötigt eine Vorschau und eine Belegabfrage (`reconcile`). Übergeben Sie dem Agenten persistenten Speicher (`storage`) und eine Vertragsversion (`version`). Fordern Sie ausdrücklich eine [Freigabe durch einen Menschen](../concepts/approval.md) an.
+Registrieren Sie Änderungen zusammen mit Lesevorgängen in `tools`. Jede Aktion benötigt eine Vorschau und eine Belegabfrage (`reconcile`). Übergeben Sie dem Agenten persistenten Speicher (`storage`) und eine Vertragsversion (`version`). Fordern Sie ausdrücklich eine [Freigabe durch einen Menschen](../guides/approval.md) an.
 
 Entfernen Sie `kind: ToolKind.Action` und `approval`. Verwenden Sie `result.actionId`, wenn `result.interrupt` vorhanden ist. Übergeben Sie diese ID an `resume` als `actionId` anstelle von `interruptId`. Bei Ausführung und Belegsuche ersetzt `actionId` den Wert `idempotencyKey`. Verwenden Sie beim Commit `revision` anstelle von `expectedVersion`.
 
-[Öffnen Sie den Thread erneut](drafts.md#from-a-question-to-a-confirmed-change), um eine Änderung zu bestätigen oder wiederherzustellen. Wenden Sie eine Entscheidung aus 0.2 nie auf eine Aktion aus 0.3 an.
+[Öffnen Sie den Thread erneut](approval.md#from-a-question-to-a-confirmed-change), um eine Änderung zu bestätigen oder wiederherzustellen. Wenden Sie eine Entscheidung aus 0.2 nie auf eine Aktion aus 0.3 an.
 
 ## Weitere Änderungen
 

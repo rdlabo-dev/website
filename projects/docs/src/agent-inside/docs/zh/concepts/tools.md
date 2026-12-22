@@ -1,49 +1,13 @@
 ---
 title: "一个工具，三种用法"
-sourceRevision: fa49ad9f95592f6c56e08a1eb93ddc5b2f8b0b158e8c3cc65e2278d27b01d168
+sourceRevision: cc43d89e036327c7aae1da3ae79051b815a5b7fc0d5ca6e2c657d82af52b2125
 ---
 
-假设你的预订服务已经能够判断什么时候有空桌。它会考虑营业时间、用餐人数和现有预订。
-
-```ts
-await venue.findTables(4)
-```
-
-模型需要了解这段代码的哪些信息？操作的用途、可提供的参数以及预期的结果。如何为四位客人安排座位的规则应由 `venue.findTables` 负责。
+你的预订服务已经考虑了营业时间、用餐人数和现有预订。如何让聊天和 MCP 也使用同一套规则？
 
 ## 为操作命名
 
-以下是在 TypeScript 中执行公开查询的工具。查询结果仍由服务提供。
-
-```ts
-import { tool } from '@agent-inside/core'
-import { z } from 'zod'
-
-const tables = tool({
-  enabled: true,
-  description: 'Find tables tonight',
-  inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.array(z.string()),
-  execute: ({ guests }) => venue.findTables(guests),
-})
-
-await tables({ guests: 4 })
-```
-
-在 Python 中，函数名、文档字符串和注解描述了同一项操作。
-
-```python
-from agent_inside import tool
-
-@tool(enabled=True)
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected a positive guest count")
-    return venue.find_tables(guests)
-
-tables(4)
-```
+`tables` 工具描述查询操作，验证用餐人数，并返回可用时段。查询四人桌时，处理程序在 TypeScript 中调用 `venue.findTables(4)`，在 Python 中调用 `venue.find_tables(4)`。哪些桌位有空仍由你的服务决定。
 
 ## 谁提供参数？
 

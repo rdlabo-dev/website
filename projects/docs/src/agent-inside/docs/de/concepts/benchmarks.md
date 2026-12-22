@@ -1,13 +1,13 @@
 ---
 title: "Benchmarks"
-sourceRevision: 45ff97f75ea063ce579f2f2913e162177444d2c66908d3936f4cb61fbd086be9
+sourceRevision: db537bdb3f6f48c0746d228ecbad05ffd7e2ef4f26b3f5716f5e4f2acc1c2588
 ---
 
 Ein Kunde korrigiert „blau“ zu „rot“. Der Assistent meldet den richtigen Bestand. Hat er auch das falsche Produkt abgefragt?
 
 ## Skriptgesteuerte Prüfungen
 
-[Regressionstests mit Promptfoo](../../BUILD.md#scripted-regressions-and-playground) prüfen Antwort und Reihenfolge der Abfragen getrennt.
+[Regressionstests mit Promptfoo](../../CONTRIBUTING.md#scripted-regressions) prüfen Antwort und Reihenfolge der Abfragen getrennt.
 
 | Fall | Erwartete Aufrufe |
 | --- | --- |
@@ -27,8 +27,8 @@ Vergleichen Sie Erfolge und Regressionen paarweise in `comparison.json`. Prüfen
 
 ### Durchlauf reproduzieren
 
-Folgen Sie der [Einrichtung mit festen Versionen](../../BUILD.md#performance-on-τ-bench-text-v1). Mit `npm run benchmark` sehen Sie Ziele, Modelle und Aufgabenanzahl vorab. Nur [Live-Tests](../../BUILD.md#paid-comparison) verursachen Modellkosten. Vergleichen Sie Ziele innerhalb eines Profils und bewahren Sie Versionen und Testprotokolle auf.
+Folgen Sie der [Einrichtung mit festen Versionen](../../benchmark/README.md). Mit `npm run benchmark` sehen Sie Ziele, Modelle und Aufgabenanzahl vorab. Nur [Live-Tests](../../benchmark/README.md#paid-comparison) verursachen Modellkosten. Vergleichen Sie Ziele innerhalb eines Profils und bewahren Sie Versionen und Testprotokolle auf.
 
 ### Grenzen
 
-Nur der Simulator führt Vorgänge aus. Der Adapter bietet sie als Lesezugriffe an. Daher kann dieser Vergleich menschliche Freigabe, Wiederherstellung, Autorisierung und Antwortprüfung nicht messen. Dafür gibt es [separate Tests](../../BUILD.md#approval-and-recovery).
+Nur der Simulator führt Vorgänge aus. Der Adapter bietet sie als Lesezugriffe an. Daher kann dieser Vergleich menschliche Freigabe, Wiederherstellung, Autorisierung und Antwortprüfung nicht messen. Dafür gibt es [separate Tests](../../CONTRIBUTING.md#approval-and-recovery).

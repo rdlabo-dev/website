@@ -1,6 +1,6 @@
 ---
 title: "Normes"
-sourceRevision: e116e2d3be07c31ca5ad2bb8cfce3c62403d284aa94cfd0eee9d7e82aed019c5
+sourceRevision: 712b0a8dde62bd0688a936a41e913cc3419857b1c0575022734d762538430950
 ---
 
 Agent Inside utilise les contrats que votre application implémente déjà. Vous pouvez conserver vos validations, vos routes HTTP et votre fournisseur d’identité.
@@ -24,3 +24,9 @@ En TypeScript, un agent accepte un objet `Request` de Fetch et renvoie un objet 
 Le [protocole des outils MCP](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) permet au client de découvrir et d’appeler les opérations exposées. Le client exécute sa propre boucle.
 
 Pour une ressource protégée, l’[autorisation MCP](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) peut utiliser votre [émetteur existant](../guides/authorization.md). L’application décide à quels enregistrements l’appelant peut accéder. Un jeton seul ne peut pas confirmer une modification précise.
+
+Les SDK officiels gèrent [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) et la négociation. Les deux interfaces filtrent les outils à découvrir, revérifient les droits à chaque appel, valident les sorties structurées et incluent le texte JSON. Un résultat invalide produit une erreur d’outil générique. Les actions nécessitent un stockage persistant et [l’approbation de l’hôte](../guides/approval.md#mcp).
+
+## Connexions aux modèles
+
+[AI SDK V4](https://ai-sdk.dev/providers/community-providers/custom-providers) et [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) fournissent des réponses du modèle sans diffusion en continu. Validez localement les arguments générés. Une évaluation tronquée ne peut pas autoriser un appel. L’application gère les identifiants du fournisseur et la connexion.

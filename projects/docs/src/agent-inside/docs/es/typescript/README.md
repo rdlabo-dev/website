@@ -1,6 +1,6 @@
 ---
 title: "Herramienta · TypeScript"
-sourceRevision: 1b8103efabebfa1afeb27b0eb0b78538d60111ed97e1cf028a7fa51e1a84d87b
+sourceRevision: 9c92c77219aa432c7bf81ff86ca1431ae59be9f84f57f6782b4afd8222b5b226
 ---
 
 Una herramienta de lectura es una función que puedes invocar directamente. Pasa esa misma función a un [agente](agent.md) o [servidor MCP](mcp.md) para que otros puedan usarla.
@@ -87,4 +87,4 @@ Una lectura devuelve datos. Una acción propone un cambio y espera aprobación.
 | `previewInChat` | Permitir también al modelo solicitar una estimación de solo lectura. |
 | `reconcile` | Buscar el comprobante por ID de acción si se pierde la respuesta. |
 
-Elige una opción de vista previa y proporciona `reconcile`. Consulta la [definición de acciones](drafts.md#define-an-action) y la [referencia de TypeScript](../api/@agent-inside.core.md#tool).
+Elige una opción de vista previa y proporciona `reconcile`. Consulta la [definición de acciones](approval.md#define-an-action) y la [referencia de TypeScript](../reference/@agent-inside.core.md#tool).

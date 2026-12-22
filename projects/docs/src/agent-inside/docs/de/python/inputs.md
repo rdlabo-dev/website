@@ -1,25 +1,20 @@
 ---
 title: "Ein- und Ausgaben · Python"
-sourceRevision: 9993bfe9527e32f44ea4095dba4b1d85b1a77175bc9a85fcfb8c01a4b1d2fe98
+sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
 ---
 
-Übergeben Sie für eine Runde `files` oder `output` an `agent.run` oder `thread.run`. Diese Beispiele verwenden einen [konfigurierten Agenten](agent.md).
+Übergeben Sie für eine Runde `files` oder `output` an `agent.run` oder `thread.run`. Ersetzen Sie im [Chatbeispiel](agent.md) den ersten Aufruf von `agent.run` und den zugehörigen Ausgabeblock innerhalb von `async with AsyncOpenAI() as client:`. Halten Sie den Client offen, während Sie auf die einzelnen Aufrufe warten.
 
-## Bild senden
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
 
-Übergeben Sie JPEG-Bytes aus Ihrer App. Wählen Sie ein Modell, das Bilder akzeptiert.
+## files
 
-```python
-await agent.run("How many seats are in this photo?", files=[("image/jpeg", photo_bytes)])
-```
-
-## Mehrere Dateien senden
-
-Übergeben Sie Bilder, Audio und Dokumente gemeinsam in der gewünschten Reihenfolge als Paare aus MIME-Typ und Bytes.
+Übergeben Sie eine oder mehrere Dateien in der gewünschten Reihenfolge. Kombinieren Sie jeden MIME-Typ mit den zugehörigen Bytes.
 
 ```python
-await agent.run("Compare the two recordings with the agenda.", files=[
-    ("audio/wav", first), ("audio/mpeg", second), ("application/pdf", agenda)
+await agent.run("Which dish on the menu is in this photo?", files=[
+    ("image/jpeg", photo_bytes), ("application/pdf", menu_pdf)
 ])
 ```
 
@@ -27,7 +22,9 @@ Begrenzen Sie vor dem SDK-Aufruf in der App Anzahl, Größe und zulässige Inhal
 
 Generierung und Prüfung erhalten die Dateien bei jeder Inferenz dieser Runde. Der Thread speichert den Dialog und kann aus den Dateien abgeleitete Details enthalten. Die Anhänge selbst speichert er nie. Übergeben Sie sie bei Bedarf erneut. Der JSON-Chatendpunkt akzeptiert nur Text.
 
-## Typisierte Antwort anfordern
+<a id="request-a-typed-reply"></a>
+
+## output
 
 Mit `output` legen Sie die Struktur der endgültigen Antwort fest. Das Ausgabeschema eines Tools gilt für die vom Dienst zurückgegebenen Daten. Für möglichst breite Modellunterstützung machen Sie alle Felder zu Pflichtfeldern und verbieten Sie zusätzliche Felder.
 

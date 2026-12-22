@@ -1,6 +1,6 @@
 ---
 title: "Agente · Python"
-sourceRevision: 326c67499ede9ea217f379d04d0feee587af73eb1fb7c6721e20938f31ceb01b
+sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
 ---
 
 Un agente permite al modelo invocar tus herramientas. Aquí el modelo obtiene el número de comensales de la pregunta y `tables` aporta los horarios disponibles.
@@ -92,7 +92,7 @@ Vuelve a abrir el hilo con `agent.thread(id=id)`. Limita el almacenamiento al ti
 
 ## Aprobación y recuperación
 
-Solo los hilos con [acciones](drafts.md#define-an-action) admiten estos métodos. Aquí `context` identifica la reserva autorizada.
+Solo los hilos con [acciones](approval.md#define-an-action) admiten estos métodos. Aquí `context` identifica la reserva autorizada.
 
 ### async thread.resume()
 
@@ -110,7 +110,7 @@ Si se pierde la respuesta, revisa el último estado guardado antes de volver a i
 result = await thread.restore(context=context)
 ```
 
-Si el resultado es incierto, [verifica el comprobante original](../concepts/recovery.md#verify-the-receipt).
+Si el resultado es incierto, [verifica el comprobante original](../guides/recovery.md#verify-the-receipt).
 
 <a id="async-handle"></a>
 
@@ -118,4 +118,4 @@ Si el resultado es incierto, [verifica el comprobante original](../concepts/reco
 
 `await agent.handle(scope, receive, send, context=context)` atiende una solicitud ASGI. Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación.
 
-[Referencia de Python](../api/python.md#agent) · [Contexto e historial](../guides/context.md) · [Archivos y respuestas tipadas](inputs.md)
+[Referencia de Python](../reference/python.md#agent) · [Contexto e historial](../guides/context.md) · [Archivos y respuestas tipadas](inputs.md)

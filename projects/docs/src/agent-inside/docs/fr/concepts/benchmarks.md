@@ -1,13 +1,13 @@
 ---
 title: "Bancs d’essai"
-sourceRevision: 45ff97f75ea063ce579f2f2913e162177444d2c66908d3936f4cb61fbd086be9
+sourceRevision: db537bdb3f6f48c0746d228ecbad05ffd7e2ef4f26b3f5716f5e4f2acc1c2588
 ---
 
 Un client rectifie « bleu » en « rouge ». L’assistant indique la bonne quantité en stock. A-t-il aussi consulté le mauvais produit ?
 
 ## Vérifications par script
 
-Les [tests de régression Promptfoo](../../BUILD.md#scripted-regressions-and-playground) vérifient séparément la réponse et la séquence des recherches.
+Les [tests de régression Promptfoo](../../CONTRIBUTING.md#scripted-regressions) vérifient séparément la réponse et la séquence des recherches.
 
 | Cas | Appels attendus |
 | --- | --- |
@@ -27,8 +27,8 @@ Dans `comparison.json`, comparez les réussites et les régressions par paire. E
 
 ### Reproduire une exécution
 
-Suivez la [procédure aux versions fixées](../../BUILD.md#performance-on-τ-bench-text-v1). Exécutez `npm run benchmark` pour prévisualiser les cibles, les modèles et le nombre de tâches. Seuls les [essais en conditions réelles](../../BUILD.md#paid-comparison) entraînent des frais de modèle. Comparez les cibles dans un même profil et conservez les versions et les journaux des essais.
+Suivez la [procédure aux versions fixées](../../benchmark/README.md). Exécutez `npm run benchmark` pour prévisualiser les cibles, les modèles et le nombre de tâches. Seuls les [essais en conditions réelles](../../benchmark/README.md#paid-comparison) entraînent des frais de modèle. Comparez les cibles dans un même profil et conservez les versions et les journaux des essais.
 
 ### Limites
 
-Seul le simulateur exécute les opérations. L’adaptateur les expose comme des lectures. Cette comparaison ne permet donc pas de mesurer l’approbation humaine, la reprise, l’autorisation ni l’évaluation des réponses. Des [tests distincts](../../BUILD.md#approval-and-recovery) couvrent ces parcours.
+Seul le simulateur exécute les opérations. L’adaptateur les expose comme des lectures. Cette comparaison ne permet donc pas de mesurer l’approbation humaine, la reprise, l’autorisation ni l’évaluation des réponses. Des [tests distincts](../../CONTRIBUTING.md#approval-and-recovery) couvrent ces parcours.

@@ -1,9 +1,9 @@
 ---
 title: "HTTP"
-sourceRevision: 26a7412ef317111534f65ed6901fccd50298d5f267e124f4a7e18c38f4bbbf5f
+sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
 ---
 
-用一条需要身份验证的 POST 路由处理新问题、追问、决定和恢复丢失回复的请求。要跨请求重新打开线程，请使用存储。
+用一条需要身份验证的 POST 路由处理新问题、追问、决定和恢复丢失回复的请求。要跨请求继续对话，请在 [TypeScript](../typescript/approval.md#thread-storage) 或 [Python](../python/approval.md#thread-storage) 中配置线程存储。
 
 应用负责验证调用者身份、防范 CSRF 攻击，并在加载每个线程之前检查访问权限。请在服务器上构建 `context`。
 
@@ -29,7 +29,7 @@ JSON 和流式响应请参见 [ASGI 示例](../../test/app_http.py)。
 
 ## 请求
 
-设置 `Content-Type: application/json`。发送不超过 64 KiB 的 UTF-8 JSON。请求体过大时返回 413。若消息无效，则在开始流式传输前返回 400。只使用下列字段，并原样传回 UUID。两个 SDK 都像 JavaScript 的 `String.trim()` 一样去除问题首尾的空白字符，并拒绝空问题。
+设置 `Content-Type: application/json`。发送不超过 64 KiB 的 UTF-8 JSON。只使用下列字段，并原样传回 UUID。两个 SDK 都像 JavaScript 的 `String.trim()` 一样去除问题首尾的空白字符，并拒绝空问题。
 
 | 请求 | JSON 请求体 |
 | --- | --- |
@@ -83,14 +83,41 @@ JSON 和流式响应请参见 [ASGI 示例](../../test/app_http.py)。
 }
 ```
 
+## HTTP 状态码
+
+即使收到 HTTP 200，也要检查 `finishReason`。本轮对话可能暂停等待审批，也可能因错误而结束。请求检查在流式传输开始前完成。
+
+| 状态码 | 含义 | 适用格式 |
+| --- | --- | --- |
+| 400 | JSON 或消息字段无效，包括问题为空的情况 | JSON 和 SSE |
+| 405 | 使用了 POST 以外的方法 | JSON 和 SSE |
+| 406 | `Accept` 既不接受 JSON，也不接受 SSE | JSON 和 SSE |
+| 409 | `thread_conflict` | JSON |
+| 413 | 请求体超过 64 KiB | JSON 和 SSE |
+| 415 | 不支持的 `Content-Type` | JSON 和 SSE |
+| 429 | 达到运行时限制（`limit`） | JSON |
+| 500 | 分派请求时发生未捕获的错误 | JSON |
+
+表中只有 409 和 429 的响应包含 JSON 正文。其余所列错误的响应正文均为空。
+
 ## 流式传输
 
-请求 `text/event-stream` 可先接收进度事件，再接收结果。处理程序根据 `Accept` 中的权重选择格式，默认为 JSON。若两种格式都不可接受，则在运行智能体之前返回 406。
+发送 `Accept: text/event-stream` 可接收进度更新和最终回复。处理程序根据 `Accept` 中的权重选择格式，默认为 JSON。以下是一个简单的交互示例。
 
-断开连接后，客户端停止等待。在 Fetch 中，如果下发前取消请求，就能阻止写入。一旦开始执行，服务器仍会记录回执。提出另一项变更之前，请先[恢复结果不确定的写入](../concepts/recovery.md)。
+```text
+event: progress
+data: "generate"
+
+event: result
+data: {"finishReason":"completed","text":"19:00"}
+```
+
+流式传输开始后，状态码始终为 200。请检查 `finishReason` 字段（位于 `result` 事件中），确认是否出现 `thread_conflict` 或 `limit`。如果分派请求时发生未捕获的错误，系统会发出 `error` 事件，携带 `{"finishReason":"error"}`，取代 `result` 事件。
+
+断开连接后，客户端停止等待。在 Fetch 中，如果下发前取消请求，就能阻止写入。一旦开始执行，服务器仍会记录回执。提出另一项变更之前，请先[恢复结果不确定的写入](recovery.md)。
 
 ## 限制
 
 运行时将问题限制在 16 KiB 以内，添加附件前序列化后的模型请求不得超过 64 KiB。请在宿主中实施附件限制。参见[请求上下文](context.md#limits)。
 
-宿主可以为每个请求设置 `tokenBudget` 或 `token_budget`。如果提供方返回用量信息，SDK 会报告 `totalTokens` 或 `total_tokens`。每次生成和审核都计入用量。设置预算后，如果预算耗尽，或提供方报告的 token 数量缺失、为负数、含小数或超出安全整数范围，SDK 就会阻止下一次模型请求。单次响应可能超出剩余额度。
+宿主可以为每个请求设置 `tokenBudget` 或 `token_budget`。如果有用量信息，两种语言的 HTTP 响应都会使用 `totalTokens`。每次生成和审核都计入用量。设置预算后，如果预算耗尽，或提供方报告的 token 数量缺失、为负数、含小数或超出安全整数范围，SDK 就会阻止下一次模型请求。单次响应可能超出剩余额度。

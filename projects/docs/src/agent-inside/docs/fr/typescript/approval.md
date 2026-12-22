@@ -1,13 +1,13 @@
 ---
 title: "Implémenter l’approbation · TypeScript"
-sourceRevision: 6838647a6ba0717379bd2fb606b99f876b95dc70a67838d13748440a1cbaf9e4
+sourceRevision: e5a6585191cf2f5692bb7c151ff16bf05f3bb4b3c23d9c55fc3ffa6236f093f7
 ---
 
 Une action peut commencer dans le chat ou dans un formulaire. Dans les deux cas, l’utilisateur peut examiner l’offre avant que l’application enregistre quoi que ce soit.
 
 ## Définir une action
 
-Ici, `context` est le service de réservation authentifié (`Booking`). `quote(4)` calcule la modification sans l’enregistrer. Gardez `revision` privé et montrez au client le résumé et les modifications.
+Cette réservation accepte une à quatre personnes. Ici, `context` est votre service de réservation authentifié (`Booking`). `quote(4)` calcule la modification sans l’enregistrer. Gardez `revision` privé et montrez au client le résumé et les changements.
 
 ```json
 {
@@ -40,35 +40,62 @@ const update = tool({
 const bookingTools = { update }
 ```
 
-Lors de la validation de la transaction, `change` doit vérifier les droits et la révision approuvée et limiter l’enregistrement à une fois par identifiant d’action, le tout de manière atomique. À la reprise, `receipt` renvoie le reçu correspondant, `not_executed` si l’écriture ne pourra jamais être validée, ou `unknown` si le résultat est incertain.
+Lors de la validation, `change` doit vérifier les droits, le nombre de convives et la révision approuvée, puis enregistrer la modification au plus une fois par identifiant d’action, le tout de façon atomique. Lors de la récupération, `receipt` renvoie le reçu correspondant, `not_executed` si l’écriture ne pourra jamais être validée ou `unknown` si le résultat est incertain.
+
+## Stockage des fils
+
+Les actions nécessitent un stockage persistant. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation concernée. Ces méthodes enregistrent les instantanés sous forme de texte JSON.
+
+```ts
+import type { ThreadStorage } from '@agent-inside/core'
+
+const storage: ThreadStorage = {
+  withLock: (id, work) => db.withThreadLock(id, work),
+  load: async id => (await db.readSnapshot(id)) ?? undefined,
+  save: async (id, data) => { await db.commitSnapshot(id, data) },
+}
+```
+
+Le SDK passe une chaîne opaque à `save`. Renvoyez `undefined` depuis `load` pour un nouveau fil. Maintenez un verrou exclusif par fil commun à tous les processus de travail. Chaque sauvegarde doit être validée avant de rendre la main, y compris celle qui consigne la prise en charge avant l’exécution de l’action. Une transaction unique couvrant toute la durée du verrou retarderait cette validation.
 
 ## De la question à la modification confirmée
 
-Le modèle peut demander une estimation via `previewInChat`. Utilisez `preview` si seule la personne qui confirme doit voir l’offre. Utilisez un stockage persistant avec un verrou exclusif par fil. Implémentez `withLock`, `load` et `save`. Validez chaque sauvegarde avant de rendre la main.
+Définissez `version` pour identifier le contrat enregistré. Modifiez cette valeur lorsque les opérations enregistrées changent de sens.
 
-Affichez le devis. Passez le message suivant du client dans `guestMessage`, puis affichez toute offre obtenue dans votre interface de confirmation. Enregistrez l’identifiant du fil dans la session autorisée et obtenez un contexte à jour à la réouverture.
+Le modèle peut demander une estimation via `previewInChat`. Utilisez `preview` si seule la personne qui confirme la modification doit voir l’offre.
+
+Utilisez le modèle configuré et le contexte de réservation autorisé. Affichez le devis et attendez le message suivant. La réservation reste pour deux personnes.
 
 ```ts
 import { createAgent } from '@agent-inside/core'
 
 const agent = createAgent({ model, tools: bookingTools, storage, version: 'booking-v1' })
 const thread = agent.thread()
-const quote = await thread.run('What if I changed my booking to four?', { context })
-// Seulement au prochain message du client, après affichage du devis
-const offer = await thread.run(guestMessage, { context })
-
-// À la réouverture, une fois que l’hôte a autorisé ce client à utiliser l’identifiant enregistré
-const reopened = agent.thread({ id: thread.id })
-let result = await reopened.restore({ context })
-
-if (result.interrupt) {
-  const approved = await confirmInApp(result.interrupt)
-  result = await reopened.resume({ actionId: result.actionId, approved }, { context })
-}
-if (result.actionStatus === 'completed') await context.receipt(result.actionId)
+const quote = await thread.run('What would four guests cost?', { context })
 ```
 
-Liez la décision à l’identifiant d’action affiché à l’écran. Si les conditions changent, montrez le nouvel aperçu et attendez une nouvelle décision. Si la réponse se perd, restaurez le fil initial avant de proposer de réessayer.
+Ne transmettez le message du client au même fil que s’il demande une modification. `confirmInApp` représente votre interface utilisateur. Affichez chaque fois l’aperçu complet et attendez un oui ou un non explicite.
+
+```ts
+let result = await thread.run('Change my booking to four.', { context })
+while (result.interrupt) {
+  const approved = await confirmInApp(result.interrupt)
+  result = await thread.resume({ actionId: result.actionId, approved }, { context })
+}
+```
+
+Si le prix change, l’aperçu suivant reçoit un nouvel identifiant d’action. Ne réutilisez jamais la décision précédente. Seul `result.actionStatus === 'completed'` confirme l’enregistrement de la modification.
+
+### Rouvrir le fil après la perte d’une réponse
+
+Enregistrez `thread.id` dans la session autorisée avant d’afficher une offre. Après une déconnexion, vérifiez à nouveau le client et la réservation et utilisez un contexte à jour. Restaurez le fil enregistré avant d’envisager un nouvel essai.
+
+```ts
+const reopened = agent.thread({ id: savedThreadId })
+const pending = await reopened.restore({ context })
+```
+
+Si un aperçu est toujours en attente, reprenez la même boucle de décision avec `reopened` et le résultat restauré. En cas de `outcome_unknown`, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt) avant de proposer une autre modification.
 
 ## Préparer une modification dans un formulaire existant
 
@@ -120,6 +147,6 @@ if (result.actionStatus === 'completed') {
 
 ## Pour en savoir plus
 
-[Garanties de stockage et de validation des transactions](../concepts/approval.md#what-the-host-guarantees) · [Reprise](../concepts/recovery.md)
+[Garanties de stockage et de validation des transactions](../guides/approval.md#what-the-host-guarantees) · [Reprise](../guides/recovery.md)
 
 [Tarification](../../test/booking.ts) · [Stockage SQLite](../../test/worker.mjs) · [Approbation du formulaire](../../test/direct.mjs) · [Parcours applicatifs](../../test/app-journeys.mjs)

@@ -1,13 +1,13 @@
 ---
 title: "Freigabe implementieren · TypeScript"
-sourceRevision: 6838647a6ba0717379bd2fb606b99f876b95dc70a67838d13748440a1cbaf9e4
+sourceRevision: e5a6585191cf2f5692bb7c151ff16bf05f3bb4b3c23d9c55fc3ffa6236f093f7
 ---
 
 Eine Aktion kann im Chat oder in einem Formular beginnen. In beiden Fällen entsteht ein Angebot, das der Nutzer prüfen kann, bevor die App etwas speichert.
 
 ## Eine Aktion definieren
 
-Hier ist `context` Ihr Buchungsdienst mit Authentifizierung (`Booking`). `quote(4)` berechnet die Änderung, ohne sie zu speichern. Behandeln Sie `revision` vertraulich und zeigen Sie dem Gast die Zusammenfassung und die Änderungen.
+Diese Buchung ist für eine bis vier Personen möglich. Hier ist `context` Ihr Buchungsdienst mit Authentifizierung (`Booking`). `quote(4)` berechnet die Änderung, ohne sie zu speichern. Behandeln Sie `revision` vertraulich und zeigen Sie dem Gast die Zusammenfassung und die Änderungen.
 
 ```json
 {
@@ -40,35 +40,62 @@ const update = tool({
 const bookingTools = { update }
 ```
 
-Beim Commit muss `change` in einem atomaren Vorgang die Zugriffsrechte und die freigegebene Revision prüfen und höchstens einmal pro Aktions-ID speichern. Bei der Wiederherstellung liefert `receipt` den passenden Beleg, `not_executed`, wenn der Schreibvorgang definitiv nicht mehr abgeschlossen werden kann, oder `unknown` bei ungewissem Ergebnis.
+Beim Commit muss `change` in einem atomaren Vorgang die Zugriffsrechte, die Gästezahl und die freigegebene Revision prüfen und höchstens einmal pro Aktions-ID speichern. Bei der Wiederherstellung liefert `receipt` den passenden Beleg, `not_executed`, wenn der Schreibvorgang definitiv nicht mehr abgeschlossen werden kann, oder `unknown` bei ungewissem Ergebnis.
+
+## Thread-Speicher
+
+Aktionen erfordern persistenten Speicher. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
+
+```ts
+import type { ThreadStorage } from '@agent-inside/core'
+
+const storage: ThreadStorage = {
+  withLock: (id, work) => db.withThreadLock(id, work),
+  load: async id => (await db.readSnapshot(id)) ?? undefined,
+  save: async (id, data) => { await db.commitSnapshot(id, data) },
+}
+```
+
+Das SDK übergibt eine undurchsichtige Zeichenfolge an `save`. Geben Sie bei einem neuen Thread `undefined` aus `load` zurück. Halten Sie pro Thread eine exklusive Sperre über alle Worker hinweg. Jeder Speichervorgang muss vor der Rückkehr festgeschrieben sein, auch beim Erfassen des Ausführungsrechts vor der Aktion. Eine einzige Transaktion für die gesamte Sperrdauer würde diesen Commit verzögern.
 
 ## Von der Frage zur bestätigten Änderung
 
-Das Modell kann über `previewInChat` einen Kostenvoranschlag anfordern. Verwenden Sie `preview`, wenn nur die Person, die die Änderung bestätigt, das Angebot sehen soll. Nutzen Sie persistenten Speicher mit exklusiver Sperre pro Thread. Implementieren Sie `withLock`, `load` und `save`. Schließen Sie jeden Speichervorgang vor der Rückkehr per Commit ab.
+Setzen Sie `version` zur Kennzeichnung des gespeicherten Vertrags. Ändern Sie den Wert, wenn sich die Bedeutung gespeicherter Vorgänge ändert.
 
-Zeigen Sie das Angebot an. Übergeben Sie die nächste Nachricht des Gastes als `guestMessage` und zeigen Sie ein daraus entstehendes Angebot in Ihrer Bestätigungsansicht an. Speichern Sie die Thread-ID in der autorisierten Sitzung und holen Sie beim erneuten Öffnen aktuellen Kontext ein.
+Das Modell kann über `previewInChat` einen Kostenvoranschlag anfordern. Verwenden Sie `preview`, wenn nur die Person, die die Änderung bestätigt, das Angebot sehen soll.
+
+Verwenden Sie Ihr konfiguriertes Modell und den autorisierten Buchungskontext. Zeigen Sie den Kostenvoranschlag an und warten Sie auf die nächste Nachricht. Die Reservierung bleibt bei zwei Personen.
 
 ```ts
 import { createAgent } from '@agent-inside/core'
 
 const agent = createAgent({ model, tools: bookingTools, storage, version: 'booking-v1' })
 const thread = agent.thread()
-const quote = await thread.run('What if I changed my booking to four?', { context })
-// Erst bei der nächsten Nachricht des Gastes nach Anzeige des Angebots
-const offer = await thread.run(guestMessage, { context })
-
-// Beim erneuten Öffnen, nachdem der Host die gespeicherte ID für diesen Gast autorisiert hat
-const reopened = agent.thread({ id: thread.id })
-let result = await reopened.restore({ context })
-
-if (result.interrupt) {
-  const approved = await confirmInApp(result.interrupt)
-  result = await reopened.resume({ actionId: result.actionId, approved }, { context })
-}
-if (result.actionStatus === 'completed') await context.receipt(result.actionId)
+const quote = await thread.run('What would four guests cost?', { context })
 ```
 
-Binden Sie die Entscheidung an die angezeigte Aktions-ID. Ändern sich die Bedingungen, zeigen Sie die neue Vorschau an und warten Sie auf eine weitere Entscheidung. Geht die Antwort verloren, stellen Sie den ursprünglichen Thread wieder her, bevor Sie einen erneuten Versuch anbieten.
+Übergeben Sie die Nachricht des Gastes erst dann an denselben Thread, wenn der Gast eine Änderung verlangt. `confirmInApp` steht für Ihre Benutzeroberfläche. Zeigen Sie jedes Mal die vollständige Vorschau und warten Sie auf ein ausdrückliches Ja oder Nein.
+
+```ts
+let result = await thread.run('Change my booking to four.', { context })
+while (result.interrupt) {
+  const approved = await confirmInApp(result.interrupt)
+  result = await thread.resume({ actionId: result.actionId, approved }, { context })
+}
+```
+
+Ändert sich der Preis, erhält die nächste Vorschau eine neue Aktions-ID. Verwenden Sie die vorherige Entscheidung niemals erneut. Nur `result.actionStatus === 'completed'` bestätigt, dass die Änderung gespeichert wurde.
+
+### Nach Verlust einer Antwort erneut öffnen
+
+Speichern Sie `thread.id` in der autorisierten Sitzung, bevor Sie ein Angebot anzeigen. Prüfen Sie nach einem Verbindungsabbruch Gast und Buchung erneut und verwenden Sie aktuellen Kontext. Stellen Sie den gespeicherten Thread wieder her, bevor Sie einen neuen Versuch erwägen.
+
+```ts
+const reopened = agent.thread({ id: savedThreadId })
+const pending = await reopened.restore({ context })
+```
+
+Steht eine Vorschau noch aus, verwenden Sie dieselbe Entscheidungsschleife mit `reopened` und dem wiederhergestellten Ergebnis. Bei `outcome_unknown` [prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt), bevor Sie eine weitere Änderung anbieten.
 
 ## Änderung in einem vorhandenen Formular entwerfen
 
@@ -120,6 +147,6 @@ if (result.actionStatus === 'completed') {
 
 ## Weiterführende Informationen
 
-[Speicher und Commit-Garantien](../concepts/approval.md#what-the-host-guarantees) · [Wiederherstellung](../concepts/recovery.md)
+[Speicher und Commit-Garantien](../guides/approval.md#what-the-host-guarantees) · [Wiederherstellung](../guides/recovery.md)
 
 [Preisberechnung](../../test/booking.ts) · [SQLite-Speicher](../../test/worker.mjs) · [Freigabe per Formular](../../test/direct.mjs) · [App-Abläufe](../../test/app-journeys.mjs)

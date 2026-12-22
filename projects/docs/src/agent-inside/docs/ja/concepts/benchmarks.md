@@ -1,13 +1,13 @@
 ---
 title: "ベンチマーク"
-sourceRevision: 45ff97f75ea063ce579f2f2913e162177444d2c66908d3936f4cb61fbd086be9
+sourceRevision: db537bdb3f6f48c0746d228ecbad05ffd7e2ef4f26b3f5716f5e4f2acc1c2588
 ---
 
 利用者が「青」を「赤」に訂正しました。アシスタントは正しい在庫数を回答しましたが、誤った商品まで検索していないでしょうか。
 
 ## スクリプトによる検証
 
-[Promptfoo の回帰テスト](../../BUILD.md#scripted-regressions-and-playground)では、回答と検索の順序を別々に確認します。
+[Promptfoo の回帰テスト](../../CONTRIBUTING.md#scripted-regressions)では、回答と検索の順序を別々に確認します。
 
 | ケース | 期待する呼び出し |
 | --- | --- |
@@ -27,8 +27,8 @@ sourceRevision: 45ff97f75ea063ce579f2f2913e162177444d2c66908d3936f4cb61fbd086be9
 
 ### 実行を再現する
 
-[バージョンを固定したセットアップ手順](../../BUILD.md#performance-on-τ-bench-text-v1)に従います。`npm run benchmark` を実行して対象、モデル、タスク数を事前に確認します。モデルの料金がかかるのは[実環境での試行](../../BUILD.md#paid-comparison)だけです。同じプロファイル内で対象を比較し、バージョンと試行ログを保存してください。
+[バージョンを固定したセットアップ手順](../../benchmark/README.md)に従います。`npm run benchmark` を実行して対象、モデル、タスク数を事前に確認します。モデルの料金がかかるのは[実環境での試行](../../benchmark/README.md#paid-comparison)だけです。同じプロファイル内で対象を比較し、バージョンと試行ログを保存してください。
 
 ### 制限
 
-操作を実行するのはシミュレーターだけです。アダプターは操作を読み取りとして公開するため、この比較では人による承認、復旧、認可、回答のレビューを測定できません。これらの経路には[別のテスト](../../BUILD.md#approval-and-recovery)があります。
+操作を実行するのはシミュレーターだけです。アダプターは操作を読み取りとして公開するため、この比較では人による承認、復旧、認可、回答のレビューを測定できません。これらの経路には[別のテスト](../../CONTRIBUTING.md#approval-and-recovery)があります。

@@ -1,6 +1,6 @@
 ---
 title: "ツール · TypeScript"
-sourceRevision: 1b8103efabebfa1afeb27b0eb0b78538d60111ed97e1cf028a7fa51e1a84d87b
+sourceRevision: 9c92c77219aa432c7bf81ff86ca1431ae59be9f84f57f6782b4afd8222b5b226
 ---
 
 読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
@@ -87,4 +87,4 @@ await booking({}, { context })
 | `previewInChat` | モデルからも読み取り専用の見積もりを依頼できるようにします。 |
 | `reconcile` | 応答が失われた場合にアクション ID で処理記録を検索します。 |
 
-プレビューのオプションを 1 つ選び、`reconcile` を指定します。[アクションの定義](drafts.md#define-an-action)と [TypeScript リファレンス](../api/@agent-inside.core.md#tool)を参照してください。
+プレビューのオプションを 1 つ選び、`reconcile` を指定します。[アクションの定義](approval.md#define-an-action)と [TypeScript リファレンス](../reference/@agent-inside.core.md#tool)を参照してください。

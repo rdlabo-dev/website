@@ -1,6 +1,6 @@
 ---
 title: "Wiederherstellung"
-sourceRevision: e651ff97a1cf747954e363b889d70ae8d47d3acf7fd67d8ead17bc516208ee79
+sourceRevision: 60e39d53404f6b408c027f39be7502b4c0aa79cb85e9560a9a827548b37f738b
 ---
 
 Der Gast hat auf **Bestätigen** geklickt und die Verbindung ist abgebrochen. Die Buchung könnte bereits geändert sein. **Stellen Sie den ursprünglichen Thread wieder her, bevor Sie einen erneuten Versuch anbieten.**
@@ -39,7 +39,13 @@ Für öffentliche Bestätigungen geben Sie bei Ausführung und Abgleich dieselbe
 
 Eine wiederholte identische Entscheidung kann den jüngsten Beleg liefern. Eine veraltete oder gegenteilige Entscheidung kann nichts schreiben. Die nächste gespeicherte Runde ersetzt die letzte Entscheidung. Siehe [Neustarttests](../../test/journey.py).
 
+## Gespeicherter Zustand
+
+Rust speichert abgeschlossene Frage-Antwort-Paare und den autorisierten Katalog. Bei der Freigabe kommen die aktuelle Frage, die Aktions-ID, der Aufruf, die Bedingungen und das Ablaufdatum hinzu. Vor dem Versand behält der Vorgang nur Zustand, ID, Namen und Frage. Bei Abschluss wird die Frage Teil des Dialogs. Für eine erneute Zustellung reichen die letzte Aktions-ID und der zugehörige Status.
+
 ## Datenverkehr sicher umstellen
+
+Frühere Snapshot-Formate werden nicht automatisch migriert.
 
 1. Pausieren Sie neue Schreibzugriffe auf der alten Bereitstellung. Schließen Sie dort offene Freigaben ab oder lassen Sie sie ablaufen. Gleichen Sie ungewisse Schreibvorgänge vor einem erneuten Versuch mit dem ursprünglichen Dienst ab.
 2. Halten Sie alte Snapshots getrennt. Starten Sie 0.3-Threads in einem neuen Speichernamensraum für den authentifizierten Benutzer und die Ressource. Verwenden Sie eine alte Freigabe nie erneut für ein neues Tool.

@@ -1,15 +1,19 @@
 ---
 title: "Autorización MCP"
-sourceRevision: e853d90883df14ca99d65b89ff61213b66d4f25daba1c1e1efd1c2323b94de18
+sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
 ---
 
 Un token de acceso puede permitir llamar al servidor de reservas. Tu aplicación aún debe decidir **qué reserva** puede leer o cambiar el solicitante.
 
 Si el host ya verifica las solicitudes, asocia la identidad verificada a los permisos actuales y pasa ese contexto al servidor de [TypeScript](../typescript/mcp.md) o [Python](../python/mcp.md). No incluyas tokens de portador en argumentos de herramientas, datos de hilos ni entradas del modelo.
 
+## Responsabilidades del host
+
+Enruta solo solicitudes para hosts de confianza, conserva la cabecera Origin al pasar por proxies y construye las URL de Fetch a partir de un origen público de confianza. Ambos adaptadores devuelven HTTP 403 si Origin no está permitido. Limita la frecuencia de las solicitudes, valida las entradas y expón solo campos de salida saneados. Habilita explícitamente cada herramienta MCP y vuelve a comprobar los permisos en el servicio al ejecutarla.
+
 ## OAuth
 
-Para recursos protegidos usa un emisor de confianza y mantén el límite de frecuencia en el host.
+Para un recurso protegido, usa un emisor de confianza.
 
 1. Verifica la firma o usa introspección. Comprueba el emisor, la caducidad y las declaraciones.
 2. Devuelve el recurso y los ámbitos reales del token. Nunca añadas la audiencia esperada si falta.

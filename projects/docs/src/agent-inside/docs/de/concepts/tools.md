@@ -1,49 +1,13 @@
 ---
 title: "Ein Tool, drei Einsatzmöglichkeiten"
-sourceRevision: fa49ad9f95592f6c56e08a1eb93ddc5b2f8b0b158e8c3cc65e2278d27b01d168
+sourceRevision: cc43d89e036327c7aae1da3ae79051b815a5b7fc0d5ca6e2c657d82af52b2125
 ---
 
-Angenommen, Ihr Reservierungsdienst weiß bereits, wann ein Tisch frei ist. Er berücksichtigt Öffnungszeiten, Gästezahl und vorhandene Buchungen.
-
-```ts
-await venue.findTables(4)
-```
-
-Was muss ein Modell über diesen Code wissen? Den Vorgang, die möglichen Argumente und das zu erwartende Ergebnis. Die Regeln zur Platzierung von vier Gästen gehören in `venue.findTables`.
+Ihr Buchungsdienst berücksichtigt bereits Öffnungszeiten, Gruppengröße und vorhandene Reservierungen. Wie können Chat und MCP dieselben Regeln nutzen?
 
 ## Vorgang benennen
 
-Hier sehen Sie das Tool für eine öffentliche Abfrage in TypeScript. Die Antwort liefert weiterhin der Dienst.
-
-```ts
-import { tool } from '@agent-inside/core'
-import { z } from 'zod'
-
-const tables = tool({
-  enabled: true,
-  description: 'Find tables tonight',
-  inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.array(z.string()),
-  execute: ({ guests }) => venue.findTables(guests),
-})
-
-await tables({ guests: 4 })
-```
-
-In Python beschreiben Funktionsname, Docstring und Annotationen denselben Vorgang.
-
-```python
-from agent_inside import tool
-
-@tool(enabled=True)
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected a positive guest count")
-    return venue.find_tables(guests)
-
-tables(4)
-```
+Ein Tool namens `tables` beschreibt die Abfrage, validiert die Gästezahl und gibt verfügbare Uhrzeiten zurück. Für vier Personen ruft sein Handler in TypeScript `venue.findTables(4)` oder in Python `venue.find_tables(4)` auf. Welche Tische frei sind, entscheidet weiterhin Ihr Dienst.
 
 ## Wer übergibt die Argumente?
 

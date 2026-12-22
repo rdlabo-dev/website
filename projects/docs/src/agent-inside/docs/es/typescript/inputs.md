@@ -1,27 +1,20 @@
 ---
 title: "Entradas y salidas · TypeScript"
-sourceRevision: 7260503c522f8342a4abdd8ea494845feb289206154218921b10fb5d39d2e2ff
+sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
 ---
 
 Pasa `files` o `output` a `agent.run` o `thread.run` para un turno. Estos ejemplos usan un [agente configurado](agent.md).
 
-## Enviar una imagen
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
 
-Proporciona bytes JPEG de tu aplicación. Elige un modelo que admita imágenes.
+## files
 
-```ts
-await agent.run('How many seats are in this photo?', {
-  files: [{ mediaType: 'image/jpeg', data: photoBytes }],
-})
-```
-
-## Enviar varios archivos
-
-Pasa imágenes, audio y documentos juntos y en orden. Usa `File`, un `Blob` tipado o `{ mediaType, data: Uint8Array, filename? }`.
+Pasa uno o más archivos en orden. Cada entrada puede ser un `File`, un `Blob` con tipo especificado o `{ mediaType, data: Uint8Array, filename? }`. Aquí `photoBytes` contiene una imagen JPEG y `menuPdf` es un archivo PDF.
 
 ```ts
-await agent.run('Compare the two recordings with the agenda.', {
-  files: [firstRecording, secondRecording, agendaPdf],
+await agent.run('Which dish on the menu is in this photo?', {
+  files: [{ mediaType: 'image/jpeg', data: photoBytes }, menuPdf],
 })
 ```
 
@@ -29,7 +22,9 @@ Controla cantidad, tamaño y contenido permitido de los archivos en la aplicaci�
 
 La generación y la revisión reciben los archivos en cada inferencia de este turno. El hilo guarda el diálogo y puede contener detalles deducidos de los archivos. Nunca guarda los adjuntos. Vuelve a proporcionarlos si hace falta. El endpoint JSON del chat solo acepta texto.
 
-## Solicitar una respuesta tipada
+<a id="request-a-typed-reply"></a>
+
+## output
 
 Instala Zod para este ejemplo con `npm install zod@^4.5.4`.
 

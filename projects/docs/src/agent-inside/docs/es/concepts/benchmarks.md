@@ -1,13 +1,13 @@
 ---
 title: "Pruebas de rendimiento"
-sourceRevision: 45ff97f75ea063ce579f2f2913e162177444d2c66908d3936f4cb61fbd086be9
+sourceRevision: db537bdb3f6f48c0746d228ecbad05ffd7e2ef4f26b3f5716f5e4f2acc1c2588
 ---
 
 Un cliente corrige «azul» por «rojo». El asistente indica la cantidad correcta. ¿Consultó también el producto equivocado?
 
 ## Comprobaciones con scripts
 
-Las [pruebas de regresión de Promptfoo](../../BUILD.md#scripted-regressions-and-playground) comprueban por separado la respuesta y la secuencia de consultas.
+Las [pruebas de regresión de Promptfoo](../../CONTRIBUTING.md#scripted-regressions) comprueban por separado la respuesta y la secuencia de consultas.
 
 | Caso | Llamadas esperadas |
 | --- | --- |
@@ -27,8 +27,8 @@ Compara por pares los éxitos y regresiones en `comparison.json`. Revisa consumo
 
 ### Reproducir una ejecución
 
-Sigue la [configuración con versiones fijadas](../../BUILD.md#performance-on-τ-bench-text-v1). Ejecuta `npm run benchmark` para ver los objetivos, modelos y número de tareas. Solo las [pruebas en vivo](../../BUILD.md#paid-comparison) generan cargos del modelo. Compara objetivos dentro de un perfil y conserva las versiones y los registros de las pruebas.
+Sigue la [configuración con versiones fijadas](../../benchmark/README.md). Ejecuta `npm run benchmark` para ver los objetivos, modelos y número de tareas. Solo las [pruebas en vivo](../../benchmark/README.md#paid-comparison) generan cargos del modelo. Compara objetivos dentro de un perfil y conserva las versiones y los registros de las pruebas.
 
 ### Límites
 
-Solo el simulador realiza operaciones. El adaptador las expone como lecturas, así que la comparación no mide aprobación humana, recuperación, autorización ni revisión de respuestas. Esas vías tienen [pruebas independientes](../../BUILD.md#approval-and-recovery).
+Solo el simulador realiza operaciones. El adaptador las expone como lecturas, así que la comparación no mide aprobación humana, recuperación, autorización ni revisión de respuestas. Esas vías tienen [pruebas independientes](../../CONTRIBUTING.md#approval-and-recovery).

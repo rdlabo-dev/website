@@ -1,25 +1,20 @@
 ---
 title: "Entradas y salidas · Python"
-sourceRevision: 9993bfe9527e32f44ea4095dba4b1d85b1a77175bc9a85fcfb8c01a4b1d2fe98
+sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
 ---
 
-Pasa `files` o `output` a `agent.run` o `thread.run` para un turno. Estos ejemplos usan un [agente configurado](agent.md).
+Pasa `files` o `output` a `agent.run` o `thread.run` para un turno. En el [ejemplo de chat](agent.md), sustituye la primera llamada a `agent.run` y su bloque de impresión dentro de `async with AsyncOpenAI() as client:`. Mantén abierto el cliente mientras esperas cada llamada.
 
-## Enviar una imagen
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
 
-Proporciona bytes JPEG de tu aplicación. Elige un modelo que admita imágenes.
+## files
 
-```python
-await agent.run("How many seats are in this photo?", files=[("image/jpeg", photo_bytes)])
-```
-
-## Enviar varios archivos
-
-Pasa imágenes, audio y documentos juntos y en orden. Usa pares de tipo MIME y bytes.
+Pasa uno o más archivos en orden. Empareja cada tipo MIME con los bytes correspondientes.
 
 ```python
-await agent.run("Compare the two recordings with the agenda.", files=[
-    ("audio/wav", first), ("audio/mpeg", second), ("application/pdf", agenda)
+await agent.run("Which dish on the menu is in this photo?", files=[
+    ("image/jpeg", photo_bytes), ("application/pdf", menu_pdf)
 ])
 ```
 
@@ -27,7 +22,9 @@ Controla cantidad, tamaño y contenido permitido de los archivos en la aplicaci�
 
 La generación y la revisión reciben los archivos en cada inferencia de este turno. El hilo guarda el diálogo y puede contener detalles deducidos de los archivos. Nunca guarda los adjuntos. Vuelve a proporcionarlos si hace falta. El endpoint JSON del chat solo acepta texto.
 
-## Solicitar una respuesta tipada
+<a id="request-a-typed-reply"></a>
+
+## output
 
 Usa `output` para definir la estructura de la respuesta final. El esquema de salida de una herramienta se aplica a los datos que devuelve el servicio. Para admitir más modelos, exige todos los campos y prohíbe campos adicionales.
 

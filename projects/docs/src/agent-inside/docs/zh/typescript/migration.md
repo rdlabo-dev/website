@@ -1,9 +1,9 @@
 ---
 title: "从 0.2 升级到 0.3"
-sourceRevision: 5010f49af8a55448793a0a7f862a15033bbb9de726255238e507abb08e605c57
+sourceRevision: 3c08cdc44308b6a992920c9fc63e782d31563d99cd30eed32a089919640d4f0f
 ---
 
-从 0.2 升级前，请先[处理待完成的写入并安全切换存储](../concepts/recovery.md#switch-traffic-safely)。
+从 0.2 升级前，请先[处理待完成的写入并安全切换存储](../guides/recovery.md#switch-traffic-safely)。
 
 ## 更新应用
 
@@ -21,11 +21,11 @@ sourceRevision: 5010f49af8a55448793a0a7f862a15033bbb9de726255238e507abb08e605c57
 
 ## 迁移需要审批的写入
 
-在 `tools` 中同时注册变更和读取工具。每项变更操作都需要预览和回执查询（`reconcile`）。为智能体提供持久化的 `storage` 和契约 `version`。每次变更都必须明确获得[人工批准](../concepts/approval.md)。
+在 `tools` 中同时注册变更和读取工具。每项变更操作都需要预览和回执查询（`reconcile`）。为智能体提供持久化的 `storage` 和契约 `version`。每次变更都必须明确获得[人工批准](../guides/approval.md)。
 
 移除 `kind: ToolKind.Action` 和 `approval`。如果有 `result.interrupt`，请使用 `result.actionId`。将该 ID 作为 `actionId` 传给 `resume`，替换 `interruptId`。在执行和查询回执时，用 `actionId` 替换 `idempotencyKey`。提交时用 `revision` 替换 `expectedVersion`。
 
-[重新打开线程](drafts.md#from-a-question-to-a-confirmed-change)以确认或恢复变更。切勿将 0.2 版的决定重放到 0.3 版的操作上。
+[重新打开线程](approval.md#from-a-question-to-a-confirmed-change)以确认或恢复变更。切勿将 0.2 版的决定重放到 0.3 版的操作上。
 
 ## 其他变更
 

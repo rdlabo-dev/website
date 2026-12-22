@@ -1,15 +1,17 @@
 ---
 title: "Agent Harness"
-sourceRevision: a1e5bd76db11283ce10196e1fc01337f7a5114e2327fcb8ad68d9ee258368321
+sourceRevision: 2652339bea2cdaf87839b46d8fa499ceeb9cae2f397d9cad6d79f3da0466b948
 ---
 
 „Was würde ein Abendessen für vier kosten?“ und „Ändern Sie meine Buchung auf vier Personen“ können beide `{ "guests": 4 }` ergeben. Das Eingabeschema akzeptiert beides. Nur die zweite Anfrage verlangt eine Änderung.
 
-Der Agent Harness ist der Teil von Agent Inside, der in einer Chatrunde über den Umgang mit einem Modellvorschlag entscheidet.
+<a id="execution"></a>
+
+Der Harness entscheidet, wie ein Modellvorschlag behandelt wird. Beide SDKs verwenden dieselbe [Rust-Laufzeit](../../runtime/BOUNDARIES.md) für Entscheidungen innerhalb einer Runde und übernehmen Modellaufrufe, Tools und Speicherung in der jeweiligen Hostsprache. MCP-Clients führen eigene Schleifen aus.
 
 ## Tool-Aufrufe prüfen
 
-Vor dem vorgeschlagenen Tool-Aufruf validiert das SDK die Argumente und lässt einen Prüfer den Aufruf mit Anfrage und Gespräch abgleichen. Standardmäßig prüft dasselbe Modell ein zweites Mal. Nach einer Ablehnung kann es im verbleibenden Rundenbudget Argumente korrigieren oder weitere Belege sammeln. Der Prüfer kann eine identische Abfrage einmal neu bewerten. Wiederholt das Modell eine abgelehnte Änderung ohne neue Abfrage, fordert der Agent Harness es auf, die Anfrage zu klären oder zu erklären, was es nicht prüfen kann.
+Bevor ein vorgeschlagenes Tool ausgeführt wird, validiert das SDK die Argumente und lässt einen Prüfer den Aufruf mit der Anfrage und dem Gespräch abgleichen. Standardmäßig prüft dasselbe Modell den Aufruf erneut. Bei einer Abfrage ohne übergebene Argumente prüft der Prüfer Quelle und Umfang. Wenn der Platz reicht, kann er die Beschreibungen anderer autorisierter Lesevorgänge vergleichen. Nach einer Ablehnung kann das Modell die Argumente korrigieren oder weitere Belege sammeln, solange das Budget der Runde reicht. Der Prüfer darf einen identischen Lesevorgang einmal erneut beurteilen. Wiederholt das Modell eine abgelehnte Änderung ohne neuen Lesevorgang, fordert der Harness es auf, die Anfrage zu klären oder zu erläutern, was sich nicht überprüfen lässt.
 
 ```mermaid
 flowchart TD
@@ -27,15 +29,11 @@ Bei „Was würde ein Abendessen für vier kosten?“ sollte der Prüfer eine Bu
 
 Eine Schätzung belegt „Es würde 20.000 ¥ kosten.“ Sie belegt nicht „Ich habe Ihre Buchung geändert.“
 
-Wenn Aktionen verfügbar sind, prüft der Agent Harness Antworten, die auf Schätzungen beruhen oder denen Tool-Belege fehlen, auf falsche Behauptungen über Änderungen in dieser Runde. Dabei bleiben die bei Generierung und Tool-Prüfung verwendeten App-Anweisungen und aktuellen Bildschirmdaten außen vor. Gewöhnliche reine Leseantworten überspringen diese Zusatzprüfung.
+Sind Aktionen verfügbar, prüft der Harness bei Antworten, die auf Schätzungen beruhen oder für die Toolbelege fehlen, ob sie fälschlich eine Änderung in dieser Runde behaupten. Bei dieser Prüfung entfallen die App-Anweisungen und aktuellen Bildschirmdaten, die bei der Generierung und Toolprüfung verwendet wurden. Gewöhnliche reine Leseantworten durchlaufen diese zusätzliche Prüfung nicht. Die Antwortprüfung kann kein Ausgabeformat erzwingen. Verwenden Sie für [strukturierte Antworten](../README.md#models-and-structured-output) ein Schema.
 
 ## Menschliche Freigabe
 
-Ein Prüfer kann sich irren. Er kann weder Zugriff gewähren noch Schreibzugriffe freigeben. Die App zeigt dem Gast die Bedingungen, erfasst seine Entscheidung und prüft beim Speichern die freigegebene Revision. Der [Dienstbeleg](recovery.md#verify-the-receipt) dokumentiert, was geschehen ist.
-
-## Ausführung
-
-Die [Laufzeit](../../runtime/BOUNDARIES.md) trifft in beiden Sprachen dieselben Entscheidungen pro Runde. Jedes SDK verwaltet Modellaufrufe, Tools und Speicher. Externe MCP-Clients führen ihre eigenen Schleifen aus.
+Ein Prüfer kann sich irren. Er kann weder Zugriff gewähren noch Schreibzugriffe freigeben. Die App zeigt dem Gast die Bedingungen, erfasst seine Entscheidung und prüft beim Speichern die freigegebene Revision. Der [Dienstbeleg](../guides/recovery.md#verify-the-receipt) dokumentiert, was geschehen ist.
 
 ## Vor- und Nachteile
 

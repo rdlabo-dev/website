@@ -1,9 +1,9 @@
 ---
 title: "HTTP"
-sourceRevision: 26a7412ef317111534f65ed6901fccd50298d5f267e124f4a7e18c38f4bbbf5f
+sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
 ---
 
-Una sola ruta POST autenticada gestiona preguntas nuevas, preguntas de seguimiento, decisiones y solicitudes de recuperación de respuestas perdidas. Usa almacenamiento para reabrir hilos entre solicitudes.
+Una única ruta POST autenticada atiende preguntas nuevas, preguntas de seguimiento, decisiones y solicitudes para recuperar respuestas perdidas. Para continuar una conversación entre solicitudes, configura el almacenamiento de hilos en [TypeScript](../typescript/approval.md#thread-storage) o [Python](../python/approval.md#thread-storage).
 
 La aplicación autentica al solicitante, protege frente a CSRF y autoriza el acceso a cada hilo antes de cargarlo. Crea `context` en el servidor.
 
@@ -29,7 +29,7 @@ Consulta el [ejemplo ASGI](../../test/app_http.py) de respuestas JSON y en flujo
 
 ## Solicitudes
 
-Define `Content-Type: application/json`. Envía hasta 64 KiB de JSON en UTF-8. Los cuerpos mayores devuelven 413. Los mensajes no válidos devuelven 400 antes de iniciar la transmisión. Usa solo los campos indicados y devuelve los UUID sin cambios. Ambos SDK eliminan los espacios en blanco de los extremos como `String.trim()` de JavaScript y rechazan preguntas vacías.
+Establece `Content-Type: application/json`. Envía hasta 64 KiB de JSON en UTF-8. Usa solo los campos siguientes y devuelve los UUID sin cambios. Ambos SDK eliminan los espacios en los extremos de las preguntas como `String.trim()` de JavaScript y rechazan las preguntas vacías.
 
 | Solicitud | Cuerpo JSON |
 | --- | --- |
@@ -83,14 +83,41 @@ Muestra `interrupt` completo y conserva el `actionId` del nivel superior para la
 }
 ```
 
+## Códigos de estado HTTP
+
+Comprueba `finishReason` incluso con HTTP 200. Un turno puede quedar en pausa a la espera de aprobación o terminar con un error. Las solicitudes se comprueban antes de iniciar el streaming.
+
+| Estado | Significado | Se aplica a |
+| --- | --- | --- |
+| 400 | JSON o campos de mensaje inválidos, incluida una pregunta en blanco | JSON y SSE |
+| 405 | Método distinto de POST | JSON y SSE |
+| 406 | `Accept` no admite ni JSON ni SSE | JSON y SSE |
+| 409 | `thread_conflict` | JSON |
+| 413 | El cuerpo supera los 64 KiB | JSON y SSE |
+| 415 | `Content-Type` no admitido | JSON y SSE |
+| 429 | Límite del entorno de ejecución (`limit`) | JSON |
+| 500 | Error no capturado al despachar la solicitud | JSON |
+
+Solo los códigos 409 y 429 de esta tabla incluyen un cuerpo JSON. Los demás errores enumerados tienen el cuerpo vacío.
+
 ## Transmisión en flujo
 
-Solicita `text/event-stream` para recibir eventos de progreso seguidos del resultado. El controlador respeta las ponderaciones de `Accept` y usa JSON por defecto. Si ningún formato es aceptable devuelve 406 antes de ejecutar el agente.
+Envía `Accept: text/event-stream` para recibir actualizaciones del progreso y una respuesta final. El manejador respeta las ponderaciones de `Accept` y usa JSON por defecto. Un intercambio sencillo podría ser así.
 
-Al desconectarse, el cliente deja de esperar. En Fetch, cancelar antes del envío impide la escritura. Una vez iniciada la ejecución, el servidor registra el comprobante de todos modos. [Recupera una escritura incierta](../concepts/recovery.md) antes de ofrecer otro cambio.
+```text
+event: progress
+data: "generate"
+
+event: result
+data: {"finishReason":"completed","text":"19:00"}
+```
+
+Una vez iniciado el streaming, el estado sigue siendo 200. Lee `finishReason` en el evento `result` para detectar `thread_conflict` o `limit`. Un error no capturado al despachar la solicitud emite `error` con `{"finishReason":"error"}` en lugar de `result`.
+
+Al desconectarse, el cliente deja de esperar. En Fetch, cancelar antes del envío impide la escritura. Una vez iniciada la ejecución, el servidor registra el comprobante de todos modos. [Recupera una escritura incierta](recovery.md) antes de ofrecer otro cambio.
 
 ## Límites
 
 El entorno limita las preguntas a 16 KiB y las solicitudes serializadas al modelo a 64 KiB antes de añadir adjuntos. Aplica límites de adjuntos en el host. Consulta el [contexto de solicitud](context.md#limits).
 
-El host puede definir `tokenBudget` o `token_budget` por solicitud. Si el proveedor aporta datos de uso, el SDK informa de `totalTokens` o `total_tokens`. Cada generación y revisión cuenta. Un presupuesto configurado detiene la siguiente solicitud al modelo si se agota o si el proveedor omite el recuento de tokens o indica valores negativos, fraccionarios o fuera del rango de enteros seguros. Una sola respuesta puede superar la cuota restante.
+El host puede fijar `tokenBudget` o `token_budget` por solicitud. Las respuestas HTTP usan `totalTokens` en ambos lenguajes cuando hay datos de consumo. Cada generación y revisión cuenta. Si hay un presupuesto configurado, se bloquea la siguiente solicitud al modelo cuando se agota o cuando el proveedor omite el recuento de tokens o indica un valor negativo, fraccionario o fuera del rango de enteros seguros. Una respuesta individual puede superar el saldo restante.

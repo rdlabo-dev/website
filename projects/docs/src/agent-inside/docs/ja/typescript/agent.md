@@ -1,6 +1,6 @@
 ---
 title: "エージェント · TypeScript"
-sourceRevision: f2ff77cff008cc57ac450e5fdbb78515cf239bf0e770347f7046f5a0f35274ad
+sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
 ---
 
 エージェントを使うと、モデルがツールを呼び出せます。ここではモデルが質問から人数を読み取り、`tables` が空き時間を返します。
@@ -87,7 +87,7 @@ const followUp = await thread.run('What about six?')
 
 ## 承認と復旧
 
-これらのメソッドは[アクション](drafts.md#define-an-action)を持つスレッドでのみ使えます。ここでは `context` がアクセスを許可された予約を識別します。
+これらのメソッドは[アクション](approval.md#define-an-action)を持つスレッドでのみ使えます。ここでは `context` がアクセスを許可された予約を識別します。
 
 ### async thread.resume()
 
@@ -105,7 +105,7 @@ const result = await thread.resume({ actionId, approved }, { context })
 const result = await thread.restore({ context })
 ```
 
-結果が不明な場合は[元の処理記録を確認](../concepts/recovery.md#verify-the-receipt)します。
+結果が不明な場合は[元の処理記録を確認](../guides/recovery.md#verify-the-receipt)します。
 
 <a id="async-handle"></a>
 
@@ -113,4 +113,4 @@ const result = await thread.restore({ context })
 
 `return agent.handle(request, { context })` は Fetch リクエストを処理します。チャット、承認、復旧には 1 つの [HTTP エンドポイント](../guides/http.md)を使います。
 
-[TypeScript リファレンス](../api/@agent-inside.core.md#createagent) · [コンテキストと履歴](../guides/context.md) · [ファイルと型付き応答](inputs.md)
+[TypeScript リファレンス](../reference/@agent-inside.core.md#createagent) · [コンテキストと履歴](../guides/context.md) · [ファイルと型付き応答](inputs.md)

@@ -1,52 +1,69 @@
 ---
 title: "Agent Inside ドキュメント"
-sourceRevision: e8ec373e65d25127d98b41e16a57a4b3f3a12c6b98d05b97d275cfcc3c31c6dd
+sourceRevision: 4f5e7c4feb6098828d18e4af510b5a8128229cd8a6745a209dd1fba1c78e385f
 ---
-
-[Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) · [TypeScript クイックスタート](typescript/README.md) · [Python クイックスタート](python/README.md)
 
 ## 基本概念
 
-[開発の背景](concepts/motivation.md) · [1 つのツール、3 つの使い方](concepts/tools.md) · [Agent Harness](concepts/agent-loop.md) · [標準規格](concepts/standards.md) · [ベンチマーク](concepts/benchmarks.md)
+- [開発の背景](concepts/motivation.md)
+- [1 つのツール、3 つの使い方](concepts/tools.md)
+- [Agent Harness](concepts/agent-loop.md)
+- [標準規格](concepts/standards.md)
+- [ベンチマーク](concepts/benchmarks.md)
 
-## API
+<a id="shared-guides"></a>
 
-| | TypeScript | Python |
-| --- | --- | --- |
-| ツール | [`tool`](typescript/README.md) | [`@tool`](python/README.md) |
-| エージェント | [`createAgent`](typescript/agent.md) | [`Agent`](python/agent.md) |
-| MCP サーバー | [`createMcpServer`](typescript/mcp.md) | [`create_mcp_server`](python/mcp.md) |
+## 共通ガイド
+
+- [コンテキストと履歴](guides/context.md)
+  - [ページ分割](guides/context.md#paging)
+  - [呼び出しの監視](guides/context.md#observing-calls)
+- <a id="approval-and-recovery"></a>[承認](guides/approval.md)
+- [復旧](guides/recovery.md)
+- <a id="http"></a><a id="http-and-mcp"></a><a id="mcp-and-authorization"></a>[HTTP 経由のチャット](guides/http.md)
+- [MCP の認可](guides/authorization.md)
 
 <a id="guides-by-language"></a>
+<a id="api"></a>
+<a id="models-and-structured-output"></a>
 
-## ガイド
+<a id="sdk-guides"></a>
 
-### モデルと構造化出力
+## TypeScript
 
-- モデル — [TypeScript](typescript/models.md) · [Python](python/models.md)
-- [コンテキスト](guides/context.md)
-- 入出力 — [TypeScript](typescript/inputs.md) · [Python](python/inputs.md)
+- [ツール](typescript/README.md)
+- [エージェント](typescript/agent.md)
+- [モデル](typescript/models.md)
+- [入出力](typescript/inputs.md)
+- [承認](typescript/approval.md)
+- [MCP サーバー](typescript/mcp.md)
 
-### 承認と復旧
+## Python
 
-- [承認の仕組み](concepts/approval.md) · [TypeScript で実装](typescript/drafts.md) · [Python で実装](python/drafts.md)
-- [復旧](concepts/recovery.md)
+- [ツール](python/README.md)
+- [エージェント](python/agent.md)
+- [モデル](python/models.md)
+- [入出力](python/inputs.md)
+- [承認](python/approval.md)
+- [MCP サーバー](python/mcp.md)
 
-<a id="http"></a>
-<a id="mcp-and-authorization"></a>
+## 使用例
 
-### HTTP と MCP
+- [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)
+- [TypeScript での予約](../test/booking.ts)
+- [Python での予約](../test/booking.py)
+- [NestJS と PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
 
-[チャットのリクエストと応答](guides/http.md) · [MCP の認可](guides/authorization.md)
+<a id="sdk-reference"></a>
 
-## SDK リファレンス
+## API リファレンス
 
-[TypeScript](api/README.md) · [Python](api/python.md)
+- [TypeScript](reference/typescript.md)
+- [Python](reference/python.md)
 
-## サンプル
+<a id="upgrade-to-03"></a>
 
-[TypeScript での予約](../test/booking.ts) · [Python での予約](../test/booking.py) · [NestJS と PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
+## 0.3 への移行
 
-## 0.3 へのアップグレード
-
-[TypeScript の移行](typescript/migration.md) · [Python の移行](python/migration.md)
+- [TypeScript](typescript/migration.md)
+- [Python](python/migration.md)

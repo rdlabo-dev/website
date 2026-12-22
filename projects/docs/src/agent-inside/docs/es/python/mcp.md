@@ -1,35 +1,80 @@
 ---
 title: "Servidor MCP · Python"
-sourceRevision: 21ca9c69da2c82090bf0450504ccf06aea626911bce22c40760e5653d2d9c432
+sourceRevision: 88382e200c09f56bfa30dfec94eeca79356fbf08f2ff71b2a7707e6d8dc75030
 ---
 
-Un cliente MCP puede descubrir e invocar la [herramienta `tables`](README.md#read) sin pasar por tu agente de chat. El cliente ejecuta su propio bucle. El servidor no necesita modelo.
+Ejecuta un servidor local con una consulta pública. El cliente MCP ejecuta su propio bucle, así que no necesitas modelo ni clave de API.
 
 ```sh
-python -m pip install "agent-inside[mcp]==0.3.0"
+python -m pip install "agent-inside[mcp]==0.3.0" uvicorn
 ```
 
 ## create_mcp_server
 
-Pasa las herramientas que quieras exponer. La consulta pública `tables` establece `enabled=True`. Si omites `enabled`, el registro falla.
+Guarda el código como `restaurant.py` (Python 3.12 o posterior). MCP exige configurar `enabled` de forma explícita.
 
 ```python
+from agent_inside import tool
 from agent_inside.mcp import create_mcp_server
 
-app = create_mcp_server("restaurant", version="1", tools=[tables], allowed_hosts=["example.org"])
+@tool(enabled=True)
+def tables(guests: int) -> list[str]:
+    """Find tables tonight"""
+    if guests < 1:
+        raise ValueError("Expected a positive guest count")
+    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
+
+app = create_mcp_server("restaurant", version="1", tools=[tables],
+                        allowed_hosts=["127.0.0.1:8000"])
 ```
 
-### ASGI
-
-Para una prueba local, configura `allowed_hosts=["127.0.0.1:8000"]` y guarda la herramienta y la aplicación en `restaurant.py`. Con Uvicorn instalado, ejecuta `python -m uvicorn restaurant:app`. Conecta el cliente a `http://127.0.0.1:8000/mcp`.
-
-En producción usa el host real. Para herramientas privadas, proporciona una función `context` que identifique al solicitante autenticado en cada petición.
-
-Para verificar al solicitante, consulta [Autorización de MCP](../guides/authorization.md).
+```sh
+python -m uvicorn restaurant:app --host 127.0.0.1 --port 8000
+```
 
 ### Qué ve el cliente
 
-Al enumerar las herramientas, el cliente ve `tables` con un argumento entero `guests`. En la consulta de ejemplo, una llamada con `{"guests": 6}` devuelve una sola hora, `20:00`. Un cliente que negocia MCP 2026-07-28 recibe `["20:00"]` como contenido estructurado. Los clientes antiguos reciben `{"result":["20:00"]}`.
+En otra terminal, llama a `tables` para seis comensales. Solo debería devolver `20:00`.
+
+```sh
+curl -sS http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tables","arguments":{"guests":6}}}'
+```
+
+En un cliente de Streamable HTTP, conéctate a `http://127.0.0.1:8000/mcp` y enumera las herramientas. MCP 2026-07-28 devuelve `["20:00"]` como contenido estructurado para esta llamada. Los clientes antiguos y la solicitud anterior reciben `{"result":["20:00"]}`.
+
+### ASGI
+
+En producción usa el host real. Proporciona un callback `context` para las herramientas privadas.
+
+## Compartir permisos entre solicitantes
+
+Reutiliza `tool` y `create_mcp_server` del ejemplo anterior. La llamada al chat usa el modelo configurado y puede generar costes. El cliente del ejemplo puede consultar la reserva de las 19:00. En tu aplicación, identifica al cliente a partir de la [solicitud autenticada](../guides/authorization.md) y vuelve a comprobar el acceso en el servicio.
+
+```python
+from types import SimpleNamespace
+from agent_inside import Agent
+
+@tool(enabled=lambda guest: guest.can_view)
+def booking(*, context) -> str:
+    """Read my booking time"""
+    return context.time
+
+tools = [booking]
+guest = SimpleNamespace(can_view=True, time="19:00")
+time = booking(context=guest)
+
+async def ask(model, guest):
+    return await Agent(model, tools=tools).run("When is my booking?", context=guest)
+
+private_app = create_mcp_server("venue", version="1", tools=tools,
+    allowed_hosts=["example.org"], context=lambda request: request.state.guest)
+```
+
+Ejecuta `await ask(model, guest)` mientras el cliente del modelo esté abierto. Para MCP, el middleware de autenticación debe establecer `request.state.guest` en cada solicitud.
+
+Si se deniega el permiso, la llamada directa falla y la herramienta se oculta tanto en el chat como en MCP.
 
 ## Añadir herramientas a un servidor existente
 
@@ -38,16 +83,16 @@ Registra las herramientas antes de conectar el transporte. El host gestiona la a
 ```python
 from agent_inside.mcp import register_tools
 
-register_tools(server, tools=tools, context=resolve_guest)
+register_tools(server, tools=[tables])
 ```
 
-Pasa un `Server` de la API de bajo nivel del SDK. Con un transporte local, es posible que la función de contexto no reciba ninguna solicitud. El registro instala los manejadores de listado e invocación y rechaza los servidores que ya gestionan herramientas. Para las acciones, proporciona `storage` y `approve` y usa la versión del contrato como versión del servidor.
+Pasa un `Server` de la API de bajo nivel del SDK. Para herramientas privadas, proporciona `context=resolve_guest`. Con un transporte local, es posible que la función de contexto no reciba ninguna solicitud. El registro instala los manejadores de listado e invocación y rechaza los servidores que ya gestionan herramientas. Para las acciones, proporciona `storage` y `approve` y usa la versión del contrato como versión del servidor.
 
 Para parámetros `x-mcp-header`, deja `Server.get_tool_input_schema` sin definir para que el SDK busque el esquema entre las herramientas visibles para el solicitante.
 
 ## Aprobar un cambio en el host
 
-Usa las mismas [herramientas de reserva](drafts.md#define-an-action), el mismo almacenamiento y la misma versión para MCP y la recuperación. Haz que la interfaz de confirmación guarde el ID del hilo antes de esperar al usuario autenticado.
+Usa las mismas [herramientas de reserva](approval.md#define-an-action), el mismo almacenamiento y la misma versión para MCP y la recuperación. Haz que la interfaz de confirmación guarde el ID del hilo antes de esperar al usuario autenticado.
 
 ```python
 async def approve(*, thread_id, action_id, interrupt, context):
@@ -69,6 +114,6 @@ actions = Agent(**options)
 result = await actions.thread(id=thread_id).restore(context=context)
 ```
 
-Si la oferta sigue pendiente, vuelve a mostrarla. Si el resultado es incierto, [comprueba la operación original](../concepts/recovery.md#restore-the-operation).
+Si la oferta sigue pendiente, vuelve a mostrarla. Si el resultado es incierto, [comprueba la operación original](../guides/recovery.md#restore-the-operation).
 
-[Referencia de Python](../api/python.md#create_mcp_server) · [Pruebas de registro](../../test/mcp_read.py)
+[Referencia de Python](../reference/python.md#create_mcp_server) · [Pruebas de registro](../../test/mcp_read.py)

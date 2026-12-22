@@ -1,6 +1,6 @@
 ---
 title: "智能体 · TypeScript"
-sourceRevision: f2ff77cff008cc57ac450e5fdbb78515cf239bf0e770347f7046f5a0f35274ad
+sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
 ---
 
 智能体让模型能够调用你的工具。在这里，模型从问题中提取用餐人数，`tables` 则提供可用时段。
@@ -87,7 +87,7 @@ const followUp = await thread.run('What about six?')
 
 ## 审批与恢复
 
-只有包含[变更操作](drafts.md#define-an-action)的线程才支持这些方法。这里的 `context` 标识获授权的预订。
+只有包含[变更操作](approval.md#define-an-action)的线程才支持这些方法。这里的 `context` 标识获授权的预订。
 
 ### async thread.resume()
 
@@ -105,7 +105,7 @@ const result = await thread.resume({ actionId, approved }, { context })
 const result = await thread.restore({ context })
 ```
 
-如果结果不确定，请[核实原始回执](../concepts/recovery.md#verify-the-receipt)。
+如果结果不确定，请[核实原始回执](../guides/recovery.md#verify-the-receipt)。
 
 <a id="async-handle"></a>
 
@@ -113,4 +113,4 @@ const result = await thread.restore({ context })
 
 `return agent.handle(request, { context })` 用于处理 Fetch 请求。使用同一个 [HTTP 端点](../guides/http.md)处理聊天、审批和恢复。
 
-[TypeScript 参考](../api/@agent-inside.core.md#createagent) · [上下文与历史记录](../guides/context.md) · [文件与带类型的回复](inputs.md)
+[TypeScript 参考](../reference/@agent-inside.core.md#createagent) · [上下文与历史记录](../guides/context.md) · [文件与带类型的回复](inputs.md)

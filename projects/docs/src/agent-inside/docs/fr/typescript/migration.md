@@ -1,9 +1,9 @@
 ---
 title: "Passer de la version 0.2 à la version 0.3"
-sourceRevision: 5010f49af8a55448793a0a7f862a15033bbb9de726255238e507abb08e605c57
+sourceRevision: 3c08cdc44308b6a992920c9fc63e782d31563d99cd30eed32a089919640d4f0f
 ---
 
-Avant de quitter la version 0.2, [résolvez les écritures en attente et changez de stockage en toute sécurité](../concepts/recovery.md#switch-traffic-safely).
+Avant de quitter la version 0.2, [résolvez les écritures en attente et changez de stockage en toute sécurité](../guides/recovery.md#switch-traffic-safely).
 
 ## Mettre à jour votre application
 
@@ -21,11 +21,11 @@ Remplacez `openAICompatible` de `@agent-inside/core/provider`. Installez `@ai-sd
 
 ## Migrer une écriture soumise à approbation
 
-Enregistrez les modifications avec les lectures dans `tools`. Chaque action exige un aperçu et une recherche de reçu (`reconcile`). Fournissez à l’agent un stockage persistant `storage` et une version de contrat `version`. Exigez une [approbation humaine](../concepts/approval.md) explicite.
+Enregistrez les modifications avec les lectures dans `tools`. Chaque action exige un aperçu et une recherche de reçu (`reconcile`). Fournissez à l’agent un stockage persistant `storage` et une version de contrat `version`. Exigez une [approbation humaine](../guides/approval.md) explicite.
 
 Supprimez `kind: ToolKind.Action` et `approval`. Utilisez `result.actionId` si `result.interrupt` est présent. Passez cet identifiant à `resume` dans `actionId` à la place de `interruptId`. Lors de l’exécution et de la recherche du reçu, `actionId` remplace `idempotencyKey`. À la validation de la transaction, utilisez `revision` au lieu de `expectedVersion`.
 
-[Rouvrez le fil](drafts.md#from-a-question-to-a-confirmed-change) pour confirmer ou récupérer une modification. Ne rejouez jamais une décision de la version 0.2 sur une action de la version 0.3.
+[Rouvrez le fil](approval.md#from-a-question-to-a-confirmed-change) pour confirmer ou récupérer une modification. Ne rejouez jamais une décision de la version 0.2 sur une action de la version 0.3.
 
 ## Autres changements
 

@@ -1,9 +1,9 @@
 ---
 title: "HTTP"
-sourceRevision: 26a7412ef317111534f65ed6901fccd50298d5f267e124f4a7e18c38f4bbbf5f
+sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
 ---
 
-Eine authentifizierte POST-Route verarbeitet neue Fragen, Folgefragen, Entscheidungen und Anfragen zur Wiederherstellung verlorener Antworten. Verwenden Sie Speicher, um Threads über mehrere Anfragen hinweg erneut zu öffnen.
+Eine authentifizierte POST-Route verarbeitet neue Fragen, Rückfragen, Entscheidungen und Anfragen zur Wiederherstellung verlorener Antworten. Konfigurieren Sie in [TypeScript](../typescript/approval.md#thread-storage) oder [Python](../python/approval.md#thread-storage) einen Thread-Speicher, um ein Gespräch über mehrere Anfragen hinweg fortzusetzen.
 
 Die App authentifiziert den Aufrufer, übernimmt den CSRF-Schutz und autorisiert den Zugriff auf jeden Thread vor dem Laden. Erstellen Sie `context` auf dem Server.
 
@@ -29,7 +29,7 @@ Siehe [ASGI-Beispiel](../../test/app_http.py) für JSON- und Streaming-Antworten
 
 ## Anfragen
 
-Setzen Sie `Content-Type: application/json`. Senden Sie bis zu 64 KiB JSON in UTF-8. Größere Anfragekörper führen zu 413. Ungültige Nachrichten führen vor Beginn des Streamings zu 400. Verwenden Sie nur die unten aufgeführten Felder und senden Sie UUIDs unverändert zurück. Beide SDKs entfernen wie `String.trim()` in JavaScript Leerraum an den Rändern und lehnen leere Fragen ab.
+Setzen Sie `Content-Type: application/json`. Senden Sie höchstens 64 KiB JSON in UTF-8. Verwenden Sie nur die unten gezeigten Felder und geben Sie UUIDs unverändert zurück. Beide SDKs entfernen wie `String.trim()` in JavaScript Leerraum am Anfang und Ende von Fragen und lehnen leere Fragen ab.
 
 | Anfrage | JSON-Anfragekörper |
 | --- | --- |
@@ -83,14 +83,41 @@ Zeigen Sie `interrupt` vollständig an und behalten Sie `actionId` der obersten 
 }
 ```
 
+## HTTP-Statuscodes
+
+Prüfen Sie `finishReason` auch bei HTTP 200. Eine Runde kann auf Freigabe warten oder mit einem Fehler enden. Die Anfrage wird vor Beginn des Streamings geprüft.
+
+| Status | Bedeutung | Gilt für |
+| --- | --- | --- |
+| 400 | Ungültiges JSON oder ungültige Nachrichtenfelder, etwa eine leere Frage | JSON und SSE |
+| 405 | Andere Methode als POST | JSON und SSE |
+| 406 | `Accept` lässt weder JSON noch SSE zu | JSON und SSE |
+| 409 | `thread_conflict` | JSON |
+| 413 | Nachrichteninhalt überschreitet 64 KiB | JSON und SSE |
+| 415 | Nicht unterstützter `Content-Type` | JSON und SSE |
+| 429 | Laufzeitlimit (`limit`) | JSON |
+| 500 | Nicht abgefangener Fehler bei der Weiterleitung | JSON |
+
+Nur 409 und 429 in dieser Tabelle enthalten einen JSON-Antwortkörper. Bei den anderen aufgeführten Fehlern ist der Antwortkörper leer.
+
 ## Streaming
 
-Fordern Sie `text/event-stream` für Fortschrittsereignisse mit anschließendem Ergebnis an. Der Handler berücksichtigt die Gewichtungen in `Accept` und verwendet standardmäßig JSON. Wird keines der Formate akzeptiert, liefert er vor der Agentenausführung 406.
+Senden Sie `Accept: text/event-stream` für Fortschrittsmeldungen und eine abschließende Antwort. Der Handler berücksichtigt die Gewichtungen in `Accept` und verwendet standardmäßig JSON. Ein einfacher Austausch kann so aussehen.
 
-Bei Verbindungsabbruch hört der Client auf zu warten. Bei Fetch verhindert ein Abbruch vor der Übergabe an den Dienst den Schreibzugriff. Nach Ausführungsbeginn zeichnet der Server den Beleg trotzdem auf. [Stellen Sie Schreibvorgänge mit ungewissem Ausgang wieder her](../concepts/recovery.md), bevor Sie eine weitere Änderung anbieten.
+```text
+event: progress
+data: "generate"
+
+event: result
+data: {"finishReason":"completed","text":"19:00"}
+```
+
+Nach Beginn des Streamings bleibt der Status 200. Lesen Sie `finishReason` im Ereignis `result` aus, um `thread_conflict` oder `limit` zu erkennen. Bei einem nicht abgefangenen Fehler in der Weiterleitung wird `error` mit `{"finishReason":"error"}` statt `result` ausgegeben.
+
+Bei Verbindungsabbruch hört der Client auf zu warten. Bei Fetch verhindert ein Abbruch vor der Übergabe an den Dienst den Schreibzugriff. Nach Ausführungsbeginn zeichnet der Server den Beleg trotzdem auf. [Stellen Sie Schreibvorgänge mit ungewissem Ausgang wieder her](recovery.md), bevor Sie eine weitere Änderung anbieten.
 
 ## Grenzen
 
 Die Laufzeit begrenzt Fragen auf 16 KiB und serialisierte Modellanfragen vor dem Hinzufügen von Anhängen auf 64 KiB. Begrenzen Sie Anhänge im Host. Siehe [Anfragekontext](context.md#limits).
 
-Der Host kann pro Anfrage `tokenBudget` oder `token_budget` setzen. Liefert der Anbieter Verbrauchsdaten, meldet das SDK `totalTokens` oder `total_tokens`. Jede Generierung und Prüfung zählt. Ein konfiguriertes Budget verhindert die nächste Modellanfrage, wenn es erschöpft ist oder Tokenzahlen fehlen, negativ, nicht ganzzahlig oder außerhalb des sicheren Ganzzahlbereichs sind. Eine einzelne Antwort kann das restliche Kontingent überschreiten.
+Der Host kann pro Anfrage `tokenBudget` oder `token_budget` festlegen. In beiden Sprachen enthalten HTTP-Antworten bei verfügbaren Verbrauchsdaten `totalTokens`. Jede Generierung und jede Prüfung zählt. Ein konfiguriertes Budget verhindert die nächste Modellanfrage, wenn es erschöpft ist oder der Anbieter fehlende, negative, nicht ganzzahlige oder außerhalb des sicheren Ganzzahlbereichs liegende Tokenzahlen meldet. Eine einzelne Antwort kann das Restbudget überschreiten.

@@ -1,49 +1,13 @@
 ---
 title: "1 つのツール、3 つの使い方"
-sourceRevision: fa49ad9f95592f6c56e08a1eb93ddc5b2f8b0b158e8c3cc65e2278d27b01d168
+sourceRevision: cc43d89e036327c7aae1da3ae79051b815a5b7fc0d5ca6e2c657d82af52b2125
 ---
 
-予約サービスがすでに空席のある時間を把握しているとします。営業時間、利用人数、既存の予約を考慮しています。
-
-```ts
-await venue.findTables(4)
-```
-
-モデルがこのコードについて知る必要があるのは、何をする操作か、どの引数を渡せるか、どんな結果が返るかです。4 人をどの席に案内するかというルールは `venue.findTables` が担います。
+予約サービスはすでに営業時間、人数、既存の予約を考慮しています。チャットと MCP からも同じルールを使うにはどうすればよいでしょうか。
 
 ## 操作に名前を付ける
 
-公開情報を検索する TypeScript のツールは次のとおりです。質問に答えるのは引き続きサービスです。
-
-```ts
-import { tool } from '@agent-inside/core'
-import { z } from 'zod'
-
-const tables = tool({
-  enabled: true,
-  description: 'Find tables tonight',
-  inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.array(z.string()),
-  execute: ({ guests }) => venue.findTables(guests),
-})
-
-await tables({ guests: 4 })
-```
-
-Python では関数名、docstring、型注釈で同じ操作を記述します。
-
-```python
-from agent_inside import tool
-
-@tool(enabled=True)
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected a positive guest count")
-    return venue.find_tables(guests)
-
-tables(4)
-```
+`tables` ツールは検索内容を説明し、人数を検証して、予約可能な時間を返します。4 人の場合、ハンドラーは TypeScript では `venue.findTables(4)`、Python では `venue.find_tables(4)` を呼び出します。どの席が空いているかは引き続きサービスが判断します。
 
 ## 誰が引数を渡すのか
 

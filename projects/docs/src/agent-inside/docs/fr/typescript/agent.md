@@ -1,6 +1,6 @@
 ---
 title: "Agent · TypeScript"
-sourceRevision: f2ff77cff008cc57ac450e5fdbb78515cf239bf0e770347f7046f5a0f35274ad
+sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
 ---
 
 Un agent permet au modèle d’appeler vos outils. Ici, le modèle déduit le nombre de convives de la question et `tables` fournit les créneaux disponibles.
@@ -87,7 +87,7 @@ Rouvrez le fil avec `agent.thread({ id })`. Limitez le stockage au propriétaire
 
 ## Approbation et reprise
 
-Seuls les fils dotés d’[actions](drafts.md#define-an-action) prennent en charge ces méthodes. Ici, `context` identifie la réservation autorisée.
+Seuls les fils dotés d’[actions](approval.md#define-an-action) prennent en charge ces méthodes. Ici, `context` identifie la réservation autorisée.
 
 ### async thread.resume()
 
@@ -105,7 +105,7 @@ Si la réponse se perd, examinez le dernier état enregistré avant de réessaye
 const result = await thread.restore({ context })
 ```
 
-Si le résultat est incertain, [vérifiez le reçu d’origine](../concepts/recovery.md#verify-the-receipt).
+Si le résultat est incertain, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt).
 
 <a id="async-handle"></a>
 
@@ -113,4 +113,4 @@ Si le résultat est incertain, [vérifiez le reçu d’origine](../concepts/reco
 
 `return agent.handle(request, { context })` traite une requête Fetch. Utilisez un seul [point de terminaison HTTP](../guides/http.md) pour le chat, l’approbation et la reprise.
 
-[Référence TypeScript](../api/@agent-inside.core.md#createagent) · [Contexte et historique](../guides/context.md) · [Fichiers et réponses typées](inputs.md)
+[Référence TypeScript](../reference/@agent-inside.core.md#createagent) · [Contexte et historique](../guides/context.md) · [Fichiers et réponses typées](inputs.md)

@@ -1,9 +1,9 @@
 ---
 title: "Von 0.2 auf 0.3 aktualisieren"
-sourceRevision: eda2e92a893108153186bdf4c0e56412760ed03d603dc9d05f14274769cb1a22
+sourceRevision: 56beebfec7c37be80670d9930688a2250f96f34d7bbefcd3c596e1587a6c2478
 ---
 
-[Schließen Sie offene Schreibvorgänge ab und stellen Sie den Speicher sicher um](../concepts/recovery.md#switch-traffic-safely), bevor Sie Version 0.2 verlassen.
+[Schließen Sie offene Schreibvorgänge ab und stellen Sie den Speicher sicher um](../guides/recovery.md#switch-traffic-safely), bevor Sie Version 0.2 verlassen.
 
 ## App aktualisieren
 
@@ -21,11 +21,11 @@ Ersetzen Sie das Extra `agent-inside[chat]` durch `agent-inside` und `openai`. E
 
 ## Einen freigegebenen Schreibvorgang migrieren
 
-Registrieren Sie Änderungen zusammen mit Lesevorgängen in `tools`. Jede Aktion benötigt eine Vorschau und eine Belegabfrage (`reconcile`). Übergeben Sie dem Agenten persistenten Speicher (`storage`) und eine Vertragsversion (`version`). Fordern Sie ausdrücklich eine [Freigabe durch einen Menschen](../concepts/approval.md) an.
+Registrieren Sie Änderungen zusammen mit Lesevorgängen in `tools`. Jede Aktion benötigt eine Vorschau und eine Belegabfrage (`reconcile`). Übergeben Sie dem Agenten persistenten Speicher (`storage`) und eine Vertragsversion (`version`). Fordern Sie ausdrücklich eine [Freigabe durch einen Menschen](../guides/approval.md) an.
 
 Ersetzen Sie `actions` und `contract_version` durch `tools` und `version`. Ersetzen Sie `operation` und `journal` pro Durchlauf durch einen gespeicherten Thread. Akzeptieren Sie `context`, `revision` (früher `expected_version`) und `action_id` nur als Schlüsselwortargumente. Verwenden Sie `action_id`, um doppelte Schreibzugriffe zu verhindern und den Beleg zu finden.
 
-[Öffnen Sie den Thread erneut](drafts.md#from-a-question-to-a-confirmed-change), um eine Änderung zu bestätigen oder wiederherzustellen. Wenden Sie eine Entscheidung aus 0.2 nie auf eine Aktion aus 0.3 an.
+[Öffnen Sie den Thread erneut](approval.md#from-a-question-to-a-confirmed-change), um eine Änderung zu bestätigen oder wiederherzustellen. Wenden Sie eine Entscheidung aus 0.2 nie auf eine Aktion aus 0.3 an.
 
 ## Weitere Änderungen
 

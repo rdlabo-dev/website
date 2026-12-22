@@ -692,6 +692,27 @@ test('Local LLM documents Chrome text support in both locales', async () => {
   }
 });
 
+test('Agent Inside lists guides, examples and references in README order in every locale', async () => {
+  for (const { subPath } of PUBLISHED_DOCS_LOCALES) {
+    const base = join('dist/docs/browser', subPath, 'projects/agent-inside');
+    const overview = new JSDOM(await readFile(join(base, 'index.html'), 'utf8'));
+    const index = new JSDOM(await readFile(join(base, 'docs/getting-started/index.html'), 'utf8'));
+    try {
+      const links = (dom: JSDOM, selector: string) =>
+        Array.from(dom.window.document.querySelectorAll(selector), (a) =>
+          a.getAttribute('href')!,
+        ).filter((href) => !href.includes('#'));
+      const toc = links(index, 'article li a[href]');
+      assert.equal(toc.length, 30, base);
+      assert.deepEqual(links(overview, '#documentation li a[href]').slice(1), toc, base);
+      assert.deepEqual(links(index, '.project-navigation-pages a[href]').slice(2), toc, base);
+    } finally {
+      overview.window.close();
+      index.window.close();
+    }
+  }
+});
+
 test('Agent Inside serves one static playground and preserves the source SDK and locale', async () => {
   const path = '/projects/agent-inside/playground';
   const index = await readFile(join('dist/docs/browser', path, 'index.html'), 'utf8');

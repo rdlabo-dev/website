@@ -1,6 +1,6 @@
 ---
 title: "审批"
-sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
+sourceRevision: 2469deb5969fb71c2ce235a9bd4d4dd7778d8b56a582d64f737ec777b62d43b6
 ---
 
 一位预订了两人桌的客人询问四个人吃晚饭要多少钱。[预订示例](../../test/booking.ts)使用同一个计价函数处理报价和变更。
@@ -34,7 +34,7 @@ sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
 
 只有在服务确认未产生任何影响时才能返回 `{status: "version_conflict"}`。结果不确定时，请抛出错误并[核实原始回执](recovery.md)。
 
-[TypeScript 实现](../typescript/drafts.md) · [Python 实现](../python/drafts.md)
+[TypeScript 实现](../typescript/approval.md) · [Python 实现](../python/approval.md)
 
 ## MCP
 

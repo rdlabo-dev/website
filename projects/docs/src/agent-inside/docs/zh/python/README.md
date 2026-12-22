@@ -1,6 +1,6 @@
 ---
 title: "工具 · Python"
-sourceRevision: efcfdbeff4cc934666d5c61e75e63baaae081576a7fb3a0834a749658773277d
+sourceRevision: 020c57ddee0acda307d534937c73b4e7506341882847bcbc497cc4eedabcde14
 ---
 
 读取工具是可以直接调用的函数。要让其他调用方使用它，请将同一个函数传给[智能体](agent.md)或 [MCP 服务器](mcp.md)。
@@ -81,4 +81,4 @@ booking(context=context)
 | `preview_in_chat` | 还允许模型请求只读的估价结果。 |
 | `reconcile` | 若回复丢失，按操作 ID 查询回执。 |
 
-选择一个预览选项并提供 `reconcile`。参见[变更操作定义](drafts.md#define-an-action)和 [Python 参考](../api/python.md#tool)。
+选择一个预览选项并提供 `reconcile`。参见[变更操作定义](approval.md#define-an-action)和 [Python 参考](../reference/python.md#tool)。

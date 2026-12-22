@@ -1,6 +1,6 @@
 ---
 title: "Agent · TypeScript"
-sourceRevision: f2ff77cff008cc57ac450e5fdbb78515cf239bf0e770347f7046f5a0f35274ad
+sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
 ---
 
 Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Modell die Gästezahl der Frage und `tables` liefert die verfügbaren Zeiten.
@@ -87,7 +87,7 @@ Die erste Antwort sollte 19:00 und 20:00 enthalten. Für sechs passt nur 20:00.
 
 ## Freigabe und Wiederherstellung
 
-Nur Threads mit [Aktionen](drafts.md#define-an-action) unterstützen diese Methoden. Hier bezeichnet `context` die autorisierte Buchung.
+Nur Threads mit [Aktionen](approval.md#define-an-action) unterstützen diese Methoden. Hier bezeichnet `context` die autorisierte Buchung.
 
 ### async thread.resume()
 
@@ -105,7 +105,7 @@ Geht eine Antwort verloren, prüfen Sie den letzten gespeicherten Stand, bevor S
 const result = await thread.restore({ context })
 ```
 
-Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../concepts/recovery.md#verify-the-receipt).
+Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt).
 
 <a id="async-handle"></a>
 
@@ -113,4 +113,4 @@ Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../concepts/reco
 
 `return agent.handle(request, { context })` verarbeitet eine Fetch-Anfrage. Nutzen Sie einen gemeinsamen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung.
 
-[TypeScript-Referenz](../api/@agent-inside.core.md#createagent) · [Kontext und Verlauf](../guides/context.md) · [Dateien und typisierte Antworten](inputs.md)
+[TypeScript-Referenz](../reference/@agent-inside.core.md#createagent) · [Kontext und Verlauf](../guides/context.md) · [Dateien und typisierte Antworten](inputs.md)

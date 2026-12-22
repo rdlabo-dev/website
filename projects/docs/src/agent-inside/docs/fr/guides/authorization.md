@@ -1,11 +1,15 @@
 ---
 title: "Autorisation MCP"
-sourceRevision: e853d90883df14ca99d65b89ff61213b66d4f25daba1c1e1efd1c2323b94de18
+sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
 ---
 
 Un jeton d’accès peut permettre d’appeler le serveur de réservation. Il appartient toujours à l’application de déterminer **quelle réservation** l’appelant peut consulter ou modifier.
 
 Si l’hôte vérifie déjà les requêtes, associez l’identité vérifiée aux droits actuels et transmettez ce contexte au serveur [TypeScript](../typescript/mcp.md) ou [Python](../python/mcp.md). Gardez les jetons au porteur hors des arguments des outils, des données de fil et des entrées du modèle.
+
+## Responsabilités de l’hôte
+
+Limitez le routage aux hôtes de confiance, préservez Origin lors du passage par des proxys et construisez les URL Fetch à partir d’une origine publique de confiance. Les deux adaptateurs renvoient HTTP 403 si Origin n’est pas autorisé. Limitez le débit, validez les entrées et n’exposez que des champs de sortie assainis. Activez explicitement chaque outil MCP et revérifiez les droits dans le service au moment de l’exécution.
 
 ## OAuth
 

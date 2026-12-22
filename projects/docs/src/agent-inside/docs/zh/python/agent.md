@@ -1,6 +1,6 @@
 ---
 title: "智能体 · Python"
-sourceRevision: 326c67499ede9ea217f379d04d0feee587af73eb1fb7c6721e20938f31ceb01b
+sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
 ---
 
 智能体让模型能够调用你的工具。在这里，模型从问题中提取用餐人数，`tables` 则提供可用时段。
@@ -92,7 +92,7 @@ follow_up = await thread.run("What about six?")
 
 ## 审批与恢复
 
-只有包含[变更操作](drafts.md#define-an-action)的线程才支持这些方法。这里的 `context` 标识获授权的预订。
+只有包含[变更操作](approval.md#define-an-action)的线程才支持这些方法。这里的 `context` 标识获授权的预订。
 
 ### async thread.resume()
 
@@ -110,7 +110,7 @@ result = await thread.resume(action_id=action_id, approved=approved, context=con
 result = await thread.restore(context=context)
 ```
 
-如果结果不确定，请[核实原始回执](../concepts/recovery.md#verify-the-receipt)。
+如果结果不确定，请[核实原始回执](../guides/recovery.md#verify-the-receipt)。
 
 <a id="async-handle"></a>
 
@@ -118,4 +118,4 @@ result = await thread.restore(context=context)
 
 `await agent.handle(scope, receive, send, context=context)` 用于处理 ASGI 请求。使用同一个 [HTTP 端点](../guides/http.md)处理聊天、审批和恢复。
 
-[Python 参考](../api/python.md#agent) · [上下文与历史记录](../guides/context.md) · [文件与带类型的回复](inputs.md)
+[Python 参考](../reference/python.md#agent) · [上下文与历史记录](../guides/context.md) · [文件与带类型的回复](inputs.md)

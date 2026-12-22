@@ -1,49 +1,13 @@
 ---
 title: "Una herramienta, tres usos"
-sourceRevision: fa49ad9f95592f6c56e08a1eb93ddc5b2f8b0b158e8c3cc65e2278d27b01d168
+sourceRevision: cc43d89e036327c7aae1da3ae79051b815a5b7fc0d5ca6e2c657d82af52b2125
 ---
 
-Supón que tu servicio de reservas ya sabe cuándo hay mesa disponible. Tiene en cuenta los horarios de apertura, el número de comensales y las reservas existentes.
-
-```ts
-await venue.findTables(4)
-```
-
-¿Qué necesita saber el modelo de ese código? La operación, los argumentos que puede proporcionar y el resultado esperado. Las reglas para acomodar a cuatro personas corresponden a `venue.findTables`.
+Tu servicio de reservas ya tiene en cuenta el horario de apertura, el número de comensales y las reservas existentes. ¿Cómo pueden el chat y MCP usar esas mismas reglas?
 
 ## Dar nombre a la operación
 
-Esta es la herramienta para una consulta pública en TypeScript. El servicio sigue respondiendo a la pregunta.
-
-```ts
-import { tool } from '@agent-inside/core'
-import { z } from 'zod'
-
-const tables = tool({
-  enabled: true,
-  description: 'Find tables tonight',
-  inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.array(z.string()),
-  execute: ({ guests }) => venue.findTables(guests),
-})
-
-await tables({ guests: 4 })
-```
-
-En Python, el nombre de la función, la cadena de documentación y las anotaciones describen la misma operación.
-
-```python
-from agent_inside import tool
-
-@tool(enabled=True)
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected a positive guest count")
-    return venue.find_tables(guests)
-
-tables(4)
-```
+La herramienta `tables` describe la consulta, valida el número de comensales y devuelve los horarios disponibles. Para un grupo de cuatro, su manejador llama a `venue.findTables(4)` en TypeScript o a `venue.find_tables(4)` en Python. Tu servicio sigue decidiendo qué mesas están libres.
 
 ## ¿Quién aporta los argumentos?
 

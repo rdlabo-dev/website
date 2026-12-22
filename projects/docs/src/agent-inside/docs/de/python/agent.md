@@ -1,6 +1,6 @@
 ---
 title: "Agent · Python"
-sourceRevision: 326c67499ede9ea217f379d04d0feee587af73eb1fb7c6721e20938f31ceb01b
+sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
 ---
 
 Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Modell die Gästezahl der Frage und `tables` liefert die verfügbaren Zeiten.
@@ -92,7 +92,7 @@ Die erste Antwort sollte 19:00 und 20:00 enthalten. Für sechs passt nur 20:00.
 
 ## Freigabe und Wiederherstellung
 
-Nur Threads mit [Aktionen](drafts.md#define-an-action) unterstützen diese Methoden. Hier bezeichnet `context` die autorisierte Buchung.
+Nur Threads mit [Aktionen](approval.md#define-an-action) unterstützen diese Methoden. Hier bezeichnet `context` die autorisierte Buchung.
 
 ### async thread.resume()
 
@@ -110,7 +110,7 @@ Geht eine Antwort verloren, prüfen Sie den letzten gespeicherten Stand, bevor S
 result = await thread.restore(context=context)
 ```
 
-Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../concepts/recovery.md#verify-the-receipt).
+Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt).
 
 <a id="async-handle"></a>
 
@@ -118,4 +118,4 @@ Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../concepts/reco
 
 `await agent.handle(scope, receive, send, context=context)` verarbeitet eine ASGI-Anfrage. Nutzen Sie einen gemeinsamen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung.
 
-[Python-Referenz](../api/python.md#agent) · [Kontext und Verlauf](../guides/context.md) · [Dateien und typisierte Antworten](inputs.md)
+[Python-Referenz](../reference/python.md#agent) · [Kontext und Verlauf](../guides/context.md) · [Dateien und typisierte Antworten](inputs.md)

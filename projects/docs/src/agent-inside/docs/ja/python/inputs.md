@@ -1,25 +1,20 @@
 ---
 title: "入出力 · Python"
-sourceRevision: 9993bfe9527e32f44ea4095dba4b1d85b1a77175bc9a85fcfb8c01a4b1d2fe98
+sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
 ---
 
-1 ターン分の `files` または `output` を、`agent.run` または `thread.run` に渡します。以下の例では[設定済みのエージェント](agent.md)を使います。
+1 ターン分の `files` または `output` を `agent.run` または `thread.run` に渡します。[チャットの例](agent.md)では、最初の `agent.run` 呼び出しとその出力処理を `async with AsyncOpenAI() as client:` の中で置き換えます。各呼び出しの完了を待つ間はクライアントを開いたままにします。
 
-## 画像を送信する
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
 
-アプリから JPEG のバイト列を渡します。画像を受け取れるモデルを選んでください。
+## files
 
-```python
-await agent.run("How many seats are in this photo?", files=[("image/jpeg", photo_bytes)])
-```
-
-## 複数のファイルを送信する
-
-画像、音声、文書を順番にまとめて渡します。MIME タイプとバイト列のペアを使います。
+ファイルを 1 つ以上、順番に渡します。各 MIME タイプとバイト列をペアにします。
 
 ```python
-await agent.run("Compare the two recordings with the agenda.", files=[
-    ("audio/wav", first), ("audio/mpeg", second), ("application/pdf", agenda)
+await agent.run("Which dish on the menu is in this photo?", files=[
+    ("image/jpeg", photo_bytes), ("application/pdf", menu_pdf)
 ])
 ```
 
@@ -27,7 +22,9 @@ SDK を呼ぶ前に、アプリ側でファイル数、サイズ、許可する�
 
 このターンの生成とレビューでは、推論のたびにファイルが渡されます。スレッドに保存される会話には、ファイルから推測した情報が含まれることがあります。添付ファイル自体は保存されません。必要に応じて改めて渡してください。JSON のチャットエンドポイントはテキストのみ受け付けます。
 
-## 型付き応答を要求する
+<a id="request-a-typed-reply"></a>
+
+## output
 
 `output` で最終回答の形式を指定します。ツールの出力スキーマはサービスが返すデータに適用されます。幅広いモデルに対応するには、すべてのフィールドを必須にして追加のプロパティを禁止します。
 

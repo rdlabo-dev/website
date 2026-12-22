@@ -1,6 +1,6 @@
 ---
 title: "Tool · Python"
-sourceRevision: efcfdbeff4cc934666d5c61e75e63baaae081576a7fb3a0834a749658773277d
+sourceRevision: 020c57ddee0acda307d534937c73b4e7506341882847bcbc497cc4eedabcde14
 ---
 
 Ein Lesetool ist eine direkt aufrufbare Funktion. Übergeben Sie dieselbe Funktion an einen [Agenten](agent.md) oder [MCP-Server](mcp.md), damit andere Aufrufer sie nutzen können.
@@ -81,4 +81,4 @@ Eine Abfrage liefert Daten. Eine Aktion schlägt eine Änderung vor und wartet a
 | `preview_in_chat` | Auch dem Modell erlauben, eine schreibgeschützte Schätzung anzufordern. |
 | `reconcile` | Bei Antwortverlust den Beleg per Aktions-ID abrufen. |
 
-Wählen Sie eine Vorschauoption und übergeben Sie `reconcile`. Siehe [Aktionsdefinition](drafts.md#define-an-action) und [Python-Referenz](../api/python.md#tool).
+Wählen Sie eine Vorschauoption und übergeben Sie `reconcile`. Siehe [Aktionsdefinition](approval.md#define-an-action) und [Python-Referenz](../reference/python.md#tool).

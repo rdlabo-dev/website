@@ -1,9 +1,9 @@
 ---
 title: "Actualizar de 0.2 a 0.3"
-sourceRevision: eda2e92a893108153186bdf4c0e56412760ed03d603dc9d05f14274769cb1a22
+sourceRevision: 56beebfec7c37be80670d9930688a2250f96f34d7bbefcd3c596e1587a6c2478
 ---
 
-[Resuelve las escrituras pendientes y cambia el almacenamiento de forma segura](../concepts/recovery.md#switch-traffic-safely) antes de dejar la versión 0.2.
+[Resuelve las escrituras pendientes y cambia el almacenamiento de forma segura](../guides/recovery.md#switch-traffic-safely) antes de dejar la versión 0.2.
 
 ## Actualizar tu aplicación
 
@@ -21,11 +21,11 @@ Sustituye el extra `agent-inside[chat]` por `agent-inside` y `openai`. Sustituye
 
 ## Migrar una escritura aprobada
 
-Registra los cambios junto con las lecturas en `tools`. Cada acción necesita una vista previa y una consulta de comprobantes (`reconcile`). Proporciona al agente almacenamiento persistente (`storage`) y una versión del contrato (`version`). Exige una [aprobación humana](../concepts/approval.md) explícita.
+Registra los cambios junto con las lecturas en `tools`. Cada acción necesita una vista previa y una consulta de comprobantes (`reconcile`). Proporciona al agente almacenamiento persistente (`storage`) y una versión del contrato (`version`). Exige una [aprobación humana](../guides/approval.md) explícita.
 
 Sustituye `actions` y `contract_version` por `tools` y `version`. Sustituye `operation` y `journal` de cada ejecución por un hilo guardado. Acepta `context`, `revision` (antes `expected_version`) y `action_id` solo como argumentos por nombre. Usa `action_id` para evitar escrituras duplicadas y localizar el comprobante.
 
-[Vuelve a abrir el hilo](drafts.md#from-a-question-to-a-confirmed-change) para confirmar o recuperar un cambio. Nunca apliques una decisión de 0.2 a una acción de 0.3.
+[Vuelve a abrir el hilo](approval.md#from-a-question-to-a-confirmed-change) para confirmar o recuperar un cambio. Nunca apliques una decisión de 0.2 a una acción de 0.3.
 
 ## Otros cambios
 

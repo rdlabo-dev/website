@@ -1,6 +1,6 @@
 ---
 title: "Herramienta · Python"
-sourceRevision: efcfdbeff4cc934666d5c61e75e63baaae081576a7fb3a0834a749658773277d
+sourceRevision: 020c57ddee0acda307d534937c73b4e7506341882847bcbc497cc4eedabcde14
 ---
 
 Una herramienta de lectura es una función que puedes invocar directamente. Pasa esa misma función a un [agente](agent.md) o [servidor MCP](mcp.md) para que otros puedan usarla.
@@ -81,4 +81,4 @@ Una lectura devuelve datos. Una acción propone un cambio y espera aprobación.
 | `preview_in_chat` | Permitir también al modelo solicitar una estimación de solo lectura. |
 | `reconcile` | Buscar el comprobante por ID de acción si se pierde la respuesta. |
 
-Elige una opción de vista previa y proporciona `reconcile`. Consulta la [definición de la acción](drafts.md#define-an-action) y la [referencia de Python](../api/python.md#tool).
+Elige una opción de vista previa y proporciona `reconcile`. Consulta la [definición de la acción](approval.md#define-an-action) y la [referencia de Python](../reference/python.md#tool).

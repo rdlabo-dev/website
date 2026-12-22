@@ -1,6 +1,6 @@
 ---
 title: "Agent · Python"
-sourceRevision: 326c67499ede9ea217f379d04d0feee587af73eb1fb7c6721e20938f31ceb01b
+sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
 ---
 
 Un agent permet au modèle d’appeler vos outils. Ici, le modèle déduit le nombre de convives de la question et `tables` fournit les créneaux disponibles.
@@ -92,7 +92,7 @@ Rouvrez le fil avec `agent.thread(id=id)`. Limitez le stockage au propriétaire 
 
 ## Approbation et reprise
 
-Seuls les fils dotés d’[actions](drafts.md#define-an-action) prennent en charge ces méthodes. Ici, `context` identifie la réservation autorisée.
+Seuls les fils dotés d’[actions](approval.md#define-an-action) prennent en charge ces méthodes. Ici, `context` identifie la réservation autorisée.
 
 ### async thread.resume()
 
@@ -110,7 +110,7 @@ Si la réponse se perd, examinez le dernier état enregistré avant de réessaye
 result = await thread.restore(context=context)
 ```
 
-Si le résultat est incertain, [vérifiez le reçu d’origine](../concepts/recovery.md#verify-the-receipt).
+Si le résultat est incertain, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt).
 
 <a id="async-handle"></a>
 
@@ -118,4 +118,4 @@ Si le résultat est incertain, [vérifiez le reçu d’origine](../concepts/reco
 
 `await agent.handle(scope, receive, send, context=context)` traite une requête ASGI. Utilisez un seul [point de terminaison HTTP](../guides/http.md) pour le chat, l’approbation et la reprise.
 
-[Référence Python](../api/python.md#agent) · [Contexte et historique](../guides/context.md) · [Fichiers et réponses typées](inputs.md)
+[Référence Python](../reference/python.md#agent) · [Contexte et historique](../guides/context.md) · [Fichiers et réponses typées](inputs.md)

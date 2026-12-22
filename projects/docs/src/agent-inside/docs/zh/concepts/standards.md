@@ -1,6 +1,6 @@
 ---
 title: "标准"
-sourceRevision: e116e2d3be07c31ca5ad2bb8cfce3c62403d284aa94cfd0eee9d7e82aed019c5
+sourceRevision: 712b0a8dde62bd0688a936a41e913cc3419857b1c0575022734d762538430950
 ---
 
 Agent Inside 使用应用已实现的契约。你可以保留现有的验证逻辑、HTTP 路由和身份提供方。
@@ -24,3 +24,9 @@ TypeScript 智能体接收 Fetch `Request` 并返回 `Response`，调用方式�
 [MCP 工具协议](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)允许客户端发现并调用你公开的操作。客户端自行运行循环。
 
 对于受保护的资源，[MCP 授权](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)可以使用[现有的签发方](../guides/authorization.md)。应用负责决定调用者可以访问哪些记录。仅凭令牌无法确认某项具体变更。
+
+官方 SDK 负责处理 [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) 和协议协商。两种语言的绑定都会筛选可发现的工具，在调用时重新检查访问权限，验证结构化输出，并附上 JSON 文本。结果无效时会返回通用工具错误。变更操作需要持久化存储和[宿主审批](../guides/approval.md#mcp)。
+
+## 模型连接
+
+[AI SDK V4](https://ai-sdk.dev/providers/community-providers/custom-providers) 和 [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) 提供非流式模型响应。请在本地验证生成的参数。审核结果若被截断，就不能授权调用。应用负责管理提供方凭据和连接。

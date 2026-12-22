@@ -53,6 +53,42 @@ export const PROJECTS_EN = [
     "icon": "server",
     "version": "0.3.0",
     "description": "Share tools and permissions between in-app chat and an MCP server.",
+    "resourceSections": [
+      {
+        "name": "Examples",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=en&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.ts",
+            "navTitle": "Booking in TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.py",
+            "navTitle": "Booking in Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS and PostgreSQL"
+          }
+        ]
+      },
+      {
+        "name": "API Reference",
+        "links": [
+          {
+            "path": "/projects/agent-inside/reference/current/typescript",
+            "navTitle": "TypeScript"
+          },
+          {
+            "path": "/projects/agent-inside/reference/current/python",
+            "navTitle": "Python"
+          }
+        ]
+      }
+    ],
     "path": "/projects/agent-inside",
     "pages": [
       {
@@ -63,88 +99,81 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/getting-started"
       },
       {
-        "title": "TypeScript",
-        "navTitle": "TypeScript",
-        "slug": "typescript",
-        "section": "Guides",
-        "path": "/projects/agent-inside/docs/typescript"
-      },
-      {
-        "title": "Python",
-        "navTitle": "Python",
-        "slug": "python",
-        "section": "Guides",
-        "path": "/projects/agent-inside/docs/python"
-      },
-      {
         "title": "Motivation",
         "navTitle": "Motivation",
         "slug": "motivation",
-        "section": "Guides",
+        "section": "Concepts",
         "path": "/projects/agent-inside/docs/motivation"
       },
       {
         "title": "One Tool, Three Ways",
         "navTitle": "One Tool, Three Ways",
         "slug": "tools",
-        "section": "Guides",
+        "section": "Concepts",
         "path": "/projects/agent-inside/docs/tools"
       },
       {
         "title": "Agent Harness",
         "navTitle": "Agent Harness",
         "slug": "agent-loop",
-        "section": "Guides",
+        "section": "Concepts",
         "path": "/projects/agent-inside/docs/agent-loop"
       },
       {
         "title": "Standards",
         "navTitle": "Standards",
         "slug": "standards",
-        "section": "Guides",
+        "section": "Concepts",
         "path": "/projects/agent-inside/docs/standards"
       },
       {
         "title": "Benchmarks",
         "navTitle": "Benchmarks",
         "slug": "benchmarks",
-        "section": "Guides",
+        "section": "Concepts",
         "path": "/projects/agent-inside/docs/benchmarks"
       },
       {
-        "title": "Context",
-        "navTitle": "Context",
+        "title": "Context and history",
+        "navTitle": "Context and history",
         "slug": "context",
-        "section": "Guides",
+        "section": "Shared guides",
         "path": "/projects/agent-inside/docs/context"
-      },
-      {
-        "title": "HTTP",
-        "navTitle": "HTTP",
-        "slug": "http",
-        "section": "Guides",
-        "path": "/projects/agent-inside/docs/http"
-      },
-      {
-        "title": "MCP authorization",
-        "navTitle": "MCP authorization",
-        "slug": "authorization",
-        "section": "Guides",
-        "path": "/projects/agent-inside/docs/authorization"
       },
       {
         "title": "Approval",
         "navTitle": "Approval",
         "slug": "approval",
-        "section": "Guides",
+        "section": "Shared guides",
         "path": "/projects/agent-inside/docs/approval"
       },
       {
         "title": "Recovery",
         "navTitle": "Recovery",
         "slug": "recovery",
-        "section": "Guides",
+        "section": "Shared guides",
         "path": "/projects/agent-inside/docs/recovery"
+      },
+      {
+        "title": "Chat over HTTP",
+        "navTitle": "Chat over HTTP",
+        "slug": "http",
+        "section": "Shared guides",
+        "path": "/projects/agent-inside/docs/http"
+      },
+      {
+        "title": "MCP authorization",
+        "navTitle": "MCP authorization",
+        "slug": "authorization",
+        "section": "Shared guides",
+        "path": "/projects/agent-inside/docs/authorization"
+      },
+      {
+        "title": "TypeScript Tool",
+        "navTitle": "TypeScript Tool",
+        "slug": "typescript",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript"
       },
       {
         "title": "TypeScript Agent",
@@ -168,13 +197,6 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/typescript-inputs"
       },
       {
-        "title": "TypeScript MCP",
-        "navTitle": "TypeScript MCP",
-        "slug": "typescript-mcp",
-        "section": "TypeScript",
-        "path": "/projects/agent-inside/docs/typescript-mcp"
-      },
-      {
         "title": "TypeScript Preview and approval",
         "navTitle": "TypeScript Preview and approval",
         "slug": "typescript-drafts",
@@ -182,11 +204,18 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/typescript-drafts"
       },
       {
-        "title": "TypeScript Upgrade to 0.3",
-        "navTitle": "TypeScript Upgrade to 0.3",
-        "slug": "typescript-migration",
+        "title": "TypeScript MCP server",
+        "navTitle": "TypeScript MCP server",
+        "slug": "typescript-mcp",
         "section": "TypeScript",
-        "path": "/projects/agent-inside/docs/typescript-migration"
+        "path": "/projects/agent-inside/docs/typescript-mcp"
+      },
+      {
+        "title": "Python Tool",
+        "navTitle": "Python Tool",
+        "slug": "python",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python"
       },
       {
         "title": "Python Agent",
@@ -210,13 +239,6 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/python-inputs"
       },
       {
-        "title": "Python MCP",
-        "navTitle": "Python MCP",
-        "slug": "python-mcp",
-        "section": "Python",
-        "path": "/projects/agent-inside/docs/python-mcp"
-      },
-      {
         "title": "Python Preview and approval",
         "navTitle": "Python Preview and approval",
         "slug": "python-drafts",
@@ -224,10 +246,24 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/python-drafts"
       },
       {
+        "title": "Python MCP server",
+        "navTitle": "Python MCP server",
+        "slug": "python-mcp",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-mcp"
+      },
+      {
+        "title": "TypeScript Upgrade to 0.3",
+        "navTitle": "TypeScript Upgrade to 0.3",
+        "slug": "typescript-migration",
+        "section": "Upgrade to 0.3",
+        "path": "/projects/agent-inside/docs/typescript-migration"
+      },
+      {
         "title": "Python Upgrade to 0.3",
         "navTitle": "Python Upgrade to 0.3",
         "slug": "python-migration",
-        "section": "Python",
+        "section": "Upgrade to 0.3",
         "path": "/projects/agent-inside/docs/python-migration"
       }
     ]
@@ -1854,62 +1890,95 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
   "agent-inside": {
     "shortName": "Agent Inside",
     "description": "アプリ内チャットと MCP サーバーでツールと権限を共有します。",
+    "resourceSections": [
+      {
+        "name": "使用例",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=ja&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.ts",
+            "navTitle": "TypeScript での予約"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.py",
+            "navTitle": "Python での予約"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS と PostgreSQL"
+          }
+        ]
+      },
+      {
+        "name": "API リファレンス",
+        "links": [
+          {
+            "path": "/projects/agent-inside/reference/current/typescript",
+            "navTitle": "TypeScript"
+          },
+          {
+            "path": "/projects/agent-inside/reference/current/python",
+            "navTitle": "Python"
+          }
+        ]
+      }
+    ],
     "pages": {
       "getting-started": {
         "title": "Agent Inside ドキュメント",
         "navTitle": "はじめに",
         "section": "クイックスタート"
       },
-      "typescript": {
-        "title": "ツール · TypeScript",
-        "navTitle": "TypeScript",
-        "section": "ガイド"
-      },
-      "python": {
-        "title": "ツール · Python",
-        "navTitle": "Python",
-        "section": "ガイド"
-      },
       "motivation": {
         "title": "開発の背景",
-        "section": "ガイド"
+        "section": "基本概念"
       },
       "tools": {
         "title": "1 つのツール、3 つの使い方",
         "navTitle": "1つのツール、3つの使い方",
-        "section": "ガイド"
+        "section": "基本概念"
       },
       "agent-loop": {
         "title": "Agent Harness",
-        "section": "ガイド"
+        "section": "基本概念"
       },
       "standards": {
         "title": "標準規格",
-        "section": "ガイド"
+        "section": "基本概念"
       },
       "benchmarks": {
         "title": "ベンチマーク",
-        "section": "ガイド"
+        "section": "基本概念"
       },
       "context": {
         "title": "コンテキスト",
-        "section": "ガイド"
-      },
-      "http": {
-        "title": "HTTP",
-        "section": "ガイド"
-      },
-      "authorization": {
-        "title": "MCP の認可",
-        "section": "ガイド"
+        "navTitle": "コンテキストと履歴",
+        "section": "共通ガイド"
       },
       "approval": {
         "title": "承認",
-        "section": "ガイド"
+        "section": "共通ガイド"
       },
       "recovery": {
         "title": "復旧",
-        "section": "ガイド"
+        "section": "共通ガイド"
+      },
+      "http": {
+        "title": "HTTP",
+        "navTitle": "HTTP 経由のチャット",
+        "section": "共通ガイド"
+      },
+      "authorization": {
+        "title": "MCP の認可",
+        "section": "共通ガイド"
+      },
+      "typescript": {
+        "title": "ツール · TypeScript",
+        "navTitle": "TypeScript Tool",
+        "section": "TypeScript"
       },
       "typescript-agent": {
         "title": "エージェント · TypeScript",
@@ -1926,20 +1995,20 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "navTitle": "TypeScript の入出力",
         "section": "TypeScript"
       },
-      "typescript-mcp": {
-        "title": "MCP サーバー · TypeScript",
-        "navTitle": "TypeScript MCP",
-        "section": "TypeScript"
-      },
       "typescript-drafts": {
         "title": "承認の実装 · TypeScript",
         "navTitle": "TypeScript プレビューと承認",
         "section": "TypeScript"
       },
-      "typescript-migration": {
-        "title": "0.2 から 0.3 へのアップグレード",
-        "navTitle": "TypeScript 0.3 への移行",
+      "typescript-mcp": {
+        "title": "MCP サーバー · TypeScript",
+        "navTitle": "TypeScript MCP サーバー",
         "section": "TypeScript"
+      },
+      "python": {
+        "title": "ツール · Python",
+        "navTitle": "Python Tool",
+        "section": "Python"
       },
       "python-agent": {
         "title": "エージェント · Python",
@@ -1956,20 +2025,25 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Python の入出力",
         "section": "Python"
       },
-      "python-mcp": {
-        "title": "MCP サーバー · Python",
-        "navTitle": "Python MCP",
-        "section": "Python"
-      },
       "python-drafts": {
         "title": "承認の実装 · Python",
         "navTitle": "Python プレビューと承認",
         "section": "Python"
       },
+      "python-mcp": {
+        "title": "MCP サーバー · Python",
+        "navTitle": "Python MCP サーバー",
+        "section": "Python"
+      },
+      "typescript-migration": {
+        "title": "0.2 から 0.3 へのアップグレード",
+        "navTitle": "TypeScript 0.3 への移行",
+        "section": "0.3 への移行"
+      },
       "python-migration": {
         "title": "0.2 から 0.3 へのアップグレード",
         "navTitle": "Python 0.3 への移行",
-        "section": "Python"
+        "section": "0.3 への移行"
       }
     }
   },
@@ -2881,63 +2955,96 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
   "agent-inside": {
     "shortName": "Agent Inside",
     "description": "Partagez les outils et les autorisations entre le chat intégré et un serveur MCP.",
+    "resourceSections": [
+      {
+        "name": "Exemples",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=fr&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.ts",
+            "navTitle": "Réservation en TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.py",
+            "navTitle": "Réservation en Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS et PostgreSQL"
+          }
+        ]
+      },
+      {
+        "name": "Référence de l’API",
+        "links": [
+          {
+            "path": "/projects/agent-inside/reference/current/typescript",
+            "navTitle": "TypeScript"
+          },
+          {
+            "path": "/projects/agent-inside/reference/current/python",
+            "navTitle": "Python"
+          }
+        ]
+      }
+    ],
     "pages": {
       "getting-started": {
         "title": "Documentation Agent Inside",
         "navTitle": "Premiers pas",
         "section": "Démarrage rapide"
       },
-      "typescript": {
-        "title": "Outil · TypeScript",
-        "navTitle": "TypeScript",
-        "section": "Guides"
-      },
-      "python": {
-        "title": "Outil · Python",
-        "navTitle": "Python",
-        "section": "Guides"
-      },
       "motivation": {
         "title": "Pourquoi Agent Inside ?",
         "navTitle": "Motivation",
-        "section": "Guides"
+        "section": "Concepts"
       },
       "tools": {
         "title": "Un outil, trois usages",
-        "section": "Guides"
+        "section": "Concepts"
       },
       "agent-loop": {
         "title": "Agent Harness",
-        "section": "Guides"
+        "section": "Concepts"
       },
       "standards": {
         "title": "Normes",
-        "section": "Guides"
+        "section": "Concepts"
       },
       "benchmarks": {
         "title": "Bancs d’essai",
         "navTitle": "Benchmarks",
-        "section": "Guides"
+        "section": "Concepts"
       },
       "context": {
         "title": "Contexte",
-        "section": "Guides"
-      },
-      "http": {
-        "title": "HTTP",
-        "section": "Guides"
-      },
-      "authorization": {
-        "title": "Autorisation MCP",
-        "section": "Guides"
+        "navTitle": "Contexte et historique",
+        "section": "Guides communs"
       },
       "approval": {
         "title": "Approbation",
-        "section": "Guides"
+        "section": "Guides communs"
       },
       "recovery": {
         "title": "Reprise",
-        "section": "Guides"
+        "section": "Guides communs"
+      },
+      "http": {
+        "title": "HTTP",
+        "navTitle": "Chat via HTTP",
+        "section": "Guides communs"
+      },
+      "authorization": {
+        "title": "Autorisation MCP",
+        "section": "Guides communs"
+      },
+      "typescript": {
+        "title": "Outil · TypeScript",
+        "navTitle": "TypeScript Tool",
+        "section": "TypeScript"
       },
       "typescript-agent": {
         "title": "Agent · TypeScript",
@@ -2954,20 +3061,20 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "navTitle": "TypeScript · Entrées et sorties",
         "section": "TypeScript"
       },
-      "typescript-mcp": {
-        "title": "Serveur MCP · TypeScript",
-        "navTitle": "TypeScript MCP",
-        "section": "TypeScript"
-      },
       "typescript-drafts": {
         "title": "Implémenter l’approbation · TypeScript",
         "navTitle": "TypeScript Aperçu et approbation",
         "section": "TypeScript"
       },
-      "typescript-migration": {
-        "title": "Passer de la version 0.2 à la version 0.3",
-        "navTitle": "TypeScript Migration vers la version 0.3",
+      "typescript-mcp": {
+        "title": "Serveur MCP · TypeScript",
+        "navTitle": "TypeScript · Serveur MCP",
         "section": "TypeScript"
+      },
+      "python": {
+        "title": "Outil · Python",
+        "navTitle": "Python Tool",
+        "section": "Python"
       },
       "python-agent": {
         "title": "Agent · Python",
@@ -2984,20 +3091,25 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Python · Entrées et sorties",
         "section": "Python"
       },
-      "python-mcp": {
-        "title": "Serveur MCP · Python",
-        "navTitle": "Python MCP",
-        "section": "Python"
-      },
       "python-drafts": {
         "title": "Implémenter l’approbation · Python",
         "navTitle": "Python Aperçu et approbation",
         "section": "Python"
       },
+      "python-mcp": {
+        "title": "Serveur MCP · Python",
+        "navTitle": "Python · Serveur MCP",
+        "section": "Python"
+      },
+      "typescript-migration": {
+        "title": "Passer de la version 0.2 à la version 0.3",
+        "navTitle": "TypeScript Migration vers la version 0.3",
+        "section": "Migration vers la version 0.3"
+      },
       "python-migration": {
         "title": "Passer de la version 0.2 à la version 0.3",
         "navTitle": "Python Migration vers la version 0.3",
-        "section": "Python"
+        "section": "Migration vers la version 0.3"
       }
     }
   },
@@ -3913,62 +4025,95 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
   "agent-inside": {
     "shortName": "Agent Inside",
     "description": "Nutzen Sie dieselben Tools und Berechtigungen im App-Chat und auf einem MCP-Server.",
+    "resourceSections": [
+      {
+        "name": "Beispiele",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=de&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.ts",
+            "navTitle": "Buchung in TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.py",
+            "navTitle": "Buchung in Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS und PostgreSQL"
+          }
+        ]
+      },
+      {
+        "name": "API-Referenz",
+        "links": [
+          {
+            "path": "/projects/agent-inside/reference/current/typescript",
+            "navTitle": "TypeScript"
+          },
+          {
+            "path": "/projects/agent-inside/reference/current/python",
+            "navTitle": "Python"
+          }
+        ]
+      }
+    ],
     "pages": {
       "getting-started": {
         "title": "Dokumentation zu Agent Inside",
         "navTitle": "Erste Schritte",
         "section": "Schnellstart"
       },
-      "typescript": {
-        "title": "Tool · TypeScript",
-        "navTitle": "TypeScript",
-        "section": "Anleitungen"
-      },
-      "python": {
-        "title": "Tool · Python",
-        "navTitle": "Python",
-        "section": "Anleitungen"
-      },
       "motivation": {
         "title": "Motivation",
-        "section": "Anleitungen"
+        "section": "Konzepte"
       },
       "tools": {
         "title": "Ein Tool, drei Einsatzmöglichkeiten",
-        "section": "Anleitungen"
+        "section": "Konzepte"
       },
       "agent-loop": {
         "title": "Agent Harness",
-        "section": "Anleitungen"
+        "section": "Konzepte"
       },
       "standards": {
         "title": "Standards",
-        "section": "Anleitungen"
+        "section": "Konzepte"
       },
       "benchmarks": {
         "title": "Benchmarks",
-        "section": "Anleitungen"
+        "section": "Konzepte"
       },
       "context": {
         "title": "Kontext",
-        "section": "Anleitungen"
-      },
-      "http": {
-        "title": "HTTP",
-        "section": "Anleitungen"
-      },
-      "authorization": {
-        "title": "MCP-Autorisierung",
-        "section": "Anleitungen"
+        "navTitle": "Kontext und Verlauf",
+        "section": "Gemeinsame Leitfäden"
       },
       "approval": {
         "title": "Freigabe",
         "navTitle": "Genehmigung",
-        "section": "Anleitungen"
+        "section": "Gemeinsame Leitfäden"
       },
       "recovery": {
         "title": "Wiederherstellung",
-        "section": "Anleitungen"
+        "section": "Gemeinsame Leitfäden"
+      },
+      "http": {
+        "title": "HTTP",
+        "navTitle": "Chat über HTTP",
+        "section": "Gemeinsame Leitfäden"
+      },
+      "authorization": {
+        "title": "MCP-Autorisierung",
+        "section": "Gemeinsame Leitfäden"
+      },
+      "typescript": {
+        "title": "Tool · TypeScript",
+        "navTitle": "TypeScript Tool",
+        "section": "TypeScript"
       },
       "typescript-agent": {
         "title": "Agent · TypeScript",
@@ -3985,20 +4130,20 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "navTitle": "TypeScript · Ein- und Ausgaben",
         "section": "TypeScript"
       },
-      "typescript-mcp": {
-        "title": "MCP-Server · TypeScript",
-        "navTitle": "TypeScript MCP",
-        "section": "TypeScript"
-      },
       "typescript-drafts": {
         "title": "Freigabe implementieren · TypeScript",
         "navTitle": "TypeScript Vorschau und Genehmigung",
         "section": "TypeScript"
       },
-      "typescript-migration": {
-        "title": "Von 0.2 auf 0.3 aktualisieren",
-        "navTitle": "TypeScript Umstieg auf 0.3",
+      "typescript-mcp": {
+        "title": "MCP-Server · TypeScript",
+        "navTitle": "TypeScript · MCP-Server",
         "section": "TypeScript"
+      },
+      "python": {
+        "title": "Tool · Python",
+        "navTitle": "Python Tool",
+        "section": "Python"
       },
       "python-agent": {
         "title": "Agent · Python",
@@ -4015,20 +4160,25 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Python · Ein- und Ausgaben",
         "section": "Python"
       },
-      "python-mcp": {
-        "title": "MCP-Server · Python",
-        "navTitle": "Python MCP",
-        "section": "Python"
-      },
       "python-drafts": {
         "title": "Freigabe implementieren · Python",
         "navTitle": "Python Vorschau und Genehmigung",
         "section": "Python"
       },
+      "python-mcp": {
+        "title": "MCP-Server · Python",
+        "navTitle": "Python · MCP-Server",
+        "section": "Python"
+      },
+      "typescript-migration": {
+        "title": "Von 0.2 auf 0.3 aktualisieren",
+        "navTitle": "TypeScript Umstieg auf 0.3",
+        "section": "Upgrade auf 0.3"
+      },
       "python-migration": {
         "title": "Von 0.2 auf 0.3 aktualisieren",
         "navTitle": "Python Umstieg auf 0.3",
-        "section": "Python"
+        "section": "Upgrade auf 0.3"
       }
     }
   },
@@ -4945,63 +5095,96 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
   "agent-inside": {
     "shortName": "Agent Inside",
     "description": "Comparte herramientas y permisos entre el chat de la aplicación y un servidor MCP.",
+    "resourceSections": [
+      {
+        "name": "Ejemplos",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=es&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.ts",
+            "navTitle": "Reservas en TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.py",
+            "navTitle": "Reservas en Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS y PostgreSQL"
+          }
+        ]
+      },
+      {
+        "name": "Referencia de la API",
+        "links": [
+          {
+            "path": "/projects/agent-inside/reference/current/typescript",
+            "navTitle": "TypeScript"
+          },
+          {
+            "path": "/projects/agent-inside/reference/current/python",
+            "navTitle": "Python"
+          }
+        ]
+      }
+    ],
     "pages": {
       "getting-started": {
         "title": "Documentación de Agent Inside",
         "navTitle": "Primeros pasos",
         "section": "Inicio rápido"
       },
-      "typescript": {
-        "title": "Herramienta · TypeScript",
-        "navTitle": "TypeScript",
-        "section": "Guías"
-      },
-      "python": {
-        "title": "Herramienta · Python",
-        "navTitle": "Python",
-        "section": "Guías"
-      },
       "motivation": {
         "title": "Motivación",
-        "section": "Guías"
+        "section": "Conceptos"
       },
       "tools": {
         "title": "Una herramienta, tres usos",
         "navTitle": "Una herramienta, tres formas de usarla",
-        "section": "Guías"
+        "section": "Conceptos"
       },
       "agent-loop": {
         "title": "Agent Harness",
-        "section": "Guías"
+        "section": "Conceptos"
       },
       "standards": {
         "title": "Estándares",
-        "section": "Guías"
+        "section": "Conceptos"
       },
       "benchmarks": {
         "title": "Pruebas de rendimiento",
-        "section": "Guías"
+        "section": "Conceptos"
       },
       "context": {
         "title": "Contexto",
-        "section": "Guías"
+        "navTitle": "Contexto e historial",
+        "section": "Guías comunes"
+      },
+      "approval": {
+        "title": "Aprobación",
+        "section": "Guías comunes"
+      },
+      "recovery": {
+        "title": "Recuperación",
+        "section": "Guías comunes"
       },
       "http": {
         "title": "HTTP",
-        "section": "Guías"
+        "navTitle": "Chat por HTTP",
+        "section": "Guías comunes"
       },
       "authorization": {
         "title": "Autorización MCP",
         "navTitle": "Autorización de MCP",
-        "section": "Guías"
+        "section": "Guías comunes"
       },
-      "approval": {
-        "title": "Aprobación",
-        "section": "Guías"
-      },
-      "recovery": {
-        "title": "Recuperación",
-        "section": "Guías"
+      "typescript": {
+        "title": "Herramienta · TypeScript",
+        "navTitle": "TypeScript Tool",
+        "section": "TypeScript"
       },
       "typescript-agent": {
         "title": "Agente · TypeScript",
@@ -5018,20 +5201,20 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "navTitle": "TypeScript · Entradas y salidas",
         "section": "TypeScript"
       },
-      "typescript-mcp": {
-        "title": "Servidor MCP · TypeScript",
-        "navTitle": "TypeScript MCP",
-        "section": "TypeScript"
-      },
       "typescript-drafts": {
         "title": "Implementar la aprobación · TypeScript",
         "navTitle": "TypeScript Vista previa y aprobación",
         "section": "TypeScript"
       },
-      "typescript-migration": {
-        "title": "Actualizar de 0.2 a 0.3",
-        "navTitle": "TypeScript Migración a la versión 0.3",
+      "typescript-mcp": {
+        "title": "Servidor MCP · TypeScript",
+        "navTitle": "TypeScript · Servidor MCP",
         "section": "TypeScript"
+      },
+      "python": {
+        "title": "Herramienta · Python",
+        "navTitle": "Python Tool",
+        "section": "Python"
       },
       "python-agent": {
         "title": "Agente · Python",
@@ -5048,20 +5231,25 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Python · Entradas y salidas",
         "section": "Python"
       },
-      "python-mcp": {
-        "title": "Servidor MCP · Python",
-        "navTitle": "Python MCP",
-        "section": "Python"
-      },
       "python-drafts": {
         "title": "Implementar la aprobación · Python",
         "navTitle": "Python Vista previa y aprobación",
         "section": "Python"
       },
+      "python-mcp": {
+        "title": "Servidor MCP · Python",
+        "navTitle": "Python · Servidor MCP",
+        "section": "Python"
+      },
+      "typescript-migration": {
+        "title": "Actualizar de 0.2 a 0.3",
+        "navTitle": "TypeScript Migración a la versión 0.3",
+        "section": "Actualización a 0.3"
+      },
       "python-migration": {
         "title": "Actualizar de 0.2 a 0.3",
         "navTitle": "Python Migración a la versión 0.3",
-        "section": "Python"
+        "section": "Actualización a 0.3"
       }
     }
   },
@@ -5985,62 +6173,95 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
   "agent-inside": {
     "shortName": "Agent Inside",
     "description": "让应用内聊天与 MCP 服务器共用工具和权限。",
+    "resourceSections": [
+      {
+        "name": "示例",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=zh&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.ts",
+            "navTitle": "TypeScript 预订示例"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test/booking.py",
+            "navTitle": "Python 预订示例"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/088aa17f6137f7d57dc65650fb06a2389ba94e3f/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS 与 PostgreSQL"
+          }
+        ]
+      },
+      {
+        "name": "API 参考",
+        "links": [
+          {
+            "path": "/projects/agent-inside/reference/current/typescript",
+            "navTitle": "TypeScript"
+          },
+          {
+            "path": "/projects/agent-inside/reference/current/python",
+            "navTitle": "Python"
+          }
+        ]
+      }
+    ],
     "pages": {
       "getting-started": {
         "title": "Agent Inside 文档",
         "navTitle": "快速入门",
         "section": "快速开始"
       },
-      "typescript": {
-        "title": "工具 · TypeScript",
-        "navTitle": "TypeScript",
-        "section": "指南"
-      },
-      "python": {
-        "title": "工具 · Python",
-        "navTitle": "Python",
-        "section": "指南"
-      },
       "motivation": {
         "title": "设计初衷",
         "navTitle": "设计动机",
-        "section": "指南"
+        "section": "基本概念"
       },
       "tools": {
         "title": "一个工具，三种用法",
-        "section": "指南"
+        "section": "基本概念"
       },
       "agent-loop": {
         "title": "Agent Harness",
-        "section": "指南"
+        "section": "基本概念"
       },
       "standards": {
         "title": "标准",
-        "section": "指南"
+        "section": "基本概念"
       },
       "benchmarks": {
         "title": "基准测试",
-        "section": "指南"
+        "section": "基本概念"
       },
       "context": {
         "title": "上下文",
-        "section": "指南"
-      },
-      "http": {
-        "title": "HTTP",
-        "section": "指南"
-      },
-      "authorization": {
-        "title": "MCP 授权",
-        "section": "指南"
+        "navTitle": "上下文与历史记录",
+        "section": "通用指南"
       },
       "approval": {
         "title": "审批",
-        "section": "指南"
+        "section": "通用指南"
       },
       "recovery": {
         "title": "恢复",
-        "section": "指南"
+        "section": "通用指南"
+      },
+      "http": {
+        "title": "HTTP",
+        "navTitle": "通过 HTTP 聊天",
+        "section": "通用指南"
+      },
+      "authorization": {
+        "title": "MCP 授权",
+        "section": "通用指南"
+      },
+      "typescript": {
+        "title": "工具 · TypeScript",
+        "navTitle": "TypeScript Tool",
+        "section": "TypeScript"
       },
       "typescript-agent": {
         "title": "智能体 · TypeScript",
@@ -6057,20 +6278,20 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "navTitle": "TypeScript · 输入和输出",
         "section": "TypeScript"
       },
-      "typescript-mcp": {
-        "title": "MCP 服务器 · TypeScript",
-        "navTitle": "TypeScript MCP",
-        "section": "TypeScript"
-      },
       "typescript-drafts": {
         "title": "实现审批 · TypeScript",
         "navTitle": "TypeScript 预览与审批",
         "section": "TypeScript"
       },
-      "typescript-migration": {
-        "title": "从 0.2 升级到 0.3",
-        "navTitle": "TypeScript 升级到 0.3",
+      "typescript-mcp": {
+        "title": "MCP 服务器 · TypeScript",
+        "navTitle": "TypeScript · MCP 服务器",
         "section": "TypeScript"
+      },
+      "python": {
+        "title": "工具 · Python",
+        "navTitle": "Python Tool",
+        "section": "Python"
       },
       "python-agent": {
         "title": "智能体 · Python",
@@ -6087,20 +6308,25 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Python · 输入和输出",
         "section": "Python"
       },
-      "python-mcp": {
-        "title": "MCP 服务器 · Python",
-        "navTitle": "Python MCP",
-        "section": "Python"
-      },
       "python-drafts": {
         "title": "实现审批 · Python",
         "navTitle": "Python 预览与审批",
         "section": "Python"
       },
+      "python-mcp": {
+        "title": "MCP 服务器 · Python",
+        "navTitle": "Python · MCP 服务器",
+        "section": "Python"
+      },
+      "typescript-migration": {
+        "title": "从 0.2 升级到 0.3",
+        "navTitle": "TypeScript 升级到 0.3",
+        "section": "升级到 0.3"
+      },
       "python-migration": {
         "title": "从 0.2 升级到 0.3",
         "navTitle": "Python 升级到 0.3",
-        "section": "Python"
+        "section": "升级到 0.3"
       }
     }
   },

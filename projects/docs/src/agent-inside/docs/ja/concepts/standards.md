@@ -1,6 +1,6 @@
 ---
 title: "標準規格"
-sourceRevision: e116e2d3be07c31ca5ad2bb8cfce3c62403d284aa94cfd0eee9d7e82aed019c5
+sourceRevision: 712b0a8dde62bd0688a936a41e913cc3419857b1c0575022734d762538430950
 ---
 
 Agent Inside はアプリがすでに実装している契約を使います。既存の検証処理、HTTP ルート、ID プロバイダーをそのまま利用できます。
@@ -24,3 +24,9 @@ TypeScript のエージェントは Fetch の `Request` を受け取り、`Respo
 [MCP のツールプロトコル](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)により、クライアントは公開されている操作を検出して呼び出せます。クライアントは独自のループを実行します。
 
 保護されたリソースに対する [MCP の認可](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)には[既存の発行者](../guides/authorization.md)を使えます。呼び出し元がどのレコードにアクセスできるかはアプリが決めます。トークンだけで特定の変更を確定することはできません。
+
+公式 SDK は [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) とネゴシエーションを扱います。両言語のバインディングは、検出対象を絞り、呼び出し時にアクセス権を再確認し、構造化出力を検証して JSON テキストを含めます。不正な結果は汎用のツールエラーになります。アクションには永続ストレージと[ホストでの承認](../guides/approval.md#mcp)が必要です。
+
+## モデルへの接続
+
+[AI SDK V4](https://ai-sdk.dev/providers/community-providers/custom-providers) と [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) はストリーミングなしでモデルの応答を返します。生成された引数はローカルで検証します。途中で切れたレビューでは呼び出しを許可できません。プロバイダーの認証情報と接続はアプリが管理します。

@@ -1,6 +1,6 @@
 ---
 title: "Recuperación"
-sourceRevision: e651ff97a1cf747954e363b889d70ae8d47d3acf7fd67d8ead17bc516208ee79
+sourceRevision: 60e39d53404f6b408c027f39be7502b4c0aa79cb85e9560a9a827548b37f738b
 ---
 
 El cliente pulsó **Confirmar** y se perdió la conexión. Es posible que la reserva ya haya cambiado. **Recupera el hilo original antes de ofrecer otro intento.**
@@ -39,7 +39,13 @@ Para confirmaciones públicas devuelve los mismos campos `status` y `text` en ej
 
 Repetir una decisión idéntica puede devolver el último comprobante. Una decisión obsoleta o contraria no puede escribir. El siguiente turno guardado sustituye la última decisión. Consulta las [pruebas de reinicio](../../test/journey.py).
 
+## Estado almacenado
+
+Rust registra los pares completos de preguntas y respuestas y el catálogo autorizado. La aprobación añade la pregunta actual, el ID de acción, la llamada, las condiciones y el vencimiento. Antes del envío, la operación conserva solo el estado, el ID, el nombre y la pregunta. Al resolverse, la pregunta se incorpora al diálogo. Para una nueva entrega solo hacen falta el último ID de acción y su estado.
+
 ## Redirigir el tráfico de forma segura
+
+No hay migración automática desde formatos anteriores de instantáneas.
 
 1. Pausa las escrituras nuevas en el despliegue anterior. Resuelve allí las aprobaciones pendientes o deja que caduquen. Concilia las escrituras inciertas con el servicio original antes de reintentar.
 2. Separa las instantáneas antiguas. Inicia hilos 0.3 en un espacio de almacenamiento nuevo limitado al usuario autenticado y al recurso. Nunca reutilices una aprobación antigua con una herramienta nueva.

@@ -1,51 +1,106 @@
 ---
 title: "Serveur MCP · TypeScript"
-sourceRevision: b3bdce93d60e4f4d3948469318507466cef02033f326d8d561681f699a8636d3
+sourceRevision: 4cbd8687b6a123b55af767aec8d0f0fe19b3c14d45ab76a8ad6debd4272a7939
 ---
 
-Un client MCP peut découvrir et appeler [l’outil `tables`](README.md#read) sans passer par votre agent de chat. Il exécute sa propre boucle. Le serveur n’a besoin d’aucun modèle.
+Lancez un serveur local proposant une recherche publique. Le client MCP exécute sa propre boucle, vous n’avez donc besoin ni de modèle ni de clé d’API.
 
 ```sh
-npm install @agent-inside/mcp@0.3.0
+npm install @agent-inside/core@0.3.0 @agent-inside/mcp@0.3.0 zod@^4.5.4 @hono/node-server@2
 ```
 
 ## createMcpServer
 
-Passez les outils à exposer. La recherche publique `tables` définit `enabled: true`. Si vous omettez `enabled`, l’enregistrement échoue.
+Enregistrez ce code dans `server.mjs` (Node.js 24). MCP exige un réglage explicite de `enabled`.
 
-```ts
+```js
+import { tool } from '@agent-inside/core'
 import { createMcpServer } from '@agent-inside/mcp'
+import { serve } from '@hono/node-server'
+import { z } from 'zod'
+
+const tables = tool({
+  enabled: true,
+  description: 'Find tables tonight',
+  inputSchema: z.object({ guests: z.int().positive() }),
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
+})
 
 const server = createMcpServer({ name: 'restaurant', version: '1', tools: { tables } })
+serve({
+  hostname: '127.0.0.1', port: 8000,
+  fetch: request => new URL(request.url).pathname === '/mcp'
+    ? server.handle(request) : new Response(null, { status: 404 }),
+})
 ```
 
-### async server.handle()
-
-Dans une application Hono existante, dirigez la recherche publique vers le gestionnaire Fetch.
-
-```ts
-app.all('/mcp', c => server.handle(c.req.raw))
+```sh
+node server.mjs
 ```
-
-Pour les outils privés, passez `server.handle(c.req.raw, { context })` avec les droits de l’appelant authentifié. Voir [Autorisation MCP](../guides/authorization.md) pour la vérification des appelants.
 
 ### Ce que voit le client
 
-Dans la liste des outils, le client voit `tables` avec un argument entier `guests`. Dans cet exemple, un appel avec `{"guests": 6}` renvoie un seul créneau, `20:00`. Un client qui négocie la version MCP 2026-07-28 reçoit `["20:00"]` sous forme de contenu structuré. Les anciens clients reçoivent `{"result":["20:00"]}`.
+Dans un autre terminal, appelez `tables` pour six personnes. Vous devriez obtenir uniquement `20:00`.
+
+```sh
+curl -sS http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tables","arguments":{"guests":6}}}'
+```
+
+Dans un client Streamable HTTP, connectez-vous à `http://127.0.0.1:8000/mcp` et listez les outils. Pour cet appel, MCP 2026-07-28 renvoie `["20:00"]` comme contenu structuré. Les anciens clients et la requête ci-dessus reçoivent `{"result":["20:00"]}`.
+
+### async server.handle()
+
+Dans une application Hono existante, remplacez `serve(...)` par `app.all('/mcp', c => server.handle(c.req.raw))`.
+
+## Partager les droits entre appelants
+
+Dans votre application TypeScript, réutilisez `tool`, `z` et `createMcpServer` ci-dessus. L’appel au chat utilise votre modèle configuré et peut entraîner des frais. Le client de l’exemple peut consulter la réservation de 19 h. Dans votre application, identifiez le client à partir de la [requête authentifiée](../guides/authorization.md) et revérifiez ses droits dans le service.
+
+```ts
+import { createAgent } from '@agent-inside/core'
+
+type Guest = { canView: boolean; time: string }
+const booking = tool({
+  enabled: (guest: Guest) => guest.canView,
+  description: 'Read my booking time',
+  inputSchema: z.object({}),
+  outputSchema: z.string(),
+  execute: (_, { context }) => context.time,
+})
+
+const tools = { booking }
+const guest = { canView: true, time: '19:00' }
+const time = await booking({}, { context: guest })
+
+const agent = createAgent({ model, tools })
+const reply = await agent.run('When is my booking?', { context: guest })
+
+const privateServer = createMcpServer({ name: 'venue', version: '1', tools })
+function handle(request: Request, guest: Guest) {
+  return privateServer.handle(request, { context: guest })
+}
+```
+
+Transmettez le client actuel à `handle` à chaque requête MCP.
+
+Si l’accès est refusé, l’appel direct échoue et l’outil est masqué dans le chat et dans MCP.
 
 ## Ajouter des outils à un serveur existant
 
 Enregistrez les outils avant de connecter le transport. L’hôte gère l’authentification, les limites de débit, la vérification des origines, les ressources et les prompts.
 
 ```ts
-server.register(existingMcpServer, { context })
+server.register(existingMcpServer)
 ```
 
-Utilisez un serveur SDK par portée autorisée. L’enregistrement sélectionne les outils visibles et chaque appel revérifie les droits. Recréez le serveur si la portée change. Choisissez des noms distincts de ceux des outils natifs de l’hôte.
+Pour les outils privés, passez `{ context }` en deuxième argument et utilisez un serveur SDK par portée autorisée. L’enregistrement sélectionne les outils visibles et chaque appel revérifie les droits. Recréez le serveur si la portée change. Choisissez des noms distincts de ceux des outils natifs de l’hôte.
 
 ## Approuver une modification dans l’hôte
 
-Utilisez les mêmes [outils de réservation](drafts.md#define-an-action), le même stockage et la même version pour MCP et la reprise. L’interface de confirmation doit enregistrer l’identifiant du fil avant d’attendre la décision de l’utilisateur authentifié.
+Utilisez les mêmes [outils de réservation](approval.md#define-an-action), le même stockage et la même version pour MCP et la reprise. L’interface de confirmation doit enregistrer l’identifiant du fil avant d’attendre la décision de l’utilisateur authentifié.
 
 ```ts
 const tools = bookingTools
@@ -69,6 +124,6 @@ const actions = createAgent({ tools, storage, version })
 const result = await actions.thread({ id: threadId }).restore({ context })
 ```
 
-Si l’offre est en attente, affichez-la de nouveau. Si le résultat est incertain, [vérifiez l’opération d’origine](../concepts/recovery.md#restore-the-operation).
+Si l’offre est en attente, affichez-la de nouveau. Si le résultat est incertain, [vérifiez l’opération d’origine](../guides/recovery.md#restore-the-operation).
 
-[Référence TypeScript](../api/@agent-inside.mcp.md#createmcpserver) · [Tests d’enregistrement](../../test/mcp-read.mjs)
+[Référence TypeScript](../reference/@agent-inside.mcp.md#createmcpserver) · [Tests d’enregistrement](../../test/mcp-read.mjs)

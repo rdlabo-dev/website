@@ -1,13 +1,13 @@
 ---
 title: "モデル · Python"
-sourceRevision: 28241c43a8ec656128675b38002f87a0d2e23c8e30a6df17b2e81715dcf32d81
+sourceRevision: 6375854aef337654d2d8439737868ab49d694975d33dd30a5e9b794b1a052b63
 ---
 
 ツールには関数呼び出しに対応したモデルを使います。既定では同じモデルが呼び出し案をレビューします。
 
 ## モデルに接続する
 
-サーバーに `OPENAI_API_KEY` を設定します。`openai` と `agent-inside` を一緒にインストールします。非同期ハンドラーを使い、エージェントの使用中はクライアントを開いたままにします。この例では既存の `tables` ツールを使います。`ask` を呼ぶと有料のリクエストが発生します。
+サーバーに `OPENAI_API_KEY` を設定します。`openai` を `agent-inside` と一緒にインストールします。この例では既存の `tables` ツールを使います。`ask` を呼び出すと料金が発生します。
 
 ```python
 from openai import AsyncOpenAI
@@ -32,9 +32,9 @@ async def ask(question):
 
 | プロバイダー | 接続 |
 | --- | --- |
-| OpenAI | `openai(id)` |
+| OpenAI | `create_openai(client)(id)` |
 | Anthropic | [互換エンドポイント](https://platform.claude.com/docs/en/api/openai-sdk) |
-| Google | `create_google(client)` でプロバイダーを作成し、`google(id)` を呼び出す |
+| Google | `create_google(gemini)(id)` |
 | OpenRouter | `base_url="https://openrouter.ai/api/v1"` |
 | Vercel | 設定済みの Chat Completions クライアントを使う |
 | Workers AI | [Workers AI のアカウントエンドポイント](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/) |
@@ -46,26 +46,29 @@ async def ask(question):
 
 ## 別のレビュアーを選ぶ
 
-呼び出し案を確認するために、2 つ目のモデルを `reviewer` として渡します。このモデルはターンの予算を共有し、引数の説明を参照できます。複数ツールを使う検索では、許可された他の読み取りの名前とフィールドも参照できます。変更には引き続き[人による承認](../concepts/approval.md)が必要です。Google では `google-genai` をインストールします。
+Google で呼び出し案をレビューするには `google-genai` をインストールし、`GEMINI_API_KEY` を `OPENAI_API_KEY` と併せて設定します。この例では既存の `tables` ツールを使います。`ask` を呼び出すと料金が発生します。
 
 ```python
+from openai import AsyncOpenAI
 from google import genai
-from agent_inside.providers import create_google
+from agent_inside import Agent
+from agent_inside.providers import create_google, create_openai
 
-async with genai.Client().aio as client:
-    google = create_google(client)
-    agent = Agent(model=model, reviewer=google("gemini-2.5-flash"), tools=tools)
-    answer = await agent.run("What would four guests cost?")
+async def ask(question):
+    async with AsyncOpenAI() as client, genai.Client().aio as gemini:
+        model = create_openai(client)("gpt-4.1")
+        google = create_google(gemini)
+        reviewer = google("gemini-2.5-flash")
+        agent = Agent(model, reviewer=reviewer, tools=[tables])
+        return await agent.run(question)
 ```
+
+レビューも同じターンの予算を消費します。レビュアーには引数の説明が見え、複数ツールを使った検索ではほかの認可済みの読み取り操作の名前とフィールドも見えます。変更には引き続き[人による承認](../guides/approval.md)が必要です。
 
 ### 判定モデル
 
-判定専用モデルでテキストをレビューできます。エージェントが質問を渡し、回答を検証します。エージェントの実行中はクライアントのコンテキストを開いたままにします。
+テキストのレビューには、上記の `reviewer` への代入を `reviewer = google.decision_model("gemini-decision-2")` に置き換えます。エージェントが質問を用意し、回答を検証します。
 
-```python
-agent = Agent(model=model, reviewer=google.decision_model("gemini-decision-2"), tools=tools)
-```
-
-Vercel AI Gateway を含む OpenAI 互換の Decisions エンドポイントには `openai.decision_model(id)` を使います。キャンセルに対応するには非同期クライアントを使います。レビューが未完了または拒否された場合、モデルを切り替えずにそのターンを停止します。
+Vercel AI Gateway を含む OpenAI 互換の Decisions エンドポイントには `create_openai(client).decision_model(id)` を使います。キャンセルに対応するには非同期クライアントを使います。レビューが未完了または拒否された場合、モデルを切り替えずにターンを停止します。
 
 テキスト専用の選択式判定サービスは添付ファイルをレビューできません。ツールが見える場合、SDK は生成前にファイルを拒否します。ファイル形式に対応したレビュアーを選ぶか、ツールなしで質問してください。独自の接続では `generate` と `review` を実装します。[モデルのテスト](../../test/model.py)を参照してください。

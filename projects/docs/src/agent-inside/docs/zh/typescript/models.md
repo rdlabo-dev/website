@@ -1,6 +1,6 @@
 ---
 title: "模型 · TypeScript"
-sourceRevision: e639deee34d257d7a4dd016117b860953f7d9fae6ac79a97c14e78bf76cffc5e
+sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
 ---
 
 要使用工具，请选择支持函数调用的模型。默认由同一模型审核提议的调用。
@@ -44,23 +44,23 @@ const agent = createAgent({ model, tools: { tables } })
 
 ## 选择独立的审核模型
 
-将第二个模型作为 `reviewer` 传入，用于审核提议的调用。它与生成模型共用本轮预算，并能看到参数说明。在涉及多个工具的查询中，它还能看到其他已获授权的读取操作的名称和字段。变更仍需[人工审批](../concepts/approval.md)。使用 Google 时，请安装 `@ai-sdk/google`。
+要使用 Google 审核提议的调用，请安装 `@ai-sdk/google@4`，并同时设置 `GOOGLE_GENERATIVE_AI_API_KEY` 和 `OPENAI_API_KEY`。此示例使用你的 `tables` 工具。
 
 ```ts
+import { createAgent } from '@agent-inside/core'
+import { openai } from '@ai-sdk/openai'
 import { google } from '@ai-sdk/google'
 
-const agent = createAgent({ model, reviewer: google('gemini-2.5-flash'), tools })
+const model = openai('gpt-4.1')
+const reviewer = google('gemini-2.5-flash')
+const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
+
+审核与生成共用本轮预算。审核模型可以看到参数说明。对于涉及多个工具的查询，它还可以看到其他已获授权的读取操作的名称和字段。变更仍需[人工审批](../guides/approval.md)。
 
 ### 决策模型
 
-审核文本时可以使用专用决策模型。智能体负责提出问题并核对回答。
-
-```ts
-import { google } from '@ai-sdk/google'
-
-const agent = createAgent({ model, reviewer: google.decisionModel('gemini-decision-2'), tools })
-```
+要审核文本，请将上面为 `reviewer` 赋值的语句替换为 `const reviewer = google.decisionModel('gemini-decision-2')`。智能体负责提出问题并核对回答。
 
 TypeScript 支持可处理选择题且能提供原始决策响应的 AI SDK v4 决策模型，包括 OpenAI、Google 和 AI Gateway。使用 Claude 时请选择普通语言模型。如果审核未完成或被拒绝，本轮会停止，不会切换模型。
 

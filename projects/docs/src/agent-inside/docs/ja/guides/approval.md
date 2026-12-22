@@ -1,6 +1,6 @@
 ---
 title: "承認"
-sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
+sourceRevision: 2469deb5969fb71c2ce235a9bd4d4dd7778d8b56a582d64f737ec777b62d43b6
 ---
 
 2 人で予約している利用者が、4 人分の夕食はいくらになるか尋ねます。[予約の例](../../test/booking.ts)では、見積もりと変更に同じ料金計算関数を使います。
@@ -34,7 +34,7 @@ sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
 
 サービスが一切の影響がないと確認した場合に限り `{status: "version_conflict"}` を返します。結果が不明な場合はエラーを送出し、[元の処理記録を確認](recovery.md)します。
 
-[TypeScript での実装](../typescript/drafts.md) · [Python での実装](../python/drafts.md)
+[TypeScript での実装](../typescript/approval.md) · [Python での実装](../python/approval.md)
 
 ## MCP
 

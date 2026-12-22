@@ -1,9 +1,9 @@
 ---
 title: "HTTP"
-sourceRevision: 26a7412ef317111534f65ed6901fccd50298d5f267e124f4a7e18c38f4bbbf5f
+sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
 ---
 
-Une seule route POST authentifiée traite une nouvelle question, une question de suivi, une décision ou une demande de récupération d’une réponse perdue. Utilisez un stockage pour rouvrir un fil entre deux requêtes.
+Une seule route POST authentifiée traite les nouvelles questions, les questions de suivi, les décisions et les demandes de récupération d’une réponse perdue. Pour poursuivre une conversation sur plusieurs requêtes, configurez le stockage des fils en [TypeScript](../typescript/approval.md#thread-storage) ou en [Python](../python/approval.md#thread-storage).
 
 L’application authentifie l’appelant, assure la protection CSRF et autorise l’accès à chaque fil avant de le charger. Construisez `context` côté serveur.
 
@@ -29,7 +29,7 @@ Voir l’[exemple ASGI](../../test/app_http.py) pour les réponses JSON et en st
 
 ## Requêtes
 
-Définissez `Content-Type: application/json`. Envoyez du JSON en UTF-8 de 64 Kio au maximum. Un corps plus volumineux entraîne une réponse 413. Un message invalide entraîne une réponse 400 avant le début du flux. Utilisez uniquement les champs ci-dessous et renvoyez les UUID sans les modifier. Les deux SDK suppriment les espaces aux extrémités des questions comme `String.trim()` en JavaScript et refusent les questions vides.
+Définissez `Content-Type: application/json`. Envoyez du JSON en UTF-8 dans la limite de 64 Kio. Utilisez uniquement les champs ci-dessous et renvoyez les UUID sans les modifier. Les deux SDK retirent les espaces en début et fin de question comme `String.trim()` en JavaScript et refusent les questions vides.
 
 | Requête | Corps JSON |
 | --- | --- |
@@ -83,14 +83,41 @@ Affichez `interrupt` en entier et conservez le champ `actionId` de premier nivea
 }
 ```
 
+## Codes d’état HTTP
+
+Vérifiez `finishReason` même en cas de réponse HTTP 200. Un tour peut être suspendu en attente d’approbation ou se terminer par une erreur. Les requêtes sont contrôlées avant le début de la diffusion.
+
+| État | Signification | Formats concernés |
+| --- | --- | --- |
+| 400 | JSON ou champs du message invalides, y compris une question vide | JSON et SSE |
+| 405 | Méthode autre que POST | JSON et SSE |
+| 406 | `Accept` n’autorise ni JSON ni SSE | JSON et SSE |
+| 409 | `thread_conflict` | JSON |
+| 413 | Corps de plus de 64 Kio | JSON et SSE |
+| 415 | `Content-Type` non pris en charge | JSON et SSE |
+| 429 | Limite du moteur (`limit`) | JSON |
+| 500 | Échec non intercepté lors de la répartition de la requête | JSON |
+
+Dans ce tableau, seuls les codes 409 et 429 incluent un corps JSON. Les autres erreurs ont un corps vide.
+
 ## Streaming
 
-Demandez `text/event-stream` pour recevoir les événements de progression, puis un résultat. Le gestionnaire respecte les pondérations de `Accept` et choisit JSON par défaut. Si aucun format n’est accepté, il renvoie 406 avant d’exécuter l’agent.
+Envoyez `Accept: text/event-stream` pour recevoir la progression et la réponse finale. Le gestionnaire respecte les pondérations de `Accept` et utilise JSON par défaut. Voici un exemple d’échange simple.
 
-Une déconnexion met fin à l’attente du client. Avec Fetch, une annulation avant l’envoi empêche l’écriture. Si l’exécution a déjà commencé, le serveur enregistre tout de même son reçu. [Restaurez toute écriture au résultat incertain](../concepts/recovery.md) avant de proposer une autre modification.
+```text
+event: progress
+data: "generate"
+
+event: result
+data: {"finishReason":"completed","text":"19:00"}
+```
+
+Une fois la diffusion commencée, le code reste 200. Lisez `finishReason` dans l’événement `result` pour détecter `thread_conflict` ou `limit`. En cas d’échec non intercepté lors de la répartition, le gestionnaire émet `error` avec `{"finishReason":"error"}` au lieu de `result`.
+
+Une déconnexion met fin à l’attente du client. Avec Fetch, une annulation avant l’envoi empêche l’écriture. Si l’exécution a déjà commencé, le serveur enregistre tout de même son reçu. [Restaurez toute écriture au résultat incertain](recovery.md) avant de proposer une autre modification.
 
 ## Limites
 
 Le moteur limite les questions à 16 Kio et les requêtes sérialisées au modèle à 64 Kio avant ajout des pièces jointes. Appliquez les limites de pièces jointes dans l’hôte. Voir le [contexte de la requête](context.md#limits).
 
-L’hôte peut définir `tokenBudget` ou `token_budget` par requête. Si le fournisseur indique la consommation, le SDK la rapporte dans `totalTokens` ou `total_tokens`. Chaque génération et chaque évaluation comptent. Si un budget est configuré, la requête suivante au modèle est bloquée dès que le budget est épuisé ou que le décompte fourni est absent, négatif, fractionnaire ou hors de la plage des entiers sûrs. Une seule réponse peut dépasser le solde disponible.
+L’hôte peut définir `tokenBudget` ou `token_budget` par requête. Dans les deux langages, les réponses HTTP utilisent `totalTokens` lorsque la consommation est disponible. Chaque génération et chaque évaluation compte. Si un budget est défini, la requête suivante au modèle est bloquée dès qu’il est épuisé ou si le fournisseur ne communique pas le nombre de jetons ou indique une valeur négative, fractionnaire ou hors de la plage des entiers sûrs. Une seule réponse peut dépasser le solde disponible.

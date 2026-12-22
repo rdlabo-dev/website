@@ -1,6 +1,6 @@
 ---
 title: "Agente · TypeScript"
-sourceRevision: f2ff77cff008cc57ac450e5fdbb78515cf239bf0e770347f7046f5a0f35274ad
+sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
 ---
 
 Un agente permite al modelo invocar tus herramientas. Aquí el modelo obtiene el número de comensales de la pregunta y `tables` aporta los horarios disponibles.
@@ -87,7 +87,7 @@ Vuelve a abrir el hilo con `agent.thread({ id })`. Limita el almacenamiento al t
 
 ## Aprobación y recuperación
 
-Solo los hilos con [acciones](drafts.md#define-an-action) admiten estos métodos. Aquí `context` identifica la reserva autorizada.
+Solo los hilos con [acciones](approval.md#define-an-action) admiten estos métodos. Aquí `context` identifica la reserva autorizada.
 
 ### async thread.resume()
 
@@ -105,7 +105,7 @@ Si se pierde la respuesta, revisa el último estado guardado antes de volver a i
 const result = await thread.restore({ context })
 ```
 
-Si el resultado es incierto, [verifica el comprobante original](../concepts/recovery.md#verify-the-receipt).
+Si el resultado es incierto, [verifica el comprobante original](../guides/recovery.md#verify-the-receipt).
 
 <a id="async-handle"></a>
 
@@ -113,4 +113,4 @@ Si el resultado es incierto, [verifica el comprobante original](../concepts/reco
 
 `return agent.handle(request, { context })` atiende una solicitud Fetch. Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación.
 
-[Referencia de TypeScript](../api/@agent-inside.core.md#createagent) · [Contexto e historial](../guides/context.md) · [Archivos y respuestas tipadas](inputs.md)
+[Referencia de TypeScript](../reference/@agent-inside.core.md#createagent) · [Contexto e historial](../guides/context.md) · [Archivos y respuestas tipadas](inputs.md)

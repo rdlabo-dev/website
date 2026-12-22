@@ -1,6 +1,6 @@
 ---
 title: "ツール · Python"
-sourceRevision: efcfdbeff4cc934666d5c61e75e63baaae081576a7fb3a0834a749658773277d
+sourceRevision: 020c57ddee0acda307d534937c73b4e7506341882847bcbc497cc4eedabcde14
 ---
 
 読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
@@ -81,4 +81,4 @@ booking(context=context)
 | `preview_in_chat` | モデルからも読み取り専用の見積もりを依頼できるようにします。 |
 | `reconcile` | 応答が失われた場合にアクション ID で処理記録を検索します。 |
 
-プレビューのオプションを 1 つ選び、`reconcile` を指定します。[アクションの定義](drafts.md#define-an-action)と [Python リファレンス](../api/python.md#tool)を参照してください。
+プレビューのオプションを 1 つ選び、`reconcile` を指定します。[アクションの定義](approval.md#define-an-action)と [Python リファレンス](../reference/python.md#tool)を参照してください。

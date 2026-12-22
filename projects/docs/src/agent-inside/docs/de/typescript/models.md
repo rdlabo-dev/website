@@ -1,6 +1,6 @@
 ---
 title: "Modelle · TypeScript"
-sourceRevision: e639deee34d257d7a4dd016117b860953f7d9fae6ac79a97c14e78bf76cffc5e
+sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
 ---
 
 Verwenden Sie für Tools ein Modell mit Unterstützung für Funktionsaufrufe. Standardmäßig prüft dasselbe Modell die vorgeschlagenen Aufrufe.
@@ -44,23 +44,23 @@ Der Funktionsumfang hängt von Modell und Endpunkt ab. Die [Transporttests](../.
 
 ## Separaten Prüfer wählen
 
-Übergeben Sie ein zweites Modell als `reviewer`, um vorgeschlagene Aufrufe zu prüfen. Es teilt sich das Budget der Runde mit dem ersten Modell und sieht die Argumentbeschreibungen. Bei Abfragen über mehrere Tools sieht es auch Namen und Felder anderer autorisierter Lesetools. Änderungen erfordern weiterhin eine [Freigabe durch einen Menschen](../concepts/approval.md). Installieren Sie für Google `@ai-sdk/google`.
+Um vorgeschlagene Aufrufe mit Google zu prüfen, installieren Sie `@ai-sdk/google@4` und setzen Sie neben `OPENAI_API_KEY` auch `GOOGLE_GENERATIVE_AI_API_KEY`. Dieses Beispiel verwendet Ihr Tool `tables`.
 
 ```ts
+import { createAgent } from '@agent-inside/core'
+import { openai } from '@ai-sdk/openai'
 import { google } from '@ai-sdk/google'
 
-const agent = createAgent({ model, reviewer: google('gemini-2.5-flash'), tools })
+const model = openai('gpt-4.1')
+const reviewer = google('gemini-2.5-flash')
+const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
+
+Die Prüfung greift auf das gemeinsame Budget der Runde zurück. Der Prüfer sieht die Argumentbeschreibungen und bei Abfragen über mehrere Tools auch Namen und Felder anderer autorisierter Lesevorgänge. Änderungen erfordern weiterhin eine [Freigabe durch einen Menschen](../guides/approval.md).
 
 ### Entscheidungsmodelle
 
-Ein spezialisiertes Entscheidungsmodell kann Text prüfen. Der Agent stellt die Fragen und prüft die Antworten.
-
-```ts
-import { google } from '@ai-sdk/google'
-
-const agent = createAgent({ model, reviewer: google.decisionModel('gemini-decision-2'), tools })
-```
+Ersetzen Sie für Textprüfungen die obige Zuweisung an `reviewer` durch `const reviewer = google.decisionModel('gemini-decision-2')`. Der Agent stellt die Fragen und prüft die Antworten.
 
 TypeScript akzeptiert Entscheidungsmodelle des AI SDK v4, die Auswahlfragen unterstützen und die ursprüngliche Entscheidungsantwort bereitstellen, darunter OpenAI, Google und AI Gateway. Für Claude verwenden Sie ein normales Sprachmodell. Bei unvollständiger oder verweigerter Prüfung endet die Runde ohne Modellwechsel.
 

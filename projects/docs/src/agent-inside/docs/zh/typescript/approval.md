@@ -1,13 +1,13 @@
 ---
 title: "实现审批 · TypeScript"
-sourceRevision: 6838647a6ba0717379bd2fb606b99f876b95dc70a67838d13748440a1cbaf9e4
+sourceRevision: e5a6585191cf2f5692bb7c151ff16bf05f3bb4b3c23d9c55fc3ffa6236f093f7
 ---
 
 变更操作可以从聊天或表单发起。两者都会生成一份方案，供用户在应用保存任何内容之前查看。
 
 ## 定义变更操作
 
-这里的 `context` 是经过身份验证的预订服务（`Booking`）。`quote(4)` 计算变更结果但不保存。请将 `revision` 保密，向客人展示摘要和变更内容。
+这项预订接受一至四位客人。这里的 `context` 是经过身份验证的预订服务（`Booking`）。`quote(4)` 计算变更结果但不保存。请将 `revision` 保密，向客人展示摘要和变更内容。
 
 ```json
 {
@@ -40,35 +40,63 @@ const update = tool({
 const bookingTools = { update }
 ```
 
-提交时，`change` 必须在同一次原子操作中检查访问权限、核对获批的修订版本，并确保每个操作 ID 最多保存一次。恢复时，`receipt` 返回匹配的回执；若写入已不可能提交，则返回 `not_executed`；若结果不确定，则返回 `unknown`。
+提交时，`change` 必须在同一次原子操作中检查访问权限和用餐人数、核对获批的修订版本，并确保每个操作 ID 最多保存一次。恢复时，`receipt` 返回匹配的回执；若写入已不可能提交，则返回 `not_executed`；若结果不确定，则返回 `unknown`。
+
+## 线程存储
+
+变更操作需要持久化存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
+
+```ts
+import type { ThreadStorage } from '@agent-inside/core'
+
+const storage: ThreadStorage = {
+  withLock: (id, work) => db.withThreadLock(id, work),
+  load: async id => (await db.readSnapshot(id)) ?? undefined,
+  save: async (id, data) => { await db.commitSnapshot(id, data) },
+}
+```
+
+SDK 将一个无需解析的字符串传给 `save`。对于新线程，应返回 `undefined` 作为 `load` 的结果。所有工作进程必须共用每个线程的排他锁。每次保存都必须在返回前提交，包括执行变更操作前保存的执行权声明。若用一个事务覆盖整个持锁期间，就会延迟这次提交。
 
 ## 从提问到确认变更
 
-模型可以通过 `previewInChat` 请求估价。如果只有确认变更的人可以查看方案，请使用 `preview`。请使用持久化存储并为每个线程设置排他锁。实现 `withLock`、`load` 和 `save`。每次保存都必须在返回前提交。
+设置 `version` 来标识已存储的契约。已保存操作的含义发生变化时，请更新版本。
 
-显示报价。将客人的下一条消息作为 `guestMessage` 传入，然后在确认界面中显示由此产生的方案。将线程 ID 保存在获授权的会话中，并在重新打开时获取最新的上下文。
+模型可以通过 `previewInChat` 请求估价。如果只有确认变更的人可以查看方案，请使用 `preview`。
+
+使用已配置的模型和获授权的预订上下文。显示报价并等待下一条消息。预订人数仍为两人。
 
 ```ts
 import { createAgent } from '@agent-inside/core'
 
 const agent = createAgent({ model, tools: bookingTools, storage, version: 'booking-v1' })
 const thread = agent.thread()
-const quote = await thread.run('What if I changed my booking to four?', { context })
-// 仅在显示报价并收到客人的下一条消息后执行
-const offer = await thread.run(guestMessage, { context })
-
-// 重新打开时，先由宿主确认客人有权使用保存的 ID
-const reopened = agent.thread({ id: thread.id })
-let result = await reopened.restore({ context })
-
-if (result.interrupt) {
-  const approved = await confirmInApp(result.interrupt)
-  result = await reopened.resume({ actionId: result.actionId, approved }, { context })
-}
-if (result.actionStatus === 'completed') await context.receipt(result.actionId)
+const quote = await thread.run('What would four guests cost?', { context })
 ```
 
-将决定绑定到屏幕上的操作 ID。若条款有变，请显示新预览并等待新的决定。如果回复丢失，请先恢复原线程，再提供重试选项。
+只有当客人要求变更时，才将其消息传给同一线程。
+`confirmInApp` 由你的界面实现。每次都要显示完整预览，等待用户明确同意或拒绝。
+
+```ts
+let result = await thread.run('Change my booking to four.', { context })
+while (result.interrupt) {
+  const approved = await confirmInApp(result.interrupt)
+  result = await thread.resume({ actionId: result.actionId, approved }, { context })
+}
+```
+
+如果价格发生变化，下一次预览将使用新的操作 ID。切勿沿用上一次的决定。只有 `result.actionStatus === 'completed'` 才能确认变更已保存。
+
+### 回复丢失后重新打开线程
+
+显示方案之前，将 `thread.id` 保存在获授权的会话中。断开连接后，请重新验证客人和预订，并使用最新的上下文。先恢复已保存的线程，再考虑重试。
+
+```ts
+const reopened = agent.thread({ id: savedThreadId })
+const pending = await reopened.restore({ context })
+```
+
+如果仍有预览待确认，请使用 `reopened` 和恢复的结果运行相同的决策循环。如果返回 `outcome_unknown`，请先[核实原始回执](../guides/recovery.md#verify-the-receipt)，再提供新的变更选项。
 
 ## 在现有表单中起草变更
 
@@ -120,6 +148,6 @@ if (result.actionStatus === 'completed') {
 
 ## 延伸阅读
 
-[存储与提交保证](../concepts/approval.md#what-the-host-guarantees) · [恢复](../concepts/recovery.md)
+[存储与提交保证](../guides/approval.md#what-the-host-guarantees) · [恢复](../guides/recovery.md)
 
 [计价](../../test/booking.ts) · [SQLite 存储](../../test/worker.mjs) · [表单审批](../../test/direct.mjs) · [应用流程](../../test/app-journeys.mjs)

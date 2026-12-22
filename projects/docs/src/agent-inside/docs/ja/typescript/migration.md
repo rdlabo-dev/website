@@ -1,9 +1,9 @@
 ---
 title: "0.2 から 0.3 へのアップグレード"
-sourceRevision: 5010f49af8a55448793a0a7f862a15033bbb9de726255238e507abb08e605c57
+sourceRevision: 3c08cdc44308b6a992920c9fc63e782d31563d99cd30eed32a089919640d4f0f
 ---
 
-0.2 から移行する前に、[保留中の書き込みを解決し、安全にストレージを切り替えてください](../concepts/recovery.md#switch-traffic-safely)。
+0.2 から移行する前に、[保留中の書き込みを解決し、安全にストレージを切り替えてください](../guides/recovery.md#switch-traffic-safely)。
 
 ## アプリを更新する
 
@@ -21,11 +21,11 @@ MCP 用に `enabled` を明示的に設定します。業務サービスで権�
 
 ## 承認が必要な書き込みを移行する
 
-`tools` に読み取りと変更をまとめて登録します。各アクションにはプレビューと処理記録の検索（`reconcile`）が必要です。エージェントに永続化した `storage` と契約の `version` を渡します。[人による承認](../concepts/approval.md)は明示的に取得してください。
+`tools` に読み取りと変更をまとめて登録します。各アクションにはプレビューと処理記録の検索（`reconcile`）が必要です。エージェントに永続化した `storage` と契約の `version` を渡します。[人による承認](../guides/approval.md)は明示的に取得してください。
 
 `kind: ToolKind.Action` と `approval` を削除します。`result.actionId` を使うのは `result.interrupt` がある場合です。この ID を `resume` に `actionId` として渡し、従来の `interruptId` を置き換えます。実行時と処理記録の検索時には `actionId` が `idempotencyKey` に代わります。コミット時は `revision` を使い、従来の `expectedVersion` を置き換えます。
 
-変更を確認または復旧するには[スレッドを開き直します](drafts.md#from-a-question-to-a-confirmed-change)。0.2 の判断を 0.3 のアクションに再適用してはいけません。
+変更を確認または復旧するには[スレッドを開き直します](approval.md#from-a-question-to-a-confirmed-change)。0.2 の判断を 0.3 のアクションに再適用してはいけません。
 
 ## その他の変更
 

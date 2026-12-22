@@ -297,24 +297,24 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     packageName: '@agent-inside/core',
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
     sourceLinkAliases: {
-      'api/README.md': '/projects/agent-inside/reference/current/typescript',
-      'api/python.md': '/projects/agent-inside/reference/current/python',
-      'api/@agent-inside.core.md#tool':
+      'reference/typescript.md': '/projects/agent-inside/reference/current/typescript',
+      'reference/python.md': '/projects/agent-inside/reference/current/python',
+      'reference/@agent-inside.core.md#tool':
         '/projects/agent-inside/reference/current/typescript/core#tool',
-      'api/@agent-inside.core.md#createagent':
+      'reference/@agent-inside.core.md#createagent':
         '/projects/agent-inside/reference/current/typescript/core#createagent',
-      'api/@agent-inside.mcp.md#createmcpserver':
+      'reference/@agent-inside.mcp.md#createmcpserver':
         '/projects/agent-inside/reference/current/typescript/mcp#createmcpserver',
-      'api/python.md#agent': '/projects/agent-inside/reference/current/python#agent',
-      'api/python.md#create_mcp_server':
+      'reference/python.md#agent': '/projects/agent-inside/reference/current/python#agent',
+      'reference/python.md#create_mcp_server':
         '/projects/agent-inside/reference/current/python#create_mcp_server',
-      'api/python.md#tool': '/projects/agent-inside/reference/current/python#tool',
+      'reference/python.md#tool': '/projects/agent-inside/reference/current/python#tool',
       '../playground': 'https://docs.rdlabo.dev/projects/agent-inside/playground/',
       '../test':
-        'https://github.com/rdlabo-dev/agent-inside/tree/0ea1bd2d776e6762c599b208a982dce2f2271eef/test',
+        'https://github.com/rdlabo-dev/agent-inside/tree/088aa17f6137f7d57dc65650fb06a2389ba94e3f/test',
     },
-    englishDocsRef: '0ea1bd2d776e6762c599b208a982dce2f2271eef',
-    entryGuideSlugs: ['typescript', 'python', 'approval'],
+    englishDocsRef: '088aa17f6137f7d57dc65650fb06a2389ba94e3f',
+    entryGuideSlugs: ['motivation', 'context', 'typescript'],
     category: 'developer-tools',
     icon: 'server',
     adapter: 'markdown',
@@ -340,22 +340,24 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'クイックスタート',
         { updatedAt: agentInsideUpdatedAt },
       ),
-      page('TypeScript', 'TypeScript', 'typescript', 'typescript/README.md', 'Guides', 'ガイド', {
-        updatedAt: agentInsideUpdatedAt,
-      }),
-      page('Python', 'Python', 'python', 'python/README.md', 'Guides', 'ガイド', {
-        updatedAt: agentInsideUpdatedAt,
-      }),
-      page('Motivation', '開発の背景', 'motivation', 'concepts/motivation.md', 'Guides', 'ガイド', {
-        updatedAt: agentInsideUpdatedAt,
-      }),
+      page(
+        'Motivation',
+        '開発の背景',
+        'motivation',
+        'concepts/motivation.md',
+        'Concepts',
+        '基本概念',
+        {
+          updatedAt: agentInsideUpdatedAt,
+        },
+      ),
       page(
         'One Tool, Three Ways',
         '1つのツール、3つの使い方',
         'tools',
         'concepts/tools.md',
-        'Guides',
-        'ガイド',
+        'Concepts',
+        '基本概念',
         { updatedAt: agentInsideUpdatedAt },
       ),
       page(
@@ -363,11 +365,11 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Agent Harness',
         'agent-loop',
         'concepts/agent-loop.md',
-        'Guides',
-        'ガイド',
+        'Concepts',
+        '基本概念',
         { updatedAt: agentInsideUpdatedAt },
       ),
-      page('Standards', '標準規格', 'standards', 'concepts/standards.md', 'Guides', 'ガイド', {
+      page('Standards', '標準規格', 'standards', 'concepts/standards.md', 'Concepts', '基本概念', {
         updatedAt: agentInsideUpdatedAt,
       }),
       page(
@@ -375,31 +377,58 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'ベンチマーク',
         'benchmarks',
         'concepts/benchmarks.md',
-        'Guides',
-        'ガイド',
+        'Concepts',
+        '基本概念',
         { updatedAt: agentInsideUpdatedAt },
       ),
-      page('Context', 'コンテキスト', 'context', 'guides/context.md', 'Guides', 'ガイド', {
+      page(
+        'Context and history',
+        'コンテキストと履歴',
+        'context',
+        'guides/context.md',
+        'Shared guides',
+        '共通ガイド',
+        {
+          updatedAt: agentInsideUpdatedAt,
+        },
+      ),
+      page('Approval', '承認', 'approval', 'guides/approval.md', 'Shared guides', '共通ガイド', {
         updatedAt: agentInsideUpdatedAt,
       }),
-      page('HTTP', 'HTTP', 'http', 'guides/http.md', 'Guides', 'ガイド', {
+      page('Recovery', '復旧', 'recovery', 'guides/recovery.md', 'Shared guides', '共通ガイド', {
         updatedAt: agentInsideUpdatedAt,
       }),
+      page(
+        'Chat over HTTP',
+        'HTTP 経由のチャット',
+        'http',
+        'guides/http.md',
+        'Shared guides',
+        '共通ガイド',
+        {
+          updatedAt: agentInsideUpdatedAt,
+        },
+      ),
       page(
         'MCP authorization',
         'MCP の認可',
         'authorization',
         'guides/authorization.md',
-        'Guides',
-        'ガイド',
+        'Shared guides',
+        '共通ガイド',
         { updatedAt: agentInsideUpdatedAt },
       ),
-      page('Approval', '承認', 'approval', 'concepts/approval.md', 'Guides', 'ガイド', {
-        updatedAt: agentInsideUpdatedAt,
-      }),
-      page('Recovery', '復旧', 'recovery', 'concepts/recovery.md', 'Guides', 'ガイド', {
-        updatedAt: agentInsideUpdatedAt,
-      }),
+      page(
+        'TypeScript Tool',
+        'TypeScript Tool',
+        'typescript',
+        'typescript/README.md',
+        'TypeScript',
+        'TypeScript',
+        {
+          updatedAt: agentInsideUpdatedAt,
+        },
+      ),
       page(
         'TypeScript Agent',
         'TypeScript Agent',
@@ -428,32 +457,26 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         { updatedAt: agentInsideUpdatedAt },
       ),
       page(
-        'TypeScript MCP',
-        'TypeScript MCP',
+        'TypeScript Preview and approval',
+        'TypeScript プレビューと承認',
+        'typescript-drafts',
+        'typescript/approval.md',
+        'TypeScript',
+        'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
+      ),
+      page(
+        'TypeScript MCP server',
+        'TypeScript MCP サーバー',
         'typescript-mcp',
         'typescript/mcp.md',
         'TypeScript',
         'TypeScript',
         { updatedAt: agentInsideUpdatedAt },
       ),
-      page(
-        'TypeScript Preview and approval',
-        'TypeScript プレビューと承認',
-        'typescript-drafts',
-        'typescript/drafts.md',
-        'TypeScript',
-        'TypeScript',
-        { updatedAt: agentInsideUpdatedAt },
-      ),
-      page(
-        'TypeScript Upgrade to 0.3',
-        'TypeScript 0.3 への移行',
-        'typescript-migration',
-        'typescript/migration.md',
-        'TypeScript',
-        'TypeScript',
-        { updatedAt: agentInsideUpdatedAt },
-      ),
+      page('Python Tool', 'Python Tool', 'python', 'python/README.md', 'Python', 'Python', {
+        updatedAt: agentInsideUpdatedAt,
+      }),
       page('Python Agent', 'Python Agent', 'python-agent', 'python/agent.md', 'Python', 'Python', {
         updatedAt: agentInsideUpdatedAt,
         headingAliases: { agentthread: 'agent.thread()' },
@@ -476,16 +499,33 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Python',
         { updatedAt: agentInsideUpdatedAt },
       ),
-      page('Python MCP', 'Python MCP', 'python-mcp', 'python/mcp.md', 'Python', 'Python', {
-        updatedAt: agentInsideUpdatedAt,
-      }),
       page(
         'Python Preview and approval',
         'Python プレビューと承認',
         'python-drafts',
-        'python/drafts.md',
+        'python/approval.md',
         'Python',
         'Python',
+        { updatedAt: agentInsideUpdatedAt },
+      ),
+      page(
+        'Python MCP server',
+        'Python MCP サーバー',
+        'python-mcp',
+        'python/mcp.md',
+        'Python',
+        'Python',
+        {
+          updatedAt: agentInsideUpdatedAt,
+        },
+      ),
+      page(
+        'TypeScript Upgrade to 0.3',
+        'TypeScript 0.3 への移行',
+        'typescript-migration',
+        'typescript/migration.md',
+        'Upgrade to 0.3',
+        '0.3 への移行',
         { updatedAt: agentInsideUpdatedAt },
       ),
       page(
@@ -493,8 +533,8 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Python 0.3 への移行',
         'python-migration',
         'python/migration.md',
-        'Python',
-        'Python',
+        'Upgrade to 0.3',
+        '0.3 への移行',
         { updatedAt: agentInsideUpdatedAt },
       ),
     ],

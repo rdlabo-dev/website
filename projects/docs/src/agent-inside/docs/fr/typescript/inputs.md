@@ -1,27 +1,20 @@
 ---
 title: "Entrées et sorties · TypeScript"
-sourceRevision: 7260503c522f8342a4abdd8ea494845feb289206154218921b10fb5d39d2e2ff
+sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
 ---
 
 Passez `files` ou `output` à `agent.run` ou à `thread.run` pour un tour. Ces exemples utilisent un [agent configuré](agent.md).
 
-## Envoyer une image
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
 
-Fournissez les octets JPEG depuis l’application. Choisissez un modèle qui accepte les images.
+## files
 
-```ts
-await agent.run('How many seats are in this photo?', {
-  files: [{ mediaType: 'image/jpeg', data: photoBytes }],
-})
-```
-
-## Envoyer plusieurs fichiers
-
-Transmettez ensemble les images, les fichiers audio et les documents dans l’ordre voulu. Utilisez `File`, une valeur typée `Blob` ou `{ mediaType, data: Uint8Array, filename? }`.
+Passez un ou plusieurs fichiers dans l’ordre. Chaque entrée peut être un `File`, un `Blob` typé ou `{ mediaType, data: Uint8Array, filename? }`. Ici, `photoBytes` contient une image JPEG et `menuPdf` est un fichier PDF.
 
 ```ts
-await agent.run('Compare the two recordings with the agenda.', {
-  files: [firstRecording, secondRecording, agendaPdf],
+await agent.run('Which dish on the menu is in this photo?', {
+  files: [{ mediaType: 'image/jpeg', data: photoBytes }, menuPdf],
 })
 ```
 
@@ -29,7 +22,9 @@ Avant d’appeler le SDK, contrôlez dans l’application le nombre de fichiers,
 
 La génération et l’évaluation reçoivent les fichiers à chaque inférence du tour. Le fil conserve le dialogue, qui peut contenir des détails déduits des fichiers. Il ne conserve jamais les pièces jointes elles-mêmes. Fournissez-les à nouveau si nécessaire. Le point de terminaison de chat JSON n’accepte que du texte.
 
-## Demander une réponse typée
+<a id="request-a-typed-reply"></a>
+
+## output
 
 Pour cet exemple, installez Zod avec `npm install zod@^4.5.4`.
 

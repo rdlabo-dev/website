@@ -1,13 +1,13 @@
 ---
 title: "Modelle · Python"
-sourceRevision: 28241c43a8ec656128675b38002f87a0d2e23c8e30a6df17b2e81715dcf32d81
+sourceRevision: 6375854aef337654d2d8439737868ab49d694975d33dd30a5e9b794b1a052b63
 ---
 
 Verwenden Sie für Tools ein Modell mit Unterstützung für Funktionsaufrufe. Standardmäßig prüft dasselbe Modell die vorgeschlagenen Aufrufe.
 
 ## Ein Modell anbinden
 
-Setzen Sie `OPENAI_API_KEY` auf dem Server. Installieren Sie `openai` neben `agent-inside`. Verwenden Sie einen asynchronen Handler und halten Sie den Client während der Nutzung des Agenten offen. Das Beispiel verwendet Ihr vorhandenes Tool `tables`. Ein Aufruf von `ask` löst kostenpflichtige Anfragen aus.
+Setzen Sie `OPENAI_API_KEY` auf dem Server. Installieren Sie `openai` neben `agent-inside`. Das Beispiel verwendet Ihr vorhandenes Tool `tables`. Ein Aufruf von `ask` löst kostenpflichtige Anfragen aus.
 
 ```python
 from openai import AsyncOpenAI
@@ -32,9 +32,9 @@ async def ask(question):
 
 | Anbieter | Verbindung |
 | --- | --- |
-| OpenAI | `openai(id)` |
+| OpenAI | `create_openai(client)(id)` |
 | Anthropic | [Kompatibilitätsendpunkt](https://platform.claude.com/docs/en/api/openai-sdk) |
-| Google | Mit `create_google(client)` den Anbieter erstellen und `google(id)` aufrufen |
+| Google | `create_google(gemini)(id)` |
 | OpenRouter | `base_url="https://openrouter.ai/api/v1"` |
 | Vercel | Konfigurierten Chat Completions-Client verwenden |
 | Workers AI | [Kontoendpunkt von Workers AI](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/) |
@@ -46,26 +46,29 @@ Der Funktionsumfang hängt von Modell und Endpunkt ab. Die [Transporttests](../.
 
 ## Separaten Prüfer wählen
 
-Übergeben Sie ein zweites Modell als `reviewer`, um vorgeschlagene Aufrufe zu prüfen. Es teilt sich das Budget der Runde mit dem ersten Modell und sieht die Argumentbeschreibungen. Bei Abfragen über mehrere Tools sieht es auch Namen und Felder anderer autorisierter Lesetools. Änderungen erfordern weiterhin eine [Freigabe durch einen Menschen](../concepts/approval.md). Installieren Sie für Google `google-genai`.
+Um vorgeschlagene Aufrufe mit Google zu prüfen, installieren Sie `google-genai` und setzen Sie neben `OPENAI_API_KEY` auch `GEMINI_API_KEY`. Dieses Beispiel verwendet Ihr Tool `tables`. Ein Aufruf von `ask` löst kostenpflichtige Anfragen aus.
 
 ```python
+from openai import AsyncOpenAI
 from google import genai
-from agent_inside.providers import create_google
+from agent_inside import Agent
+from agent_inside.providers import create_google, create_openai
 
-async with genai.Client().aio as client:
-    google = create_google(client)
-    agent = Agent(model=model, reviewer=google("gemini-2.5-flash"), tools=tools)
-    answer = await agent.run("What would four guests cost?")
+async def ask(question):
+    async with AsyncOpenAI() as client, genai.Client().aio as gemini:
+        model = create_openai(client)("gpt-4.1")
+        google = create_google(gemini)
+        reviewer = google("gemini-2.5-flash")
+        agent = Agent(model, reviewer=reviewer, tools=[tables])
+        return await agent.run(question)
 ```
+
+Die Prüfung greift auf das gemeinsame Budget der Runde zurück. Der Prüfer sieht die Argumentbeschreibungen und bei Abfragen über mehrere Tools auch Namen und Felder anderer autorisierter Lesevorgänge. Änderungen erfordern weiterhin eine [Freigabe durch einen Menschen](../guides/approval.md).
 
 ### Entscheidungsmodelle
 
-Ein spezialisiertes Entscheidungsmodell kann Text prüfen. Der Agent stellt die Fragen und prüft die Antworten. Halten Sie den Client-Kontext während der Ausführung des Agenten offen.
+Ersetzen Sie für Textprüfungen die obige Zuweisung an `reviewer` durch `reviewer = google.decision_model("gemini-decision-2")`. Der Agent stellt die Fragen und prüft die Antworten.
 
-```python
-agent = Agent(model=model, reviewer=google.decision_model("gemini-decision-2"), tools=tools)
-```
-
-Verwenden Sie `openai.decision_model(id)` für OpenAI-kompatible Decisions-Endpunkte einschließlich Vercel AI Gateway. Verwenden Sie für Abbruchunterstützung einen asynchronen Client. Bei unvollständiger oder verweigerter Prüfung endet die Runde ohne Modellwechsel.
+Verwenden Sie `create_openai(client).decision_model(id)` für OpenAI-kompatible Decisions-Endpunkte einschließlich Vercel AI Gateway. Verwenden Sie für Abbruchunterstützung einen asynchronen Client. Bei unvollständiger oder verweigerter Prüfung endet die Runde ohne Modellwechsel.
 
 Ein rein textbasierter Entscheidungsdienst kann keine Anhänge prüfen. Sind Tools sichtbar, weist das SDK Dateien vor der Generierung zurück. Wählen Sie ein Prüfmodell, das die Formate unterstützt, oder stellen Sie eine Frage ohne Tools. Implementieren Sie für eigene Anbindungen `generate` und `review`. Siehe [Modelltests](../../test/model.py).

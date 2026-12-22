@@ -1,6 +1,6 @@
 ---
 title: "モデル · TypeScript"
-sourceRevision: e639deee34d257d7a4dd016117b860953f7d9fae6ac79a97c14e78bf76cffc5e
+sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
 ---
 
 ツールには関数呼び出しに対応したモデルを使います。既定では同じモデルが呼び出し案をレビューします。
@@ -44,23 +44,23 @@ AI SDK の `LanguageModelV4` モデルを使います。
 
 ## 別のレビュアーを選ぶ
 
-呼び出し案を確認するために、2 つ目のモデルを `reviewer` として渡します。このモデルはターンの予算を共有し、引数の説明を参照できます。複数ツールを使う検索では、許可された他の読み取りの名前とフィールドも参照できます。変更には引き続き[人による承認](../concepts/approval.md)が必要です。Google では `@ai-sdk/google` をインストールします。
+Google で呼び出し案をレビューするには `@ai-sdk/google@4` をインストールし、`GOOGLE_GENERATIVE_AI_API_KEY` を `OPENAI_API_KEY` と併せて設定します。この例では既存の `tables` ツールを使います。
 
 ```ts
+import { createAgent } from '@agent-inside/core'
+import { openai } from '@ai-sdk/openai'
 import { google } from '@ai-sdk/google'
 
-const agent = createAgent({ model, reviewer: google('gemini-2.5-flash'), tools })
+const model = openai('gpt-4.1')
+const reviewer = google('gemini-2.5-flash')
+const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
+
+レビューも同じターンの予算を消費します。レビュアーには引数の説明が見え、複数ツールを使った検索ではほかの認可済みの読み取り操作の名前とフィールドも見えます。変更には引き続き[人による承認](../guides/approval.md)が必要です。
 
 ### 判定モデル
 
-テキストのレビューには判定専用のモデルを使えます。エージェントが質問を渡して回答を検証します。
-
-```ts
-import { google } from '@ai-sdk/google'
-
-const agent = createAgent({ model, reviewer: google.decisionModel('gemini-decision-2'), tools })
-```
+テキストのレビューには、上記の `reviewer` への代入を `const reviewer = google.decisionModel('gemini-decision-2')` に置き換えます。エージェントが質問を用意し、回答を検証します。
 
 TypeScript は、選択式の質問に対応し、判定の元の応答を公開する AI SDK v4 の判定モデルを受け付けます。OpenAI、Google、AI Gateway などが該当します。Claude では通常の言語モデルを使ってください。レビューが未完了または拒否された場合、モデルを切り替えずにそのターンを停止します。
 

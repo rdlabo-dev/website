@@ -1,6 +1,6 @@
 ---
 title: "Modèles · TypeScript"
-sourceRevision: e639deee34d257d7a4dd016117b860953f7d9fae6ac79a97c14e78bf76cffc5e
+sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
 ---
 
 Pour les outils, utilisez un modèle prenant en charge les appels de fonctions. Par défaut, le même modèle évalue les appels proposés.
@@ -44,23 +44,23 @@ Les fonctionnalités varient selon le modèle et le point de terminaison. Les [t
 
 ## Choisir un évaluateur distinct
 
-Passez un second modèle dans `reviewer` pour évaluer les appels proposés. Il partage le budget du tour et peut voir les descriptions des arguments. Pour les recherches impliquant plusieurs outils, il voit aussi les noms et champs des autres lectures autorisées. Les modifications exigent toujours une [approbation humaine](../concepts/approval.md). Pour Google, installez `@ai-sdk/google`.
+Pour évaluer les appels proposés avec Google, installez `@ai-sdk/google@4` et définissez `GOOGLE_GENERATIVE_AI_API_KEY` en plus de `OPENAI_API_KEY`. Cet exemple utilise votre outil `tables`.
 
 ```ts
+import { createAgent } from '@agent-inside/core'
+import { openai } from '@ai-sdk/openai'
 import { google } from '@ai-sdk/google'
 
-const agent = createAgent({ model, reviewer: google('gemini-2.5-flash'), tools })
+const model = openai('gpt-4.1')
+const reviewer = google('gemini-2.5-flash')
+const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
+
+L’évaluation partage le budget du tour. L’évaluateur voit les descriptions des arguments et, pour les recherches impliquant plusieurs outils, les noms et les champs des autres lectures autorisées. Les modifications nécessitent toujours une [approbation humaine](../guides/approval.md).
 
 ### Modèles de décision
 
-Pour évaluer du texte, vous pouvez utiliser un modèle de décision dédié. L’agent fournit les questions et vérifie les réponses.
-
-```ts
-import { google } from '@ai-sdk/google'
-
-const agent = createAgent({ model, reviewer: google.decisionModel('gemini-decision-2'), tools })
-```
+Pour évaluer du texte, remplacez l’affectation de `reviewer` ci-dessus par `const reviewer = google.decisionModel('gemini-decision-2')`. L’agent fournit les questions et vérifie les réponses.
 
 TypeScript accepte les modèles de décision AI SDK v4 qui prennent en charge les questions à choix et exposent la réponse de décision initiale, notamment OpenAI, Google et AI Gateway. Pour Claude, utilisez un modèle de langage classique. Une évaluation incomplète ou refusée arrête le tour sans changer de modèle.
 

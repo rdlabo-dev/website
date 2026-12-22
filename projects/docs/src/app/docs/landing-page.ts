@@ -4,7 +4,7 @@ import { Component, LOCALE_ID, OnInit, PLATFORM_ID, computed, inject, signal } f
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { playgroundUrl } from './agent-inside-playground';
 import { ProjectIconComponent } from './project-icon';
-import { ProjectDocs } from './docs-data';
+import { ProjectDocs, sectionsFor } from './docs-data';
 import { GitHubStarsService } from './github-stars.service';
 import { docsBreadcrumbStructuredData } from './seo-json-ld';
 import { SeoService } from './seo.service';
@@ -100,12 +100,15 @@ import { resolveDocsLocale } from '../../../../../shared/docs-locales';
           <section id="documentation" class="project-section scroll-mt-8" aria-labelledby="all-documentation">
             <h2 id="all-documentation" i18n="@@allDocumentation">All documentation</h2>
             <div class="mt-6 border-t border-[var(--rd-line)]">
-              @for (group of documentationGroups(); track group.section) {
+              @for (group of documentationGroups(); track group.name) {
                 <div class="grid gap-4 border-b border-[var(--rd-line)] py-5 sm:grid-cols-[160px_1fr]">
-                  <h3 class="m-0 pt-3 text-sm font-semibold text-slate-500">{{ group.section }}</h3>
+                  <h3 class="m-0 pt-3 text-sm font-semibold text-slate-500">{{ group.name }}</h3>
                   <ul class="m-0 grid list-none gap-x-6 p-0 lg:grid-cols-2">
                     @for (page of group.pages; track page.path) {
                       <li class="min-w-0"><a class="flex min-h-12 items-center justify-between gap-4 rounded-md px-3 py-3 text-sm no-underline hover:bg-[#fcf3ee] hover:text-[var(--rd-accent)] focus-visible:outline" [routerLink]="page.path"><span class="[overflow-wrap:anywhere]">{{ page.navTitle || page.title }}</span><span class="shrink-0 text-slate-400" aria-hidden="true">→</span></a></li>
+                    }
+                    @for (link of group.links; track link.path) {
+                      <li class="min-w-0"><a class="flex min-h-12 items-center justify-between gap-4 rounded-md px-3 py-3 text-sm no-underline hover:bg-[#fcf3ee] hover:text-[var(--rd-accent)] focus-visible:outline" [href]="link.path"><span class="[overflow-wrap:anywhere]">{{ link.navTitle }}</span><span class="shrink-0 text-slate-400" aria-hidden="true">→</span></a></li>
                     }
                   </ul>
                 </div>
@@ -170,11 +173,8 @@ export class LandingPageComponent implements OnInit {
   protected readonly project = signal<ProjectDocs | undefined>(undefined);
 
   protected readonly documentationGroups = computed(() => {
-    const pages = this.project()?.pages ?? [];
-    return [...new Set(pages.map((page) => page.section))].map((section) => ({
-      section,
-      pages: pages.filter((page) => page.section === section),
-    }));
+    const project = this.project();
+    return project ? sectionsFor(project) : [];
   });
 
   ngOnInit(): void {

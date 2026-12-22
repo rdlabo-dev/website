@@ -1,13 +1,13 @@
 ---
 title: "基准测试"
-sourceRevision: 45ff97f75ea063ce579f2f2913e162177444d2c66908d3936f4cb61fbd086be9
+sourceRevision: db537bdb3f6f48c0746d228ecbad05ffd7e2ef4f26b3f5716f5e4f2acc1c2588
 ---
 
 顾客把“蓝色”更正为“红色”。助手报出了正确的库存数量。它有没有顺便查错商品？
 
 ## 脚本化检查
 
-[Promptfoo 回归测试](../../BUILD.md#scripted-regressions-and-playground)分别检查回答和查询顺序。
+[Promptfoo 回归测试](../../CONTRIBUTING.md#scripted-regressions)分别检查回答和查询顺序。
 
 | 场景 | 预期调用 |
 | --- | --- |
@@ -27,8 +27,8 @@ sourceRevision: 45ff97f75ea063ce579f2f2913e162177444d2c66908d3936f4cb61fbd086be9
 
 ### 复现实验
 
-请按照[固定版本的配置说明](../../BUILD.md#performance-on-τ-bench-text-v1)操作。运行 `npm run benchmark` 可预览测试对象、模型和任务数量。只有[实际调用模型的试验](../../BUILD.md#paid-comparison)会产生模型费用。请在同一配置下比较各测试对象，并保留版本信息和试验日志。
+请按照[固定版本的配置说明](../../benchmark/README.md)操作。运行 `npm run benchmark` 可预览测试对象、模型和任务数量。只有[实际调用模型的试验](../../benchmark/README.md#paid-comparison)会产生模型费用。请在同一配置下比较各测试对象，并保留版本信息和试验日志。
 
 ### 局限性
 
-只有模拟器会执行操作。适配器将这些操作作为读取操作公开，因此这项对比无法衡量人工审批、恢复、授权或回答审核的效果。这些流程有[单独的测试](../../BUILD.md#approval-and-recovery)。
+只有模拟器会执行操作。适配器将这些操作作为读取操作公开，因此这项对比无法衡量人工审批、恢复、授权或回答审核的效果。这些流程有[单独的测试](../../CONTRIBUTING.md#approval-and-recovery)。

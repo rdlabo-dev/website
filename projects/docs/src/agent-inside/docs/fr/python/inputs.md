@@ -1,25 +1,20 @@
 ---
 title: "Entrées et sorties · Python"
-sourceRevision: 9993bfe9527e32f44ea4095dba4b1d85b1a77175bc9a85fcfb8c01a4b1d2fe98
+sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
 ---
 
-Passez `files` ou `output` à `agent.run` ou à `thread.run` pour un tour. Ces exemples utilisent un [agent configuré](agent.md).
+Passez `files` ou `output` à `agent.run` ou `thread.run` pour un tour. Dans [l’exemple de chat](agent.md), remplacez le premier appel à `agent.run` et son bloc d’affichage dans `async with AsyncOpenAI() as client:`. Gardez le client ouvert en attendant la fin de chaque appel.
 
-## Envoyer une image
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
 
-Fournissez les octets JPEG depuis l’application. Choisissez un modèle qui accepte les images.
+## files
 
-```python
-await agent.run("How many seats are in this photo?", files=[("image/jpeg", photo_bytes)])
-```
-
-## Envoyer plusieurs fichiers
-
-Transmettez ensemble les images, les fichiers audio et les documents dans l’ordre voulu. Utilisez des paires composées du type MIME et des octets.
+Passez un ou plusieurs fichiers dans l’ordre. Associez chaque type MIME à ses octets.
 
 ```python
-await agent.run("Compare the two recordings with the agenda.", files=[
-    ("audio/wav", first), ("audio/mpeg", second), ("application/pdf", agenda)
+await agent.run("Which dish on the menu is in this photo?", files=[
+    ("image/jpeg", photo_bytes), ("application/pdf", menu_pdf)
 ])
 ```
 
@@ -27,7 +22,9 @@ Avant d’appeler le SDK, contrôlez dans l’application le nombre de fichiers,
 
 La génération et l’évaluation reçoivent les fichiers à chaque inférence du tour. Le fil conserve le dialogue, qui peut contenir des détails déduits des fichiers. Il ne conserve jamais les pièces jointes elles-mêmes. Fournissez-les à nouveau si nécessaire. Le point de terminaison de chat JSON n’accepte que du texte.
 
-## Demander une réponse typée
+<a id="request-a-typed-reply"></a>
+
+## output
 
 Utilisez `output` pour définir la structure de la réponse finale. Le schéma de sortie d’un outil s’applique aux données renvoyées par le service. Pour prendre en charge un large éventail de modèles, rendez tous les champs obligatoires et interdisez les propriétés supplémentaires.
 

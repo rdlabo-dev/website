@@ -1,6 +1,6 @@
 ---
 title: "Standards"
-sourceRevision: e116e2d3be07c31ca5ad2bb8cfce3c62403d284aa94cfd0eee9d7e82aed019c5
+sourceRevision: 712b0a8dde62bd0688a936a41e913cc3419857b1c0575022734d762538430950
 ---
 
 Agent Inside nutzt die Verträge, die Ihre App bereits implementiert. Sie können Validierung, HTTP-Routen und Identitätsanbieter beibehalten.
@@ -24,3 +24,9 @@ Ein TypeScript-Agent akzeptiert eine Fetch-Anfrage vom Typ `Request` und gibt ü
 Mit dem [MCP-Tool-Protokoll](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) kann ein Client die bereitgestellten Vorgänge ermitteln und aufrufen. Der Client führt seine eigene Schleife aus.
 
 Für geschützte Ressourcen kann die [MCP-Autorisierung](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) Ihren [vorhandenen Aussteller](../guides/authorization.md) verwenden. Ihre App bestimmt, auf welche Datensätze der Aufrufer zugreifen darf. Ein Token allein bestätigt keine konkrete Änderung.
+
+Die offiziellen SDKs übernehmen [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) und die Protokollaushandlung. Beide Anbindungen filtern die Toolauflistung, prüfen bei Aufrufen erneut die Berechtigung, validieren strukturierte Ausgaben und liefern auch JSON-Text. Ungültige Ergebnisse führen zu allgemeinen Toolfehlern. Aktionen erfordern persistenten Speicher und eine [Freigabe durch den Host](../guides/approval.md#mcp).
+
+## Modellanbindungen
+
+[AI SDK V4](https://ai-sdk.dev/providers/community-providers/custom-providers) und [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) liefern Modellantworten ohne Streaming. Validieren Sie generierte Argumente lokal. Eine abgeschnittene Prüfung kann keinen Aufruf autorisieren. Die App verwaltet die Zugangsdaten des Anbieters und die Verbindung.

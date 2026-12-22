@@ -1,15 +1,19 @@
 ---
 title: "MCP-Autorisierung"
-sourceRevision: e853d90883df14ca99d65b89ff61213b66d4f25daba1c1e1efd1c2323b94de18
+sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
 ---
 
 Ein Zugriffstoken kann den Aufruf des Buchungsservers erlauben. Ihre App muss weiterhin entscheiden, **welche Buchung** der Aufrufer lesen oder ändern darf.
 
 Prüft der Host bereits Anfragen, ordnen Sie die verifizierte Identität aktuellen Berechtigungen zu und übergeben diesen Kontext an den [TypeScript-](../typescript/mcp.md) oder [Python-Server](../python/mcp.md). Halten Sie Bearer-Token aus Tool-Argumenten, Thread-Daten und Modelleingaben heraus.
 
+## Aufgaben des Hosts
+
+Leiten Sie nur Anfragen für vertrauenswürdige Hosts weiter, erhalten Sie den Origin-Header über Proxys hinweg und bilden Sie Fetch-URLs aus einer vertrauenswürdigen öffentlichen Herkunft. Beide Adapter antworten bei unzulässigem Origin mit HTTP 403. Begrenzen Sie die Anfragerate, validieren Sie Eingaben und geben Sie nur bereinigte Ausgabefelder frei. Aktivieren Sie jedes MCP-Tool ausdrücklich und prüfen Sie bei der Ausführung die Berechtigungen im Dienst erneut.
+
 ## OAuth
 
-Verwenden Sie für geschützte Ressourcen einen vertrauenswürdigen Aussteller und behalten Sie die Ratenbegrenzung auf dem Host bei.
+Verwenden Sie für eine geschützte Ressource einen vertrauenswürdigen Aussteller.
 
 1. Prüfen Sie die Signatur oder verwenden Sie Introspektion. Prüfen Sie Aussteller, Ablauf und Claims.
 2. Geben Sie die tatsächliche Ressource und die Berechtigungsbereiche des Tokens zurück. Ergänzen Sie niemals die erwartete Zielgruppe, wenn sie fehlt.

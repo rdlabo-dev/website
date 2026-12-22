@@ -1,9 +1,9 @@
 ---
 title: "0.2 から 0.3 へのアップグレード"
-sourceRevision: eda2e92a893108153186bdf4c0e56412760ed03d603dc9d05f14274769cb1a22
+sourceRevision: 56beebfec7c37be80670d9930688a2250f96f34d7bbefcd3c596e1587a6c2478
 ---
 
-0.2 から移行する前に、[保留中の書き込みを解決し、安全にストレージを切り替えてください](../concepts/recovery.md#switch-traffic-safely)。
+0.2 から移行する前に、[保留中の書き込みを解決し、安全にストレージを切り替えてください](../guides/recovery.md#switch-traffic-safely)。
 
 ## アプリを更新する
 
@@ -21,11 +21,11 @@ MCP 用に `enabled` を明示的に設定します。業務サービスで権�
 
 ## 承認が必要な書き込みを移行する
 
-`tools` に読み取りと変更をまとめて登録します。各アクションにはプレビューと処理記録の検索（`reconcile`）が必要です。エージェントに永続化した `storage` と契約の `version` を渡します。[人による承認](../concepts/approval.md)は明示的に取得してください。
+`tools` に読み取りと変更をまとめて登録します。各アクションにはプレビューと処理記録の検索（`reconcile`）が必要です。エージェントに永続化した `storage` と契約の `version` を渡します。[人による承認](../guides/approval.md)は明示的に取得してください。
 
 `actions` と `contract_version` を `tools` と `version` に置き換えます。実行ごとの `operation` と `journal` は保存済みのスレッドに置き換えます。`context`、`revision`（旧 `expected_version`）、`action_id` をキーワード専用引数として受け取ります。`action_id` で書き込みの重複を防ぎ、処理記録を検索します。
 
-変更を確認または復旧するには[スレッドを開き直します](drafts.md#from-a-question-to-a-confirmed-change)。0.2 の判断を 0.3 のアクションに再適用してはいけません。
+変更を確認または復旧するには[スレッドを開き直します](approval.md#from-a-question-to-a-confirmed-change)。0.2 の判断を 0.3 のアクションに再適用してはいけません。
 
 ## その他の変更
 

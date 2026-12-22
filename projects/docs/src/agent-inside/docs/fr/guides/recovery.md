@@ -1,6 +1,6 @@
 ---
 title: "Reprise"
-sourceRevision: e651ff97a1cf747954e363b889d70ae8d47d3acf7fd67d8ead17bc516208ee79
+sourceRevision: 60e39d53404f6b408c027f39be7502b4c0aa79cb85e9560a9a827548b37f738b
 ---
 
 Le client a cliqué sur **Confirmer**, puis la connexion a été coupée. La réservation a peut-être déjà changé. **Restaurez le fil d’origine avant de proposer de réessayer.**
@@ -39,7 +39,13 @@ Pour une confirmation publique, renvoyez les mêmes champs `status` et `text` lo
 
 Une décision identique répétée peut renvoyer le reçu le plus récent. Une décision périmée ou contraire ne peut déclencher d’écriture. Le tour enregistré suivant remplace la dernière décision. Voir les [tests de redémarrage](../../test/journey.py).
 
+## État enregistré
+
+Rust enregistre les paires de questions et réponses terminées et le catalogue autorisé. L’approbation ajoute la question en cours, l’identifiant de l’action, l’appel, les conditions et la date d’expiration. Avant l’envoi, l’opération ne conserve que son état, son identifiant, son nom et la question. La question rejoint le dialogue à la résolution. Seuls l’identifiant et l’état de la dernière action sont nécessaires pour une nouvelle livraison.
+
 ## Basculer le trafic en toute sécurité
+
+La migration des anciens formats d’instantané n’est pas automatique.
 
 1. Suspendez les nouvelles écritures sur l’ancien déploiement. Terminez les approbations en attente ou laissez-les expirer sur cette version. Avant toute nouvelle tentative, rapprochez les écritures incertaines du service d’origine.
 2. Conservez les anciens instantanés à part. Démarrez les fils 0.3 dans un nouvel espace de stockage limité à l’utilisateur authentifié et à la ressource. Ne rejouez jamais une ancienne approbation avec un nouvel outil.

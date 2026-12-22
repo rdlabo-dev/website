@@ -1,13 +1,13 @@
 ---
 title: "Modelos · Python"
-sourceRevision: 28241c43a8ec656128675b38002f87a0d2e23c8e30a6df17b2e81715dcf32d81
+sourceRevision: 6375854aef337654d2d8439737868ab49d694975d33dd30a5e9b794b1a052b63
 ---
 
 Para usar herramientas, elige un modelo que admita llamadas a funciones. Por defecto, el mismo modelo revisa las llamadas propuestas.
 
 ## Conectar un modelo
 
-Configura `OPENAI_API_KEY` en el servidor. Instala `openai` junto con `agent-inside`. Usa un manejador asíncrono y mantén el cliente abierto mientras usas el agente. El ejemplo usa tu herramienta `tables` existente. Llamar a `ask` genera solicitudes que conllevan un coste.
+Configura `OPENAI_API_KEY` en el servidor. Instala `openai` junto con `agent-inside`. El ejemplo usa tu herramienta `tables` existente. Llamar a `ask` genera solicitudes que conllevan un coste.
 
 ```python
 from openai import AsyncOpenAI
@@ -32,9 +32,9 @@ async def ask(question):
 
 | Proveedor | Conexión |
 | --- | --- |
-| OpenAI | `openai(id)` |
+| OpenAI | `create_openai(client)(id)` |
 | Anthropic | [Endpoint de compatibilidad](https://platform.claude.com/docs/en/api/openai-sdk) |
-| Google | Crea el proveedor con `create_google(client)` y llama a `google(id)` |
+| Google | `create_google(gemini)(id)` |
 | OpenRouter | `base_url="https://openrouter.ai/api/v1"` |
 | Vercel | Usa un cliente configurado de Chat Completions |
 | Workers AI | [Endpoint de cuenta de Workers AI](https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/) |
@@ -46,26 +46,29 @@ Las funciones disponibles dependen del modelo y del endpoint. Las [pruebas de tr
 
 ## Elegir un revisor independiente
 
-Pasa un segundo modelo como `reviewer` para revisar las llamadas propuestas. Comparte el presupuesto del turno y puede ver las descripciones de los argumentos. En consultas con varias herramientas también puede ver los nombres y campos de otras lecturas autorizadas. Los cambios siguen requiriendo [aprobación humana](../concepts/approval.md). Para Google, instala `google-genai`.
+Para revisar con Google las llamadas propuestas, instala `google-genai` y configura `GEMINI_API_KEY` junto con `OPENAI_API_KEY`. Este ejemplo usa tu herramienta `tables`. Llamar a `ask` genera solicitudes que conllevan un coste.
 
 ```python
+from openai import AsyncOpenAI
 from google import genai
-from agent_inside.providers import create_google
+from agent_inside import Agent
+from agent_inside.providers import create_google, create_openai
 
-async with genai.Client().aio as client:
-    google = create_google(client)
-    agent = Agent(model=model, reviewer=google("gemini-2.5-flash"), tools=tools)
-    answer = await agent.run("What would four guests cost?")
+async def ask(question):
+    async with AsyncOpenAI() as client, genai.Client().aio as gemini:
+        model = create_openai(client)("gpt-4.1")
+        google = create_google(gemini)
+        reviewer = google("gemini-2.5-flash")
+        agent = Agent(model, reviewer=reviewer, tools=[tables])
+        return await agent.run(question)
 ```
+
+La revisión comparte el presupuesto del turno. El revisor ve las descripciones de los argumentos y, en consultas con varias herramientas, los nombres y campos de otras lecturas autorizadas. Los cambios siguen requiriendo [aprobación humana](../guides/approval.md).
 
 ### Modelos de decisión
 
-Un modelo de decisión especializado puede revisar texto. El agente plantea las preguntas y comprueba las respuestas. Mantén abierto el contexto del cliente mientras se ejecuta el agente.
+Para revisar texto, sustituye la asignación anterior de `reviewer` por `reviewer = google.decision_model("gemini-decision-2")`. El agente plantea las preguntas y comprueba las respuestas.
 
-```python
-agent = Agent(model=model, reviewer=google.decision_model("gemini-decision-2"), tools=tools)
-```
-
-Usa `openai.decision_model(id)` para endpoints de Decisions compatibles con OpenAI, incluido Vercel AI Gateway. Usa un cliente asíncrono para admitir cancelaciones. Una revisión incompleta o rechazada detiene el turno sin cambiar de modelo.
+Usa `create_openai(client).decision_model(id)` para endpoints de Decisions compatibles con OpenAI, incluido Vercel AI Gateway. Usa un cliente asíncrono para admitir cancelaciones. Una revisión incompleta o rechazada detiene el turno sin cambiar de modelo.
 
 Un servicio de decisión que solo procesa texto no puede revisar adjuntos. Si hay herramientas visibles, el SDK rechaza los archivos antes de la generación. Elige un revisor compatible con los formatos o haz una pregunta sin herramientas. Para conexiones propias, implementa `generate` y `review`. Consulta las [pruebas de modelos](../../test/model.py).

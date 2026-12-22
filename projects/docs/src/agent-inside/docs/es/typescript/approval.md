@@ -1,13 +1,13 @@
 ---
 title: "Implementar la aprobación · TypeScript"
-sourceRevision: 6838647a6ba0717379bd2fb606b99f876b95dc70a67838d13748440a1cbaf9e4
+sourceRevision: e5a6585191cf2f5692bb7c151ff16bf05f3bb4b3c23d9c55fc3ffa6236f093f7
 ---
 
 Una acción puede empezar en el chat o en un formulario. En ambos casos se genera una oferta que el usuario puede revisar antes de que la aplicación guarde nada.
 
 ## Definir una acción
 
-Aquí `context` es tu servicio de reservas con autenticación (`Booking`). `quote(4)` calcula el cambio sin guardarlo. Mantén `revision` en privado y muestra al cliente el resumen y los cambios.
+Esta reserva admite de uno a cuatro comensales. Aquí `context` es tu servicio de reservas con autenticación (`Booking`). `quote(4)` calcula el cambio sin guardarlo. Mantén `revision` en privado y muestra al cliente el resumen y los cambios.
 
 ```json
 {
@@ -40,35 +40,62 @@ const update = tool({
 const bookingTools = { update }
 ```
 
-Al confirmar la escritura, `change` debe comprobar el acceso y la revisión aprobada y guardar como máximo una vez por ID de acción, todo de forma atómica. Durante la recuperación, `receipt` devuelve el comprobante correspondiente, `not_executed` si la escritura ya no puede llegar a confirmarse o `unknown` si el resultado es incierto.
+Al confirmar la escritura, `change` debe comprobar el acceso, el número de comensales y la revisión aprobada y guardar como máximo una vez por ID de acción, todo de forma atómica. Durante la recuperación, `receipt` devuelve el comprobante correspondiente, `not_executed` si la escritura ya no puede llegar a confirmarse o `unknown` si el resultado es incierto.
+
+## Almacenamiento de hilos
+
+Las acciones requieren almacenamiento persistente. Aquí `db` es el adaptador de base de datos de tu aplicación, ya limitado al titular autenticado y a la reserva. Estos métodos de ejemplo guardan las instantáneas como texto JSON.
+
+```ts
+import type { ThreadStorage } from '@agent-inside/core'
+
+const storage: ThreadStorage = {
+  withLock: (id, work) => db.withThreadLock(id, work),
+  load: async id => (await db.readSnapshot(id)) ?? undefined,
+  save: async (id, data) => { await db.commitSnapshot(id, data) },
+}
+```
+
+El SDK pasa una cadena opaca a `save`. Devuelve `undefined` desde `load` para un hilo nuevo. Mantén un bloqueo exclusivo por hilo que abarque todos los procesos de trabajo. Cada escritura debe confirmarse antes de devolver el control, incluido el registro del derecho a ejecutar la operación antes de que se inicie la acción. Una única transacción que abarcara todo el bloqueo retrasaría esa confirmación.
 
 ## De una pregunta a un cambio confirmado
 
-El modelo puede pedir un presupuesto mediante `previewInChat`. Usa `preview` si solo debe ver la oferta quien confirma el cambio. Usa almacenamiento persistente con un bloqueo exclusivo por hilo. Implementa `withLock`, `load` y `save`. Confirma cada escritura antes de devolver el control.
+Establece `version` para identificar el contrato almacenado. Cambia su valor cuando cambie el significado de las operaciones guardadas.
 
-Muestra el presupuesto. Pasa el siguiente mensaje del cliente como `guestMessage` y muestra la oferta resultante, si la hay, en la interfaz de confirmación. Guarda el ID del hilo en la sesión autorizada y obtén un contexto actualizado al volver a abrirlo.
+El modelo puede pedir un presupuesto mediante `previewInChat`. Usa `preview` si solo debe ver la oferta quien confirma el cambio.
+
+Usa el modelo configurado y el contexto autorizado de la reserva. Muestra el presupuesto y espera el siguiente mensaje. La reserva sigue siendo para dos.
 
 ```ts
 import { createAgent } from '@agent-inside/core'
 
 const agent = createAgent({ model, tools: bookingTools, storage, version: 'booking-v1' })
 const thread = agent.thread()
-const quote = await thread.run('What if I changed my booking to four?', { context })
-// Solo al recibir el siguiente mensaje del cliente tras mostrar el presupuesto
-const offer = await thread.run(guestMessage, { context })
-
-// Al volver a abrir, una vez que el host autorice el ID guardado para este cliente
-const reopened = agent.thread({ id: thread.id })
-let result = await reopened.restore({ context })
-
-if (result.interrupt) {
-  const approved = await confirmInApp(result.interrupt)
-  result = await reopened.resume({ actionId: result.actionId, approved }, { context })
-}
-if (result.actionStatus === 'completed') await context.receipt(result.actionId)
+const quote = await thread.run('What would four guests cost?', { context })
 ```
 
-Vincula la decisión al ID de acción que aparece en pantalla. Si cambian las condiciones, muestra la nueva vista previa y espera otra decisión. Si se pierde la respuesta, restaura el hilo original antes de ofrecer un nuevo intento.
+Solo cuando el cliente pida un cambio, pasa su mensaje al mismo hilo. `confirmInApp` es tu interfaz. Muestra siempre la vista previa completa y espera un sí o un no explícito.
+
+```ts
+let result = await thread.run('Change my booking to four.', { context })
+while (result.interrupt) {
+  const approved = await confirmInApp(result.interrupt)
+  result = await thread.resume({ actionId: result.actionId, approved }, { context })
+}
+```
+
+Si cambia el precio, la siguiente vista previa tendrá un ID de acción nuevo. Nunca reutilices la decisión anterior. Solo `result.actionStatus === 'completed'` confirma que se ha guardado el cambio.
+
+### Volver a abrir tras perder una respuesta
+
+Guarda `thread.id` en la sesión autorizada antes de mostrar una oferta. Tras una desconexión, vuelve a verificar al cliente y la reserva y usa un contexto actualizado. Restaura el hilo guardado antes de plantearte un nuevo intento.
+
+```ts
+const reopened = agent.thread({ id: savedThreadId })
+const pending = await reopened.restore({ context })
+```
+
+Si aún hay una vista previa pendiente, usa el mismo bucle de decisión con `reopened` y el resultado restaurado. En caso de `outcome_unknown`, [comprueba el comprobante original](../guides/recovery.md#verify-the-receipt) antes de ofrecer otro cambio.
 
 ## Preparar un cambio en un formulario existente
 
@@ -120,6 +147,6 @@ if (result.actionStatus === 'completed') {
 
 ## Más información
 
-[Almacenamiento y garantías de escritura](../concepts/approval.md#what-the-host-guarantees) · [Recuperación](../concepts/recovery.md)
+[Almacenamiento y garantías de escritura](../guides/approval.md#what-the-host-guarantees) · [Recuperación](../guides/recovery.md)
 
 [Cálculo de precios](../../test/booking.ts) · [Almacenamiento en SQLite](../../test/worker.mjs) · [Aprobación por formulario](../../test/direct.mjs) · [Flujos de la aplicación](../../test/app-journeys.mjs)

@@ -1,25 +1,20 @@
 ---
 title: "输入与输出 · Python"
-sourceRevision: 9993bfe9527e32f44ea4095dba4b1d85b1a77175bc9a85fcfb8c01a4b1d2fe98
+sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
 ---
 
-在单轮对话中，可将 `files` 或 `output` 传给 `agent.run` 或 `thread.run`。以下示例使用[已配置的智能体](agent.md)。
+在单轮对话中，可将 `files` 或 `output` 传给 `agent.run` 或 `thread.run`。在[聊天示例](agent.md)中，请替换第一次调用 `agent.run` 的代码和随后打印结果的代码块，这两部分都位于 `async with AsyncOpenAI() as client:` 内。等待每次调用完成期间，请保持客户端处于打开状态。
 
-## 发送图片
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
 
-从应用中提供 JPEG 字节数据。请选择支持图片输入的模型。
+## files
 
-```python
-await agent.run("How many seats are in this photo?", files=[("image/jpeg", photo_bytes)])
-```
-
-## 发送多个文件
-
-可以按顺序一起传入图片、音频和文档。每个文件用一对 MIME 类型和字节数据表示。
+按顺序传入一个或多个文件。将每个文件的 MIME 类型与对应的字节数据配对。
 
 ```python
-await agent.run("Compare the two recordings with the agenda.", files=[
-    ("audio/wav", first), ("audio/mpeg", second), ("application/pdf", agenda)
+await agent.run("Which dish on the menu is in this photo?", files=[
+    ("image/jpeg", photo_bytes), ("application/pdf", menu_pdf)
 ])
 ```
 
@@ -27,7 +22,9 @@ await agent.run("Compare the two recordings with the agenda.", files=[
 
 本轮中每次推理都会将文件传给生成和审核环节。线程保存的对话中可能包含从文件推断出的细节，但不会保存附件本身。需要时请重新提供附件。JSON 聊天端点只接受文本。
 
-## 请求带类型的回复
+<a id="request-a-typed-reply"></a>
+
+## output
 
 通过 `output` 指定最终回答的格式。工具的输出模式适用于服务返回的数据。为了兼容更多模型，请将所有字段都设为必填，并禁止额外字段。
 

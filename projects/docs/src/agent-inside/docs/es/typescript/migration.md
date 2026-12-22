@@ -1,9 +1,9 @@
 ---
 title: "Actualizar de 0.2 a 0.3"
-sourceRevision: 5010f49af8a55448793a0a7f862a15033bbb9de726255238e507abb08e605c57
+sourceRevision: 3c08cdc44308b6a992920c9fc63e782d31563d99cd30eed32a089919640d4f0f
 ---
 
-[Resuelve las escrituras pendientes y cambia el almacenamiento de forma segura](../concepts/recovery.md#switch-traffic-safely) antes de dejar la versión 0.2.
+[Resuelve las escrituras pendientes y cambia el almacenamiento de forma segura](../guides/recovery.md#switch-traffic-safely) antes de dejar la versión 0.2.
 
 ## Actualizar tu aplicación
 
@@ -21,11 +21,11 @@ Sustituye `openAICompatible` de `@agent-inside/core/provider`. Instala `@ai-sdk/
 
 ## Migrar una escritura aprobada
 
-Registra los cambios junto con las lecturas en `tools`. Cada acción necesita una vista previa y una consulta de comprobantes (`reconcile`). Proporciona al agente almacenamiento persistente (`storage`) y una versión del contrato (`version`). Exige una [aprobación humana](../concepts/approval.md) explícita.
+Registra los cambios junto con las lecturas en `tools`. Cada acción necesita una vista previa y una consulta de comprobantes (`reconcile`). Proporciona al agente almacenamiento persistente (`storage`) y una versión del contrato (`version`). Exige una [aprobación humana](../guides/approval.md) explícita.
 
 Quita `kind: ToolKind.Action` y `approval`. Usa `result.actionId` cuando exista `result.interrupt`. Pasa ese ID a `resume` como `actionId` en lugar de `interruptId`. Al ejecutar y buscar comprobantes, `actionId` sustituye a `idempotencyKey`. Usa `revision` en lugar de `expectedVersion` al confirmar la transacción.
 
-[Vuelve a abrir el hilo](drafts.md#from-a-question-to-a-confirmed-change) para confirmar o recuperar un cambio. Nunca apliques una decisión de 0.2 a una acción de 0.3.
+[Vuelve a abrir el hilo](approval.md#from-a-question-to-a-confirmed-change) para confirmar o recuperar un cambio. Nunca apliques una decisión de 0.2 a una acción de 0.3.
 
 ## Otros cambios
 

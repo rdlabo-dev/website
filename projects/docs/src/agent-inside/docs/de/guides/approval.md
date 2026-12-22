@@ -1,6 +1,6 @@
 ---
 title: "Freigabe"
-sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
+sourceRevision: 2469deb5969fb71c2ce235a9bd4d4dd7778d8b56a582d64f737ec777b62d43b6
 ---
 
 Ein Gast hat für zwei reserviert und fragt, was ein Abendessen für vier kosten würde. Das [Buchungsbeispiel](../../test/booking.ts) verwendet für Angebot und Änderung dieselbe Preisfunktion.
@@ -34,7 +34,7 @@ Angenommen, der Preis steigt bei geöffneter Bestätigungsansicht. Bei der Freig
 
 Geben Sie `{status: "version_conflict"}` nur zurück, wenn der Dienst jede Wirkung ausgeschlossen hat. Lösen Sie bei ungewissem Ausgang einen Fehler aus und [prüfen Sie den ursprünglichen Beleg](recovery.md).
 
-[TypeScript-Implementierung](../typescript/drafts.md) · [Python-Implementierung](../python/drafts.md)
+[TypeScript-Implementierung](../typescript/approval.md) · [Python-Implementierung](../python/approval.md)
 
 ## MCP
 

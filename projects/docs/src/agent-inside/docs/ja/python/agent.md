@@ -1,6 +1,6 @@
 ---
 title: "エージェント · Python"
-sourceRevision: 326c67499ede9ea217f379d04d0feee587af73eb1fb7c6721e20938f31ceb01b
+sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
 ---
 
 エージェントを使うと、モデルがツールを呼び出せます。ここではモデルが質問から人数を読み取り、`tables` が空き時間を返します。
@@ -92,7 +92,7 @@ follow_up = await thread.run("What about six?")
 
 ## 承認と復旧
 
-これらのメソッドは[アクション](drafts.md#define-an-action)を持つスレッドでのみ使えます。ここでは `context` がアクセスを許可された予約を識別します。
+これらのメソッドは[アクション](approval.md#define-an-action)を持つスレッドでのみ使えます。ここでは `context` がアクセスを許可された予約を識別します。
 
 ### async thread.resume()
 
@@ -110,7 +110,7 @@ result = await thread.resume(action_id=action_id, approved=approved, context=con
 result = await thread.restore(context=context)
 ```
 
-結果が不明な場合は[元の処理記録を確認](../concepts/recovery.md#verify-the-receipt)します。
+結果が不明な場合は[元の処理記録を確認](../guides/recovery.md#verify-the-receipt)します。
 
 <a id="async-handle"></a>
 
@@ -118,4 +118,4 @@ result = await thread.restore(context=context)
 
 `await agent.handle(scope, receive, send, context=context)` は ASGI リクエストを処理します。チャット、承認、復旧には 1 つの [HTTP エンドポイント](../guides/http.md)を使います。
 
-[Python リファレンス](../api/python.md#agent) · [コンテキストと履歴](../guides/context.md) · [ファイルと型付き応答](inputs.md)
+[Python リファレンス](../reference/python.md#agent) · [コンテキストと履歴](../guides/context.md) · [ファイルと型付き応答](inputs.md)

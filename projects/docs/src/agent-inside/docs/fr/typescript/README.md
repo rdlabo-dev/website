@@ -1,6 +1,6 @@
 ---
 title: "Outil · TypeScript"
-sourceRevision: 1b8103efabebfa1afeb27b0eb0b78538d60111ed97e1cf028a7fa51e1a84d87b
+sourceRevision: 9c92c77219aa432c7bf81ff86ca1431ae59be9f84f57f6782b4afd8222b5b226
 ---
 
 Un outil de lecture est une fonction que vous pouvez appeler directement. Pour permettre à un autre appelant de l’utiliser, passez cette même fonction à un [agent](agent.md) ou à un [serveur MCP](mcp.md).
@@ -87,4 +87,4 @@ Une lecture renvoie des données. Une action propose une modification et attend 
 | `previewInChat` | Permettre aussi au modèle de demander une estimation en lecture seule. |
 | `reconcile` | Retrouver le reçu par identifiant d’action si la réponse se perd. |
 
-Choisissez une option d’aperçu et fournissez `reconcile`. Voir la [définition de l’action](drafts.md#define-an-action) et la [référence TypeScript](../api/@agent-inside.core.md#tool).
+Choisissez une option d’aperçu et fournissez `reconcile`. Voir la [définition de l’action](approval.md#define-an-action) et la [référence TypeScript](../reference/@agent-inside.core.md#tool).

@@ -1,9 +1,9 @@
 ---
 title: "从 0.2 升级到 0.3"
-sourceRevision: eda2e92a893108153186bdf4c0e56412760ed03d603dc9d05f14274769cb1a22
+sourceRevision: 56beebfec7c37be80670d9930688a2250f96f34d7bbefcd3c596e1587a6c2478
 ---
 
-从 0.2 升级前，请先[处理待完成的写入并安全切换存储](../concepts/recovery.md#switch-traffic-safely)。
+从 0.2 升级前，请先[处理待完成的写入并安全切换存储](../guides/recovery.md#switch-traffic-safely)。
 
 ## 更新应用
 
@@ -21,11 +21,11 @@ sourceRevision: eda2e92a893108153186bdf4c0e56412760ed03d603dc9d05f14274769cb1a22
 
 ## 迁移需要审批的写入
 
-在 `tools` 中同时注册变更和读取工具。每项变更操作都需要预览和回执查询（`reconcile`）。为智能体提供持久化的 `storage` 和契约 `version`。每次变更都必须明确获得[人工批准](../concepts/approval.md)。
+在 `tools` 中同时注册变更和读取工具。每项变更操作都需要预览和回执查询（`reconcile`）。为智能体提供持久化的 `storage` 和契约 `version`。每次变更都必须明确获得[人工批准](../guides/approval.md)。
 
 用 `tools` 和 `version` 替换 `actions` 和 `contract_version`。用持久化的线程替换每次运行时传入的 `operation` 和 `journal`。将 `context`、`revision`（原名 `expected_version`）和 `action_id` 设为仅限关键字传递的参数。用 `action_id` 防止重复写入并查找回执。
 
-[重新打开线程](drafts.md#from-a-question-to-a-confirmed-change)以确认或恢复变更。切勿将 0.2 版的决定重放到 0.3 版的操作上。
+[重新打开线程](approval.md#from-a-question-to-a-confirmed-change)以确认或恢复变更。切勿将 0.2 版的决定重放到 0.3 版的操作上。
 
 ## 其他变更
 

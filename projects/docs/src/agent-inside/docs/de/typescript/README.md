@@ -1,6 +1,6 @@
 ---
 title: "Tool · TypeScript"
-sourceRevision: 1b8103efabebfa1afeb27b0eb0b78538d60111ed97e1cf028a7fa51e1a84d87b
+sourceRevision: 9c92c77219aa432c7bf81ff86ca1431ae59be9f84f57f6782b4afd8222b5b226
 ---
 
 Ein Lesetool ist eine direkt aufrufbare Funktion. Übergeben Sie dieselbe Funktion an einen [Agenten](agent.md) oder [MCP-Server](mcp.md), damit andere Aufrufer sie nutzen können.
@@ -87,4 +87,4 @@ Eine Abfrage liefert Daten. Eine Aktion schlägt eine Änderung vor und wartet a
 | `previewInChat` | Auch dem Modell erlauben, eine schreibgeschützte Schätzung anzufordern. |
 | `reconcile` | Bei Antwortverlust den Beleg per Aktions-ID abrufen. |
 
-Wählen Sie eine Vorschauoption und geben Sie `reconcile` an. Siehe [Aktionsdefinition](drafts.md#define-an-action) und [TypeScript-Referenz](../api/@agent-inside.core.md#tool).
+Wählen Sie eine Vorschauoption und geben Sie `reconcile` an. Siehe [Aktionsdefinition](approval.md#define-an-action) und [TypeScript-Referenz](../reference/@agent-inside.core.md#tool).

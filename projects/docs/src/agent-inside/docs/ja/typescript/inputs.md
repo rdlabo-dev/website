@@ -1,27 +1,20 @@
 ---
 title: "入出力 · TypeScript"
-sourceRevision: 7260503c522f8342a4abdd8ea494845feb289206154218921b10fb5d39d2e2ff
+sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
 ---
 
 1 ターン分の `files` または `output` を、`agent.run` または `thread.run` に渡します。以下の例では[設定済みのエージェント](agent.md)を使います。
 
-## 画像を送信する
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
 
-アプリから JPEG のバイト列を渡します。画像を受け取れるモデルを選んでください。
+## files
 
-```ts
-await agent.run('How many seats are in this photo?', {
-  files: [{ mediaType: 'image/jpeg', data: photoBytes }],
-})
-```
-
-## 複数のファイルを送信する
-
-画像、音声、文書を順番にまとめて渡します。`File`、型付きの `Blob`、または `{ mediaType, data: Uint8Array, filename? }` を使います。
+ファイルを 1 つ以上、順番に渡します。各要素には `File`、型を指定した `Blob`、または `{ mediaType, data: Uint8Array, filename? }` を使えます。ここでは `photoBytes` に JPEG が入っており、`menuPdf` は PDF ファイルです。
 
 ```ts
-await agent.run('Compare the two recordings with the agenda.', {
-  files: [firstRecording, secondRecording, agendaPdf],
+await agent.run('Which dish on the menu is in this photo?', {
+  files: [{ mediaType: 'image/jpeg', data: photoBytes }, menuPdf],
 })
 ```
 
@@ -29,7 +22,9 @@ SDK を呼ぶ前に、アプリ側でファイル数、サイズ、許可する�
 
 このターンの生成とレビューでは、推論のたびにファイルが渡されます。スレッドに保存される会話には、ファイルから推測した情報が含まれることがあります。添付ファイル自体は保存されません。必要に応じて改めて渡してください。JSON のチャットエンドポイントはテキストのみ受け付けます。
 
-## 型付き応答を要求する
+<a id="request-a-typed-reply"></a>
+
+## output
 
 この例では `npm install zod@^4.5.4` で Zod をインストールしてください。
 

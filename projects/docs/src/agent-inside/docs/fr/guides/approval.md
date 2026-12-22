@@ -1,6 +1,6 @@
 ---
 title: "Approbation"
-sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
+sourceRevision: 2469deb5969fb71c2ce235a9bd4d4dd7778d8b56a582d64f737ec777b62d43b6
 ---
 
 Un client ayant réservé pour deux demande combien coûterait un dîner pour quatre. L’[exemple de réservation](../../test/booking.ts) utilise la même fonction de tarification pour un devis et pour une modification.
@@ -34,7 +34,7 @@ Supposons que le prix augmente pendant que l’écran de confirmation est ouvert
 
 Ne renvoyez `{status: "version_conflict"}` que si le service a exclu tout effet. Si le résultat est incertain, levez une erreur et [vérifiez le reçu d’origine](recovery.md).
 
-[Implémentation TypeScript](../typescript/drafts.md) · [Implémentation Python](../python/drafts.md)
+[Implémentation TypeScript](../typescript/approval.md) · [Implémentation Python](../python/approval.md)
 
 ## MCP
 

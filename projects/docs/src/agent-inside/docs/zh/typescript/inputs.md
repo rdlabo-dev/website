@@ -1,27 +1,20 @@
 ---
 title: "输入与输出 · TypeScript"
-sourceRevision: 7260503c522f8342a4abdd8ea494845feb289206154218921b10fb5d39d2e2ff
+sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
 ---
 
 在单轮对话中，可将 `files` 或 `output` 传给 `agent.run` 或 `thread.run`。以下示例使用[已配置的智能体](agent.md)。
 
-## 发送图片
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
 
-从应用中提供 JPEG 字节数据。请选择支持图片输入的模型。
+## files
 
-```ts
-await agent.run('How many seats are in this photo?', {
-  files: [{ mediaType: 'image/jpeg', data: photoBytes }],
-})
-```
-
-## 发送多个文件
-
-可以按顺序一起传入图片、音频和文档。请使用 `File`、指定了类型的 `Blob` 或 `{ mediaType, data: Uint8Array, filename? }`。
+按顺序传入一个或多个文件。每一项可以是 `File`、指定了类型的 `Blob` 或 `{ mediaType, data: Uint8Array, filename? }`。这里的 `photoBytes` 包含 JPEG 字节数据，`menuPdf` 是一个 PDF 文件。
 
 ```ts
-await agent.run('Compare the two recordings with the agenda.', {
-  files: [firstRecording, secondRecording, agendaPdf],
+await agent.run('Which dish on the menu is in this photo?', {
+  files: [{ mediaType: 'image/jpeg', data: photoBytes }, menuPdf],
 })
 ```
 
@@ -29,7 +22,9 @@ await agent.run('Compare the two recordings with the agenda.', {
 
 本轮中每次推理都会将文件传给生成和审核环节。线程保存的对话中可能包含从文件推断出的细节，但不会保存附件本身。需要时请重新提供附件。JSON 聊天端点只接受文本。
 
-## 请求带类型的回复
+<a id="request-a-typed-reply"></a>
+
+## output
 
 本示例需要 Zod，请运行 `npm install zod@^4.5.4` 进行安装。
 

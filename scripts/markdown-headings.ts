@@ -1,6 +1,15 @@
 /** Zenn escapes standalone GitHub fragment anchors. Restore only empty anchors with slug IDs. */
 export function restoreFragmentAnchors(document: Document, context: string): void {
-  for (const paragraph of document.querySelectorAll('body > p')) {
+  for (const item of document.querySelectorAll('li')) {
+    const node = item.firstChild;
+    if (node?.nodeType !== 3) continue;
+    const prefix = node.textContent?.match(/^(?:<a id="[a-z0-9-]+"><\/a>)+/)?.[0];
+    if (!prefix) continue;
+    node.textContent = node.textContent!.slice(prefix.length);
+    for (const [, id] of prefix.matchAll(/id="([a-z0-9-]+)"/g)) prependAlias(item, id, context);
+  }
+  // Process consecutive anchor paragraphs from the heading back to the first alias.
+  for (const paragraph of Array.from(document.querySelectorAll('body > p')).reverse()) {
     const text = paragraph.textContent.trim();
     if (!text.startsWith('<a id=') || paragraph.querySelector(':not(br)')) continue;
     const ids = text.split('\n').map((line) => /^<a id="([a-z0-9-]+)"><\/a>$/.exec(line)?.[1]);

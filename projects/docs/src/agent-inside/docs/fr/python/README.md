@@ -1,6 +1,6 @@
 ---
 title: "Outil · Python"
-sourceRevision: efcfdbeff4cc934666d5c61e75e63baaae081576a7fb3a0834a749658773277d
+sourceRevision: 020c57ddee0acda307d534937c73b4e7506341882847bcbc497cc4eedabcde14
 ---
 
 Un outil de lecture est une fonction que vous pouvez appeler directement. Pour permettre à un autre appelant de l’utiliser, passez cette même fonction à un [agent](agent.md) ou à un [serveur MCP](mcp.md).
@@ -81,4 +81,4 @@ Une lecture renvoie des données. Une action propose une modification et attend 
 | `preview_in_chat` | Permettre aussi au modèle de demander une estimation en lecture seule. |
 | `reconcile` | Retrouver le reçu par identifiant d’action si la réponse se perd. |
 
-Choisissez une option d’aperçu et fournissez `reconcile`. Voir la [définition de l’action](drafts.md#define-an-action) et la [référence Python](../api/python.md#tool).
+Choisissez une option d’aperçu et fournissez `reconcile`. Voir la [définition de l’action](approval.md#define-an-action) et la [référence Python](../reference/python.md#tool).

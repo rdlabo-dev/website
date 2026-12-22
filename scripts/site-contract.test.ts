@@ -1457,27 +1457,23 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
   const project = projectDefinitions.find(({ id }) => id === 'agent-inside');
   assert.ok(project);
   assert.deepEqual(
-    project.pages.map((p) => p.file).sort(),
+    project.pages.map((p) => p.file),
     [
       'README.md',
-      'guides/authorization.md',
-      'guides/context.md',
-      'guides/http.md',
-      ...[
-        'motivation',
-        'tools',
-        'standards',
-        'benchmarks',
-        'agent-loop',
-        'approval',
-        'recovery',
-      ].map((name) => 'concepts/' + name + '.md'),
+      ...['motivation', 'tools', 'agent-loop', 'standards', 'benchmarks'].map(
+        (name) => 'concepts/' + name + '.md',
+      ),
+      ...['context', 'approval', 'recovery', 'http', 'authorization'].map(
+        (name) => 'guides/' + name + '.md',
+      ),
       ...['typescript', 'python'].flatMap((sdk) =>
-        ['README', 'agent', 'drafts', 'inputs', 'models', 'mcp', 'migration'].map(
+        ['README', 'agent', 'models', 'inputs', 'approval', 'mcp'].map(
           (name) => sdk + '/' + name + '.md',
         ),
       ),
-    ].sort(),
+      'typescript/migration.md',
+      'python/migration.md',
+    ],
   );
   for (const { code, subPath } of PUBLISHED_DOCS_LOCALES) {
     const { PROJECT_LOADERS } =
@@ -1544,13 +1540,14 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
             `${path}: missing fragment ${href}`,
           );
         }
-        if (path === prefix + 'getting-started') linked.add(url.pathname);
+        if (path === prefix + 'getting-started' && url.pathname !== path) linked.add(url.pathname);
       }
     }
-    for (const { slug } of project.pages) {
-      if (slug !== 'getting-started')
-        assert.ok(linked.has(prefix + slug), `Missing related guide ${prefix}${slug}`);
-    }
+    assert.deepEqual(
+      [...linked],
+      PROJECT.pages.slice(1).map(({ slug }) => prefix + slug),
+      code + ' guide order must match the README',
+    );
   }
 });
 

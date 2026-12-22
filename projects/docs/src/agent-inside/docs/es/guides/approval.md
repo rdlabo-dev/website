@@ -1,6 +1,6 @@
 ---
 title: "Aprobación"
-sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
+sourceRevision: 2469deb5969fb71c2ce235a9bd4d4dd7778d8b56a582d64f737ec777b62d43b6
 ---
 
 Un cliente con reserva para dos pregunta cuánto costaría cenar cuatro personas. El [ejemplo de reserva](../../test/booking.ts) usa la misma función de precios para presupuestar y modificar.
@@ -32,9 +32,9 @@ Supón que sube el precio mientras está abierta la pantalla de confirmación. A
 - **Versionado.** Cambia la versión del contrato si cambia el significado de una operación guardada.
 - **Confirmación de la transacción.** En una operación atómica comprueba los permisos actuales, verifica la revisión aprobada y garantiza que el ID de acción sea único. Indica éxito solo tras confirmar la transacción. El SDK valida el resultado con el esquema de salida.
 
-Devuelve `{status: "version_conflict"}` solo si el servicio ha descartado cualquier efecto. Lanza un error ante un resultado incierto y [comprueba el comprobante original](recovery.md).
+Devuelve `{status: "version_conflict"}` solo si el servicio ha descartado cualquier efecto. Lanza un error ante un resultado incierto y [verifica el comprobante original](recovery.md).
 
-[Implementación en TypeScript](../typescript/drafts.md) · [Implementación en Python](../python/drafts.md)
+[Implementación en TypeScript](../typescript/approval.md) · [Implementación en Python](../python/approval.md)
 
 ## MCP
 

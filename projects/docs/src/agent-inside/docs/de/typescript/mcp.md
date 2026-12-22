@@ -1,34 +1,35 @@
 ---
-title: "Tool schützen und Änderung anfordern"
-sourceRevision: fc98b6a687aac3e91e26d7ac55325fe0da08b694b7c08ac6faaaf9ca6f97cb48
+title: "MCP-Server · TypeScript"
+sourceRevision: 5ec25a7eb88813edd5d00c3db0ed2ff90c6844216eb37503e9bfb2fa37d776cc
 ---
 
-Beginnen Sie mit dem [schreibgeschützten Server](README.md#expose-the-same-lookup-over-mcp). Übergeben Sie bei jedem Aufruf vertrauenswürdigen Hostkontext. Prüft Ihre App Aufrufer bereits, übergeben Sie diesen Kontext direkt und überspringen die OAuth-Einrichtung.
+Stellen Sie einem MCP-Client [aktivierte Tools](README.md#context-and-permissions) bereit. Der Client führt seine eigene Schleife aus. Der Server benötigt kein Modell.
 
-## Vorhandenen OAuth-Aussteller verwenden
+`npm install @agent-inside/mcp@0.3.0`
 
-Der Prüfer des Ausstellers muss Signatur oder Introspektion, Aussteller, Ablauf und Claims validieren und die **tatsächliche** Ressource und die **tatsächlichen** Berechtigungsbereiche zurückgeben. Ergänzen Sie bei einem Token ohne Zielgruppe niemals die erwartete Zielgruppe. Das MCP-SDK prüft Ressource und erforderliche Bereiche. Ordnen Sie die verifizierte Identität den aktuellen App-Berechtigungen zu. Halten Sie Token aus Tool-Argumenten, Thread-Daten und Modelleingaben heraus. Lassen Sie die Ratenbegrenzung des Hosts aktiviert.
+## createMcpServer
 
-Führen Sie für diesen Prüfer `npm install @agent-inside/auth@0.3.0` aus. Leiten Sie sowohl die Ressource als auch ihren Metadatenpfad an diesen Fetch-Handler. Verwenden Sie den offiziellen OAuthTokenVerifier-Vertrag. Geben Sie bei ungültigen Anmeldedaten im Prüfer den SDK-Fehler für ungültige Token zurück.
+Binden Sie für das öffentliche Tool `tables` Ihrer App `server.handle` als Fetch-Handler ein.
 
 ```ts
-import { protectMcp } from '@agent-inside/auth'
+import { createMcpServer } from '@agent-inside/mcp'
 
-const fetch = protectMcp({
-  resource: new URL('https://example.org/mcp'),
-  issuer: new URL('https://login.example.org/oauth'),
-  verifier, scopes: ['booking'],
-}, async (request, identity) => {
-  const context = await resolveGuest(identity)
-  return server.handle(request, { context })
-})
+const server = createMcpServer({ name: 'restaurant', version: '1', tools: { tables } })
 ```
 
-Verwenden Sie einen einzigen vertrauenswürdigen Aussteller und verweigern Sie gastspezifischen Zugriff bei fehlender Benutzeridentität. Testen Sie die Erkennung unter `/.well-known/oauth-protected-resource/mcp`, eine ungültige Zielgruppe (401) und unzureichende Berechtigungen (403). Siehe [Fetch-Tests](../../test/auth.mjs).
+[Authentifizieren Sie Anfragen](../guides/authorization.md) und übergeben Sie für private Tools aktuellen Kontext mit `server.handle(request, { context })`.
+
+## Tools zu einem vorhandenen Server hinzufügen
+
+Registrieren Sie die Tools vor dem Verbinden eines Transports. Der Host übernimmt Authentifizierung, Ratenbegrenzung, Herkunftsprüfung sowie Ressourcen und Prompts.
+
+Rufen Sie `server.register(existingMcpServer, { context })` am von `createMcpServer` zurückgegebenen Adapter auf. Verwenden Sie pro autorisiertem Bereich einen SDK-Server. Sichtbare Tools werden bei der Registrierung ausgewählt und der Zugriff bei Verwendung erneut geprüft. Erstellen Sie den Server bei Bereichsänderungen neu. Vermeiden Sie Namenskonflikte mit nativen Tools.
+
+Siehe [Registrierungstests](../../test/mcp-read.mjs).
 
 ## Änderung im Host freigeben
 
-Verwenden Sie die [Buchungstools](drafts.md#from-a-question-to-a-confirmed-change) aus dem Chat. Teilen Sie Tools, Speicher und Vertragsversion mit dem Agenten, der Änderungen wiederherstellt. Hier holt der Host die [Freigabe](../concepts/approval.md) ein.
+Zeichnen Sie die Thread-ID auf, bevor Sie den Benutzer fragen. Teilen Sie [Buchungstools](drafts.md#from-a-question-to-a-confirmed-change), Speicher und Version mit dem Agenten, der Änderungen wiederherstellt.
 
 ```ts
 const tools = bookingTools
@@ -41,16 +42,6 @@ const server = createMcpServer({
 })
 ```
 
-Rufen Sie zur Wiederherstellung `await createAgent({ tools, storage, version }).thread({ id: threadId }).restore({ context })` mit demselben autorisierten Eigentümer auf. Die MCP-Serverversion kennzeichnet auch den gespeicherten Vertrag. Eine andere Version liefert `thread_conflict`. Klären Sie vor dem Wechsel offene Vorgänge mit der ursprünglichen Version.
+Vermeiden Sie nach einem Verbindungsabbruch einen zweiten Tool-Aufruf. Rufen Sie zur Wiederherstellung `await createAgent({ tools, storage, version }).thread({ id: threadId }).restore({ context })` mit demselben autorisierten Eigentümer auf.
 
-Der Host muss vor dem Warten die Thread-ID aufzeichnen, das vollständige Angebot in einer vertrauenswürdigen Oberfläche zeigen und die Entscheidung dieses authentifizierten Benutzers als booleschen Wert zurückgeben. Akzeptieren Sie niemals ein Freigabeflag in MCP-Argumenten. Hier läuft kein Modell. Bei Ablehnung erhalten Sie einen Ablehnungsbeleg. Bei Freigabe werden Berechtigung, Revision, Bedingungen und Ablauf erneut geprüft und die Beanspruchung vor Ausführung gespeichert. Nur Status und öffentlicher Belegtext werden über MCP übertragen.
-
-Bei Fehler oder Verbindungsabbruch **kein weiteres tools/call senden**. Öffnen Sie den aufgezeichneten Thread mit dem [Agenten des Hosts](drafts.md#from-a-question-to-a-confirmed-change) erneut. Ein neuer MCP-Aufruf erzeugt ein separates Angebot. [Prüfen Sie zuerst den ursprünglichen Beleg](../concepts/recovery.md). Keine Antwort eines MCP-Clients, auch keine reine Formularabfrage, gilt als identitätsgebundene Freigabe. Bestätigung und Wiederherstellung liegen beim Host.
-
-## Tools zu einem vorhandenen Server hinzufügen
-
-Registrieren Sie die Tools vor dem Verbinden eines Transports. Der Host übernimmt Authentifizierung, Ratenbegrenzung, Herkunftsprüfung sowie Ressourcen und Prompts.
-
-Rufen Sie `server.register(existingMcpServer, { context })` am obigen Adapter auf. Verwenden Sie pro autorisiertem Bereich einen SDK-Server. Sichtbare Tools werden bei der Registrierung ausgewählt und der Zugriff bei Verwendung erneut geprüft. Erstellen Sie den Server bei Bereichsänderungen neu. Verwenden Sie neben nativen Tools eindeutige Namen.
-
-Siehe [Registrierungstests](../../test/mcp-read.mjs).
+[Freigabe und Wiederherstellung im Host](../concepts/approval.md#mcp) · [TypeScript-Referenz](../api/@agent-inside.mcp.md#createmcpserver)

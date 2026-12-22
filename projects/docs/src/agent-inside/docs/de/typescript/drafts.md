@@ -1,15 +1,13 @@
 ---
-title: "Änderungen prüfen, freigeben und wiederherstellen"
-sourceRevision: 25ca4de9876bba5c589051eb77c080aaab4efd82a7c429721e41938086615443
+title: "Freigabe und Wiederherstellung"
+sourceRevision: 05e2392f17f7b72cf8fa829b55e33e4a36b7839ceb623603c55693b2f980dd5c
 ---
 
-Beginnen Sie mit einem [bearbeitbaren Formular](#draft-a-change-in-an-existing-form) oder einer [Chatanfrage](#from-a-question-to-a-confirmed-change). Beide benötigen einen [abgegrenzten Speicher und einen Dienst, der Belege aufzeichnet](../concepts/approval.md#what-the-host-guarantees). Die folgenden Beispiele sind Auszüge aus asynchronen Handlern. Ihre App stellt Formular, authentifizierten Kontext und Speicher bereit.
+Ein [bearbeitbares Formular](#draft-a-change-in-an-existing-form) und eine [Chatanfrage](#from-a-question-to-a-confirmed-change) benötigen beide einen [abgegrenzten Speicher und einen Dienst, der Belege aufzeichnet](../concepts/approval.md#what-the-host-guarantees). Die folgenden Beispiele sind Auszüge aus asynchronen Handlern. Ihre App stellt Formular, authentifizierten Kontext und Speicher bereit.
 
 ## Änderung in einem vorhandenen Formular entwerfen
 
-Ein Gast möchte einer Zweierbuchung zwei Plätze hinzufügen. Übergeben Sie dem Modell die sichtbare Gästezahl und verwenden Sie das Eingabeschema der Aktion für die Antwort. Der Entwurfsagent hat keine Tools. Der separate Formularhandler nutzt kein Modell, damit das Speichern einer Änderung keine weitere Generierung auslösen kann. Zeigen Sie den validierten Entwurf für vier Personen im Formular. Der Gast ändert ihn auf drei und wählt **Prüfen**.
-
-Verwenden Sie ein Eingabeschema nur wieder, wenn die Validierung die bearbeitbaren Werte erhält. Transformiert ein Schema eine Eingabe, etwa durch Hinzufügen des Gastgebers zur Gästezahl, verwenden Sie für den Entwurf ein eigenes einfaches Formularschema. Wenden Sie die Transformation einmal beim Vorschlagen der bearbeiteten Eingabe an.
+Ein Entwurfsagent füllt ein bearbeitbares Formular ohne Tool-Zugriff aus. Ein separater Agent ohne Modell schlägt die vom Gast bearbeiteten Werte zur Freigabe vor. Verwenden Sie das Eingabeschema der Aktion nur wieder, wenn die Validierung diese Werte erhält. Nutzen Sie andernfalls ein einfaches Formularschema und wenden Sie Transformationen einmal beim Vorschlagen der Änderung an.
 
 ```ts
 import { createAgent } from '@agent-inside/core'
@@ -25,17 +23,13 @@ const actions = createAgent({ tools: bookingTools, storage, version: 'booking-v1
 const offer = await actions.run({ name: 'update', args: form.values() }, { context })
 ```
 
-Eine benannte Aktion startet einen neuen Thread. Öffnen Sie ihn mit der zurückgegebenen Thread-ID erneut, um das Angebot wiederherzustellen oder fortzusetzen. Zeigen Sie die Vorschau für drei Gäste und den neuen Preis. Die Freigabe läuft ohne Modell. Setzen Sie den Vorgang erst nach ausdrücklicher Entscheidung über diese Vorschau fort.
+Öffnen Sie den zurückgegebenen Thread erneut, um das Angebot fortzusetzen oder wiederherzustellen. Zeigen Sie die vollständige Vorschau und warten Sie auf eine ausdrückliche Entscheidung.
 
-[Führen Sie das Formularbeispiel](../../test/direct.mjs) mit `./check.sh` aus. Es stellt das Angebot wieder her und prüft, dass die Freigabe genau einmal drei Gäste speichert.
+[Führen Sie das Formularbeispiel](../../test/direct.mjs) mit `npm test` aus. Es stellt das bearbeitete Angebot wieder her und prüft, dass die Freigabe die Änderung genau einmal speichert.
 
 ## Angebot bearbeiten und Ansicht aktualisieren
 
-Die App kann das Formular während des Ladens des Speichers bearbeitbar lassen. Eine direkte Aktion erfasst ihre Argumente, wenn das SDK mit der Aufrufverarbeitung beginnt. Verwenden Sie für jeden Vorgang aktuellen autorisierten Kontext.
-
-Entscheidet sich der Benutzer ausdrücklich dafür, das aktuelle Angebot zu verwerfen und zu bearbeiten, lehnen Sie es zuerst ab. Eine neue Chatnachricht allein ist mehrdeutig. Halten Sie das ursprüngliche Angebot bis zur Entscheidung offen.
-
-Verwenden Sie bei **Verwerfen und Änderungen prüfen** die ursprüngliche Angebots-ID. Ein Thread ohne Modell unterstützt `resume` und `restore`. Übermitteln Sie die bearbeiteten Werte erst nach erfolgreicher Ablehnung über den Agenten.
+Um ein Angebot zu verwerfen und Änderungen zu prüfen, lehnen Sie zuerst die angezeigte Aktions-ID ab. Bei einer Chatnachricht allein bleibt das Angebot offen. Verwenden Sie pro Vorgang aktuellen Kontext. Das SDK erfasst die bearbeiteten Argumente zu Beginn der Verarbeitung.
 
 ```ts
 if (offer.interrupt && offer.threadId) {
@@ -52,7 +46,7 @@ if (offer.interrupt && offer.threadId) {
 
 Verwenden Sie `preview` ausschließlich zur Bestätigung. Wählen Sie `previewInChat`, wenn das Modell eine schreibgeschützte Schätzung sehen darf. Beide liefern ein privates `revision`, das der Dienst beim Commit prüft.
 
-Zeigen Sie zuerst das Angebot. Übergeben Sie die tatsächliche Antwort als `guestMessage`. Erzeugen Sie niemals stellvertretend eine Einwilligung. Speichern Sie die Thread-ID in der autorisierten Sitzung. Verwenden Sie nach einem Neustart die gespeicherte ID und ein aktuelles `context`. Ihre App stellt `model`, `storage` und die Bestätigungsoberfläche bereit.
+Zeigen Sie das Angebot und übergeben Sie die tatsächliche Antwort des Gastes als `guestMessage`. Speichern Sie die Thread-ID in der autorisierten Sitzung und erstellen Sie `context` beim erneuten Öffnen neu. Die App stellt `model`, `storage` und die Bestätigungsoberfläche bereit.
 
 Der Speicher implementiert `withLock`, `load` und `save`. Jeder Speichervorgang muss vor der Rückkehr festgeschrieben sein.
 

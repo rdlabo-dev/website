@@ -1,33 +1,20 @@
 ---
-title: "Agentenschleife"
-sourceRevision: 56ef7843cb8953823e61cf89b48c79d9966f0043ea36e29d1718e445f1c3ecaf
+title: "Agent Harness"
+sourceRevision: e8d65a853e9252368cb5ca69813c4c2fc032f84d47b3c200274a0e0849535e96
 ---
 
-Bei „Was würde es für vier Gäste kosten?“ liefert die App den aktuellen Gastkontext. Das Modell sieht autorisierte Tools und die von der App freigegebenen öffentlichen Fakten.
+„Was würde es für vier Gäste kosten?“ und „Ändern Sie meine Buchung auf vier Personen“ ergeben beide `guests: 4`. Ein Schema kann die Zahl validieren. Welchen Vorgang der Gast anfordert, erkennt es nicht.
 
-1. Das Modell kann antworten, fehlende Angaben erfragen oder einen Tool-Aufruf vorschlagen.
-2. Das SDK validiert die Argumente und fordert eine Prüfung anhand von Anfrage und Gespräch an. Abgelehnte Aufrufe lassen sich innerhalb des Rundenbudgets korrigieren.
-3. Eine Abfrage ergänzt die Belege für den nächsten Schritt um ihr öffentliches Ergebnis. Änderungen warten auf [Freigabe](approval.md).
-4. Das SDK liefert die endgültige Antwort oder einen Abbruchgrund. Eine abgeschlossene Runde allein belegt keinen erfolgreichen Schreibzugriff.
+## Tool-Aufrufe prüfen
 
-Sind Aktionen verfügbar, werden Antworten auf Basis von Schätzungen oder ohne Tool-Belege zusätzlich geprüft. Normale reine Leseantworten überspringen diese Prüfung. Verwenden Sie zur Bestätigung den [Dienstbeleg](recovery.md).
+Im Chat kann das Modell antworten, nachfragen oder einen Aufruf vorschlagen. Das SDK validiert die Argumente und fordert eine Prüfung anhand des Gesprächs an. Ein abgelehnter Vorschlag lässt sich innerhalb des Rundenbudgets korrigieren. Eine Abfrage liefert Belege für den nächsten Schritt. Änderungen warten auf [menschliche Freigabe](approval.md).
 
-## Gesprächsdauer wählen
+## Antworten prüfen
 
-| Ziel | Einstiegspunkt | Gespeicherte Daten |
-| --- | --- | --- |
-| Einmal mit Lesetools fragen | `agent.run(question)` | Kein Thread, selbst mit konfiguriertem Speicher |
-| App-Verlauf für eine Abfrage nutzen | Autorisierte Frage-Antwort-Paare als `prior` an `agent.run()` übergeben | Die App verwaltet den Verlauf |
-| Weiterreden | Dasselbe Thread-Objekt erneut verwenden und `thread.run(question)` aufrufen | Gespräch im Arbeitsspeicher oder im konfigurierten Speicher |
-| Chat über HTTP anbieten | `agent.handle(...)` | Bei konfiguriertem Speicher ein Gespräch |
-| [Bearbeitetes Formular](approval.md) vorschlagen | Aktionsnamen und Eingaben ohne Modell senden | Neuer Thread für den Vorschlag |
+Sind Aktionen verfügbar, werden Antworten auf Basis von Schätzungen oder ohne Tool-Belege zusätzlich auf unbelegte Aussagen geprüft. Bei gewöhnlichen Antworten aus reinen Lesezugriffen entfällt diese Prüfung. Eine abgeschlossene Runde allein belegt keinen erfolgreichen Schreibzugriff. Prüfen Sie den [Dienstbeleg](recovery.md#verify-the-receipt).
 
-Ein Agent mit Änderungstools benötigt Speicher und eine Vertragsversion. Selbst eine Frage über seine Methode `agent.run()` startet einen neuen Thread, damit Freigabe und Wiederherstellung nach einem Neustart möglich bleiben.
+## Ausführung
 
-Können Anfragen verschiedene Instanzen erreichen, verwenden Sie einen gemeinsamen, auf authentifizierten Eigentümer und Ressource beschränkten Speicher. Erstellen Sie autorisierte Tools und Kontext pro Anfrage neu. Eine Thread-ID allein gewährt keinen Zugriff. Senden Sie bei HTTP das zurückgegebene `threadId` mit der nächsten Frage. Öffnen Sie den Thread in TypeScript mit `agent.thread({ id })` erneut. In Python verwenden Sie `agent.thread(id=id)`.
+Die [gemeinsame Rust-Laufzeit](../../runtime/BOUNDARIES.md) entscheidet, wann geprüft, erneut versucht oder abgebrochen wird. Jedes SDK ruft Modelle und Tools auf. Die App steuert den Zugriff und schreibt Änderungen fest. MCP-Clients führen ihre eigene Schleife aus.
 
-Ein Thread setzt an einem gespeicherten Stand fort. Aktueller Dialog und offene Entscheidungen können Neustarts überstehen. Laufende Modellaufrufe lassen sich nicht mittendrin fortsetzen. Das [Beispiel mit NestJS und PostgreSQL](../../examples/typescript/serverless-nestjs/README.md#continue-on-another-instance) verarbeitet Folgefragen in getrennten Prozessen ohne Sitzungsbindung.
-
-Pro Runde sind bis zu fünf Generierungsanfragen möglich. Generierung und Prüfung teilen das Tokenbudget. Siehe [Paginierung und Gesprächsgrenzen](../../BUILD.md#paging-and-conversation-limits). MCP-Clients führen ihre eigene Schleife aus.
-
-[Entwicklerleitfaden](../README.md)
+Pro Runde sind bis zu fünf Generierungsanfragen möglich. Generierung und Prüfung teilen das [Tokenbudget](../guides/http.md#limits).

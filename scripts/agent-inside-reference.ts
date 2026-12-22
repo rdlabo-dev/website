@@ -3,24 +3,38 @@ import { join, posix } from 'node:path';
 import { JSDOM } from 'jsdom';
 import MarkdownIt from 'markdown-it';
 
-const base = '/projects/agent-inside/reference';
+const referenceRoot = '/projects/agent-inside/reference';
 
 // These are generated SDK artifacts, shared across languages like the Playground sources.
-export async function buildAgentInsideReference(root: string, destination: string) {
+export async function buildAgentInsideReference(
+  root: string,
+  destination: string,
+  edition: 'archive' | 'current',
+) {
+  const archived = edition === 'archive';
+  const base = referenceRoot + (archived ? '' : '/current');
   const docs = join(root, 'docs');
-  const tree = 'typescript/reference';
-  const routes = new Map([
-    ['typescript/reference.md', base + '/typescript'],
-    ['python/reference.md', base + '/python'],
-  ]);
-  for (const file of await readdir(join(docs, tree), { recursive: true })) {
-    if (!file.endsWith('.md')) continue;
-    const slug = file
-      .replace(/\.md$/, '')
-      .replace('/README', '')
-      .replace('/@', '/')
-      .replaceAll('.', '-');
-    routes.set(tree + '/' + file, base + '/typescript/' + slug);
+  const routes = new Map<string, string>();
+  if (archived) {
+    const tree = 'typescript/reference';
+    routes.set('typescript/reference.md', base + '/typescript');
+    routes.set('python/reference.md', base + '/python');
+    for (const file of await readdir(join(docs, tree), { recursive: true })) {
+      if (!file.endsWith('.md')) continue;
+      const slug = file
+        .replace(/\.md$/, '')
+        .replace('/README', '')
+        .replace('/@', '/')
+        .replaceAll('.', '-');
+      routes.set(tree + '/' + file, base + '/typescript/' + slug);
+    }
+  } else {
+    routes.set('api/README.md', base + '/typescript');
+    routes.set('api/python.md', base + '/python');
+    for (const file of await readdir(join(docs, 'api'))) {
+      const match = /^@agent-inside\.([a-z.]+)\.md$/.exec(file);
+      if (match) routes.set('api/' + file, base + '/typescript/' + match[1].replaceAll('.', '-'));
+    }
   }
   if (new Set(routes.values()).size !== routes.size) throw Error('Duplicate SDK reference route');
   const md = new MarkdownIt({ html: false });
@@ -61,12 +75,12 @@ export async function buildAgentInsideReference(root: string, destination: strin
     const directory = join(destination, route);
     await mkdir(directory, { recursive: true });
     const title = doc.querySelector('h1')!.innerHTML;
-    const sdk = file.startsWith('python/') ? 'python' : 'typescript';
+    const sdk = file.startsWith('python/') || file === 'api/python.md' ? 'python' : 'typescript';
     await writeFile(
       join(directory, 'index.html'),
       `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,follow"><title>${title} · Agent Inside 0.2 archive</title>
+${archived ? '<meta name="robots" content="noindex,follow">' : ''}<title>${title} · Agent Inside${archived ? ' 0.2 archive' : ''}</title>
 <style>
 :root{color-scheme:light dark;font:16px/1.65 system-ui,sans-serif;--line:color-mix(in srgb,currentColor 16%,transparent)}
 body{max-width:64rem;margin:auto;padding:1.5rem clamp(1rem,5vw,4rem) 5rem;overflow-wrap:anywhere}
@@ -78,7 +92,7 @@ code,pre{font: .94em/1.6 ui-monospace,monospace;background:color-mix(in srgb,cur
 pre{padding:1rem;overflow:auto}pre code{background:none}table{display:block;overflow:auto;border-collapse:collapse}
 td,th{padding:.5rem;text-align:left;border:1px solid var(--line)}:target{scroll-margin-top:1rem;background:color-mix(in srgb,#599aff 18%,transparent)}
 </style></head><body>
-<p>Agent Inside 0.2 archive · <a href="/projects/agent-inside/docs/${sdk}-migration">Upgrade to 0.3</a></p><nav><a href="/projects/agent-inside/docs/${sdk}">Agent Inside · Guide</a><a href="${base}/typescript">TypeScript API</a><a href="${base}/python">Python API</a></nav>
+${archived ? `<p>Agent Inside 0.2 archive · <a href="/projects/agent-inside/docs/${sdk}-migration">Upgrade to 0.3</a> · <a href="${referenceRoot}/current/${sdk}">Current reference</a></p>` : '<p>Development API · May include changes since the latest release.</p>'}<nav><a href="/projects/agent-inside/docs/${sdk}">Agent Inside · Guide</a><a href="${base}/typescript">TypeScript API</a><a href="${base}/python">Python API</a></nav>
 <main>${doc.body.innerHTML}</main></body></html>`,
     );
     doc.defaultView?.close();

@@ -1,15 +1,13 @@
 ---
-title: "预览、审批和恢复变更"
-sourceRevision: 37cec7b7d1da604bf0c13593e5463ab33578e3c68cf1822a017158415aae8661
+title: "审批与恢复"
+sourceRevision: 141c66126dc550d712b9e6d04d1ea0dd2951fe37e6a3bb4217d5f371b9d5fd55
 ---
 
-可以从[可编辑的表单](#draft-a-change-in-an-existing-form)或[聊天请求](#from-a-question-to-a-confirmed-change)开始。两种方式都需要[限定作用域的存储和记录回执的服务](../concepts/approval.md#what-the-host-guarantees)。以下示例节选自异步处理程序。应用负责提供表单、经过身份验证的上下文和存储。
+[可编辑的表单](#draft-a-change-in-an-existing-form)和[聊天请求](#from-a-question-to-a-confirmed-change)都需要[限定作用域的存储和记录回执的服务](../concepts/approval.md#what-the-host-guarantees)。以下示例节选自异步处理程序。应用负责提供表单、经过身份验证的上下文和存储。
 
 ## 在现有表单中起草变更
 
-客人想在两人预订的基础上再加两个座位。将界面显示的人数告诉模型，并复用操作的输入模式来约束回复。起草变更的智能体没有工具。独立的表单处理程序不使用模型，因此保存修改不会触发再次生成。在表单中显示已通过验证的四人草稿。客人将人数改为三人，然后选择**审核**。
-
-只有在验证不会改变可编辑的值时，才能复用输入模式。如果模式会转换输入（例如把主人计入宾客人数），请为草稿单独定义不做转换的表单模式。只在将编辑后的输入提交为提案时执行一次转换。
+负责起草的智能体在无法访问工具的情况下填充可编辑的表单。另一个不使用模型的智能体将客人编辑后的值提交审批。只有在验证不会改变这些值时，才能复用操作的输入模式。否则，请使用不做转换的表单模式，仅在提出变更时执行一次转换。
 
 ```python
 from agent_inside import Agent
@@ -29,17 +27,13 @@ async def review(form, context):
     return await actions.run({"name": "update", "args": form.values()}, context=context)
 ```
 
-将 `test` 加入模块搜索路径。调用 `await fill_draft(model, form)` 填充表单，选择**审核**时调用 `offer = await review(form, context)`。按名称执行操作会新建线程。用返回的线程 ID 重新打开线程，即可恢复方案或继续处理。显示三人的预览和新价格。审批期间不会运行模型。只有在用户针对该预览作出明确决定后才能继续。
+将 `test` 加入模块搜索路径。调用 `await fill_draft(model, form)` 填充表单，选择**审核**时调用 `offer = await review(form, context)`。重新打开返回的线程即可继续处理或恢复方案。请显示完整预览，等待明确的决定。
 
-用 `./check.sh` [运行表单示例](../../test/direct.py)。它会恢复方案，并验证审批后恰好写入一次三人预订。
+用 `npm test` [运行表单示例](../../test/direct.py)。它会恢复编辑后的方案，并验证审批后变更恰好写入一次。
 
 ## 编辑方案并刷新界面
 
-加载存储数据时，应用可以允许用户继续编辑表单。直接调用操作时，SDK 在开始处理调用时捕获参数。请先等待调用完成或调度协程，再执行后续步骤。每次操作都要使用最新的获授权上下文。
-
-如果用户明确选择放弃当前方案并重新编辑，请先拒绝该方案。仅凭一条新的聊天消息无法确定用户意图。请让原方案保持待处理状态，直到用户作出决定。
-
-选择**放弃并审核修改**时，请使用原方案 ID。不使用模型的线程支持 `resume` 和 `restore`。只有拒绝成功后，才能通过智能体提交编辑后的值。
+要放弃现有方案并审核修改，请先拒绝当前显示的操作 ID 对应的方案。仅发送聊天消息不会改变方案的待处理状态。每次操作都请使用最新的上下文。SDK 在开始处理时捕获编辑后的参数。继续编辑前，请先等待协程完成或将其调度执行。
 
 ```python
 if offer.interrupt and offer.thread_id:
@@ -54,7 +48,7 @@ if offer.interrupt and offer.thread_id:
 
 如果预览仅用于确认，请使用 `preview`。若允许模型查看只读的估价结果，请选择 `preview_in_chat`。两者都会返回私有的 `revision`，供服务在提交时核对。
 
-先显示报价。将客人的实际回复作为 `guest_message` 传入。绝不能替客人生成同意声明。将线程 ID 保存在获授权的会话中。重启后，使用保存的 ID 和最新的 `context` 重新打开线程。应用负责提供 `model`、`storage` 和确认界面。
+显示报价，将客人的实际回复作为 `guest_message` 传入。将线程 ID 保存在获授权的会话中，并在重新打开时重新构建 `context`。应用负责提供 `model`、`storage` 和确认界面。
 
 使用异步上下文管理器，返回一条提供 `load` 和 `save` 方法的记录。每次保存都必须在返回前提交。
 

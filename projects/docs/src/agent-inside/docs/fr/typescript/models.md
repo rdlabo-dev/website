@@ -1,20 +1,23 @@
 ---
-title: "Connecter un modèle"
-sourceRevision: 72fe4a0b1e59c289ee66d239644a9f69d9ab8449c3a27597c93b1d8435b67cc0
+title: "Modèles et sorties structurées"
+sourceRevision: f62d173662f042898ea5241aa27ccb73aead8806e5923651f9b33535c44f6067
 ---
 
-Commencez avec un seul modèle. Par défaut, il évalue aussi les appels proposés. Pour les outils, choisissez un modèle prenant en charge les appels de fonctions. Les exemples utilisent `OPENAI_API_KEY` de l’environnement du serveur et envoient une requête payante. Consultez [Premiers pas](README.md#ask-in-chat) pour l’installation et une recherche à ajouter à l’agent.
+Par défaut, le modèle évalue aussi les appels proposés. Choisissez un modèle prenant en charge les appels de fonctions pour les outils. Cet exemple utilise `OPENAI_API_KEY` sur le serveur. L’appel à `run` entraîne des frais d’utilisation du modèle.
+
+`npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4`
 
 ```ts
 import { openai } from '@ai-sdk/openai'
 import { createAgent } from '@agent-inside/core'
 
-const agent = createAgent({ model: openai('gpt-4.1') })
+const model = openai('gpt-4.1')
+const agent = createAgent({ model })
 const reply = await agent.run('Translate "dinner" into Japanese.')
 if (reply.finishReason === 'completed') console.log(reply.text)
 ```
 
-Les extraits suivants remplacent la question ci-dessus. Vous pouvez utiliser `thread.run` avec les mêmes options.
+Les exécutions de l’[agent](agent.md) et du fil acceptent les mêmes options.
 
 ## Envoyer une image
 
@@ -27,6 +30,8 @@ await agent.run('How many seats are in this photo?', {
 ```
 
 ## Demander une réponse typée
+
+Pour cet exemple, installez Zod avec `npm install zod@^4.5.4`.
 
 Utilisez `output` pour la réponse finale du modèle. Le schéma de résultat de l’outil décrit les données du service. Pour une compatibilité étendue, utilisez un objet dont tous les champs sont obligatoires et qui refuse les propriétés supplémentaires.
 
@@ -84,10 +89,10 @@ await agent.run('How many seats?', { context, ephemeral: { venue: 'West' } })
 | Objectif | Données à fournir |
 | --- | --- |
 | Donner des règles fiables au modèle | `instructions`, par exemple `"Quote in JPY"` |
-| Partager des données pour cette requête | `ephemeral`, par exemple l’établissement ci-dessus |
+| Partager des données pour cette requête | `ephemeral`, par exemple l’établissement actuel |
 | Fournir votre propre conversation à `agent.run()` | `prior`, des paires ordonnées comme `[["Dinner?", "How many guests?"]]` |
 
-Ces trois entrées partagent une limite de 16 Kio après sérialisation. La génération et l’évaluation y ont accès. Le stockage ne copie pas ces champs dans l’historique, mais les réponses et propositions peuvent les reprendre. Les fils et HTTP utilisent leur propre historique. Définissez `instructions` et `ephemeral` dans l’appel à `handle` côté serveur. Le corps de la requête client ne peut pas les définir.
+Les consignes sérialisées, y compris `instructions`, sont limitées à 64 Kio. Les données de l’écran et la conversation antérieure sont limitées ensemble à 16 Kio. La requête complète au modèle, définitions des outils comprises, doit aussi tenir dans 64 Kio avant l’ajout des pièces jointes. La génération et l’évaluation ont accès à ces données. Le stockage ne copie pas les champs dans l’historique, mais les réponses et les propositions peuvent les reprendre. Les fils et HTTP utilisent leur propre historique. Définissez `instructions` et `ephemeral` dans l’appel à `handle` côté serveur. Le corps de la requête client ne peut pas les définir.
 
 ## Choisir un évaluateur distinct
 

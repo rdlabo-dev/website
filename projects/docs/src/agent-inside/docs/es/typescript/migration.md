@@ -1,6 +1,6 @@
 ---
 title: "Actualizar de 0.2 a 0.3"
-sourceRevision: 669dc9e673472746b9ff4c0e691ddd6ae9d04fbe238ced21c4d1f6330d43231c
+sourceRevision: e3381358381b7bff677d51ba29f2d77cf8086a01538b33931ce351d116588e07
 ---
 
 [Resuelve las escrituras pendientes y cambia el almacenamiento de forma segura](../concepts/recovery.md#switch-traffic-safely) antes de dejar la versión 0.2.
@@ -9,7 +9,7 @@ sourceRevision: 669dc9e673472746b9ff4c0e691ddd6ae9d04fbe238ced21c4d1f6330d43231c
 
 Actualiza el [SDK de Core](README.md) junto con los [paquetes de MCP o autenticación](mcp.md). Los SDK publicados incluyen el entorno de ejecución de Rust.
 
-Quita `kind: ToolKind.Read` de las lecturas. Proporciona `outputSchema` para el resultado público. Sustituye `agent.startThread()` por `agent.thread()`. Deja que TypeScript infiera el mapa de herramientas para comprobar argumentos de acciones y almacenamiento necesario. En NestJS monta el [controlador HTTP](../../BUILD.md#app-http-endpoint) en la ruta autenticada existente.
+Quita `kind: ToolKind.Read` de las lecturas. Proporciona `outputSchema` para el resultado público. Sustituye `agent.startThread()` por `agent.thread()`. Deja que TypeScript infiera el mapa de herramientas para comprobar argumentos de acciones y almacenamiento necesario. En NestJS monta el [controlador HTTP](../guides/http.md) en la ruta autenticada existente.
 
 Define `enabled` explícitamente para MCP. Vuelve a comprobar permisos en el servicio de negocio. Retira los endpoints antiguos de tokens y revoca permisos y tokens obsoletos antes de cambiar de emisor. Exige una autorización nueva para el recurso nuevo.
 

@@ -1,9 +1,11 @@
 ---
-title: "モデルに接続する"
-sourceRevision: e3abd15dfa5835c130b61f0a5814310a2c60a6df904a7294f0612e28223d243f
+title: "モデルと構造化出力"
+sourceRevision: 389830caf3dd45e5fc608fc88312c5e487d3ea7bdad7d540a96313fd289e5a53
 ---
 
-まずはモデルを 1 つ使います。既定では同じモデルが呼び出し案もレビューします。ツールを使う場合は関数呼び出しに対応するモデルを選んでください。例ではサーバー環境の `OPENAI_API_KEY` を使い、有料リクエストを送信します。インストール方法とエージェントに追加できる検索処理は[はじめに](README.md#ask-in-chat)を参照してください。
+既定ではモデルが呼び出し案のレビューも行います。ツールには関数呼び出しに対応したモデルを選んでください。この例ではサーバーで `OPENAI_API_KEY` を使います。`run` を呼ぶとモデルの利用料金が発生します。
+
+`python -m pip install agent-inside==0.3.0 openai`
 
 ```python
 import asyncio
@@ -14,7 +16,8 @@ from agent_inside.providers import create_openai
 async def main():
     async with AsyncOpenAI() as client:
         openai = create_openai(client)
-        agent = Agent(openai("gpt-4.1"))
+        model = openai("gpt-4.1")
+        agent = Agent(model)
         reply = await agent.run('Translate "dinner" into Japanese.')
         if reply.finish_reason == "completed":
             print(reply.text)
@@ -22,7 +25,7 @@ async def main():
 asyncio.run(main())
 ```
 
-以下のコードは上の質問を置き換えるものです。呼び出しは非同期クライアントのブロック内で行ってください。`thread.run` でも同じオプションを使えます。
+[エージェント](agent.md)の実行とスレッドの実行には同じオプションを指定できます。クライアントを開いた状態で非同期ハンドラーを使います。
 
 ## 画像を送信する
 
@@ -93,10 +96,10 @@ await agent.run("How many seats?", context=context, ephemeral={"venue": "West"})
 | 目的 | 渡すもの |
 | --- | --- |
 | 信頼できるルールをモデルに伝える | `instructions`。例は `"Quote in JPY"` |
-| 今回のリクエスト用にデータを共有する | `ephemeral`。上記の店舗情報など |
+| 今回のリクエスト用にデータを共有する | `ephemeral`。現在の店舗情報など |
 | `agent.run()` に独自の会話履歴を渡す | `prior`。`[["Dinner?", "How many guests?"]]` のような順序付きのペア |
 
-この 3 つの入力には、シリアライズ後の合計で 16 KiB の上限があります。生成とレビューの両方から参照できます。ストレージはこれらのフィールドを履歴にコピーしませんが、回答や提案に同じ情報が含まれることがあります。スレッドと HTTP はそれぞれ独自の履歴を使います。`instructions` と `ephemeral` はサーバー側の `handle` 呼び出しで設定します。クライアントのリクエストボディからは設定できません。
+`instructions` を含む指示はシリアライズ後に 64 KiB 以内に収めます。画面データと過去の会話は合わせて 16 KiB が上限です。ツール定義を含むモデルリクエスト全体も、ファイル添付前の時点で 64 KiB 以内に収める必要があります。生成とレビューの両方からこれらの情報を参照できます。ストレージはフィールドを履歴にコピーしませんが、回答や提案に同じ情報が含まれることがあります。スレッドと HTTP はそれぞれ独自の履歴を使います。`instructions` と `ephemeral` はサーバー側の `handle` 呼び出しで設定します。クライアントのリクエストボディからは設定できません。
 
 ## 別のレビュアーを選ぶ
 

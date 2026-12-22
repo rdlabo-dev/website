@@ -297,10 +297,23 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     packageName: '@agent-inside/core',
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
     sourceLinkAliases: {
+      'api/README.md': '/projects/agent-inside/reference/current/typescript',
+      'api/python.md': '/projects/agent-inside/reference/current/python',
+      'api/@agent-inside.core.md#tool':
+        '/projects/agent-inside/reference/current/typescript/core#tool',
+      'api/@agent-inside.core.md#createagent':
+        '/projects/agent-inside/reference/current/typescript/core#createagent',
+      'api/@agent-inside.mcp.md#createmcpserver':
+        '/projects/agent-inside/reference/current/typescript/mcp#createmcpserver',
+      'api/python.md#agent': '/projects/agent-inside/reference/current/python#agent',
+      'api/python.md#create_mcp_server':
+        '/projects/agent-inside/reference/current/python#create_mcp_server',
+      'api/python.md#tool': '/projects/agent-inside/reference/current/python#tool',
       '../playground': 'https://docs.rdlabo.dev/projects/agent-inside/playground/',
-      '../test': 'https://github.com/rdlabo-dev/agent-inside/tree/v0.3.0/test',
+      '../test':
+        'https://github.com/rdlabo-dev/agent-inside/tree/0fc470bd2b40313fb5f2b635d8e99c5eda21f164/test',
     },
-    englishDocsRef: 'ebfb81c2c184d6c143baa2ba3ef87d4a7d599779',
+    englishDocsRef: '0fc470bd2b40313fb5f2b635d8e99c5eda21f164',
     entryGuideSlugs: ['typescript', 'python', 'approval'],
     category: 'developer-tools',
     icon: 'server',
@@ -333,14 +346,38 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       page('Python', 'Python', 'python', 'python/README.md', 'Guides', 'ガイド', {
         updatedAt: agentInsideUpdatedAt,
       }),
-      page('Tools', 'ツール', 'tools', 'concepts/tools.md', 'Guides', 'ガイド', {
+      page('Motivation', '開発の背景', 'motivation', 'concepts/motivation.md', 'Guides', 'ガイド', {
         updatedAt: agentInsideUpdatedAt,
       }),
       page(
-        'Agent loop',
-        'エージェントループ',
+        'Agent Harness',
+        'Agent Harness',
         'agent-loop',
         'concepts/agent-loop.md',
+        'Guides',
+        'ガイド',
+        { updatedAt: agentInsideUpdatedAt },
+      ),
+      page('Standards', '標準規格', 'standards', 'concepts/standards.md', 'Guides', 'ガイド', {
+        updatedAt: agentInsideUpdatedAt,
+      }),
+      page(
+        'Benchmarks',
+        'ベンチマーク',
+        'benchmarks',
+        'concepts/benchmarks.md',
+        'Guides',
+        'ガイド',
+        { updatedAt: agentInsideUpdatedAt },
+      ),
+      page('HTTP', 'HTTP', 'http', 'guides/http.md', 'Guides', 'ガイド', {
+        updatedAt: agentInsideUpdatedAt,
+      }),
+      page(
+        'MCP authorization',
+        'MCP の認可',
+        'authorization',
+        'guides/authorization.md',
         'Guides',
         'ガイド',
         { updatedAt: agentInsideUpdatedAt },
@@ -351,6 +388,15 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       page('Recovery', '復旧', 'recovery', 'concepts/recovery.md', 'Guides', 'ガイド', {
         updatedAt: agentInsideUpdatedAt,
       }),
+      page(
+        'TypeScript Agent',
+        'TypeScript Agent',
+        'typescript-agent',
+        'typescript/agent.md',
+        'TypeScript',
+        'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
+      ),
       page(
         'TypeScript Models',
         'TypeScript モデル',
@@ -387,6 +433,9 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'TypeScript',
         { updatedAt: agentInsideUpdatedAt },
       ),
+      page('Python Agent', 'Python Agent', 'python-agent', 'python/agent.md', 'Python', 'Python', {
+        updatedAt: agentInsideUpdatedAt,
+      }),
       page(
         'Python Models',
         'Python モデル',

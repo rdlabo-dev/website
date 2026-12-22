@@ -1,6 +1,6 @@
 ---
 title: "Passer de la version 0.2 à la version 0.3"
-sourceRevision: 669dc9e673472746b9ff4c0e691ddd6ae9d04fbe238ced21c4d1f6330d43231c
+sourceRevision: e3381358381b7bff677d51ba29f2d77cf8086a01538b33931ce351d116588e07
 ---
 
 Avant de quitter la version 0.2, [résolvez les écritures en attente et changez de stockage en toute sécurité](../concepts/recovery.md#switch-traffic-safely).
@@ -9,7 +9,7 @@ Avant de quitter la version 0.2, [résolvez les écritures en attente et changez
 
 Mettez à niveau ensemble le [SDK principal](README.md) et les [paquets MCP ou d’authentification](mcp.md) utilisés. Les SDK publiés incluent le moteur Rust.
 
-Retirez `kind: ToolKind.Read` des lectures. Fournissez `outputSchema` pour le résultat public. Remplacez `agent.startThread()` par `agent.thread()`. Laissez TypeScript déduire le type de la table des outils pour vérifier les arguments des actions et le stockage requis. Avec NestJS, montez le [gestionnaire HTTP](../../BUILD.md#app-http-endpoint) dans votre route authentifiée existante.
+Retirez `kind: ToolKind.Read` des lectures. Fournissez `outputSchema` pour le résultat public. Remplacez `agent.startThread()` par `agent.thread()`. Laissez TypeScript déduire le type de la table des outils pour vérifier les arguments des actions et le stockage requis. Avec NestJS, montez le [gestionnaire HTTP](../guides/http.md) dans votre route authentifiée existante.
 
 Définissez explicitement `enabled` pour MCP. Revérifiez les droits dans le service métier. Avant de changer d’émetteur, retirez les anciens points de terminaison de jetons et révoquez les droits et jetons obsolètes. Exigez une nouvelle autorisation pour la nouvelle ressource.
 

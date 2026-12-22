@@ -1,15 +1,13 @@
 ---
-title: "Prévisualiser, approuver et récupérer des modifications"
-sourceRevision: 37cec7b7d1da604bf0c13593e5463ab33578e3c68cf1822a017158415aae8661
+title: "Approbation et reprise"
+sourceRevision: 141c66126dc550d712b9e6d04d1ea0dd2951fe37e6a3bb4217d5f371b9d5fd55
 ---
 
-Partez d’un [formulaire modifiable](#draft-a-change-in-an-existing-form) ou d’une [demande dans le chat](#from-a-question-to-a-confirmed-change). Les deux nécessitent [un stockage à portée limitée et un service qui conserve les reçus](../concepts/approval.md#what-the-host-guarantees). Les exemples ci-dessous sont extraits de gestionnaires asynchrones. Votre application fournit le formulaire, le contexte authentifié et le stockage.
+Un [formulaire modifiable](#draft-a-change-in-an-existing-form) et une [demande dans le chat](#from-a-question-to-a-confirmed-change) nécessitent tous deux [un stockage à portée limitée et un service qui conserve les reçus](../concepts/approval.md#what-the-host-guarantees). Les exemples ci-dessous sont extraits de gestionnaires asynchrones. L’application fournit le formulaire, le contexte authentifié et le stockage.
 
 ## Préparer une modification dans un formulaire existant
 
-Un client demande deux places de plus pour une réservation de deux personnes. Donnez au modèle le nombre affiché et réutilisez le schéma d’entrée de l’action pour la réponse. L’agent qui prépare le brouillon n’a aucun outil. Le gestionnaire du formulaire, distinct et sans modèle, ne peut pas relancer la génération en enregistrant une modification. Affichez dans le formulaire le brouillon validé pour quatre personnes. Le client modifie ce nombre à trois et choisit **Vérifier**.
-
-Ne réutilisez un schéma d’entrée que si la validation conserve les valeurs modifiables. Si le schéma transforme une entrée, par exemple en ajoutant l’hôte au nombre de convives, utilisez un schéma de formulaire distinct sans transformation pour le brouillon. Appliquez la transformation une seule fois, à la proposition des valeurs modifiées.
+Un agent sans accès aux outils prépare un brouillon dans un formulaire modifiable. Un autre agent, sans modèle, soumet à approbation les valeurs modifiées par le client. Ne réutilisez le schéma d’entrée de l’action que si la validation conserve ces valeurs. Sinon, utilisez un schéma de formulaire sans transformation et appliquez les transformations une seule fois, à la proposition de la modification.
 
 ```python
 from agent_inside import Agent
@@ -29,17 +27,13 @@ async def review(form, context):
     return await actions.run({"name": "update", "args": form.values()}, context=context)
 ```
 
-Placez `test` sur le chemin des modules. Appelez `await fill_draft(model, form)` pour remplir le formulaire et `offer = await review(form, context)` lors du choix de **Vérifier**. Exécuter une action par son nom démarre un nouveau fil. Rouvrez-le avec l’identifiant renvoyé pour restaurer ou reprendre l’offre. Affichez l’aperçu pour trois personnes avec le nouveau prix. L’approbation n’appelle aucun modèle. Ne reprenez qu’après une décision explicite sur cet aperçu.
+Placez `test` sur le chemin des modules. Appelez `await fill_draft(model, form)` pour remplir le formulaire et `offer = await review(form, context)` lors du choix de **Vérifier**. Rouvrez le fil renvoyé pour reprendre ou restaurer l’offre. Affichez l’aperçu complet et attendez une décision explicite.
 
-[Exécutez l’exemple de formulaire](../../test/direct.py) avec `./check.sh`. Il restaure l’offre et vérifie que l’approbation enregistre trois personnes une seule fois.
+[Exécutez l’exemple de formulaire](../../test/direct.py) avec `npm test`. Il restaure l’offre modifiée et vérifie que l’approbation enregistre la modification une seule fois.
 
 ## Modifier une offre et actualiser l’écran
 
-Le formulaire peut rester modifiable pendant le chargement du stockage. Une action directe capture ses arguments lorsque le SDK commence à traiter l’appel. Attendez la fin de l’appel ou planifiez la coroutine avant de continuer. Utilisez un contexte autorisé à jour pour chaque opération.
-
-Si l’utilisateur choisit explicitement d’abandonner l’offre pour la modifier, refusez d’abord cette offre. Un nouveau message dans le chat ne suffit pas à établir son intention. Gardez l’offre initiale en attente jusqu’à sa décision.
-
-Pour **Abandonner et vérifier les modifications**, utilisez l’identifiant de l’offre initiale. Un fil sans modèle prend en charge `resume` et `restore`. Ne soumettez les valeurs modifiées via l’agent qu’une fois le refus confirmé.
+Pour abandonner une offre et vérifier les modifications, refusez d’abord l’action portant l’identifiant affiché. Un message dans le chat laisse à lui seul l’offre en attente. Utilisez un contexte à jour pour chaque opération. Le SDK capture les arguments modifiés au début du traitement. Avant de poursuivre les modifications, attendez la fin de la coroutine ou planifiez son exécution.
 
 ```python
 if offer.interrupt and offer.thread_id:
@@ -54,7 +48,7 @@ if offer.interrupt and offer.thread_id:
 
 Utilisez `preview` pour la confirmation seule. Choisissez `preview_in_chat` si le modèle peut voir une estimation en lecture seule. Les deux renvoient une valeur privée `revision` que le service vérifie à la validation de la transaction.
 
-Affichez d’abord le devis. Passez la réponse réelle du client dans `guest_message`. Ne générez jamais son consentement à sa place. Enregistrez l’identifiant du fil dans la session autorisée. Pour rouvrir le fil après redémarrage, utilisez cet identifiant et une nouvelle valeur `context`. L’application fournit `model`, `storage` et l’interface de confirmation.
+Affichez le devis et passez la réponse réelle du client dans `guest_message`. Enregistrez l’identifiant du fil dans la session autorisée et reconstruisez `context` à la réouverture. L’application fournit `model`, `storage` et l’interface de confirmation.
 
 Utilisez un gestionnaire de contexte asynchrone qui fournit une ligne avec `load` et `save`. Chaque sauvegarde doit être validée avant de rendre la main.
 

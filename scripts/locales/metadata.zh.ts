@@ -1,7 +1,13 @@
 /** Simplified Chinese translations keyed by the exact English manifest text. */
 export const METADATA_ZH: Readonly<Record<string, string>> = {
+  'Python Agent': 'Python Agent',
+  'TypeScript Agent': 'TypeScript Agent',
+  'Agent Harness': 'Agent Harness',
+  'MCP authorization': 'MCP 授权',
+  Benchmarks: '基准测试',
+  Standards: '标准',
+  Motivation: '设计动机',
   Tools: '工具',
-  'Agent loop': '智能体循环',
   Approval: '审批',
   Recovery: '恢复',
   'TypeScript Models': 'TypeScript 模型',

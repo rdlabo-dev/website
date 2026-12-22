@@ -1,9 +1,11 @@
 ---
-title: "Connecter un modèle"
-sourceRevision: e3abd15dfa5835c130b61f0a5814310a2c60a6df904a7294f0612e28223d243f
+title: "Modèles et sorties structurées"
+sourceRevision: 389830caf3dd45e5fc608fc88312c5e487d3ea7bdad7d540a96313fd289e5a53
 ---
 
-Commencez avec un seul modèle. Par défaut, il évalue aussi les appels proposés. Pour les outils, choisissez un modèle prenant en charge les appels de fonctions. Les exemples utilisent `OPENAI_API_KEY` de l’environnement du serveur et envoient une requête payante. Consultez [Premiers pas](README.md#ask-in-chat) pour l’installation et une recherche à ajouter à l’agent.
+Par défaut, le modèle évalue aussi les appels proposés. Choisissez un modèle prenant en charge les appels de fonctions pour les outils. Cet exemple utilise `OPENAI_API_KEY` sur le serveur. L’appel à `run` entraîne des frais d’utilisation du modèle.
+
+`python -m pip install agent-inside==0.3.0 openai`
 
 ```python
 import asyncio
@@ -14,7 +16,8 @@ from agent_inside.providers import create_openai
 async def main():
     async with AsyncOpenAI() as client:
         openai = create_openai(client)
-        agent = Agent(openai("gpt-4.1"))
+        model = openai("gpt-4.1")
+        agent = Agent(model)
         reply = await agent.run('Translate "dinner" into Japanese.')
         if reply.finish_reason == "completed":
             print(reply.text)
@@ -22,7 +25,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Les extraits suivants remplacent la question ci-dessus. Gardez les appels dans le bloc du client asynchrone. Vous pouvez utiliser `thread.run` avec les mêmes options.
+Les exécutions de l’[agent](agent.md) et du fil acceptent les mêmes options. Utilisez un gestionnaire asynchrone avec un client ouvert.
 
 ## Envoyer une image
 
@@ -93,10 +96,10 @@ await agent.run("How many seats?", context=context, ephemeral={"venue": "West"})
 | Objectif | Données à fournir |
 | --- | --- |
 | Donner des règles fiables au modèle | `instructions`, par exemple `"Quote in JPY"` |
-| Partager des données pour cette requête | `ephemeral`, par exemple l’établissement ci-dessus |
+| Partager des données pour cette requête | `ephemeral`, par exemple l’établissement actuel |
 | Fournir votre propre conversation à `agent.run()` | `prior`, des paires ordonnées comme `[["Dinner?", "How many guests?"]]` |
 
-Ces trois entrées partagent une limite de 16 Kio après sérialisation. La génération et l’évaluation y ont accès. Le stockage ne copie pas ces champs dans l’historique, mais les réponses et propositions peuvent les reprendre. Les fils et HTTP utilisent leur propre historique. Définissez `instructions` et `ephemeral` dans l’appel à `handle` côté serveur. Le corps de la requête client ne peut pas les définir.
+Les consignes sérialisées, y compris `instructions`, sont limitées à 64 Kio. Les données de l’écran et la conversation antérieure sont limitées ensemble à 16 Kio. La requête complète au modèle, définitions des outils comprises, doit aussi tenir dans 64 Kio avant l’ajout des pièces jointes. La génération et l’évaluation ont accès à ces données. Le stockage ne copie pas les champs dans l’historique, mais les réponses et les propositions peuvent les reprendre. Les fils et HTTP utilisent leur propre historique. Définissez `instructions` et `ephemeral` dans l’appel à `handle` côté serveur. Le corps de la requête client ne peut pas les définir.
 
 ## Choisir un évaluateur distinct
 

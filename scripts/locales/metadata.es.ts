@@ -1,7 +1,13 @@
 /** Spanish translations keyed by the exact English manifest text. */
 export const METADATA_ES: Readonly<Record<string, string>> = {
+  'Python Agent': 'Python Agent',
+  'TypeScript Agent': 'TypeScript Agent',
+  'Agent Harness': 'Agent Harness',
+  'MCP authorization': 'Autorización de MCP',
+  Benchmarks: 'Pruebas de rendimiento',
+  Standards: 'Estándares',
+  Motivation: 'Motivación',
   Tools: 'Herramientas',
-  'Agent loop': 'Bucle del agente',
   Approval: 'Aprobación',
   Recovery: 'Recuperación',
   'TypeScript Models': 'TypeScript Modelos',

@@ -1,15 +1,13 @@
 ---
-title: "Revisar, aprobar y recuperar cambios"
-sourceRevision: 37cec7b7d1da604bf0c13593e5463ab33578e3c68cf1822a017158415aae8661
+title: "Aprobación y recuperación"
+sourceRevision: 141c66126dc550d712b9e6d04d1ea0dd2951fe37e6a3bb4217d5f371b9d5fd55
 ---
 
-Empieza con un [formulario editable](#draft-a-change-in-an-existing-form) o una [solicitud de chat](#from-a-question-to-a-confirmed-change). Ambos requieren [almacenamiento de ámbito limitado y un servicio que guarde comprobantes](../concepts/approval.md#what-the-host-guarantees). Los ejemplos siguientes son fragmentos de controladores asíncronos. Tu aplicación aporta formulario, contexto autenticado y almacenamiento.
+Tanto un [formulario editable](#draft-a-change-in-an-existing-form) como una [solicitud de chat](#from-a-question-to-a-confirmed-change) requieren [almacenamiento de ámbito limitado y un servicio que registre comprobantes](../concepts/approval.md#what-the-host-guarantees). Los siguientes ejemplos son fragmentos de controladores asíncronos. Tu aplicación proporciona el formulario, el contexto autenticado y el almacenamiento.
 
 ## Preparar un cambio en un formulario existente
 
-Un cliente pide añadir dos plazas a una reserva para dos. Proporciona al modelo la cantidad visible y reutiliza el esquema de entrada de la acción para la respuesta. El agente de borradores no tiene herramientas. El controlador independiente del formulario no tiene modelo, así que guardar una edición no puede iniciar otra generación. Muestra el borrador validado para cuatro en el formulario. El cliente lo cambia a tres y elige **Revisar**.
-
-Reutiliza un esquema de entrada solo si la validación conserva los valores editables. Si transforma la entrada, por ejemplo sumando el anfitrión a los invitados, usa un esquema de formulario simple aparte para el borrador. Aplica la transformación una sola vez al proponer la entrada editada.
+Un agente de borradores rellena un formulario editable sin acceso a herramientas. Otro agente sin modelo propone los valores editados por el cliente para su aprobación. Reutiliza el esquema de entrada de la acción solo si la validación conserva esos valores. En caso contrario usa un esquema de formulario sencillo y aplica las transformaciones una vez al proponer el cambio.
 
 ```python
 from agent_inside import Agent
@@ -29,17 +27,13 @@ async def review(form, context):
     return await actions.run({"name": "update", "args": form.values()}, context=context)
 ```
 
-Incluye `test` en la ruta de módulos. Llama a `await fill_draft(model, form)` para rellenar el formulario y a `offer = await review(form, context)` al pulsar **Revisar**. Ejecutar una acción por nombre inicia otro hilo. Ábrelo de nuevo con el ID devuelto para recuperar o reanudar la oferta. Muestra la vista previa para tres personas y el precio nuevo. Durante la aprobación no se ejecuta ningún modelo. Reanuda solo tras una decisión explícita sobre esa vista previa.
+Incluye `test` en la ruta de módulos. Llama a `await fill_draft(model, form)` para rellenar el formulario y a `offer = await review(form, context)` al pulsar **Revisar**. Vuelve a abrir el hilo devuelto para reanudar o restaurar la oferta. Muestra la vista previa completa y espera una decisión explícita.
 
-[Ejecuta el ejemplo de formulario](../../test/direct.py) con `./check.sh`. Recupera la oferta y verifica que la aprobación guarde tres comensales exactamente una vez.
+[Ejecuta el ejemplo de formulario](../../test/direct.py) con `npm test`. Recupera la oferta editada y verifica que la aprobación guarde el cambio exactamente una vez.
 
 ## Editar una oferta y actualizar la pantalla
 
-La aplicación puede mantener el formulario editable mientras carga el almacén. Una acción directa captura sus argumentos cuando el SDK empieza a procesar la llamada. Espera la llamada o programa la corrutina antes de continuar. Usa contexto autorizado actualizado en cada operación.
-
-Si el usuario elige explícitamente descartar la oferta actual y editarla, recházala primero. Un nuevo mensaje de chat por sí solo es ambiguo. Mantén la oferta original pendiente hasta que el usuario decida.
-
-En **Descartar y revisar cambios**, usa el ID de oferta original. Un hilo sin modelo admite `resume` y `restore`. Envía los valores editados mediante el agente solo tras rechazar la oferta correctamente.
+Para descartar una oferta y revisar los cambios, rechaza primero el ID de acción mostrado. Un mensaje de chat por sí solo deja la oferta pendiente. Usa contexto actualizado en cada operación. El SDK captura los argumentos editados al empezar el procesamiento. Espera a que termine la corrutina o programa su ejecución antes de seguir editando.
 
 ```python
 if offer.interrupt and offer.thread_id:
@@ -54,7 +48,7 @@ if offer.interrupt and offer.thread_id:
 
 Usa `preview` solo para confirmar. Elige `preview_in_chat` cuando el modelo pueda ver una estimación de solo lectura. Ambas opciones devuelven un `revision` privado que el servicio comprueba al confirmar la transacción.
 
-Muestra primero el presupuesto. Pasa la respuesta real como `guest_message`. Nunca generes consentimiento en nombre del cliente. Guarda el ID del hilo en la sesión autorizada. Para volver a abrirlo tras reiniciar usa el ID guardado y un `context` actualizado. Tu aplicación aporta `model`, `storage` y la interfaz de confirmación.
+Muestra el presupuesto y pasa la respuesta real del cliente como `guest_message`. Guarda el ID del hilo en la sesión autorizada y reconstruye `context` al volver a abrirlo. La aplicación proporciona `model`, `storage` y la interfaz de confirmación.
 
 Usa un gestor de contexto asíncrono que entregue una fila con `load` y `save`. Cada guardado debe confirmar la transacción antes de volver.
 

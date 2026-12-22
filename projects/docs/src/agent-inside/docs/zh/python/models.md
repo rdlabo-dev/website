@@ -1,9 +1,11 @@
 ---
-title: "连接模型"
-sourceRevision: e3abd15dfa5835c130b61f0a5814310a2c60a6df904a7294f0612e28223d243f
+title: "模型与结构化输出"
+sourceRevision: 389830caf3dd45e5fc608fc88312c5e487d3ea7bdad7d540a96313fd289e5a53
 ---
 
-先使用一个模型。默认情况下，它也会审核提议的调用。使用工具时，请选择支持函数调用的模型。示例从服务器环境读取 `OPENAI_API_KEY`，并发出付费请求。安装方法和可添加到智能体的查询示例请参见[快速入门](README.md#ask-in-chat)。
+默认情况下，模型还会审核提议的调用。使用工具时请选择支持函数调用的模型。此示例使用服务器上的 `OPENAI_API_KEY`。调用 `run` 会产生模型使用费用。
+
+`python -m pip install agent-inside==0.3.0 openai`
 
 ```python
 import asyncio
@@ -14,7 +16,8 @@ from agent_inside.providers import create_openai
 async def main():
     async with AsyncOpenAI() as client:
         openai = create_openai(client)
-        agent = Agent(openai("gpt-4.1"))
+        model = openai("gpt-4.1")
+        agent = Agent(model)
         reply = await agent.run('Translate "dinner" into Japanese.')
         if reply.finish_reason == "completed":
             print(reply.text)
@@ -22,7 +25,7 @@ async def main():
 asyncio.run(main())
 ```
 
-以下代码片段用于替换上面的提问。请在异步客户端上下文管理器的代码块内调用。也可以向 `thread.run` 传入相同的选项。
+运行[智能体](agent.md)和线程时可以传入相同的选项。请使用异步处理程序，并保持客户端处于打开状态。
 
 ## 发送图片
 
@@ -93,10 +96,10 @@ await agent.run("How many seats?", context=context, ephemeral={"venue": "West"})
 | 需求 | 提供的参数 |
 | --- | --- |
 | 向模型提供可信规则 | `instructions`，例如 `"Quote in JPY"` |
-| 共享本次请求的数据 | `ephemeral`，例如上面的场所信息 |
+| 共享本次请求的数据 | `ephemeral`，例如当前场所的信息 |
 | 向 `agent.run()` 传入已有对话 | `prior`，按顺序排列的问答对，例如 `[["Dinner?", "How many guests?"]]` |
 
-这三项输入序列化后合计不能超过 16 KiB。生成和审核环节都能看到这些内容。存储不会将这些字段复制到历史记录中，但回复和提案可能会重复其中的内容。线程和 HTTP 使用各自的历史记录。在服务器调用 `handle` 时设置 `instructions` 和 `ephemeral`。客户端无法通过请求体设置它们。
+包括 `instructions` 在内的指导信息序列化后不能超过 64 KiB。界面数据和之前的对话合计不能超过 16 KiB。添加附件之前，包含工具定义的完整模型请求也不能超过 64 KiB。生成和审核环节都能看到这些内容。存储不会将这些字段复制到历史记录中，但回复和提案可能会重复其中的内容。线程和 HTTP 使用各自的历史记录。在服务器调用 `handle` 时设置 `instructions` 和 `ephemeral`。客户端无法通过请求体设置它们。
 
 ## 选择独立的审核模型
 

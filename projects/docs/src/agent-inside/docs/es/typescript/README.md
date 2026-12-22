@@ -1,89 +1,55 @@
 ---
-title: "Primeros pasos con TypeScript"
-sourceRevision: 82e9d7eff84a7d95eed5853b49358d66f63c56bfe96dbc89b355ccdd56caa86c
+title: "Herramienta · TypeScript"
+sourceRevision: dfede8deb89e8df7b33c924b59ef408f2a2bdec688e10345620b8ad766a7f4a5
 ---
 
-Calcula el precio de una cena para cuatro. Después reutiliza `total` en el chat o por MCP.
-
-## Integrar tu propia función
-
-Con Node.js 24 instala el paquete principal y Zod para este ejemplo. Guarda el código como `lookup.mjs` y ejecuta `node lookup.mjs`.
+Invoca una herramienta de lectura directamente, deja que la invoque un [agente](agent.md) o exponla por [MCP](mcp.md). Este ejemplo se ejecuta en Node.js 24 con Zod.
 
 ```sh
 npm install @agent-inside/core@0.3.0 zod@^4.5.4
 ```
 
+## Lectura
+
+Guarda este código como `lookup.mjs` y ejecuta `node lookup.mjs`. No necesitas modelo ni credenciales.
+
+<!-- quickstart -->
+
 ```js
 import { tool } from '@agent-inside/core'
 import { z } from 'zod'
 
-const price = guests => guests * 5000
-const total = tool({
-  description: 'Dinner price in yen',
+const tables = tool({
+  enabled: true,
+  description: 'Find tables tonight',
   inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.int(),
-  execute: ({ guests }) => price(guests),
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
 })
-console.log(await total({ guests: 4 }))
+const times = await tables({ guests: 4 })
+console.log(times.join(', ')) // 19:00, 20:00
 ```
 
-Imprime **20000**. Tu aplicación puede invocar esta [herramienta de lectura](../concepts/tools.md) sin modelo.
+## Contexto y permisos
 
-## Preguntar en el chat
+Define `enabled` explícitamente para MCP. Reserva `enabled: true` para datos públicos. Para una herramienta privada `booking` usa `enabled: (ctx: Context) => ctx.allowed` y pasa por separado el contexto del solicitante autenticado.
 
-[Prueba el chat en el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) con el modelo simulado. No necesitas clave de API.
-
-Para usar un modelo de pago con tu consulta, define `OPENAI_API_KEY` en el servidor y añade este ejemplo al final del archivo de consulta.
-
-`npm install @ai-sdk/openai@4`
-
-```js
-import { createAgent } from '@agent-inside/core'
-import { openai } from '@ai-sdk/openai'
-
-const agent = createAgent({ model: openai('gpt-4.1'), tools: { total } })
-const reply = await agent.run('What would dinner for four cost in yen?')
-if (reply.finishReason !== 'completed') throw new Error(reply.finishReason)
-console.log(reply.text)
+```ts
+await booking({}, { context })
 ```
 
-Vuelve a ejecutar el archivo. La respuesta debería indicar 20.000 ¥. El modelo elige la redacción. Para preguntas posteriores empieza con `const thread = agent.thread()` y usa `await thread.run(question)` en cada turno. Consulta [cómo funciona el bucle del agente](../concepts/agent-loop.md). [Usa almacenamiento compartido](../concepts/agent-loop.md#choose-a-conversation-lifetime) para volver a abrir un hilo entre solicitudes.
+Deriva el contexto de la solicitud autenticada. Limita sus clientes de servicios a operaciones autorizadas y vuelve a verificar el acceso al ejecutar. Consulta el [ejemplo de reserva privada](../../test/tools.ts).
 
-## Exponer la misma consulta por MCP
+## Esquemas
 
-Empieza con la [consulta original](#wrap-your-own-function) y omite el bloque de chat para que cargar el servidor nunca inicie llamadas de pago al modelo. Para este precio público añade `enabled: true` dentro de `tool({ ... })`. Las herramientas privadas requieren verificar permisos del solicitante autenticado. Añade la configuración del servidor al final del archivo de consulta.
+`inputSchema` valida el objeto de argumentos. `outputSchema` define el resultado público. Excluye los campos privados antes de devolver los datos.
 
-`npm install @agent-inside/mcp@0.3.0`
+Las llamadas directas admiten validadores asíncronos de [Standard Schema V1](https://standardschema.dev/). Las herramientas del modelo, las respuestas estructuradas y MCP también requieren Standard JSON Schema V1. `agent.handle` y `agent.run` usan los mismos esquemas. Consulta [HTTP con ArkType](../../test/standard.mjs).
 
-```js
-import { createMcpServer } from '@agent-inside/mcp'
+Los objetos Zod mantienen la comprobación estricta de claves. Configura otros validadores para rechazar campos no declarados cuando sea necesario. Las entradas del modelo usan draft-07. Los resultados y MCP usan draft-2020-12. Usa transformaciones deterministas con un esquema de salida representable para poder revalidar la entrada al aprobar.
 
-const server = createMcpServer({ name: 'dinner', version: '1', tools: { total } })
-```
+## Acciones
 
-Monta `server.handle` como controlador Fetch. [Autentica las solicitudes](mcp.md) antes de ofrecer el endpoint. Un cliente MCP puede llamar a `total` con `{"guests": 4}` para obtener 20.000 ¥.
+Un cambio requiere aprobación humana. Usa `preview` solo para confirmar o `previewInChat` para compartir una estimación de solo lectura en el chat. Verifica la revisión aprobada al confirmar la transacción y proporciona `reconcile` para resolver escrituras inciertas por ID de acción.
 
-## Aprobar y recuperar un cambio
-
-Empieza con las [herramientas de reservas](../../test/booking.ts). [Muestra la vista previa del cambio, solicita aprobación y recupera una respuesta perdida](drafts.md#from-a-question-to-a-confirmed-change). Confirma las escrituras con el comprobante del servicio.
-
-## Usar tu servidor actual
-
-En una aplicación Hono en Workers monta el agente dentro de la ruta autenticada. Con el agente de chat anterior usa `app.post('/chat', c => agent.handle(c.req.raw))`. La condición de paquete `workerd` selecciona una importación Wasm estática. Si empaquetas manualmente activa esa condición e incluye el `.wasm` importado como módulo compilado.
-
-Envía JSON por POST. Solicita `text/event-stream` para eventos de progreso. El controlador usa las ponderaciones de `Accept`, elige JSON por defecto y devuelve 406 antes de ejecutar el agente si ningún formato es aceptable.
-
-## Reutilizar un esquema de TypeScript
-
-Las herramientas directas admiten validadores [Standard Schema V1](https://standardschema.dev/), incluso asíncronos. Para herramientas del modelo, respuestas estructuradas y MCP usa un esquema que también implemente Standard JSON Schema V1. Consulta el [ejemplo de ArkType](../../test/standard.mjs). El controlador HTTP requiere Zod 4.5.4 o posterior de la serie 4.x.
-
-Define los argumentos como objetos. Los objetos Zod mantienen la comprobación estricta de claves. Con otros validadores configura el esquema para rechazar campos no declarados cuando proceda. Las llamadas al modelo usan draft-07 para entradas. Los resultados de herramientas y MCP usan draft-2020-12. Usa transformaciones deterministas con un esquema de salida representable para poder revalidar la entrada original al aprobar.
-
-## Próximos pasos
-
-- [Preparar, editar y aprobar un cambio en un formulario existente](drafts.md)
-- [Conexiones de modelos, archivos y respuestas tipadas](models.md)
-- [Proteger MCP y aprobar cambios](mcp.md)
-- [Paginar resultados y entender los límites de conversación](../../BUILD.md#paging-and-conversation-limits)
-- [Ofrecer chat por HTTP](../../BUILD.md#app-http-endpoint)
-- [Diferencias con el SDK anterior](migration.md)
+[Aprobación y recuperación](drafts.md) · [Referencia de TypeScript](../api/@agent-inside.core.md#tool)

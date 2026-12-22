@@ -1,6 +1,6 @@
 ---
 title: "智能体 · Python"
-sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
+sourceRevision: 9af3eee2abfb423cb61120a8ebd9b3f35ed5aadae1b85e2a3f7367e932eb2379
 ---
 
 智能体让模型能够调用你的工具。在这里，模型从问题中提取用餐人数，`tables` 则提供可用时段。
@@ -84,7 +84,7 @@ follow_up = await thread.run("What about six?")
 
 | 调用 | 生命周期 |
 | --- | --- |
-| `agent.run` 只有读取操作 | 即使配置了存储也没有线程。要使用应用的历史记录，请将问答对作为 `prior` 传入。 |
+| `agent.run` 只有读取操作 | 即使配置了存储也没有线程。要使用应用的历史记录，请将问答对作为 `prior` 传入。将 `prior` 传给 `thread.run` 会返回 `thread_conflict`。 |
 | `thread.run` | 默认保存在内存中。配置存储后，可在以后重新打开对话。 |
 | `agent.run` 有可用的变更操作 | 每次调用都创建新线程，即使只是提问。 |
 
@@ -116,6 +116,6 @@ result = await thread.restore(context=context)
 
 ## async agent.handle()
 
-`await agent.handle(scope, receive, send, context=context)` 用于处理 ASGI 请求。使用同一个 [HTTP 端点](../guides/http.md)处理聊天、审批和恢复。
+`await agent.handle(scope, receive, send, context=context)` 用于处理 ASGI 请求。使用同一个 [HTTP 端点](../guides/http.md)处理聊天、审批和恢复。如果未配置模型，端点仍能继续处理或恢复已保存的变更操作。提问时会返回 `thread_conflict`（JSON 响应的 HTTP 状态码为 409）。
 
 [Python 参考](../reference/python.md#agent) · [上下文与历史记录](../guides/context.md) · [文件与带类型的回复](inputs.md)

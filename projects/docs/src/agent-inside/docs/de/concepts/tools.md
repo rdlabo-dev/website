@@ -1,6 +1,6 @@
 ---
 title: "Ein Tool, drei Einsatzmöglichkeiten"
-sourceRevision: cc43d89e036327c7aae1da3ae79051b815a5b7fc0d5ca6e2c657d82af52b2125
+sourceRevision: 7b0aa4b835e461d0209b7639b1442c9368242692cc293411001eb55a23c00829
 ---
 
 Ihr Buchungsdienst berücksichtigt bereits Öffnungszeiten, Gruppengröße und vorhandene Reservierungen. Wie können Chat und MCP dieselben Regeln nutzen?
@@ -26,6 +26,12 @@ flowchart TD
 | App | Ihr Code übergibt die Gästezahl aus einem Formular. | Wenn Ihr Code `tables` aufruft. |
 | In-App-Chat | Das Modell leitet `4` aus „Ein Tisch für vier?“ ab. | Wenn der [Agent Harness](agent-loop.md) den Aufrufvorschlag akzeptiert. |
 | MCP | Der Client sendet `{"guests": 4}`. | Wenn der Server einen autorisierten Tool-Aufruf erhält. |
+
+## Wie funktionieren Änderungen?
+
+Dieselbe Aktion `update` kann eine Buchung über ein Formular, den Chat oder MCP ändern. Ein direkter Aufruf führt die Änderung standardmäßig sofort aus. Nutzen Sie diese Variante, wenn Ihre App die Bestätigung bereits übernimmt.
+
+Für die [Freigabe im Thread](../guides/approval.md) übermitteln Sie einem Agenten einen Vorschlag oder stellen die Aktion über MCP bereit. Auch ein Formular kann `agent.run(proposal)` ohne Modell nutzen.
 
 ## Was bleibt in Ihrer App?
 

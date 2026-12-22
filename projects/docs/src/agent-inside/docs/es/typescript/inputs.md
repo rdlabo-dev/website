@@ -1,6 +1,6 @@
 ---
 title: "Entradas y salidas · TypeScript"
-sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
+sourceRevision: a84fd69d6980aa4d56b7d587f46220269b912a07f24b228456f509c447e05dc2
 ---
 
 Pasa `files` o `output` a `agent.run` o `thread.run` para un turno. Estos ejemplos usan un [agente configurado](agent.md).
@@ -10,7 +10,7 @@ Pasa `files` o `output` a `agent.run` o `thread.run` para un turno. Estos ejempl
 
 ## files
 
-Pasa uno o más archivos en orden. Cada entrada puede ser un `File`, un `Blob` con tipo especificado o `{ mediaType, data: Uint8Array, filename? }`. Aquí `photoBytes` contiene una imagen JPEG y `menuPdf` es un archivo PDF.
+Pasa uno o más archivos en orden. Cada entrada puede ser un `File`, un `Blob` con tipo especificado o `{ mediaType, data: Uint8Array, filename? }`. Si se indica `filename` o `File.name`, debe ser una cadena que no esté en blanco. Aquí `photoBytes` contiene una imagen JPEG y `menuPdf` es un archivo PDF.
 
 ```ts
 await agent.run('Which dish on the menu is in this photo?', {
@@ -28,7 +28,7 @@ La generación y la revisión reciben los archivos en cada inferencia de este tu
 
 Instala Zod para este ejemplo con `npm install zod@^4.5.4`.
 
-Usa `output` para definir la estructura de la respuesta final. El esquema de salida de una herramienta se aplica a los datos que devuelve el servicio. Para admitir más modelos, exige todos los campos y prohíbe campos adicionales.
+Usa un esquema de objeto para `output` para definir la estructura de la respuesta final. El SDK comprueba el tipo del esquema JSON antes de la generación. El esquema de salida de una herramienta se aplica a los datos que devuelve el servicio. Para admitir más modelos, exige todos los campos y prohíbe campos adicionales.
 
 ```ts
 import { z } from 'zod'

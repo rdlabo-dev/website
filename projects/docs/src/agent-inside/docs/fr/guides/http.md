@@ -1,6 +1,6 @@
 ---
-title: "HTTP"
-sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
+title: "Chat via HTTP"
+sourceRevision: 1d29d093f5a4c648c1846a2acbb6c91990e162ada15a698c81412e6a83a5e960
 ---
 
 Une seule route POST authentifiée traite les nouvelles questions, les questions de suivi, les décisions et les demandes de récupération d’une réponse perdue. Pour poursuivre une conversation sur plusieurs requêtes, configurez le stockage des fils en [TypeScript](../typescript/approval.md#thread-storage) ou en [Python](../python/approval.md#thread-storage).
@@ -14,6 +14,8 @@ Renvoyez une réponse Fetch depuis une route authentifiée. Avec Hono, par exemp
 ```ts
 app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context') }))
 ```
+
+Pour les réponses JSON, si la requête Fetch est annulée avant ou pendant la répartition, sa promesse peut être rejetée avec le motif du signal. Restaurez toute action en attente avant de réessayer une écriture.
 
 Sur Workers, la condition `workerd` du paquet sélectionne un import statique de Wasm. Si vous créez le bundle manuellement, activez cette condition et incluez le fichier `.wasm` importé comme module compilé.
 
@@ -114,7 +116,7 @@ data: {"finishReason":"completed","text":"19:00"}
 
 Une fois la diffusion commencée, le code reste 200. Lisez `finishReason` dans l’événement `result` pour détecter `thread_conflict` ou `limit`. En cas d’échec non intercepté lors de la répartition, le gestionnaire émet `error` avec `{"finishReason":"error"}` au lieu de `result`.
 
-Une déconnexion met fin à l’attente du client. Avec Fetch, une annulation avant l’envoi empêche l’écriture. Si l’exécution a déjà commencé, le serveur enregistre tout de même son reçu. [Restaurez toute écriture au résultat incertain](recovery.md) avant de proposer une autre modification.
+Une déconnexion met fin à l’attente du client. Avec Fetch et ASGI, une annulation avant l’envoi empêche l’écriture. Une fois l’exécution commencée, le serveur poursuit le traitement jusqu’à l’enregistrement du reçu. L’arrêt du processus ou une défaillance du stockage peuvent encore laisser le résultat incertain. [Restaurez l’écriture au résultat incertain](recovery.md) avant de proposer une autre modification.
 
 ## Limites
 

@@ -1,9 +1,13 @@
 ---
-title: "Implémenter l’approbation · TypeScript"
-sourceRevision: fe1786671a4a9670184e673f77c5a1f6bc865fdbbc5ef20300949c888ed6870f
+title: "TypeScript Aperçu et approbation"
+sourceRevision: 5f65bee2682fae542463ae7d78dbb47d7f04f03934558499dd8792d2eda818c2
 ---
 
-Une action peut commencer dans le chat ou dans un formulaire. Dans les deux cas, l’utilisateur peut examiner l’offre avant que l’application enregistre quoi que ce soit.
+Utilisez un fil pour que le SDK attende l’approbation et revérifie l’offre. Le chat, MCP et les formulaires utilisant `agent.run(proposal)` prennent tous en charge ce processus.
+
+Par défaut, un appel direct de l’action exécute immédiatement le gestionnaire. Avec [`preview: true`](#preview-and-save-on-one-endpoint), si l’empreinte correspond, le gestionnaire s’exécute sans nouveau devis. Votre application gère la confirmation et la récupération.
+
+Pour utiliser [les identifiants d’action et les aperçus lors des appels directs](migration.md#changes-since-0.3.0), [compilez le SDK à partir des sources](../../CONTRIBUTING.md#build-and-check) avec `npm run setup`.
 
 ## Définir une action
 
@@ -45,13 +49,13 @@ const update = tool({
 const bookingTools = { update }
 ```
 
-Utilisez le même outil pour un formulaire, le chat et MCP. Lors d’un enregistrement direct, le service authentifié fournit dans `context.approval` la valeur approuvée de `revision` et un `actionId` stable pour cet envoi. Lisez ces valeurs dans votre propre registre d’approbation. Ne les déduisez jamais de l’empreinte des données d’entrée. Les appels de l’agent et de MCP fournissent les deux valeurs via le processus d’approbation géré par le SDK.
+L’identifiant de l’outil `booking.update` reste fixe. Chaque offre du fil reçoit son propre `actionId` et contient la valeur approuvée de `revision`. Pour un enregistrement direct, chargez ces deux valeurs depuis le registre d’approbation de l’application pour ce client, cette réservation et cette entrée.
 
 Lors de la validation, `change` doit vérifier les droits, le nombre de convives et la révision approuvée, puis enregistrer la modification au plus une fois par identifiant d’action, le tout de façon atomique. Lors de la récupération, `receipt` renvoie le reçu correspondant, `not_executed` si l’écriture ne pourra jamais être validée ou `unknown` si le résultat est incertain.
 
 ## Stockage des fils
 
-Les actions des agents et de MCP nécessitent un stockage persistant des fils. Les [appels directs](README.md#preview-and-save-on-one-endpoint) peuvent s’en passer. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation concernée. Ces méthodes enregistrent les instantanés sous forme de texte JSON.
+Les actions des agents et de MCP nécessitent un stockage persistant des fils. Les [appels directs](#preview-and-save-on-one-endpoint) peuvent s’en passer. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation concernée. Ces méthodes enregistrent les instantanés sous forme de texte JSON.
 
 ```ts
 import type { ThreadStorage } from '@agent-inside/core'
@@ -151,6 +155,57 @@ if (result.actionStatus === 'completed') {
   renderBooking(current)
 }
 ```
+
+## Afficher un aperçu et enregistrer via le même point de terminaison
+
+Cet exemple définit un outil distinct pour les appels directs.
+
+Pour réserver une table pour une à quatre personnes, utilisez le même point de terminaison pour afficher le prix et enregistrer la modification. Activez le mode aperçu sur le serveur. N’acceptez du client que le nombre de convives et, éventuellement, l’empreinte. Votre application fournit la réservation authentifiée.
+
+```ts
+import { tool } from '@agent-inside/core'
+import { z } from 'zod'
+
+const update = tool({
+  id: 'booking.update',
+  description: 'Change the guest count',
+  inputSchema: z.object({ guests: z.int().min(1).max(4) }),
+  outputSchema: z.object({ guests: z.int() }),
+  enabled: (booking: Booking) => booking.canChange,
+  preview: ({ guests }, { context }) => context.quote(guests),
+  execute: ({ guests }, { context }) => context.save(guests),
+})
+
+function submit(booking: Booking, guests: number, hash?: string) {
+  return update({ guests }, { context: booking, preview: true, hash })
+}
+```
+
+### Aperçu
+
+Renvoyez un `summary` et une `revision` privée contenant chacun au moins un caractère autre qu’une espace, ainsi qu’un objet `changes` non vide, depuis `quote`. Le champ facultatif `warnings` est un tableau de chaînes. L’aperçu sérialisé ne doit pas dépasser 16 Kio.
+
+Appelez `await submit(booking, 4)`. Affichez le résumé, les modifications et les avertissements de `preview`. Conservez la valeur de `hash` pour la confirmation. La révision reste privée.
+
+Pour les aperçus en appel direct et les actions des agents et de MCP, renvoyez des valeurs simples compatibles avec JSON lors des transformations de schéma.
+
+### Confirmation
+
+Après validation de l’entrée, le SDK calcule `hash` en appliquant SHA-256 au tableau JSON `[toolId, normalizedInput]`. Utilisez le même SDK pour les deux requêtes.
+
+| Décision du client | Appel côté serveur | Résultat |
+| --- | --- | --- |
+| Confirmer pour quatre | `await submit(booking, 4, hash)` | Exécuter `save` sans nouveau devis et renvoyer le résultat validé. |
+| Passer à trois | `await submit(booking, 3, hash)` | Afficher le nouvel aperçu et redemander confirmation. |
+| Annuler | Aucun appel | La réservation reste inchangée. |
+
+Le mode aperçu transmet du JSON normalisé aux deux fonctions de rappel. Utilisez des clés de type chaîne et des tableaux explicites lorsque l’ordre importe. Distinguez la sortie en cas de réussite de `{preview, hash}`.
+
+### Conflits de version
+
+Si la révision a changé et qu’aucune écriture n’a eu lieu, renvoyez `{"status":"version_conflict"}`. L’appelant reçoit `{"status":"not_executed"}`. Obtenez un nouvel aperçu et redemandez confirmation.
+
+Les appels directs ne fournissent ni révision ni identifiant d’action gérés par le SDK. Pour permettre la récupération à partir d’un stockage persistant, utilisez [l’approbation dans un fil](#define-an-action).
 
 ## Pour en savoir plus
 

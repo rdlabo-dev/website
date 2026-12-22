@@ -1,6 +1,6 @@
 ---
 title: "Agente · Python"
-sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
+sourceRevision: 9af3eee2abfb423cb61120a8ebd9b3f35ed5aadae1b85e2a3f7367e932eb2379
 ---
 
 Un agente permite al modelo invocar tus herramientas. Aquí el modelo obtiene el número de comensales de la pregunta y `tables` aporta los horarios disponibles.
@@ -84,7 +84,7 @@ La primera respuesta debería incluir las 19:00 y las 20:00. Para seis solo sirv
 
 | Llamada | Duración |
 | --- | --- |
-| `agent.run` solo con lecturas | Sin hilo, incluso con almacenamiento. Pasa pares de pregunta y respuesta como `prior` para el historial de la aplicación. |
+| `agent.run` solo con lecturas | No hay hilo, ni siquiera con almacenamiento. Pasa pares de preguntas y respuestas como `prior` para el historial de la aplicación. Pasar `prior` a `thread.run` devuelve `thread_conflict`. |
 | `thread.run` | En memoria por defecto. Configura almacenamiento para reabrir la conversación más tarde. |
 | `agent.run` con acciones disponibles | Se crea un hilo por llamada, incluso para una pregunta. |
 
@@ -116,6 +116,6 @@ Si el resultado es incierto, [verifica el comprobante original](../guides/recove
 
 ## async agent.handle()
 
-`await agent.handle(scope, receive, send, context=context)` atiende una solicitud ASGI. Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación.
+`await agent.handle(scope, receive, send, context=context)` atiende una solicitud ASGI. Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación. Sin modelo, el endpoint puede reanudar o restaurar acciones guardadas. Las preguntas devuelven `thread_conflict` (HTTP 409 para JSON).
 
 [Referencia de Python](../reference/python.md#agent) · [Contexto e historial](../guides/context.md) · [Archivos y respuestas tipadas](inputs.md)

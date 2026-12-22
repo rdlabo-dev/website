@@ -1,6 +1,6 @@
 ---
 title: "工具 · Python"
-sourceRevision: 1d88648045fa1ec446d5bc159e0b027691b6df47dc27105f440fe6a8b805a0cd
+sourceRevision: 212735b4fc1e3570c81903cbbd4f2da4209b79f812f30f7bbe78bc8a575401e5
 ---
 
 读取工具是可以直接调用的函数。要让其他调用方使用它，请将同一个函数传给[智能体](agent.md)或 [MCP 服务器](mcp.md)。
@@ -49,6 +49,8 @@ print(", ".join(times))  # 19:00, 20:00
 
 对于记录，可以用 [TypedDict](../../test/tools.py) 公开可用时段和价格，同时排除私有备注。
 
+SDK 会保留 Pydantic 的 `Annotated` 约束、验证器和序列化器。在 Python 中直接调用时，使用参数名并返回已验证的 Python 值。智能体和 MCP 调用方使用模式中的输入别名，并接收序列化后的结果。升级时请检查现有注解，尤其是先前被忽略的验证器或别名。请使用无副作用的验证器和默认值工厂。恢复审批流程时可能会再次验证。
+
 调用者的 `context` 应设为仅限关键字传递的参数。SDK 会将其与模型参数分开提供。
 
 ## 上下文与权限
@@ -73,7 +75,7 @@ booking(context=context)
 
 ## 变更操作
 
-通过智能体或 MCP 执行变更需要审批。直接将变更操作作为函数调用时，默认会立即执行。
+通过智能体或 MCP 执行变更需要审批。直接调用变更操作时，系统会检查 `enabled` 并验证输入，随后默认立即执行。
 
 | 选项 | 用途 |
 | --- | --- |
@@ -84,32 +86,8 @@ booking(context=context)
 
 选择一个预览选项。使用智能体或 MCP 时，请提供 `reconcile`。每个智能体或 MCP 服务器都会拒绝重复的 ID，读取操作的 ID 也不例外。参见[变更操作定义](approval.md#define-an-action)和 [Python 参考](../reference/python.md#tool)。
 
-## 在同一端点预览和保存
+变更操作始终需要使用 await。直接读取保留原函数的同步或异步调用方式。
 
-如果表单有自己的审批流程，请在服务器代码中设置预览模式。将已通过身份验证的预订作为上下文传入。只接受客户端提供的输入和可选的哈希值。
+请将 `preview` 和 `hash` 留给调用者使用。与智能体共用处理程序时，请为仅限关键字传递的参数 `revision` 和 `action_id` 设置默认值，并处理直接调用时缺少这些参数的情况。
 
-```python
-def quote(guests, *, context):
-    return context.quote(guests)
-
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
-def update(guests: int, *, context) -> int:
-    return context.save(guests)
-
-
-async def submit(booking, guests, received_hash=None):
-    return await update(guests, context=booking, preview=True, hash=received_hash)
-```
-
-1. 省略哈希值即可获得 `{preview, hash}`。显示摘要、变更内容和所有警告。修订版本不对外公开。
-2. 确认后，提交相同的输入和哈希值。若匹配，每次调用都会执行一次，直接返回经验证的输出，无需再次生成预览。若不匹配，则返回新预览。预览响应与执行输出应采用不同的数据结构。
-3. 写入前，在服务中重新检查访问权限、变更对象和当前条款。哈希值根据工具 ID 和经验证的 JSON 输入计算得出。任何人都可以计算它。它既不能证明用户已同意，也不能证明信息仍是最新的，更无法防止重放。
-
-如果变更处理程序返回 `{"status":"version_conflict"}`，直接调用只会返回 `{"status":"not_executed"}`。请刷新记录并请用户重新做决定。成功结果的模式仅适用于已完成的写入。
-
-在预览模式下，计算哈希值、生成预览和执行操作都使用同一份规范化的 JSON 输入。如果顺序很重要，请使用字符串键和显式数组。两次请求请使用同一个 SDK。
-
-直接调用会检查 `enabled`，并验证输入和执行输出。SDK 不会为直接调用提供托管的修订版本或操作 ID。应用负责审批和处理重复提交。若需借助持久化记录恢复操作，请使用[线程审批](approval.md)。
-
-对于变更操作，请将 `preview` 和 `hash` 留给调用者使用。要同时支持这两种调用方式，请为仅限关键字传递的参数 `revision` 和 `action_id` 设置默认值，并明确处理这两个参数缺失的情况。
+[在同一端点预览和保存](approval.md#preview-and-save-on-one-endpoint)

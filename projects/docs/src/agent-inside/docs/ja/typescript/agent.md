@@ -1,6 +1,6 @@
 ---
 title: "エージェント · TypeScript"
-sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
+sourceRevision: a038f392327cee1c906ab9d78a65e2ce5d35f3a4a686b0c8873745621d9d7401
 ---
 
 エージェントを使うと、モデルがツールを呼び出せます。ここではモデルが質問から人数を読み取り、`tables` が空き時間を返します。
@@ -79,7 +79,7 @@ const followUp = await thread.run('What about six?')
 
 | 呼び出し | 保持期間 |
 | --- | --- |
-| 読み取り専用の `agent.run` | ストレージがあってもスレッドは作成されません。アプリの履歴を使う場合は質問と回答のペアを `prior` として渡します。 |
+| 読み取りのみの `agent.run` | ストレージを設定してもスレッドはありません。アプリで履歴を管理する場合は質問と回答のペアを `prior` として渡します。`prior` を `thread.run` に渡すと `thread_conflict` が返ります。 |
 | `thread.run` | 既定ではメモリに保持します。後で会話を開き直すにはストレージを設定します。 |
 | アクションを利用できる `agent.run` | 質問だけでも呼び出すたびに新しいスレッドが作成されます。 |
 
@@ -111,6 +111,6 @@ const result = await thread.restore({ context })
 
 ## async agent.handle()
 
-`return agent.handle(request, { context })` は Fetch リクエストを処理します。チャット、承認、復旧には 1 つの [HTTP エンドポイント](../guides/http.md)を使います。
+`return agent.handle(request, { context })` で Fetch リクエストを処理します。チャット、承認、復旧に 1 つの [HTTP エンドポイント](../guides/http.md)を使います。モデルがなくても保存済みのアクションは再開または復元できます。質問には `thread_conflict` が返ります（JSON では HTTP 409）。
 
 [TypeScript リファレンス](../reference/@agent-inside.core.md#createagent) · [コンテキストと履歴](../guides/context.md) · [ファイルと型付き応答](inputs.md)

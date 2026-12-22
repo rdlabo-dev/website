@@ -1,6 +1,6 @@
 ---
-title: "HTTP"
-sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
+title: "Chat por HTTP"
+sourceRevision: 1d29d093f5a4c648c1846a2acbb6c91990e162ada15a698c81412e6a83a5e960
 ---
 
 Una única ruta POST autenticada atiende preguntas nuevas, preguntas de seguimiento, decisiones y solicitudes para recuperar respuestas perdidas. Para continuar una conversación entre solicitudes, configura el almacenamiento de hilos en [TypeScript](../typescript/approval.md#thread-storage) o [Python](../python/approval.md#thread-storage).
@@ -14,6 +14,8 @@ Devuelve una respuesta Fetch desde una ruta autenticada. En Hono, por ejemplo, u
 ```ts
 app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context') }))
 ```
+
+En las respuestas JSON, una solicitud Fetch cancelada puede rechazarse con el motivo indicado por la señal antes o durante el envío. Restaura la acción pendiente antes de reintentar la escritura.
 
 En Workers la condición de paquete `workerd` selecciona una importación Wasm estática. Si empaquetas manualmente activa esa condición e incluye el archivo `.wasm` importado como módulo compilado.
 
@@ -114,7 +116,7 @@ data: {"finishReason":"completed","text":"19:00"}
 
 Una vez iniciado el streaming, el estado sigue siendo 200. Lee `finishReason` en el evento `result` para detectar `thread_conflict` o `limit`. Un error no capturado al despachar la solicitud emite `error` con `{"finishReason":"error"}` en lugar de `result`.
 
-Al desconectarse, el cliente deja de esperar. En Fetch, cancelar antes del envío impide la escritura. Una vez iniciada la ejecución, el servidor registra el comprobante de todos modos. [Recupera una escritura incierta](recovery.md) antes de ofrecer otro cambio.
+Cuando se corta la conexión, el cliente deja de esperar. En Fetch y ASGI, cancelar antes del envío impide la escritura. Una vez iniciada la ejecución, el servidor continúa hasta guardar el comprobante. Si el proceso se cierra o falla el almacenamiento, el resultado aún puede ser incierto. [Recupera la escritura de resultado incierto](recovery.md) antes de ofrecer otro cambio.
 
 ## Límites
 

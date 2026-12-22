@@ -2,7 +2,11 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import fm from 'front-matter';
 import { DOCS_LOCALES } from '../shared/docs-locales';
-import { projectCategoryDefinitions, projectDefinitions } from './project-manifest';
+import {
+  documentationSources,
+  projectCategoryDefinitions,
+  projectDefinitions,
+} from './project-manifest';
 import { fetchEnglishProjectMarkdown, fetchEnglishProjectReadme } from './package-repository';
 import { extractPackageReadmeParts } from './package-markdown';
 import { docsSourceRevision } from './docs-translation-review';
@@ -58,7 +62,7 @@ async function main(): Promise<void> {
         ),
       });
     }
-    for (const page of project.pages) {
+    for (const page of documentationSources(project)) {
       const source = page.localEnglishSource
         ? await readFile(
             join(root, `projects/docs/src/${project.sourceDirectory}/docs/${page.file}`),

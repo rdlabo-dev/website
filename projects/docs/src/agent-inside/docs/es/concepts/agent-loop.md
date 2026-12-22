@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: 2652339bea2cdaf87839b46d8fa499ceeb9cae2f397d9cad6d79f3da0466b948
+sourceRevision: f265d64efd9c01ca134c570db1c05d279df013e24d17588c1796cd3f987224b2
 ---
 
 «¿Cuánto costaría cenar cuatro personas?» y «Cambia mi reserva a cuatro» pueden producir `{ "guests": 4 }`. El esquema de entrada acepta ambos casos. Solo la segunda solicitud pide un cambio.
@@ -33,7 +33,29 @@ Si hay acciones disponibles, el Harness revisa las respuestas basadas en estimac
 
 ## Aprobación humana
 
-El revisor puede equivocarse. No puede conceder acceso ni aprobar una escritura. La aplicación muestra las condiciones al cliente, recoge su decisión y verifica la revisión aprobada al guardar. El [comprobante del servicio](../guides/recovery.md#verify-the-receipt) acredita lo ocurrido.
+El revisor puede equivocarse. No puede conceder acceso ni aprobar una escritura. Cuando se propone un cambio, el Harness guarda una vista previa y se detiene a la espera de una decisión. Tu aplicación envía la decisión del cliente con el ID de acción de la vista previa actual, aún vigente. Durante la confirmación no se ejecuta ningún modelo.
+
+```mermaid
+flowchart TD
+    Offer[Show the saved preview] --> Decision{Guest decision}
+    Decision -->|Decline| Decline[Record the refusal]
+    Decision -->|Approve| Check[Recheck access and expiry, then compare previews]
+    Check -->|Access lost or expired| Stop[Stop without writing]
+    Check -->|Terms changed| New[Save a new preview and action ID]
+    New --> Offer
+    Check -->|Same terms| Claim[Claim the action before writing]
+    Claim -->|Expired after claim| Skip[Record that no change was made]
+    Claim -->|Still valid| Write[App checks access and revision at commit]
+    Write -->|Version conflict| Skip
+    Write -->|Success| Receipt[Save the receipt]
+    Write -->|Outcome unknown| Hold[Keep the claim pending]
+```
+
+La aplicación comprueba la revisión aprobada al guardar. El [comprobante del servicio](../guides/recovery.md#verify-the-receipt) acredita lo ocurrido.
+
+## Límite de pasos y reintentos
+
+En el último paso, el modelo puede responder o proponer un cambio, pero no puede pedir otra consulta. Si una respuesta estructurada no supera la validación y queda un paso, el Harness lo vuelve a intentar una vez sin herramientas. Si la respuesta corregida no supera la validación o la revisión, el turno termina.
 
 ## Ventajas e inconvenientes
 

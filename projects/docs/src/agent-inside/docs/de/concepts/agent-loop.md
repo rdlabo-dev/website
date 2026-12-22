@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: 2652339bea2cdaf87839b46d8fa499ceeb9cae2f397d9cad6d79f3da0466b948
+sourceRevision: f265d64efd9c01ca134c570db1c05d279df013e24d17588c1796cd3f987224b2
 ---
 
 „Was würde ein Abendessen für vier kosten?“ und „Ändern Sie meine Buchung auf vier Personen“ können beide `{ "guests": 4 }` ergeben. Das Eingabeschema akzeptiert beides. Nur die zweite Anfrage verlangt eine Änderung.
@@ -33,7 +33,29 @@ Sind Aktionen verfügbar, prüft der Harness bei Antworten, die auf Schätzungen
 
 ## Menschliche Freigabe
 
-Ein Prüfer kann sich irren. Er kann weder Zugriff gewähren noch Schreibzugriffe freigeben. Die App zeigt dem Gast die Bedingungen, erfasst seine Entscheidung und prüft beim Speichern die freigegebene Revision. Der [Dienstbeleg](../guides/recovery.md#verify-the-receipt) dokumentiert, was geschehen ist.
+Ein Prüfer kann sich irren. Er kann weder Zugriff gewähren noch Schreibvorgänge freigeben. Bei einem Änderungsvorschlag speichert der Harness eine Vorschau und pausiert. Ihre App übermittelt die Entscheidung des Gastes mit der Aktions-ID der aktuellen, noch gültigen Vorschau. Während der Bestätigung läuft kein Modell.
+
+```mermaid
+flowchart TD
+    Offer[Show the saved preview] --> Decision{Guest decision}
+    Decision -->|Decline| Decline[Record the refusal]
+    Decision -->|Approve| Check[Recheck access and expiry, then compare previews]
+    Check -->|Access lost or expired| Stop[Stop without writing]
+    Check -->|Terms changed| New[Save a new preview and action ID]
+    New --> Offer
+    Check -->|Same terms| Claim[Claim the action before writing]
+    Claim -->|Expired after claim| Skip[Record that no change was made]
+    Claim -->|Still valid| Write[App checks access and revision at commit]
+    Write -->|Version conflict| Skip
+    Write -->|Success| Receipt[Save the receipt]
+    Write -->|Outcome unknown| Hold[Keep the claim pending]
+```
+
+Die App prüft beim Speichern die freigegebene Revision. Der [Dienstbeleg](../guides/recovery.md#verify-the-receipt) dokumentiert, was geschehen ist.
+
+## Schrittbegrenzung und Wiederholungsversuche
+
+Im letzten Schritt kann das Modell antworten oder eine Änderung vorschlagen, aber keine weitere Abfrage anfordern. Besteht eine strukturierte Antwort die Validierung nicht und bleibt noch ein Schritt, versucht es der Harness einmal ohne Tools erneut. Scheitert die überarbeitete Antwort an der Validierung oder Prüfung, endet die Runde.
 
 ## Vor- und Nachteile
 

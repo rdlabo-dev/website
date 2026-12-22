@@ -1,6 +1,6 @@
 ---
 title: "Tool · Python"
-sourceRevision: 1d88648045fa1ec446d5bc159e0b027691b6df47dc27105f440fe6a8b805a0cd
+sourceRevision: 212735b4fc1e3570c81903cbbd4f2da4209b79f812f30f7bbe78bc8a575401e5
 ---
 
 Ein Lesetool ist eine direkt aufrufbare Funktion. Übergeben Sie dieselbe Funktion an einen [Agenten](agent.md) oder [MCP-Server](mcp.md), damit andere Aufrufer sie nutzen können.
@@ -49,6 +49,8 @@ Der Funktionsname wird zum Toolnamen für Chat und MCP.
 
 Bei Datensätzen kann ein [TypedDict](../../test/tools.py) verfügbare Zeiten und Preise offenlegen und private Notizen ausschließen.
 
+Das SDK behält die Einschränkungen, Validatoren und Serialisierer von Pydantic `Annotated` bei. Direkte Python-Aufrufe verwenden Parameternamen und geben validierte Python-Werte zurück. Agenten und MCP verwenden die Eingabealiase des Schemas und erhalten serialisierte Ergebnisse. Überprüfen Sie beim Upgrade vorhandene Annotationen, besonders zuvor ignorierte Validatoren oder Aliase. Verwenden Sie Validatoren und Fabrikfunktionen für Standardwerte ohne Seiteneffekte. Bei der Fortsetzung kann die Freigabe eine erneute Validierung auslösen.
+
 Lassen Sie `context` des Aufrufers nur als Schlüsselwortargument zu. Das SDK übergibt es getrennt von den Modellargumenten.
 
 ## Kontext und Berechtigungen
@@ -73,7 +75,7 @@ booking(context=context)
 
 ## Aktionen
 
-Agenten und MCP erfordern für Änderungen eine Freigabe. Wenn Sie eine Aktion als Funktion aufrufen, wird sie standardmäßig sofort ausgeführt.
+Agenten und MCP erfordern für Änderungen eine Freigabe. Ein direkter Aktionsaufruf prüft `enabled`, validiert die Eingabe und führt die Aktion standardmäßig sofort aus.
 
 | Option | Zweck |
 | --- | --- |
@@ -84,32 +86,8 @@ Agenten und MCP erfordern für Änderungen eine Freigabe. Wenn Sie eine Aktion a
 
 Wählen Sie eine Vorschauoption. Geben Sie für Agenten und MCP `reconcile` an. Jeder Agent oder MCP-Server lehnt doppelte IDs ab, auch bei Lesevorgängen. Siehe [Aktionsdefinition](approval.md#define-an-action) und [Python-Referenz](../reference/python.md#tool).
 
-## Vorschau und Speichern über denselben Endpunkt
+Warten Sie bei Aktionen immer mit await auf das Ergebnis. Direkte Lesevorgänge behalten die synchrone oder asynchrone Aufrufweise der ursprünglichen Funktion bei.
 
-Aktivieren Sie bei einem Formular mit eigenem Freigabeprozess den Vorschaumodus im Servercode. Übergeben Sie die authentifizierte Buchung als Kontext. Akzeptieren Sie vom Client nur die Eingabe und den optionalen Hashwert.
+Reservieren Sie `preview` und `hash` für den Aufrufer. Wenn Sie einen Handler gemeinsam mit einem Agenten nutzen, geben Sie den nur per Schlüsselwort übergebbaren Parametern `revision` und `action_id` Standardwerte und behandeln Sie den Fall, dass sie bei direkten Aufrufen fehlen.
 
-```python
-def quote(guests, *, context):
-    return context.quote(guests)
-
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
-def update(guests: int, *, context) -> int:
-    return context.save(guests)
-
-
-async def submit(booking, guests, received_hash=None):
-    return await update(guests, context=booking, preview=True, hash=received_hash)
-```
-
-1. Lassen Sie den Hashwert weg, um `{preview, hash}` zu erhalten. Zeigen Sie die Zusammenfassung, die Änderungen und etwaige Warnungen an. Die Revision bleibt vertraulich.
-2. Senden Sie nach der Bestätigung dieselbe Eingabe zusammen mit dem erhaltenen Hashwert. Bei Übereinstimmung wird die Aktion einmal pro Aufruf ohne erneute Vorschau ausgeführt und die validierte Ausgabe zurückgegeben. Bei Abweichungen erhalten Sie eine neue Vorschau. Die Struktur der Vorschauantwort muss sich von der Ihrer Ausgabe unterscheiden.
-3. Prüfen Sie in Ihrem Dienst vor dem Schreiben erneut die Zugriffsrechte, das Ziel und die aktuellen Bedingungen. Der Hashwert umfasst die Tool-ID und die validierte JSON-Eingabe. Jeder kann ihn berechnen. Er belegt weder die Zustimmung noch die Aktualität und kann die erneute Ausführung wiederholter Anfragen nicht verhindern.
-
-Gibt der Änderungshandler `{"status":"version_conflict"}` zurück, liefert der direkte Aufruf nur `{"status":"not_executed"}`. Laden Sie den Datensatz neu und bitten Sie um eine neue Entscheidung. Das Erfolgsschema gilt nur für abgeschlossene Schreibvorgänge.
-
-Im Vorschaumodus dient dieselbe normalisierte JSON-Eingabe zur Hashberechnung, zur Vorschau und zur Ausführung. Verwenden Sie Zeichenketten als Schlüssel und bei relevanter Reihenfolge explizite Arrays. Nutzen Sie für beide Anfragen dasselbe SDK.
-
-Direkte Aufrufe prüfen `enabled` und validieren die Eingabe und das Ausführungsergebnis. Sie stellen weder eine verwaltete Revision noch eine verwaltete Aktions-ID bereit. Ihre App ist für die Freigabe und den Umgang mit Mehrfacheinsendungen zuständig. Für eine Wiederherstellung über Neustarts hinweg verwenden Sie die [Freigabe im Thread](approval.md).
-
-Reservieren Sie bei Aktionen `preview` und `hash` für den Aufrufer. Um beide Wege zu unterstützen, geben Sie den nur per Schlüsselwort übergebbaren Parametern `revision` und `action_id` Standardwerte und behandeln Sie ihr Fehlen ausdrücklich.
+[Vorschau und Speichern über denselben Endpunkt](approval.md#preview-and-save-on-one-endpoint)

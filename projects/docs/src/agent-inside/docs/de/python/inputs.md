@@ -1,6 +1,6 @@
 ---
 title: "Ein- und Ausgaben · Python"
-sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
+sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
 ---
 
 Übergeben Sie für eine Runde `files` oder `output` an `agent.run` oder `thread.run`. Ersetzen Sie im [Chatbeispiel](agent.md) den ersten Aufruf von `agent.run` und den zugehörigen Ausgabeblock innerhalb von `async with AsyncOpenAI() as client:`. Halten Sie den Client offen, während Sie auf die einzelnen Aufrufe warten.
@@ -10,7 +10,7 @@ sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
 
 ## files
 
-Übergeben Sie eine oder mehrere Dateien in der gewünschten Reihenfolge. Kombinieren Sie jeden MIME-Typ mit den zugehörigen Bytes.
+Übergeben Sie eine oder mehrere Dateien in der gewünschten Reihenfolge. Kombinieren Sie jeden MIME-Typ mit den zugehörigen Bytes. Für einen Dateinamen fügen Sie als drittes Element eine Zeichenkette hinzu, die mindestens ein sichtbares Zeichen enthält, etwa `("application/pdf", menu_pdf, "menu.pdf")`. Eigene Adapter erhalten dieselben zwei oder drei Elemente. Chat Completions verwendet Dateinamen für PDFs. Google erhält sie als Anzeigenamen.
 
 ```python
 await agent.run("Which dish on the menu is in this photo?", files=[

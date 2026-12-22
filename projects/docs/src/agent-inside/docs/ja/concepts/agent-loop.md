@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: 2652339bea2cdaf87839b46d8fa499ceeb9cae2f397d9cad6d79f3da0466b948
+sourceRevision: f265d64efd9c01ca134c570db1c05d279df013e24d17588c1796cd3f987224b2
 ---
 
 「4 人分の夕食はいくらですか？」と「予約を 4 人に変更して」は、どちらも `{ "guests": 4 }` という入力になり得ます。入力スキーマはどちらも受け入れますが、変更を求めているのは後者だけです。
@@ -33,7 +33,29 @@ flowchart TD
 
 ## 人による承認
 
-レビュアーも間違えることがあります。アクセス権の付与や書き込みの承認はできません。アプリが利用者に条件を示して判断を受け取り、保存時に承認済みのリビジョンを確認します。実際の処理内容は[サービスの処理記録](../guides/recovery.md#verify-the-receipt)で確認できます。
+レビュアーも間違えることがあります。アクセス権の付与や書き込みの承認はできません。変更案が提示されると、Agent Harness はプレビューを保存して一時停止します。アプリは有効期限内の現在のプレビューのアクション ID とともに利用者の判断を送信します。確認中はモデルを実行しません。
+
+```mermaid
+flowchart TD
+    Offer[Show the saved preview] --> Decision{Guest decision}
+    Decision -->|Decline| Decline[Record the refusal]
+    Decision -->|Approve| Check[Recheck access and expiry, then compare previews]
+    Check -->|Access lost or expired| Stop[Stop without writing]
+    Check -->|Terms changed| New[Save a new preview and action ID]
+    New --> Offer
+    Check -->|Same terms| Claim[Claim the action before writing]
+    Claim -->|Expired after claim| Skip[Record that no change was made]
+    Claim -->|Still valid| Write[App checks access and revision at commit]
+    Write -->|Version conflict| Skip
+    Write -->|Success| Receipt[Save the receipt]
+    Write -->|Outcome unknown| Hold[Keep the claim pending]
+```
+
+アプリは保存時に承認済みのリビジョンを確認します。実際の処理内容は[サービスの処理記録](../guides/recovery.md#verify-the-receipt)で確認できます。
+
+## ステップ数の上限と再試行
+
+最後のステップでモデルは回答や変更の提案ができますが、追加の検索は依頼できません。構造化された回答が検証に失敗し、ステップが残っていれば、Agent Harness はツールなしで 1 度だけ再試行します。修正後の回答が検証またはレビューに通らなければ、ターンはそこで終了します。
 
 ## トレードオフ
 

@@ -1,6 +1,6 @@
 ---
-title: "HTTP"
-sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
+title: "Chat über HTTP"
+sourceRevision: 1d29d093f5a4c648c1846a2acbb6c91990e162ada15a698c81412e6a83a5e960
 ---
 
 Eine authentifizierte POST-Route verarbeitet neue Fragen, Rückfragen, Entscheidungen und Anfragen zur Wiederherstellung verlorener Antworten. Konfigurieren Sie in [TypeScript](../typescript/approval.md#thread-storage) oder [Python](../python/approval.md#thread-storage) einen Thread-Speicher, um ein Gespräch über mehrere Anfragen hinweg fortzusetzen.
@@ -14,6 +14,8 @@ Geben Sie aus einer authentifizierten Route eine Fetch-Antwort zurück. Verwende
 ```ts
 app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context') }))
 ```
+
+Bei JSON-Antworten kann eine abgebrochene Fetch-Anfrage vor oder während der Weiterleitung mit dem im Signal angegebenen Grund abgelehnt werden. Stellen Sie eine ausstehende Aktion wieder her, bevor Sie einen Schreibvorgang erneut versuchen.
 
 Auf Workers wählt die Paketbedingung `workerd` einen statischen Wasm-Import. Aktivieren Sie bei manueller Bündelung diese Bedingung und binden Sie die importierte `.wasm`-Datei als kompiliertes Modul ein.
 
@@ -114,7 +116,7 @@ data: {"finishReason":"completed","text":"19:00"}
 
 Nach Beginn des Streamings bleibt der Status 200. Lesen Sie `finishReason` im Ereignis `result` aus, um `thread_conflict` oder `limit` zu erkennen. Bei einem nicht abgefangenen Fehler in der Weiterleitung wird `error` mit `{"finishReason":"error"}` statt `result` ausgegeben.
 
-Bei Verbindungsabbruch hört der Client auf zu warten. Bei Fetch verhindert ein Abbruch vor der Übergabe an den Dienst den Schreibzugriff. Nach Ausführungsbeginn zeichnet der Server den Beleg trotzdem auf. [Stellen Sie Schreibvorgänge mit ungewissem Ausgang wieder her](recovery.md), bevor Sie eine weitere Änderung anbieten.
+Bei einem Verbindungsabbruch wartet der Client nicht weiter. Bei Fetch und ASGI verhindert ein Abbruch vor dem Versand des Auftrags den Schreibvorgang. Nach Ausführungsbeginn arbeitet der Server weiter, bis der Beleg gespeichert ist. Wird der Prozess beendet oder fällt der Speicher aus, kann das Ergebnis dennoch ungewiss bleiben. [Stellen Sie einen Schreibvorgang mit ungewissem Ergebnis wieder her](recovery.md), bevor Sie eine weitere Änderung anbieten.
 
 ## Grenzen
 

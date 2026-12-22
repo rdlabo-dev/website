@@ -52,7 +52,7 @@ export const PROJECTS_EN = [
     "category": "developer-tools",
     "icon": "server",
     "version": "0.3.0",
-    "description": "Share tools and permissions between in-app chat and an MCP server.",
+    "description": "An AI agent that lives inside your app.",
     "resourceSections": [
       {
         "name": "Examples",
@@ -62,15 +62,15 @@ export const PROJECTS_EN = [
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.ts",
             "navTitle": "Booking in TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.py",
             "navTitle": "Booking in Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS and PostgreSQL"
           }
         ]
@@ -92,8 +92,8 @@ export const PROJECTS_EN = [
     "path": "/projects/agent-inside",
     "pages": [
       {
-        "title": "Getting Started",
-        "navTitle": "Getting Started",
+        "title": "Introduction",
+        "navTitle": "Introduction",
         "slug": "getting-started",
         "section": "Quickstart",
         "path": "/projects/agent-inside/docs/getting-started"
@@ -137,35 +137,35 @@ export const PROJECTS_EN = [
         "title": "Context and history",
         "navTitle": "Context and history",
         "slug": "context",
-        "section": "Shared guides",
+        "section": "Guides",
         "path": "/projects/agent-inside/docs/context"
       },
       {
         "title": "Approval",
         "navTitle": "Approval",
         "slug": "approval",
-        "section": "Shared guides",
+        "section": "Guides",
         "path": "/projects/agent-inside/docs/approval"
       },
       {
         "title": "Recovery",
         "navTitle": "Recovery",
         "slug": "recovery",
-        "section": "Shared guides",
+        "section": "Guides",
         "path": "/projects/agent-inside/docs/recovery"
       },
       {
         "title": "Chat over HTTP",
         "navTitle": "Chat over HTTP",
         "slug": "http",
-        "section": "Shared guides",
+        "section": "Guides",
         "path": "/projects/agent-inside/docs/http"
       },
       {
         "title": "MCP authorization",
         "navTitle": "MCP authorization",
         "slug": "authorization",
-        "section": "Shared guides",
+        "section": "Guides",
         "path": "/projects/agent-inside/docs/authorization"
       },
       {
@@ -1889,7 +1889,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "アプリ内チャットと MCP サーバーでツールと権限を共有します。",
+    "description": "あなたのアプリに組み込める AI エージェント。",
     "resourceSections": [
       {
         "name": "使用例",
@@ -1899,15 +1899,15 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.ts",
             "navTitle": "TypeScript での予約"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.py",
             "navTitle": "Python での予約"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS と PostgreSQL"
           }
         ]
@@ -1928,8 +1928,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
     ],
     "pages": {
       "getting-started": {
-        "title": "Agent Inside ドキュメント",
-        "navTitle": "はじめに",
+        "title": "はじめに",
         "section": "クイックスタート"
       },
       "motivation": {
@@ -1954,26 +1953,24 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "基本概念"
       },
       "context": {
-        "title": "コンテキスト",
-        "navTitle": "コンテキストと履歴",
-        "section": "共通ガイド"
+        "title": "コンテキストと履歴",
+        "section": "ガイド"
       },
       "approval": {
         "title": "承認",
-        "section": "共通ガイド"
+        "section": "ガイド"
       },
       "recovery": {
         "title": "復旧",
-        "section": "共通ガイド"
+        "section": "ガイド"
       },
       "http": {
-        "title": "HTTP",
-        "navTitle": "HTTP 経由のチャット",
-        "section": "共通ガイド"
+        "title": "HTTP 経由のチャット",
+        "section": "ガイド"
       },
       "authorization": {
         "title": "MCP の認可",
-        "section": "共通ガイド"
+        "section": "ガイド"
       },
       "typescript": {
         "title": "ツール · TypeScript",
@@ -1996,8 +1993,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "承認の実装 · TypeScript",
-        "navTitle": "TypeScript プレビューと承認",
+        "title": "TypeScript プレビューと承認",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -2026,8 +2022,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "承認の実装 · Python",
-        "navTitle": "Python プレビューと承認",
+        "title": "Python プレビューと承認",
         "section": "Python"
       },
       "python-mcp": {
@@ -2036,12 +2031,12 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "0.2 から 0.3 へのアップグレード · TypeScript",
+        "title": "移行 · TypeScript",
         "navTitle": "TypeScript 0.3 への移行",
         "section": "0.3 への移行"
       },
       "python-migration": {
-        "title": "0.2 から 0.3 へのアップグレード · Python",
+        "title": "移行 · Python",
         "navTitle": "Python 0.3 への移行",
         "section": "0.3 への移行"
       }
@@ -2954,7 +2949,7 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "Partagez les outils et les autorisations entre le chat intégré et un serveur MCP.",
+    "description": "Un agent IA intégré à votre application.",
     "resourceSections": [
       {
         "name": "Exemples",
@@ -2964,15 +2959,15 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.ts",
             "navTitle": "Réservation en TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.py",
             "navTitle": "Réservation en Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS et PostgreSQL"
           }
         ]
@@ -2993,8 +2988,7 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
     ],
     "pages": {
       "getting-started": {
-        "title": "Documentation Agent Inside",
-        "navTitle": "Premiers pas",
+        "title": "Introduction",
         "section": "Démarrage rapide"
       },
       "motivation": {
@@ -3020,26 +3014,24 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "Concepts"
       },
       "context": {
-        "title": "Contexte",
-        "navTitle": "Contexte et historique",
-        "section": "Guides communs"
+        "title": "Contexte et historique",
+        "section": "Guides"
       },
       "approval": {
         "title": "Approbation",
-        "section": "Guides communs"
+        "section": "Guides"
       },
       "recovery": {
         "title": "Reprise",
-        "section": "Guides communs"
+        "section": "Guides"
       },
       "http": {
-        "title": "HTTP",
-        "navTitle": "Chat via HTTP",
-        "section": "Guides communs"
+        "title": "Chat via HTTP",
+        "section": "Guides"
       },
       "authorization": {
         "title": "Autorisation MCP",
-        "section": "Guides communs"
+        "section": "Guides"
       },
       "typescript": {
         "title": "Outil · TypeScript",
@@ -3062,8 +3054,7 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "Implémenter l’approbation · TypeScript",
-        "navTitle": "TypeScript Aperçu et approbation",
+        "title": "TypeScript Aperçu et approbation",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -3092,8 +3083,7 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "Implémenter l’approbation · Python",
-        "navTitle": "Python Aperçu et approbation",
+        "title": "Python Aperçu et approbation",
         "section": "Python"
       },
       "python-mcp": {
@@ -3102,12 +3092,12 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "Passer de la version 0.2 à la version 0.3 · TypeScript",
+        "title": "Migration · TypeScript",
         "navTitle": "TypeScript Migration vers la version 0.3",
         "section": "Migration vers la version 0.3"
       },
       "python-migration": {
-        "title": "Passer de la version 0.2 à la version 0.3 · Python",
+        "title": "Migration · Python",
         "navTitle": "Python Migration vers la version 0.3",
         "section": "Migration vers la version 0.3"
       }
@@ -4024,7 +4014,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "Nutzen Sie dieselben Tools und Berechtigungen im App-Chat und auf einem MCP-Server.",
+    "description": "Ein KI-Agent direkt in Ihrer App.",
     "resourceSections": [
       {
         "name": "Beispiele",
@@ -4034,15 +4024,15 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.ts",
             "navTitle": "Buchung in TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.py",
             "navTitle": "Buchung in Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS und PostgreSQL"
           }
         ]
@@ -4063,8 +4053,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
     ],
     "pages": {
       "getting-started": {
-        "title": "Dokumentation zu Agent Inside",
-        "navTitle": "Erste Schritte",
+        "title": "Einführung",
         "section": "Schnellstart"
       },
       "motivation": {
@@ -4088,27 +4077,25 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "Konzepte"
       },
       "context": {
-        "title": "Kontext",
-        "navTitle": "Kontext und Verlauf",
-        "section": "Gemeinsame Leitfäden"
+        "title": "Kontext und Verlauf",
+        "section": "Anleitungen"
       },
       "approval": {
         "title": "Freigabe",
         "navTitle": "Genehmigung",
-        "section": "Gemeinsame Leitfäden"
+        "section": "Anleitungen"
       },
       "recovery": {
         "title": "Wiederherstellung",
-        "section": "Gemeinsame Leitfäden"
+        "section": "Anleitungen"
       },
       "http": {
-        "title": "HTTP",
-        "navTitle": "Chat über HTTP",
-        "section": "Gemeinsame Leitfäden"
+        "title": "Chat über HTTP",
+        "section": "Anleitungen"
       },
       "authorization": {
         "title": "MCP-Autorisierung",
-        "section": "Gemeinsame Leitfäden"
+        "section": "Anleitungen"
       },
       "typescript": {
         "title": "Tool · TypeScript",
@@ -4131,8 +4118,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "Freigabe implementieren · TypeScript",
-        "navTitle": "TypeScript Vorschau und Genehmigung",
+        "title": "TypeScript Vorschau und Genehmigung",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -4161,8 +4147,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "Freigabe implementieren · Python",
-        "navTitle": "Python Vorschau und Genehmigung",
+        "title": "Python Vorschau und Genehmigung",
         "section": "Python"
       },
       "python-mcp": {
@@ -4171,12 +4156,12 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "Von 0.2 auf 0.3 aktualisieren · TypeScript",
+        "title": "Migration · TypeScript",
         "navTitle": "TypeScript Umstieg auf 0.3",
         "section": "Upgrade auf 0.3"
       },
       "python-migration": {
-        "title": "Von 0.2 auf 0.3 aktualisieren · Python",
+        "title": "Migration · Python",
         "navTitle": "Python Umstieg auf 0.3",
         "section": "Upgrade auf 0.3"
       }
@@ -5094,7 +5079,7 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "Comparte herramientas y permisos entre el chat de la aplicación y un servidor MCP.",
+    "description": "Un agente de IA dentro de tu aplicación.",
     "resourceSections": [
       {
         "name": "Ejemplos",
@@ -5104,15 +5089,15 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.ts",
             "navTitle": "Reservas en TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.py",
             "navTitle": "Reservas en Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS y PostgreSQL"
           }
         ]
@@ -5133,8 +5118,7 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
     ],
     "pages": {
       "getting-started": {
-        "title": "Documentación de Agent Inside",
-        "navTitle": "Primeros pasos",
+        "title": "Introducción",
         "section": "Inicio rápido"
       },
       "motivation": {
@@ -5159,27 +5143,25 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "section": "Conceptos"
       },
       "context": {
-        "title": "Contexto",
-        "navTitle": "Contexto e historial",
-        "section": "Guías comunes"
+        "title": "Contexto e historial",
+        "section": "Guías"
       },
       "approval": {
         "title": "Aprobación",
-        "section": "Guías comunes"
+        "section": "Guías"
       },
       "recovery": {
         "title": "Recuperación",
-        "section": "Guías comunes"
+        "section": "Guías"
       },
       "http": {
-        "title": "HTTP",
-        "navTitle": "Chat por HTTP",
-        "section": "Guías comunes"
+        "title": "Chat por HTTP",
+        "section": "Guías"
       },
       "authorization": {
         "title": "Autorización MCP",
         "navTitle": "Autorización de MCP",
-        "section": "Guías comunes"
+        "section": "Guías"
       },
       "typescript": {
         "title": "Herramienta · TypeScript",
@@ -5202,8 +5184,7 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "Implementar la aprobación · TypeScript",
-        "navTitle": "TypeScript Vista previa y aprobación",
+        "title": "TypeScript Vista previa y aprobación",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -5232,8 +5213,7 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "Implementar la aprobación · Python",
-        "navTitle": "Python Vista previa y aprobación",
+        "title": "Python Vista previa y aprobación",
         "section": "Python"
       },
       "python-mcp": {
@@ -5242,12 +5222,12 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "Actualizar de 0.2 a 0.3 · TypeScript",
+        "title": "Migración · TypeScript",
         "navTitle": "TypeScript Migración a la versión 0.3",
         "section": "Actualización a 0.3"
       },
       "python-migration": {
-        "title": "Actualizar de 0.2 a 0.3 · Python",
+        "title": "Migración · Python",
         "navTitle": "Python Migración a la versión 0.3",
         "section": "Actualización a 0.3"
       }
@@ -6172,7 +6152,7 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "让应用内聊天与 MCP 服务器共用工具和权限。",
+    "description": "内置于应用中的 AI 智能体。",
     "resourceSections": [
       {
         "name": "示例",
@@ -6182,15 +6162,15 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.ts",
             "navTitle": "TypeScript 预订示例"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/test/booking.py",
             "navTitle": "Python 预订示例"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/d227c22e564b0f9284d7a03821fe7229e5d90892/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/b0837fa05d2829a38ef1962c2625db8440d37da9/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS 与 PostgreSQL"
           }
         ]
@@ -6211,8 +6191,7 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
     ],
     "pages": {
       "getting-started": {
-        "title": "Agent Inside 文档",
-        "navTitle": "快速入门",
+        "title": "简介",
         "section": "快速开始"
       },
       "motivation": {
@@ -6237,26 +6216,24 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "基本概念"
       },
       "context": {
-        "title": "上下文",
-        "navTitle": "上下文与历史记录",
-        "section": "通用指南"
+        "title": "上下文与历史记录",
+        "section": "指南"
       },
       "approval": {
         "title": "审批",
-        "section": "通用指南"
+        "section": "指南"
       },
       "recovery": {
         "title": "恢复",
-        "section": "通用指南"
+        "section": "指南"
       },
       "http": {
-        "title": "HTTP",
-        "navTitle": "通过 HTTP 聊天",
-        "section": "通用指南"
+        "title": "通过 HTTP 聊天",
+        "section": "指南"
       },
       "authorization": {
         "title": "MCP 授权",
-        "section": "通用指南"
+        "section": "指南"
       },
       "typescript": {
         "title": "工具 · TypeScript",
@@ -6279,8 +6256,7 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "实现审批 · TypeScript",
-        "navTitle": "TypeScript 预览与审批",
+        "title": "TypeScript 预览与审批",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -6309,8 +6285,7 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "实现审批 · Python",
-        "navTitle": "Python 预览与审批",
+        "title": "Python 预览与审批",
         "section": "Python"
       },
       "python-mcp": {
@@ -6319,12 +6294,12 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "从 0.2 升级到 0.3 · TypeScript",
+        "title": "迁移指南 · TypeScript",
         "navTitle": "TypeScript 升级到 0.3",
         "section": "升级到 0.3"
       },
       "python-migration": {
-        "title": "从 0.2 升级到 0.3 · Python",
+        "title": "迁移指南 · Python",
         "navTitle": "Python 升级到 0.3",
         "section": "升级到 0.3"
       }

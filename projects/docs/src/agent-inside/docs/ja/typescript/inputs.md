@@ -1,6 +1,6 @@
 ---
 title: "入出力 · TypeScript"
-sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
+sourceRevision: a84fd69d6980aa4d56b7d587f46220269b912a07f24b228456f509c447e05dc2
 ---
 
 1 ターン分の `files` または `output` を、`agent.run` または `thread.run` に渡します。以下の例では[設定済みのエージェント](agent.md)を使います。
@@ -10,7 +10,7 @@ sourceRevision: 1058bf922cc1ee1d42cb32eb896b90efe52658efc4df93af2c3dbdce51a4a35b
 
 ## files
 
-ファイルを 1 つ以上、順番に渡します。各要素には `File`、型を指定した `Blob`、または `{ mediaType, data: Uint8Array, filename? }` を使えます。ここでは `photoBytes` に JPEG が入っており、`menuPdf` は PDF ファイルです。
+ファイルを 1 つ以上、順番に渡します。各要素には `File`、型を指定した `Blob`、または `{ mediaType, data: Uint8Array, filename? }` を使えます。`filename` または `File.name` を指定する場合は、空白以外の文字を含む文字列にします。ここでは `photoBytes` に JPEG が入っており、`menuPdf` は PDF ファイルです。
 
 ```ts
 await agent.run('Which dish on the menu is in this photo?', {
@@ -28,7 +28,7 @@ SDK を呼ぶ前に、アプリ側でファイル数、サイズ、許可する�
 
 この例では `npm install zod@^4.5.4` で Zod をインストールしてください。
 
-`output` で最終回答の形式を指定します。ツールの出力スキーマはサービスが返すデータに適用されます。幅広いモデルに対応するには、すべてのフィールドを必須にして追加のプロパティを禁止します。
+最終回答の形式を指定するには、`output` にオブジェクトスキーマを使います。SDK は生成前に JSON Schema の型を確認します。ツールの出力スキーマはサービスが返すデータに適用されます。幅広いモデルに対応するには、すべてのフィールドを必須とし、追加のフィールドを禁止します。
 
 ```ts
 import { z } from 'zod'

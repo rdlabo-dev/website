@@ -7,7 +7,6 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   'TypeScript Inputs and outputs': 'TypeScript · Ein- und Ausgaben',
   'Python Inputs and outputs': 'Python · Ein- und Ausgaben',
   Concepts: 'Konzepte',
-  'Shared guides': 'Gemeinsame Leitfäden',
   'Upgrade to 0.3': 'Upgrade auf 0.3',
   'Context and history': 'Kontext und Verlauf',
   'Chat over HTTP': 'Chat über HTTP',
@@ -63,11 +62,10 @@ export const METADATA_DE: Readonly<Record<string, string>> = {
   Python: 'Python',
   'SDK differences': 'Unterschiede zwischen den SDKs',
 
-  'Share tools and permissions between in-app chat and an MCP server.':
-    'Nutzen Sie dieselben Tools und Berechtigungen im App-Chat und auf einem MCP-Server.',
-  'One tool for chat and MCP': 'Ein Tool für Chat und MCP',
-  'Expose an existing function to an assistant. Use the signed-in session to decide which records it can read.':
-    'Stellen Sie einem Assistenten eine vorhandene Funktion bereit. Legen Sie anhand der angemeldeten Sitzung fest, welche Datensätze er lesen darf.',
+  Introduction: 'Einführung',
+  'An AI agent that lives inside your app.': 'Ein KI-Agent direkt in Ihrer App.',
+  'Users can operate the app they already know in their own words. They can see what will change and decide whether to proceed.':
+    'Nutzer können die ihnen vertraute App mit eigenen Worten bedienen. Sie sehen, was sich ändern wird, und entscheiden, ob sie fortfahren möchten.',
 
   'Embedded Payment Element': 'Embedded Payment Element',
   'Embed the native payment method selector in an iOS or Android order screen and confirm payment from your own button.':

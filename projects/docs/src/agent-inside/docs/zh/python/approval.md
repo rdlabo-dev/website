@@ -1,9 +1,13 @@
 ---
-title: "实现审批 · Python"
-sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
+title: "Python 预览与审批"
+sourceRevision: cce93ab07bc0e7ed1edd01041dc59f7a5a1fbdd12f37beb3069526e74cfa7109
 ---
 
-变更操作可以从聊天或表单发起。两者都会生成一份方案，供用户在应用保存任何内容之前查看。
+如果希望 SDK 暂停执行以等待审批并重新核对方案，请使用线程。聊天、MCP 和调用 `agent.run(proposal)` 的表单都支持这一流程。
+
+直接调用变更操作时，默认会立即执行处理程序。如果设置了 [`preview=True`](#preview-and-save-on-one-endpoint)，哈希值匹配时就会执行，无需重新报价。应用负责确认和恢复。
+
+要使用[操作 ID 和直接调用预览](migration.md#changes-since-0.3.0)，请运行 `npm run setup` [从源码构建 SDK](../../CONTRIBUTING.md#build-and-check)。
 
 ## 定义变更操作
 
@@ -50,7 +54,7 @@ def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt
 booking_tools = [update]
 ```
 
-表单、聊天和 MCP 可以共用这个工具。直接保存时，经过身份验证的服务通过 `context.approval` 提供获批的 `revision` 和本次提交的稳定标识符 `action_id`。请从自己的审批记录中读取这两个值，切勿从输入的哈希值推导它们。通过智能体和 MCP 调用时，托管审批流程会提供这两个值。
+工具 ID `booking.update` 保持不变。线程中的每份方案都有自己的 `action_id`，并携带获批的 `revision`。直接保存时，请从应用中与这位客人、这笔预订和本次输入对应的审批记录中读取这两个值。
 
 `context`、`revision` 和 `action_id` 都必须设为仅限关键字传递的参数。将名为 `action_id` 的业务字段映射到另一个名称不同的工具参数。
 
@@ -58,7 +62,7 @@ booking_tools = [update]
 
 ## 线程存储
 
-通过智能体和 MCP 执行变更操作需要持久化线程存储。[直接调用](README.md#preview-and-save-on-one-endpoint)则无需此类存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
+通过智能体和 MCP 执行变更操作需要持久化线程存储。[直接调用](#preview-and-save-on-one-endpoint)则无需此类存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
 
 ```python
 import json
@@ -166,6 +170,56 @@ if result.action_status == "completed":
     show_notice("Reservation updated.")
     render_booking(context.current())
 ```
+
+## 在同一端点预览和保存
+
+本示例单独定义了一个用于直接调用的工具。
+
+对于一至四人的预订，使用同一个端点显示价格和保存变更。在服务器上设置预览模式。只接受客户端提供的用餐人数和可选的哈希值。应用负责提供已通过身份验证的预订。
+
+```python
+from typing import Annotated
+from pydantic import Field
+from agent_inside import tool
+
+type Guests = Annotated[int, Field(ge=1, le=4)]
+
+def quote(guests: Guests, *, context):
+    return context.quote(guests)
+
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
+def update(guests: Guests, *, context) -> int:
+    return context.save(guests)
+
+async def submit(booking, guests, received_hash=None):
+    return await update(guests, context=booking, preview=True, hash=received_hash)
+```
+
+### 预览
+
+请返回非空白的 `summary`、非空白的私有 `revision` 和非空的 `changes` 对象，作为 `quote` 的结果。可选的 `warnings` 是字符串数组。序列化后的预览不得超过 16 KiB。
+
+调用 `await submit(booking, 4)`。显示 `preview` 中的摘要、变更内容和警告。保留返回的 `hash`，供确认时使用。修订版本不对外公开。
+
+直接预览时，请确保验证后的值与 JSON 兼容。智能体和 MCP 的变更操作还支持带类型的 Pydantic 模型，恢复时会根据已保存的输入重建模型。
+
+### 确认
+
+SDK 验证输入后，对 JSON 数组 `[toolId, normalizedInput]` 应用 SHA-256 算法来计算 `hash`。两次请求请使用同一个 SDK。
+
+| 客人的决定 | 服务器调用 | 结果 |
+| --- | --- | --- |
+| 确认四人 | `await submit(booking, 4, hash)` | 直接执行 `save`，无需重新报价，返回已验证的结果。 |
+| 改为三人 | `await submit(booking, 3, hash)` | 显示新预览并再次请求确认。 |
+| 取消 | 不调用 | 预订保持不变。 |
+
+在预览模式下，两个回调收到的都是规范化的 JSON。若顺序很重要，请使用字符串键和显式数组。成功时返回的输出结构应与 `{preview, hash}` 不同。
+
+### 版本冲突
+
+如果修订版本已变且没有写入任何内容，请返回 `{"status":"version_conflict"}`。调用者会收到 `{"status":"not_executed"}`。请获取新的预览并再次请求确认。
+
+直接调用不会提供由 SDK 管理的修订版本或操作 ID。若需借助持久化记录恢复操作，请使用[线程审批](#define-an-action)。
 
 ## 延伸阅读
 

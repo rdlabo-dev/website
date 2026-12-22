@@ -1,9 +1,13 @@
 ---
-title: "承認の実装 · Python"
-sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
+title: "Python プレビューと承認"
+sourceRevision: cce93ab07bc0e7ed1edd01041dc59f7a5a1fbdd12f37beb3069526e74cfa7109
 ---
 
-アクションはチャットとフォームのどちらからでも始められます。どちらの場合も、アプリが何かを保存する前に利用者が提案を確認できます。
+SDK に承認待ちで一時停止させ、提案を再確認させるにはスレッドを使います。チャット、MCP、`agent.run(proposal)` を使うフォームのいずれでもこのフローを利用できます。
+
+アクションを直接呼び出すと、既定ではハンドラーが直ちに実行されます。[`preview=True`](#preview-and-save-on-one-endpoint) の場合はハッシュが一致すると新しい見積もりを取らずに実行します。確認と復旧はアプリが担当します。
+
+[アクション ID と直接呼び出しのプレビュー](migration.md#changes-since-0.3.0)を使うには、`npm run setup` で [SDK をソースからビルド](../../CONTRIBUTING.md#build-and-check)します。
 
 ## アクションを定義する
 
@@ -50,7 +54,7 @@ def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt
 booking_tools = [update]
 ```
 
-フォーム、チャット、MCP で同じツールを使います。直接保存する場合、認証済みのサービスは `context.approval` に承認済みの `revision` と、その送信に対する固定の `action_id` を設定します。どちらもアプリ自身の承認記録から読み取ってください。入力のハッシュから導出してはいけません。エージェントと MCP の呼び出しでは、管理された承認フローを通じて両方の値が渡されます。
+ツール ID `booking.update` は固定です。スレッド内の提案にはそれぞれ固有の `action_id` が割り当てられ、承認済みの `revision` が含まれます。直接保存する場合は、利用者、予約、入力に対応するアプリの承認記録から両方の値を読み込みます。
 
 `context`、`revision`、`action_id` はキーワード専用引数にします。業務データに `action_id` というフィールドがあれば、別名のツール引数に対応付けます。
 
@@ -58,7 +62,7 @@ booking_tools = [update]
 
 ## スレッドのストレージ
 
-エージェントと MCP のアクションにはスレッドの永続ストレージが必要です。[直接呼び出し](README.md#preview-and-save-on-one-endpoint)には不要です。ここで `db` はアプリのデータベースアダプターで、すでに認証済みの所有者と対象の予約に範囲が限定されています。この例のメソッドはスナップショットを JSON テキストとして保存します。
+エージェントと MCP のアクションにはスレッドの永続ストレージが必要です。[直接呼び出し](#preview-and-save-on-one-endpoint)には不要です。ここで `db` はアプリのデータベースアダプターで、すでに認証済みの所有者と対象の予約に範囲が限定されています。この例のメソッドはスナップショットを JSON テキストとして保存します。
 
 ```python
 import json
@@ -165,6 +169,56 @@ if result.action_status == "completed":
     show_notice("Reservation updated.")
     render_booking(context.current())
 ```
+
+## 1 つのエンドポイントでプレビューと保存を行う
+
+この例では、直接呼び出し用に別のツールを定義します。
+
+1〜4 人の予約で、料金の表示と変更の保存に同じエンドポイントを使います。サーバーでプレビューモードを設定します。クライアントから受け付けるのは人数と任意のハッシュだけです。認証済みの予約はアプリが提供します。
+
+```python
+from typing import Annotated
+from pydantic import Field
+from agent_inside import tool
+
+type Guests = Annotated[int, Field(ge=1, le=4)]
+
+def quote(guests: Guests, *, context):
+    return context.quote(guests)
+
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
+def update(guests: Guests, *, context) -> int:
+    return context.save(guests)
+
+async def submit(booking, guests, received_hash=None):
+    return await update(guests, context=booking, preview=True, hash=received_hash)
+```
+
+### プレビュー
+
+`summary` と非公開の `revision` には空白以外の文字を含め、空でない `changes` オブジェクトとともに `quote` から返します。任意の `warnings` は文字列の配列です。シリアライズ後のプレビューは 16 KiB 以内に収めてください。
+
+`await submit(booking, 4)` を呼び出します。`preview` の概要、変更内容、警告を表示します。返された `hash` は確認のために保持します。リビジョンは非公開のままです。
+
+直接呼び出しのプレビューには検証後に JSON と互換性のある値を使います。エージェントと MCP のアクションは型付きの Pydantic モデルにも対応し、再開時に保存済みの入力からモデルを再構築します。
+
+### 確認
+
+SDK は入力の検証後、`hash` を計算するために JSON 配列 `[toolId, normalizedInput]` に SHA-256 を適用します。両方のリクエストで同じ SDK を使います。
+
+| 利用者の判断 | サーバー側の呼び出し | 結果 |
+| --- | --- | --- |
+| 4 人で確定 | `await submit(booking, 4, hash)` | 再度見積もりを取らずに `save` を実行し、検証済みの結果を返します。 |
+| 3 人に変更 | `await submit(booking, 3, hash)` | 新しいプレビューを表示し、改めて確認を求めます。 |
+| キャンセル | 呼び出しなし | 予約は変わりません。 |
+
+プレビューモードでは両方のコールバックに正規化済み JSON を渡します。キーには文字列を使い、順序が重要な場合は明示的に配列を使います。成功時の出力は `{preview, hash}` と区別できるようにしてください。
+
+### バージョンの競合
+
+リビジョンが変わり、何も書き込まなかった場合は `{"status":"version_conflict"}` を返します。呼び出し元には `{"status":"not_executed"}` が返ります。新しいプレビューを取得し、改めて確認を求めます。
+
+直接呼び出しでは SDK が管理するリビジョンやアクション ID は渡されません。永続化した状態から復旧するには[スレッドでの承認](#define-an-action)を使います。
 
 ## 関連情報
 

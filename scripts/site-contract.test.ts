@@ -1459,7 +1459,7 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
   assert.deepEqual(
     project.pages.map((p) => p.file),
     [
-      'README.md',
+      'introduction.md',
       ...['motivation', 'tools', 'agent-loop', 'standards', 'benchmarks'].map(
         (name) => 'concepts/' + name + '.md',
       ),
@@ -1486,7 +1486,8 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
       pages.set(prefix + page.slug, page.html);
     }
     for (const [slug, ids] of [
-      ['getting-started', ['guides-by-language', 'http', 'mcp-and-authorization']],
+      ['typescript-drafts', ['preview-and-save-on-one-endpoint']],
+      ['python-drafts', ['preview-and-save-on-one-endpoint']],
       ...['typescript', 'python'].flatMap((sdk) => [
         [sdk + '-agent', ['async-run', 'thread', 'async-handle']] as const,
         [
@@ -1502,6 +1503,13 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     ] as const) {
       for (const id of ids)
         assert.ok(pages.get(prefix + slug)?.includes('id="' + id + '"'), prefix + slug + '#' + id);
+    }
+    for (const sdk of ['typescript', 'python']) {
+      const tool = pages.get(prefix + sdk)!;
+      const approval = pages.get(prefix + sdk + '-drafts')!;
+      assert.ok(tool.includes(prefix + sdk + '-drafts#preview-and-save-on-one-endpoint'));
+      assert.doesNotMatch(tool, /SHA-256|id="preview-and-save-on-one-endpoint"/);
+      assert.match(approval, /SHA-256/);
     }
     const linked = new Set<string>();
     for (const [path, html] of pages) {
@@ -1545,8 +1553,8 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     }
     assert.deepEqual(
       [...linked],
-      PROJECT.pages.slice(1).map(({ slug }) => prefix + slug),
-      code + ' guide order must match the README',
+      [prefix + 'typescript', prefix + 'python'],
+      code + ' introduction links to both runnable examples',
     );
   }
 });

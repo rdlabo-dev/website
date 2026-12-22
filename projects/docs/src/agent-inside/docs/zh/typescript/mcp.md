@@ -1,6 +1,6 @@
 ---
 title: "MCP 服务器 · TypeScript"
-sourceRevision: 4cbd8687b6a123b55af767aec8d0f0fe19b3c14d45ab76a8ad6debd4272a7939
+sourceRevision: 43de725defdd666c35e16c0de35dc60d07917e53bfe6f035d147f1fc1fe923f7
 ---
 
 在本地启动一台提供公开查询的服务器。MCP 客户端自行运行循环，因此无需模型或 API 密钥。
@@ -107,7 +107,8 @@ const tools = bookingTools
 const version = 'booking-v1'
 const server = createMcpServer({
   name: 'venue', tools, storage, version,
-  async approve({ threadId, actionId, context, ...interrupt }) {
+  // 顶层仍可访问预览字段和 expiresAt。
+  async approve({ threadId, actionId, context, interrupt }) {
     return await confirmInApp(context, threadId, actionId, interrupt)
   },
 })

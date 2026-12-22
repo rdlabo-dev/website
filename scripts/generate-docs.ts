@@ -5,6 +5,7 @@ import markdownToHtml from 'zenn-markdown-html';
 import { JSDOM } from 'jsdom';
 import { format as formatWithPrettier } from 'prettier';
 import {
+  documentationSources,
   type Locale,
   localize,
   projectCategoryDefinitions,
@@ -490,7 +491,7 @@ async function generateProject(
       for (const [name, fragment] of docgenApiAnchors(docgenApi)) apiAnchors.set(name, fragment);
     }
   }
-  for (const declaredPage of project.pages) {
+  for (const declaredPage of documentationSources(project)) {
     const { file } = declaredPage;
     const resolved = await resolvePageSource(project, locale, declaredPage, repositoryCache);
     const parsed = fm<any>(resolved.content);
@@ -681,6 +682,24 @@ async function generateProject(
     );
     // The Playground is a standalone app with no locale-prefixed routes.
     if (project.id === 'agent-inside') {
+      if (file === 'introduction.md') {
+        // Put both runnable quickstarts before the comparison and integration snippets.
+        const quickstarts: string[] = [];
+        preparedDocgen.markdown = preparedDocgen.markdown.replace(
+          /^\[[^\n]+?\]\(\/docs\/(?:typescript|python)\)$/gm,
+          (link) => {
+            quickstarts.push(link);
+            return '';
+          },
+        );
+        if (quickstarts.length !== 2) throw new Error(context + ': missing SDK quickstarts');
+        preparedDocgen.markdown = preparedDocgen.markdown
+          .replace(
+            '](https://docs.rdlabo.dev/projects/agent-inside/playground/)',
+            (link) => link + ' · ' + quickstarts.join(' · '),
+          )
+          .trimEnd();
+      }
       preparedDocgen.markdown = preparedDocgen.markdown.replaceAll(
         '](https://docs.rdlabo.dev/projects/agent-inside/playground/)',
         `](${playgroundUrl(locale, page.slug)})`,
@@ -694,7 +713,22 @@ async function generateProject(
     const htmlDocument = new JSDOM(html).window.document;
     if (project.id === 'agent-inside') restoreFragmentAnchors(htmlDocument, context);
     // Examples and API references are links, not additional guide pages.
-    if (project.id === 'agent-inside' && slug === 'getting-started') {
+    if (project.id === 'agent-inside' && file === 'README.md') {
+      const prefix = docsLocalePrefix(locale) + '/projects/agent-inside/docs/';
+      const linkedSlugs = Array.from(htmlDocument.querySelectorAll('li a[href]'), (a) =>
+        a.getAttribute('href')!,
+      )
+        .filter((href) => href.startsWith(prefix) && !href.includes('#'))
+        .map((href) => href.slice(prefix.length));
+      if (
+        linkedSlugs.join('/') !==
+        project.pages
+          .slice(1)
+          .map(({ slug }) => slug)
+          .join('/')
+      ) {
+        throw new Error(context + ': guide order must match docs/README.md');
+      }
       for (const heading of htmlDocument.querySelectorAll('h2')) {
         const list = heading.nextElementSibling;
         if (!list?.matches('ul')) continue;
@@ -712,6 +746,7 @@ async function generateProject(
           resourceSections.push({ name: heading.textContent.trim(), links });
         }
       }
+      continue;
     }
     // Japanese API translations are incremental. Both docgen tables and expanded
     // signatures carry plain descriptions. Leave code and links untouched.

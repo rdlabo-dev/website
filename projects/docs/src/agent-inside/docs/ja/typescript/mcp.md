@@ -1,6 +1,6 @@
 ---
 title: "MCP サーバー · TypeScript"
-sourceRevision: 4cbd8687b6a123b55af767aec8d0f0fe19b3c14d45ab76a8ad6debd4272a7939
+sourceRevision: 43de725defdd666c35e16c0de35dc60d07917e53bfe6f035d147f1fc1fe923f7
 ---
 
 公開検索を提供するローカルサーバーを起動します。MCP クライアントが独自のループを実行するため、モデルや API キーは不要です。
@@ -107,7 +107,8 @@ const tools = bookingTools
 const version = 'booking-v1'
 const server = createMcpServer({
   name: 'venue', tools, storage, version,
-  async approve({ threadId, actionId, context, ...interrupt }) {
+  // プレビューのフィールドと expiresAt は引き続きトップレベルでも利用できます。
+  async approve({ threadId, actionId, context, interrupt }) {
     return await confirmInApp(context, threadId, actionId, interrupt)
   },
 })

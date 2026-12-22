@@ -1,6 +1,6 @@
 ---
 title: "エージェント · Python"
-sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
+sourceRevision: 9af3eee2abfb423cb61120a8ebd9b3f35ed5aadae1b85e2a3f7367e932eb2379
 ---
 
 エージェントを使うと、モデルがツールを呼び出せます。ここではモデルが質問から人数を読み取り、`tables` が空き時間を返します。
@@ -84,7 +84,7 @@ follow_up = await thread.run("What about six?")
 
 | 呼び出し | 保持期間 |
 | --- | --- |
-| 読み取り専用の `agent.run` | ストレージがあってもスレッドは作成されません。アプリの履歴を使う場合は質問と回答のペアを `prior` として渡します。 |
+| 読み取りのみの `agent.run` | ストレージを設定してもスレッドはありません。アプリで履歴を管理する場合は質問と回答のペアを `prior` として渡します。`prior` を `thread.run` に渡すと `thread_conflict` が返ります。 |
 | `thread.run` | 既定ではメモリに保持します。後で会話を開き直すにはストレージを設定します。 |
 | アクションを利用できる `agent.run` | 質問だけでも呼び出すたびに新しいスレッドが作成されます。 |
 
@@ -116,6 +116,6 @@ result = await thread.restore(context=context)
 
 ## async agent.handle()
 
-`await agent.handle(scope, receive, send, context=context)` は ASGI リクエストを処理します。チャット、承認、復旧には 1 つの [HTTP エンドポイント](../guides/http.md)を使います。
+`await agent.handle(scope, receive, send, context=context)` で ASGI リクエストを処理します。チャット、承認、復旧に 1 つの [HTTP エンドポイント](../guides/http.md)を使います。モデルがなくても保存済みのアクションは再開または復元できます。質問には `thread_conflict` が返ります（JSON では HTTP 409）。
 
 [Python リファレンス](../reference/python.md#agent) · [コンテキストと履歴](../guides/context.md) · [ファイルと型付き応答](inputs.md)

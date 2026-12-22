@@ -1,6 +1,6 @@
 ---
 title: "Entrées et sorties · Python"
-sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
+sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
 ---
 
 Passez `files` ou `output` à `agent.run` ou `thread.run` pour un tour. Dans [l’exemple de chat](agent.md), remplacez le premier appel à `agent.run` et son bloc d’affichage dans `async with AsyncOpenAI() as client:`. Gardez le client ouvert en attendant la fin de chaque appel.
@@ -10,7 +10,7 @@ Passez `files` ou `output` à `agent.run` ou `thread.run` pour un tour. Dans [l�
 
 ## files
 
-Passez un ou plusieurs fichiers dans l’ordre. Associez chaque type MIME à ses octets.
+Passez un ou plusieurs fichiers dans l’ordre. Associez chaque type MIME à ses octets. Pour indiquer le nom du fichier, ajoutez en troisième position une chaîne contenant au moins un caractère autre qu’une espace, par exemple `("application/pdf", menu_pdf, "menu.pdf")`. Les adaptateurs personnalisés reçoivent les mêmes deux ou trois éléments. Chat Completions utilise les noms de fichiers pour les PDF. Google les reçoit comme noms d’affichage.
 
 ```python
 await agent.run("Which dish on the menu is in this photo?", files=[

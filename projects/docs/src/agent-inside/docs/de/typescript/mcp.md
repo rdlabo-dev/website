@@ -1,6 +1,6 @@
 ---
 title: "MCP-Server · TypeScript"
-sourceRevision: 4cbd8687b6a123b55af767aec8d0f0fe19b3c14d45ab76a8ad6debd4272a7939
+sourceRevision: 43de725defdd666c35e16c0de35dc60d07917e53bfe6f035d147f1fc1fe923f7
 ---
 
 Starten Sie einen lokalen Server mit einer öffentlichen Abfrage. Der MCP-Client führt seine eigene Schleife aus, sodass Sie weder ein Modell noch einen API-Schlüssel benötigen.
@@ -107,7 +107,8 @@ const tools = bookingTools
 const version = 'booking-v1'
 const server = createMcpServer({
   name: 'venue', tools, storage, version,
-  async approve({ threadId, actionId, context, ...interrupt }) {
+  // Vorschaufelder und expiresAt bleiben auch auf der obersten Ebene verfügbar.
+  async approve({ threadId, actionId, context, interrupt }) {
     return await confirmInApp(context, threadId, actionId, interrupt)
   },
 })

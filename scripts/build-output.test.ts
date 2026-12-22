@@ -726,9 +726,19 @@ test('Agent Inside lists guides, examples and references in README order in ever
         Array.from(dom.window.document.querySelectorAll(selector), (a) =>
           a.getAttribute('href')!,
         ).filter((href) => !href.includes('#'));
-      const toc = links(index, 'article [appHeadingLinks] li a[href]');
+      const toc = links(overview, '#documentation li a[href]').slice(1);
       assert.equal(toc.length, 30, base);
-      assert.deepEqual(links(overview, '#documentation li a[href]').slice(1), toc, base);
+      const article = index.window.document.querySelector('article [appHeadingLinks]')!;
+      assert.ok(article.querySelector('table'));
+      assert.ok(article.querySelector('pre code'));
+      assert.ok(!article.textContent.includes('Shared guides'));
+      if (!subPath) {
+        assert.equal(
+          overview.window.document.querySelector('.project-hero h1')?.textContent,
+          'An AI agent that lives inside your app.',
+        );
+        assert.ok(article.textContent.includes('An AI agent that lives inside your app.'));
+      }
       assert.deepEqual(links(index, '.project-navigation-pages a[href]').slice(2), toc, base);
     } finally {
       overview.window.close();
@@ -807,8 +817,8 @@ test('Agent Inside guides link to current SDK references and existing fragment I
   const base = '/projects/agent-inside';
   for (const { subPath } of PUBLISHED_DOCS_LOCALES) {
     for (const [slug, target] of [
-      ['getting-started', 'typescript'],
-      ['getting-started', 'python'],
+      ['', 'typescript'],
+      ['', 'python'],
       ['typescript', 'typescript/core#tool'],
       ['typescript-agent', 'typescript/core#createagent'],
       ['typescript-mcp', 'typescript/mcp#createmcpserver'],
@@ -817,7 +827,7 @@ test('Agent Inside guides link to current SDK references and existing fragment I
       ['python-mcp', 'python#create_mcp_server'],
     ]) {
       const href = base + '/reference/current/' + target;
-      const file = join(root, subPath, base, 'docs', slug, 'index.html');
+      const file = join(root, subPath, base, slug ? 'docs' : '', slug, 'index.html');
       const html = await readFile(file, 'utf8');
       assert.ok(html.includes('href="' + href + '"'), file + ' -> ' + href);
       const [path, id] = href.split('#');

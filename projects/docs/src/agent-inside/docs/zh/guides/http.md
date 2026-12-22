@@ -1,6 +1,6 @@
 ---
-title: "HTTP"
-sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
+title: "通过 HTTP 聊天"
+sourceRevision: 1d29d093f5a4c648c1846a2acbb6c91990e162ada15a698c81412e6a83a5e960
 ---
 
 用一条需要身份验证的 POST 路由处理新问题、追问、决定和恢复丢失回复的请求。要跨请求继续对话，请在 [TypeScript](../typescript/approval.md#thread-storage) 或 [Python](../python/approval.md#thread-storage) 中配置线程存储。
@@ -14,6 +14,8 @@ sourceRevision: 1885729337832aca1e0b4353cff68251d96a06e33e7998ccaad67bf0645b16c3
 ```ts
 app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context') }))
 ```
+
+对于 JSON 响应，如果在下发前或下发期间中止 Fetch 请求，请求可能会被拒绝，拒绝原因由中止信号提供。重试写入之前，请先恢复待处理的变更操作。
 
 在 Workers 上，包的 `workerd` 条件会选择静态导入 Wasm。手动打包时，请启用该条件，并将导入的 `.wasm` 作为已编译模块包含在内。
 
@@ -114,7 +116,7 @@ data: {"finishReason":"completed","text":"19:00"}
 
 流式传输开始后，状态码始终为 200。请检查 `finishReason` 字段（位于 `result` 事件中），确认是否出现 `thread_conflict` 或 `limit`。如果分派请求时发生未捕获的错误，系统会发出 `error` 事件，携带 `{"finishReason":"error"}`，取代 `result` 事件。
 
-断开连接后，客户端停止等待。在 Fetch 中，如果下发前取消请求，就能阻止写入。一旦开始执行，服务器仍会记录回执。提出另一项变更之前，请先[恢复结果不确定的写入](recovery.md)。
+断开连接后，客户端停止等待。对于 Fetch 和 ASGI，如果下发前取消请求，就能阻止写入。一旦开始执行，服务器就会继续处理，直至保存回执。如果进程关闭或存储失败，结果仍可能不确定。提出另一项变更之前，请先[恢复结果不确定的写入](recovery.md)。
 
 ## 限制
 

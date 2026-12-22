@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: 2652339bea2cdaf87839b46d8fa499ceeb9cae2f397d9cad6d79f3da0466b948
+sourceRevision: f265d64efd9c01ca134c570db1c05d279df013e24d17588c1796cd3f987224b2
 ---
 
 “四个人吃晚饭要多少钱？”和“把我的预订改成四人”都可能生成 `{ "guests": 4 }`。输入模式允许这两种情况，但只有第二个请求要求变更。
@@ -33,7 +33,29 @@ flowchart TD
 
 ## 人工审批
 
-审核模型可能出错。它无权授予访问权限或批准写入。应用向客人展示条款，收集决定，并在保存时核对获批的修订版本。实际结果以[服务回执](../guides/recovery.md#verify-the-receipt)为准。
+审核模型可能出错。它无权授予访问权限或批准写入。收到变更提案时，Harness 会保存预览并暂停执行。应用提交客人的决定时，须一并提交当前尚未过期的预览所对应的操作 ID。确认期间不会运行模型。
+
+```mermaid
+flowchart TD
+    Offer[Show the saved preview] --> Decision{Guest decision}
+    Decision -->|Decline| Decline[Record the refusal]
+    Decision -->|Approve| Check[Recheck access and expiry, then compare previews]
+    Check -->|Access lost or expired| Stop[Stop without writing]
+    Check -->|Terms changed| New[Save a new preview and action ID]
+    New --> Offer
+    Check -->|Same terms| Claim[Claim the action before writing]
+    Claim -->|Expired after claim| Skip[Record that no change was made]
+    Claim -->|Still valid| Write[App checks access and revision at commit]
+    Write -->|Version conflict| Skip
+    Write -->|Success| Receipt[Save the receipt]
+    Write -->|Outcome unknown| Hold[Keep the claim pending]
+```
+
+应用在保存时核对获批的修订版本。实际结果以[服务回执](../guides/recovery.md#verify-the-receipt)为准。
+
+## 步数限制与重试
+
+在最后一步，模型可以回答问题或提出变更，但不能再请求查询。如果结构化回复未通过验证且仍有剩余步数，Harness 会在不使用工具的情况下重试一次。如果修改后的回复未通过验证或审核，本轮对话就会结束。
 
 ## 权衡
 

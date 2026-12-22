@@ -37,7 +37,11 @@ import { resolveDocsLocale } from '../../../../../shared/docs-locales';
                 <a class="project-button project-button--primary" [href]="playground">Playground →</a>
               }
               @if (p.pages[0]; as firstPage) {
-                <a class="project-button" [class.project-button--primary]="p.id !== 'agent-inside'" [class.project-button--secondary]="p.id === 'agent-inside'" [routerLink]="firstPage.path" i18n="@@getStarted">Get started</a>
+                @if (p.id === 'agent-inside') {
+                  <a class="project-button project-button--secondary" [routerLink]="firstPage.path">{{ firstPage.navTitle }}</a>
+                } @else {
+                  <a class="project-button project-button--primary" [routerLink]="firstPage.path" i18n="@@getStarted">Get started</a>
+                }
               }
               @if (p.demoUrl) {
                 <a class="project-button project-button--secondary external-link" [href]="p.demoUrl" target="_blank" rel="noopener noreferrer" i18n="@@viewDemo">Demo</a>

@@ -1,9 +1,13 @@
 ---
-title: "Freigabe implementieren · Python"
-sourceRevision: d23b216358d84be68cc1f5a8c126f3fb70b796cdd4b82da53fed55bcee9e4118
+title: "Python Vorschau und Genehmigung"
+sourceRevision: cce93ab07bc0e7ed1edd01041dc59f7a5a1fbdd12f37beb3069526e74cfa7109
 ---
 
-Eine Aktion kann im Chat oder in einem Formular beginnen. In beiden Fällen entsteht ein Angebot, das der Nutzer prüfen kann, bevor die App etwas speichert.
+Verwenden Sie einen Thread, wenn das SDK auf die Freigabe warten und das Angebot erneut prüfen soll. Chat, MCP und Formulare mit `agent.run(proposal)` unterstützen diesen Ablauf.
+
+Ein direkter Aktionsaufruf führt den Handler standardmäßig sofort aus. Mit [`preview=True`](#preview-and-save-on-one-endpoint) wird er bei übereinstimmendem Hashwert ohne neuen Kostenvoranschlag ausgeführt. Ihre App übernimmt Bestätigung und Wiederherstellung.
+
+Für [Aktions-IDs und die Vorschau bei direkten Aufrufen](migration.md#changes-since-0.3.0) [erstellen Sie das SDK aus dem Quellcode](../../CONTRIBUTING.md#build-and-check) mit `npm run setup`.
 
 ## Eine Aktion definieren
 
@@ -50,7 +54,7 @@ def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt
 booking_tools = [update]
 ```
 
-Verwenden Sie dasselbe Tool für Formular, Chat und MCP. Beim direkten Speichern stellt der authentifizierte Dienst `context.approval` mit der freigegebenen `revision` und einer für diese Übermittlung stabilen `action_id` bereit. Lesen Sie beide Werte aus Ihrem eigenen Freigabeprotokoll. Leiten Sie sie niemals aus dem Hashwert der Eingabe ab. Bei Agenten- und MCP-Aufrufen liefert der verwaltete Freigabeprozess beide Werte.
+Die Tool-ID `booking.update` bleibt unverändert. Jedes Angebot im Thread erhält eine eigene `action_id` und enthält die freigegebene `revision`. Laden Sie beim direkten Speichern beide Werte aus dem Freigabeprotokoll Ihrer App für diesen Gast, diese Buchung und diese Eingabe.
 
 Lassen Sie `context`, `revision` und `action_id` nur als Schlüsselwortargumente zu. Ordnen Sie ein Geschäftsfeld namens `action_id` einem anders benannten Toolargument zu.
 
@@ -58,7 +62,7 @@ Beim Commit muss `change` in einem atomaren Vorgang die Zugriffsrechte, die Gäs
 
 ## Thread-Speicher
 
-Aktionen von Agenten und MCP benötigen persistenten Thread-Speicher. [Direkte Aufrufe](README.md#preview-and-save-on-one-endpoint) kommen ohne ihn aus. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
+Aktionen von Agenten und MCP benötigen persistenten Thread-Speicher. [Direkte Aufrufe](#preview-and-save-on-one-endpoint) kommen ohne ihn aus. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
 
 ```python
 import json
@@ -165,6 +169,56 @@ if result.action_status == "completed":
     show_notice("Reservation updated.")
     render_booking(context.current())
 ```
+
+## Vorschau und Speichern über denselben Endpunkt
+
+Dieses Beispiel definiert ein separates Tool für direkte Aufrufe.
+
+Verwenden Sie bei einer Buchung für eine bis vier Personen denselben Endpunkt, um den Preis anzuzeigen und die Änderung zu speichern. Aktivieren Sie den Vorschaumodus auf dem Server. Akzeptieren Sie vom Client nur die Gästezahl und den optionalen Hashwert. Ihre App stellt die authentifizierte Buchung bereit.
+
+```python
+from typing import Annotated
+from pydantic import Field
+from agent_inside import tool
+
+type Guests = Annotated[int, Field(ge=1, le=4)]
+
+def quote(guests: Guests, *, context):
+    return context.quote(guests)
+
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
+def update(guests: Guests, *, context) -> int:
+    return context.save(guests)
+
+async def submit(booking, guests, received_hash=None):
+    return await update(guests, context=booking, preview=True, hash=received_hash)
+```
+
+### Vorschau
+
+Geben Sie aus `quote` einen Wert für `summary`, einen privaten Wert für `revision` und ein nicht leeres Objekt `changes` zurück. Die beiden Zeichenketten dürfen weder leer sein noch nur Leerraum enthalten. Die optionalen `warnings` bilden ein Array aus Zeichenketten. Die serialisierte Vorschau darf höchstens 16 KiB groß sein.
+
+Rufen Sie `await submit(booking, 4)` auf. Zeigen Sie die Zusammenfassung, Änderungen und Warnungen aus `preview` an. Bewahren Sie den zurückgegebenen Wert `hash` für die Bestätigung auf. Die Revision bleibt vertraulich.
+
+Verwenden Sie für direkte Vorschauen nach der Validierung JSON-kompatible Werte. Aktionen von Agenten und MCP unterstützen auch typisierte Pydantic-Modelle, die bei der Fortsetzung aus der gespeicherten Eingabe rekonstruiert werden.
+
+### Bestätigung
+
+Nach der Eingabevalidierung berechnet das SDK `hash`, indem es SHA-256 auf das JSON-Array `[toolId, normalizedInput]` anwendet. Verwenden Sie für beide Anfragen dasselbe SDK.
+
+| Entscheidung des Gastes | Serveraufruf | Ergebnis |
+| --- | --- | --- |
+| Vier Personen bestätigen | `await submit(booking, 4, hash)` | `save` ohne neuen Kostenvoranschlag ausführen und das validierte Ergebnis zurückgeben. |
+| Auf drei Personen ändern | `await submit(booking, 3, hash)` | Neue Vorschau anzeigen und erneut fragen. |
+| Abbrechen | Kein Aufruf | Die Buchung bleibt unverändert. |
+
+Im Vorschaumodus erhalten beide Callbacks normalisiertes JSON. Verwenden Sie Zeichenketten als Schlüssel und bei relevanter Reihenfolge explizite Arrays. Die Ausgabe im Erfolgsfall muss sich von `{preview, hash}` unterscheiden.
+
+### Versionskonflikte
+
+Hat sich die Revision geändert und wurde nichts geschrieben, geben Sie `{"status":"version_conflict"}` zurück. Der Aufrufer erhält `{"status":"not_executed"}`. Fordern Sie eine neue Vorschau an und fragen Sie erneut.
+
+Direkte Aufrufe liefern weder eine verwaltete Revision noch eine verwaltete Aktions-ID. Für eine Wiederherstellung über Neustarts hinweg verwenden Sie die [Freigabe im Thread](#define-an-action).
 
 ## Weiterführende Informationen
 

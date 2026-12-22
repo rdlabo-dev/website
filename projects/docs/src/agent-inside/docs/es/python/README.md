@@ -1,6 +1,6 @@
 ---
 title: "Herramienta · Python"
-sourceRevision: 1d88648045fa1ec446d5bc159e0b027691b6df47dc27105f440fe6a8b805a0cd
+sourceRevision: 212735b4fc1e3570c81903cbbd4f2da4209b79f812f30f7bbe78bc8a575401e5
 ---
 
 Una herramienta de lectura es una función que puedes invocar directamente. Pasa esa misma función a un [agente](agent.md) o [servidor MCP](mcp.md) para que otros puedan usarla.
@@ -49,6 +49,8 @@ El nombre de la función pasa a ser el de la herramienta en el chat y MCP.
 
 En registros, un [TypedDict](../../test/tools.py) puede exponer horarios disponibles y precios sin revelar notas privadas.
 
+El SDK conserva las restricciones, los validadores y los serializadores de `Annotated` de Pydantic. Las llamadas directas de Python usan nombres de parámetros y devuelven valores de Python validados. Los agentes y MCP usan los alias de entrada del esquema y reciben resultados serializados. Al actualizar, revisa las anotaciones existentes, sobre todo los validadores o alias que antes se ignoraban. Usa validadores y funciones de creación de valores predeterminados sin efectos secundarios. La aprobación puede volver a validar al reanudar la operación.
+
 Admite `context` del solicitante solo como argumento por nombre. El SDK lo pasa separado de los argumentos del modelo.
 
 ## Contexto y permisos
@@ -73,7 +75,7 @@ booking(context=context)
 
 ## Acciones
 
-Los agentes y MCP requieren aprobación para los cambios. Al llamar a una acción como función, esta se ejecuta de inmediato por defecto.
+Los agentes y MCP requieren aprobación para los cambios. Una llamada directa a una acción comprueba `enabled`, valida la entrada y, por defecto, ejecuta la acción de inmediato.
 
 | Opción | Finalidad |
 | --- | --- |
@@ -82,34 +84,10 @@ Los agentes y MCP requieren aprobación para los cambios. Al llamar a una acció
 | `preview_in_chat` | Permitir también al modelo solicitar una estimación de solo lectura. |
 | `reconcile` | Buscar el comprobante por ID de acción si se pierde la respuesta. |
 
-Elige una opción de vista previa. Proporciona `reconcile` para agentes y MCP. Cada agente o servidor MCP rechaza los ID duplicados, incluidos los de las lecturas. Consulta la [definición de la acción](approval.md#define-an-action) y la [referencia de Python](../reference/python.md#tool).
+Elige una opción de vista previa. Proporciona `reconcile` para agentes y MCP. Cada agente o servidor MCP rechaza los ID duplicados, incluidos los de las lecturas. Consulta la [definición de acciones](approval.md#define-an-action) y la [referencia de Python](../reference/python.md#tool).
 
-## Vista previa y guardado en un mismo endpoint
+Usa siempre await con las acciones. Las lecturas directas conservan la convención de llamada síncrona o asíncrona de la función original.
 
-Si el formulario tiene su propio flujo de aprobación, activa el modo de vista previa en el código del servidor. Pasa la reserva autenticada como contexto. Acepta del cliente únicamente la entrada y el hash opcional.
+Reserva `preview` y `hash` para quien llama. Si compartes un manejador con un agente, asigna valores predeterminados a los parámetros `revision` y `action_id`, que solo se pasan por nombre, y gestiona su ausencia en las llamadas directas.
 
-```python
-def quote(guests, *, context):
-    return context.quote(guests)
-
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
-def update(guests: int, *, context) -> int:
-    return context.save(guests)
-
-
-async def submit(booking, guests, received_hash=None):
-    return await update(guests, context=booking, preview=True, hash=received_hash)
-```
-
-1. Omite el hash para obtener `{preview, hash}`. Muestra el resumen, los cambios y las advertencias que haya. La revisión se mantiene privada.
-2. Tras la confirmación, envía la misma entrada y el hash recibido. Si el hash coincide, la acción se ejecuta una vez por llamada sin volver a generar la vista previa y devuelve la salida validada. Si no coincide, se devuelve una vista previa nueva. La respuesta de la vista previa debe tener una estructura distinta de la salida.
-3. Antes de escribir, vuelve a comprobar en tu servicio el acceso, el destino y las condiciones actuales. El hash abarca el ID de la herramienta y la entrada JSON validada. Cualquiera puede calcularlo. No demuestra que haya consentimiento ni que los datos estén actualizados, y tampoco impide que se repitan las solicitudes.
-
-Si el manejador del cambio devuelve `{"status":"version_conflict"}`, la llamada directa solo devuelve `{"status":"not_executed"}`. Vuelve a cargar el registro y solicita una nueva decisión. El esquema de éxito solo se aplica a las escrituras completadas.
-
-El modo de vista previa usa la misma entrada JSON normalizada para calcular el hash, generar la vista previa y ejecutar la acción. Usa cadenas como claves y arrays explícitos cuando importe el orden. Usa el mismo SDK en ambas solicitudes.
-
-Las llamadas directas comprueban `enabled` y validan la entrada y el resultado de la ejecución. No proporcionan una revisión ni un ID de acción gestionados por el SDK. Tu aplicación se encarga de la aprobación y de gestionar los envíos duplicados. Para poder recuperar la operación incluso tras un reinicio, usa la [aprobación en el hilo](approval.md).
-
-En las acciones, reserva `preview` y `hash` para quien llama. Para admitir ambas vías, asigna valores predeterminados a los parámetros `revision` y `action_id`, que solo se pasan por nombre, y gestiona explícitamente su ausencia.
+[Vista previa y guardado en un mismo endpoint](approval.md#preview-and-save-on-one-endpoint)

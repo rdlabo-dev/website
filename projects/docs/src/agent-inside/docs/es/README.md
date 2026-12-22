@@ -13,7 +13,7 @@ sourceRevision: 4f5e7c4feb6098828d18e4af510b5a8128229cd8a6745a209dd1fba1c78e385f
 
 <a id="shared-guides"></a>
 
-## Guías comunes
+## Guías
 
 - [Contexto e historial](guides/context.md)
   - [Paginación](guides/context.md#paging)

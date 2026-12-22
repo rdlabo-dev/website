@@ -1,9 +1,12 @@
 ---
 title: "Reprise"
-sourceRevision: 60e39d53404f6b408c027f39be7502b4c0aa79cb85e9560a9a827548b37f738b
+sourceRevision: b9d27d99ae53a67f24cc318bcfbb899e6f9a931d5d95fbef7bd68ec74fbff01b
 ---
 
-Le client a cliqué sur **Confirmer**, puis la connexion a été coupée. La réservation a peut-être déjà changé. **Restaurez le fil d’origine avant de proposer de réessayer.**
+La connexion a été interrompue après un clic sur **Confirmer**. Vérifiez le résultat avant de proposer un nouvel essai.
+
+- **Agent ou MCP.** Restaurez le fil d’origine. Cela inclut les propositions de formulaire soumises via un agent sans modèle.
+- **Appel direct.** Retrouvez l’envoi dans votre service à l’aide de l’identifiant de requête de votre application.
 
 ## Restaurer l’opération
 
@@ -41,11 +44,15 @@ Une décision identique répétée peut renvoyer le reçu le plus récent. Une d
 
 ## État enregistré
 
-Rust enregistre les paires de questions et réponses terminées et le catalogue autorisé. L’approbation ajoute la question en cours, l’identifiant de l’action, l’appel, les conditions et la date d’expiration. Avant l’envoi, l’opération ne conserve que son état, son identifiant, son nom et la question. La question rejoint le dialogue à la résolution. Seuls l’identifiant et l’état de la dernière action sont nécessaires pour une nouvelle livraison.
+Rust enregistre les paires de questions et réponses terminées et le catalogue autorisé. L’approbation ajoute la question en cours, les identifiants de l’action et de l’outil, l’appel, les conditions et la date d’expiration. Avant l’envoi, l’opération ne conserve que son état, les identifiants de l’action et de l’outil, le nom enregistré et la question. La question rejoint le dialogue à la résolution. Seuls l’identifiant et l’état de la dernière action sont nécessaires pour une nouvelle livraison.
 
 ## Basculer le trafic en toute sécurité
 
-La migration des anciens formats d’instantané n’est pas automatique.
+Une offre en attente ou une écriture déjà prise en charge nécessite le nom enregistré et l’identifiant de l’outil d’origine. Si cet identifiant diffère ou manque, `thread_conflict` est renvoyé avant l’aperçu, l’exécution ou la recherche du reçu. Les reçus des opérations terminées et l’historique restent accessibles si le propriétaire, le catalogue et la version du contrat correspondent.
+
+Lors d’une migration depuis des instantanés sans identifiants d’outils, terminez les approbations en attente sur l’ancien déploiement ou demandez une nouvelle confirmation dans un nouveau fil. Pour une écriture déjà prise en charge, **interrogez le service d’origine par identifiant d’action avant toute nouvelle tentative**. Un conflit ne prouve pas l’échec de l’écriture. Ne complétez pas les identifiants manquants à partir du catalogue actuel.
+
+Lors d’une mise à niveau progressive, attribuez aux déploiements incompatibles des versions de contrat et des espaces de stockage distincts. La migration des anciens formats d’instantané n’est pas automatique.
 
 1. Suspendez les nouvelles écritures sur l’ancien déploiement. Terminez les approbations en attente ou laissez-les expirer sur cette version. Avant toute nouvelle tentative, rapprochez les écritures incertaines du service d’origine.
 2. Conservez les anciens instantanés à part. Démarrez les fils 0.3 dans un nouvel espace de stockage limité à l’utilisateur authentifié et à la ressource. Ne rejouez jamais une ancienne approbation avec un nouvel outil.

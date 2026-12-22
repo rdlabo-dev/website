@@ -1,6 +1,6 @@
 ---
 title: "输入与输出 · Python"
-sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
+sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
 ---
 
 在单轮对话中，可将 `files` 或 `output` 传给 `agent.run` 或 `thread.run`。在[聊天示例](agent.md)中，请替换第一次调用 `agent.run` 的代码和随后打印结果的代码块，这两部分都位于 `async with AsyncOpenAI() as client:` 内。等待每次调用完成期间，请保持客户端处于打开状态。
@@ -10,7 +10,7 @@ sourceRevision: 5cc1a3203ef19672a7bfbbca740a2991d4e60111a21811533aed7bac527fe7df
 
 ## files
 
-按顺序传入一个或多个文件。将每个文件的 MIME 类型与对应的字节数据配对。
+按顺序传入一个或多个文件。将每个文件的 MIME 类型与对应的字节数据配对。要指定文件名，请将非空白字符串作为第三项，例如 `("application/pdf", menu_pdf, "menu.pdf")`。自定义适配器收到的也是这两项或三项。Chat Completions 对 PDF 使用文件名，Google 则将文件名作为显示名称。
 
 ```python
 await agent.run("Which dish on the menu is in this photo?", files=[

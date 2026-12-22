@@ -1,6 +1,6 @@
 ---
 title: "Una herramienta, tres usos"
-sourceRevision: cc43d89e036327c7aae1da3ae79051b815a5b7fc0d5ca6e2c657d82af52b2125
+sourceRevision: 7b0aa4b835e461d0209b7639b1442c9368242692cc293411001eb55a23c00829
 ---
 
 Tu servicio de reservas ya tiene en cuenta el horario de apertura, el número de comensales y las reservas existentes. ¿Cómo pueden el chat y MCP usar esas mismas reglas?
@@ -26,6 +26,12 @@ flowchart TD
 | Aplicación | Tu código pasa el número de comensales de un formulario. | Cuando tu código llama a `tables`. |
 | Chat integrado | El modelo deduce `4` de «¿Una mesa para cuatro?». | Cuando el [Agent Harness](agent-loop.md) acepta la llamada propuesta. |
 | MCP | El cliente envía `{"guests": 4}`. | Cuando el servidor recibe una llamada autorizada a la herramienta. |
+
+## ¿Cómo se hacen los cambios?
+
+La misma acción `update` permite modificar una reserva desde un formulario, el chat o MCP. Por defecto, una llamada directa ejecuta el cambio de inmediato. Usa esta vía si tu aplicación ya gestiona la confirmación.
+
+Para la [aprobación en el hilo](../guides/approval.md), envía una propuesta a un agente o expón la acción mediante MCP. Incluso un formulario puede usar `agent.run(proposal)` sin modelo.
 
 ## ¿Qué permanece en tu aplicación?
 

@@ -1,6 +1,6 @@
 ---
 title: "ツール · TypeScript"
-sourceRevision: 20c171f7e07336b5ad4a7c722a0c0b602db8c2e9158487223a8005044db430b1
+sourceRevision: 5cf2e8f3a9d22cb9f94890747cb50f2c1faae50e062ec010cee6d117b068c846
 ---
 
 読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
@@ -79,7 +79,7 @@ await booking({}, { context })
 
 ## アクション
 
-エージェントと MCP では変更に承認が必要です。アクションを関数として呼び出すと、既定では直ちに実行されます。
+エージェントと MCP では変更に承認が必要です。アクションを直接呼び出すと、`enabled` の確認と入力の検証を行った後、既定では直ちに実行します。
 
 | オプション | 役割 |
 | --- | --- |
@@ -90,32 +90,4 @@ await booking({}, { context })
 
 プレビューのオプションを 1 つ選びます。エージェントと MCP には `reconcile` を指定します。各エージェントと MCP サーバーは、読み取りの ID も含めて重複した ID を拒否します。[アクションの定義](approval.md#define-an-action)と [TypeScript リファレンス](../reference/@agent-inside.core.md#tool)を参照してください。
 
-## 1 つのエンドポイントでプレビューと保存を行う
-
-独自の承認フローを持つフォームでは、サーバー側のコードでプレビューモードを設定します。認証済みの予約をコンテキストとして渡します。クライアントから受け付けるのは入力と任意のハッシュだけです。
-
-```ts
-const update = tool({
-  id: 'booking.update',
-  description: 'Change the guest count',
-  inputSchema: z.object({ guests: z.int().min(1).max(4) }),
-  outputSchema: z.object({ guests: z.int() }),
-  enabled: (booking: Booking) => booking.canChange,
-  preview: ({ guests }, { context }) => context.quote(guests),
-  execute: ({ guests }, { context }) => context.save(guests),
-})
-
-function submit(booking: Booking, guests: number, hash?: string) {
-  return update({ guests }, { context: booking, preview: true, hash })
-}
-```
-
-1. ハッシュを省略すると `{preview, hash}` が返ります。概要、変更内容、警告があればその内容を表示します。リビジョンは非公開のままです。
-2. 確認後、同じ入力とハッシュを送信します。ハッシュが一致すれば、再度プレビューを生成せずに呼び出しごとに 1 回実行し、検証済みの出力を返します。一致しない場合は新しいプレビューが返ります。プレビューの応答と実行結果の形式は区別できるようにしてください。
-3. 書き込む前にサービス側でアクセス権、対象、現在の条件を再確認します。ハッシュの対象はツール ID と検証済みの JSON 入力です。誰でも計算できるため、同意や情報の新しさの証明にはならず、リプレイも防げません。
-
-変更ハンドラーが `{"status":"version_conflict"}` を返すと、直接呼び出しは `{"status":"not_executed"}` だけを返します。レコードを再取得し、改めて判断を求めます。成功時のスキーマは完了した書き込みにだけ適用されます。
-
-プレビューモードでは、ハッシュの計算、プレビュー、実行に同じ正規化済み JSON 入力を使います。キーには文字列を使い、順序が重要な場合は明示的に配列を使います。両方のリクエストで同じ SDK を使ってください。
-
-直接呼び出しでは `enabled` を確認し、入力と実行結果を検証します。SDK が管理するリビジョンやアクション ID は渡されません。承認と重複送信への対応はアプリが担います。永続化した状態から復旧するには[スレッドでの承認](approval.md)を使います。
+[1 つのエンドポイントでプレビューと保存を行う](approval.md#preview-and-save-on-one-endpoint)

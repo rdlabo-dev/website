@@ -1,31 +1,47 @@
 ---
 title: "Freigabe"
-sourceRevision: 67e244290b19c1ccc51ed8075fdea5dc8363521e4d470539e8dd2c82d64cd92b
+sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
 ---
 
-Ein Gast möchte eine Reservierung von zwei auf vier Personen ändern. Zeigen Sie neue Gästezahl, Gesamtpreis, Ablaufzeit und etwaige Warnungen. Lassen Sie den Gast das angezeigte Angebot bestätigen oder ablehnen.
+Ein Gast hat für zwei reserviert und fragt, was ein Abendessen für vier kosten würde. Das [Buchungsbeispiel](../../test/booking.ts) verwendet für Angebot und Änderung dieselbe Preisfunktion.
 
-Die Thread-ID kennzeichnet das Gespräch, die Aktions-ID dieses konkrete Angebot. Binden Sie die Entscheidung an die angezeigte ID. Laden Sie beim Klick des Gastes niemals eine neuere ID.
+| Vorgang | Was der Gast sieht | Gespeicherte Gästezahl |
+| --- | --- | --- |
+| „Was würde es für vier kosten?“ | Schätzung über 20.000 ¥ | 2 |
+| „Ändern Sie meine Buchung auf vier Personen.“ | Angebot zur Prüfung | 2 |
+| Der Gast bestätigt und der Dienst schreibt die Änderung fest | Änderungsbeleg | 4 |
 
-## Garantien des Hosts
+## Was der Benutzer freigibt
 
-- Verwenden Sie pro Aufruf einen aktuellen authentifizierten Kontext. Beschränken Sie Speicher und Dienst auf den autorisierten Gast und die Ressource. Eine ID und eine passende Tool-Liste belegen keine Identität.
-- Eine Aktion benötigt eine exklusive Thread-Sperre, dauerhaften Speicher und eine Vertragsversion. Ändern Sie die Version, wenn sich die Bedeutung eines gespeicherten Vorgangs ändert. Jeder Speichervorgang muss vor der Rückkehr festgeschrieben sein, auch wenn ein späterer Schritt abstürzt. Die SQLite-Testdaten trennen Sperre und Datentransaktion. Speichern Sie vor der Ausführung dauerhaft, dass die Aktion beansprucht wurde.
-- Zeigen Sie die vollständige Unterbrechung samt Warnungen und Ablaufzeit. Die Laufzeit setzt eine Frist von 15 Minuten. Bei Freigabe wird die Vorschau wiederholt und auf Revision, Zusammenfassung, Änderungen und Warnungen geprüft. Geänderte Bedingungen erfordern eine neue Unterbrechung. Ablehnung schließt das Angebot ohne Ausführung.
-- Der Geschäftsdienst muss aktuelle Berechtigung und erwartete Revision prüfen und zugleich atomar die Eindeutigkeit der Aktions-ID erzwingen. Ein erfolgreicher Callback muss eine festgeschriebene Änderung bedeuten. Geben Sie `{status: "version_conflict"}` nur zurück, wenn der Dienst jede Wirkung ausgeschlossen hat. Andere unklare Fehler müssen Ausnahmen auslösen. Erfolgswerte werden am Ausgabeschema der Aktion geprüft.
+Zeigen Sie die vollständige Vorschau mit Ziel, Änderungen, Warnungen und Ablaufzeit. Die Laufzeit gibt dem Gast 15 Minuten für die Entscheidung. Eine Ablehnung schließt das Angebot ohne Ausführung.
+
+Die Thread-ID kennzeichnet das Gespräch. Die Aktions-ID kennzeichnet **das angezeigte Angebot**. Senden Sie diese ID mit der Entscheidung. Wer beim Klick das neueste Angebot abruft, könnte die Entscheidung auf andere Bedingungen anwenden.
+
+## Bedingte Anfragen
+
+Bei „Nur stornieren, wenn ich alles erstattet bekomme“ prüfen Sie die aktuelle Erstattung in der Vorschau. Brechen Sie bei unbekannter oder teilweiser Erstattung ab, auch wenn der Prüfer die Anfrage akzeptiert. Wiederholen Sie die Prüfung in der Schreibtransaktion, falls sich die Bedingungen seit der letzten Vorschau geändert haben.
 
 ## Wenn sich der Preis ändert
 
-Steigt der Preis vor der Bestätigung, gilt die frühere Entscheidung nicht für den neuen Betrag. Zeigen Sie die aktualisierten Bedingungen und warten Sie auf eine neue Entscheidung. Ein Modellurteil kann das Angebot nicht freigeben.
+Angenommen, der Preis steigt bei geöffneter Bestätigungsansicht. Bei der Freigabe wird die Vorschau erneut ausgeführt und auf Revision, Zusammenfassung, Änderungen und Warnungen geprüft. Weichen die Bedingungen ab, zeigen Sie das neue Angebot und warten Sie auf eine neue Entscheidung.
 
-Beschränken Sie den Dienst auch bei einem Ansichtswechsel auf den ursprünglichen Gast und die Buchung. Geht die Antwort verloren, [stellen Sie zuerst den ursprünglichen Vorgang wieder her](recovery.md), bevor Sie eine weitere Änderung anbieten.
+## Garantien des Hosts
+
+- **Zugriff.** Erstellen Sie für jeden Aufruf den authentifizierten Kontext neu. Beschränken Sie Dienst und Speicher auch bei Ansichtswechsel auf den ursprünglichen Eigentümer und die Buchung.
+- **Speicher.** Sorgen Sie für eine exklusive Thread-Sperre und dauerhaften Speicher. Jeder Speichervorgang muss vor der Rückkehr festgeschrieben sein, auch beim Erfassen des Ausführungsrechts vor dem Versand des Auftrags. Die SQLite-Beispiele trennen Sperre und Datentransaktion.
+- **Versionierung.** Ändern Sie die Vertragsversion, wenn sich die Bedeutung eines gespeicherten Vorgangs ändert.
+- **Commit.** Prüfen Sie in einer atomaren Operation aktuelle Berechtigungen und freigegebene Revision und erzwingen Sie die Eindeutigkeit der Aktions-ID. Melden Sie Erfolg erst nach dem Commit. Das SDK validiert das Ergebnis anhand des Ausgabeschemas.
+
+Geben Sie `{status: "version_conflict"}` nur zurück, wenn der Dienst jede Wirkung ausgeschlossen hat. Lösen Sie bei ungewissem Ausgang einen Fehler aus und [prüfen Sie den ursprünglichen Beleg](recovery.md).
+
+[TypeScript-Implementierung](../typescript/drafts.md) · [Python-Implementierung](../python/drafts.md)
 
 ## MCP
 
-Der Host zeichnet vor dem Warten die Thread-ID auf, zeigt das vollständige Angebot in einer vertrauenswürdigen Oberfläche und gibt die Entscheidung des authentifizierten Benutzers zurück. Leiten Sie eine Freigabe niemals allein aus Tool-Argumenten oder einer Eingabeaufforderung des Clients ab. Die Bestätigung läuft ohne Modell. Bei Ablehnung erhalten Sie einen Ablehnungsbeleg. Nur Status und öffentlicher Belegtext werden über MCP übertragen.
+Zeichnen Sie die Thread-ID auf, bevor Sie auf eine Entscheidung warten. Zeigen Sie das vollständige Angebot in einer vertrauenswürdigen App-Oberfläche. Tool-Argumente und MCP-Eingabeaufforderungen allein belegen keine Freigabe des authentifizierten Benutzers.
 
-Die Serverversion kennzeichnet den gespeicherten Vertrag. Bei Abweichung erhalten Sie `thread_conflict`. Klären Sie offene Änderungen mit der ursprünglichen Version. Nach einem Verbindungsabbruch **`tools/call` nicht wiederholen**. Ein neuer Aufruf erzeugt ein separates Angebot. Öffnen Sie den aufgezeichneten Thread erneut und [prüfen Sie den Beleg](recovery.md).
+Während der Bestätigung läuft kein Modell. Eine Ablehnung liefert einen Ablehnungsbeleg. Bei der Entscheidung werden nur Status und öffentlicher Belegtext über MCP übertragen.
+
+Die Serverversion kennzeichnet den gespeicherten Vertrag. Bei Abweichung erhalten Sie `thread_conflict`. Klären Sie offene Änderungen mit der ursprünglichen Version. Nach Verbindungsabbruch **`tools/call` nicht wiederholen**. Ein neuer Aufruf erzeugt ein separates Angebot. [Stellen Sie den ursprünglichen Thread wieder her](recovery.md#restore-the-operation), mit denselben Tools, demselben Eigentümer, Speicher und derselben Vertragsversion.
 
 [TypeScript-Server](../typescript/mcp.md#approve-a-change-in-the-host) · [Python-Server](../python/mcp.md#approve-a-change-in-the-host)
-
-[Entwicklerleitfaden](../README.md)

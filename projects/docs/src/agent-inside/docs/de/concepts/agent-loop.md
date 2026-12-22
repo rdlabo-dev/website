@@ -1,20 +1,42 @@
 ---
 title: "Agent Harness"
-sourceRevision: e8d65a853e9252368cb5ca69813c4c2fc032f84d47b3c200274a0e0849535e96
+sourceRevision: a1e5bd76db11283ce10196e1fc01337f7a5114e2327fcb8ad68d9ee258368321
 ---
 
-„Was würde es für vier Gäste kosten?“ und „Ändern Sie meine Buchung auf vier Personen“ ergeben beide `guests: 4`. Ein Schema kann die Zahl validieren. Welchen Vorgang der Gast anfordert, erkennt es nicht.
+„Was würde ein Abendessen für vier kosten?“ und „Ändern Sie meine Buchung auf vier Personen“ können beide `{ "guests": 4 }` ergeben. Das Eingabeschema akzeptiert beides. Nur die zweite Anfrage verlangt eine Änderung.
+
+Der Agent Harness ist der Teil von Agent Inside, der in einer Chatrunde über den Umgang mit einem Modellvorschlag entscheidet.
 
 ## Tool-Aufrufe prüfen
 
-Im Chat kann das Modell antworten, nachfragen oder einen Aufruf vorschlagen. Das SDK validiert die Argumente und fordert eine Prüfung anhand des Gesprächs an. Ein abgelehnter Vorschlag lässt sich innerhalb des Rundenbudgets korrigieren. Eine Abfrage liefert Belege für den nächsten Schritt. Änderungen warten auf [menschliche Freigabe](approval.md).
+Vor dem vorgeschlagenen Tool-Aufruf validiert das SDK die Argumente und lässt einen Prüfer den Aufruf mit Anfrage und Gespräch abgleichen. Standardmäßig prüft dasselbe Modell ein zweites Mal. Nach einer Ablehnung kann es im verbleibenden Rundenbudget Argumente korrigieren oder weitere Belege sammeln. Der Prüfer kann eine identische Abfrage einmal neu bewerten. Wiederholt das Modell eine abgelehnte Änderung ohne neue Abfrage, fordert der Agent Harness es auf, die Anfrage zu klären oder zu erklären, was es nicht prüfen kann.
+
+```mermaid
+flowchart TD
+    P["Proposed call"] --> R{"Does it fit the request?"}
+    R -->|No| Retry["Retry or stop"]
+    R -->|Yes| A{"Access allowed?"}
+    A -->|No| Stop["Stop"]
+    A -->|Read| Evidence["Return public data to the model"]
+    A -->|Change| Offer["Show a preview and pause"]
+```
+
+Bei „Was würde ein Abendessen für vier kosten?“ sollte der Prüfer eine Buchungsänderung ablehnen und eine reine Preisvorschau akzeptieren. Beide verwenden dieselben Preisregeln.
 
 ## Antworten prüfen
 
-Sind Aktionen verfügbar, werden Antworten auf Basis von Schätzungen oder ohne Tool-Belege zusätzlich auf unbelegte Aussagen geprüft. Bei gewöhnlichen Antworten aus reinen Lesezugriffen entfällt diese Prüfung. Eine abgeschlossene Runde allein belegt keinen erfolgreichen Schreibzugriff. Prüfen Sie den [Dienstbeleg](recovery.md#verify-the-receipt).
+Eine Schätzung belegt „Es würde 20.000 ¥ kosten.“ Sie belegt nicht „Ich habe Ihre Buchung geändert.“
+
+Wenn Aktionen verfügbar sind, prüft der Agent Harness Antworten, die auf Schätzungen beruhen oder denen Tool-Belege fehlen, auf falsche Behauptungen über Änderungen in dieser Runde. Dabei bleiben die bei Generierung und Tool-Prüfung verwendeten App-Anweisungen und aktuellen Bildschirmdaten außen vor. Gewöhnliche reine Leseantworten überspringen diese Zusatzprüfung.
+
+## Menschliche Freigabe
+
+Ein Prüfer kann sich irren. Er kann weder Zugriff gewähren noch Schreibzugriffe freigeben. Die App zeigt dem Gast die Bedingungen, erfasst seine Entscheidung und prüft beim Speichern die freigegebene Revision. Der [Dienstbeleg](recovery.md#verify-the-receipt) dokumentiert, was geschehen ist.
 
 ## Ausführung
 
-Die [gemeinsame Rust-Laufzeit](../../runtime/BOUNDARIES.md) entscheidet, wann geprüft, erneut versucht oder abgebrochen wird. Jedes SDK ruft Modelle und Tools auf. Die App steuert den Zugriff und schreibt Änderungen fest. MCP-Clients führen ihre eigene Schleife aus.
+Die [Laufzeit](../../runtime/BOUNDARIES.md) trifft in beiden Sprachen dieselben Entscheidungen pro Runde. Jedes SDK verwaltet Modellaufrufe, Tools und Speicher. Externe MCP-Clients führen ihre eigenen Schleifen aus.
 
-Pro Runde sind bis zu fünf Generierungsanfragen möglich. Generierung und Prüfung teilen das [Tokenbudget](../guides/http.md#limits).
+## Vor- und Nachteile
+
+Eine zweite Meinung kostet Zeit und Token. Sie kann auch einen nützlichen Aufruf ablehnen. Eine Runde erlaubt bis zu fünf Generierungsanfragen. Generierung und Prüfung teilen ein [Tokenbudget](../guides/http.md#limits). Die [Benchmarks](benchmarks.md) stellen das Ergebnis der gesamten Aufgabe den dafür angefallenen Kosten gegenüber.

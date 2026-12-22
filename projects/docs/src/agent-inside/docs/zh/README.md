@@ -1,48 +1,52 @@
 ---
-title: "Agent Inside"
-sourceRevision: 6e5ddff43e0d1c155b948c4ceaff74c3545743d0f909683ae1b7ce1cc30f708d
+title: "Agent Inside 文档"
+sourceRevision: e8ec373e65d25127d98b41e16a57a4b3f3a12c6b98d05b97d275cfcc3c31c6dd
 ---
 
-只需定义一次工具，就能在应用中直接调用、在聊天中使用，或通过 MCP 对外提供。[试用 Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)。
+[Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) · [TypeScript 快速入门](typescript/README.md) · [Python 快速入门](python/README.md)
 
 ## 基本概念
 
-[设计初衷](concepts/motivation.md) · [Agent Harness](concepts/agent-loop.md) · [标准](concepts/standards.md) · [基准测试](concepts/benchmarks.md)
+[设计初衷](concepts/motivation.md) · [一个工具，三种用法](concepts/tools.md) · [Agent Harness](concepts/agent-loop.md) · [标准](concepts/standards.md) · [基准测试](concepts/benchmarks.md)
 
 ## API
 
-| API | TypeScript | Python |
+| | TypeScript | Python |
 | --- | --- | --- |
 | 工具 | [`tool`](typescript/README.md) | [`@tool`](python/README.md) |
 | 智能体 | [`createAgent`](typescript/agent.md) | [`Agent`](python/agent.md) |
 | MCP 服务器 | [`createMcpServer`](typescript/mcp.md) | [`create_mcp_server`](python/mcp.md) |
 
-## 按语言查阅指南
+<a id="guides-by-language"></a>
+
+## 指南
 
 ### 模型与结构化输出
 
-[TypeScript](typescript/models.md) · [Python](python/models.md)
+- 模型 — [TypeScript](typescript/models.md) · [Python](python/models.md)
+- [上下文](guides/context.md)
+- 输入与输出 — [TypeScript](typescript/inputs.md) · [Python](python/inputs.md)
 
 ### 审批与恢复
 
-[宿主必须提供的保证](concepts/approval.md) · [恢复](concepts/recovery.md) · [TypeScript](typescript/drafts.md) · [Python](python/drafts.md)
+- [审批原理](concepts/approval.md) · [TypeScript 实现](typescript/drafts.md) · [Python 实现](python/drafts.md)
+- [恢复](concepts/recovery.md)
 
-### HTTP
+<a id="http"></a>
+<a id="mcp-and-authorization"></a>
 
-[Fetch 和 ASGI 处理程序](guides/http.md)
+### HTTP 与 MCP
 
-### MCP 与授权
+[聊天请求与响应](guides/http.md) · [MCP 授权](guides/authorization.md)
 
-[TypeScript 和 Python 中的 OAuth 验证](guides/authorization.md)
-
-## API 参考
+## SDK 参考
 
 [TypeScript](api/README.md) · [Python](api/python.md)
 
 ## 示例
 
-[TypeScript 预订示例](../test/booking.ts) · [Python 预订示例](../test/booking.py) · [NestJS 和 PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
+[TypeScript 预订示例](../test/booking.ts) · [Python 预订示例](../test/booking.py) · [NestJS 与 PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
 
 ## 升级到 0.3
 
-[TypeScript](typescript/migration.md) · [Python](python/migration.md)
+[TypeScript 迁移指南](typescript/migration.md) · [Python 迁移指南](python/migration.md)

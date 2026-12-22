@@ -1,31 +1,47 @@
 ---
 title: "Approbation"
-sourceRevision: 67e244290b19c1ccc51ed8075fdea5dc8363521e4d470539e8dd2c82d64cd92b
+sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
 ---
 
-Un client demande de passer de deux à quatre personnes. Affichez le nouveau nombre de convives, le prix total, la date d’expiration et les avertissements éventuels. Laissez le client accepter ou refuser l’offre affichée.
+Un client ayant réservé pour deux demande combien coûterait un dîner pour quatre. L’[exemple de réservation](../../test/booking.ts) utilise la même fonction de tarification pour un devis et pour une modification.
 
-L’identifiant du fil désigne la conversation. Celui de l’action désigne cette offre précise. Liez la décision à l’identifiant affiché à l’écran. Ne chargez jamais un identifiant plus récent au moment du clic.
+| Déroulement | Ce que voit le client | Nombre de convives enregistré |
+| --- | --- | --- |
+| « Combien pour quatre ? » | Une estimation de 20 000 ¥ | 2 |
+| « Passez ma réservation à quatre. » | Une offre à examiner | 2 |
+| Le client confirme et le service valide la transaction | Un reçu de modification | 4 |
 
-## Garanties à apporter par l’hôte
+## Ce que l’utilisateur approuve
 
-- Utilisez un contexte authentifié à jour à chaque appel. Limitez le stockage et le service au client et à la ressource autorisés. Un identifiant et une liste d’outils concordante ne suffisent pas à établir l’identité.
-- Une action exige un verrou exclusif sur le fil, un stockage persistant et une version de contrat. Changez cette version si le sens d’une opération enregistrée change. Chaque sauvegarde doit valider sa transaction avant de rendre la main, même si une étape ultérieure échoue. Les exemples SQLite séparent le verrou de la transaction de données. Enregistrez durablement la prise en charge de l’action avant de l’envoyer.
-- Affichez l’interruption complète, avertissements et expiration compris. Le moteur fixe un délai de 15 minutes. À l’approbation, il recalcule l’aperçu puis compare la révision, le résumé, les modifications et les avertissements. Tout changement de conditions exige une nouvelle interruption. Un refus clôt l’offre sans exécuter l’action.
-- Le service métier doit vérifier les droits actuels et la révision attendue et garantir l’unicité de l’identifiant d’action dans une seule opération atomique. La réussite du rappel doit signifier que la modification est validée. Ne renvoyez `{status: "version_conflict"}` que si le service a exclu tout effet. Toute autre défaillance ambiguë doit lever une exception. Les résultats réussis sont validés selon le schéma de sortie de l’action.
+Affichez l’aperçu complet avec la cible, les modifications, les avertissements et l’expiration. Le moteur laisse au client 15 minutes pour se décider. Un refus clôt l’offre sans exécuter l’action.
+
+L’identifiant du fil désigne la conversation. L’identifiant d’action désigne **l’offre affichée à l’écran**. Envoyez cet identifiant avec la décision. Rechercher la dernière offre au moment du clic risquerait d’appliquer la décision à d’autres conditions.
+
+## Demande assortie d’une condition
+
+Pour « Annulez seulement si je suis intégralement remboursé », vérifiez le remboursement actuel dans l’aperçu. Si son montant est inconnu ou partiel, arrêtez-vous même si l’évaluateur accepte la demande. Répétez la vérification dans la transaction d’écriture au cas où les conditions auraient changé depuis le dernier aperçu.
 
 ## Si le prix change
 
-Si le prix augmente avant confirmation, la décision précédente ne peut pas autoriser le nouveau montant. Affichez les nouvelles conditions et attendez une nouvelle décision. Le modèle ne peut pas approuver l’offre.
+Supposons que le prix augmente pendant que l’écran de confirmation est ouvert. L’approbation recalcule l’aperçu et compare la révision, le résumé, les modifications et les avertissements. Si les conditions diffèrent, présentez la nouvelle offre et attendez une nouvelle décision.
 
-Même si l’écran change, gardez le service limité au client et à la réservation d’origine. En cas de perte de la réponse, [récupérez l’opération initiale](recovery.md) avant de proposer une autre modification.
+## Garanties à apporter par l’hôte
+
+- **Accès.** Reconstruisez le contexte authentifié à chaque appel. Limitez le service et le stockage au propriétaire et à la réservation d’origine, même si l’écran change.
+- **Stockage.** Fournissez un verrou exclusif sur le fil et un stockage persistant. Chaque sauvegarde doit être validée avant de rendre la main, y compris celle de la prise en charge précédant l’envoi. Les exemples SQLite séparent le verrou de la transaction de données.
+- **Gestion des versions.** Changez la version du contrat si le sens d’une opération enregistrée change.
+- **Validation de la transaction.** Vérifiez les droits actuels et la révision approuvée et imposez l’unicité de l’identifiant d’action dans une seule opération atomique. Ne signalez la réussite qu’après la validation de la transaction. Le SDK vérifie le résultat selon le schéma de sortie.
+
+Ne renvoyez `{status: "version_conflict"}` que si le service a exclu tout effet. Si le résultat est incertain, levez une erreur et [vérifiez le reçu d’origine](recovery.md).
+
+[Implémentation TypeScript](../typescript/drafts.md) · [Implémentation Python](../python/drafts.md)
 
 ## MCP
 
-L’hôte enregistre l’identifiant du fil avant d’attendre, présente l’offre complète dans une interface de confiance et renvoie la décision de l’utilisateur authentifié. N’acceptez jamais comme approbation les seuls arguments d’outil ou les seules informations recueillies par le client. La confirmation n’exécute aucun modèle. Un refus produit un reçu de refus. Seuls le statut et le texte public du reçu transitent par MCP.
+Enregistrez l’identifiant du fil avant d’attendre une décision. Montrez l’offre complète dans une interface de confiance de l’application. Les arguments de l’outil et la saisie demandée via MCP ne suffisent pas à établir l’approbation de l’utilisateur authentifié.
 
-La version du serveur identifie le contrat enregistré. En cas de différence, le serveur renvoie `thread_conflict`. Résolvez les modifications en attente avec la version d’origine. Après une déconnexion, **ne répétez pas `tools/call`**. Un nouvel appel crée une autre offre. Rouvrez le fil enregistré et [vérifiez le reçu](recovery.md).
+La confirmation n’exécute aucun modèle. Un refus produit un reçu de refus. Pour la décision, seuls le statut et le texte public du reçu transitent par MCP.
+
+La version du serveur identifie le contrat enregistré. Une différence renvoie `thread_conflict`. Résolvez les modifications en attente avec la version d’origine. Après une déconnexion, **ne répétez pas `tools/call`**. Un nouvel appel crée une autre offre. [Restaurez le fil initial](recovery.md#restore-the-operation) avec les mêmes outils, propriétaire, stockage et version du contrat.
 
 [Serveur TypeScript](../typescript/mcp.md#approve-a-change-in-the-host) · [Serveur Python](../python/mcp.md#approve-a-change-in-the-host)
-
-[Guide de développement](../README.md)

@@ -1211,7 +1211,7 @@ test('keeps documentation redirects permanent and legacy Stripe hosting isolated
   const slugs = new Set(
     projectDefinitions.find((p) => p.id === 'agent-inside')!.pages.map((p) => p.slug),
   );
-  assert.equal(legacyGuides.length, 33 * PUBLISHED_DOCS_LOCALES.length);
+  assert.equal(legacyGuides.length, 32 * PUBLISHED_DOCS_LOCALES.length);
   for (const { source, destination } of legacyGuides) {
     const prefix = source.slice(0, source.lastIndexOf('/') + 1);
     assert.ok(destination.startsWith('https://docs.rdlabo.dev' + prefix));
@@ -1461,12 +1461,19 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     [
       'README.md',
       'guides/authorization.md',
+      'guides/context.md',
       'guides/http.md',
-      ...['motivation', 'standards', 'benchmarks', 'agent-loop', 'approval', 'recovery'].map(
-        (name) => 'concepts/' + name + '.md',
-      ),
+      ...[
+        'motivation',
+        'tools',
+        'standards',
+        'benchmarks',
+        'agent-loop',
+        'approval',
+        'recovery',
+      ].map((name) => 'concepts/' + name + '.md'),
       ...['typescript', 'python'].flatMap((sdk) =>
-        ['README', 'agent', 'drafts', 'models', 'mcp', 'migration'].map(
+        ['README', 'agent', 'drafts', 'inputs', 'models', 'mcp', 'migration'].map(
           (name) => sdk + '/' + name + '.md',
         ),
       ),
@@ -1478,7 +1485,28 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     const PROJECT = await PROJECT_LOADERS['agent-inside'][code]();
     const prefix = `${subPath ? '/' + subPath : ''}/projects/agent-inside/docs/`;
     const pages = new Map<string, string>();
-    for (const page of PROJECT.pages) pages.set(prefix + page.slug, page.html);
+    for (const page of PROJECT.pages) {
+      assert.doesNotMatch(page.html, /&lt;a id=/, page.slug);
+      pages.set(prefix + page.slug, page.html);
+    }
+    for (const [slug, ids] of [
+      ['getting-started', ['guides-by-language', 'http', 'mcp-and-authorization']],
+      ...['typescript', 'python'].flatMap((sdk) => [
+        [sdk + '-agent', ['async-run', 'thread', 'async-handle']] as const,
+        [
+          sdk + '-models',
+          [
+            'send-an-image',
+            'send-multiple-files',
+            'request-a-typed-reply',
+            'supply-app-facts-for-one-turn',
+          ],
+        ] as const,
+      ]),
+    ] as const) {
+      for (const id of ids)
+        assert.ok(pages.get(prefix + slug)?.includes('id="' + id + '"'), prefix + slug + '#' + id);
+    }
     const linked = new Set<string>();
     for (const [path, html] of pages) {
       for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {

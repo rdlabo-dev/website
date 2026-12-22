@@ -1,41 +1,45 @@
 ---
-title: "Agent Inside"
-sourceRevision: 6e5ddff43e0d1c155b948c4ceaff74c3545743d0f909683ae1b7ce1cc30f708d
+title: "Documentation Agent Inside"
+sourceRevision: e8ec373e65d25127d98b41e16a57a4b3f3a12c6b98d05b97d275cfcc3c31c6dd
 ---
 
-Définissez un outil une seule fois. Appelez-le depuis l’application, utilisez-le dans le chat ou exposez-le via MCP. [Essayez le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/).
+[Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) · [Démarrage rapide avec TypeScript](typescript/README.md) · [Démarrage rapide avec Python](python/README.md)
 
 ## Concepts
 
-[Pourquoi Agent Inside ?](concepts/motivation.md) · [Agent Harness](concepts/agent-loop.md) · [Normes](concepts/standards.md) · [Bancs d’essai](concepts/benchmarks.md)
+[Pourquoi Agent Inside ?](concepts/motivation.md) · [Un outil, trois usages](concepts/tools.md) · [Agent Harness](concepts/agent-loop.md) · [Normes](concepts/standards.md) · [Bancs d’essai](concepts/benchmarks.md)
 
 ## API
 
-| API | TypeScript | Python |
+| | TypeScript | Python |
 | --- | --- | --- |
 | Outil | [`tool`](typescript/README.md) | [`@tool`](python/README.md) |
 | Agent | [`createAgent`](typescript/agent.md) | [`Agent`](python/agent.md) |
 | Serveur MCP | [`createMcpServer`](typescript/mcp.md) | [`create_mcp_server`](python/mcp.md) |
 
-## Guides par langage
+<a id="guides-by-language"></a>
+
+## Guides
 
 ### Modèles et sorties structurées
 
-[TypeScript](typescript/models.md) · [Python](python/models.md)
+- Modèles — [TypeScript](typescript/models.md) · [Python](python/models.md)
+- [Contexte](guides/context.md)
+- Entrées et sorties — [TypeScript](typescript/inputs.md) · [Python](python/inputs.md)
 
 ### Approbation et reprise
 
-[Garanties de l’hôte](concepts/approval.md) · [Reprise](concepts/recovery.md) · [TypeScript](typescript/drafts.md) · [Python](python/drafts.md)
+- [Fonctionnement de l’approbation](concepts/approval.md) · [Implémentation TypeScript](typescript/drafts.md) · [Implémentation Python](python/drafts.md)
+- [Reprise](concepts/recovery.md)
 
-### HTTP
+<a id="http"></a>
+<a id="mcp-and-authorization"></a>
 
-[Gestionnaires Fetch et ASGI](guides/http.md)
+### HTTP et MCP
 
-### MCP et autorisation
+[Requêtes et réponses du chat](guides/http.md) · [Autorisation MCP](guides/authorization.md)
 
-[Vérification OAuth en TypeScript et en Python](guides/authorization.md)
-
-## Référence de l’API
+## Référence du SDK
 
 [TypeScript](api/README.md) · [Python](api/python.md)
 
@@ -45,4 +49,4 @@ Définissez un outil une seule fois. Appelez-le depuis l’application, utilisez
 
 ## Passer à la version 0.3
 
-[TypeScript](typescript/migration.md) · [Python](python/migration.md)
+[Migration TypeScript](typescript/migration.md) · [Migration Python](python/migration.md)

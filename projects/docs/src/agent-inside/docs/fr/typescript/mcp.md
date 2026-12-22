@@ -1,15 +1,17 @@
 ---
 title: "Serveur MCP · TypeScript"
-sourceRevision: 5ec25a7eb88813edd5d00c3db0ed2ff90c6844216eb37503e9bfb2fa37d776cc
+sourceRevision: b3bdce93d60e4f4d3948469318507466cef02033f326d8d561681f699a8636d3
 ---
 
-Exposez les [outils activés](README.md#context-and-permissions) à un client MCP. Le client exécute sa propre boucle. Le serveur n’a besoin d’aucun modèle.
+Un client MCP peut découvrir et appeler [l’outil `tables`](README.md#read) sans passer par votre agent de chat. Il exécute sa propre boucle. Le serveur n’a besoin d’aucun modèle.
 
-`npm install @agent-inside/mcp@0.3.0`
+```sh
+npm install @agent-inside/mcp@0.3.0
+```
 
 ## createMcpServer
 
-Pour un outil public `tables` de l’application, montez `server.handle` comme gestionnaire Fetch.
+Passez les outils à exposer. La recherche publique `tables` définit `enabled: true`. Si vous omettez `enabled`, l’enregistrement échoue.
 
 ```ts
 import { createMcpServer } from '@agent-inside/mcp'
@@ -17,19 +19,33 @@ import { createMcpServer } from '@agent-inside/mcp'
 const server = createMcpServer({ name: 'restaurant', version: '1', tools: { tables } })
 ```
 
-[Authentifiez les requêtes](../guides/authorization.md) et, pour les outils privés, fournissez un contexte à jour avec `server.handle(request, { context })`.
+### async server.handle()
+
+Dans une application Hono existante, dirigez la recherche publique vers le gestionnaire Fetch.
+
+```ts
+app.all('/mcp', c => server.handle(c.req.raw))
+```
+
+Pour les outils privés, passez `server.handle(c.req.raw, { context })` avec les droits de l’appelant authentifié. Voir [Autorisation MCP](../guides/authorization.md) pour la vérification des appelants.
+
+### Ce que voit le client
+
+Dans la liste des outils, le client voit `tables` avec un argument entier `guests`. Dans cet exemple, un appel avec `{"guests": 6}` renvoie un seul créneau, `20:00`. Un client qui négocie la version MCP 2026-07-28 reçoit `["20:00"]` sous forme de contenu structuré. Les anciens clients reçoivent `{"result":["20:00"]}`.
 
 ## Ajouter des outils à un serveur existant
 
-Enregistrez les outils avant de connecter un transport. L’hôte gère l’authentification, la limitation de débit, le contrôle des origines ainsi que les ressources et les prompts éventuels.
+Enregistrez les outils avant de connecter le transport. L’hôte gère l’authentification, les limites de débit, la vérification des origines, les ressources et les prompts.
 
-Appelez `server.register(existingMcpServer, { context })` sur l’adaptateur renvoyé par `createMcpServer`. Utilisez un serveur SDK par portée autorisée. Les outils visibles sont sélectionnés à l’enregistrement, puis les droits sont revérifiés à l’utilisation. Recréez le serveur si la portée change. Évitez tout conflit de noms avec les outils natifs.
+```ts
+server.register(existingMcpServer, { context })
+```
 
-Voir les [tests d’enregistrement](../../test/mcp-read.mjs).
+Utilisez un serveur SDK par portée autorisée. L’enregistrement sélectionne les outils visibles et chaque appel revérifie les droits. Recréez le serveur si la portée change. Choisissez des noms distincts de ceux des outils natifs de l’hôte.
 
 ## Approuver une modification dans l’hôte
 
-Enregistrez l’identifiant du fil avant d’interroger l’utilisateur. Partagez les [outils de réservation](drafts.md#from-a-question-to-a-confirmed-change), le stockage et la version avec l’agent chargé de la reprise des modifications.
+Utilisez les mêmes [outils de réservation](drafts.md#define-an-action), le même stockage et la même version pour MCP et la reprise. L’interface de confirmation doit enregistrer l’identifiant du fil avant d’attendre la décision de l’utilisateur authentifié.
 
 ```ts
 const tools = bookingTools
@@ -42,6 +58,17 @@ const server = createMcpServer({
 })
 ```
 
-Après une déconnexion, ne rappelez pas l’outil. Pour la reprise, appelez `await createAgent({ tools, storage, version }).thread({ id: threadId }).restore({ context })` avec le même propriétaire autorisé.
+### Récupérer une réponse perdue
 
-[Approbation et reprise par l’hôte](../concepts/approval.md#mcp) · [Référence TypeScript](../api/@agent-inside.mcp.md#createmcpserver)
+Après une déconnexion, ne répétez pas `tools/call`. Rouvrez le fil enregistré avec la même configuration et le contexte à jour du propriétaire.
+
+```ts
+import { createAgent } from '@agent-inside/core'
+
+const actions = createAgent({ tools, storage, version })
+const result = await actions.thread({ id: threadId }).restore({ context })
+```
+
+Si l’offre est en attente, affichez-la de nouveau. Si le résultat est incertain, [vérifiez l’opération d’origine](../concepts/recovery.md#restore-the-operation).
+
+[Référence TypeScript](../api/@agent-inside.mcp.md#createmcpserver) · [Tests d’enregistrement](../../test/mcp-read.mjs)

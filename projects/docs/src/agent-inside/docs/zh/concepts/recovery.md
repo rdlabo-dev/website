@@ -1,9 +1,23 @@
 ---
 title: "恢复"
-sourceRevision: a026e7c60f3af482b8eddc75a57a8f861d6668832b8f35bb6093d0f147f20217
+sourceRevision: e651ff97a1cf747954e363b889d70ae8d47d3acf7fd67d8ead17bc516208ee79
 ---
 
-保存预订时若连接断开，请以同一位获授权所有者的身份重新打开原线程并调用 `restore`。不要重复写入。请根据返回结果更新界面，与生成的文本分开处理。
+客人点击了**确认**，随后连接断开。预订可能已经更改。**提供重试选项前，请先恢复原线程。**
+
+## 恢复操作
+
+重新核实原所有者对原资源的访问权限。使用已保存的线程 ID 和最新的上下文。
+
+```ts
+const result = await agent.thread({ id }).restore({ context })
+```
+
+```python
+result = await agent.thread(id=id).restore(context=context)
+```
+
+请根据操作结果更新界面，与生成的文本分开处理。
 
 | 结果 | 处理方式 |
 | --- | --- |
@@ -15,7 +29,11 @@ sourceRevision: a026e7c60f3af482b8eddc75a57a8f861d6668832b8f35bb6093d0f147f20217
 
 ## 核实回执
 
-每项操作都提供 `reconcile`，用于按操作 ID 查询回执。只有回执匹配时才能返回 `completed`，只有原操作已不可能提交时才能返回 `not_executed`。仅凭回执缺失无法得出任何一种结论。即使在持久化记录操作认领状态之后、实际调度之前崩溃，也可能需要由服务端核实。
+每项变更操作都提供 `reconcile`，用于按操作 ID 查询回执。
+
+- 回执匹配时返回 `completed`。
+- 只有原操作已不可能提交时才能返回 `not_executed`。
+- 两者都无法确定时返回 `unknown`。仅凭回执缺失无法下结论。如果在记录执行权声明后、下发写入前发生崩溃，仍可能需要由服务端核实结果。
 
 要公开确认信息，执行和核对时应返回相同的 `status` 和 `text` 字段，并在输出模式中包含这两个字段。其他成功结果会收到通用确认信息。消息会进入对话，因此不要在其中包含私有数据。
 
@@ -27,4 +45,4 @@ sourceRevision: a026e7c60f3af482b8eddc75a57a8f861d6668832b8f35bb6093d0f147f20217
 2. 单独保存旧快照。在新的存储命名空间中启动 0.3 版线程，并按已验证身份的用户及资源限定作用域。切勿将旧审批重放到新工具上。
 3. 切换流量前，使用测试预订验证访问、审批、拒绝和恢复流程。要回滚，请先暂停写入并核对新部署上的操作结果。旧代码只能重新打开旧命名空间。接受变更前请再次检查业务记录。
 
-[开发指南](../README.md)
+[审批](approval.md) · [TypeScript](../typescript/agent.md#approval-and-recovery) · [Python](../python/agent.md#approval-and-recovery)

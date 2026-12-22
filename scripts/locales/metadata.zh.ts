@@ -2,6 +2,10 @@
 export const METADATA_ZH: Readonly<Record<string, string>> = {
   'Python Agent': 'Python Agent',
   'TypeScript Agent': 'TypeScript Agent',
+  'One Tool, Three Ways': '一个工具，三种用法',
+  Context: '上下文',
+  'TypeScript Inputs and outputs': 'TypeScript · 输入和输出',
+  'Python Inputs and outputs': 'Python · 输入和输出',
   'Agent Harness': 'Agent Harness',
   'MCP authorization': 'MCP 授权',
   Benchmarks: '基准测试',

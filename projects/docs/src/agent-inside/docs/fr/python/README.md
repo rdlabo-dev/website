@@ -1,17 +1,19 @@
 ---
 title: "Outil · Python"
-sourceRevision: 6d55ad99378e014b5e9c90a594c7dad1ca84608f84106eb51c8410dc611bc975
+sourceRevision: efcfdbeff4cc934666d5c61e75e63baaae081576a7fb3a0834a749658773277d
 ---
 
-Appelez un outil de lecture directement, laissez un [agent](agent.md) l’appeler ou exposez-le via [MCP](mcp.md). Le wheel prend en charge CPython standard 3.12+ sous Linux (glibc 2.17+, x86-64 ou arm64), macOS arm64 et Windows x86-64.
+Un outil de lecture est une fonction que vous pouvez appeler directement. Pour permettre à un autre appelant de l’utiliser, passez cette même fonction à un [agent](agent.md) ou à un [serveur MCP](mcp.md).
 
 ```sh
 python -m pip install agent-inside==0.3.0
 ```
 
+Le wheel prend en charge CPython standard 3.12+ sous Linux (glibc 2.17+, x86-64 ou arm64), macOS arm64 et Windows x86-64.
+
 ## Lecture
 
-Enregistrez ce code dans `lookup.py` et exécutez `python lookup.py`. Aucun modèle ni identifiant n’est nécessaire.
+Enregistrez ce code dans `lookup.py` et exécutez `python lookup.py`. Aucun modèle ni clé API n’est nécessaire.
 
 <!-- quickstart -->
 
@@ -29,22 +31,54 @@ times = tables(4)
 print(", ".join(times))  # 19:00, 20:00
 ```
 
-## Contexte et droits d’accès
+Pour quatre personnes, la recherche renvoie deux créneaux. Pour six, `tables(6)` renvoie uniquement `["20:00"]`.
 
-Définissez `enabled` explicitement pour MCP. Réservez `enabled=True` aux données publiques. Pour un outil privé `booking`, utilisez `enabled=lambda ctx: ctx.allowed` et transmettez séparément le contexte de l’appelant connecté.
+## @tool()
 
-```python
-booking(context=context)
-```
+Le nom de la fonction devient le nom de l’outil dans le chat et MCP.
 
-Déduisez le contexte de la requête authentifiée. Limitez ses clients de services aux opérations autorisées et revérifiez les droits à l’exécution. Voir l’[exemple de réservation privée](../../test/tools.py).
+| Définition | Rôle |
+| --- | --- |
+| Docstring | Indiquer au modèle quand utiliser l’outil. |
+| Annotations des paramètres | Valider les arguments fournis par l’appelant. |
+| Annotation de retour | Valider le résultat public. |
+| Corps de la fonction | Appeler le service avec les arguments validés. |
+| `enabled` | [Contrôler l’accès](#context-and-permissions) pour chaque appelant. |
 
 ## Schémas
 
-Les annotations des paramètres définissent les entrées. Un paramètre `context` passé uniquement par mot-clé reste exclu des arguments du modèle. L’annotation de retour définit le résultat public. Utilisez un [TypedDict](../../test/tools.py) pour exposer uniquement les champs choisis et exclure les notes privées.
+Pour les enregistrements, un [TypedDict](../../test/tools.py) permet d’exposer les créneaux et les tarifs disponibles tout en excluant les notes privées.
+
+Gardez le paramètre `context` de l’appelant accessible uniquement par mot-clé. Le SDK le fournit séparément des arguments du modèle.
+
+## Contexte et droits d’accès
+
+| `enabled` | Lecture directe | Chat | MCP |
+| --- | --- | --- | --- |
+| Omis | Autorisée | Disponible | Échec de l’enregistrement |
+| `True` | Autorisée | Disponible | Disponible |
+| `False` | Refusée | Masqué | Masqué |
+| Prédicat | Autorisée si vrai | Visible si vrai | Visible si vrai |
+
+Utilisez `True` pour les données publiques. Pour les réservations privées, déduisez [`context`](../guides/context.md) de l’identité du client connecté et revérifiez ses droits dans le service.
+
+```python
+@tool(enabled=lambda ctx: ctx.allowed)
+def booking(*, context) -> str:
+    """Read my booking time"""
+    return context.time
+
+booking(context=context)
+```
 
 ## Actions
 
-Toute modification exige une approbation humaine. Utilisez `preview` pour la confirmation seule ou `preview_in_chat` pour partager une estimation en lecture seule dans le chat. Vérifiez la révision approuvée à la validation de la transaction et fournissez `reconcile` pour déterminer le résultat des écritures incertaines à partir de l’identifiant d’action.
+Une lecture renvoie des données. Une action propose une modification et attend l’approbation.
 
-[Approbation et reprise](drafts.md) · [Référence Python](../api/python.md#tool)
+| Option | Rôle |
+| --- | --- |
+| `preview` | Montrer la modification à la personne qui décide. |
+| `preview_in_chat` | Permettre aussi au modèle de demander une estimation en lecture seule. |
+| `reconcile` | Retrouver le reçu par identifiant d’action si la réponse se perd. |
+
+Choisissez une option d’aperçu et fournissez `reconcile`. Voir la [définition de l’action](drafts.md#define-an-action) et la [référence Python](../api/python.md#tool).

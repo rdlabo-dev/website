@@ -1,9 +1,23 @@
 ---
 title: "Reprise"
-sourceRevision: a026e7c60f3af482b8eddc75a57a8f861d6668832b8f35bb6093d0f147f20217
+sourceRevision: e651ff97a1cf747954e363b889d70ae8d47d3acf7fd67d8ead17bc516208ee79
 ---
 
-Si la connexion est coupée pendant l’enregistrement d’une réservation, rouvrez le fil initial avec le même propriétaire autorisé et appelez `restore`. Ne répétez pas l’écriture. Utilisez le résultat pour mettre à jour l’écran indépendamment du texte généré.
+Le client a cliqué sur **Confirmer**, puis la connexion a été coupée. La réservation a peut-être déjà changé. **Restaurez le fil d’origine avant de proposer de réessayer.**
+
+## Restaurer l’opération
+
+Vérifiez à nouveau les droits du propriétaire initial sur la ressource d’origine. Utilisez l’identifiant du fil enregistré et un contexte à jour.
+
+```ts
+const result = await agent.thread({ id }).restore({ context })
+```
+
+```python
+result = await agent.thread(id=id).restore(context=context)
+```
+
+Actualisez l’écran à partir du résultat de l’opération, indépendamment du texte généré.
 
 | Résultat | Marche à suivre |
 | --- | --- |
@@ -15,7 +29,11 @@ Si la connexion est coupée pendant l’enregistrement d’une réservation, rou
 
 ## Vérifier le reçu
 
-Chaque action fournit `reconcile` pour retrouver son reçu par identifiant d’action. Ne renvoyez `completed` que pour un reçu correspondant, ou `not_executed` que si l’opération initiale ne pourra jamais être validée. L’absence de reçu ne suffit à prouver ni l’un ni l’autre. Même une panne survenue après la prise en charge persistante mais avant l’envoi peut nécessiter une vérification côté service.
+Chaque action fournit `reconcile` pour retrouver le reçu par identifiant d’action.
+
+- Renvoyez `completed` pour un reçu correspondant.
+- Ne renvoyez `not_executed` que si l’opération initiale ne pourra jamais être validée.
+- Renvoyez `unknown` si aucun des deux résultats n’est certain. L’absence de reçu ne suffit pas à conclure. Une panne entre l’enregistrement de la prise en charge et l’envoi de l’écriture peut nécessiter une vérification côté service.
 
 Pour une confirmation publique, renvoyez les mêmes champs `status` et `text` lors de l’exécution et du rapprochement. Incluez les deux dans le schéma de sortie. Les autres résultats réussis donnent lieu à une confirmation générique. Le message entre dans la conversation, excluez-en donc les données privées.
 
@@ -27,4 +45,4 @@ Une décision identique répétée peut renvoyer le reçu le plus récent. Une d
 2. Conservez les anciens instantanés à part. Démarrez les fils 0.3 dans un nouvel espace de stockage limité à l’utilisateur authentifié et à la ressource. Ne rejouez jamais une ancienne approbation avec un nouvel outil.
 3. Testez l’accès, l’approbation, le refus et la reprise sur une réservation de test avant de basculer le trafic. Pour revenir en arrière, suspendez d’abord les écritures et rapprochez les opérations du nouveau déploiement. Avec l’ancien code, ne rouvrez que l’ancien espace de stockage. Revérifiez les données métier avant d’accepter une modification.
 
-[Guide de développement](../README.md)
+[Approbation](approval.md) · [TypeScript](../typescript/agent.md#approval-and-recovery) · [Python](../python/agent.md#approval-and-recovery)

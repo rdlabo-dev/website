@@ -1,13 +1,19 @@
 ---
 title: "MCP-Autorisierung"
-sourceRevision: 1d5b5ef623f05f0d786cb3d7fb158596606a5b42eea5925bbdcc9a628a088f01
+sourceRevision: e853d90883df14ca99d65b89ff61213b66d4f25daba1c1e1efd1c2323b94de18
 ---
 
-Leiten Sie bei jeder Anfrage den Tool-Kontext vom authentifizierten Aufrufer ab. Überprüft Ihr Host die Aufrufer bereits, übergeben Sie den Kontext direkt an den [TypeScript-](../typescript/mcp.md) oder [Python-Server](../python/mcp.md).
+Ein Zugriffstoken kann den Aufruf des Buchungsservers erlauben. Ihre App muss weiterhin entscheiden, **welche Buchung** der Aufrufer lesen oder ändern darf.
+
+Prüft der Host bereits Anfragen, ordnen Sie die verifizierte Identität aktuellen Berechtigungen zu und übergeben diesen Kontext an den [TypeScript-](../typescript/mcp.md) oder [Python-Server](../python/mcp.md). Halten Sie Bearer-Token aus Tool-Argumenten, Thread-Daten und Modelleingaben heraus.
 
 ## OAuth
 
-Der Prüfer des Ausstellers muss Signatur oder Introspektion, Aussteller, Ablauf und Claims validieren und die **tatsächliche** Ressource und die **tatsächlichen** Berechtigungsbereiche zurückgeben. Ergänzen Sie bei einem Token ohne Zielgruppe niemals die erwartete Zielgruppe. Das MCP-SDK prüft Ressource und erforderliche Bereiche. Ordnen Sie die verifizierte Identität den aktuellen App-Berechtigungen zu. Halten Sie Token aus Tool-Argumenten, Thread-Daten und Modelleingaben heraus. Lassen Sie die Ratenbegrenzung des Hosts aktiviert.
+Verwenden Sie für geschützte Ressourcen einen vertrauenswürdigen Aussteller und behalten Sie die Ratenbegrenzung auf dem Host bei.
+
+1. Prüfen Sie die Signatur oder verwenden Sie Introspektion. Prüfen Sie Aussteller, Ablauf und Claims.
+2. Geben Sie die tatsächliche Ressource und die Berechtigungsbereiche des Tokens zurück. Ergänzen Sie niemals die erwartete Zielgruppe, wenn sie fehlt.
+3. Lassen Sie das MCP-SDK Ressource und erforderliche Bereiche prüfen. Verlangen Sie für gastspezifischen Zugriff eine Benutzeridentität.
 
 ## TypeScript
 
@@ -43,4 +49,10 @@ app = create_mcp_server("venue", version="1", tools=tools,
 
 ## Bereitstellung prüfen
 
-Verwenden Sie einen einzigen vertrauenswürdigen Aussteller und verweigern Sie gastspezifischen Zugriff bei fehlender Benutzeridentität. Testen Sie die Erkennung unter `/.well-known/oauth-protected-resource/mcp`, eine ungültige Zielgruppe (401) und unzureichende Berechtigungen (403). Siehe [Fetch-Tests](../../test/auth.mjs) und [ASGI-Tests](../../test/mcp_change.py).
+| Prüfung | Erwartete Antwort |
+| --- | --- |
+| `/.well-known/oauth-protected-resource/mcp` | Metadaten der öffentlichen MCP-Ressource |
+| Token für eine andere Zielgruppe | 401 |
+| Gültiges Token ohne Buchungsberechtigung | 403 |
+
+Siehe [Fetch-Tests](../../test/auth.mjs) und [ASGI-Tests](../../test/mcp_change.py).

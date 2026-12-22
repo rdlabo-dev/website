@@ -1,62 +1,57 @@
 ---
-title: "Aprobación y recuperación"
-sourceRevision: 141c66126dc550d712b9e6d04d1ea0dd2951fe37e6a3bb4217d5f371b9d5fd55
+title: "Implementar la aprobación · Python"
+sourceRevision: 9c649b7b10a19c6bd7d512fb58450538c4fc9fa0d5f643a979cdd1d4fba000be
 ---
 
-Tanto un [formulario editable](#draft-a-change-in-an-existing-form) como una [solicitud de chat](#from-a-question-to-a-confirmed-change) requieren [almacenamiento de ámbito limitado y un servicio que registre comprobantes](../concepts/approval.md#what-the-host-guarantees). Los siguientes ejemplos son fragmentos de controladores asíncronos. Tu aplicación proporciona el formulario, el contexto autenticado y el almacenamiento.
+Una acción puede empezar en el chat o en un formulario. En ambos casos se genera una oferta que el usuario puede revisar antes de que la aplicación guarde nada.
 
-## Preparar un cambio en un formulario existente
+## Definir una acción
 
-Un agente de borradores rellena un formulario editable sin acceso a herramientas. Otro agente sin modelo propone los valores editados por el cliente para su aprobación. Reutiliza el esquema de entrada de la acción solo si la validación conserva esos valores. En caso contrario usa un esquema de formulario sencillo y aplica las transformaciones una vez al proponer el cambio.
+Aquí `context` es tu servicio de reservas con autenticación. `quote(4)` calcula el cambio sin guardarlo. Mantén `revision` en privado y muestra al cliente el resumen y los cambios.
 
-```python
-from agent_inside import Agent
-from booking import booking_tools, update
-
-async def fill_draft(model, form):
-    draft = await Agent(model).run(
-        "Add two guests", ephemeral={"guests": 2}, output=update.inputs
-    )
-    if draft.output is not None:
-        form.fill(draft.output.model_dump())
-
-# On Review, with the edited form values
-actions = Agent(tools=booking_tools, storage=storage, version="booking-v1")
-
-async def review(form, context):
-    return await actions.run({"name": "update", "args": form.values()}, context=context)
+```json
+{
+  "revision": "1",
+  "summary": "Change tonight's booking?",
+  "changes": {
+    "guests": { "before": 2, "after": 4 },
+    "totalJPY": { "before": 10000, "after": 20000 }
+  }
+}
 ```
 
-Incluye `test` en la ruta de módulos. Llama a `await fill_draft(model, form)` para rellenar el formulario y a `offer = await review(form, context)` al pulsar **Revisar**. Vuelve a abrir el hilo devuelto para reanudar o restaurar la oferta. Muestra la vista previa completa y espera una decisión explícita.
-
-[Ejecuta el ejemplo de formulario](../../test/direct.py) con `npm test`. Recupera la oferta editada y verifica que la aprobación guarde el cambio exactamente una vez.
-
-## Editar una oferta y actualizar la pantalla
-
-Para descartar una oferta y revisar los cambios, rechaza primero el ID de acción mostrado. Un mensaje de chat por sí solo deja la oferta pendiente. Usa contexto actualizado en cada operación. El SDK captura los argumentos editados al empezar el procesamiento. Espera a que termine la corrutina o programa su ejecución antes de seguir editando.
-
 ```python
-if offer.interrupt and offer.thread_id:
-    thread = actions.thread(id=offer.thread_id)
-    discarded = await thread.resume(action_id=offer.action_id, approved=False, context=context)
-    if discarded.action_status == "declined":
-        next_offer = await review(form, context)
-        # Display the new preview and wait for a separate decision.
+from typing import Literal, TypedDict
+from agent_inside import tool
+
+class Receipt(TypedDict):
+    status: Literal["completed"]
+    text: str
+
+def preview(guests: int, *, context):
+    return context.quote(guests)
+
+def lookup(*, context, action_id):
+    return context.receipt(action_id)
+
+@tool(enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
+def update(guests: int, *, context, revision, action_id) -> Receipt:
+    """Change the number of guests on my booking"""
+    return context.change(guests, revision, action_id)
+
+booking_tools = [update]
 ```
+
+Al confirmar la escritura, `change` debe comprobar el acceso y la revisión aprobada y guardar como máximo una vez por ID de acción, todo de forma atómica. Durante la recuperación, `receipt` devuelve el comprobante correspondiente, `not_executed` si la escritura ya no puede llegar a confirmarse o `unknown` si el resultado es incierto.
 
 ## De una pregunta a un cambio confirmado
 
-Usa `preview` solo para confirmar. Elige `preview_in_chat` cuando el modelo pueda ver una estimación de solo lectura. Ambas opciones devuelven un `revision` privado que el servicio comprueba al confirmar la transacción.
+El modelo puede pedir un presupuesto mediante `preview_in_chat`. Usa `preview` si solo debe ver la oferta quien confirma el cambio. Usa almacenamiento persistente con un bloqueo exclusivo por hilo. Proporciona un gestor de contexto asíncrono que entregue una fila con `load` y `save`. Confirma cada escritura antes de devolver el control.
 
-Muestra el presupuesto y pasa la respuesta real del cliente como `guest_message`. Guarda el ID del hilo en la sesión autorizada y reconstruye `context` al volver a abrirlo. La aplicación proporciona `model`, `storage` y la interfaz de confirmación.
-
-Usa un gestor de contexto asíncrono que entregue una fila con `load` y `save`. Cada guardado debe confirmar la transacción antes de volver.
-
-[Herramientas de reservas](../../test/booking.py) · [Host SQLite](../../test/worker.py). Ejecuta con `test` en la ruta de módulos de Python.
+Muestra el presupuesto. Pasa el siguiente mensaje del cliente como `guest_message` y muestra la oferta resultante, si la hay, en la interfaz de confirmación. Guarda el ID del hilo en la sesión autorizada y obtén un contexto actualizado al volver a abrirlo.
 
 ```python
 from agent_inside import Agent
-from booking import booking, booking_tools
 
 agent = Agent(model, tools=booking_tools, storage=storage, version="booking-v1")
 thread = agent.thread()
@@ -74,18 +69,60 @@ if result.action_status == "completed":
     context.receipt(result.action_id)
 ```
 
-Si se pierde la respuesta, [recupera el hilo original](../concepts/recovery.md) antes de reintentar. Si cambian las condiciones presenta la oferta nueva y espera otra decisión. Usa siempre el ID de acción mostrado con la oferta.
+Vincula la decisión al ID de acción que aparece en pantalla. Si cambian las condiciones, muestra la nueva vista previa y espera otra decisión. Si se pierde la respuesta, restaura el hilo original antes de ofrecer un nuevo intento.
 
 En acciones de Python, `action_id` es un argumento del host que solo se pasa por nombre, junto con `context` y `revision`. Da al campo de negocio independiente un nombre distinto en la herramienta y asígnalo a la función existente.
 
+## Preparar un cambio en un formulario existente
+
+El usuario puede editar un valor sugerido antes de pedir una vista previa. Un modelo sin herramientas rellena el formulario. Otro agente sin modelo propone la acción editada.
+
+Reutiliza el esquema de entrada solo si la validación conserva los valores editables. En caso contrario, usa un esquema de formulario sencillo y aplica la transformación una sola vez al proponer la acción.
+
+```python
+from agent_inside import Agent
+
+async def fill_draft(model, form):
+    draft = await Agent(model).run(
+        "Add two guests", ephemeral={"guests": 2}, output=update.inputs
+    )
+    if draft.output is not None:
+        form.fill(draft.output.model_dump())
+
+# On Review, with the edited form values
+actions = Agent(tools=booking_tools, storage=storage, version="booking-v1")
+
+async def review(form, context):
+    return await actions.run({"name": "update", "args": form.values()}, context=context)
+```
+
+Llama a `await fill_draft(model, form)` para rellenar el formulario y a `offer = await review(form, context)` al pulsar **Revisar**. Vuelve a abrir el hilo devuelto para reanudar o recuperar la oferta. Muestra la vista previa completa y espera una decisión explícita.
+
+## Editar una oferta y actualizar la pantalla
+
+Para descartar una oferta y revisar los cambios, rechaza primero el ID de acción mostrado. Un mensaje de chat por sí solo deja la oferta pendiente. Usa contexto actualizado en cada operación. El SDK captura los argumentos editados al empezar el procesamiento. Espera a que termine la corrutina o programa su ejecución antes de seguir editando.
+
+```python
+if offer.interrupt and offer.thread_id:
+    thread = actions.thread(id=offer.thread_id)
+    discarded = await thread.resume(action_id=offer.action_id, approved=False, context=context)
+    if discarded.action_status == "declined":
+        next_offer = await review(form, context)
+        # Display the new preview and wait for a separate decision.
+```
+
 ## Separar el aviso de operación del chat
 
-Usa `finish_reason` para el turno y `action_status` para la escritura. [Comprueba el resultado](../concepts/recovery.md) antes de mostrar el éxito. Si falla la actualización del registro repite solo la lectura.
+Usa `finish_reason` para el turno y `action_status` para la escritura. Si falla la recarga del registro, repite solo la lectura.
 
 ```python
 if result.action_status == "completed":
     show_notice("Reservation updated.")
-    render_booking(booking(context=context))
+    render_booking(context.current())
 ```
 
-Consulta las [pruebas de reinicio](../../test/journey.py) para recuperar una respuesta perdida.
+## Más información
+
+[Almacenamiento y garantías de escritura](../concepts/approval.md#what-the-host-guarantees) · [Recuperación](../concepts/recovery.md)
+
+[Cálculo de precios](../../test/booking.py) · [Almacenamiento en SQLite](../../test/worker.py) · [Aprobación por formulario](../../test/direct.py) · [Pruebas de reinicio](../../test/journey.py)

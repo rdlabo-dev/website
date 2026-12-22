@@ -84,6 +84,13 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/motivation"
       },
       {
+        "title": "One Tool, Three Ways",
+        "navTitle": "One Tool, Three Ways",
+        "slug": "tools",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/tools"
+      },
+      {
         "title": "Agent Harness",
         "navTitle": "Agent Harness",
         "slug": "agent-loop",
@@ -103,6 +110,13 @@ export const PROJECTS_EN = [
         "slug": "benchmarks",
         "section": "Guides",
         "path": "/projects/agent-inside/docs/benchmarks"
+      },
+      {
+        "title": "Context",
+        "navTitle": "Context",
+        "slug": "context",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/context"
       },
       {
         "title": "HTTP",
@@ -147,6 +161,13 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/typescript-models"
       },
       {
+        "title": "TypeScript Inputs and outputs",
+        "navTitle": "TypeScript Inputs and outputs",
+        "slug": "typescript-inputs",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-inputs"
+      },
+      {
         "title": "TypeScript MCP",
         "navTitle": "TypeScript MCP",
         "slug": "typescript-mcp",
@@ -180,6 +201,13 @@ export const PROJECTS_EN = [
         "slug": "python-models",
         "section": "Python",
         "path": "/projects/agent-inside/docs/python-models"
+      },
+      {
+        "title": "Python Inputs and outputs",
+        "navTitle": "Python Inputs and outputs",
+        "slug": "python-inputs",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-inputs"
       },
       {
         "title": "Python MCP",
@@ -1828,7 +1856,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
     "description": "アプリ内チャットと MCP サーバーでツールと権限を共有します。",
     "pages": {
       "getting-started": {
-        "title": "Agent Inside",
+        "title": "Agent Inside ドキュメント",
         "navTitle": "はじめに",
         "section": "クイックスタート"
       },
@@ -1846,6 +1874,11 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "title": "開発の背景",
         "section": "ガイド"
       },
+      "tools": {
+        "title": "1 つのツール、3 つの使い方",
+        "navTitle": "1つのツール、3つの使い方",
+        "section": "ガイド"
+      },
       "agent-loop": {
         "title": "Agent Harness",
         "section": "ガイド"
@@ -1856,6 +1889,10 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
       },
       "benchmarks": {
         "title": "ベンチマーク",
+        "section": "ガイド"
+      },
+      "context": {
+        "title": "コンテキスト",
         "section": "ガイド"
       },
       "http": {
@@ -1880,8 +1917,13 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-models": {
-        "title": "モデルと構造化出力",
+        "title": "モデル · TypeScript",
         "navTitle": "TypeScript モデル",
+        "section": "TypeScript"
+      },
+      "typescript-inputs": {
+        "title": "入出力 · TypeScript",
+        "navTitle": "TypeScript の入出力",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -1890,7 +1932,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "承認と復旧",
+        "title": "承認の実装 · TypeScript",
         "navTitle": "TypeScript プレビューと承認",
         "section": "TypeScript"
       },
@@ -1905,8 +1947,13 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-models": {
-        "title": "モデルと構造化出力",
+        "title": "モデル · Python",
         "navTitle": "Python モデル",
+        "section": "Python"
+      },
+      "python-inputs": {
+        "title": "入出力 · Python",
+        "navTitle": "Python の入出力",
         "section": "Python"
       },
       "python-mcp": {
@@ -1915,7 +1962,7 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "承認と復旧",
+        "title": "承認の実装 · Python",
         "navTitle": "Python プレビューと承認",
         "section": "Python"
       },
@@ -2836,7 +2883,7 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
     "description": "Partagez les outils et les autorisations entre le chat intégré et un serveur MCP.",
     "pages": {
       "getting-started": {
-        "title": "Agent Inside",
+        "title": "Documentation Agent Inside",
         "navTitle": "Premiers pas",
         "section": "Démarrage rapide"
       },
@@ -2855,6 +2902,10 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Motivation",
         "section": "Guides"
       },
+      "tools": {
+        "title": "Un outil, trois usages",
+        "section": "Guides"
+      },
       "agent-loop": {
         "title": "Agent Harness",
         "section": "Guides"
@@ -2866,6 +2917,10 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
       "benchmarks": {
         "title": "Bancs d’essai",
         "navTitle": "Benchmarks",
+        "section": "Guides"
+      },
+      "context": {
+        "title": "Contexte",
         "section": "Guides"
       },
       "http": {
@@ -2890,8 +2945,13 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-models": {
-        "title": "Modèles et sorties structurées",
+        "title": "Modèles · TypeScript",
         "navTitle": "TypeScript Modèles",
+        "section": "TypeScript"
+      },
+      "typescript-inputs": {
+        "title": "Entrées et sorties · TypeScript",
+        "navTitle": "TypeScript · Entrées et sorties",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -2900,7 +2960,7 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "Approbation et reprise",
+        "title": "Implémenter l’approbation · TypeScript",
         "navTitle": "TypeScript Aperçu et approbation",
         "section": "TypeScript"
       },
@@ -2915,8 +2975,13 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-models": {
-        "title": "Modèles et sorties structurées",
+        "title": "Modèles · Python",
         "navTitle": "Python Modèles",
+        "section": "Python"
+      },
+      "python-inputs": {
+        "title": "Entrées et sorties · Python",
+        "navTitle": "Python · Entrées et sorties",
         "section": "Python"
       },
       "python-mcp": {
@@ -2925,7 +2990,7 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "Approbation et reprise",
+        "title": "Implémenter l’approbation · Python",
         "navTitle": "Python Aperçu et approbation",
         "section": "Python"
       },
@@ -3850,7 +3915,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
     "description": "Nutzen Sie dieselben Tools und Berechtigungen im App-Chat und auf einem MCP-Server.",
     "pages": {
       "getting-started": {
-        "title": "Agent Inside",
+        "title": "Dokumentation zu Agent Inside",
         "navTitle": "Erste Schritte",
         "section": "Schnellstart"
       },
@@ -3868,6 +3933,10 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "title": "Motivation",
         "section": "Anleitungen"
       },
+      "tools": {
+        "title": "Ein Tool, drei Einsatzmöglichkeiten",
+        "section": "Anleitungen"
+      },
       "agent-loop": {
         "title": "Agent Harness",
         "section": "Anleitungen"
@@ -3878,6 +3947,10 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
       },
       "benchmarks": {
         "title": "Benchmarks",
+        "section": "Anleitungen"
+      },
+      "context": {
+        "title": "Kontext",
         "section": "Anleitungen"
       },
       "http": {
@@ -3903,8 +3976,13 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-models": {
-        "title": "Modelle und strukturierte Ausgabe",
+        "title": "Modelle · TypeScript",
         "navTitle": "TypeScript Modelle",
+        "section": "TypeScript"
+      },
+      "typescript-inputs": {
+        "title": "Ein- und Ausgaben · TypeScript",
+        "navTitle": "TypeScript · Ein- und Ausgaben",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -3913,7 +3991,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "Freigabe und Wiederherstellung",
+        "title": "Freigabe implementieren · TypeScript",
         "navTitle": "TypeScript Vorschau und Genehmigung",
         "section": "TypeScript"
       },
@@ -3928,8 +4006,13 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-models": {
-        "title": "Modelle und strukturierte Ausgabe",
+        "title": "Modelle · Python",
         "navTitle": "Python Modelle",
+        "section": "Python"
+      },
+      "python-inputs": {
+        "title": "Ein- und Ausgaben · Python",
+        "navTitle": "Python · Ein- und Ausgaben",
         "section": "Python"
       },
       "python-mcp": {
@@ -3938,7 +4021,7 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "Freigabe und Wiederherstellung",
+        "title": "Freigabe implementieren · Python",
         "navTitle": "Python Vorschau und Genehmigung",
         "section": "Python"
       },
@@ -4864,7 +4947,7 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
     "description": "Comparte herramientas y permisos entre el chat de la aplicación y un servidor MCP.",
     "pages": {
       "getting-started": {
-        "title": "Agent Inside",
+        "title": "Documentación de Agent Inside",
         "navTitle": "Primeros pasos",
         "section": "Inicio rápido"
       },
@@ -4882,6 +4965,11 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "title": "Motivación",
         "section": "Guías"
       },
+      "tools": {
+        "title": "Una herramienta, tres usos",
+        "navTitle": "Una herramienta, tres formas de usarla",
+        "section": "Guías"
+      },
       "agent-loop": {
         "title": "Agent Harness",
         "section": "Guías"
@@ -4892,6 +4980,10 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
       },
       "benchmarks": {
         "title": "Pruebas de rendimiento",
+        "section": "Guías"
+      },
+      "context": {
+        "title": "Contexto",
         "section": "Guías"
       },
       "http": {
@@ -4917,8 +5009,13 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-models": {
-        "title": "Modelos y salida estructurada",
+        "title": "Modelos · TypeScript",
         "navTitle": "TypeScript Modelos",
+        "section": "TypeScript"
+      },
+      "typescript-inputs": {
+        "title": "Entradas y salidas · TypeScript",
+        "navTitle": "TypeScript · Entradas y salidas",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -4927,7 +5024,7 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "Aprobación y recuperación",
+        "title": "Implementar la aprobación · TypeScript",
         "navTitle": "TypeScript Vista previa y aprobación",
         "section": "TypeScript"
       },
@@ -4942,8 +5039,13 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-models": {
-        "title": "Modelos y salida estructurada",
+        "title": "Modelos · Python",
         "navTitle": "Python Modelos",
+        "section": "Python"
+      },
+      "python-inputs": {
+        "title": "Entradas y salidas · Python",
+        "navTitle": "Python · Entradas y salidas",
         "section": "Python"
       },
       "python-mcp": {
@@ -4952,7 +5054,7 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "Aprobación y recuperación",
+        "title": "Implementar la aprobación · Python",
         "navTitle": "Python Vista previa y aprobación",
         "section": "Python"
       },
@@ -5885,7 +5987,7 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
     "description": "让应用内聊天与 MCP 服务器共用工具和权限。",
     "pages": {
       "getting-started": {
-        "title": "Agent Inside",
+        "title": "Agent Inside 文档",
         "navTitle": "快速入门",
         "section": "快速开始"
       },
@@ -5904,6 +6006,10 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "navTitle": "设计动机",
         "section": "指南"
       },
+      "tools": {
+        "title": "一个工具，三种用法",
+        "section": "指南"
+      },
       "agent-loop": {
         "title": "Agent Harness",
         "section": "指南"
@@ -5914,6 +6020,10 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
       },
       "benchmarks": {
         "title": "基准测试",
+        "section": "指南"
+      },
+      "context": {
+        "title": "上下文",
         "section": "指南"
       },
       "http": {
@@ -5938,8 +6048,13 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-models": {
-        "title": "模型与结构化输出",
+        "title": "模型 · TypeScript",
         "navTitle": "TypeScript 模型",
+        "section": "TypeScript"
+      },
+      "typescript-inputs": {
+        "title": "输入与输出 · TypeScript",
+        "navTitle": "TypeScript · 输入和输出",
         "section": "TypeScript"
       },
       "typescript-mcp": {
@@ -5948,7 +6063,7 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "TypeScript"
       },
       "typescript-drafts": {
-        "title": "审批与恢复",
+        "title": "实现审批 · TypeScript",
         "navTitle": "TypeScript 预览与审批",
         "section": "TypeScript"
       },
@@ -5963,8 +6078,13 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-models": {
-        "title": "模型与结构化输出",
+        "title": "模型 · Python",
         "navTitle": "Python 模型",
+        "section": "Python"
+      },
+      "python-inputs": {
+        "title": "输入与输出 · Python",
+        "navTitle": "Python · 输入和输出",
         "section": "Python"
       },
       "python-mcp": {
@@ -5973,7 +6093,7 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "python-drafts": {
-        "title": "审批与恢复",
+        "title": "实现审批 · Python",
         "navTitle": "Python 预览与审批",
         "section": "Python"
       },

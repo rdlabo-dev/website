@@ -1,3 +1,16 @@
+/** Zenn escapes standalone GitHub fragment anchors. Restore only empty anchors with slug IDs. */
+export function restoreFragmentAnchors(document: Document, context: string): void {
+  for (const paragraph of document.querySelectorAll('body > p')) {
+    const text = paragraph.textContent.trim();
+    if (!text.startsWith('<a id=') || paragraph.querySelector(':not(br)')) continue;
+    const ids = text.split('\n').map((line) => /^<a id="([a-z0-9-]+)"><\/a>$/.exec(line)?.[1]);
+    const target = paragraph.nextElementSibling;
+    if (!target?.matches('p, h2, h3, h4') || ids.some((id) => !id)) continue;
+    for (const id of ids) if (id) prependAlias(target, id, context);
+    paragraph.remove();
+  }
+}
+
 export function resolveGeneratedHeadingId(ids: readonly string[], id: string): string {
   if (ids.includes(id)) return id;
   return ids.find((generatedId) => decodeURIComponent(generatedId) === id) ?? id;
@@ -18,13 +31,18 @@ export function addHeadingAliases(document: Document, aliases: unknown, context:
     const targetId = resolveGeneratedHeadingId(headingIds, target);
     const heading = headings.find((entry) => entry.id === targetId);
     if (!heading) throw new Error(`${context}: missing alias target #${target}`);
-    if (document.getElementById(alias)) throw new Error(`${context}: duplicate alias #${alias}`);
-    const span = document.createElement('span');
-    span.id = alias;
-    span.setAttribute('data-docs-heading-alias', '');
-    span.setAttribute('aria-hidden', 'true');
-    heading.prepend(span);
+    prependAlias(heading, alias, context);
   }
+}
+
+function prependAlias(target: Element, alias: string, context: string): void {
+  const document = target.ownerDocument;
+  if (document.getElementById(alias)) throw new Error(`${context}: duplicate alias #${alias}`);
+  const span = document.createElement('span');
+  span.id = alias;
+  span.setAttribute('data-docs-heading-alias', '');
+  span.setAttribute('aria-hidden', 'true');
+  target.prepend(span);
 }
 
 function replaceHeading(document: Document, heading: Element, level: number): Element {

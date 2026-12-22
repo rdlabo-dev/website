@@ -1,9 +1,23 @@
 ---
 title: "Recuperación"
-sourceRevision: a026e7c60f3af482b8eddc75a57a8f861d6668832b8f35bb6093d0f147f20217
+sourceRevision: e651ff97a1cf747954e363b889d70ae8d47d3acf7fd67d8ead17bc516208ee79
 ---
 
-Si se pierde la conexión al guardar una reserva, vuelve a abrir el hilo original con el mismo propietario autorizado y llama a `restore`. No repitas la escritura. Actualiza la pantalla con el resultado por separado del texto generado.
+El cliente pulsó **Confirmar** y se perdió la conexión. Es posible que la reserva ya haya cambiado. **Recupera el hilo original antes de ofrecer otro intento.**
+
+## Recuperar la operación
+
+Vuelve a autorizar al propietario original y el recurso. Usa el ID de hilo guardado y contexto actualizado.
+
+```ts
+const result = await agent.thread({ id }).restore({ context })
+```
+
+```python
+result = await agent.thread(id=id).restore(context=context)
+```
+
+Actualiza la pantalla con el resultado de la operación, independientemente del texto generado.
 
 | Resultado | Qué hacer |
 | --- | --- |
@@ -15,7 +29,11 @@ Si se pierde la conexión al guardar una reserva, vuelve a abrir el hilo origina
 
 ## Verificar el comprobante
 
-Cada acción ofrece `reconcile` para consultar el comprobante por ID de acción. Devuelve `completed` solo con un comprobante coincidente y `not_executed` solo si la operación original nunca podrá confirmarse. La ausencia del comprobante no demuestra ninguna de las dos cosas. Incluso un fallo tras reclamar la operación de forma persistente y antes de enviarla puede exigir una resolución en el servicio.
+Cada acción proporciona `reconcile` para consultar el comprobante por ID de acción.
+
+- Devuelve `completed` si el comprobante coincide.
+- Devuelve `not_executed` solo si la operación original nunca podrá confirmarse.
+- Devuelve `unknown` si ninguna conclusión es segura. La ausencia del comprobante no basta para decidir. Un fallo entre el registro del derecho a ejecutar la operación y el envío de la escritura puede requerir una resolución en el servicio.
 
 Para confirmaciones públicas devuelve los mismos campos `status` y `text` en ejecución y conciliación. Incluye ambos en el esquema de salida. Otros resultados satisfactorios reciben confirmación genérica. Excluye datos privados del mensaje porque se añade a la conversación.
 
@@ -27,4 +45,4 @@ Repetir una decisión idéntica puede devolver el último comprobante. Una decis
 2. Separa las instantáneas antiguas. Inicia hilos 0.3 en un espacio de almacenamiento nuevo limitado al usuario autenticado y al recurso. Nunca reutilices una aprobación antigua con una herramienta nueva.
 3. Antes de redirigir el tráfico prueba acceso, aprobación, rechazo y recuperación con una reserva de prueba. Para revertir, pausa las escrituras y concilia primero el despliegue nuevo. Abre solo el espacio anterior con el código anterior. Vuelve a revisar los registros de negocio antes de aceptar cambios.
 
-[Guía de desarrollo](../README.md)
+[Aprobación](approval.md) · [TypeScript](../typescript/agent.md#approval-and-recovery) · [Python](../python/agent.md#approval-and-recovery)

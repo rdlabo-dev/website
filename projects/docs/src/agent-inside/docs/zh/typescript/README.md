@@ -1,17 +1,19 @@
 ---
 title: "工具 · TypeScript"
-sourceRevision: dfede8deb89e8df7b33c924b59ef408f2a2bdec688e10345620b8ad766a7f4a5
+sourceRevision: 1b8103efabebfa1afeb27b0eb0b78538d60111ed97e1cf028a7fa51e1a84d87b
 ---
 
-可以直接调用读取工具，让[智能体](agent.md)调用，或通过 [MCP](mcp.md) 公开。本示例使用 Node.js 24 和 Zod。
+读取工具是可以直接调用的函数。要让其他调用方使用它，请将同一个函数传给[智能体](agent.md)或 [MCP 服务器](mcp.md)。
 
 ```sh
 npm install @agent-inside/core@0.3.0 zod@^4.5.4
 ```
 
+示例在 Node.js 24 上运行，使用了 Zod。你也可以[复用其他验证器](#schemas)。
+
 ## 读取
 
-将代码保存为 `lookup.mjs`，然后运行 `node lookup.mjs`。无需模型或凭据。
+将代码保存为 `lookup.mjs`，然后运行 `node lookup.mjs`。无需模型或 API 密钥。
 
 <!-- quickstart -->
 
@@ -30,26 +32,59 @@ const times = await tables({ guests: 4 })
 console.log(times.join(', ')) // 19:00, 20:00
 ```
 
-## 上下文与权限
+查询四人桌会返回两个时段。对于六人桌，`await tables({ guests: 6 })` 只返回 `["20:00"]`。
 
-请为 MCP 显式设置 `enabled`。仅对公开数据使用 `enabled: true`。对于私有的 `booking` 工具，请使用 `enabled: (ctx: Context) => ctx.allowed`，并单独传入已登录调用者的上下文。
+## tool()
 
-```ts
-await booking({}, { context })
-```
+`tools: { tables }` 中的键就是聊天和 MCP 中的工具名。
 
-根据经过身份验证的请求构建上下文。将其中的服务客户端限定为只能执行获授权的操作，并在执行时重新检查访问权限。参见[私有预订示例](../../test/tools.ts)。
+| 选项 | 用途 |
+| --- | --- |
+| `description` | 告诉模型何时使用该工具。 |
+| `inputSchema` | 验证调用者提供的参数。 |
+| `outputSchema` | 验证公开结果。 |
+| `execute` | 使用已验证的参数调用服务。 |
+| `enabled` | 针对每个调用者[控制访问权限](#context-and-permissions)。 |
 
 ## 模式
 
-`inputSchema` 用于验证参数对象。`outputSchema` 定义公开结果。返回数据前请排除私有字段。
+直接读取支持 [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema)，包括异步验证器。对于聊天、结构化输出和 MCP，请选择同时实现 Standard JSON Schema V1 的模式。`agent.handle` 与 `agent.run` 使用相同的工具模式。
 
-直接调用支持异步 [Standard Schema V1](https://standardschema.dev/) 验证器。模型工具、结构化回复和 MCP 还要求支持 Standard JSON Schema V1。`agent.handle` 和 `agent.run` 使用相同的模式。参见[在 HTTP 中使用 ArkType](../../test/standard.mjs)。
+- 模型输入采用 draft-07。工具结果和 MCP 采用 draft-2020-12。
+- Zod 对象保留严格的键检查。使用其他验证器时，可按需配置为拒绝额外字段。
+- 请确保转换结果具有确定性且能用模式表示。审批时会再次验证原始输入。
 
-Zod 对象保留严格的键检查。使用其他验证器时，可按需配置为拒绝未声明的字段。模型输入采用 draft-07，结果和 MCP 采用 draft-2020-12。请保证转换结果具有确定性，且能用输出模式表示，以便审批时重新验证输入。
+## 上下文与权限
+
+| `enabled` | 直接读取 | 聊天 | MCP |
+| --- | --- | --- | --- |
+| 省略 | 允许 | 可用 | 注册失败 |
+| `true` | 允许 | 可用 | 可用 |
+| `false` | 拒绝 | 隐藏 | 隐藏 |
+| 谓词函数 | 返回真值时允许 | 返回真值时可见 | 返回真值时可见 |
+
+对于公开数据，请使用 `true`。对于私有预订，请根据已登录的客人构建 [`context`](../guides/context.md)，并在服务中重新检查访问权限。
+
+```ts
+const booking = tool({
+  description: 'Read my booking time',
+  enabled: (ctx: { allowed: boolean; time: string }) => ctx.allowed,
+  inputSchema: z.object({}),
+  outputSchema: z.string(),
+  execute: (_, { context }) => context.time,
+})
+
+await booking({}, { context })
+```
 
 ## 变更操作
 
-变更需要人工审批。若预览仅用于确认，请使用 `preview`。要在聊天中共享只读的估价结果，请使用 `previewInChat`。提交时请核对获批的修订版本，并提供 `reconcile`，以便按操作 ID 核实结果不明确的写入。
+读取操作返回数据。变更操作提出变更方案并等待审批。
 
-[审批与恢复](drafts.md) · [TypeScript 参考](../api/@agent-inside.core.md#tool)
+| 选项 | 用途 |
+| --- | --- |
+| `preview` | 向做决定的人展示变更内容。 |
+| `previewInChat` | 还允许模型请求只读的估价结果。 |
+| `reconcile` | 若回复丢失，按操作 ID 查询回执。 |
+
+选择一个预览选项并提供 `reconcile`。参见[变更操作定义](drafts.md#define-an-action)和 [TypeScript 参考](../api/@agent-inside.core.md#tool)。

@@ -1,17 +1,19 @@
 ---
 title: "Tool · TypeScript"
-sourceRevision: dfede8deb89e8df7b33c924b59ef408f2a2bdec688e10345620b8ad766a7f4a5
+sourceRevision: 1b8103efabebfa1afeb27b0eb0b78538d60111ed97e1cf028a7fa51e1a84d87b
 ---
 
-Rufen Sie ein Lesetool direkt auf, lassen Sie einen [Agenten](agent.md) darauf zugreifen oder stellen Sie es über [MCP](mcp.md) bereit. Dieses Beispiel läuft unter Node.js 24 mit Zod.
+Ein Lesetool ist eine direkt aufrufbare Funktion. Übergeben Sie dieselbe Funktion an einen [Agenten](agent.md) oder [MCP-Server](mcp.md), damit andere Aufrufer sie nutzen können.
 
 ```sh
 npm install @agent-inside/core@0.3.0 zod@^4.5.4
 ```
 
+Das Beispiel läuft mit Node.js 24 und verwendet Zod. Sie können auch [einen anderen Validator weiterverwenden](#schemas).
+
 ## Lesen
 
-Speichern Sie diesen Code als `lookup.mjs` und führen Sie `node lookup.mjs` aus. Sie benötigen weder ein Modell noch Anmeldedaten.
+Speichern Sie den Code als `lookup.mjs` und führen Sie `node lookup.mjs` aus. Sie benötigen weder Modell noch API-Schlüssel.
 
 <!-- quickstart -->
 
@@ -30,26 +32,59 @@ const times = await tables({ guests: 4 })
 console.log(times.join(', ')) // 19:00, 20:00
 ```
 
-## Kontext und Berechtigungen
+Für vier Gäste liefert die Abfrage zwei Uhrzeiten. Für sechs liefert `await tables({ guests: 6 })` nur `["20:00"]`.
 
-Setzen Sie `enabled` für MCP explizit. Verwenden Sie `enabled: true` nur für öffentliche Daten. Nutzen Sie für ein privates Tool `booking` die Einstellung `enabled: (ctx: Context) => ctx.allowed` und übergeben Sie den Kontext des angemeldeten Aufrufers separat.
+## tool()
 
-```ts
-await booking({}, { context })
-```
+Der Schlüssel in `tools: { tables }` legt den Toolnamen für Chat und MCP fest.
 
-Leiten Sie den Kontext aus der authentifizierten Anfrage ab. Beschränken Sie seine Dienstclients auf autorisierte Vorgänge und prüfen Sie den Zugriff bei Ausführung erneut. Siehe [Beispiel einer privaten Buchung](../../test/tools.ts).
+| Option | Zweck |
+| --- | --- |
+| `description` | Erklären Sie dem Modell, wann es das Tool verwenden soll. |
+| `inputSchema` | Prüfen Sie die vom Aufrufer übergebenen Argumente. |
+| `outputSchema` | Prüfen Sie das öffentliche Ergebnis. |
+| `execute` | Rufen Sie Ihren Dienst mit den geprüften Argumenten auf. |
+| `enabled` | [Zugriff steuern](#context-and-permissions) für jeden Aufrufer. |
 
 ## Schemata
 
-`inputSchema` validiert das Argumentobjekt. `outputSchema` definiert das öffentliche Ergebnis. Entfernen Sie private Felder vor der Rückgabe der Daten.
+Direkte Lesevorgänge unterstützen [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema) einschließlich asynchroner Validatoren. Für Chat, strukturierte Ausgaben und MCP wählen Sie ein Schema, das auch Standard JSON Schema V1 implementiert. `agent.handle` verwendet dieselben Toolschemas wie `agent.run`.
 
-Direkte Aufrufe akzeptieren asynchrone [Standard Schema V1](https://standardschema.dev/)-Validatoren. Modelltools, strukturierte Antworten und MCP benötigen zusätzlich Standard JSON Schema V1. `agent.handle` und `agent.run` verwenden dieselben Schemata. Siehe [HTTP mit ArkType](../../test/standard.mjs).
+- Modelleingaben verwenden draft-07. Toolergebnisse und MCP verwenden draft-2020-12.
+- Zod-Objekte behalten die strikte Schlüsselprüfung bei. Konfigurieren Sie andere Validatoren bei Bedarf so, dass sie zusätzliche Felder ablehnen.
+- Gestalten Sie Transformationen deterministisch und achten Sie darauf, dass sich ihre Ausgabe als Schema darstellen lässt. Bei der Freigabe wird die ursprüngliche Eingabe erneut geprüft.
 
-Zod-Objekte behalten die strikte Schlüsselprüfung bei. Konfigurieren Sie andere Validatoren bei Bedarf so, dass sie nicht deklarierte Felder ablehnen. Modelleingaben verwenden draft-07. Ergebnisse und MCP verwenden draft-2020-12. Halten Sie Transformationen deterministisch und verwenden Sie ein darstellbares Ausgabeschema, damit bei der Freigabe die Eingabe erneut validiert werden kann.
+## Kontext und Berechtigungen
+
+| `enabled` | Direkte Abfrage | Chat | MCP |
+| --- | --- | --- | --- |
+| Weggelassen | Erlaubt | Verfügbar | Registrierung schlägt fehl |
+| `true` | Erlaubt | Verfügbar | Verfügbar |
+| `false` | Verweigert | Verborgen | Verborgen |
+| Prädikat | Erlaubt, wenn wahr | Sichtbar, wenn wahr | Sichtbar, wenn wahr |
+
+Verwenden Sie `true` für öffentliche Daten. Leiten Sie bei privaten Buchungen [`context`](../guides/context.md) vom angemeldeten Gast ab und prüfen Sie die Rechte im Dienst erneut.
+
+```ts
+const booking = tool({
+  description: 'Read my booking time',
+  enabled: (ctx: { allowed: boolean; time: string }) => ctx.allowed,
+  inputSchema: z.object({}),
+  outputSchema: z.string(),
+  execute: (_, { context }) => context.time,
+})
+
+await booking({}, { context })
+```
 
 ## Aktionen
 
-Eine Änderung erfordert menschliche Freigabe. Verwenden Sie `preview` nur zur Bestätigung oder `previewInChat`, um eine schreibgeschützte Schätzung im Chat zu teilen. Prüfen Sie die freigegebene Revision beim Commit und stellen Sie `reconcile` bereit, um ungewisse Schreibvorgänge anhand der Aktions-ID zu klären.
+Eine Abfrage liefert Daten. Eine Aktion schlägt eine Änderung vor und wartet auf Freigabe.
 
-[Freigabe und Wiederherstellung](drafts.md) · [TypeScript-Referenz](../api/@agent-inside.core.md#tool)
+| Option | Zweck |
+| --- | --- |
+| `preview` | Der entscheidenden Person die Änderung zeigen. |
+| `previewInChat` | Auch dem Modell erlauben, eine schreibgeschützte Schätzung anzufordern. |
+| `reconcile` | Bei Antwortverlust den Beleg per Aktions-ID abrufen. |
+
+Wählen Sie eine Vorschauoption und geben Sie `reconcile` an. Siehe [Aktionsdefinition](drafts.md#define-an-action) und [TypeScript-Referenz](../api/@agent-inside.core.md#tool).

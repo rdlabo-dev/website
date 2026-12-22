@@ -1,31 +1,47 @@
 ---
 title: "Aprobación"
-sourceRevision: 67e244290b19c1ccc51ed8075fdea5dc8363521e4d470539e8dd2c82d64cd92b
+sourceRevision: e3409f6746b106631a49bdc96978e7c2e34951a64682b139411f53557cf22334
 ---
 
-Un cliente pide cambiar una reserva de dos a cuatro personas. Muestra el nuevo número de comensales, el precio total, la caducidad y las advertencias. Permite al cliente confirmar o rechazar la oferta mostrada.
+Un cliente con reserva para dos pregunta cuánto costaría cenar cuatro personas. El [ejemplo de reserva](../../test/booking.ts) usa la misma función de precios para presupuestar y modificar.
 
-El ID del hilo identifica la conversación. El ID de acción identifica esta oferta concreta. Vincula la decisión al ID mostrado. Nunca cargues uno más reciente al hacer clic el cliente.
+| Qué ocurre | Qué ve el cliente | Comensales guardados |
+| --- | --- | --- |
+| «¿Cuánto costaría para cuatro?» | Presupuesto de 20.000 ¥ | 2 |
+| «Cambia mi reserva a cuatro». | Una oferta para revisar | 2 |
+| El cliente confirma y el servicio guarda el cambio | Comprobante del cambio | 4 |
 
-## Garantías del host
+## Qué aprueba el usuario
 
-- Usa un contexto autenticado actualizado en cada llamada. Limita almacén y servicio al cliente autorizado y al recurso. Un ID y una lista de herramientas coincidente no acreditan identidad.
-- Una acción requiere bloqueo exclusivo del hilo, almacenamiento persistente y versión del contrato. Cámbiala cuando cambie el significado de una operación guardada. Cada guardado debe confirmarse antes de volver, aunque falle otro paso después. Las pruebas de SQLite separan bloqueo y transacción de datos. Antes de enviar la acción, deja constancia en el almacenamiento persistente de que ya se ha asumido su ejecución.
-- Muestra la interrupción completa con advertencias y caducidad. El entorno fija un plazo de 15 minutos. Al aprobar se repite la vista previa y se comparan revisión, resumen, cambios y advertencias. Si cambian las condiciones se requiere otra interrupción. Rechazar cierra la oferta sin ejecutarla.
-- El servicio de negocio debe comprobar autorización vigente y revisión esperada y garantizar la unicidad del ID de acción de forma atómica. Una devolución de llamada satisfactoria debe implicar un cambio confirmado. Devuelve `{status: "version_conflict"}` solo si el servicio ha descartado cualquier efecto. Otros fallos ambiguos deben lanzar una excepción. Los resultados correctos se validan con el esquema de salida de la acción.
+Muestra la vista previa completa con destino, cambios, advertencias y caducidad. El entorno da al cliente 15 minutos para decidir. El rechazo cierra la oferta sin ejecutarla.
+
+El ID del hilo identifica la conversación. El ID de acción identifica **la oferta en pantalla**. Envía ese ID con la decisión. Consultar la oferta más reciente al hacer clic podría aplicar la decisión a condiciones distintas.
+
+## Solicitudes condicionales
+
+Ante «Cancela solo si me devuelven todo», comprueba el reembolso actual en la vista previa. Detente si es desconocido o parcial aunque el revisor acepte la solicitud. Repite la comprobación en la transacción de escritura por si las condiciones cambiaron desde la última vista previa.
 
 ## Si cambia el precio
 
-Si sube el precio antes de confirmar, la decisión anterior no autoriza el nuevo importe. Muestra las condiciones actualizadas y espera otra decisión. El dictamen del modelo no puede aprobar la oferta.
+Supón que sube el precio mientras está abierta la pantalla de confirmación. Al aprobar se repite la vista previa y se comparan revisión, resumen, cambios y advertencias. Si difieren las condiciones, muestra la oferta nueva y espera otra decisión.
 
-Mantén el servicio limitado al cliente y reserva originales aunque cambie la pantalla. Si se pierde la respuesta, [recupera la operación original](recovery.md) antes de ofrecer otro cambio.
+## Garantías del host
+
+- **Acceso.** Reconstruye el contexto autenticado en cada llamada. Limita servicio y almacén al propietario y la reserva originales aunque cambie la pantalla.
+- **Almacenamiento.** Proporciona bloqueo exclusivo del hilo y almacenamiento persistente. Cada guardado debe confirmarse antes de volver, incluido el registro del derecho a ejecutar la operación antes del envío. Los ejemplos de SQLite separan el bloqueo de la transacción de datos.
+- **Versionado.** Cambia la versión del contrato si cambia el significado de una operación guardada.
+- **Confirmación de la transacción.** En una operación atómica comprueba los permisos actuales, verifica la revisión aprobada y garantiza que el ID de acción sea único. Indica éxito solo tras confirmar la transacción. El SDK valida el resultado con el esquema de salida.
+
+Devuelve `{status: "version_conflict"}` solo si el servicio ha descartado cualquier efecto. Lanza un error ante un resultado incierto y [comprueba el comprobante original](recovery.md).
+
+[Implementación en TypeScript](../typescript/drafts.md) · [Implementación en Python](../python/drafts.md)
 
 ## MCP
 
-El host guarda el ID del hilo antes de esperar, muestra la oferta completa en una interfaz de confianza y devuelve la decisión del usuario autenticado. Nunca aceptes como aprobación los argumentos de la herramienta ni la mera respuesta a una solicitud de datos del cliente. La confirmación no ejecuta ningún modelo. El rechazo devuelve un comprobante de rechazo. Por MCP solo se transmiten el estado y el texto público del comprobante.
+Registra el ID del hilo antes de esperar una decisión. Muestra la oferta completa en una interfaz de confianza de la aplicación. Los argumentos de la herramienta y la recogida de datos por MCP por sí solos no acreditan la aprobación del usuario autenticado.
 
-La versión del servidor identifica el contrato guardado. Si no coincide, se devuelve `thread_conflict`. Resuelve los cambios pendientes con la versión original. Tras una desconexión **no repitas `tools/call`**. Otra llamada crea una oferta distinta. Vuelve a abrir el hilo registrado y [verifica el comprobante](recovery.md).
+La confirmación no ejecuta ningún modelo. El rechazo devuelve un comprobante de rechazo. Para la decisión solo se transmiten por MCP el estado y el texto público del comprobante.
+
+La versión del servidor identifica el contrato guardado. Si no coincide se devuelve `thread_conflict`. Resuelve los cambios pendientes con la versión original. Tras una desconexión **no repitas `tools/call`**. Otra llamada crea una oferta distinta. [Recupera el hilo original](recovery.md#restore-the-operation) con las mismas herramientas, propietario, almacenamiento y versión del contrato.
 
 [Servidor TypeScript](../typescript/mcp.md#approve-a-change-in-the-host) · [Servidor Python](../python/mcp.md#approve-a-change-in-the-host)
-
-[Guía de desarrollo](../README.md)

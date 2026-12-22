@@ -1,17 +1,19 @@
 ---
 title: "ツール · TypeScript"
-sourceRevision: dfede8deb89e8df7b33c924b59ef408f2a2bdec688e10345620b8ad766a7f4a5
+sourceRevision: 1b8103efabebfa1afeb27b0eb0b78538d60111ed97e1cf028a7fa51e1a84d87b
 ---
 
-読み取りツールは直接呼び出すほか、[エージェント](agent.md)に呼び出させたり、[MCP](mcp.md) で公開したりできます。この例は Node.js 24 と Zod で動作します。
+読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
 
 ```sh
 npm install @agent-inside/core@0.3.0 zod@^4.5.4
 ```
 
+この例は Node.js 24 で動作します。Zod を使っていますが、[別のバリデーターを再利用](#schemas)することもできます。
+
 ## 読み取り
 
-このコードを `lookup.mjs` として保存し、`node lookup.mjs` を実行します。モデルも認証情報も不要です。
+このコードを `lookup.mjs` として保存し、`node lookup.mjs` を実行します。モデルも API キーも不要です。
 
 <!-- quickstart -->
 
@@ -30,26 +32,59 @@ const times = await tables({ guests: 4 })
 console.log(times.join(', ')) // 19:00, 20:00
 ```
 
-## コンテキストと権限
+4 人で検索すると 2 つの時間帯が返ります。6 人の場合、`await tables({ guests: 6 })` が返すのは `["20:00"]` だけです。
 
-MCP では `enabled` を明示的に指定します。`enabled: true` は公開データに限って使います。非公開の `booking` ツールでは `enabled: (ctx: Context) => ctx.allowed` を指定し、ログイン中の呼び出し元のコンテキストを別に渡します。
+## tool()
 
-```ts
-await booking({}, { context })
-```
+`tools: { tables }` 内のキーがチャットと MCP でのツール名になります。
 
-認証済みリクエストからコンテキストを作成します。その中のサービスクライアントが実行できる操作を許可されたものに限定し、実行時にもアクセス権を確認します。[非公開の予約の例](../../test/tools.ts)を参照してください。
+| オプション | 役割 |
+| --- | --- |
+| `description` | ツールをいつ使うかモデルに伝えます。 |
+| `inputSchema` | 呼び出し元が渡す引数を検証します。 |
+| `outputSchema` | 公開する結果を検証します。 |
+| `execute` | 検証済みの引数でサービスを呼び出します。 |
+| `enabled` | 呼び出し元ごとに[アクセスを制御](#context-and-permissions)します。 |
 
 ## スキーマ
 
-`inputSchema` は引数のオブジェクトを検証します。`outputSchema` は公開する結果を定義します。データを返す前に非公開のフィールドを除外してください。
+直接の読み取りでは、非同期バリデーターを含めて [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema) を使えます。チャット、構造化出力、MCP には Standard JSON Schema V1 も実装するスキーマを選びます。`agent.handle` は `agent.run` と同じツールスキーマを使います。
 
-直接呼び出す場合は [Standard Schema V1](https://standardschema.dev/) の非同期バリデーターを使えます。モデル用のツール、構造化応答、MCP には Standard JSON Schema V1 も必要です。`agent.handle` と `agent.run` は同じスキーマを使います。[ArkType を使った HTTP の例](../../test/standard.mjs)を参照してください。
+- モデルの入力には draft-07、ツールの結果と MCP には draft-2020-12 を使います。
+- Zod オブジェクトでは厳密なキー検査が維持されます。他のバリデーターでは必要に応じて追加フィールドを拒否するように設定してください。
+- 変換は同じ入力に対して常に同じ結果を返し、出力をスキーマで表現できるようにします。承認時には元の入力を再検証します。
 
-Zod オブジェクトでは厳密なキー検査が維持されます。他のバリデーターでは必要に応じて未宣言フィールドを拒否するように設定してください。モデルの入力には draft-07、結果と MCP には draft-2020-12 を使います。出力スキーマを表現できる変換を使い、承認時に入力を再検証できるよう、同じ入力には常に同じ結果を返すようにしてください。
+## コンテキストと権限
+
+| `enabled` | 直接の読み取り | チャット | MCP |
+| --- | --- | --- | --- |
+| 省略 | 許可 | 利用可能 | 登録失敗 |
+| `true` | 許可 | 利用可能 | 利用可能 |
+| `false` | 拒否 | 非表示 | 非表示 |
+| 述語関数 | 真なら許可 | 真なら表示 | 真なら表示 |
+
+公開データには `true` を使います。非公開の予約では、ログイン中の利用者から [`context`](../guides/context.md) を作成し、サービスでアクセス権を再確認します。
+
+```ts
+const booking = tool({
+  description: 'Read my booking time',
+  enabled: (ctx: { allowed: boolean; time: string }) => ctx.allowed,
+  inputSchema: z.object({}),
+  outputSchema: z.string(),
+  execute: (_, { context }) => context.time,
+})
+
+await booking({}, { context })
+```
 
 ## アクション
 
-変更には人による承認が必要です。確認だけに使う場合は `preview`、読み取り専用の見積もりをチャットで共有する場合は `previewInChat` を使います。コミット時に承認済みのリビジョンを確認します。結果が不明な書き込みをアクション ID で照合できるよう `reconcile` を用意します。
+読み取りはデータを返します。アクションは変更を提案し、承認を待ちます。
 
-[承認と復旧](drafts.md) · [TypeScript リファレンス](../api/@agent-inside.core.md#tool)
+| オプション | 役割 |
+| --- | --- |
+| `preview` | 判断する人に変更内容を表示します。 |
+| `previewInChat` | モデルからも読み取り専用の見積もりを依頼できるようにします。 |
+| `reconcile` | 応答が失われた場合にアクション ID で処理記録を検索します。 |
+
+プレビューのオプションを 1 つ選び、`reconcile` を指定します。[アクションの定義](drafts.md#define-an-action)と [TypeScript リファレンス](../api/@agent-inside.core.md#tool)を参照してください。

@@ -1,41 +1,45 @@
 ---
-title: "Agent Inside"
-sourceRevision: 6e5ddff43e0d1c155b948c4ceaff74c3545743d0f909683ae1b7ce1cc30f708d
+title: "Agent Inside ドキュメント"
+sourceRevision: e8ec373e65d25127d98b41e16a57a4b3f3a12c6b98d05b97d275cfcc3c31c6dd
 ---
 
-ツールを一度定義すれば、アプリから直接呼び出したり、チャットで使ったり、MCP で公開したりできます。[Playground で試す](https://docs.rdlabo.dev/projects/agent-inside/playground/)。
+[Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) · [TypeScript クイックスタート](typescript/README.md) · [Python クイックスタート](python/README.md)
 
 ## 基本概念
 
-[開発の背景](concepts/motivation.md) · [Agent Harness](concepts/agent-loop.md) · [標準規格](concepts/standards.md) · [ベンチマーク](concepts/benchmarks.md)
+[開発の背景](concepts/motivation.md) · [1 つのツール、3 つの使い方](concepts/tools.md) · [Agent Harness](concepts/agent-loop.md) · [標準規格](concepts/standards.md) · [ベンチマーク](concepts/benchmarks.md)
 
 ## API
 
-| API | TypeScript | Python |
+| | TypeScript | Python |
 | --- | --- | --- |
 | ツール | [`tool`](typescript/README.md) | [`@tool`](python/README.md) |
 | エージェント | [`createAgent`](typescript/agent.md) | [`Agent`](python/agent.md) |
 | MCP サーバー | [`createMcpServer`](typescript/mcp.md) | [`create_mcp_server`](python/mcp.md) |
 
-## 言語別ガイド
+<a id="guides-by-language"></a>
+
+## ガイド
 
 ### モデルと構造化出力
 
-[TypeScript](typescript/models.md) · [Python](python/models.md)
+- モデル — [TypeScript](typescript/models.md) · [Python](python/models.md)
+- [コンテキスト](guides/context.md)
+- 入出力 — [TypeScript](typescript/inputs.md) · [Python](python/inputs.md)
 
 ### 承認と復旧
 
-[ホストが保証すること](concepts/approval.md) · [復旧](concepts/recovery.md) · [TypeScript](typescript/drafts.md) · [Python](python/drafts.md)
+- [承認の仕組み](concepts/approval.md) · [TypeScript で実装](typescript/drafts.md) · [Python で実装](python/drafts.md)
+- [復旧](concepts/recovery.md)
 
-### HTTP
+<a id="http"></a>
+<a id="mcp-and-authorization"></a>
 
-[Fetch と ASGI のハンドラー](guides/http.md)
+### HTTP と MCP
 
-### MCP と認可
+[チャットのリクエストと応答](guides/http.md) · [MCP の認可](guides/authorization.md)
 
-[TypeScript と Python での OAuth 検証](guides/authorization.md)
-
-## API リファレンス
+## SDK リファレンス
 
 [TypeScript](api/README.md) · [Python](api/python.md)
 
@@ -45,4 +49,4 @@ sourceRevision: 6e5ddff43e0d1c155b948c4ceaff74c3545743d0f909683ae1b7ce1cc30f708d
 
 ## 0.3 へのアップグレード
 
-[TypeScript](typescript/migration.md) · [Python](python/migration.md)
+[TypeScript の移行](typescript/migration.md) · [Python の移行](python/migration.md)

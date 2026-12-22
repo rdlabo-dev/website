@@ -19,6 +19,7 @@ import { enforceGeneratedHtmlPolicy } from './html-policy';
 import { compactDocsHtml } from './compact-docs-html';
 import {
   addHeadingAliases,
+  restoreFragmentAnchors,
   normalizeImportedReadmeHeadings,
   resolveGeneratedHeadingId,
 } from './markdown-headings';
@@ -690,6 +691,7 @@ async function generateProject(
       locale,
     ).replace('loading="lazy"', 'loading="eager" fetchpriority="high"');
     const htmlDocument = new JSDOM(html).window.document;
+    if (project.id === 'agent-inside') restoreFragmentAnchors(htmlDocument, context);
     // Japanese API translations are incremental. Both docgen tables and expanded
     // signatures carry plain descriptions. Leave code and links untouched.
     if (locale === 'ja' && (slug === 'api' || expanded !== body)) {

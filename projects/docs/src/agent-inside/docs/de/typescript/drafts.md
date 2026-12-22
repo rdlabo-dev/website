@@ -1,60 +1,55 @@
 ---
-title: "Freigabe und Wiederherstellung"
-sourceRevision: 05e2392f17f7b72cf8fa829b55e33e4a36b7839ceb623603c55693b2f980dd5c
+title: "Freigabe implementieren · TypeScript"
+sourceRevision: 6838647a6ba0717379bd2fb606b99f876b95dc70a67838d13748440a1cbaf9e4
 ---
 
-Ein [bearbeitbares Formular](#draft-a-change-in-an-existing-form) und eine [Chatanfrage](#from-a-question-to-a-confirmed-change) benötigen beide einen [abgegrenzten Speicher und einen Dienst, der Belege aufzeichnet](../concepts/approval.md#what-the-host-guarantees). Die folgenden Beispiele sind Auszüge aus asynchronen Handlern. Ihre App stellt Formular, authentifizierten Kontext und Speicher bereit.
+Eine Aktion kann im Chat oder in einem Formular beginnen. In beiden Fällen entsteht ein Angebot, das der Nutzer prüfen kann, bevor die App etwas speichert.
 
-## Änderung in einem vorhandenen Formular entwerfen
+## Eine Aktion definieren
 
-Ein Entwurfsagent füllt ein bearbeitbares Formular ohne Tool-Zugriff aus. Ein separater Agent ohne Modell schlägt die vom Gast bearbeiteten Werte zur Freigabe vor. Verwenden Sie das Eingabeschema der Aktion nur wieder, wenn die Validierung diese Werte erhält. Nutzen Sie andernfalls ein einfaches Formularschema und wenden Sie Transformationen einmal beim Vorschlagen der Änderung an.
+Hier ist `context` Ihr Buchungsdienst mit Authentifizierung (`Booking`). `quote(4)` berechnet die Änderung, ohne sie zu speichern. Behandeln Sie `revision` vertraulich und zeigen Sie dem Gast die Zusammenfassung und die Änderungen.
 
-```ts
-import { createAgent } from '@agent-inside/core'
-import { bookingTools } from './test/booking.ts'
-
-const draft = await createAgent({ model }).run('Add two guests', {
-  ephemeral: { guests: 2 }, output: bookingTools.update.inputSchema,
-})
-if (draft.output) form.fill(draft.output)
-
-// Bei „Prüfen“ mit den bearbeiteten Formularwerten
-const actions = createAgent({ tools: bookingTools, storage, version: 'booking-v1' })
-const offer = await actions.run({ name: 'update', args: form.values() }, { context })
-```
-
-Öffnen Sie den zurückgegebenen Thread erneut, um das Angebot fortzusetzen oder wiederherzustellen. Zeigen Sie die vollständige Vorschau und warten Sie auf eine ausdrückliche Entscheidung.
-
-[Führen Sie das Formularbeispiel](../../test/direct.mjs) mit `npm test` aus. Es stellt das bearbeitete Angebot wieder her und prüft, dass die Freigabe die Änderung genau einmal speichert.
-
-## Angebot bearbeiten und Ansicht aktualisieren
-
-Um ein Angebot zu verwerfen und Änderungen zu prüfen, lehnen Sie zuerst die angezeigte Aktions-ID ab. Bei einer Chatnachricht allein bleibt das Angebot offen. Verwenden Sie pro Vorgang aktuellen Kontext. Das SDK erfasst die bearbeiteten Argumente zu Beginn der Verarbeitung.
-
-```ts
-if (offer.interrupt && offer.threadId) {
-  const thread = actions.thread({ id: offer.threadId })
-  const discarded = await thread.resume({ actionId: offer.actionId, approved: false }, { context })
-  if (discarded.actionStatus === 'declined') {
-    const next = await actions.run({ name: 'update', args: form.values() }, { context })
-    // Neue Vorschau anzeigen und auf eine separate Entscheidung warten.
+```json
+{
+  "revision": "1",
+  "summary": "Change tonight's booking?",
+  "changes": {
+    "guests": { "before": 2, "after": 4 },
+    "totalJPY": { "before": 10000, "after": 20000 }
   }
 }
 ```
 
+```ts
+import { tool, type ToolContext } from '@agent-inside/core'
+import { z } from 'zod'
+
+const update = tool({
+  description: 'Change the number of guests on my booking',
+  enabled: (booking: Booking) => booking.canChange,
+  inputSchema: z.strictObject({ guests: z.int().min(1).max(4) }),
+  outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
+  previewInChat({ guests }, { context }: ToolContext<Booking>) {
+    return context.quote(guests)
+  },
+  execute: ({ guests }, { context, revision, actionId }) =>
+    context.change(guests, revision, actionId),
+  reconcile: ({ context, actionId }) => context.receipt(actionId),
+})
+
+const bookingTools = { update }
+```
+
+Beim Commit muss `change` in einem atomaren Vorgang die Zugriffsrechte und die freigegebene Revision prüfen und höchstens einmal pro Aktions-ID speichern. Bei der Wiederherstellung liefert `receipt` den passenden Beleg, `not_executed`, wenn der Schreibvorgang definitiv nicht mehr abgeschlossen werden kann, oder `unknown` bei ungewissem Ergebnis.
+
 ## Von der Frage zur bestätigten Änderung
 
-Verwenden Sie `preview` ausschließlich zur Bestätigung. Wählen Sie `previewInChat`, wenn das Modell eine schreibgeschützte Schätzung sehen darf. Beide liefern ein privates `revision`, das der Dienst beim Commit prüft.
+Das Modell kann über `previewInChat` einen Kostenvoranschlag anfordern. Verwenden Sie `preview`, wenn nur die Person, die die Änderung bestätigt, das Angebot sehen soll. Nutzen Sie persistenten Speicher mit exklusiver Sperre pro Thread. Implementieren Sie `withLock`, `load` und `save`. Schließen Sie jeden Speichervorgang vor der Rückkehr per Commit ab.
 
-Zeigen Sie das Angebot und übergeben Sie die tatsächliche Antwort des Gastes als `guestMessage`. Speichern Sie die Thread-ID in der autorisierten Sitzung und erstellen Sie `context` beim erneuten Öffnen neu. Die App stellt `model`, `storage` und die Bestätigungsoberfläche bereit.
-
-Der Speicher implementiert `withLock`, `load` und `save`. Jeder Speichervorgang muss vor der Rückkehr festgeschrieben sein.
-
-[Buchungstools](../../test/booking.ts) · [SQLite-Host](../../test/worker.mjs)
+Zeigen Sie das Angebot an. Übergeben Sie die nächste Nachricht des Gastes als `guestMessage` und zeigen Sie ein daraus entstehendes Angebot in Ihrer Bestätigungsansicht an. Speichern Sie die Thread-ID in der autorisierten Sitzung und holen Sie beim erneuten Öffnen aktuellen Kontext ein.
 
 ```ts
 import { createAgent } from '@agent-inside/core'
-import { bookingTools } from './test/booking.ts'
 
 const agent = createAgent({ model, tools: bookingTools, storage, version: 'booking-v1' })
 const thread = agent.thread()
@@ -73,18 +68,58 @@ if (result.interrupt) {
 if (result.actionStatus === 'completed') await context.receipt(result.actionId)
 ```
 
-Geht die Antwort verloren, [stellen Sie vor dem erneuten Versuch den ursprünglichen Thread wieder her](../concepts/recovery.md). Bei geänderten Bedingungen zeigen Sie das neue Angebot und warten auf eine neue Entscheidung. Verwenden Sie stets die mit dem Angebot angezeigte Aktions-ID.
+Binden Sie die Entscheidung an die angezeigte Aktions-ID. Ändern sich die Bedingungen, zeigen Sie die neue Vorschau an und warten Sie auf eine weitere Entscheidung. Geht die Antwort verloren, stellen Sie den ursprünglichen Thread wieder her, bevor Sie einen erneuten Versuch anbieten.
+
+## Änderung in einem vorhandenen Formular entwerfen
+
+Der Nutzer kann einen vorgeschlagenen Wert bearbeiten, bevor er eine Vorschau anfordert. Ein Modell ohne Tools füllt das Formular aus. Ein separater Agent ohne Modell schlägt die bearbeitete Aktion vor.
+
+Verwenden Sie das Eingabeschema nur dann erneut, wenn die Validierung die bearbeitbaren Werte unverändert lässt. Andernfalls verwenden Sie ein einfaches Formularschema und wenden Sie die Transformation einmalig beim Vorschlagen der Aktion an.
+
+```ts
+import { createAgent } from '@agent-inside/core'
+
+const draft = await createAgent({ model }).run('Add two guests', {
+  ephemeral: { guests: 2 }, output: bookingTools.update.inputSchema,
+})
+if (draft.output) form.fill(draft.output)
+
+// Bei „Prüfen“ mit den bearbeiteten Formularwerten
+const actions = createAgent({ tools: bookingTools, storage, version: 'booking-v1' })
+const offer = await actions.run({ name: 'update', args: form.values() }, { context })
+```
+
+Öffnen Sie den zurückgegebenen Thread erneut, um das Angebot fortzusetzen oder wiederherzustellen. Zeigen Sie die vollständige Vorschau und warten Sie auf eine ausdrückliche Entscheidung.
+
+## Angebot bearbeiten und Ansicht aktualisieren
+
+Um ein Angebot zu verwerfen und Änderungen zu prüfen, lehnen Sie zuerst die angezeigte Aktions-ID ab. Bei einer Chatnachricht allein bleibt das Angebot offen. Verwenden Sie pro Vorgang aktuellen Kontext. Das SDK erfasst die bearbeiteten Argumente zu Beginn der Verarbeitung.
+
+```ts
+if (offer.interrupt && offer.threadId) {
+  const thread = actions.thread({ id: offer.threadId })
+  const discarded = await thread.resume({ actionId: offer.actionId, approved: false }, { context })
+  if (discarded.actionStatus === 'declined') {
+    const next = await actions.run({ name: 'update', args: form.values() }, { context })
+    // Neue Vorschau anzeigen und auf eine separate Entscheidung warten.
+  }
+}
+```
 
 ## Vorgangsmeldung vom Chat trennen
 
-Verwenden Sie `finishReason` für die Runde und `actionStatus` für den Schreibzugriff. [Prüfen Sie das Ergebnis](../concepts/recovery.md) vor der Erfolgsmeldung. Schlägt das Aktualisieren des Datensatzes fehl, wiederholen Sie nur die Abfrage.
+Verwenden Sie `finishReason` für die Runde und `actionStatus` für den Schreibvorgang. Schlägt das Aktualisieren der Ansicht fehl, wiederholen Sie nur den Lesevorgang.
 
 ```ts
 if (result.actionStatus === 'completed') {
   showNotice('Reservation updated.')
-  const current = await bookingTools.booking({}, { context })
+  const current = await context.current()
   renderBooking(current)
 }
 ```
 
-Vollständige Beispiele mit synthetischen Datensätzen finden Sie in den [Anwendungsabläufen](../../test/app-journeys.mjs).
+## Weiterführende Informationen
+
+[Speicher und Commit-Garantien](../concepts/approval.md#what-the-host-guarantees) · [Wiederherstellung](../concepts/recovery.md)
+
+[Preisberechnung](../../test/booking.ts) · [SQLite-Speicher](../../test/worker.mjs) · [Freigabe per Formular](../../test/direct.mjs) · [App-Abläufe](../../test/app-journeys.mjs)

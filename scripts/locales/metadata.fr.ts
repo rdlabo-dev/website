@@ -2,6 +2,10 @@
 export const METADATA_FR: Readonly<Record<string, string>> = {
   'Python Agent': 'Python Agent',
   'TypeScript Agent': 'TypeScript Agent',
+  'One Tool, Three Ways': 'Un outil, trois usages',
+  Context: 'Contexte',
+  'TypeScript Inputs and outputs': 'TypeScript · Entrées et sorties',
+  'Python Inputs and outputs': 'Python · Entrées et sorties',
   'Agent Harness': 'Agent Harness',
   'MCP authorization': 'Autorisation MCP',
   Benchmarks: 'Benchmarks',

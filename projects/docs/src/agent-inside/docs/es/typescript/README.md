@@ -1,17 +1,19 @@
 ---
 title: "Herramienta · TypeScript"
-sourceRevision: dfede8deb89e8df7b33c924b59ef408f2a2bdec688e10345620b8ad766a7f4a5
+sourceRevision: 1b8103efabebfa1afeb27b0eb0b78538d60111ed97e1cf028a7fa51e1a84d87b
 ---
 
-Invoca una herramienta de lectura directamente, deja que la invoque un [agente](agent.md) o exponla por [MCP](mcp.md). Este ejemplo se ejecuta en Node.js 24 con Zod.
+Una herramienta de lectura es una función que puedes invocar directamente. Pasa esa misma función a un [agente](agent.md) o [servidor MCP](mcp.md) para que otros puedan usarla.
 
 ```sh
 npm install @agent-inside/core@0.3.0 zod@^4.5.4
 ```
 
+El ejemplo se ejecuta en Node.js 24 y usa Zod, aunque puedes [reutilizar otro validador](#schemas).
+
 ## Lectura
 
-Guarda este código como `lookup.mjs` y ejecuta `node lookup.mjs`. No necesitas modelo ni credenciales.
+Guarda el código como `lookup.mjs` y ejecuta `node lookup.mjs`. No necesitas modelo ni clave de API.
 
 <!-- quickstart -->
 
@@ -30,26 +32,59 @@ const times = await tables({ guests: 4 })
 console.log(times.join(', ')) // 19:00, 20:00
 ```
 
-## Contexto y permisos
+La consulta devuelve dos horarios para cuatro personas. Para seis, `await tables({ guests: 6 })` solo devuelve `["20:00"]`.
 
-Define `enabled` explícitamente para MCP. Reserva `enabled: true` para datos públicos. Para una herramienta privada `booking` usa `enabled: (ctx: Context) => ctx.allowed` y pasa por separado el contexto del solicitante autenticado.
+## tool()
 
-```ts
-await booking({}, { context })
-```
+La clave en `tools: { tables }` da nombre a la herramienta para el chat y MCP.
 
-Deriva el contexto de la solicitud autenticada. Limita sus clientes de servicios a operaciones autorizadas y vuelve a verificar el acceso al ejecutar. Consulta el [ejemplo de reserva privada](../../test/tools.ts).
+| Opción | Finalidad |
+| --- | --- |
+| `description` | Indica al modelo cuándo usar la herramienta. |
+| `inputSchema` | Valida los argumentos que proporciona el solicitante. |
+| `outputSchema` | Valida el resultado público. |
+| `execute` | Llama a tu servicio con los argumentos validados. |
+| `enabled` | [Controlar el acceso](#context-and-permissions) de cada solicitante. |
 
 ## Esquemas
 
-`inputSchema` valida el objeto de argumentos. `outputSchema` define el resultado público. Excluye los campos privados antes de devolver los datos.
+Las lecturas directas admiten [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema), incluidos los validadores asíncronos. Para el chat, las salidas estructuradas y MCP, elige un esquema que también implemente Standard JSON Schema V1. `agent.handle` usa los mismos esquemas de herramientas que `agent.run`.
 
-Las llamadas directas admiten validadores asíncronos de [Standard Schema V1](https://standardschema.dev/). Las herramientas del modelo, las respuestas estructuradas y MCP también requieren Standard JSON Schema V1. `agent.handle` y `agent.run` usan los mismos esquemas. Consulta [HTTP con ArkType](../../test/standard.mjs).
+- Las entradas del modelo usan draft-07. Los resultados de las herramientas y MCP usan draft-2020-12.
+- Los objetos de Zod mantienen la comprobación estricta de claves. Configura los demás validadores para rechazar campos adicionales cuando sea necesario.
+- Usa transformaciones deterministas cuya salida pueda representarse con un esquema. Al aprobar se vuelve a validar la entrada original.
 
-Los objetos Zod mantienen la comprobación estricta de claves. Configura otros validadores para rechazar campos no declarados cuando sea necesario. Las entradas del modelo usan draft-07. Los resultados y MCP usan draft-2020-12. Usa transformaciones deterministas con un esquema de salida representable para poder revalidar la entrada al aprobar.
+## Contexto y permisos
+
+| `enabled` | Lectura directa | Chat | MCP |
+| --- | --- | --- | --- |
+| Omitido | Permitida | Disponible | Falla el registro |
+| `true` | Permitida | Disponible | Disponible |
+| `false` | Denegada | Oculta | Oculta |
+| Predicado | Permitida si es verdadero | Visible si es verdadero | Visible si es verdadero |
+
+Usa `true` para datos públicos. Para reservas privadas deriva [`context`](../guides/context.md) del cliente autenticado y vuelve a verificar el acceso en el servicio.
+
+```ts
+const booking = tool({
+  description: 'Read my booking time',
+  enabled: (ctx: { allowed: boolean; time: string }) => ctx.allowed,
+  inputSchema: z.object({}),
+  outputSchema: z.string(),
+  execute: (_, { context }) => context.time,
+})
+
+await booking({}, { context })
+```
 
 ## Acciones
 
-Un cambio requiere aprobación humana. Usa `preview` solo para confirmar o `previewInChat` para compartir una estimación de solo lectura en el chat. Verifica la revisión aprobada al confirmar la transacción y proporciona `reconcile` para resolver escrituras inciertas por ID de acción.
+Una lectura devuelve datos. Una acción propone un cambio y espera aprobación.
 
-[Aprobación y recuperación](drafts.md) · [Referencia de TypeScript](../api/@agent-inside.core.md#tool)
+| Opción | Finalidad |
+| --- | --- |
+| `preview` | Mostrar el cambio a quien decide. |
+| `previewInChat` | Permitir también al modelo solicitar una estimación de solo lectura. |
+| `reconcile` | Buscar el comprobante por ID de acción si se pierde la respuesta. |
+
+Elige una opción de vista previa y proporciona `reconcile`. Consulta la [definición de acciones](drafts.md#define-an-action) y la [referencia de TypeScript](../api/@agent-inside.core.md#tool).

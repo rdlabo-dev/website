@@ -148,6 +148,11 @@ npm install
   );
 });
 
+test('preserves consecutive blank lines inside code when normalizing guide prose', () => {
+  const code = '~~~python\ndef first(): pass\n\n\ndef second(): pass\n~~~';
+  assert.equal(stripRdlaboDocsOmit('Guide\n\n\n' + code), 'Guide\n\n' + code);
+});
+
 test('ignores omit markers inside fenced code', () => {
   const markdown = `## Overview
 

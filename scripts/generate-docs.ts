@@ -731,6 +731,7 @@ async function generateProject(
         locale,
       );
       htmlDocument.body.prepend(notice);
+      preparedDocgen.markdown = `${notice.textContent}\n\n${preparedDocgen.markdown}`;
     }
     addHeadingAliases(
       htmlDocument,

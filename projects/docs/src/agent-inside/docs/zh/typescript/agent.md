@@ -1,6 +1,6 @@
 ---
 title: "智能体 · TypeScript"
-sourceRevision: a038f392327cee1c906ab9d78a65e2ce5d35f3a4a686b0c8873745621d9d7401
+sourceRevision: b0e5152d38b6f87cf390aef55137b2fd3f6dc6caed86765748652357a5df68b7
 ---
 
 智能体让模型能够调用你的工具。在这里，模型从问题中提取用餐人数，`tables` 则提供可用时段。
@@ -10,7 +10,7 @@ sourceRevision: a038f392327cee1c906ab9d78a65e2ce5d35f3a4a686b0c8873745621d9d7401
 在服务器上设置 `OPENAI_API_KEY`。运行此示例会发出付费请求。
 
 ```sh
-npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4 zod@^4.5.4
+npm install @agent-inside/core @ai-sdk/openai zod
 ```
 
 ```ts

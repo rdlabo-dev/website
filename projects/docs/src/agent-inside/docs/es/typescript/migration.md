@@ -1,6 +1,6 @@
 ---
 title: "Migración · TypeScript"
-sourceRevision: 301c7101fc9b83a536f8ebd15111fd30583db576be2fe16b71686aeff18d46b3
+sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
 ---
 
 ## Cambios desde 0.3.0
@@ -29,7 +29,7 @@ Define `enabled` explícitamente para MCP. Vuelve a comprobar permisos en el ser
 
 Reutiliza la URL, la clave de API y el ID de modelo actuales. Cambia la conexión antes de iniciar una conversación.
 
-Sustituye `openAICompatible` de `@agent-inside/core/provider`. Instala `@ai-sdk/openai@4`, importa `createOpenAI` de `@ai-sdk/openai` y pasa `createOpenAI({ baseURL, apiKey }).chat(id)` como [modelo](models.md).
+Sustituye `openAICompatible` de `@agent-inside/core/provider`. Instala `@ai-sdk/openai`, importa `createOpenAI` de `@ai-sdk/openai` y pasa `createOpenAI({ baseURL, apiKey }).chat(id)` como [modelo](models.md).
 
 ### Migrar una escritura aprobada
 

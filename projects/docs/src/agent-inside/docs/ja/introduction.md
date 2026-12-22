@@ -1,13 +1,13 @@
 ---
 title: "はじめに"
-sourceRevision: d33ff1925ce32d9ed43e9d256a781277f688292e48529827305fb67c5062e3e1
+sourceRevision: 0161449c64e289e5d39fdd665e15407a673ddf6173f1661a1deaaa91ce222149
 ---
 
 **あなたのアプリに組み込める AI エージェント。**
 
 ユーザーは使い慣れたアプリを自分の言葉で操作できます。何が変わるかを確認して、実行するかどうかを自分で決められます。
 
-Agent Inside は TypeScript と Python 向けの AI エージェントフレームワークです。既存の関数を一度ツールとして定義すれば、アプリ内チャットと MCP サーバーでビジネスロジックと権限を共有できます。
+Agent Inside は TypeScript と Python 向けの AI エージェントライブラリです。既存の関数を一度ツールとして定義すれば、アプリ内チャットと MCP サーバーでビジネスロジックと権限を共有できます。
 
 [Playground を試す](https://docs.rdlabo.dev/projects/agent-inside/playground/)
 

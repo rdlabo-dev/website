@@ -1,6 +1,6 @@
 ---
 title: "Agent · TypeScript"
-sourceRevision: a038f392327cee1c906ab9d78a65e2ce5d35f3a4a686b0c8873745621d9d7401
+sourceRevision: b0e5152d38b6f87cf390aef55137b2fd3f6dc6caed86765748652357a5df68b7
 ---
 
 Un agent permet au modèle d’appeler vos outils. Ici, le modèle déduit le nombre de convives de la question et `tables` fournit les créneaux disponibles.
@@ -10,7 +10,7 @@ Un agent permet au modèle d’appeler vos outils. Ici, le modèle déduit le no
 Définissez `OPENAI_API_KEY` sur le serveur. Cet exemple envoie des requêtes payantes.
 
 ```sh
-npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4 zod@^4.5.4
+npm install @agent-inside/core @ai-sdk/openai zod
 ```
 
 ```ts

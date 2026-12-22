@@ -1,6 +1,6 @@
 ---
 title: "智能体 · Python"
-sourceRevision: 9af3eee2abfb423cb61120a8ebd9b3f35ed5aadae1b85e2a3f7367e932eb2379
+sourceRevision: d5dd4667fbfcbaa2c7d32800f1c1b00e5c64665cae6573ba96fdbcd6099bd51d
 ---
 
 智能体让模型能够调用你的工具。在这里，模型从问题中提取用餐人数，`tables` 则提供可用时段。
@@ -10,7 +10,7 @@ sourceRevision: 9af3eee2abfb423cb61120a8ebd9b3f35ed5aadae1b85e2a3f7367e932eb2379
 在服务器上设置 `OPENAI_API_KEY`。运行此示例会发出付费请求。
 
 ```sh
-python -m pip install agent-inside==0.3.0 openai
+python -m pip install agent-inside openai
 ```
 
 ```python

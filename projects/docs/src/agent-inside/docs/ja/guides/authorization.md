@@ -1,6 +1,6 @@
 ---
 title: "MCP の認可"
-sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
+sourceRevision: 45e21d1b311afe228f8ccbe853a2a0dbaf32f3184f6c306eed27210c10fb2251
 ---
 
 アクセストークンで予約サーバーを呼び出せても、**どの予約**を読み取ったり変更したりできるかは、アプリが判断する必要があります。
@@ -21,7 +21,7 @@ sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
 
 ## TypeScript
 
-この検証処理では `npm install @agent-inside/auth@0.3.0` を実行します。リソースとそのメタデータのパスを両方ともこの Fetch ハンドラーにルーティングします。公式の OAuthTokenVerifier 契約に従い、認証情報が無効な場合は検証処理から SDK の無効トークンエラーを返します。MCP の `server` と、検証済みの本人情報をアプリの権限に対応付ける `resolveGuest` 関数を用意します。
+この検証処理では `npm install @agent-inside/auth` を実行します。リソースとそのメタデータのパスを両方ともこの Fetch ハンドラーにルーティングします。公式の OAuthTokenVerifier 契約に従い、認証情報が無効な場合は検証処理から SDK の無効トークンエラーを返します。MCP の `server` と、検証済みの本人情報をアプリの権限に対応付ける `resolveGuest` 関数を用意します。
 
 ```ts
 import { protectMcp } from '@agent-inside/auth'

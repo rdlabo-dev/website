@@ -1,13 +1,11 @@
 ---
 title: "Python 预览与审批"
-sourceRevision: cce93ab07bc0e7ed1edd01041dc59f7a5a1fbdd12f37beb3069526e74cfa7109
+sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
 ---
 
 如果希望 SDK 暂停执行以等待审批并重新核对方案，请使用线程。聊天、MCP 和调用 `agent.run(proposal)` 的表单都支持这一流程。
 
 直接调用变更操作时，默认会立即执行处理程序。如果设置了 [`preview=True`](#preview-and-save-on-one-endpoint)，哈希值匹配时就会执行，无需重新报价。应用负责确认和恢复。
-
-要使用[操作 ID 和直接调用预览](migration.md#changes-since-0.3.0)，请运行 `npm run setup` [从源码构建 SDK](../../CONTRIBUTING.md#build-and-check)。
 
 ## 定义变更操作
 

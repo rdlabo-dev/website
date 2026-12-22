@@ -1,12 +1,12 @@
 ---
 title: "Tool · Python"
-sourceRevision: 212735b4fc1e3570c81903cbbd4f2da4209b79f812f30f7bbe78bc8a575401e5
+sourceRevision: 5ca63085c6f6c19c4ed1fbd4dfadce82ce72474b3779eea8cdd8e7e2ff4c9a1f
 ---
 
 Ein Lesetool ist eine direkt aufrufbare Funktion. Übergeben Sie dieselbe Funktion an einen [Agenten](agent.md) oder [MCP-Server](mcp.md), damit andere Aufrufer sie nutzen können.
 
 ```sh
-python -m pip install agent-inside==0.3.0
+python -m pip install agent-inside
 ```
 
 Das Wheel unterstützt Standard-CPython 3.12+ unter Linux (glibc 2.17+, x86-64 oder arm64), macOS arm64 und Windows x86-64.

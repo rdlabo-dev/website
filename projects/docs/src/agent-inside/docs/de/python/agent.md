@@ -1,6 +1,6 @@
 ---
 title: "Agent · Python"
-sourceRevision: 9af3eee2abfb423cb61120a8ebd9b3f35ed5aadae1b85e2a3f7367e932eb2379
+sourceRevision: d5dd4667fbfcbaa2c7d32800f1c1b00e5c64665cae6573ba96fdbcd6099bd51d
 ---
 
 Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Modell die Gästezahl der Frage und `tables` liefert die verfügbaren Zeiten.
@@ -10,7 +10,7 @@ Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Mod
 Setzen Sie `OPENAI_API_KEY` auf dem Server. Die Ausführung dieses Beispiels sendet kostenpflichtige Anfragen.
 
 ```sh
-python -m pip install agent-inside==0.3.0 openai
+python -m pip install agent-inside openai
 ```
 
 ```python

@@ -1,6 +1,6 @@
 ---
 title: "Entrées et sorties · TypeScript"
-sourceRevision: a84fd69d6980aa4d56b7d587f46220269b912a07f24b228456f509c447e05dc2
+sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
 ---
 
 Passez `files` ou `output` à `agent.run` ou à `thread.run` pour un tour. Ces exemples utilisent un [agent configuré](agent.md).
@@ -26,7 +26,7 @@ La génération et l’évaluation reçoivent les fichiers à chaque inférence 
 
 ## output
 
-Pour cet exemple, installez Zod avec `npm install zod@^4.5.4`.
+Pour cet exemple, installez Zod avec `npm install zod`.
 
 Utilisez un schéma d’objet pour `output` afin de définir la structure de la réponse finale. Le SDK vérifie le type du schéma JSON avant la génération. Le schéma de sortie d’un outil s’applique aux données renvoyées par le service. Pour prendre en charge un large éventail de modèles, rendez tous les champs obligatoires et interdisez les propriétés supplémentaires.
 

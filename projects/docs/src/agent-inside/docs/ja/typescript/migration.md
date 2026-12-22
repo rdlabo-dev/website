@@ -1,6 +1,6 @@
 ---
 title: "移行 · TypeScript"
-sourceRevision: 301c7101fc9b83a536f8ebd15111fd30583db576be2fe16b71686aeff18d46b3
+sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
 ---
 
 ## 0.3.0 以降の変更点
@@ -29,7 +29,7 @@ MCP 用に `enabled` を明示的に設定します。業務サービスで権�
 
 既存の URL、API キー、モデル ID を再利用します。会話を始める前に接続を変更します。
 
-`openAICompatible`（`@agent-inside/core/provider` からインポート）を置き換えます。`@ai-sdk/openai@4` をインストールし、`createOpenAI` を `@ai-sdk/openai` からインポートして、`createOpenAI({ baseURL, apiKey }).chat(id)` を[モデル](models.md)として渡します。
+`openAICompatible`（`@agent-inside/core/provider` からインポート）を置き換えます。`@ai-sdk/openai` をインストールし、`createOpenAI` を `@ai-sdk/openai` からインポートして、`createOpenAI({ baseURL, apiKey }).chat(id)` を[モデル](models.md)として渡します。
 
 ### 承認が必要な書き込みを移行する
 

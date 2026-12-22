@@ -1,13 +1,11 @@
 ---
 title: "Python Aperçu et approbation"
-sourceRevision: cce93ab07bc0e7ed1edd01041dc59f7a5a1fbdd12f37beb3069526e74cfa7109
+sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
 ---
 
 Utilisez un fil pour que le SDK attende l’approbation et revérifie l’offre. Le chat, MCP et les formulaires utilisant `agent.run(proposal)` prennent tous en charge ce processus.
 
 Par défaut, un appel direct de l’action exécute immédiatement le gestionnaire. Avec [`preview=True`](#preview-and-save-on-one-endpoint), si l’empreinte correspond, le gestionnaire s’exécute sans nouveau devis. Votre application gère la confirmation et la récupération.
-
-Pour utiliser [les identifiants d’action et les aperçus lors des appels directs](migration.md#changes-since-0.3.0), [compilez le SDK à partir des sources](../../CONTRIBUTING.md#build-and-check) avec `npm run setup`.
 
 ## Définir une action
 

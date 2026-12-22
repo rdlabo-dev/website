@@ -1,13 +1,11 @@
 ---
 title: "TypeScript Aperçu et approbation"
-sourceRevision: 5f65bee2682fae542463ae7d78dbb47d7f04f03934558499dd8792d2eda818c2
+sourceRevision: 297fdd9cf6b79a90f8d1f2d10a3e7ca5a703b3e0d88869c32606dbc8ac1d8520
 ---
 
 Utilisez un fil pour que le SDK attende l’approbation et revérifie l’offre. Le chat, MCP et les formulaires utilisant `agent.run(proposal)` prennent tous en charge ce processus.
 
 Par défaut, un appel direct de l’action exécute immédiatement le gestionnaire. Avec [`preview: true`](#preview-and-save-on-one-endpoint), si l’empreinte correspond, le gestionnaire s’exécute sans nouveau devis. Votre application gère la confirmation et la récupération.
-
-Pour utiliser [les identifiants d’action et les aperçus lors des appels directs](migration.md#changes-since-0.3.0), [compilez le SDK à partir des sources](../../CONTRIBUTING.md#build-and-check) avec `npm run setup`.
 
 ## Définir une action
 

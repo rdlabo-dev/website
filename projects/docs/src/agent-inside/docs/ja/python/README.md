@@ -1,12 +1,12 @@
 ---
 title: "ツール · Python"
-sourceRevision: 212735b4fc1e3570c81903cbbd4f2da4209b79f812f30f7bbe78bc8a575401e5
+sourceRevision: 5ca63085c6f6c19c4ed1fbd4dfadce82ce72474b3779eea8cdd8e7e2ff4c9a1f
 ---
 
 読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
 
 ```sh
-python -m pip install agent-inside==0.3.0
+python -m pip install agent-inside
 ```
 
 wheel は Linux（glibc 2.17 以上、x86-64 または arm64）、macOS arm64、Windows x86-64 の標準 CPython 3.12 以上に対応します。

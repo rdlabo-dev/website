@@ -1,13 +1,11 @@
 ---
 title: "Python Vista previa y aprobación"
-sourceRevision: cce93ab07bc0e7ed1edd01041dc59f7a5a1fbdd12f37beb3069526e74cfa7109
+sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
 ---
 
 Usa un hilo para que el SDK espere la aprobación y vuelva a comprobar la oferta. El chat, MCP y los formularios que usan `agent.run(proposal)` admiten este flujo.
 
 La llamada directa a una acción ejecuta el manejador de inmediato por defecto. Con [`preview=True`](#preview-and-save-on-one-endpoint), si el hash coincide, se ejecuta sin otro presupuesto. Tu aplicación gestiona la confirmación y la recuperación.
-
-Para usar [los identificadores de acción y las vistas previas en llamadas directas](migration.md#changes-since-0.3.0), [compila el SDK desde el código fuente](../../CONTRIBUTING.md#build-and-check) con `npm run setup`.
 
 ## Definir una acción
 

@@ -1,6 +1,6 @@
 ---
 title: "Ein- und Ausgaben · TypeScript"
-sourceRevision: a84fd69d6980aa4d56b7d587f46220269b912a07f24b228456f509c447e05dc2
+sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
 ---
 
 Übergeben Sie für eine Runde `files` oder `output` an `agent.run` oder `thread.run`. Diese Beispiele verwenden einen [konfigurierten Agenten](agent.md).
@@ -26,7 +26,7 @@ Generierung und Prüfung erhalten die Dateien bei jeder Inferenz dieser Runde. D
 
 ## output
 
-Installieren Sie für dieses Beispiel Zod mit `npm install zod@^4.5.4`.
+Installieren Sie für dieses Beispiel Zod mit `npm install zod`.
 
 Verwenden Sie für `output` ein Objektschema, um die endgültige Antwort zu strukturieren. Das SDK prüft vor der Generierung den Typ des JSON-Schemas. Das Ausgabeschema eines Tools gilt für die vom Dienst zurückgegebenen Daten. Für möglichst breite Modellunterstützung machen Sie alle Felder zu Pflichtfeldern und verbieten Sie zusätzliche Felder.
 

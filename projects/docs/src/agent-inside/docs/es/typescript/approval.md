@@ -1,13 +1,11 @@
 ---
 title: "TypeScript Vista previa y aprobación"
-sourceRevision: 5f65bee2682fae542463ae7d78dbb47d7f04f03934558499dd8792d2eda818c2
+sourceRevision: 297fdd9cf6b79a90f8d1f2d10a3e7ca5a703b3e0d88869c32606dbc8ac1d8520
 ---
 
 Usa un hilo para que el SDK espere la aprobación y vuelva a comprobar la oferta. El chat, MCP y los formularios que usan `agent.run(proposal)` admiten este flujo.
 
 La llamada directa a una acción ejecuta el manejador de inmediato por defecto. Con [`preview: true`](#preview-and-save-on-one-endpoint), si el hash coincide, se ejecuta sin otro presupuesto. Tu aplicación gestiona la confirmación y la recuperación.
-
-Para usar [los identificadores de acción y las vistas previas en llamadas directas](migration.md#changes-since-0.3.0), [compila el SDK desde el código fuente](../../CONTRIBUTING.md#build-and-check) con `npm run setup`.
 
 ## Definir una acción
 

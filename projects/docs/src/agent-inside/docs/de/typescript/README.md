@@ -1,12 +1,12 @@
 ---
 title: "Tool · TypeScript"
-sourceRevision: 5cf2e8f3a9d22cb9f94890747cb50f2c1faae50e062ec010cee6d117b068c846
+sourceRevision: 2b009c4aa3181c51a33cce08b13627e4963cde9210aac5af997e3c091a5c9ff6
 ---
 
 Ein Lesetool ist eine direkt aufrufbare Funktion. Übergeben Sie dieselbe Funktion an einen [Agenten](agent.md) oder [MCP-Server](mcp.md), damit andere Aufrufer sie nutzen können.
 
 ```sh
-npm install @agent-inside/core@0.3.0 zod@^4.5.4
+npm install @agent-inside/core zod
 ```
 
 Das Beispiel läuft mit Node.js 24 und verwendet Zod. Sie können auch [einen anderen Validator weiterverwenden](#schemas).

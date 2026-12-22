@@ -1,13 +1,13 @@
 ---
 title: "Introducción"
-sourceRevision: d33ff1925ce32d9ed43e9d256a781277f688292e48529827305fb67c5062e3e1
+sourceRevision: 0161449c64e289e5d39fdd665e15407a673ddf6173f1661a1deaaa91ce222149
 ---
 
 **Un agente de IA dentro de tu aplicación.**
 
 Los usuarios pueden manejar la aplicación que ya conocen con sus propias palabras. Pueden ver qué va a cambiar y decidir si quieren continuar.
 
-Agent Inside es un framework de agentes de IA para TypeScript y Python. Define tus funciones existentes como herramientas una sola vez y comparte su lógica de negocio y sus permisos entre el chat de la aplicación y los servidores MCP.
+Agent Inside es una biblioteca de agentes de IA para TypeScript y Python. Define tus funciones existentes como herramientas una sola vez y comparte su lógica de negocio y sus permisos entre el chat de la aplicación y los servidores MCP.
 
 [Probar el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)
 

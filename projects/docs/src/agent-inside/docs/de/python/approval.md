@@ -1,13 +1,11 @@
 ---
 title: "Python Vorschau und Genehmigung"
-sourceRevision: cce93ab07bc0e7ed1edd01041dc59f7a5a1fbdd12f37beb3069526e74cfa7109
+sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
 ---
 
 Verwenden Sie einen Thread, wenn das SDK auf die Freigabe warten und das Angebot erneut prüfen soll. Chat, MCP und Formulare mit `agent.run(proposal)` unterstützen diesen Ablauf.
 
 Ein direkter Aktionsaufruf führt den Handler standardmäßig sofort aus. Mit [`preview=True`](#preview-and-save-on-one-endpoint) wird er bei übereinstimmendem Hashwert ohne neuen Kostenvoranschlag ausgeführt. Ihre App übernimmt Bestätigung und Wiederherstellung.
-
-Für [Aktions-IDs und die Vorschau bei direkten Aufrufen](migration.md#changes-since-0.3.0) [erstellen Sie das SDK aus dem Quellcode](../../CONTRIBUTING.md#build-and-check) mit `npm run setup`.
 
 ## Eine Aktion definieren
 

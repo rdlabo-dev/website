@@ -1,13 +1,13 @@
 ---
 title: "简介"
-sourceRevision: d33ff1925ce32d9ed43e9d256a781277f688292e48529827305fb67c5062e3e1
+sourceRevision: 0161449c64e289e5d39fdd665e15407a673ddf6173f1661a1deaaa91ce222149
 ---
 
 **内置于应用中的 AI 智能体。**
 
 用户可以用自己的话操作熟悉的应用。他们可以查看哪些内容将发生变化，再决定是否继续。
 
-Agent Inside 是一个适用于 TypeScript 和 Python 的 AI 智能体框架。只需将现有函数定义为工具一次，就能在应用内聊天和 MCP 服务器之间共用业务逻辑和权限。
+Agent Inside 是一个适用于 TypeScript 和 Python 的 AI 智能体库。只需将现有函数定义为工具一次，就能在应用内聊天和 MCP 服务器之间共用业务逻辑和权限。
 
 [试用 Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)
 

@@ -1,13 +1,13 @@
 ---
 title: "Einführung"
-sourceRevision: d33ff1925ce32d9ed43e9d256a781277f688292e48529827305fb67c5062e3e1
+sourceRevision: 0161449c64e289e5d39fdd665e15407a673ddf6173f1661a1deaaa91ce222149
 ---
 
 **Ein KI-Agent direkt in Ihrer App.**
 
 Nutzer können die ihnen vertraute App mit eigenen Worten bedienen. Sie sehen, was sich ändern wird, und entscheiden, ob sie fortfahren möchten.
 
-Agent Inside ist ein Framework für KI-Agenten in TypeScript und Python. Definieren Sie Ihre bestehenden Funktionen einmal als Tools und nutzen Sie deren Geschäftslogik und Berechtigungen gemeinsam für den Chat in der App und für MCP-Server.
+Agent Inside ist eine Bibliothek für KI-Agenten in TypeScript und Python. Definieren Sie Ihre bestehenden Funktionen einmal als Tools und nutzen Sie deren Geschäftslogik und Berechtigungen gemeinsam für den Chat in der App und für MCP-Server.
 
 [Playground ausprobieren](https://docs.rdlabo.dev/projects/agent-inside/playground/)
 

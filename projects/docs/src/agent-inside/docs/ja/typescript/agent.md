@@ -1,6 +1,6 @@
 ---
 title: "エージェント · TypeScript"
-sourceRevision: a038f392327cee1c906ab9d78a65e2ce5d35f3a4a686b0c8873745621d9d7401
+sourceRevision: b0e5152d38b6f87cf390aef55137b2fd3f6dc6caed86765748652357a5df68b7
 ---
 
 エージェントを使うと、モデルがツールを呼び出せます。ここではモデルが質問から人数を読み取り、`tables` が空き時間を返します。
@@ -10,7 +10,7 @@ sourceRevision: a038f392327cee1c906ab9d78a65e2ce5d35f3a4a686b0c8873745621d9d7401
 サーバーに `OPENAI_API_KEY` を設定します。この例を実行すると有料のリクエストが発生します。
 
 ```sh
-npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4 zod@^4.5.4
+npm install @agent-inside/core @ai-sdk/openai zod
 ```
 
 ```ts

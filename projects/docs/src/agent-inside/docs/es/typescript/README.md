@@ -1,12 +1,12 @@
 ---
 title: "Herramienta · TypeScript"
-sourceRevision: 5cf2e8f3a9d22cb9f94890747cb50f2c1faae50e062ec010cee6d117b068c846
+sourceRevision: 2b009c4aa3181c51a33cce08b13627e4963cde9210aac5af997e3c091a5c9ff6
 ---
 
 Una herramienta de lectura es una función que puedes invocar directamente. Pasa esa misma función a un [agente](agent.md) o [servidor MCP](mcp.md) para que otros puedan usarla.
 
 ```sh
-npm install @agent-inside/core@0.3.0 zod@^4.5.4
+npm install @agent-inside/core zod
 ```
 
 El ejemplo se ejecuta en Node.js 24 y usa Zod, aunque puedes [reutilizar otro validador](#schemas).

@@ -1,6 +1,6 @@
 ---
 title: "Migration · TypeScript"
-sourceRevision: 301c7101fc9b83a536f8ebd15111fd30583db576be2fe16b71686aeff18d46b3
+sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
 ---
 
 ## Änderungen seit 0.3.0
@@ -29,7 +29,7 @@ Setzen Sie `enabled` explizit für MCP. Prüfen Sie Rechte im Geschäftsdienst e
 
 Verwenden Sie Ihre bisherige URL, Ihren API-Schlüssel und Ihre Modell-ID weiter. Ändern Sie die Verbindung vor Beginn eines Gesprächs.
 
-Ersetzen Sie `openAICompatible` aus `@agent-inside/core/provider`. Installieren Sie `@ai-sdk/openai@4`, importieren Sie `createOpenAI` aus `@ai-sdk/openai` und übergeben Sie `createOpenAI({ baseURL, apiKey }).chat(id)` als [Modell](models.md).
+Ersetzen Sie `openAICompatible` aus `@agent-inside/core/provider`. Installieren Sie `@ai-sdk/openai`, importieren Sie `createOpenAI` aus `@ai-sdk/openai` und übergeben Sie `createOpenAI({ baseURL, apiKey }).chat(id)` als [Modell](models.md).
 
 ### Einen freigegebenen Schreibvorgang migrieren
 

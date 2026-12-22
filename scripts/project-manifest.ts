@@ -305,12 +305,13 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     shortName: 'Agent Inside',
     packageName: '@agent-inside/core',
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
+    releaseNotesUrl: 'https://github.com/rdlabo-dev/agent-inside/releases',
     sourceLinkAliases: {
       'README.md#models-and-structured-output': '/docs/typescript-models',
       'docs/typescript/README.md': '/docs/typescript',
       'docs/python/README.md': '/docs/python',
       'examples/typescript/serverless-nestjs/':
-        'https://github.com/rdlabo-dev/agent-inside/tree/b0837fa05d2829a38ef1962c2625db8440d37da9/examples/typescript/serverless-nestjs/',
+        'https://github.com/rdlabo-dev/agent-inside/tree/6bd20f9f6d80f7598741d8eded19a85b5ab38575/examples/typescript/serverless-nestjs/',
       'reference/typescript.md': '/projects/agent-inside/reference/current/typescript',
       'reference/python.md': '/projects/agent-inside/reference/current/python',
       'reference/@agent-inside.core.md#tool':
@@ -325,9 +326,9 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'reference/python.md#tool': '/projects/agent-inside/reference/current/python#tool',
       '../playground': 'https://docs.rdlabo.dev/projects/agent-inside/playground/',
       '../test':
-        'https://github.com/rdlabo-dev/agent-inside/tree/b0837fa05d2829a38ef1962c2625db8440d37da9/test',
+        'https://github.com/rdlabo-dev/agent-inside/tree/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test',
     },
-    englishDocsRef: 'b0837fa05d2829a38ef1962c2625db8440d37da9',
+    englishDocsRef: '6bd20f9f6d80f7598741d8eded19a85b5ab38575',
     entryGuideSlugs: ['motivation', 'context', 'typescript'],
     category: 'developer-tools',
     icon: 'server',

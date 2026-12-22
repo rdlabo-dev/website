@@ -1,13 +1,11 @@
 ---
 title: "TypeScript Vorschau und Genehmigung"
-sourceRevision: 5f65bee2682fae542463ae7d78dbb47d7f04f03934558499dd8792d2eda818c2
+sourceRevision: 297fdd9cf6b79a90f8d1f2d10a3e7ca5a703b3e0d88869c32606dbc8ac1d8520
 ---
 
 Verwenden Sie einen Thread, wenn das SDK auf die Freigabe warten und das Angebot erneut prüfen soll. Chat, MCP und Formulare mit `agent.run(proposal)` unterstützen diesen Ablauf.
 
 Ein direkter Aktionsaufruf führt den Handler standardmäßig sofort aus. Mit [`preview: true`](#preview-and-save-on-one-endpoint) wird er bei übereinstimmendem Hashwert ohne neuen Kostenvoranschlag ausgeführt. Ihre App übernimmt Bestätigung und Wiederherstellung.
-
-Für [Aktions-IDs und die Vorschau bei direkten Aufrufen](migration.md#changes-since-0.3.0) [erstellen Sie das SDK aus dem Quellcode](../../CONTRIBUTING.md#build-and-check) mit `npm run setup`.
 
 ## Eine Aktion definieren
 

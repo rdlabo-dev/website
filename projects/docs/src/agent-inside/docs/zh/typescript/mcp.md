@@ -1,12 +1,12 @@
 ---
 title: "MCP 服务器 · TypeScript"
-sourceRevision: 43de725defdd666c35e16c0de35dc60d07917e53bfe6f035d147f1fc1fe923f7
+sourceRevision: 0814f460ffc6d403d93b7dac2fb6323d514b46e8b6779f6f458f449a75076800
 ---
 
 在本地启动一台提供公开查询的服务器。MCP 客户端自行运行循环，因此无需模型或 API 密钥。
 
 ```sh
-npm install @agent-inside/core@0.3.0 @agent-inside/mcp@0.3.0 zod@^4.5.4 @hono/node-server@2
+npm install @agent-inside/core @agent-inside/mcp zod @hono/node-server
 ```
 
 ## createMcpServer

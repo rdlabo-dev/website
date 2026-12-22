@@ -1,6 +1,6 @@
 ---
 title: "输入与输出 · TypeScript"
-sourceRevision: a84fd69d6980aa4d56b7d587f46220269b912a07f24b228456f509c447e05dc2
+sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
 ---
 
 在单轮对话中，可将 `files` 或 `output` 传给 `agent.run` 或 `thread.run`。以下示例使用[已配置的智能体](agent.md)。
@@ -26,7 +26,7 @@ await agent.run('Which dish on the menu is in this photo?', {
 
 ## output
 
-本示例需要 Zod，请运行 `npm install zod@^4.5.4` 进行安装。
+本示例需要 Zod，请运行 `npm install zod` 进行安装。
 
 通过 `output` 指定对象模式，约束最终回答的格式。SDK 会在生成前检查 JSON Schema 类型。工具的输出模式适用于服务返回的数据。为了兼容更多模型，请将所有字段都设为必填，并禁止额外字段。
 

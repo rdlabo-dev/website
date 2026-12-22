@@ -1,12 +1,12 @@
 ---
 title: "ツール · TypeScript"
-sourceRevision: 5cf2e8f3a9d22cb9f94890747cb50f2c1faae50e062ec010cee6d117b068c846
+sourceRevision: 2b009c4aa3181c51a33cce08b13627e4963cde9210aac5af997e3c091a5c9ff6
 ---
 
 読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
 
 ```sh
-npm install @agent-inside/core@0.3.0 zod@^4.5.4
+npm install @agent-inside/core zod
 ```
 
 この例は Node.js 24 で動作します。Zod を使っていますが、[別のバリデーターを再利用](#schemas)することもできます。

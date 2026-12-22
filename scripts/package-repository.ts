@@ -377,10 +377,6 @@ async function agentInsideGuide(
   return {
     ...approval,
     content: approval.content
-      .replace(
-        '## Define an action',
-        'For [action IDs and direct previews](migration.md#changes-since-0.3.0), [build the SDK from source](../../CONTRIBUTING.md#build-and-check) with `npm run setup`.\n\n## Define an action',
-      )
       .replaceAll('](README.md' + anchor + ')', '](' + anchor + ')')
       .replace(marker, () => preview + '\n\n' + marker),
   };

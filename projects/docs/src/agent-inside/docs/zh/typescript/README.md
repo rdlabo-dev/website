@@ -1,12 +1,12 @@
 ---
 title: "工具 · TypeScript"
-sourceRevision: 5cf2e8f3a9d22cb9f94890747cb50f2c1faae50e062ec010cee6d117b068c846
+sourceRevision: 2b009c4aa3181c51a33cce08b13627e4963cde9210aac5af997e3c091a5c9ff6
 ---
 
 读取工具是可以直接调用的函数。要让其他调用方使用它，请将同一个函数传给[智能体](agent.md)或 [MCP 服务器](mcp.md)。
 
 ```sh
-npm install @agent-inside/core@0.3.0 zod@^4.5.4
+npm install @agent-inside/core zod
 ```
 
 示例在 Node.js 24 上运行，使用了 Zod。你也可以[复用其他验证器](#schemas)。

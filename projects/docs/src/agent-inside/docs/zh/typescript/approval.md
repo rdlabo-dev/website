@@ -1,13 +1,11 @@
 ---
 title: "TypeScript 预览与审批"
-sourceRevision: 5f65bee2682fae542463ae7d78dbb47d7f04f03934558499dd8792d2eda818c2
+sourceRevision: 297fdd9cf6b79a90f8d1f2d10a3e7ca5a703b3e0d88869c32606dbc8ac1d8520
 ---
 
 如果希望 SDK 暂停执行以等待审批并重新核对方案，请使用线程。聊天、MCP 和调用 `agent.run(proposal)` 的表单都支持这一流程。
 
 直接调用变更操作时，默认会立即执行处理程序。如果设置了 [`preview: true`](#preview-and-save-on-one-endpoint)，哈希值匹配时就会执行，无需重新报价。应用负责确认和恢复。
-
-要使用[操作 ID 和直接调用预览](migration.md#changes-since-0.3.0)，请运行 `npm run setup` [从源码构建 SDK](../../CONTRIBUTING.md#build-and-check)。
 
 ## 定义变更操作
 

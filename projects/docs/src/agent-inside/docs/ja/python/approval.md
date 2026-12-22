@@ -1,13 +1,11 @@
 ---
 title: "Python プレビューと承認"
-sourceRevision: cce93ab07bc0e7ed1edd01041dc59f7a5a1fbdd12f37beb3069526e74cfa7109
+sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
 ---
 
 SDK に承認待ちで一時停止させ、提案を再確認させるにはスレッドを使います。チャット、MCP、`agent.run(proposal)` を使うフォームのいずれでもこのフローを利用できます。
 
 アクションを直接呼び出すと、既定ではハンドラーが直ちに実行されます。[`preview=True`](#preview-and-save-on-one-endpoint) の場合はハッシュが一致すると新しい見積もりを取らずに実行します。確認と復旧はアプリが担当します。
-
-[アクション ID と直接呼び出しのプレビュー](migration.md#changes-since-0.3.0)を使うには、`npm run setup` で [SDK をソースからビルド](../../CONTRIBUTING.md#build-and-check)します。
 
 ## アクションを定義する
 

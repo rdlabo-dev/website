@@ -1,7 +1,7 @@
 # Agent Inside Playground
 
-The site verifies the published core and MCP SDK versions against the release commit in
-`scripts/build-agent-inside-playground.ts`. The weekly **Check Agent Inside updates** workflow
+The site verifies the published core and MCP SDK versions against the guide and Playground commit in
+`scripts/project-manifest.ts`. The weekly **Check Agent Inside updates** workflow
 only reads GitHub metadata. Review the comparison before changing the pin.
 
 ## Updating the integration
@@ -9,7 +9,7 @@ only reads GitHub metadata. Review the comparison before changing the pin.
 1. Compare the upstream SDK, Playground and guide changes. Review new or changed
    npm scripts before running the build. Update the guide translations and UI
    dictionaries together.
-2. Update the guide and reference commit in the manifest. Update the Playground pin with the matching release binaries.
+2. Update the shared guide, reference and Playground commit in the manifest and pin the matching SDK binaries.
    Check the translated commands and refresh their reviewed source revisions.
 3. Run `npm run build:docs` then `npm run playground:check`. The browser check
    uses local Chrome by default. Set `PLAYGROUND_CHROME` to an alternative

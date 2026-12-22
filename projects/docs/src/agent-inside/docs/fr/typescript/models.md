@@ -1,13 +1,13 @@
 ---
 title: "Modèles · TypeScript"
-sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
+sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
 ---
 
 Pour les outils, utilisez un modèle prenant en charge les appels de fonctions. Par défaut, le même modèle évalue les appels proposés.
 
 ## Connecter un modèle
 
-Définissez `OPENAI_API_KEY` sur le serveur. Installez `@ai-sdk/openai@4` en plus de `@agent-inside/core`. Cet exemple utilise votre outil `tables` existant.
+Définissez `OPENAI_API_KEY` sur le serveur. Installez `@ai-sdk/openai` en plus de `@agent-inside/core`. Cet exemple utilise votre outil `tables` existant.
 
 ```ts
 import { openai } from '@ai-sdk/openai'
@@ -44,7 +44,7 @@ Les fonctionnalités varient selon le modèle et le point de terminaison. Les [t
 
 ## Choisir un évaluateur distinct
 
-Pour évaluer les appels proposés avec Google, installez `@ai-sdk/google@4` et définissez `GOOGLE_GENERATIVE_AI_API_KEY` en plus de `OPENAI_API_KEY`. Cet exemple utilise votre outil `tables`.
+Pour évaluer les appels proposés avec Google, installez `@ai-sdk/google` et définissez `GOOGLE_GENERATIVE_AI_API_KEY` en plus de `OPENAI_API_KEY`. Cet exemple utilise votre outil `tables`.
 
 ```ts
 import { createAgent } from '@agent-inside/core'

@@ -1,6 +1,6 @@
 ---
 title: "入出力 · TypeScript"
-sourceRevision: a84fd69d6980aa4d56b7d587f46220269b912a07f24b228456f509c447e05dc2
+sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
 ---
 
 1 ターン分の `files` または `output` を、`agent.run` または `thread.run` に渡します。以下の例では[設定済みのエージェント](agent.md)を使います。
@@ -26,7 +26,7 @@ SDK を呼ぶ前に、アプリ側でファイル数、サイズ、許可する�
 
 ## output
 
-この例では `npm install zod@^4.5.4` で Zod をインストールしてください。
+この例では `npm install zod` で Zod をインストールしてください。
 
 最終回答の形式を指定するには、`output` にオブジェクトスキーマを使います。SDK は生成前に JSON Schema の型を確認します。ツールの出力スキーマはサービスが返すデータに適用されます。幅広いモデルに対応するには、すべてのフィールドを必須とし、追加のフィールドを禁止します。
 

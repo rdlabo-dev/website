@@ -1,6 +1,6 @@
 ---
 title: "Autorisation MCP"
-sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
+sourceRevision: 45e21d1b311afe228f8ccbe853a2a0dbaf32f3184f6c306eed27210c10fb2251
 ---
 
 Un jeton d’accès peut permettre d’appeler le serveur de réservation. Il appartient toujours à l’application de déterminer **quelle réservation** l’appelant peut consulter ou modifier.
@@ -21,7 +21,7 @@ Pour une ressource protégée, utilisez un émetteur de confiance et conservez l
 
 ## TypeScript
 
-Pour ce vérificateur, exécutez `npm install @agent-inside/auth@0.3.0`. Dirigez vers ce gestionnaire Fetch les requêtes destinées à la ressource et au chemin de ses métadonnées. Respectez le contrat officiel OAuthTokenVerifier. Si les identifiants sont invalides, renvoyez depuis le vérificateur l’erreur de jeton invalide du SDK. Fournissez votre `server` MCP ainsi qu’une fonction `resolveGuest` qui associe les identités vérifiées aux droits dans l’application.
+Pour ce vérificateur, exécutez `npm install @agent-inside/auth`. Dirigez vers ce gestionnaire Fetch les requêtes destinées à la ressource et au chemin de ses métadonnées. Respectez le contrat officiel OAuthTokenVerifier. Si les identifiants sont invalides, renvoyez depuis le vérificateur l’erreur de jeton invalide du SDK. Fournissez votre `server` MCP ainsi qu’une fonction `resolveGuest` qui associe les identités vérifiées aux droits dans l’application.
 
 ```ts
 import { protectMcp } from '@agent-inside/auth'

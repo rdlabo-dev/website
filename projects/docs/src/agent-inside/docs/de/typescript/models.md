@@ -1,13 +1,13 @@
 ---
 title: "Modelle · TypeScript"
-sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
+sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
 ---
 
 Verwenden Sie für Tools ein Modell mit Unterstützung für Funktionsaufrufe. Standardmäßig prüft dasselbe Modell die vorgeschlagenen Aufrufe.
 
 ## Ein Modell anbinden
 
-Setzen Sie `OPENAI_API_KEY` auf dem Server. Installieren Sie `@ai-sdk/openai@4` neben `@agent-inside/core`. Das Beispiel verwendet Ihr vorhandenes Tool `tables`.
+Setzen Sie `OPENAI_API_KEY` auf dem Server. Installieren Sie `@ai-sdk/openai` neben `@agent-inside/core`. Das Beispiel verwendet Ihr vorhandenes Tool `tables`.
 
 ```ts
 import { openai } from '@ai-sdk/openai'
@@ -44,7 +44,7 @@ Der Funktionsumfang hängt von Modell und Endpunkt ab. Die [Transporttests](../.
 
 ## Separaten Prüfer wählen
 
-Um vorgeschlagene Aufrufe mit Google zu prüfen, installieren Sie `@ai-sdk/google@4` und setzen Sie neben `OPENAI_API_KEY` auch `GOOGLE_GENERATIVE_AI_API_KEY`. Dieses Beispiel verwendet Ihr Tool `tables`.
+Um vorgeschlagene Aufrufe mit Google zu prüfen, installieren Sie `@ai-sdk/google` und setzen Sie neben `OPENAI_API_KEY` auch `GOOGLE_GENERATIVE_AI_API_KEY`. Dieses Beispiel verwendet Ihr Tool `tables`.
 
 ```ts
 import { createAgent } from '@agent-inside/core'

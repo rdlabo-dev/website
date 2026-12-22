@@ -1,6 +1,6 @@
 ---
 title: "迁移指南 · TypeScript"
-sourceRevision: 301c7101fc9b83a536f8ebd15111fd30583db576be2fe16b71686aeff18d46b3
+sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
 ---
 
 ## 0.3.0 以来的变更
@@ -29,7 +29,7 @@ sourceRevision: 301c7101fc9b83a536f8ebd15111fd30583db576be2fe16b71686aeff18d46b3
 
 保留端点 URL、API 密钥和模型 ID。首次运行对话之前，请替换旧连接。
 
-替换 `@agent-inside/core/provider` 中的 `openAICompatible`。安装 `@ai-sdk/openai@4`，从 `@ai-sdk/openai` 导入 `createOpenAI`，并将 `createOpenAI({ baseURL, apiKey }).chat(id)` 作为[模型](models.md)传入。
+替换 `@agent-inside/core/provider` 中的 `openAICompatible`。安装 `@ai-sdk/openai`，从 `@ai-sdk/openai` 导入 `createOpenAI`，并将 `createOpenAI({ baseURL, apiKey }).chat(id)` 作为[模型](models.md)传入。
 
 ### 迁移需要审批的写入
 

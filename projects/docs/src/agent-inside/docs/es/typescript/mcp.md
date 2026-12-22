@@ -1,35 +1,106 @@
 ---
 title: "Servidor MCP · TypeScript"
-sourceRevision: 5ec25a7eb88813edd5d00c3db0ed2ff90c6844216eb37503e9bfb2fa37d776cc
+sourceRevision: 4cbd8687b6a123b55af767aec8d0f0fe19b3c14d45ab76a8ad6debd4272a7939
 ---
 
-Expón las [herramientas habilitadas](README.md#context-and-permissions) a un cliente MCP. El cliente ejecuta su propio bucle. El servidor no necesita modelo.
+Ejecuta un servidor local con una consulta pública. El cliente MCP ejecuta su propio bucle, así que no necesitas modelo ni clave de API.
 
-`npm install @agent-inside/mcp@0.3.0`
+```sh
+npm install @agent-inside/core@0.3.0 @agent-inside/mcp@0.3.0 zod@^4.5.4 @hono/node-server@2
+```
 
 ## createMcpServer
 
-Para una herramienta pública `tables` de tu aplicación, monta `server.handle` como controlador Fetch.
+Guarda el código como `server.mjs` (Node.js 24). MCP exige configurar `enabled` de forma explícita.
 
-```ts
+```js
+import { tool } from '@agent-inside/core'
 import { createMcpServer } from '@agent-inside/mcp'
+import { serve } from '@hono/node-server'
+import { z } from 'zod'
+
+const tables = tool({
+  enabled: true,
+  description: 'Find tables tonight',
+  inputSchema: z.object({ guests: z.int().positive() }),
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
+})
 
 const server = createMcpServer({ name: 'restaurant', version: '1', tools: { tables } })
+serve({
+  hostname: '127.0.0.1', port: 8000,
+  fetch: request => new URL(request.url).pathname === '/mcp'
+    ? server.handle(request) : new Response(null, { status: 404 }),
+})
 ```
 
-[Autentica las solicitudes](../guides/authorization.md) y proporciona contexto actualizado con `server.handle(request, { context })` para las herramientas privadas.
+```sh
+node server.mjs
+```
+
+### Qué ve el cliente
+
+En otra terminal, llama a `tables` para seis comensales. Solo debería devolver `20:00`.
+
+```sh
+curl -sS http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tables","arguments":{"guests":6}}}'
+```
+
+En un cliente de Streamable HTTP, conéctate a `http://127.0.0.1:8000/mcp` y enumera las herramientas. MCP 2026-07-28 devuelve `["20:00"]` como contenido estructurado para esta llamada. Los clientes antiguos y la solicitud anterior reciben `{"result":["20:00"]}`.
+
+### async server.handle()
+
+En una aplicación Hono existente, sustituye `serve(...)` por `app.all('/mcp', c => server.handle(c.req.raw))`.
+
+## Compartir permisos entre solicitantes
+
+En tu aplicación TypeScript, reutiliza `tool`, `z` y `createMcpServer` del ejemplo anterior. La llamada al chat usa el modelo configurado y puede generar costes. El cliente del ejemplo puede consultar la reserva de las 19:00. En tu aplicación, identifica al cliente a partir de la [solicitud autenticada](../guides/authorization.md) y vuelve a comprobar el acceso en el servicio.
+
+```ts
+import { createAgent } from '@agent-inside/core'
+
+type Guest = { canView: boolean; time: string }
+const booking = tool({
+  enabled: (guest: Guest) => guest.canView,
+  description: 'Read my booking time',
+  inputSchema: z.object({}),
+  outputSchema: z.string(),
+  execute: (_, { context }) => context.time,
+})
+
+const tools = { booking }
+const guest = { canView: true, time: '19:00' }
+const time = await booking({}, { context: guest })
+
+const agent = createAgent({ model, tools })
+const reply = await agent.run('When is my booking?', { context: guest })
+
+const privateServer = createMcpServer({ name: 'venue', version: '1', tools })
+function handle(request: Request, guest: Guest) {
+  return privateServer.handle(request, { context: guest })
+}
+```
+
+Pasa el cliente actual a `handle` en cada solicitud MCP.
+
+Si se deniega el permiso, la llamada directa falla y la herramienta se oculta tanto en el chat como en MCP.
 
 ## Añadir herramientas a un servidor existente
 
-Registra las herramientas antes de conectar un transporte. El host gestiona autenticación, límites de frecuencia, verificación de origen y cualquier recurso o prompt.
+Registra las herramientas antes de conectar el transporte. El host gestiona la autenticación, los límites de solicitudes, las comprobaciones de origen, los recursos y los prompts.
 
-Llama a `server.register(existingMcpServer, { context })` en el adaptador devuelto por `createMcpServer`. Usa un servidor SDK por ámbito autorizado. Las herramientas visibles se eligen al registrarlas y el acceso vuelve a comprobarse al usarlas. Recrea el servidor si cambia el ámbito. Evita conflictos de nombres con las herramientas nativas.
+```ts
+server.register(existingMcpServer)
+```
 
-Consulta las [pruebas de registro](../../test/mcp-read.mjs).
+Para las herramientas privadas, pasa `{ context }` como segundo argumento y usa un servidor del SDK por ámbito autorizado. El registro selecciona las herramientas visibles y cada llamada vuelve a comprobar el acceso. Vuelve a crear el servidor si cambia el ámbito. Elige nombres distintos de los de las herramientas nativas del host.
 
 ## Aprobar un cambio en el host
 
-Registra el ID del hilo antes de preguntar al usuario. Comparte las [herramientas de reservas](drafts.md#from-a-question-to-a-confirmed-change), el almacenamiento y la versión con el agente que recupera los cambios.
+Usa las mismas [herramientas de reserva](approval.md#define-an-action), el mismo almacenamiento y la misma versión para MCP y la recuperación. Haz que la interfaz de confirmación guarde el ID del hilo antes de esperar al usuario autenticado.
 
 ```ts
 const tools = bookingTools
@@ -42,6 +113,17 @@ const server = createMcpServer({
 })
 ```
 
-Tras una desconexión evita una segunda llamada a la herramienta. Para recuperar la operación llama a `await createAgent({ tools, storage, version }).thread({ id: threadId }).restore({ context })` con el mismo propietario autorizado.
+### Recuperar una respuesta perdida
 
-[Aprobación y recuperación en el host](../concepts/approval.md#mcp) · [Referencia de TypeScript](../api/@agent-inside.mcp.md#createmcpserver)
+Tras una desconexión, no repitas `tools/call`. Vuelve a abrir el hilo guardado con la misma configuración y el contexto actualizado del titular.
+
+```ts
+import { createAgent } from '@agent-inside/core'
+
+const actions = createAgent({ tools, storage, version })
+const result = await actions.thread({ id: threadId }).restore({ context })
+```
+
+Si la oferta sigue pendiente, vuelve a mostrarla. Si el resultado es incierto, [comprueba la operación original](../guides/recovery.md#restore-the-operation).
+
+[Referencia de TypeScript](../reference/@agent-inside.mcp.md#createmcpserver) · [Pruebas de registro](../../test/mcp-read.mjs)

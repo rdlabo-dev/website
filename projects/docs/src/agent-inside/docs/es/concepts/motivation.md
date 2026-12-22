@@ -1,12 +1,18 @@
 ---
 title: "Motivación"
-sourceRevision: 582ec30568abed3370768bd3be801f7600f09cc287155538486d7df866098667
+sourceRevision: 749756a5fd851be71e2fe8bcd7c3be500f60177d1b9d4b184d0f1d92c5ac6780
 ---
 
-Un restaurante ya sabe qué mesas están libres. Su servicio de reservas sabe quién puede cambiar una reserva y cuánto cuesta el cambio. Al añadir un chat surge una pregunta. ¿Cuánto de ese código habría que volver a escribir?
+En marzo de 2024 empecé a usar un modelo de lenguaje de gran tamaño para leer etiquetas de vino en winecode, una aplicación que desarrollo y gestiono. Enviaba una foto y recibía los detalles. Bastaron unos ajustes en el prompt.
 
-Agent Inside nació de un repositorio que empezó en 2018 con [Serverless NestJS](../../examples/typescript/serverless-nestjs/README.md). El punto de partida sigue siendo una aplicación con sus propias reglas.
+Después añadí el chat.
 
-Encapsula una función como [herramienta](../README.md#api). Llámala desde la aplicación, ofrécela a un asistente integrado o exponla por MCP. Solo el asistente necesita un modelo.
+Costaba conseguir que el modelo usara la herramienta adecuada. A veces no usaba ninguna.
 
-Compartir una función plantea otra pregunta. Cuando alguien consulta un precio, ¿qué impide que el asistente cambie su reserva? El [Agent Harness](agent-loop.md) contrasta la llamada propuesta con la solicitud. La aplicación muestra las consecuencias y el cliente decide si continúa.
+Mi API REST ya tenía una capa de servicios. ¿Por qué volvía a implementar las mismas operaciones como herramientas de chat? ¿Tenía que crear mi propio sistema de control para verificar las llamadas del modelo?
+
+Cuando la gente empezó a usar asistentes como Muse, imaginé que querrían usar mis aplicaciones desde su asistente habitual. Empecé a pensar que cada aplicación de negocio que desarrollara necesitaría también un servidor MCP.
+
+¿Iba a construir todo eso de nuevo para cada aplicación?
+
+Por eso creé Agent Inside. En cada aplicación puedo [definir una herramienta una vez](tools.md) y llamarla directamente, desde el chat o por MCP. Entre aplicaciones puedo reutilizar el [Agent Harness que contrasta las llamadas propuestas con la solicitud del usuario](agent-loop.md).

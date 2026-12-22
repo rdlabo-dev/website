@@ -1,13 +1,23 @@
 ---
 title: "Autorización MCP"
-sourceRevision: 1d5b5ef623f05f0d786cb3d7fb158596606a5b42eea5925bbdcc9a628a088f01
+sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
 ---
 
-Deriva el contexto de las herramientas del solicitante autenticado en cada petición. Si el host ya verifica a los solicitantes, pasa el contexto directamente al servidor de [TypeScript](../typescript/mcp.md) o [Python](../python/mcp.md).
+Un token de acceso puede permitir llamar al servidor de reservas. Tu aplicación aún debe decidir **qué reserva** puede leer o cambiar el solicitante.
+
+Si el host ya verifica las solicitudes, asocia la identidad verificada a los permisos actuales y pasa ese contexto al servidor de [TypeScript](../typescript/mcp.md) o [Python](../python/mcp.md). No incluyas tokens de portador en argumentos de herramientas, datos de hilos ni entradas del modelo.
+
+## Responsabilidades del host
+
+Enruta solo solicitudes para hosts de confianza, conserva la cabecera Origin al pasar por proxies y construye las URL de Fetch a partir de un origen público de confianza. Ambos adaptadores devuelven HTTP 403 si Origin no está permitido. Limita la frecuencia de las solicitudes, valida las entradas y expón solo campos de salida saneados. Habilita explícitamente cada herramienta MCP y vuelve a comprobar los permisos en el servicio al ejecutarla.
 
 ## OAuth
 
-El verificador del emisor debe validar la firma o introspección, el emisor, la caducidad y las declaraciones, y devolver el recurso y los ámbitos **reales**. Nunca añadas la audiencia esperada a un token que no la indique. El SDK de MCP comprueba el recurso y los ámbitos necesarios. Asocia la identidad verificada a los permisos vigentes de la aplicación. Excluye los tokens de argumentos de herramientas, datos del hilo y entradas del modelo. Mantén activo el límite de frecuencia del host.
+Para un recurso protegido, usa un emisor de confianza.
+
+1. Verifica la firma o usa introspección. Comprueba el emisor, la caducidad y las declaraciones.
+2. Devuelve el recurso y los ámbitos reales del token. Nunca añadas la audiencia esperada si falta.
+3. Deja que el SDK de MCP compruebe el recurso y los ámbitos necesarios. Exige una identidad de usuario para el acceso específico de cada cliente.
 
 ## TypeScript
 
@@ -43,4 +53,10 @@ app = create_mcp_server("venue", version="1", tools=tools,
 
 ## Verificar el despliegue
 
-Usa un único emisor de confianza y deniega el acceso específico del cliente si falta la identidad del usuario. Prueba el descubrimiento en `/.well-known/oauth-protected-resource/mcp`, una audiencia no válida (401) y un ámbito insuficiente (403). Consulta las [pruebas Fetch](../../test/auth.mjs) y las [pruebas ASGI](../../test/mcp_change.py).
+| Comprobación | Respuesta esperada |
+| --- | --- |
+| `/.well-known/oauth-protected-resource/mcp` | Metadatos del recurso MCP público |
+| Token para otra audiencia | 401 |
+| Token válido sin ámbito de reservas | 403 |
+
+Consulta las [pruebas Fetch](../../test/auth.mjs) y las [pruebas ASGI](../../test/mcp_change.py).

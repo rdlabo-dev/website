@@ -19,6 +19,7 @@ import { enforceGeneratedHtmlPolicy } from './html-policy';
 import { compactDocsHtml } from './compact-docs-html';
 import {
   addHeadingAliases,
+  restoreFragmentAnchors,
   normalizeImportedReadmeHeadings,
   resolveGeneratedHeadingId,
 } from './markdown-headings';
@@ -464,6 +465,7 @@ async function generateProject(
     project.pages.map((page) => [page.file.replace(/\.md$/i, ''), page.slug]),
   );
   const pages = [];
+  const resourceSections: { name: string; links: { path: string; navTitle: string }[] }[] = [];
   type SourcePage = {
     page: ProjectPageDefinition;
     body: string;
@@ -690,6 +692,27 @@ async function generateProject(
       locale,
     ).replace('loading="lazy"', 'loading="eager" fetchpriority="high"');
     const htmlDocument = new JSDOM(html).window.document;
+    if (project.id === 'agent-inside') restoreFragmentAnchors(htmlDocument, context);
+    // Examples and API references are links, not additional guide pages.
+    if (project.id === 'agent-inside' && slug === 'getting-started') {
+      for (const heading of htmlDocument.querySelectorAll('h2')) {
+        const list = heading.nextElementSibling;
+        if (!list?.matches('ul')) continue;
+        const links = Array.from(list.querySelectorAll('a[href]'), (a) => ({
+          path: a.getAttribute('href')!,
+          navTitle: a.textContent.trim(),
+        }));
+        if (
+          links.some(
+            ({ path }) =>
+              path.startsWith('/projects/agent-inside/playground?') ||
+              path.startsWith('/projects/agent-inside/reference/'),
+          )
+        ) {
+          resourceSections.push({ name: heading.textContent.trim(), links });
+        }
+      }
+    }
     // Japanese API translations are incremental. Both docgen tables and expanded
     // signatures carry plain descriptions. Leave code and links untouched.
     if (locale === 'ja' && (slug === 'api' || expanded !== body)) {
@@ -820,6 +843,7 @@ async function generateProject(
   }
   return {
     ...localizeProject(project, locale, packageJson.version),
+    ...(resourceSections.length ? { resourceSections } : {}),
     ...(overviewMarkdown
       ? { overviewHtml: await renderProjectOverview(overviewMarkdown, project, locale) }
       : {}),
@@ -1000,6 +1024,7 @@ async function main(): Promise<void> {
           shortName: project.shortName,
           description: project.description,
           hostedUrl: project.hostedUrl,
+          resourceSections: project.resourceSections,
           pages: Object.fromEntries(
             project.pages.map((page: any) => [
               page.slug,

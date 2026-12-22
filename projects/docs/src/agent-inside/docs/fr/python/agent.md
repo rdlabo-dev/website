@@ -1,41 +1,121 @@
 ---
 title: "Agent · Python"
-sourceRevision: 684559322b49f93e3c027e3d58f2dcb04d7952176a24e920bf6f5743782fab6a
+sourceRevision: 9b7a2bc3cc8de05995ef169c4c9a8515fe2ebf191f01e81319caf7a1bf8afa92
 ---
 
-Un agent utilise un modèle pour répondre aux questions et appeler des outils. Cet exemple utilise un [modèle configuré](models.md) et la [fonction tables](README.md#read) de votre application dans un gestionnaire asynchrone.
+Un agent permet au modèle d’appeler vos outils. Ici, le modèle déduit le nombre de convives de la question et `tables` fournit les créneaux disponibles.
 
-## run
+## Agent()
 
-```python
-from agent_inside import Agent
+Définissez `OPENAI_API_KEY` sur le serveur. Cet exemple envoie des requêtes payantes.
 
-agent = Agent(model, tools=[tables])
-result = await agent.run("Which times are available for four?")
-if result.finish_reason == "completed":
-    print(result.text)
+```sh
+python -m pip install agent-inside==0.3.0 openai
 ```
 
-Avec des outils de lecture seule, `run` ne crée aucun fil, même avec un stockage configuré. Pour réutiliser l’historique de l’application, passez les paires question-réponse autorisées dans `prior`.
+```python
+import asyncio
+from openai import AsyncOpenAI
+from agent_inside.providers import create_openai
+from agent_inside import Agent, tool
 
-Pour un agent doté d’actions, fournissez un stockage et une version de contrat. Chaque appel à `agent.run` démarre un fil, même pour une simple question. La fin d’un tour ne suffit pas à confirmer une écriture. Vérifiez `result.action_status`.
+@tool(enabled=True)
+def tables(guests: int) -> list[str]:
+    """Find tables tonight"""
+    if guests < 1:
+        raise ValueError("Expected a positive guest count")
+    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
 
-## thread
+async def main():
+    async with AsyncOpenAI() as client:
+        model = create_openai(client)("gpt-4.1")
+        agent = Agent(model, tools=[tables])
+        result = await agent.run("Which times are available for four tonight?")
+        if result.finish_reason == "completed":
+            print(result.text)
+
+asyncio.run(main())
+```
+
+Enregistrez le code dans `chat.py` et exécutez `python chat.py` avec Python 3.12 ou une version ultérieure. La réponse devrait inclure 19:00 et 20:00.
+
+| Option | Quand l’utiliser |
+| --- | --- |
+| `model` | Utilisez un modèle prenant en charge les appels d’outils. Omettez-le pour les propositions issues d’un formulaire et la reprise. |
+| `tools` | Liste des fonctions décorées. Fournissez uniquement les opérations nécessaires à cet agent. |
+| `reviewer` | Par défaut, le modèle du chat évalue les appels. [Choisir un autre modèle](models.md#choose-a-separate-reviewer). |
+| `storage` | Rouvrir les conversations entre deux requêtes. Les actions exigent un stockage persistant. |
+| `version` | Identifier le contrat enregistré. Obligatoire pour les actions. |
+
+<a id="async-run"></a>
+
+## async agent.run()
+
+Exécutez un tour. Vérifiez `result.finish_reason` avant d’utiliser la réponse.
+
+| Valeur | Marche à suivre |
+| --- | --- |
+| `completed` | Lire `text` ou la valeur typée `output`. Pour une écriture, vérifier `result.action_status`. |
+| `interrupted` | Afficher l’aperçu et attendre une décision. |
+| `outcome_unknown` ou `thread_conflict` | Vérifier l’état enregistré avant de réessayer. |
+| `limit`, `max_steps` ou `error` | Traiter l’arrêt sans supposer que la tâche a réussi. |
+
+Le tour peut se terminer normalement même si l’action est refusée. Seule une valeur de `action_status` égale à `completed` confirme que l’écriture est terminée.
+
+<a id="thread"></a>
+
+## agent.thread()
+
+`agent.thread()` démarre une conversation. Un agent sans modèle peut uniquement rouvrir une conversation enregistrée.
+
+### async thread.run()
+
+Réutilisez le même fil pour les questions suivantes. Exécutez ce code dans le bloc `async with` tant que le client est ouvert.
 
 ```python
 thread = agent.thread()
-await thread.run("A table for four?")
-await thread.run("How about six?")
+await thread.run("Which times are available for four tonight?")
+follow_up = await thread.run("What about six?")
 ```
 
-Par défaut, un fil garde l’historique en mémoire. Avec un stockage, rouvrez-le avec `agent.thread(id=id)`. Limitez le stockage au propriétaire authentifié et à la ressource, puis reconstruisez le contexte à chaque requête. Un [stockage partagé](../../test/worker.py) permet à une autre instance de reprendre au dernier point enregistré. Un appel au modèle en cours ne peut pas reprendre à mi-parcours.
+La première réponse devrait inclure 19:00 et 20:00. Seul le créneau de 20:00 convient pour six personnes.
+
+### Quand le fil est-il enregistré ?
+
+| Appel | Durée de vie |
+| --- | --- |
+| `agent.run` avec des lectures seules | Aucun fil, même avec un stockage. Pour réutiliser l’historique de l’application, passez les paires question-réponse dans `prior`. |
+| `thread.run` | En mémoire par défaut. Configurez un stockage pour rouvrir la conversation plus tard. |
+| `agent.run` avec des actions disponibles | Un nouveau fil à chaque appel, même pour une question. |
+
+Rouvrez le fil avec `agent.thread(id=id)`. Limitez le stockage au propriétaire authentifié et à la ressource. Recréez les outils autorisés et le contexte à chaque requête. Un appel au modèle interrompu ne peut pas reprendre à mi-parcours.
 
 ## Approbation et reprise
 
-Pour une action, transmettez à `await thread.resume(action_id=action_id, approved=approved)` la décision relative à l’offre affichée. Si la réponse se perd, utilisez `await thread.restore()` avant de réessayer. Un [agent sans modèle](drafts.md#draft-a-change-in-an-existing-form) peut proposer une action par son nom et rouvrir le fil correspondant par identifiant.
+Seuls les fils dotés d’[actions](approval.md#define-an-action) prennent en charge ces méthodes. Ici, `context` identifie la réservation autorisée.
 
-## handle
+### async thread.resume()
 
-`await agent.handle(scope, receive, send, context=context)` traite une requête ASGI. En [HTTP](../guides/http.md), une seule route POST authentifiée gère le chat, l’approbation et la reprise.
+Envoyez la décision de l’utilisateur avec l’identifiant d’action de l’offre qui lui a été présentée.
 
-[Référence Python](../api/python.md#agent) · [Limites de conversation](../../BUILD.md#paging-and-conversation-limits)
+```python
+result = await thread.resume(action_id=action_id, approved=approved, context=context)
+```
+
+### async thread.restore()
+
+Si la réponse se perd, examinez le dernier état enregistré avant de réessayer une modification.
+
+```python
+result = await thread.restore(context=context)
+```
+
+Si le résultat est incertain, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt).
+
+<a id="async-handle"></a>
+
+## async agent.handle()
+
+`await agent.handle(scope, receive, send, context=context)` traite une requête ASGI. Utilisez un seul [point de terminaison HTTP](../guides/http.md) pour le chat, l’approbation et la reprise.
+
+[Référence Python](../reference/python.md#agent) · [Contexte et historique](../guides/context.md) · [Fichiers et réponses typées](inputs.md)

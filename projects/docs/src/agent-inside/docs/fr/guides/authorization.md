@@ -1,13 +1,23 @@
 ---
 title: "Autorisation MCP"
-sourceRevision: 1d5b5ef623f05f0d786cb3d7fb158596606a5b42eea5925bbdcc9a628a088f01
+sourceRevision: 38da3f8ee78a5d278d894f19e981612edeaa80ea110a34ae11527fbd4f8f9727
 ---
 
-Déduisez le contexte des outils de l’identité de l’appelant authentifié à chaque requête. Si l’hôte vérifie déjà les appelants, transmettez directement le contexte au serveur [TypeScript](../typescript/mcp.md) ou [Python](../python/mcp.md).
+Un jeton d’accès peut permettre d’appeler le serveur de réservation. Il appartient toujours à l’application de déterminer **quelle réservation** l’appelant peut consulter ou modifier.
+
+Si l’hôte vérifie déjà les requêtes, associez l’identité vérifiée aux droits actuels et transmettez ce contexte au serveur [TypeScript](../typescript/mcp.md) ou [Python](../python/mcp.md). Gardez les jetons au porteur hors des arguments des outils, des données de fil et des entrées du modèle.
+
+## Responsabilités de l’hôte
+
+Limitez le routage aux hôtes de confiance, préservez Origin lors du passage par des proxys et construisez les URL Fetch à partir d’une origine publique de confiance. Les deux adaptateurs renvoient HTTP 403 si Origin n’est pas autorisé. Limitez le débit, validez les entrées et n’exposez que des champs de sortie assainis. Activez explicitement chaque outil MCP et revérifiez les droits dans le service au moment de l’exécution.
 
 ## OAuth
 
-Le vérificateur de l’émetteur doit contrôler la signature ou le résultat de l’introspection, l’émetteur, l’expiration et les revendications, puis renvoyer la ressource et les portées **réelles**. Ne complétez jamais un jeton sans audience avec l’audience attendue. Le SDK MCP contrôle la ressource et les portées requises. Associez l’identité vérifiée aux droits actuels dans l’application. Excluez les jetons des arguments d’outils, des données de fil et des entrées du modèle. Gardez la limitation de débit active sur l’hôte.
+Pour une ressource protégée, utilisez un émetteur de confiance et conservez la limitation de débit sur l’hôte.
+
+1. Vérifiez la signature ou utilisez l’introspection. Contrôlez l’émetteur, la date d’expiration et les revendications.
+2. Renvoyez la ressource et les portées réelles du jeton. Si l’audience manque, ne la remplacez jamais par celle attendue.
+3. Laissez le SDK MCP vérifier la ressource et les portées requises. Exigez une identité utilisateur pour les accès propres à un client.
 
 ## TypeScript
 
@@ -43,4 +53,10 @@ app = create_mcp_server("venue", version="1", tools=tools,
 
 ## Vérifier le déploiement
 
-Utilisez un seul émetteur de confiance et refusez tout accès propre à un client si son identité manque. Testez la découverte à l’adresse `/.well-known/oauth-protected-resource/mcp`, une audience invalide (401) et une portée insuffisante (403). Voir les [tests Fetch](../../test/auth.mjs) et les [tests ASGI](../../test/mcp_change.py).
+| Vérification | Réponse attendue |
+| --- | --- |
+| `/.well-known/oauth-protected-resource/mcp` | Métadonnées de la ressource MCP publique |
+| Jeton destiné à une autre audience | 401 |
+| Jeton valide sans la portée de réservation | 403 |
+
+Voir les [tests Fetch](../../test/auth.mjs) et les [tests ASGI](../../test/mcp_change.py).

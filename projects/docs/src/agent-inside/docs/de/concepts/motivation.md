@@ -1,12 +1,18 @@
 ---
 title: "Motivation"
-sourceRevision: 582ec30568abed3370768bd3be801f7600f09cc287155538486d7df866098667
+sourceRevision: 749756a5fd851be71e2fe8bcd7c3be500f60177d1b9d4b184d0f1d92c5ac6780
 ---
 
-Ein Restaurant weiß bereits, welche Tische frei sind. Sein Buchungsdienst weiß, wer eine Reservierung ändern darf und wie viel die Änderung kostet. Wer nun einen Chat hinzufügt, steht vor der Frage, wie viel von diesem Code erneut geschrieben werden muss.
+Im März 2024 begann ich in winecode, einer App, die ich entwickle und betreibe, Weinetiketten mit einem großen Sprachmodell zu lesen. Ich schickte ein Foto und bekam die Details zurück. Ein paar Anpassungen am Prompt genügten.
 
-Agent Inside entstand aus einem Repository, das 2018 mit [Serverless NestJS](../../examples/typescript/serverless-nestjs/README.md) begann. Ausgangspunkt ist bis heute eine Anwendung mit eigenen Regeln.
+Dann fügte ich einen Chat hinzu.
 
-Binden Sie eine Funktion als [Tool](../README.md#api) ein. Rufen Sie sie aus der App auf, stellen Sie sie einem integrierten Assistenten zur Verfügung oder bieten Sie sie über MCP an. Nur der Assistent benötigt ein Modell.
+Es war schwierig, das Modell zum richtigen Tool zu führen. Manchmal verwendete es gar keines.
 
-Eine gemeinsam genutzte Funktion wirft eine weitere Frage auf. Was hindert den Assistenten daran, bei einer Preisanfrage die Buchung zu ändern? Der [Agent Harness](agent-loop.md) gleicht den vorgeschlagenen Aufruf mit der Anfrage ab. Die App zeigt die Folgen und der Gast entscheidet, ob es weitergeht.
+Meine REST-API hatte bereits eine Dienstschicht. Warum implementierte ich dieselben Vorgänge erneut als Chat-Tools? Und musste ich einen eigenen Harness entwickeln, um die Modellaufrufe zu prüfen?
+
+Als immer mehr Menschen Assistenten wie Muse nutzten, konnte ich mir vorstellen, dass sie meine Apps über ihren vertrauten Assistenten bedienen möchten. Ich begann zu glauben, dass jede meiner Geschäftsanwendungen auch einen MCP-Server brauchen würde.
+
+Sollte ich das alles für jede App neu entwickeln?
+
+Deshalb habe ich Agent Inside entwickelt. In jeder App kann ich [ein Tool einmal definieren](tools.md) und direkt, im Chat oder über MCP aufrufen. App-übergreifend kann ich den [Agent Harness wiederverwenden, der vorgeschlagene Aufrufe mit der Benutzeranfrage abgleicht](agent-loop.md).

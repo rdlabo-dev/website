@@ -2,7 +2,6 @@
 /projects/agent-inside/docs/developer-guide https://docs.rdlabo.dev/projects/agent-inside/docs/getting-started 301
 /projects/agent-inside/docs/sdk-differences https://docs.rdlabo.dev/projects/agent-inside/docs/getting-started 301
 /projects/agent-inside/docs/architecture https://docs.rdlabo.dev/projects/agent-inside/docs/agent-loop 301
-/projects/agent-inside/docs/tools https://docs.rdlabo.dev/projects/agent-inside/docs/getting-started 301
 /projects/agent-inside/docs/tool-contract https://docs.rdlabo.dev/projects/agent-inside/docs/getting-started 301
 /projects/agent-inside/docs/typescript-tools https://docs.rdlabo.dev/projects/agent-inside/docs/typescript 301
 /projects/agent-inside/docs/typescript-providers https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-models 301
@@ -14,8 +13,8 @@
 /projects/agent-inside/docs/typescript-confirmation https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-drafts 301
 /projects/agent-inside/docs/typescript-examples https://docs.rdlabo.dev/projects/agent-inside/docs/typescript 301
 /projects/agent-inside/docs/typescript-client-input https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-drafts 301
-/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/projects/agent-inside/docs/agent-loop 301
-/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-models 301
+/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/projects/agent-inside/docs/context 301
+/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-inputs 301
 /projects/agent-inside/docs/typescript-http https://docs.rdlabo.dev/projects/agent-inside/docs/http 301
 /projects/agent-inside/docs/typescript-execution https://docs.rdlabo.dev/projects/agent-inside/docs/agent-loop 301
 /projects/agent-inside/docs/typescript-invocation https://docs.rdlabo.dev/projects/agent-inside/docs/agent-loop 301
@@ -35,7 +34,6 @@
 /ja/projects/agent-inside/docs/developer-guide https://docs.rdlabo.dev/ja/projects/agent-inside/docs/getting-started 301
 /ja/projects/agent-inside/docs/sdk-differences https://docs.rdlabo.dev/ja/projects/agent-inside/docs/getting-started 301
 /ja/projects/agent-inside/docs/architecture https://docs.rdlabo.dev/ja/projects/agent-inside/docs/agent-loop 301
-/ja/projects/agent-inside/docs/tools https://docs.rdlabo.dev/ja/projects/agent-inside/docs/getting-started 301
 /ja/projects/agent-inside/docs/tool-contract https://docs.rdlabo.dev/ja/projects/agent-inside/docs/getting-started 301
 /ja/projects/agent-inside/docs/typescript-tools https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript 301
 /ja/projects/agent-inside/docs/typescript-providers https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-models 301
@@ -47,8 +45,8 @@
 /ja/projects/agent-inside/docs/typescript-confirmation https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-drafts 301
 /ja/projects/agent-inside/docs/typescript-examples https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript 301
 /ja/projects/agent-inside/docs/typescript-client-input https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-drafts 301
-/ja/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/ja/projects/agent-inside/docs/agent-loop 301
-/ja/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-models 301
+/ja/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/ja/projects/agent-inside/docs/context 301
+/ja/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-inputs 301
 /ja/projects/agent-inside/docs/typescript-http https://docs.rdlabo.dev/ja/projects/agent-inside/docs/http 301
 /ja/projects/agent-inside/docs/typescript-execution https://docs.rdlabo.dev/ja/projects/agent-inside/docs/agent-loop 301
 /ja/projects/agent-inside/docs/typescript-invocation https://docs.rdlabo.dev/ja/projects/agent-inside/docs/agent-loop 301
@@ -68,7 +66,6 @@
 /fr/projects/agent-inside/docs/developer-guide https://docs.rdlabo.dev/fr/projects/agent-inside/docs/getting-started 301
 /fr/projects/agent-inside/docs/sdk-differences https://docs.rdlabo.dev/fr/projects/agent-inside/docs/getting-started 301
 /fr/projects/agent-inside/docs/architecture https://docs.rdlabo.dev/fr/projects/agent-inside/docs/agent-loop 301
-/fr/projects/agent-inside/docs/tools https://docs.rdlabo.dev/fr/projects/agent-inside/docs/getting-started 301
 /fr/projects/agent-inside/docs/tool-contract https://docs.rdlabo.dev/fr/projects/agent-inside/docs/getting-started 301
 /fr/projects/agent-inside/docs/typescript-tools https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript 301
 /fr/projects/agent-inside/docs/typescript-providers https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-models 301
@@ -80,8 +77,8 @@
 /fr/projects/agent-inside/docs/typescript-confirmation https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-drafts 301
 /fr/projects/agent-inside/docs/typescript-examples https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript 301
 /fr/projects/agent-inside/docs/typescript-client-input https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-drafts 301
-/fr/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/fr/projects/agent-inside/docs/agent-loop 301
-/fr/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-models 301
+/fr/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/fr/projects/agent-inside/docs/context 301
+/fr/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-inputs 301
 /fr/projects/agent-inside/docs/typescript-http https://docs.rdlabo.dev/fr/projects/agent-inside/docs/http 301
 /fr/projects/agent-inside/docs/typescript-execution https://docs.rdlabo.dev/fr/projects/agent-inside/docs/agent-loop 301
 /fr/projects/agent-inside/docs/typescript-invocation https://docs.rdlabo.dev/fr/projects/agent-inside/docs/agent-loop 301
@@ -101,7 +98,6 @@
 /de/projects/agent-inside/docs/developer-guide https://docs.rdlabo.dev/de/projects/agent-inside/docs/getting-started 301
 /de/projects/agent-inside/docs/sdk-differences https://docs.rdlabo.dev/de/projects/agent-inside/docs/getting-started 301
 /de/projects/agent-inside/docs/architecture https://docs.rdlabo.dev/de/projects/agent-inside/docs/agent-loop 301
-/de/projects/agent-inside/docs/tools https://docs.rdlabo.dev/de/projects/agent-inside/docs/getting-started 301
 /de/projects/agent-inside/docs/tool-contract https://docs.rdlabo.dev/de/projects/agent-inside/docs/getting-started 301
 /de/projects/agent-inside/docs/typescript-tools https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript 301
 /de/projects/agent-inside/docs/typescript-providers https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-models 301
@@ -113,8 +109,8 @@
 /de/projects/agent-inside/docs/typescript-confirmation https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-drafts 301
 /de/projects/agent-inside/docs/typescript-examples https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript 301
 /de/projects/agent-inside/docs/typescript-client-input https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-drafts 301
-/de/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/de/projects/agent-inside/docs/agent-loop 301
-/de/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-models 301
+/de/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/de/projects/agent-inside/docs/context 301
+/de/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-inputs 301
 /de/projects/agent-inside/docs/typescript-http https://docs.rdlabo.dev/de/projects/agent-inside/docs/http 301
 /de/projects/agent-inside/docs/typescript-execution https://docs.rdlabo.dev/de/projects/agent-inside/docs/agent-loop 301
 /de/projects/agent-inside/docs/typescript-invocation https://docs.rdlabo.dev/de/projects/agent-inside/docs/agent-loop 301
@@ -134,7 +130,6 @@
 /es/projects/agent-inside/docs/developer-guide https://docs.rdlabo.dev/es/projects/agent-inside/docs/getting-started 301
 /es/projects/agent-inside/docs/sdk-differences https://docs.rdlabo.dev/es/projects/agent-inside/docs/getting-started 301
 /es/projects/agent-inside/docs/architecture https://docs.rdlabo.dev/es/projects/agent-inside/docs/agent-loop 301
-/es/projects/agent-inside/docs/tools https://docs.rdlabo.dev/es/projects/agent-inside/docs/getting-started 301
 /es/projects/agent-inside/docs/tool-contract https://docs.rdlabo.dev/es/projects/agent-inside/docs/getting-started 301
 /es/projects/agent-inside/docs/typescript-tools https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript 301
 /es/projects/agent-inside/docs/typescript-providers https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-models 301
@@ -146,8 +141,8 @@
 /es/projects/agent-inside/docs/typescript-confirmation https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-drafts 301
 /es/projects/agent-inside/docs/typescript-examples https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript 301
 /es/projects/agent-inside/docs/typescript-client-input https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-drafts 301
-/es/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/es/projects/agent-inside/docs/agent-loop 301
-/es/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-models 301
+/es/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/es/projects/agent-inside/docs/context 301
+/es/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-inputs 301
 /es/projects/agent-inside/docs/typescript-http https://docs.rdlabo.dev/es/projects/agent-inside/docs/http 301
 /es/projects/agent-inside/docs/typescript-execution https://docs.rdlabo.dev/es/projects/agent-inside/docs/agent-loop 301
 /es/projects/agent-inside/docs/typescript-invocation https://docs.rdlabo.dev/es/projects/agent-inside/docs/agent-loop 301
@@ -167,7 +162,6 @@
 /zh/projects/agent-inside/docs/developer-guide https://docs.rdlabo.dev/zh/projects/agent-inside/docs/getting-started 301
 /zh/projects/agent-inside/docs/sdk-differences https://docs.rdlabo.dev/zh/projects/agent-inside/docs/getting-started 301
 /zh/projects/agent-inside/docs/architecture https://docs.rdlabo.dev/zh/projects/agent-inside/docs/agent-loop 301
-/zh/projects/agent-inside/docs/tools https://docs.rdlabo.dev/zh/projects/agent-inside/docs/getting-started 301
 /zh/projects/agent-inside/docs/tool-contract https://docs.rdlabo.dev/zh/projects/agent-inside/docs/getting-started 301
 /zh/projects/agent-inside/docs/typescript-tools https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript 301
 /zh/projects/agent-inside/docs/typescript-providers https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-models 301
@@ -179,8 +173,8 @@
 /zh/projects/agent-inside/docs/typescript-confirmation https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-drafts 301
 /zh/projects/agent-inside/docs/typescript-examples https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript 301
 /zh/projects/agent-inside/docs/typescript-client-input https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-drafts 301
-/zh/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/zh/projects/agent-inside/docs/agent-loop 301
-/zh/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-models 301
+/zh/projects/agent-inside/docs/typescript-context https://docs.rdlabo.dev/zh/projects/agent-inside/docs/context 301
+/zh/projects/agent-inside/docs/typescript-structured https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-inputs 301
 /zh/projects/agent-inside/docs/typescript-http https://docs.rdlabo.dev/zh/projects/agent-inside/docs/http 301
 /zh/projects/agent-inside/docs/typescript-execution https://docs.rdlabo.dev/zh/projects/agent-inside/docs/agent-loop 301
 /zh/projects/agent-inside/docs/typescript-invocation https://docs.rdlabo.dev/zh/projects/agent-inside/docs/agent-loop 301

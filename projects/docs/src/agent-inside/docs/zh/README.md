@@ -1,48 +1,69 @@
 ---
-title: "Agent Inside"
-sourceRevision: 6e5ddff43e0d1c155b948c4ceaff74c3545743d0f909683ae1b7ce1cc30f708d
+title: "Agent Inside 文档"
+sourceRevision: 4f5e7c4feb6098828d18e4af510b5a8128229cd8a6745a209dd1fba1c78e385f
 ---
-
-只需定义一次工具，就能在应用中直接调用、在聊天中使用，或通过 MCP 对外提供。[试用 Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)。
 
 ## 基本概念
 
-[设计初衷](concepts/motivation.md) · [Agent Harness](concepts/agent-loop.md) · [标准](concepts/standards.md) · [基准测试](concepts/benchmarks.md)
+- [设计初衷](concepts/motivation.md)
+- [一个工具，三种用法](concepts/tools.md)
+- [Agent Harness](concepts/agent-loop.md)
+- [标准](concepts/standards.md)
+- [基准测试](concepts/benchmarks.md)
 
-## API
+<a id="shared-guides"></a>
 
-| API | TypeScript | Python |
-| --- | --- | --- |
-| 工具 | [`tool`](typescript/README.md) | [`@tool`](python/README.md) |
-| 智能体 | [`createAgent`](typescript/agent.md) | [`Agent`](python/agent.md) |
-| MCP 服务器 | [`createMcpServer`](typescript/mcp.md) | [`create_mcp_server`](python/mcp.md) |
+## 共享指南
 
-## 按语言查阅指南
+- [上下文与历史记录](guides/context.md)
+  - [分页](guides/context.md#paging)
+  - [跟踪调用](guides/context.md#observing-calls)
+- <a id="approval-and-recovery"></a>[审批](guides/approval.md)
+- [恢复](guides/recovery.md)
+- <a id="http"></a><a id="http-and-mcp"></a><a id="mcp-and-authorization"></a>[通过 HTTP 聊天](guides/http.md)
+- [MCP 授权](guides/authorization.md)
 
-### 模型与结构化输出
+<a id="guides-by-language"></a>
+<a id="api"></a>
+<a id="models-and-structured-output"></a>
 
-[TypeScript](typescript/models.md) · [Python](python/models.md)
+<a id="sdk-guides"></a>
 
-### 审批与恢复
+## TypeScript
 
-[宿主必须提供的保证](concepts/approval.md) · [恢复](concepts/recovery.md) · [TypeScript](typescript/drafts.md) · [Python](python/drafts.md)
+- [工具](typescript/README.md)
+- [智能体](typescript/agent.md)
+- [模型](typescript/models.md)
+- [输入与输出](typescript/inputs.md)
+- [审批](typescript/approval.md)
+- [MCP 服务器](typescript/mcp.md)
 
-### HTTP
+## Python
 
-[Fetch 和 ASGI 处理程序](guides/http.md)
-
-### MCP 与授权
-
-[TypeScript 和 Python 中的 OAuth 验证](guides/authorization.md)
-
-## API 参考
-
-[TypeScript](api/README.md) · [Python](api/python.md)
+- [工具](python/README.md)
+- [智能体](python/agent.md)
+- [模型](python/models.md)
+- [输入与输出](python/inputs.md)
+- [审批](python/approval.md)
+- [MCP 服务器](python/mcp.md)
 
 ## 示例
 
-[TypeScript 预订示例](../test/booking.ts) · [Python 预订示例](../test/booking.py) · [NestJS 和 PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
+- [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)
+- [TypeScript 预订示例](../test/booking.ts)
+- [Python 预订示例](../test/booking.py)
+- [NestJS 与 PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
+
+<a id="sdk-reference"></a>
+
+## API 参考
+
+- [TypeScript](reference/typescript.md)
+- [Python](reference/python.md)
+
+<a id="upgrade-to-03"></a>
 
 ## 升级到 0.3
 
-[TypeScript](typescript/migration.md) · [Python](python/migration.md)
+- [TypeScript](typescript/migration.md)
+- [Python](python/migration.md)

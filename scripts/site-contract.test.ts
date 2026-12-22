@@ -1211,7 +1211,7 @@ test('keeps documentation redirects permanent and legacy Stripe hosting isolated
   const slugs = new Set(
     projectDefinitions.find((p) => p.id === 'agent-inside')!.pages.map((p) => p.slug),
   );
-  assert.equal(legacyGuides.length, 33 * PUBLISHED_DOCS_LOCALES.length);
+  assert.equal(legacyGuides.length, 32 * PUBLISHED_DOCS_LOCALES.length);
   for (const { source, destination } of legacyGuides) {
     const prefix = source.slice(0, source.lastIndexOf('/') + 1);
     assert.ok(destination.startsWith('https://docs.rdlabo.dev' + prefix));
@@ -1457,20 +1457,23 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
   const project = projectDefinitions.find(({ id }) => id === 'agent-inside');
   assert.ok(project);
   assert.deepEqual(
-    project.pages.map((p) => p.file).sort(),
+    project.pages.map((p) => p.file),
     [
       'README.md',
-      'guides/authorization.md',
-      'guides/http.md',
-      ...['motivation', 'standards', 'benchmarks', 'agent-loop', 'approval', 'recovery'].map(
+      ...['motivation', 'tools', 'agent-loop', 'standards', 'benchmarks'].map(
         (name) => 'concepts/' + name + '.md',
       ),
+      ...['context', 'approval', 'recovery', 'http', 'authorization'].map(
+        (name) => 'guides/' + name + '.md',
+      ),
       ...['typescript', 'python'].flatMap((sdk) =>
-        ['README', 'agent', 'drafts', 'models', 'mcp', 'migration'].map(
+        ['README', 'agent', 'models', 'inputs', 'approval', 'mcp'].map(
           (name) => sdk + '/' + name + '.md',
         ),
       ),
-    ].sort(),
+      'typescript/migration.md',
+      'python/migration.md',
+    ],
   );
   for (const { code, subPath } of PUBLISHED_DOCS_LOCALES) {
     const { PROJECT_LOADERS } =
@@ -1478,7 +1481,28 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     const PROJECT = await PROJECT_LOADERS['agent-inside'][code]();
     const prefix = `${subPath ? '/' + subPath : ''}/projects/agent-inside/docs/`;
     const pages = new Map<string, string>();
-    for (const page of PROJECT.pages) pages.set(prefix + page.slug, page.html);
+    for (const page of PROJECT.pages) {
+      assert.doesNotMatch(page.html, /&lt;a id=/, page.slug);
+      pages.set(prefix + page.slug, page.html);
+    }
+    for (const [slug, ids] of [
+      ['getting-started', ['guides-by-language', 'http', 'mcp-and-authorization']],
+      ...['typescript', 'python'].flatMap((sdk) => [
+        [sdk + '-agent', ['async-run', 'thread', 'async-handle']] as const,
+        [
+          sdk + '-models',
+          [
+            'send-an-image',
+            'send-multiple-files',
+            'request-a-typed-reply',
+            'supply-app-facts-for-one-turn',
+          ],
+        ] as const,
+      ]),
+    ] as const) {
+      for (const id of ids)
+        assert.ok(pages.get(prefix + slug)?.includes('id="' + id + '"'), prefix + slug + '#' + id);
+    }
     const linked = new Set<string>();
     for (const [path, html] of pages) {
       for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
@@ -1516,13 +1540,14 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
             `${path}: missing fragment ${href}`,
           );
         }
-        if (path === prefix + 'getting-started') linked.add(url.pathname);
+        if (path === prefix + 'getting-started' && url.pathname !== path) linked.add(url.pathname);
       }
     }
-    for (const { slug } of project.pages) {
-      if (slug !== 'getting-started')
-        assert.ok(linked.has(prefix + slug), `Missing related guide ${prefix}${slug}`);
-    }
+    assert.deepEqual(
+      [...linked],
+      PROJECT.pages.slice(1).map(({ slug }) => prefix + slug),
+      code + ' guide order must match the README',
+    );
   }
 });
 

@@ -1,64 +1,28 @@
 ---
-title: "Modelos y salida estructurada"
-sourceRevision: f62d173662f042898ea5241aa27ccb73aead8806e5923651f9b33535c44f6067
+title: "Modelos · TypeScript"
+sourceRevision: 848125203a6c1be63a0ac12f99d5437eb1395b979112202b1dee5858040782fe
 ---
 
-Por defecto el modelo también revisa las llamadas propuestas. Para usar herramientas elige un modelo que admita llamadas a funciones. Este ejemplo usa `OPENAI_API_KEY` en el servidor. Llamar a `run` genera costes de uso del modelo.
+Para usar herramientas, elige un modelo que admita llamadas a funciones. Por defecto, el mismo modelo revisa las llamadas propuestas.
 
-`npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4`
+## Conectar un modelo
+
+Configura `OPENAI_API_KEY` en el servidor. Instala `@ai-sdk/openai@4` junto con `@agent-inside/core`. El ejemplo usa tu herramienta `tables` existente.
 
 ```ts
 import { openai } from '@ai-sdk/openai'
 import { createAgent } from '@agent-inside/core'
 
 const model = openai('gpt-4.1')
-const agent = createAgent({ model })
-const reply = await agent.run('Translate "dinner" into Japanese.')
-if (reply.finishReason === 'completed') console.log(reply.text)
+const agent = createAgent({ model, tools: { tables } })
 ```
 
-Las ejecuciones de [agentes](agent.md) e hilos admiten las mismas opciones.
+<a id="send-an-image"></a>
+<a id="send-multiple-files"></a>
+<a id="request-a-typed-reply"></a>
+<a id="supply-app-facts-for-one-turn"></a>
 
-## Enviar una imagen
-
-Proporciona bytes JPEG de tu aplicación. Elige un modelo que admita imágenes.
-
-```ts
-await agent.run('How many seats are in this photo?', {
-  files: [{ mediaType: 'image/jpeg', data: photoBytes }],
-})
-```
-
-## Solicitar una respuesta tipada
-
-Instala Zod para este ejemplo con `npm install zod@^4.5.4`.
-
-Usa `output` para la respuesta final del modelo. El esquema de resultado de la herramienta describe datos del servicio. Para una compatibilidad amplia usa un objeto con campos obligatorios y sin propiedades adicionales.
-
-```ts
-import { z } from 'zod'
-
-const answer = await agent.run('Count the seats at two tables of four.', {
-  output: z.strictObject({ count: z.int() }),
-})
-if (answer.output) console.log(answer.output.count)
-```
-
-Puedes combinar `files` y `output` en una llamada. Comprueba si hay interrupciones antes de usar la salida. Los comprobantes proceden del servicio y nunca inician otra generación. Una respuesta tipada inválida admite un reintento solo de respuesta dentro del presupuesto restante. Las respuestas inválidas nunca se guardan. Un JSON válido puede contener datos incorrectos.
-
-## Enviar varios archivos
-
-Pasa imágenes, audio y documentos juntos y en orden. Usa `File`, un `Blob` tipado o `{ mediaType, data: Uint8Array, filename? }`.
-
-```ts
-await agent.run('Compare the two recordings with the agenda.', {
-  files: [firstRecording, secondRecording, agendaPdf],
-})
-```
-
-Controla cantidad, tamaño y contenido permitido de los archivos en la aplicación antes de llamar al SDK. Comprueba que el modelo y el revisor admitan todos los formatos. Con adjuntos, una advertencia de función no compatible de AI SDK detiene el turno porque podría indicar que falta un archivo.
-
-La generación y la revisión reciben los archivos en cada inferencia de este turno. El hilo guarda el diálogo y puede contener detalles deducidos de los archivos. Nunca guarda los adjuntos. Vuelve a proporcionarlos si hace falta. El endpoint JSON del chat solo acepta texto.
+[Archivos y respuestas tipadas](inputs.md) · [Contexto de la solicitud](../guides/context.md)
 
 ## Cambiar de conexión
 
@@ -78,39 +42,25 @@ Usa un modelo `LanguageModelV4` de AI SDK.
 
 Las funciones disponibles dependen del modelo y del endpoint. Las [pruebas de transporte](../../test/providers.mjs) usan los SDK oficiales con respuestas locales.
 
-## Proporcionar datos de la aplicación para un turno
-
-Mantén los servicios privados y permisos en `context`. Para que el modelo vea la selección actual pasa solo los campos públicos necesarios.
-
-```ts
-await agent.run('How many seats?', { context, ephemeral: { venue: 'West' } })
-```
-
-| Objetivo | Qué proporcionar |
-| --- | --- |
-| Dar reglas fiables al modelo | `instructions`, por ejemplo `"Quote in JPY"` |
-| Compartir datos de esta solicitud | `ephemeral`, como el restaurante actual |
-| Aportar una conversación propia a `agent.run()` | `prior`, pares ordenados como `[["Dinner?", "How many guests?"]]` |
-
-Las indicaciones serializadas, incluido `instructions`, no deben superar los 64 KiB. Los datos de pantalla y la conversación previa tienen un límite conjunto de 16 KiB. La solicitud completa al modelo, incluidas las definiciones de herramientas, tampoco puede superar los 64 KiB antes de añadir adjuntos. Tanto la generación como la revisión pueden ver estos datos. El almacén no copia los campos al historial, pero las respuestas y propuestas pueden repetirlos. Los hilos y HTTP usan su propio historial. Define `instructions` y `ephemeral` en la llamada del servidor a `handle`. El cuerpo enviado por el cliente no puede definirlos.
-
 ## Elegir un revisor independiente
 
-Con tus `model` y `tools` actuales pasa un segundo modelo como `reviewer`. Ambos comparten el presupuesto del turno. El revisor puede ver descripciones de argumentos y, en consultas con varias herramientas, nombres y campos de otras lecturas autorizadas. Los cambios siguen requiriendo aprobación humana. Para Google instala `@ai-sdk/google`.
+Para revisar con Google las llamadas propuestas, instala `@ai-sdk/google@4` y configura `GOOGLE_GENERATIVE_AI_API_KEY` junto con `OPENAI_API_KEY`. Este ejemplo usa tu herramienta `tables`.
 
 ```ts
+import { createAgent } from '@agent-inside/core'
+import { openai } from '@ai-sdk/openai'
 import { google } from '@ai-sdk/google'
 
-const agent = createAgent({ model, reviewer: google('gemini-2.5-flash'), tools })
+const model = openai('gpt-4.1')
+const reviewer = google('gemini-2.5-flash')
+const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
 
-Para revisar texto puedes usar un modelo de decisión dedicado. El agente proporciona las preguntas y comprueba las respuestas.
+La revisión comparte el presupuesto del turno. El revisor ve las descripciones de los argumentos y, en consultas con varias herramientas, los nombres y campos de otras lecturas autorizadas. Los cambios siguen requiriendo [aprobación humana](../guides/approval.md).
 
-```ts
-import { google } from '@ai-sdk/google'
+### Modelos de decisión
 
-const agent = createAgent({ model, reviewer: google.decisionModel('gemini-decision-2'), tools })
-```
+Para revisar texto, sustituye la asignación anterior de `reviewer` por `const reviewer = google.decisionModel('gemini-decision-2')`. El agente plantea las preguntas y comprueba las respuestas.
 
 TypeScript admite modelos de decisión de AI SDK v4 que acepten preguntas de opción múltiple y expongan la respuesta de decisión original, incluidos OpenAI, Google y AI Gateway. Para Claude usa un modelo de lenguaje normal. Una revisión incompleta o rechazada detiene el turno sin cambiar de modelo.
 
@@ -124,4 +74,4 @@ Para una conexión TypeScript existente también puedes usar estos adaptadores.
 
 Con una vinculación de Workers AI y una puerta de enlace configurada instala `@ai-sdk/openai` para el adaptador Responses. Importa `workersProvider` de `@agent-inside/core/cloudflare` y pasa `workersProvider(env.AI, gatewayId, 'gpt-4.1')` como `model`. Así combinas generación de OpenAI con revisión de Workers Jev. Un `reviewer` explícito sustituye esa selección.
 
-Los servicios de preguntas de opción múltiple no revisan adjuntos. Si hay alguna herramienta visible y el servicio solo acepta texto, el SDK rechaza archivos antes de generar. Las preguntas con archivos sin herramientas siguen funcionando. Elige un revisor compatible con todos los formatos enviados. Para conexiones propias implementa el método `doGenerate` de AI SDK.
+Un servicio de decisión que solo procesa texto no puede revisar adjuntos. Si hay herramientas visibles, el SDK rechaza los archivos antes de la generación. Elige un revisor compatible con los formatos o haz una pregunta sin herramientas. Para conexiones propias, implementa el método `doGenerate` de AI SDK.

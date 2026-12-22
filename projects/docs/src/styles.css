@@ -311,6 +311,9 @@ pagefind-modal-trigger.docs-search:empty {
   cursor: pointer;
   scroll-margin-top: 6rem;
 }
+[appHeadingLinks] :is(p, li):has(> [data-docs-heading-alias]) {
+  position: relative;
+}
 [appHeadingLinks] [data-docs-heading-alias] {
   position: absolute;
   top: 0;

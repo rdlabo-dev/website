@@ -1,40 +1,116 @@
 ---
 title: "Agente · TypeScript"
-sourceRevision: 1f3b7c528042069d7a0abe9ccad2c741f157e1506cdb8204f205faa31d1a7946
+sourceRevision: f84b7b00e8e3157233d8f9f9fa8f619ff9da0aa479292639ebf56c28e54929f5
 ---
 
-Un agente usa un modelo para responder preguntas e invocar herramientas. Este ejemplo usa un [modelo configurado](models.md) y la [función tables de tu aplicación](README.md#read).
+Un agente permite al modelo invocar tus herramientas. Aquí el modelo obtiene el número de comensales de la pregunta y `tables` aporta los horarios disponibles.
 
-## run
+## createAgent()
+
+Define `OPENAI_API_KEY` en el servidor. Ejecutar este ejemplo genera solicitudes que conllevan un coste.
+
+```sh
+npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4 zod@^4.5.4
+```
 
 ```ts
-import { createAgent } from '@agent-inside/core'
+import { openai } from '@ai-sdk/openai'
+import { createAgent, tool } from '@agent-inside/core'
+import { z } from 'zod'
 
+const tables = tool({
+  enabled: true,
+  description: 'Find tables tonight',
+  inputSchema: z.object({ guests: z.int().positive() }),
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
+})
+
+const model = openai('gpt-4.1')
 const agent = createAgent({ model, tools: { tables } })
-const result = await agent.run('Which times are available for four?')
+const result = await agent.run('Which times are available for four tonight?')
 if (result.finishReason === 'completed') console.log(result.text)
 ```
 
-Con herramientas de solo lectura, `run` no crea ningún hilo aunque haya almacenamiento. Pasa pares autorizados de pregunta y respuesta como `prior` para reutilizar el historial de la aplicación.
+Guarda el ejemplo como `chat.mjs` y ejecuta `node chat.mjs` en Node.js 24. La respuesta debería incluir las 19:00 y las 20:00.
 
-Para un agente con acciones proporciona almacenamiento y versión de contrato. Cada llamada a `agent.run` inicia un hilo, incluso para una pregunta. Un turno terminado no basta para confirmar una escritura. Comprueba `result.actionStatus`.
+| Opción | Cuándo usarla |
+| --- | --- |
+| `model` | Usa un modelo que invoque herramientas. Omítelo para propuestas de formulario y recuperación. |
+| `tools` | Un objeto con herramientas identificadas por nombre. Proporciona solo las operaciones que necesita este agente. |
+| `reviewer` | El modelo de chat revisa las llamadas por defecto. [Elegir otro modelo](models.md#choose-a-separate-reviewer). |
+| `storage` | Reabrir conversaciones entre solicitudes. Las acciones requieren almacenamiento persistente. |
+| `version` | Identificar el contrato guardado. Obligatorio para acciones. |
 
-## thread
+<a id="async-run"></a>
+
+## async agent.run()
+
+Ejecuta un turno. Comprueba `result.finishReason` antes de usar la respuesta.
+
+| Valor | Qué hacer |
+| --- | --- |
+| `completed` | Lee `text` o el valor tipado `output`. Para escrituras comprueba `result.actionStatus`. |
+| `interrupted` | Muestra la vista previa y espera la decisión. |
+| `outcome_unknown` o `thread_conflict` | Comprueba el estado guardado antes de reintentar. |
+| `limit`, `max_steps` o `error` | Gestiona la interrupción sin suponer que la tarea se completó. |
+
+Una acción rechazada también puede finalizar un turno correctamente. Solo si `actionStatus` es igual a `completed` se confirma una escritura completada.
+
+<a id="thread"></a>
+
+## agent.thread()
+
+`agent.thread()` inicia una conversación. Un agente sin modelo solo puede reabrir una conversación guardada.
+
+### async thread.run()
+
+Usa el mismo hilo para las preguntas de seguimiento.
 
 ```ts
 const thread = agent.thread()
-await thread.run('A table for four?')
-await thread.run('How about six?')
+await thread.run('Which times are available for four tonight?')
+const followUp = await thread.run('What about six?')
 ```
 
-Un hilo conserva el historial en memoria por defecto. Con almacenamiento puedes volver a abrirlo mediante `agent.thread({ id })`. Limita el almacenamiento al propietario autenticado y al recurso y reconstruye el contexto en cada solicitud. El [almacenamiento compartido](../../examples/typescript/serverless-nestjs/README.md#continue-on-another-instance) permite a otra instancia reanudar el trabajo desde un punto guardado. Las llamadas al modelo en curso no pueden reanudarse a mitad de ejecución.
+La primera respuesta debería incluir las 19:00 y las 20:00. Para seis solo sirven las 20:00.
+
+### ¿Cuándo se guarda un hilo?
+
+| Llamada | Duración |
+| --- | --- |
+| `agent.run` solo con lecturas | Sin hilo, incluso con almacenamiento. Pasa pares de pregunta y respuesta como `prior` para el historial de la aplicación. |
+| `thread.run` | En memoria por defecto. Configura almacenamiento para reabrir la conversación más tarde. |
+| `agent.run` con acciones disponibles | Se crea un hilo por llamada, incluso para una pregunta. |
+
+Vuelve a abrir el hilo con `agent.thread({ id })`. Limita el almacenamiento al titular autenticado y al recurso. Reconstruye las herramientas autorizadas y el contexto en cada solicitud. No se puede reanudar una llamada al modelo en el punto de interrupción.
 
 ## Aprobación y recuperación
 
-Para una acción pasa la decisión sobre la oferta mostrada a `await thread.resume({ actionId, approved })`. Si se pierde la respuesta usa `await thread.restore()` antes de reintentar. Un [agente sin modelo](drafts.md#draft-a-change-in-an-existing-form) puede proponer una acción por nombre y volver a abrir su hilo por ID.
+Solo los hilos con [acciones](approval.md#define-an-action) admiten estos métodos. Aquí `context` identifica la reserva autorizada.
 
-## handle
+### async thread.resume()
 
-`return agent.handle(request, { context })` atiende una solicitud Fetch. [HTTP](../guides/http.md) usa una sola ruta POST autenticada para chat, aprobación y recuperación.
+Envía la decisión del usuario con el ID de acción de la oferta que vio.
 
-[Referencia de TypeScript](../api/@agent-inside.core.md#createagent) · [Límites de conversación](../../BUILD.md#paging-and-conversation-limits)
+```ts
+const result = await thread.resume({ actionId, approved }, { context })
+```
+
+### async thread.restore()
+
+Si se pierde la respuesta, revisa el último estado guardado antes de volver a intentar el cambio.
+
+```ts
+const result = await thread.restore({ context })
+```
+
+Si el resultado es incierto, [verifica el comprobante original](../guides/recovery.md#verify-the-receipt).
+
+<a id="async-handle"></a>
+
+## async agent.handle()
+
+`return agent.handle(request, { context })` atiende una solicitud Fetch. Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación.
+
+[Referencia de TypeScript](../reference/@agent-inside.core.md#createagent) · [Contexto e historial](../guides/context.md) · [Archivos y respuestas tipadas](inputs.md)

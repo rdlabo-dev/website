@@ -594,6 +594,30 @@ test('project entry pages link to localized onboarding, references, and support'
       );
       for (const link of landing.querySelectorAll('#documentation a')) {
         const href = link.getAttribute('href');
+        if (project.id === 'agent-inside' && href) {
+          const source = project.repositoryUrl + '/blob/' + project.englishDocsRef + '/';
+          if (
+            [
+              'test/booking.ts',
+              'test/booking.py',
+              'examples/typescript/serverless-nestjs/README.md',
+            ].some((file) => href === source + file)
+          )
+            continue;
+          if (
+            href ===
+              '/projects/agent-inside/playground?lang=' +
+                (subPath || 'en') +
+                '&from=getting-started' ||
+            [
+              '/projects/agent-inside/reference/current/python',
+              '/projects/agent-inside/reference/current/typescript',
+            ].includes(href)
+          ) {
+            await access(join('dist/docs/browser', href.split('?')[0], 'index.html'));
+            continue;
+          }
+        }
         assert.ok(href?.startsWith(`/${locale}projects/${project.slug}/docs/`));
         await access(new URL(`../dist/docs/browser${href}/index.html`, import.meta.url));
       }
@@ -689,6 +713,27 @@ test('Local LLM documents Chrome text support in both locales', async () => {
       /Web execution is unsupported|Web実行は非対応/,
     );
     intro.window.close();
+  }
+});
+
+test('Agent Inside lists guides, examples and references in README order in every locale', async () => {
+  for (const { subPath } of PUBLISHED_DOCS_LOCALES) {
+    const base = join('dist/docs/browser', subPath, 'projects/agent-inside');
+    const overview = new JSDOM(await readFile(join(base, 'index.html'), 'utf8'));
+    const index = new JSDOM(await readFile(join(base, 'docs/getting-started/index.html'), 'utf8'));
+    try {
+      const links = (dom: JSDOM, selector: string) =>
+        Array.from(dom.window.document.querySelectorAll(selector), (a) =>
+          a.getAttribute('href')!,
+        ).filter((href) => !href.includes('#'));
+      const toc = links(index, 'article [appHeadingLinks] li a[href]');
+      assert.equal(toc.length, 30, base);
+      assert.deepEqual(links(overview, '#documentation li a[href]').slice(1), toc, base);
+      assert.deepEqual(links(index, '.project-navigation-pages a[href]').slice(2), toc, base);
+    } finally {
+      overview.window.close();
+      index.window.close();
+    }
   }
 });
 

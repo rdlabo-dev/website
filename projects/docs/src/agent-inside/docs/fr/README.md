@@ -1,48 +1,69 @@
 ---
-title: "Agent Inside"
-sourceRevision: 6e5ddff43e0d1c155b948c4ceaff74c3545743d0f909683ae1b7ce1cc30f708d
+title: "Documentation Agent Inside"
+sourceRevision: 4f5e7c4feb6098828d18e4af510b5a8128229cd8a6745a209dd1fba1c78e385f
 ---
-
-Définissez un outil une seule fois. Appelez-le depuis l’application, utilisez-le dans le chat ou exposez-le via MCP. [Essayez le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/).
 
 ## Concepts
 
-[Pourquoi Agent Inside ?](concepts/motivation.md) · [Agent Harness](concepts/agent-loop.md) · [Normes](concepts/standards.md) · [Bancs d’essai](concepts/benchmarks.md)
+- [Motivation](concepts/motivation.md)
+- [Un outil, trois usages](concepts/tools.md)
+- [Agent Harness](concepts/agent-loop.md)
+- [Normes](concepts/standards.md)
+- [Bancs d’essai](concepts/benchmarks.md)
 
-## API
+<a id="shared-guides"></a>
 
-| API | TypeScript | Python |
-| --- | --- | --- |
-| Outil | [`tool`](typescript/README.md) | [`@tool`](python/README.md) |
-| Agent | [`createAgent`](typescript/agent.md) | [`Agent`](python/agent.md) |
-| Serveur MCP | [`createMcpServer`](typescript/mcp.md) | [`create_mcp_server`](python/mcp.md) |
+## Guides communs
 
-## Guides par langage
+- [Contexte et historique](guides/context.md)
+  - [Pagination](guides/context.md#paging)
+  - [Suivi des appels](guides/context.md#observing-calls)
+- <a id="approval-and-recovery"></a>[Approbation](guides/approval.md)
+- [Récupération](guides/recovery.md)
+- <a id="http"></a><a id="http-and-mcp"></a><a id="mcp-and-authorization"></a>[Chat via HTTP](guides/http.md)
+- [Autorisation MCP](guides/authorization.md)
 
-### Modèles et sorties structurées
+<a id="guides-by-language"></a>
+<a id="api"></a>
+<a id="models-and-structured-output"></a>
 
-[TypeScript](typescript/models.md) · [Python](python/models.md)
+<a id="sdk-guides"></a>
 
-### Approbation et reprise
+## TypeScript
 
-[Garanties de l’hôte](concepts/approval.md) · [Reprise](concepts/recovery.md) · [TypeScript](typescript/drafts.md) · [Python](python/drafts.md)
+- [Outil](typescript/README.md)
+- [Agent](typescript/agent.md)
+- [Modèles](typescript/models.md)
+- [Entrées et sorties](typescript/inputs.md)
+- [Approbation](typescript/approval.md)
+- [Serveur MCP](typescript/mcp.md)
 
-### HTTP
+## Python
 
-[Gestionnaires Fetch et ASGI](guides/http.md)
-
-### MCP et autorisation
-
-[Vérification OAuth en TypeScript et en Python](guides/authorization.md)
-
-## Référence de l’API
-
-[TypeScript](api/README.md) · [Python](api/python.md)
+- [Outil](python/README.md)
+- [Agent](python/agent.md)
+- [Modèles](python/models.md)
+- [Entrées et sorties](python/inputs.md)
+- [Approbation](python/approval.md)
+- [Serveur MCP](python/mcp.md)
 
 ## Exemples
 
-[Réservation en TypeScript](../test/booking.ts) · [Réservation en Python](../test/booking.py) · [NestJS et PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
+- [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)
+- [Réservation en TypeScript](../test/booking.ts)
+- [Réservation en Python](../test/booking.py)
+- [NestJS et PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
 
-## Passer à la version 0.3
+<a id="sdk-reference"></a>
 
-[TypeScript](typescript/migration.md) · [Python](python/migration.md)
+## Référence de l’API
+
+- [TypeScript](reference/typescript.md)
+- [Python](reference/python.md)
+
+<a id="upgrade-to-03"></a>
+
+## Mise à niveau vers la version 0.3
+
+- [TypeScript](typescript/migration.md)
+- [Python](python/migration.md)

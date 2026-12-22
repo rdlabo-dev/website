@@ -1,0 +1,36 @@
+---
+title: "Ein Tool, drei Einsatzmöglichkeiten"
+sourceRevision: cc43d89e036327c7aae1da3ae79051b815a5b7fc0d5ca6e2c657d82af52b2125
+---
+
+Ihr Buchungsdienst berücksichtigt bereits Öffnungszeiten, Gruppengröße und vorhandene Reservierungen. Wie können Chat und MCP dieselben Regeln nutzen?
+
+## Vorgang benennen
+
+Ein Tool namens `tables` beschreibt die Abfrage, validiert die Gästezahl und gibt verfügbare Uhrzeiten zurück. Für vier Personen ruft sein Handler in TypeScript `venue.findTables(4)` oder in Python `venue.find_tables(4)` auf. Welche Tische frei sind, entscheidet weiterhin Ihr Dienst.
+
+## Wer übergibt die Argumente?
+
+```mermaid
+flowchart TD
+    UI["App code"] -->|Direct call| T["tables"]
+    Chat["Chat model"] -->|Proposed call| H["Agent harness"]
+    H -->|Reviewed call| T
+    Client["MCP client"] -->|Tool call| S["MCP server"]
+    S --> T
+    T --> V["Reservation service"]
+```
+
+| Aufrufer | Wer liefert `guests`? | Wann erfolgt die Abfrage? |
+| --- | --- | --- |
+| App | Ihr Code übergibt die Gästezahl aus einem Formular. | Wenn Ihr Code `tables` aufruft. |
+| In-App-Chat | Das Modell leitet `4` aus „Ein Tisch für vier?“ ab. | Wenn der [Agent Harness](agent-loop.md) den Aufrufvorschlag akzeptiert. |
+| MCP | Der Client sendet `{"guests": 4}`. | Wenn der Server einen autorisierten Tool-Aufruf erhält. |
+
+## Was bleibt in Ihrer App?
+
+Ändern Sie die Sitzplatzregeln einmal im Dienst. Alle drei Aufrufer erhalten die neue Verfügbarkeit.
+
+Bei einer privaten Buchung identifiziert Ihre App den Aufrufer und stellt einen auf die Buchung beschränkten Dienst bereit. Das Tool steuert die zurückgegebenen Felder. Ihre App bindet weiterhin den MCP-Endpunkt ein und [schützt ihn](../guides/authorization.md).
+
+[Tool-API für TypeScript](../typescript/README.md) · [Tool-API für Python](../python/README.md)

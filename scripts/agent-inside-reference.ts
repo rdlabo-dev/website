@@ -29,11 +29,12 @@ export async function buildAgentInsideReference(
       routes.set(tree + '/' + file, base + '/typescript/' + slug);
     }
   } else {
-    routes.set('api/README.md', base + '/typescript');
-    routes.set('api/python.md', base + '/python');
-    for (const file of await readdir(join(docs, 'api'))) {
+    routes.set('reference/typescript.md', base + '/typescript');
+    routes.set('reference/python.md', base + '/python');
+    for (const file of await readdir(join(docs, 'reference'))) {
       const match = /^@agent-inside\.([a-z.]+)\.md$/.exec(file);
-      if (match) routes.set('api/' + file, base + '/typescript/' + match[1].replaceAll('.', '-'));
+      if (match)
+        routes.set('reference/' + file, base + '/typescript/' + match[1].replaceAll('.', '-'));
     }
   }
   if (new Set(routes.values()).size !== routes.size) throw Error('Duplicate SDK reference route');
@@ -75,7 +76,8 @@ export async function buildAgentInsideReference(
     const directory = join(destination, route);
     await mkdir(directory, { recursive: true });
     const title = doc.querySelector('h1')!.innerHTML;
-    const sdk = file.startsWith('python/') || file === 'api/python.md' ? 'python' : 'typescript';
+    const sdk =
+      file.startsWith('python/') || file === 'reference/python.md' ? 'python' : 'typescript';
     await writeFile(
       join(directory, 'index.html'),
       `<!doctype html>

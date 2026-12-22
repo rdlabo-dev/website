@@ -55,6 +55,14 @@ function extractMarkedRegions(
       current = undefined;
       continue;
     }
+    // Collapse extra blank lines in prose only. Fenced code must retain its whitespace.
+    if (
+      name === 'rdlabo-docs-omit' &&
+      current === undefined &&
+      line === '\n' &&
+      output.endsWith('\n\n')
+    )
+      continue;
     append();
   }
 
@@ -70,7 +78,6 @@ function extractMarkedRegions(
 export function stripRdlaboDocsOmit(markdown: string): string {
   return extractMarkedRegions(markdown, 'rdlabo-docs-omit')
     .markdown.replace(/^\s+/, '')
-    .replace(/\n{3,}/g, '\n\n')
     .replace(/\s+$/, '\n');
 }
 

@@ -78,6 +78,11 @@ export interface DocsPage extends DocsPageSummary {
   editUrl: string;
 }
 
+interface ResourceSection {
+  name: string;
+  links: readonly { path: string; navTitle: string }[];
+}
+
 export interface ProjectSummary {
   id: string;
   slug: string;
@@ -87,6 +92,7 @@ export interface ProjectSummary {
   repositoryBrowseUrl?: string;
   demoUrl?: string;
   releaseNotesUrl?: string;
+  resourceSections?: readonly ResourceSection[];
   entryGuideSlugs?: readonly string[];
   hostedUrl?: string;
   category: ProjectCategory;
@@ -164,12 +170,19 @@ export async function loadProject(id: string, locale = 'en'): Promise<ProjectDoc
   return loaded;
 }
 
-export function sectionsFor(project: Pick<ProjectSummary, 'pages'>): {
-  name: string;
-  pages: readonly DocsPageSummary[];
-}[] {
-  return [...new Set(project.pages.map((page) => page.section))].map((name) => ({
-    name,
-    pages: project.pages.filter((page) => page.section === name),
-  }));
+export function sectionsFor(project: Pick<ProjectSummary, 'pages' | 'resourceSections'>) {
+  const sections: {
+    name: string;
+    pages: readonly DocsPageSummary[];
+    links?: ResourceSection['links'];
+  }[] = [];
+  for (const name of new Set(project.pages.map((page) => page.section))) {
+    const pages = project.pages.filter((page) => page.section === name);
+    if (pages[0]?.slug === 'typescript-migration') {
+      for (const section of project.resourceSections ?? [])
+        sections.push({ ...section, pages: [] });
+    }
+    sections.push({ name, pages });
+  }
+  return sections;
 }

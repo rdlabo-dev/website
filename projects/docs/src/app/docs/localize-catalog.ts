@@ -4,6 +4,7 @@ interface CatalogTranslation {
   shortName: string;
   description: string;
   hostedUrl?: string;
+  resourceSections?: ProjectSummary['resourceSections'];
   pages: Record<string, { title: string; navTitle?: string; section: string }>;
 }
 

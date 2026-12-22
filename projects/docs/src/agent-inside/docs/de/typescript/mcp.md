@@ -1,35 +1,106 @@
 ---
 title: "MCP-Server · TypeScript"
-sourceRevision: 5ec25a7eb88813edd5d00c3db0ed2ff90c6844216eb37503e9bfb2fa37d776cc
+sourceRevision: 4cbd8687b6a123b55af767aec8d0f0fe19b3c14d45ab76a8ad6debd4272a7939
 ---
 
-Stellen Sie einem MCP-Client [aktivierte Tools](README.md#context-and-permissions) bereit. Der Client führt seine eigene Schleife aus. Der Server benötigt kein Modell.
+Starten Sie einen lokalen Server mit einer öffentlichen Abfrage. Der MCP-Client führt seine eigene Schleife aus, sodass Sie weder ein Modell noch einen API-Schlüssel benötigen.
 
-`npm install @agent-inside/mcp@0.3.0`
+```sh
+npm install @agent-inside/core@0.3.0 @agent-inside/mcp@0.3.0 zod@^4.5.4 @hono/node-server@2
+```
 
 ## createMcpServer
 
-Binden Sie für das öffentliche Tool `tables` Ihrer App `server.handle` als Fetch-Handler ein.
+Speichern Sie den Code als `server.mjs` (Node.js 24). MCP erfordert eine ausdrückliche Einstellung für `enabled`.
 
-```ts
+```js
+import { tool } from '@agent-inside/core'
 import { createMcpServer } from '@agent-inside/mcp'
+import { serve } from '@hono/node-server'
+import { z } from 'zod'
+
+const tables = tool({
+  enabled: true,
+  description: 'Find tables tonight',
+  inputSchema: z.object({ guests: z.int().positive() }),
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
+})
 
 const server = createMcpServer({ name: 'restaurant', version: '1', tools: { tables } })
+serve({
+  hostname: '127.0.0.1', port: 8000,
+  fetch: request => new URL(request.url).pathname === '/mcp'
+    ? server.handle(request) : new Response(null, { status: 404 }),
+})
 ```
 
-[Authentifizieren Sie Anfragen](../guides/authorization.md) und übergeben Sie für private Tools aktuellen Kontext mit `server.handle(request, { context })`.
+```sh
+node server.mjs
+```
+
+### Was der Client sieht
+
+Rufen Sie in einem anderen Terminal `tables` für sechs Gäste auf. Das einzige erwartete Ergebnis ist `20:00`.
+
+```sh
+curl -sS http://127.0.0.1:8000/mcp \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tables","arguments":{"guests":6}}}'
+```
+
+Verbinden Sie sich in einem Streamable HTTP-Client mit `http://127.0.0.1:8000/mcp` und listen Sie die Tools auf. MCP 2026-07-28 gibt für diesen Aufruf `["20:00"]` als strukturierten Inhalt zurück. Ältere Clients und die obige Anfrage erhalten `{"result":["20:00"]}`.
+
+### async server.handle()
+
+Ersetzen Sie in einer vorhandenen Hono-App `serve(...)` durch `app.all('/mcp', c => server.handle(c.req.raw))`.
+
+## Berechtigungen für mehrere Aufrufer gemeinsam nutzen
+
+Verwenden Sie in Ihrer TypeScript-App `tool`, `z` und `createMcpServer` von oben weiter. Der Chataufruf verwendet Ihr konfiguriertes Modell und kann Kosten verursachen. Der Gast im Beispiel kann die Buchung für 19:00 Uhr einsehen. Ermitteln Sie in Ihrer App den Gast anhand der [authentifizierten Anfrage](../guides/authorization.md) und prüfen Sie die Berechtigung im Dienst erneut.
+
+```ts
+import { createAgent } from '@agent-inside/core'
+
+type Guest = { canView: boolean; time: string }
+const booking = tool({
+  enabled: (guest: Guest) => guest.canView,
+  description: 'Read my booking time',
+  inputSchema: z.object({}),
+  outputSchema: z.string(),
+  execute: (_, { context }) => context.time,
+})
+
+const tools = { booking }
+const guest = { canView: true, time: '19:00' }
+const time = await booking({}, { context: guest })
+
+const agent = createAgent({ model, tools })
+const reply = await agent.run('When is my booking?', { context: guest })
+
+const privateServer = createMcpServer({ name: 'venue', version: '1', tools })
+function handle(request: Request, guest: Guest) {
+  return privateServer.handle(request, { context: guest })
+}
+```
+
+Übergeben Sie bei jeder MCP-Anfrage den aktuellen Gast an `handle`.
+
+Wird der Zugriff verweigert, schlägt der direkte Aufruf fehl und das Tool bleibt in Chat und MCP verborgen.
 
 ## Tools zu einem vorhandenen Server hinzufügen
 
-Registrieren Sie die Tools vor dem Verbinden eines Transports. Der Host übernimmt Authentifizierung, Ratenbegrenzung, Herkunftsprüfung sowie Ressourcen und Prompts.
+Registrieren Sie die Tools vor dem Verbinden der Transportschicht. Der Host übernimmt Authentifizierung, Ratenbegrenzung, Herkunftsprüfung, Ressourcen und Prompts.
 
-Rufen Sie `server.register(existingMcpServer, { context })` am von `createMcpServer` zurückgegebenen Adapter auf. Verwenden Sie pro autorisiertem Bereich einen SDK-Server. Sichtbare Tools werden bei der Registrierung ausgewählt und der Zugriff bei Verwendung erneut geprüft. Erstellen Sie den Server bei Bereichsänderungen neu. Vermeiden Sie Namenskonflikte mit nativen Tools.
+```ts
+server.register(existingMcpServer)
+```
 
-Siehe [Registrierungstests](../../test/mcp-read.mjs).
+Übergeben Sie für private Tools `{ context }` als zweites Argument und verwenden Sie einen SDK-Server pro autorisiertem Bereich. Bei der Registrierung werden die sichtbaren Tools ausgewählt. Jeder Aufruf prüft den Zugriff erneut. Erstellen Sie den Server bei Änderungen des Bereichs neu. Wählen Sie andere Namen als die der nativen Tools des Hosts.
 
 ## Änderung im Host freigeben
 
-Zeichnen Sie die Thread-ID auf, bevor Sie den Benutzer fragen. Teilen Sie [Buchungstools](drafts.md#from-a-question-to-a-confirmed-change), Speicher und Version mit dem Agenten, der Änderungen wiederherstellt.
+Verwenden Sie für MCP und Wiederherstellung dieselben [Buchungstools](approval.md#define-an-action), denselben Speicher und dieselbe Version. Lassen Sie die Bestätigungsansicht die Thread-ID speichern, bevor sie auf den authentifizierten Nutzer wartet.
 
 ```ts
 const tools = bookingTools
@@ -42,6 +113,17 @@ const server = createMcpServer({
 })
 ```
 
-Vermeiden Sie nach einem Verbindungsabbruch einen zweiten Tool-Aufruf. Rufen Sie zur Wiederherstellung `await createAgent({ tools, storage, version }).thread({ id: threadId }).restore({ context })` mit demselben autorisierten Eigentümer auf.
+### Eine verlorene Antwort wiederherstellen
 
-[Freigabe und Wiederherstellung im Host](../concepts/approval.md#mcp) · [TypeScript-Referenz](../api/@agent-inside.mcp.md#createmcpserver)
+Wiederholen Sie `tools/call` nach einem Verbindungsabbruch nicht. Öffnen Sie den gespeicherten Thread erneut mit derselben Konfiguration und dem aktuellen Kontext des Eigentümers.
+
+```ts
+import { createAgent } from '@agent-inside/core'
+
+const actions = createAgent({ tools, storage, version })
+const result = await actions.thread({ id: threadId }).restore({ context })
+```
+
+Steht die Entscheidung noch aus, zeigen Sie das Angebot erneut an. Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Vorgang](../guides/recovery.md#restore-the-operation).
+
+[TypeScript-Referenz](../reference/@agent-inside.mcp.md#createmcpserver) · [Registrierungstests](../../test/mcp-read.mjs)

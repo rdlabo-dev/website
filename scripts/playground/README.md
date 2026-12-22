@@ -1,7 +1,7 @@
 # Agent Inside Playground
 
-The site verifies the published core and MCP SDK versions against the Playground commit in
-`scripts/project-manifest.ts`. The weekly **Check Agent Inside updates** workflow
+The site verifies the published core and MCP SDK versions against the release commit in
+`scripts/build-agent-inside-playground.ts`. The weekly **Check Agent Inside updates** workflow
 only reads GitHub metadata. Review the comparison before changing the pin.
 
 ## Updating the integration
@@ -9,7 +9,7 @@ only reads GitHub metadata. Review the comparison before changing the pin.
 1. Compare the upstream SDK, Playground and guide changes. Review new or changed
    npm scripts before running the build. Update the guide translations and UI
    dictionaries together.
-2. Update the pinned commit in the manifest and all six Getting Started guides.
+2. Update the guide and reference commit in the manifest. Update the Playground pin with the matching release binaries.
    Check the translated commands and refresh their reviewed source revisions.
 3. Run `npm run build:docs` then `npm run playground:check`. The browser check
    uses local Chrome by default. Set `PLAYGROUND_CHROME` to an alternative
@@ -23,7 +23,7 @@ demo. Unknown topics use Restaurant.
 
 | Guide topic | Demo | View |
 | --- | --- | --- |
-| tools | Inventory | Chat |
+| agent | Inventory | Chat |
 | mcp | Shared | MCP |
 | drafts, approval, recovery, agent-loop | Walkthrough | Chat |
 | Other topics and examples | Restaurant | Chat |
@@ -44,3 +44,6 @@ The 0.3 release removed the old TypeDoc and Python indexes. Existing URLs under
 `/projects/agent-inside/reference/` serve a noindex 0.2 archive with links to the
 current guides and migration instructions. The build checks archived fragments
 and stages the published runtime for Python as well as TypeScript.
+
+The current development API is generated upstream and served under
+`/projects/agent-inside/reference/current/`. It follows the reviewed guide commit.

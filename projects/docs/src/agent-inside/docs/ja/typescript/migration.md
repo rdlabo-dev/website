@@ -1,6 +1,6 @@
 ---
 title: "0.2 から 0.3 へのアップグレード"
-sourceRevision: 669dc9e673472746b9ff4c0e691ddd6ae9d04fbe238ced21c4d1f6330d43231c
+sourceRevision: e3381358381b7bff677d51ba29f2d77cf8086a01538b33931ce351d116588e07
 ---
 
 0.2 から移行する前に、[保留中の書き込みを解決し、安全にストレージを切り替えてください](../concepts/recovery.md#switch-traffic-safely)。
@@ -9,7 +9,7 @@ sourceRevision: 669dc9e673472746b9ff4c0e691ddd6ae9d04fbe238ced21c4d1f6330d43231c
 
 [コア SDK](README.md) と利用中の [MCP または認証パッケージ](mcp.md)を一緒にアップグレードします。公開された SDK には Rust ランタイムが含まれます。
 
-読み取りから `kind: ToolKind.Read` を削除します。公開結果には `outputSchema` を指定します。`agent.startThread()` を `agent.thread()` に置き換えます。アクションの引数と必要なストレージを検査できるよう、ツールマップの型は TypeScript に推論させます。NestJS では既存の認証済みルートに [HTTP ハンドラー](../../BUILD.md#app-http-endpoint)をマウントします。
+読み取りから `kind: ToolKind.Read` を削除します。公開結果には `outputSchema` を指定します。`agent.startThread()` を `agent.thread()` に置き換えます。アクションの引数と必要なストレージを検査できるよう、ツールマップの型は TypeScript に推論させます。NestJS では既存の認証済みルートに [HTTP ハンドラー](../guides/http.md)をマウントします。
 
 MCP 用に `enabled` を明示的に設定します。業務サービスで権限を再確認してください。発行者を変更する前に、古いトークンエンドポイントを廃止し、不要な認可とトークンを失効させます。新しいリソースには改めて認可を求めてください。
 

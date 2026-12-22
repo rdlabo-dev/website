@@ -1,20 +1,23 @@
 ---
-title: "Modell anbinden"
-sourceRevision: 72fe4a0b1e59c289ee66d239644a9f69d9ab8449c3a27597c93b1d8435b67cc0
+title: "Modelle und strukturierte Ausgabe"
+sourceRevision: f62d173662f042898ea5241aa27ccb73aead8806e5923651f9b33535c44f6067
 ---
 
-Beginnen Sie mit einem Modell. Standardmäßig prüft es auch vorgeschlagene Aufrufe. Wählen Sie für Tools ein Modell mit Funktionsaufrufen. Die Beispiele verwenden `OPENAI_API_KEY` aus Ihrer Serverumgebung und senden eine kostenpflichtige Anfrage. Unter [Einstieg](README.md#ask-in-chat) finden Sie Installation und eine Abfrage für Ihren Agenten.
+Standardmäßig prüft das Modell auch vorgeschlagene Aufrufe. Wählen Sie für Tools ein Modell mit Funktionsaufrufen. Dieses Beispiel verwendet `OPENAI_API_KEY` auf dem Server. Beim Aufruf von `run` fallen Modellkosten an.
+
+`npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4`
 
 ```ts
 import { openai } from '@ai-sdk/openai'
 import { createAgent } from '@agent-inside/core'
 
-const agent = createAgent({ model: openai('gpt-4.1') })
+const model = openai('gpt-4.1')
+const agent = createAgent({ model })
 const reply = await agent.run('Translate "dinner" into Japanese.')
 if (reply.finishReason === 'completed') console.log(reply.text)
 ```
 
-Die folgenden Ausschnitte ersetzen die obige Frage. Sie können `thread.run` mit denselben Optionen verwenden.
+Durchläufe von [Agenten](agent.md) und Threads akzeptieren dieselben Optionen.
 
 ## Bild senden
 
@@ -27,6 +30,8 @@ await agent.run('How many seats are in this photo?', {
 ```
 
 ## Typisierte Antwort anfordern
+
+Installieren Sie für dieses Beispiel Zod mit `npm install zod@^4.5.4`.
 
 Verwenden Sie `output` für die endgültige Modellantwort. Das Ergebnisschema des Tools beschreibt Dienstdaten. Für breite Kompatibilität verwenden Sie ein Objekt mit Pflichtfeldern ohne zusätzliche Eigenschaften.
 
@@ -84,10 +89,10 @@ await agent.run('How many seats?', { context, ephemeral: { venue: 'West' } })
 | Ziel | Übergabe |
 | --- | --- |
 | Dem Modell vertrauenswürdige Regeln vorgeben | `instructions`, etwa `"Quote in JPY"` |
-| Daten für diese Anfrage teilen | `ephemeral`, etwa das obige Restaurant |
+| Daten für diese Anfrage teilen | `ephemeral`, etwa das aktuelle Restaurant |
 | Eigenes Gespräch an `agent.run()` übergeben | `prior`, geordnete Paare wie `[["Dinner?", "How many guests?"]]` |
 
-Diese drei Eingaben dürfen serialisiert zusammen maximal 16 KiB umfassen. Generierung und Prüfung sehen sie. Der Speicher kopiert die Felder nicht in den Verlauf, doch Antworten und Vorschläge können sie wiederholen. Threads und HTTP verwenden ihren eigenen Verlauf. Setzen Sie `instructions` und `ephemeral` beim serverseitigen Aufruf von `handle`. Der Client kann sie nicht im Anfragekörper setzen.
+Die serialisierten Vorgaben einschließlich `instructions` dürfen 64 KiB nicht überschreiten. Für Bildschirmdaten und bisherigen Gesprächsverlauf gilt zusammen eine Grenze von 16 KiB. Die gesamte Modellanfrage samt Tool-Definitionen darf vor dem Hinzufügen von Anhängen ebenfalls höchstens 64 KiB umfassen. Generierung und Prüfung sehen diese Daten. Der Speicher kopiert die Felder nicht in den Verlauf, doch Antworten und Vorschläge können sie wiederholen. Threads und HTTP verwenden ihren eigenen Verlauf. Setzen Sie `instructions` und `ephemeral` beim serverseitigen Aufruf von `handle`. Der Client kann sie nicht im Anfragekörper setzen.
 
 ## Separaten Prüfer wählen
 

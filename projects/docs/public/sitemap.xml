@@ -127,27 +127,27 @@
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/tools</loc>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/motivation</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/tools</loc>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/motivation</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/tools</loc>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/motivation</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/tools</loc>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/motivation</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/tools</loc>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/motivation</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
-    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/tools</loc>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/motivation</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
@@ -172,6 +172,102 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/agent-loop</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/standards</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/standards</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/standards</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/standards</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/standards</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/standards</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/benchmarks</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/benchmarks</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/benchmarks</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/benchmarks</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/benchmarks</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/benchmarks</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/http</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/http</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/http</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/http</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/http</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/http</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/authorization</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/authorization</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/authorization</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/authorization</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/authorization</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/authorization</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
@@ -220,6 +316,30 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/recovery</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-agent</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>
@@ -316,6 +436,30 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-migration</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-agent</loc>
+    <lastmod>2026-12-22</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-agent</loc>
     <lastmod>2026-12-22</lastmod>
   </url>
   <url>

@@ -1,20 +1,23 @@
 ---
-title: "Conectar un modelo"
-sourceRevision: 72fe4a0b1e59c289ee66d239644a9f69d9ab8449c3a27597c93b1d8435b67cc0
+title: "Modelos y salida estructurada"
+sourceRevision: f62d173662f042898ea5241aa27ccb73aead8806e5923651f9b33535c44f6067
 ---
 
-Empieza con un modelo. Por defecto también revisa las llamadas propuestas. Para usar herramientas elige un modelo que admita llamadas a funciones. Los ejemplos usan `OPENAI_API_KEY` del entorno del servidor y realizan una solicitud de pago. Consulta [Primeros pasos](README.md#ask-in-chat) para instalar y añadir una consulta al agente.
+Por defecto el modelo también revisa las llamadas propuestas. Para usar herramientas elige un modelo que admita llamadas a funciones. Este ejemplo usa `OPENAI_API_KEY` en el servidor. Llamar a `run` genera costes de uso del modelo.
+
+`npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4`
 
 ```ts
 import { openai } from '@ai-sdk/openai'
 import { createAgent } from '@agent-inside/core'
 
-const agent = createAgent({ model: openai('gpt-4.1') })
+const model = openai('gpt-4.1')
+const agent = createAgent({ model })
 const reply = await agent.run('Translate "dinner" into Japanese.')
 if (reply.finishReason === 'completed') console.log(reply.text)
 ```
 
-Los siguientes fragmentos sustituyen la pregunta anterior. Puedes usar `thread.run` con las mismas opciones.
+Las ejecuciones de [agentes](agent.md) e hilos admiten las mismas opciones.
 
 ## Enviar una imagen
 
@@ -27,6 +30,8 @@ await agent.run('How many seats are in this photo?', {
 ```
 
 ## Solicitar una respuesta tipada
+
+Instala Zod para este ejemplo con `npm install zod@^4.5.4`.
 
 Usa `output` para la respuesta final del modelo. El esquema de resultado de la herramienta describe datos del servicio. Para una compatibilidad amplia usa un objeto con campos obligatorios y sin propiedades adicionales.
 
@@ -84,10 +89,10 @@ await agent.run('How many seats?', { context, ephemeral: { venue: 'West' } })
 | Objetivo | Qué proporcionar |
 | --- | --- |
 | Dar reglas fiables al modelo | `instructions`, por ejemplo `"Quote in JPY"` |
-| Compartir datos de esta solicitud | `ephemeral`, como el restaurante anterior |
+| Compartir datos de esta solicitud | `ephemeral`, como el restaurante actual |
 | Aportar una conversación propia a `agent.run()` | `prior`, pares ordenados como `[["Dinner?", "How many guests?"]]` |
 
-Las tres entradas comparten un límite de 16 KiB serializadas. Tanto la generación como la revisión pueden verlas. El almacén no copia los campos al historial, pero respuestas y propuestas pueden repetirlos. Los hilos y HTTP usan su propio historial. Define `instructions` y `ephemeral` en la llamada del servidor a `handle`. El cuerpo enviado por el cliente no puede definirlos.
+Las indicaciones serializadas, incluido `instructions`, no deben superar los 64 KiB. Los datos de pantalla y la conversación previa tienen un límite conjunto de 16 KiB. La solicitud completa al modelo, incluidas las definiciones de herramientas, tampoco puede superar los 64 KiB antes de añadir adjuntos. Tanto la generación como la revisión pueden ver estos datos. El almacén no copia los campos al historial, pero las respuestas y propuestas pueden repetirlos. Los hilos y HTTP usan su propio historial. Define `instructions` y `ephemeral` en la llamada del servidor a `handle`. El cuerpo enviado por el cliente no puede definirlos.
 
 ## Elegir un revisor independiente
 

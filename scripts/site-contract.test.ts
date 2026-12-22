@@ -1211,7 +1211,7 @@ test('keeps documentation redirects permanent and legacy Stripe hosting isolated
   const slugs = new Set(
     projectDefinitions.find((p) => p.id === 'agent-inside')!.pages.map((p) => p.slug),
   );
-  assert.equal(legacyGuides.length, 32 * PUBLISHED_DOCS_LOCALES.length);
+  assert.equal(legacyGuides.length, 33 * PUBLISHED_DOCS_LOCALES.length);
   for (const { source, destination } of legacyGuides) {
     const prefix = source.slice(0, source.lastIndexOf('/') + 1);
     assert.ok(destination.startsWith('https://docs.rdlabo.dev' + prefix));
@@ -1460,9 +1460,15 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     project.pages.map((p) => p.file).sort(),
     [
       'README.md',
-      ...['tools', 'agent-loop', 'approval', 'recovery'].map((name) => 'concepts/' + name + '.md'),
+      'guides/authorization.md',
+      'guides/http.md',
+      ...['motivation', 'standards', 'benchmarks', 'agent-loop', 'approval', 'recovery'].map(
+        (name) => 'concepts/' + name + '.md',
+      ),
       ...['typescript', 'python'].flatMap((sdk) =>
-        ['README', 'drafts', 'models', 'mcp', 'migration'].map((name) => sdk + '/' + name + '.md'),
+        ['README', 'agent', 'drafts', 'models', 'mcp', 'migration'].map(
+          (name) => sdk + '/' + name + '.md',
+        ),
       ),
     ].sort(),
   );
@@ -1486,7 +1492,10 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
           continue;
         }
         if (url.pathname.startsWith('/projects/agent-inside/reference/')) {
-          assert.ok(Object.values(project.sourceLinkAliases ?? {}).includes(url.pathname), href);
+          assert.ok(
+            Object.values(project.sourceLinkAliases ?? {}).includes(url.pathname + url.hash),
+            href,
+          );
           continue;
         }
         if (url.pathname === '/projects/agent-inside/playground') {

@@ -709,7 +709,7 @@ test('Agent Inside serves one static playground and preserves the source SDK and
     const base = 'dist/docs/browser/' + (subPath ? subPath + '/' : '') + 'projects/agent-inside';
     for (const [route, selector] of [
       ['', '.project-actions a'],
-      ['/docs/tools', 'article a[href*="/playground?"]'],
+      ['/docs/typescript-agent', 'article a[href*="/playground?"]'],
       ['/docs/python-mcp', 'article a[href*="/playground?"]'],
       ['/docs/typescript', 'article a[href*="/playground?"]'],
       ['/docs/typescript-drafts', 'article a[href*="/playground?"]'],
@@ -723,7 +723,7 @@ test('Agent Inside serves one static playground and preserves the source SDK and
       assert.equal(url.searchParams.get('from'), route.split('/').pop() || 'getting-started');
       assert.equal(url.searchParams.get('sdk'), route.includes('python') ? 'py' : null);
       const demos: Record<string, string> = {
-        '/docs/tools': 'inventory',
+        '/docs/typescript-agent': 'inventory',
         '/docs/python-mcp': 'shared',
         '/docs/typescript-drafts': 'walkthrough',
       };
@@ -753,6 +753,31 @@ test('Agent Inside keeps archived API links usable and identifies the migration 
     reference.window.close();
     for (const { subPath } of PUBLISHED_DOCS_LOCALES) {
       await access(join(root, subPath, project, 'docs', sdk + '-migration', 'index.html'));
+    }
+  }
+});
+
+test('Agent Inside guides link to current SDK references and existing fragment IDs in every locale', async () => {
+  const root = 'dist/docs/browser';
+  const base = '/projects/agent-inside';
+  for (const { subPath } of PUBLISHED_DOCS_LOCALES) {
+    for (const [slug, target] of [
+      ['getting-started', 'typescript'],
+      ['getting-started', 'python'],
+      ['typescript', 'typescript/core#tool'],
+      ['typescript-agent', 'typescript/core#createagent'],
+      ['typescript-mcp', 'typescript/mcp#createmcpserver'],
+      ['python', 'python#tool'],
+      ['python-agent', 'python#agent'],
+      ['python-mcp', 'python#create_mcp_server'],
+    ]) {
+      const href = base + '/reference/current/' + target;
+      const file = join(root, subPath, base, 'docs', slug, 'index.html');
+      const html = await readFile(file, 'utf8');
+      assert.ok(html.includes('href="' + href + '"'), file + ' -> ' + href);
+      const [path, id] = href.split('#');
+      const reference = await readFile(join(root, path, 'index.html'), 'utf8');
+      if (id) assert.ok(reference.includes('id="' + id + '"'), href);
     }
   }
 });

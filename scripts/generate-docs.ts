@@ -717,6 +717,21 @@ async function generateProject(
     ) {
       normalizeImportedReadmeHeadings(htmlDocument);
     }
+    if (project.id === 'agent-inside') {
+      const notice = htmlDocument.createElement('p');
+      notice.textContent = localize(
+        {
+          en: 'This guide follows the development branch. Some features may differ from the released SDK used by the Playground.',
+          ja: 'このガイドは開発版に基づいています。一部の機能は Playground で使用するリリース版 SDK と異なる場合があります。',
+          fr: 'Ce guide suit la branche de développement. Certaines fonctionnalités peuvent différer de celles du SDK publié utilisé dans le Playground.',
+          de: 'Dieser Leitfaden beschreibt den Entwicklungsstand. Einige Funktionen können von der veröffentlichten SDK-Version im Playground abweichen.',
+          es: 'Esta guía sigue la rama de desarrollo. Algunas funciones pueden diferir de las de la versión publicada del SDK que utiliza el Playground.',
+          zh: '本指南基于开发分支，部分功能可能与 Playground 使用的正式版 SDK 不同。',
+        },
+        locale,
+      );
+      htmlDocument.body.prepend(notice);
+    }
     addHeadingAliases(
       htmlDocument,
       locale === 'en' && page.headingAliases

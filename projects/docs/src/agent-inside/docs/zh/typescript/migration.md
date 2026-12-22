@@ -1,6 +1,6 @@
 ---
 title: "从 0.2 升级到 0.3"
-sourceRevision: 669dc9e673472746b9ff4c0e691ddd6ae9d04fbe238ced21c4d1f6330d43231c
+sourceRevision: e3381358381b7bff677d51ba29f2d77cf8086a01538b33931ce351d116588e07
 ---
 
 从 0.2 升级前，请先[处理待完成的写入并安全切换存储](../concepts/recovery.md#switch-traffic-safely)。
@@ -9,7 +9,7 @@ sourceRevision: 669dc9e673472746b9ff4c0e691ddd6ae9d04fbe238ced21c4d1f6330d43231c
 
 同时升级[核心 SDK](README.md) 和所有用到的 [MCP 或身份验证包](mcp.md)。已发布的 SDK 包含 Rust 运行时。
 
-从读取工具中移除 `kind: ToolKind.Read`。为公开结果提供 `outputSchema`。用 `agent.thread()` 替换 `agent.startThread()`。让 TypeScript 推断工具映射的类型，以便检查操作参数和所需的存储。使用 NestJS 时，请将 [HTTP 处理程序](../../BUILD.md#app-http-endpoint)挂载到现有的已认证路由中。
+从读取工具中移除 `kind: ToolKind.Read`。为公开结果提供 `outputSchema`。用 `agent.thread()` 替换 `agent.startThread()`。让 TypeScript 推断工具映射的类型，以便检查操作参数和所需的存储。使用 NestJS 时，请将 [HTTP 处理程序](../guides/http.md)挂载到现有的已认证路由中。
 
 为 MCP 显式设置 `enabled`。在业务服务中重新核对权限。切换签发方前，请停用旧令牌端点，撤销过时的授权和令牌。新资源必须重新授权。
 

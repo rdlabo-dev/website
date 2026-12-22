@@ -1,9 +1,11 @@
 ---
-title: "Conectar un modelo"
-sourceRevision: e3abd15dfa5835c130b61f0a5814310a2c60a6df904a7294f0612e28223d243f
+title: "Modelos y salida estructurada"
+sourceRevision: 389830caf3dd45e5fc608fc88312c5e487d3ea7bdad7d540a96313fd289e5a53
 ---
 
-Empieza con un modelo. Por defecto también revisa las llamadas propuestas. Para usar herramientas elige un modelo que admita llamadas a funciones. Los ejemplos usan `OPENAI_API_KEY` del entorno del servidor y realizan una solicitud de pago. Consulta [Primeros pasos](README.md#ask-in-chat) para instalar y añadir una consulta al agente.
+Por defecto el modelo también revisa las llamadas propuestas. Para usar herramientas elige un modelo que admita llamadas a funciones. Este ejemplo usa `OPENAI_API_KEY` en el servidor. Llamar a `run` genera costes de uso del modelo.
+
+`python -m pip install agent-inside==0.3.0 openai`
 
 ```python
 import asyncio
@@ -14,7 +16,8 @@ from agent_inside.providers import create_openai
 async def main():
     async with AsyncOpenAI() as client:
         openai = create_openai(client)
-        agent = Agent(openai("gpt-4.1"))
+        model = openai("gpt-4.1")
+        agent = Agent(model)
         reply = await agent.run('Translate "dinner" into Japanese.')
         if reply.finish_reason == "completed":
             print(reply.text)
@@ -22,7 +25,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Los fragmentos siguientes sustituyen la pregunta anterior. Mantén las llamadas en el bloque asíncrono del cliente. Puedes usar `thread.run` con las mismas opciones.
+Las ejecuciones de [agentes](agent.md) e hilos admiten las mismas opciones. Usa un controlador asíncrono con el cliente abierto.
 
 ## Enviar una imagen
 
@@ -93,10 +96,10 @@ await agent.run("How many seats?", context=context, ephemeral={"venue": "West"})
 | Objetivo | Qué proporcionar |
 | --- | --- |
 | Dar reglas fiables al modelo | `instructions`, por ejemplo `"Quote in JPY"` |
-| Compartir datos de esta solicitud | `ephemeral`, como el restaurante anterior |
+| Compartir datos de esta solicitud | `ephemeral`, como el restaurante actual |
 | Aportar una conversación propia a `agent.run()` | `prior`, pares ordenados como `[["Dinner?", "How many guests?"]]` |
 
-Las tres entradas comparten un límite de 16 KiB serializadas. Tanto la generación como la revisión pueden verlas. El almacén no copia los campos al historial, pero respuestas y propuestas pueden repetirlos. Los hilos y HTTP usan su propio historial. Define `instructions` y `ephemeral` en la llamada del servidor a `handle`. El cuerpo enviado por el cliente no puede definirlos.
+Las indicaciones serializadas, incluido `instructions`, no deben superar los 64 KiB. Los datos de pantalla y la conversación previa tienen un límite conjunto de 16 KiB. La solicitud completa al modelo, incluidas las definiciones de herramientas, tampoco puede superar los 64 KiB antes de añadir adjuntos. Tanto la generación como la revisión pueden ver estos datos. El almacén no copia los campos al historial, pero las respuestas y propuestas pueden repetirlos. Los hilos y HTTP usan su propio historial. Define `instructions` y `ephemeral` en la llamada del servidor a `handle`. El cuerpo enviado por el cliente no puede definirlos.
 
 ## Elegir un revisor independiente
 

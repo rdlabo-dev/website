@@ -1,6 +1,6 @@
 ---
 title: "Von 0.2 auf 0.3 aktualisieren"
-sourceRevision: 669dc9e673472746b9ff4c0e691ddd6ae9d04fbe238ced21c4d1f6330d43231c
+sourceRevision: e3381358381b7bff677d51ba29f2d77cf8086a01538b33931ce351d116588e07
 ---
 
 [Schließen Sie offene Schreibvorgänge ab und stellen Sie den Speicher sicher um](../concepts/recovery.md#switch-traffic-safely), bevor Sie Version 0.2 verlassen.
@@ -9,7 +9,7 @@ sourceRevision: 669dc9e673472746b9ff4c0e691ddd6ae9d04fbe238ced21c4d1f6330d43231c
 
 Aktualisieren Sie das [Core-SDK](README.md) und alle [MCP- oder Auth-Pakete](mcp.md) gemeinsam. Die veröffentlichten SDKs enthalten die Rust-Laufzeit.
 
-Entfernen Sie `kind: ToolKind.Read` aus Lesefunktionen. Geben Sie `outputSchema` für das öffentliche Ergebnis an. Ersetzen Sie `agent.startThread()` durch `agent.thread()`. Lassen Sie TypeScript die Tool-Zuordnung ableiten, damit es Aktionsargumente und erforderlichen Speicher prüfen kann. Binden Sie bei NestJS den [HTTP-Handler](../../BUILD.md#app-http-endpoint) in Ihre vorhandene authentifizierte Route ein.
+Entfernen Sie `kind: ToolKind.Read` aus Lesefunktionen. Geben Sie `outputSchema` für das öffentliche Ergebnis an. Ersetzen Sie `agent.startThread()` durch `agent.thread()`. Lassen Sie TypeScript die Tool-Zuordnung ableiten, damit es Aktionsargumente und erforderlichen Speicher prüfen kann. Binden Sie bei NestJS den [HTTP-Handler](../guides/http.md) in Ihre vorhandene authentifizierte Route ein.
 
 Setzen Sie `enabled` explizit für MCP. Prüfen Sie Rechte im Geschäftsdienst erneut. Nehmen Sie alte Token-Endpunkte außer Betrieb und widerrufen Sie überholte Berechtigungen und Token vor dem Ausstellerwechsel. Verlangen Sie für die neue Ressource eine neue Autorisierung.
 

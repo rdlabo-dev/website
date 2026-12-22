@@ -1,20 +1,23 @@
 ---
-title: "连接模型"
-sourceRevision: 72fe4a0b1e59c289ee66d239644a9f69d9ab8449c3a27597c93b1d8435b67cc0
+title: "模型与结构化输出"
+sourceRevision: f62d173662f042898ea5241aa27ccb73aead8806e5923651f9b33535c44f6067
 ---
 
-先使用一个模型。默认情况下，它也会审核提议的调用。使用工具时，请选择支持函数调用的模型。示例从服务器环境读取 `OPENAI_API_KEY`，并发出付费请求。安装方法和可添加到智能体的查询示例请参见[快速入门](README.md#ask-in-chat)。
+默认情况下，模型还会审核提议的调用。使用工具时请选择支持函数调用的模型。此示例使用服务器上的 `OPENAI_API_KEY`。调用 `run` 会产生模型使用费用。
+
+`npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4`
 
 ```ts
 import { openai } from '@ai-sdk/openai'
 import { createAgent } from '@agent-inside/core'
 
-const agent = createAgent({ model: openai('gpt-4.1') })
+const model = openai('gpt-4.1')
+const agent = createAgent({ model })
 const reply = await agent.run('Translate "dinner" into Japanese.')
 if (reply.finishReason === 'completed') console.log(reply.text)
 ```
 
-以下代码片段用于替换上面的提问。也可以向 `thread.run` 传入相同的选项。
+运行[智能体](agent.md)和线程时可以传入相同的选项。
 
 ## 发送图片
 
@@ -27,6 +30,8 @@ await agent.run('How many seats are in this photo?', {
 ```
 
 ## 请求带类型的回复
+
+本示例需要 Zod，请运行 `npm install zod@^4.5.4` 进行安装。
 
 通过 `output` 指定模型最终回复的格式。工具的结果模式则描述服务数据。为提高兼容性，请使用只含必填字段、不允许额外属性的对象。
 
@@ -84,10 +89,10 @@ await agent.run('How many seats?', { context, ephemeral: { venue: 'West' } })
 | 需求 | 提供的参数 |
 | --- | --- |
 | 向模型提供可信规则 | `instructions`，例如 `"Quote in JPY"` |
-| 共享本次请求的数据 | `ephemeral`，例如上面的场所信息 |
+| 共享本次请求的数据 | `ephemeral`，例如当前场所的信息 |
 | 向 `agent.run()` 传入已有对话 | `prior`，按顺序排列的问答对，例如 `[["Dinner?", "How many guests?"]]` |
 
-这三项输入序列化后合计不能超过 16 KiB。生成和审核环节都能看到这些内容。存储不会将这些字段复制到历史记录中，但回复和提案可能会重复其中的内容。线程和 HTTP 使用各自的历史记录。在服务器调用 `handle` 时设置 `instructions` 和 `ephemeral`。客户端无法通过请求体设置它们。
+包括 `instructions` 在内的指导信息序列化后不能超过 64 KiB。界面数据和之前的对话合计不能超过 16 KiB。添加附件之前，包含工具定义的完整模型请求也不能超过 64 KiB。生成和审核环节都能看到这些内容。存储不会将这些字段复制到历史记录中，但回复和提案可能会重复其中的内容。线程和 HTTP 使用各自的历史记录。在服务器调用 `handle` 时设置 `instructions` 和 `ephemeral`。客户端无法通过请求体设置它们。
 
 ## 选择独立的审核模型
 

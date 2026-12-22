@@ -1,9 +1,11 @@
 ---
-title: "Modell anbinden"
-sourceRevision: e3abd15dfa5835c130b61f0a5814310a2c60a6df904a7294f0612e28223d243f
+title: "Modelle und strukturierte Ausgabe"
+sourceRevision: 389830caf3dd45e5fc608fc88312c5e487d3ea7bdad7d540a96313fd289e5a53
 ---
 
-Beginnen Sie mit einem Modell. Standardmäßig prüft es auch vorgeschlagene Aufrufe. Wählen Sie für Tools ein Modell mit Funktionsaufrufen. Die Beispiele verwenden `OPENAI_API_KEY` aus Ihrer Serverumgebung und senden eine kostenpflichtige Anfrage. Unter [Einstieg](README.md#ask-in-chat) finden Sie Installation und eine Abfrage für Ihren Agenten.
+Standardmäßig prüft das Modell auch vorgeschlagene Aufrufe. Wählen Sie für Tools ein Modell mit Funktionsaufrufen. Dieses Beispiel verwendet `OPENAI_API_KEY` auf dem Server. Beim Aufruf von `run` fallen Modellkosten an.
+
+`python -m pip install agent-inside==0.3.0 openai`
 
 ```python
 import asyncio
@@ -14,7 +16,8 @@ from agent_inside.providers import create_openai
 async def main():
     async with AsyncOpenAI() as client:
         openai = create_openai(client)
-        agent = Agent(openai("gpt-4.1"))
+        model = openai("gpt-4.1")
+        agent = Agent(model)
         reply = await agent.run('Translate "dinner" into Japanese.')
         if reply.finish_reason == "completed":
             print(reply.text)
@@ -22,7 +25,7 @@ async def main():
 asyncio.run(main())
 ```
 
-Die folgenden Ausschnitte ersetzen die obige Frage. Lassen Sie Aufrufe im asynchronen Clientblock. Sie können `thread.run` mit denselben Optionen verwenden.
+Durchläufe von [Agenten](agent.md) und Threads akzeptieren dieselben Optionen. Verwenden Sie einen asynchronen Handler mit geöffnetem Client.
 
 ## Bild senden
 
@@ -93,10 +96,10 @@ await agent.run("How many seats?", context=context, ephemeral={"venue": "West"})
 | Ziel | Übergabe |
 | --- | --- |
 | Dem Modell vertrauenswürdige Regeln vorgeben | `instructions`, etwa `"Quote in JPY"` |
-| Daten für diese Anfrage teilen | `ephemeral`, etwa das obige Restaurant |
+| Daten für diese Anfrage teilen | `ephemeral`, etwa das aktuelle Restaurant |
 | Eigenes Gespräch an `agent.run()` übergeben | `prior`, geordnete Paare wie `[["Dinner?", "How many guests?"]]` |
 
-Diese drei Eingaben dürfen serialisiert zusammen maximal 16 KiB umfassen. Generierung und Prüfung sehen sie. Der Speicher kopiert die Felder nicht in den Verlauf, doch Antworten und Vorschläge können sie wiederholen. Threads und HTTP verwenden ihren eigenen Verlauf. Setzen Sie `instructions` und `ephemeral` beim serverseitigen Aufruf von `handle`. Der Client kann sie nicht im Anfragekörper setzen.
+Die serialisierten Vorgaben einschließlich `instructions` dürfen 64 KiB nicht überschreiten. Für Bildschirmdaten und bisherigen Gesprächsverlauf gilt zusammen eine Grenze von 16 KiB. Die gesamte Modellanfrage samt Tool-Definitionen darf vor dem Hinzufügen von Anhängen ebenfalls höchstens 64 KiB umfassen. Generierung und Prüfung sehen diese Daten. Der Speicher kopiert die Felder nicht in den Verlauf, doch Antworten und Vorschläge können sie wiederholen. Threads und HTTP verwenden ihren eigenen Verlauf. Setzen Sie `instructions` und `ephemeral` beim serverseitigen Aufruf von `handle`. Der Client kann sie nicht im Anfragekörper setzen.
 
 ## Separaten Prüfer wählen
 

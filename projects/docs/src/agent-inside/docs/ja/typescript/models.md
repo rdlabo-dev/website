@@ -1,20 +1,23 @@
 ---
-title: "モデルに接続する"
-sourceRevision: 72fe4a0b1e59c289ee66d239644a9f69d9ab8449c3a27597c93b1d8435b67cc0
+title: "モデルと構造化出力"
+sourceRevision: f62d173662f042898ea5241aa27ccb73aead8806e5923651f9b33535c44f6067
 ---
 
-まずはモデルを 1 つ使います。既定では同じモデルが呼び出し案もレビューします。ツールを使う場合は関数呼び出しに対応するモデルを選んでください。例ではサーバー環境の `OPENAI_API_KEY` を使い、有料リクエストを送信します。インストール方法とエージェントに追加できる検索処理は[はじめに](README.md#ask-in-chat)を参照してください。
+既定ではモデルが呼び出し案のレビューも行います。ツールには関数呼び出しに対応したモデルを選んでください。この例ではサーバーで `OPENAI_API_KEY` を使います。`run` を呼ぶとモデルの利用料金が発生します。
+
+`npm install @agent-inside/core@0.3.0 @ai-sdk/openai@4`
 
 ```ts
 import { openai } from '@ai-sdk/openai'
 import { createAgent } from '@agent-inside/core'
 
-const agent = createAgent({ model: openai('gpt-4.1') })
+const model = openai('gpt-4.1')
+const agent = createAgent({ model })
 const reply = await agent.run('Translate "dinner" into Japanese.')
 if (reply.finishReason === 'completed') console.log(reply.text)
 ```
 
-以下のコードは上の質問を置き換えるものです。`thread.run` でも同じオプションを使えます。
+[エージェント](agent.md)の実行とスレッドの実行には同じオプションを指定できます。
 
 ## 画像を送信する
 
@@ -27,6 +30,8 @@ await agent.run('How many seats are in this photo?', {
 ```
 
 ## 型付き応答を要求する
+
+この例では `npm install zod@^4.5.4` で Zod をインストールしてください。
 
 モデルの最終回答には `output` を使います。ツールの結果スキーマはサービスのデータを記述します。幅広いモデルで使えるように、すべてのフィールドを必須とし、追加プロパティを許可しないオブジェクトを使ってください。
 
@@ -84,10 +89,10 @@ await agent.run('How many seats?', { context, ephemeral: { venue: 'West' } })
 | 目的 | 渡すもの |
 | --- | --- |
 | 信頼できるルールをモデルに伝える | `instructions`。例は `"Quote in JPY"` |
-| 今回のリクエスト用にデータを共有する | `ephemeral`。上記の店舗情報など |
+| 今回のリクエスト用にデータを共有する | `ephemeral`。現在の店舗情報など |
 | `agent.run()` に独自の会話履歴を渡す | `prior`。`[["Dinner?", "How many guests?"]]` のような順序付きのペア |
 
-この 3 つの入力には、シリアライズ後の合計で 16 KiB の上限があります。生成とレビューの両方から参照できます。ストレージはこれらのフィールドを履歴にコピーしませんが、回答や提案に同じ情報が含まれることがあります。スレッドと HTTP はそれぞれ独自の履歴を使います。`instructions` と `ephemeral` はサーバー側の `handle` 呼び出しで設定します。クライアントのリクエストボディからは設定できません。
+`instructions` を含む指示はシリアライズ後に 64 KiB 以内に収めます。画面データと過去の会話は合わせて 16 KiB が上限です。ツール定義を含むモデルリクエスト全体も、ファイル添付前の時点で 64 KiB 以内に収める必要があります。生成とレビューの両方からこれらの情報を参照できます。ストレージはフィールドを履歴にコピーしませんが、回答や提案に同じ情報が含まれることがあります。スレッドと HTTP はそれぞれ独自の履歴を使います。`instructions` と `ephemeral` はサーバー側の `handle` 呼び出しで設定します。クライアントのリクエストボディからは設定できません。
 
 ## 別のレビュアーを選ぶ
 

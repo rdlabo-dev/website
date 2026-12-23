@@ -1,6 +1,6 @@
 ---
 title: "Serveur MCP · TypeScript"
-sourceRevision: 0814f460ffc6d403d93b7dac2fb6323d514b46e8b6779f6f458f449a75076800
+sourceRevision: ecebbfd26db7382e271c401ce9043bec97ab116b307cd6457d68d4a1725478f1
 ---
 
 Lancez un serveur local proposant une recherche publique. Le client MCP exécute sa propre boucle, vous n’avez donc besoin ni de modèle ni de clé d’API.
@@ -96,35 +96,40 @@ Enregistrez les outils avant de connecter le transport. L’hôte gère l’auth
 server.register(existingMcpServer)
 ```
 
-Pour les outils privés, passez `{ context }` en deuxième argument et utilisez un serveur SDK par portée autorisée. L’enregistrement sélectionne les outils visibles et chaque appel revérifie les droits. Recréez le serveur si la portée change. Choisissez des noms distincts de ceux des outils natifs de l’hôte.
+Pour les outils privés, passez `{ context }` comme second argument et utilisez un enregistrement par périmètre autorisé. L’enregistrement sélectionne les outils visibles et chaque appel revérifie l’accès. Recréez l’enregistrement si le périmètre change. Choisissez des noms distincts des outils natifs de l’hôte. Pour les actions, la fabrique de stockage reçoit ce même contexte de confiance.
 
 ## Approuver une modification dans l’hôte
 
-Utilisez les mêmes [outils de réservation](approval.md#define-an-action), le même stockage et la même version pour MCP et la reprise. L’interface de confirmation doit enregistrer l’identifiant du fil avant d’attendre la décision de l’utilisateur authentifié.
+Pour MCP et la récupération, utilisez les mêmes [outils de réservation](approval.md#define-an-action), le même stockage délimité et la même version. L’interface de confirmation doit enregistrer l’identifiant de l’outil, la version, l’identifiant du fil et l’identifiant d’action affiché avant d’attendre l’utilisateur authentifié. `storageFor(context)` est l’adaptateur applicatif limité au propriétaire authentifié et à la ressource.
 
 ```ts
 const tools = bookingTools
 const version = 'booking-v1'
 const server = createMcpServer({
-  name: 'venue', tools, storage, version,
-  // Les champs de l’aperçu et expiresAt restent aussi accessibles au premier niveau.
-  async approve({ threadId, actionId, context, interrupt }) {
-    return await confirmInApp(context, threadId, actionId, interrupt)
+  name: 'venue', tools, version,
+  storage: storageFor,
+  async approve({ context, ...offer }) {
+    return await confirmInApp(context, offer.threadId, offer.actionId, offer)
   },
 })
 ```
 
+Si toutes les modifications exposées par un serveur peuvent s’exécuter immédiatement, définissez `preview: false` à l’enregistrement et omettez `approve`. Conservez la fabrique de stockage délimitée pour suivre les écritures. Les clients ne peuvent pas définir cette option par les arguments de l’outil.
+
+Si les conditions changent pendant l’approbation, MCP demande à l’utilisateur de revoir les nouvelles conditions dans l’application.
+La décision initiale ne peut autoriser la nouvelle offre. Le SDK n’appelle le rappel d’approbation qu’une fois par requête.
+Rouvrez le fil enregistré comme ci-dessous, affichez la dernière offre et [demandez une nouvelle décision](approval.md)
+avec son nouvel identifiant d’action. Ne répétez pas `tools/call`.
+
 ### Récupérer une réponse perdue
 
-Après une déconnexion, ne répétez pas `tools/call`. Rouvrez le fil enregistré avec la même configuration et le contexte à jour du propriétaire.
+Limitez le stockage du serveur MCP au propriétaire authentifié et à la ressource. Gardez le même périmètre pour la récupération. Après une déconnexion, ne répétez pas `tools/call`. Rouvrez le fil enregistré avec la même configuration et le contexte actualisé du propriétaire.
 
 ```ts
-import { createAgent } from '@agent-inside/core'
-
-const actions = createAgent({ tools, storage, version })
-const result = await actions.thread({ id: threadId }).restore({ context })
+const access = { context, storage: storageFor(context), version }
+const result = await tools.update.restore(threadId, access)
 ```
 
-Si l’offre est en attente, affichez-la de nouveau. Si le résultat est incertain, [vérifiez l’opération d’origine](../guides/recovery.md#restore-the-operation).
+Si l’offre est en attente, réaffichez-la. Après approbation explicite, utilisez `await tools.update({ approve: result.actionId, ...access })`. En cas de doute sur le résultat, [vérifiez l’opération initiale](../guides/recovery.md#restore-the-operation).
 
 [Référence TypeScript](../reference/@agent-inside.mcp.md#createmcpserver) · [Tests d’enregistrement](../../test/mcp-read.mjs)

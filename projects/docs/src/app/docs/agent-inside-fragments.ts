@@ -1,11 +1,10 @@
 import { localizedPublicPath } from '../locale-path';
 
 const base = '/projects/agent-inside';
-const preview = 'preview-and-save-on-one-endpoint';
 
 // Published IDs from the former Tool pages, including links copied from translated headings.
 const oldPreviewIds = new Set([
-  preview,
+  'preview-and-save-on-one-endpoint',
   '1-つのエンドポイントでプレビューと保存を行う',
   'afficher-un-aperçu-et-enregistrer-via-le-même-point-de-terminaison',
   'vorschau-und-speichern-über-denselben-endpunkt',
@@ -69,8 +68,12 @@ export function movedAgentInsideFragment(
   slug: string,
   fragment: string,
 ): string | undefined {
-  if ((slug === 'typescript' || slug === 'python') && oldPreviewIds.has(fragment)) {
-    return localizedPublicPath(locale, base + '/docs/' + slug + '-drafts#' + preview);
+  const sdk = /^(typescript|python)(?:-drafts)?$/.exec(slug)?.[1];
+  if (sdk && oldPreviewIds.has(fragment)) {
+    return localizedPublicPath(locale, base + '/docs/' + sdk + '-migration#migrate-direct-previews');
+  }
+  if (sdk && slug.endsWith('-drafts') && fragment === 'version-conflicts') {
+    return localizedPublicPath(locale, base + '/docs/' + sdk + '#version-conflicts');
   }
   if (slug !== 'getting-started') return;
   const target = oldIndexSections.get(fragment);

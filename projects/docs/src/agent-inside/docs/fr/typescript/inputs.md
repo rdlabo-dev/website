@@ -1,9 +1,9 @@
 ---
 title: "Entrées et sorties · TypeScript"
-sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
+sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
 ---
 
-Passez `files` ou `output` à `agent.run` ou à `thread.run` pour un tour. Ces exemples utilisent un [agent configuré](agent.md).
+Passez `files` ou `output` à `agent.run` pour un tour. Ces exemples utilisent un [agent configuré](agent.md).
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,7 +36,7 @@ import { z } from 'zod'
 const answer = await agent.run('Count the seats at two tables of four.', {
   output: z.strictObject({ count: z.int() }),
 })
-if (answer.output) console.log(answer.output.count)
+if (answer.status === 'completed') console.log(answer.output.count)
 ```
 
-Vous pouvez combiner `files` et `output`. Vérifiez les interruptions avant d’utiliser la réponse. Une réponse invalide donne lieu à une seule nouvelle tentative portant uniquement sur la réponse, dans la limite du budget restant. Elle n’est jamais enregistrée. Une structure valide ne garantit pas l’exactitude des faits. Les reçus proviennent directement du service sans nouvelle génération.
+Vous pouvez combiner `files` et `output`. Vérifiez si une approbation est en attente avant d’utiliser la réponse. Une réponse invalide donne lieu à un seul nouvel essai limité à la réponse dans le budget restant et n’est jamais enregistrée. Une structure valide ne garantit pas l’exactitude des faits. Les reçus proviennent directement du service sans nouvelle génération.

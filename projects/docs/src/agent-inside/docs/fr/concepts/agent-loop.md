@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: f265d64efd9c01ca134c570db1c05d279df013e24d17588c1796cd3f987224b2
+sourceRevision: a19b796bc872e0ad505659f0a17412e756279a8d1f13fd6e033c374488bc80f5
 ---
 
 « Combien coûterait le dîner pour quatre ? » et « Passez ma réservation à quatre » peuvent tous deux produire `{ "guests": 4 }`. Le schéma d’entrée accepte les deux. Seule la seconde demande appelle une modification.
@@ -23,13 +23,13 @@ flowchart TD
     A -->|Change| Offer["Show a preview and pause"]
 ```
 
-Pour « Combien coûterait le dîner pour quatre ? », l’évaluateur devrait refuser une modification de réservation et accepter un aperçu du prix en lecture seule. Les deux utilisent les mêmes règles tarifaires.
+Pour « Combien coûterait un dîner pour quatre ? », le vérificateur doit refuser une modification de réservation et accepter une consultation de prix. Les deux opérations suivent les mêmes règles tarifaires.
 
 ## Évaluation des réponses
 
 Une estimation justifie la réponse « Cela coûterait 20 000 ¥ », mais pas « J’ai modifié votre réservation ».
 
-Lorsque des actions sont disponibles, Agent Harness vérifie que les réponses fondées sur des estimations ou dépourvues de preuves issues des outils n’affirment pas à tort qu’une modification a eu lieu pendant ce tour. Ce contrôle exclut les instructions de l’application et les données de l’écran actuel utilisées pour la génération et l’évaluation des appels. Les réponses ordinaires en lecture seule échappent à ce contrôle supplémentaire. L’évaluation des réponses ne peut pas imposer un format de sortie. Utilisez un schéma pour les [réponses structurées](../README.md#models-and-structured-output).
+Si des actions sont disponibles, le harnais vérifie que les réponses sans données d’outils ne prétendent pas à tort qu’une modification a eu lieu pendant ce tour. Ce contrôle exclut les instructions de l’application et les données de l’écran utilisées pour la génération et la vérification des outils. Les réponses fondées sur des lectures, estimations comprises, échappent à ce contrôle supplémentaire. N’affichez une modification comme enregistrée que sur la foi du reçu de l’action. La vérification des réponses ne peut imposer un format. Utilisez un schéma pour les [réponses structurées](../README.md#models-and-structured-output).
 
 ## Approbation humaine
 

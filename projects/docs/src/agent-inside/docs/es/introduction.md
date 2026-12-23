@@ -1,6 +1,6 @@
 ---
 title: "Introducción"
-sourceRevision: 0161449c64e289e5d39fdd665e15407a673ddf6173f1661a1deaaa91ce222149
+sourceRevision: b3f2d2ec75dc091371f0c62a5af2099e8552a832e6bf39102e58852682afbe29
 ---
 
 **Un agente de IA dentro de tu aplicación.**
@@ -15,30 +15,30 @@ Agent Inside es una biblioteca de agentes de IA para TypeScript y Python. Define
 
 ## ¿Por qué Agent Inside?
 
-| Función de TypeScript | [AI SDK 7.1](https://vercel.com/blog/ai-sdk-7-1) | [MCP SDK 2.5](https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/v2.5.0) | **Agent Inside** |
-| --- | :---: | :---: | :---: |
-| Bucle del agente | ✅ | — | ✅ |
-| Servidor MCP | — | ✅ | ✅ |
-| Aprobación humana en el chat | ✅ | — | ✅ |
-| Revisión del modelo antes de las llamadas a herramientas locales en el chat | — | — | ✅ |
-| Permisos compartidos entre el chat y MCP | — | — | ✅ |
-| Herramientas de solo lectura a partir de vistas previas de acciones | — | — | ✅ |
-| Nueva aprobación si cambia la vista previa | — | — | ✅ |
-| Cliente MCP | ✅ | ✅ | — |
-| Transmisión de texto en tiempo real | ✅ | — | — |
+| | [AI SDK 7.1](https://vercel.com/blog/ai-sdk-7-1) | [MCP TypeScript SDK 2.5](https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/v2.5.0) | [Mastra](https://mastra.ai/docs/agents/human-in-the-loop) | **Agent Inside** |
+| --- | :---: | :---: | :---: | :---: |
+| Bucle del agente | ✅ | — | ✅ | ✅ |
+| Transmisión de texto en tiempo real | ✅ | — | ✅ | — |
+| Compatibilidad con MCP | Cliente | Cliente y servidor | Cliente y servidor | Servidor |
+| Autorización de herramientas en chat y MCP | — | — | [FGA](https://mastra.ai/docs/auth/fga) (EE) | ✅ |
+| Revisión de la intención por el modelo antes de llamar a herramientas en el chat | — | — | — | ✅ |
+| Aprobación de herramientas integrada | [Chat](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#tool-execution-approval) | — | Chat | Formulario, chat y MCP |
+| Nueva aprobación si cambia la vista previa | — | — | — | ✅ |
+| Licencia | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
 
-✅ SDK o paquete oficial · — Aplicación o biblioteca de terceros
+> **Nota:** Algunas contribuciones al MCP SDK siguen bajo la licencia MIT. En producción, la autorización detallada de Mastra (FGA) requiere una licencia Enterprise Edition (EE).
 
-AI SDK y MCP SDK te ayudan a crear agentes de IA y servidores MCP. Agent Inside está diseñado para integrar un agente de IA en tu aplicación existente.
+Tu aplicación define la lógica de negocio. Agent Inside se encarga del agente.
 
-**«¿Cuánto costaría para cuatro personas?»**\
-**«Cambia mi reserva a cuatro personas».**
+Piensa en una aplicación de reservas de restaurantes.
 
-Ambas solicitudes producen `{ guests: 4 }`. Solo una pide modificar la reserva.
+«¿Cuánto costaría para cuatro?»\
+«Cambia mi reserva a cuatro personas».
 
-En el chat, Agent Inside contrasta las llamadas a herramientas con la conversación antes de ejecutarlas. Si se pide un presupuesto, la reserva sigue siendo para dos. Si se pide un cambio, muestra el precio para cuatro y espera la aprobación. Si el precio cambia antes de la confirmación, vuelve a pedir la aprobación.
+Ambas solicitudes pueden producir `{ guests: 4 }`. Registra una lectura para consultar precios y una acción para hacer cambios. Ambas usan la misma función de cálculo de precios. En el chat, Agent Inside contrasta la llamada propuesta a la herramienta con la conversación. Por defecto, la acción espera la aprobación antes de modificar la reserva.
 
-Así puedes centrarte en lo que hacen tus herramientas.
+Cuando el cliente aprueba un precio de 200 dólares, Agent Inside pide a la aplicación que vuelva a generar la vista previa del cambio. Si ahora el precio es de 220 dólares, Agent Inside deja la reserva intacta y pide [otra aprobación](docs/guides/approval.md).
+[Prueba el cambio de reserva](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval) sin clave de API. Selecciona **Aprobar** para simular el cambio de precio. Solo **Aprobar $220** actualiza la reserva de demostración.
 
 ## Define una vez y usa de tres maneras
 

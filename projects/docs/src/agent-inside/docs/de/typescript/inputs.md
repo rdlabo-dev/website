@@ -1,9 +1,9 @@
 ---
 title: "Ein- und Ausgaben · TypeScript"
-sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
+sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
 ---
 
-Übergeben Sie für eine Runde `files` oder `output` an `agent.run` oder `thread.run`. Diese Beispiele verwenden einen [konfigurierten Agenten](agent.md).
+Übergeben Sie `files` oder `output` für eine Runde an `agent.run`. Diese Beispiele verwenden einen [konfigurierten Agenten](agent.md).
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,7 +36,7 @@ import { z } from 'zod'
 const answer = await agent.run('Count the seats at two tables of four.', {
   output: z.strictObject({ count: z.int() }),
 })
-if (answer.output) console.log(answer.output.count)
+if (answer.status === 'completed') console.log(answer.output.count)
 ```
 
-Sie können `files` und `output` kombinieren. Prüfen Sie vor Verwendung der Antwort, ob eine Unterbrechung vorliegt. Bei ungültigen Antworten wird innerhalb des verbleibenden Budgets nur die Antwort einmal neu angefordert. Ungültige Antworten werden nie gespeichert. Eine gültige Struktur garantiert keine sachliche Richtigkeit. Belege kommen direkt vom Dienst ohne weitere Generierung.
+Sie können `files` und `output` kombinieren. Prüfen Sie vor Nutzung der Antwort auf offene Freigaben. Bei ungültigen Antworten folgt im Restbudget ein weiterer Versuch nur für die Antwort. Ungültige Antworten werden nie gespeichert. Eine gültige Struktur garantiert keine sachliche Richtigkeit. Belege kommen direkt vom Dienst ohne weitere Generierung.

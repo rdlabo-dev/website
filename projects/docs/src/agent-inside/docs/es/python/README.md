@@ -1,6 +1,6 @@
 ---
 title: "Herramienta · Python"
-sourceRevision: 5ca63085c6f6c19c4ed1fbd4dfadce82ce72474b3779eea8cdd8e7e2ff4c9a1f
+sourceRevision: 955b50c93ea26b0a6d84d8bd38fbeeab3176def1da75c8c1a19676cff9efab6d
 ---
 
 Una herramienta de lectura es una función que puedes invocar directamente. Pasa esa misma función a un [agente](agent.md) o [servidor MCP](mcp.md) para que otros puedan usarla.
@@ -75,19 +75,31 @@ booking(context=context)
 
 ## Acciones
 
-Los agentes y MCP requieren aprobación para los cambios. Una llamada directa a una acción comprueba `enabled`, valida la entrada y, por defecto, ejecuta la acción de inmediato.
+Por defecto, las acciones solicitan aprobación. Pasa `storage` con el ámbito adecuado a la función o al agente. Establece `preview=False` únicamente en código de confianza del anfitrión cuando la aplicación autorice la ejecución inmediata.
 
 | Opción | Finalidad |
 | --- | --- |
 | `id` | Asignar a cada acción un ID estable, como `booking.update`. Las lecturas pueden omitirlo. |
 | `preview` | Mostrar el cambio a quien decide. |
-| `preview_in_chat` | Permitir también al modelo solicitar una estimación de solo lectura. |
-| `reconcile` | Buscar el comprobante por ID de acción si se pierde la respuesta. |
 
-Elige una opción de vista previa. Proporciona `reconcile` para agentes y MCP. Cada agente o servidor MCP rechaza los ID duplicados, incluidos los de las lecturas. Consulta la [definición de acciones](approval.md#define-an-action) y la [referencia de Python](../reference/python.md#tool).
+Para las estimaciones, registra una lectura que devuelva el precio. Cada agente o servidor MCP rechaza los ID duplicados, incluidos los de las lecturas. Consulta la [definición de la acción](approval.md#define-an-action) y la [referencia de Python](../reference/python.md#tool).
 
 Usa siempre await con las acciones. Las lecturas directas conservan la convención de llamada síncrona o asíncrona de la función original.
 
-Reserva `preview` y `hash` para quien llama. Si compartes un manejador con un agente, asigna valores predeterminados a los parámetros `revision` y `action_id`, que solo se pasan por nombre, y gestiona su ausencia en las llamadas directas.
+Para permitir la ejecución inmediata, asigna valores predeterminados a los parámetros `revision` y `action_id`, que solo se pasan por nombre, y gestiona su ausencia.
 
-[Vista previa y guardado en un mismo endpoint](approval.md#preview-and-save-on-one-endpoint)
+## Solicitar aprobación
+
+[Envía un formulario sin modelo](approval.md#request-approval-from-a-form) o [usa el chat](approval.md#request-approval-from-chat). Ambos usan el mismo [flujo de confirmación y recuperación](approval.md#confirm-or-decline).
+
+Devuelve en la vista previa un `summary` y una `revision` privada que no estén en blanco, y un objeto `changes` no vacío. El campo opcional `warnings` es un array de cadenas. La vista previa serializada no puede superar los 16 KiB.
+
+Envía argumentos JSON. Los validadores pueden generar modelos Pydantic, fechas, fechas con hora y decimales finitos. Mantén los validadores deterministas. Al aprobar, el SDK reconstruye los valores a partir de los argumentos guardados y vuelve a comprobar la oferta.
+
+Activa DEBUG en el registrador `agent_inside.tools` para trazar las lecturas y acciones directas. Los manejadores asíncronos usan la cancelación de tareas de Python.
+
+### Conflictos de versión
+
+Si la revisión cambió y no se escribió nada, devuelve `{"status":"version_conflict"}`. Quien llama recibe `{"status":"not_executed"}`. Obtén una nueva vista previa y vuelve a pedir confirmación.
+
+Las llamadas inmediatas no proporcionan revisión aprobada ni ID de acción. Para recuperar operaciones con almacenamiento persistente, usa la [aprobación en el hilo](approval.md).

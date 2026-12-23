@@ -1,6 +1,6 @@
 ---
 title: "モデル · TypeScript"
-sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
+sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
 ---
 
 ツールには関数呼び出しに対応したモデルを使います。既定では同じモデルが呼び出し案をレビューします。
@@ -56,7 +56,7 @@ const reviewer = google('gemini-2.5-flash')
 const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
 
-レビューも同じターンの予算を消費します。レビュアーには引数の説明が見え、複数ツールを使った検索ではほかの認可済みの読み取り操作の名前とフィールドも見えます。変更には引き続き[人による承認](../guides/approval.md)が必要です。
+レビューもターンの予算を消費します。レビュアーには引数の説明が渡されます。複数ツールでの照会では、許可された他の読み取りの名前とフィールドも渡されます。既定では、変更には引き続き[人による承認](../guides/approval.md)が必要です。
 
 ### 判定モデル
 

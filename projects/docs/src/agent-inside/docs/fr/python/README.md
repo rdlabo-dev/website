@@ -1,6 +1,6 @@
 ---
 title: "Outil · Python"
-sourceRevision: 5ca63085c6f6c19c4ed1fbd4dfadce82ce72474b3779eea8cdd8e7e2ff4c9a1f
+sourceRevision: 955b50c93ea26b0a6d84d8bd38fbeeab3176def1da75c8c1a19676cff9efab6d
 ---
 
 Un outil de lecture est une fonction que vous pouvez appeler directement. Pour permettre à un autre appelant de l’utiliser, passez cette même fonction à un [agent](agent.md) ou à un [serveur MCP](mcp.md).
@@ -75,19 +75,31 @@ booking(context=context)
 
 ## Actions
 
-Les agents et MCP exigent une approbation pour les modifications. Par défaut, un appel direct vérifie `enabled`, valide l’entrée puis exécute immédiatement l’action.
+Par défaut, les actions demandent une approbation. Passez à la fonction ou à l’agent un `storage` limité au périmètre autorisé. Réservez `preview=False` au code de confiance de l’hôte lorsque l’application autorise l’exécution immédiate.
 
 | Option | Rôle |
 | --- | --- |
 | `id` | Attribuer à chaque action un identifiant stable comme `booking.update`. Il est facultatif pour les lectures. |
 | `preview` | Montrer la modification à la personne qui décide. |
-| `preview_in_chat` | Permettre aussi au modèle de demander une estimation en lecture seule. |
-| `reconcile` | Retrouver le reçu par identifiant d’action si la réponse se perd. |
 
-Choisissez une option d’aperçu. Fournissez `reconcile` pour les agents et MCP. Chaque agent ou serveur MCP refuse les identifiants en double, y compris ceux des lectures. Voir la [définition de l’action](approval.md#define-an-action) et la [référence Python](../reference/python.md#tool).
+Pour les estimations, enregistrez une lecture qui renvoie le prix. Chaque agent ou serveur MCP refuse les identifiants en double, même pour les lectures. Consultez la [définition de l’action](approval.md#define-an-action) et la [référence Python](../reference/python.md#tool).
 
 Utilisez toujours await pour les actions. Les lectures directes conservent le mode d’appel synchrone ou asynchrone de la fonction d’origine.
 
-Réservez `preview` et `hash` à l’appelant. Si vous partagez un gestionnaire avec un agent, donnez une valeur par défaut aux paramètres `revision` et `action_id`, qui se passent uniquement par mot-clé, et traitez leur absence lors des appels directs.
+Pour autoriser l’exécution immédiate, donnez des valeurs par défaut aux paramètres exclusivement nommés `revision` et `action_id` et gérez leur absence.
 
-[Afficher un aperçu et enregistrer via le même point de terminaison](approval.md#preview-and-save-on-one-endpoint)
+## Demander une approbation
+
+[Soumettez un formulaire sans modèle](approval.md#request-approval-from-a-form) ou [utilisez le chat](approval.md#request-approval-from-chat). Les deux suivent le même [processus de confirmation et de récupération](approval.md#confirm-or-decline).
+
+L’aperçu doit renvoyer un `summary` et une `revision` privée contenant chacun du texte non blanc, et un objet `changes` non vide. Les `warnings` facultatifs forment un tableau de chaînes. L’aperçu sérialisé ne doit pas dépasser 16 Kio.
+
+Envoyez les arguments en JSON. Les validateurs peuvent produire des modèles Pydantic, des dates, des dates avec heure et des décimaux finis. Gardez-les déterministes. L’approbation reconstruit les valeurs à partir des arguments enregistrés et revérifie l’offre.
+
+Activez DEBUG sur l’enregistreur `agent_inside.tools` pour suivre les lectures et actions directes. Les gestionnaires asynchrones utilisent l’annulation des tâches Python.
+
+### Conflits de version
+
+Si la révision a changé sans écriture, renvoyez `{"status":"version_conflict"}`. L’appelant reçoit `{"status":"not_executed"}`. Produisez un nouvel aperçu et redemandez l’approbation.
+
+Les appels immédiats ne fournissent ni révision approuvée ni identifiant d’action. Utilisez l’[approbation dans un fil](approval.md) pour pouvoir récupérer l’état durablement.

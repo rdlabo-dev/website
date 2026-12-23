@@ -1,9 +1,9 @@
 ---
 title: "Entradas y salidas · TypeScript"
-sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
+sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
 ---
 
-Pasa `files` o `output` a `agent.run` o `thread.run` para un turno. Estos ejemplos usan un [agente configurado](agent.md).
+Pasa `files` u `output` a `agent.run` para un turno. Estos ejemplos usan un [agente configurado](agent.md).
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,7 +36,7 @@ import { z } from 'zod'
 const answer = await agent.run('Count the seats at two tables of four.', {
   output: z.strictObject({ count: z.int() }),
 })
-if (answer.output) console.log(answer.output.count)
+if (answer.status === 'completed') console.log(answer.output.count)
 ```
 
-Puedes combinar `files` y `output`. Comprueba si hay una interrupción antes de usar la respuesta. Si la respuesta no es válida, se reintenta solo la generación de la respuesta una vez dentro del presupuesto restante. Las respuestas inválidas nunca se guardan. Una estructura válida no garantiza la veracidad del contenido. Los comprobantes proceden directamente del servicio sin otra generación.
+Puedes combinar `files` y `output`. Comprueba si hay aprobaciones pendientes antes de usar la respuesta. Si una respuesta no es válida, se permite un único reintento solo para responder dentro del presupuesto restante. Las respuestas no válidas nunca se guardan. Una estructura válida no garantiza la veracidad. Los comprobantes llegan directamente del servicio sin otra generación.

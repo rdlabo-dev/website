@@ -1,9 +1,9 @@
 ---
 title: "入出力 · TypeScript"
-sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
+sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
 ---
 
-1 ターン分の `files` または `output` を、`agent.run` または `thread.run` に渡します。以下の例では[設定済みのエージェント](agent.md)を使います。
+1 ターン分の `files` または `output` を `agent.run` に渡します。この例では[設定済みのエージェント](agent.md)を使います。
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,7 +36,7 @@ import { z } from 'zod'
 const answer = await agent.run('Count the seats at two tables of four.', {
   output: z.strictObject({ count: z.int() }),
 })
-if (answer.output) console.log(answer.output.count)
+if (answer.status === 'completed') console.log(answer.output.count)
 ```
 
-`files` と `output` は併用できます。回答を使う前に中断の有無を確認します。回答が無効な場合は残り予算内で回答だけを 1 回再試行し、無効な回答は保存しません。形式が正しくても内容が事実と合っているとは限りません。処理記録はサービスから直接返り、再生成は発生しません。
+`files` と `output` は併用できます。回答を使う前に承認待ちの有無を確認します。不正な回答の場合、残りの予算内で回答だけを 1 回再生成します。不正な回答は保存されません。形式が正しくても内容の正確さは保証されません。処理記録は再生成を挟まずサービスから直接返ります。

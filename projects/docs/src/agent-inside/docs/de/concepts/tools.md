@@ -1,6 +1,6 @@
 ---
 title: "Ein Tool, drei Einsatzmöglichkeiten"
-sourceRevision: 7b0aa4b835e461d0209b7639b1442c9368242692cc293411001eb55a23c00829
+sourceRevision: c4617fafd12e340d3b9f38dd9ab49fbf8dbe23cff692c5d3e555787c2a19e3c7
 ---
 
 Ihr Buchungsdienst berücksichtigt bereits Öffnungszeiten, Gruppengröße und vorhandene Reservierungen. Wie können Chat und MCP dieselben Regeln nutzen?
@@ -29,9 +29,10 @@ flowchart TD
 
 ## Wie funktionieren Änderungen?
 
-Dieselbe Aktion `update` kann eine Buchung über ein Formular, den Chat oder MCP ändern. Ein direkter Aufruf führt die Änderung standardmäßig sofort aus. Nutzen Sie diese Variante, wenn Ihre App die Bestätigung bereits übernimmt.
+Dieselbe Aktion `update` kann eine Buchung über ein Formular, den Chat oder MCP ändern.
+Eine Aktion mit Vorschau fordert standardmäßig auch beim Funktionsaufruf eine Freigabe an.
 
-Für die [Freigabe im Thread](../guides/approval.md) übermitteln Sie einem Agenten einen Vorschlag oder stellen die Aktion über MCP bereit. Auch ein Formular kann `agent.run(proposal)` ohne Modell nutzen.
+Rufen Sie für die [Freigabe im Thread](../guides/approval.md) dieselbe Funktion erst mit den bearbeiteten Werten und dann mit der Entscheidung des Gastes auf. Ein Formular braucht kein Modell.
 
 ## Was bleibt in Ihrer App?
 

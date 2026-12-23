@@ -54,6 +54,17 @@ try {
     const labels = JSON.parse(
       await readFile('scripts/playground/locales/' + lang + '.json', 'utf8'),
     );
+    await page.goto(guide + '/docs/getting-started');
+    await page.locator('article a[href*="scenario=reapproval"]').first().click();
+    const approve = page.getByRole('button', { name: labels.Approve, exact: true });
+    await approve.click();
+    await page.getByText(labels['Simulated price change'], { exact: true }).waitFor();
+    await page.getByRole('button', { name: labels.Approve + ' $220', exact: true }).click();
+    await page
+      .getByText(labels['Your booking has been updated to 4 guests. The total is $220.'], {
+        exact: true,
+      })
+      .waitFor();
     for (const sdk of ['typescript', 'python']) {
       const from = guide + '/docs/' + sdk + '-mcp';
       await page.goto(from);

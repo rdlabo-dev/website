@@ -1,6 +1,6 @@
 ---
 title: "智能体 · TypeScript"
-sourceRevision: b0e5152d38b6f87cf390aef55137b2fd3f6dc6caed86765748652357a5df68b7
+sourceRevision: ce339656d442783dde84ace43efa13cc62dac92999500fae147570ae92fd47bc
 ---
 
 智能体让模型能够调用你的工具。在这里，模型从问题中提取用餐人数，`tables` 则提供可用时段。
@@ -29,81 +29,67 @@ const tables = tool({
 const model = openai('gpt-4.1')
 const agent = createAgent({ model, tools: { tables } })
 const result = await agent.run('Which times are available for four tonight?')
-if (result.finishReason === 'completed') console.log(result.text)
+if (result.status === 'completed') console.log(result.output)
 ```
 
 将代码保存为 `chat.mjs`，在 Node.js 24 上运行 `node chat.mjs`。回答应包括 19:00 和 20:00。
 
 | 选项 | 使用场景 |
 | --- | --- |
-| `model` | 使用支持工具调用的模型。通过表单提出变更或恢复操作时，请省略此项。 |
+| `model` | 聊天时必需。表单直接调用变更操作。 |
 | `tools` | 以工具名为键的对象。只提供该智能体需要的操作。 |
 | `reviewer` | 默认由聊天模型审核调用。可以[选择其他模型](models.md#choose-a-separate-reviewer)。 |
-| `storage` | 跨请求重新打开对话。变更操作需要持久化存储。 |
 | `version` | 标识已存储的契约。变更操作必须提供此项。 |
 
 <a id="async-run"></a>
 
 ## async agent.run()
 
-运行一轮对话。使用回答前请检查 `result.finishReason`。
+检查 `result.status` 以决定应用的下一步操作。
 
-| 值 | 处理方式 |
+| 状态 | 处理方式 |
 | --- | --- |
-| `completed` | 读取 `text` 或带类型的 `output`。对于写入，请检查 `result.actionStatus`。 |
-| `interrupted` | 显示预览并等待决定。 |
-| `outcome_unknown` 或 `thread_conflict` | 重试前检查已保存的状态。 |
-| `limit`、`max_steps` 或 `error` | 处理本轮停止的情况，切勿假定任务已成功。 |
+| `completed` | 读取 `result.output` 获取答复或带类型的答案。 |
+| `pending` | 显示方案并征求决定，条款变化后也要再次询问。 |
+| `executed` | 显示 `output` 中的公开确认信息并重新加载记录。 |
+| `rejected` | 用户已拒绝方案。保持记录不变。 |
+| `not_executed` | 服务已确认没有写入。提出变更前先刷新数据。 |
+| `outcome_unknown` | 重试前请[核实原始回执](../guides/recovery.md#verify-the-receipt)。 |
 
-即使变更被拒绝，本轮对话也可以正常结束。只有 `actionStatus` 为 `completed` 时才能确认写入已完成。
+对可能失败的调用使用 `try/catch`。线程冲突、预算耗尽、达到步数上限或最终答复无效都会引发标准的 `Error` 异常。详情请查看[轮次日志](../guides/context.md#observing-calls)。应用异常会向上传播。若答复丢失，请先恢复线程再尝试其他写入。
 
 <a id="thread"></a>
 
-## agent.thread()
+## 追问
 
-`agent.thread()` 用于开始对话。未配置模型的智能体只能重新打开已保存的对话。
-
-### async thread.run()
-
-追问时请使用同一线程。
+传入 `storage` 即可保存对话，包括只读轮次。开始对话时省略 `threadId`。追问时，传入 `threadId` 中返回的 UUID。每次调用都要将存储范围限定为已通过身份验证的用户和对应资源。只有工具和上下文也遵守该范围时，共享智能体才是安全的。
 
 ```ts
-const thread = agent.thread()
-await thread.run('Which times are available for four tonight?')
-const followUp = await thread.run('What about six?')
+const first = await agent.run('Which times are available for four tonight?', { storage })
+if (first.threadId) {
+  const next = await agent.run('What about six?', { threadId: first.threadId, storage })
+  console.log(next.output)
+}
 ```
 
-首次回答应包括 19:00 和 20:00。六人用餐则只有 20:00 可选。
-
-### 何时保存线程？
-
-| 调用 | 生命周期 |
-| --- | --- |
-| `agent.run` 只有读取操作 | 即使配置了存储也没有线程。要使用应用的历史记录，请将问答对作为 `prior` 传入。将 `prior` 传给 `thread.run` 会返回 `thread_conflict`。 |
-| `thread.run` | 默认保存在内存中。配置存储后，可在以后重新打开对话。 |
-| `agent.run` 有可用的变更操作 | 每次调用都创建新线程，即使只是提问。 |
-
-使用 `agent.thread({ id })` 重新打开线程。将存储限定在已验证身份的所有者和资源范围内。每次请求都要重新构建获授权的工具和上下文。中断的模型调用无法从中断处继续。
+如果只有一轮只读操作，请省略 `storage`。如果应用自行管理历史记录，可以将问答对作为 `prior` 传入。这些问答对仅供首轮使用。使用存储时，SDK 会保存新问题和答复，不会将传入的问答对复制到线程中。使用 `threadId` 追问时会读取线程自身的历史记录，不能传入 `prior`。
 
 ## 审批与恢复
 
-只有包含[变更操作](approval.md#define-an-action)的线程才支持这些方法。这里的 `context` 标识获授权的预订。
+如果在运行时组装工具且注册表中可能包含变更操作，请设置 `version` 并传入限定范围的存储。同一个智能体可以接收决定并恢复方案。没有变更操作的工作进程会在打开存储前拒绝这两种操作。
 
-### async thread.resume()
-
-提交用户的决定时，请一并传入用户所见方案的操作 ID。
+执行[变更操作](approval.md#define-an-action)时，每次请求都要传入获授权的上下文和存储。显示完整预览，然后将用户明确做出的决定与其看到的 ID 一并发送。若答复丢失，请用 `agent.restore` 读取最近保存的状态。
 
 ```ts
-const result = await thread.resume({ actionId, approved }, { context })
+const result = await agent.run(message, { context, storage })
+if (result.status === 'pending') {
+  const approved = await confirmInApp(result)
+  const decision = approved ? { approve: result.actionId } : { reject: result.actionId }
+  return agent.run({ ...decision, context, storage })
+}
 ```
 
-### async thread.restore()
-
-回复丢失后，请先检查上次保存的状态，再重试变更。
-
-```ts
-const result = await thread.restore({ context })
-```
+使用 `agent.run(question, { threadId, context, storage })` 追问，使用 `agent.restore(threadId, { context, storage })` 恢复。
 
 如果结果不确定，请[核实原始回执](../guides/recovery.md#verify-the-receipt)。
 
@@ -111,6 +97,6 @@ const result = await thread.restore({ context })
 
 ## async agent.handle()
 
-`return agent.handle(request, { context })` 用于处理 Fetch 请求。使用同一个 [HTTP 端点](../guides/http.md)处理聊天、审批和恢复。如果未配置模型，端点仍能继续处理或恢复已保存的变更操作。提问时会返回 `thread_conflict`（JSON 响应的 HTTP 状态码为 409）。
+`return agent.handle(request, { context, storage })` 处理 Fetch 请求。聊天、审批和恢复共用一个 [HTTP 端点](../guides/http.md)。决策和恢复不会调用模型。
 
 [TypeScript 参考](../reference/@agent-inside.core.md#createagent) · [上下文与历史记录](../guides/context.md) · [文件与带类型的回复](inputs.md)

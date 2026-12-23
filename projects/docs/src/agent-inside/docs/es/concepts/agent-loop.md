@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: f265d64efd9c01ca134c570db1c05d279df013e24d17588c1796cd3f987224b2
+sourceRevision: a19b796bc872e0ad505659f0a17412e756279a8d1f13fd6e033c374488bc80f5
 ---
 
 «¿Cuánto costaría cenar cuatro personas?» y «Cambia mi reserva a cuatro» pueden producir `{ "guests": 4 }`. El esquema de entrada acepta ambos casos. Solo la segunda solicitud pide un cambio.
@@ -23,13 +23,13 @@ flowchart TD
     A -->|Change| Offer["Show a preview and pause"]
 ```
 
-Ante «¿Cuánto costaría cenar cuatro personas?», el revisor debería rechazar un cambio de reserva y aceptar una vista previa del precio de solo lectura. Ambas operaciones usan las mismas reglas de precios.
+Ante «¿Cuánto costaría cenar cuatro personas?», el revisor debe rechazar un cambio de reserva y aceptar una consulta de precio. Ambos usan las mismas reglas de precios.
 
 ## Revisión de respuestas
 
 Una estimación permite afirmar «Costaría 20.000 ¥». No permite afirmar «He cambiado tu reserva».
 
-Si hay acciones disponibles, el Harness revisa las respuestas basadas en estimaciones o sin respaldo de herramientas para detectar afirmaciones falsas de que se realizó un cambio en ese turno. Esta comprobación omite las instrucciones de la aplicación y los datos de la pantalla actual usados en la generación y la revisión de herramientas. Las respuestas habituales de solo lectura se saltan esta revisión adicional. La revisión de respuestas no puede imponer un formato de salida. Usa un esquema para las [respuestas estructuradas](../README.md#models-and-structured-output).
+Cuando hay acciones disponibles, Agent Harness comprueba si las respuestas sin datos de herramientas afirman erróneamente que se ha realizado un cambio en este turno. Esta comprobación omite las instrucciones de la aplicación y los datos de la pantalla actual usados al generar respuestas y revisar herramientas. Las respuestas basadas en lecturas, incluidas las estimaciones de precios, se saltan esta revisión adicional. Muestra un cambio como guardado solo si tienes el comprobante de la acción. La revisión de respuestas no puede imponer un formato de salida. Usa un esquema para las [respuestas estructuradas](../README.md#models-and-structured-output).
 
 ## Aprobación humana
 

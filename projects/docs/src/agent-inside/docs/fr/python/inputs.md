@@ -1,9 +1,9 @@
 ---
 title: "Entrées et sorties · Python"
-sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
+sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
 ---
 
-Passez `files` ou `output` à `agent.run` ou `thread.run` pour un tour. Dans [l’exemple de chat](agent.md), remplacez le premier appel à `agent.run` et son bloc d’affichage dans `async with AsyncOpenAI() as client:`. Gardez le client ouvert en attendant la fin de chaque appel.
+Passez `files` ou `output` à `agent.run` pour un tour. Dans l’[exemple de chat](agent.md), remplacez le premier appel à `agent.run` et son bloc d’affichage dans `async with AsyncOpenAI() as client:`. Gardez le client ouvert pendant l’attente de chaque appel.
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,8 +36,8 @@ class Seats(BaseModel):
     count: int
 
 answer = await agent.run("Count the seats at two tables of four.", output=Seats)
-if answer.output is not None:
+if isinstance(answer.output, Seats):
     print(answer.output.count)
 ```
 
-Vous pouvez combiner `files` et `output`. Vérifiez les interruptions avant d’utiliser la réponse. Une réponse invalide donne lieu à une seule nouvelle tentative portant uniquement sur la réponse, dans la limite du budget restant. Elle n’est jamais enregistrée. Une structure valide ne garantit pas l’exactitude des faits. Les reçus proviennent directement du service sans nouvelle génération.
+Vous pouvez combiner `files` et `output`. Vérifiez si une approbation est en attente avant d’utiliser la réponse. Une réponse invalide donne lieu à un seul nouvel essai limité à la réponse dans le budget restant et n’est jamais enregistrée. Une structure valide ne garantit pas l’exactitude des faits. Les reçus proviennent directement du service sans nouvelle génération.

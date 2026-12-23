@@ -63,7 +63,7 @@ sourceRevision: 4f5e7c4feb6098828d18e4af510b5a8128229cd8a6745a209dd1fba1c78e385f
 
 <a id="upgrade-to-03"></a>
 
-## Actualizar a 0.3
+## Migración
 
 - [TypeScript](typescript/migration.md)
 - [Python](python/migration.md)

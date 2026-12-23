@@ -1,6 +1,6 @@
 ---
 title: "工具 · Python"
-sourceRevision: 5ca63085c6f6c19c4ed1fbd4dfadce82ce72474b3779eea8cdd8e7e2ff4c9a1f
+sourceRevision: 955b50c93ea26b0a6d84d8bd38fbeeab3176def1da75c8c1a19676cff9efab6d
 ---
 
 读取工具是可以直接调用的函数。要让其他调用方使用它，请将同一个函数传给[智能体](agent.md)或 [MCP 服务器](mcp.md)。
@@ -75,19 +75,31 @@ booking(context=context)
 
 ## 变更操作
 
-通过智能体或 MCP 执行变更需要审批。直接调用变更操作时，系统会检查 `enabled` 并验证输入，随后默认立即执行。
+变更操作默认请求审批。请向函数或智能体传入已限定范围的 `storage`。仅当应用授权立即执行时，才在可信的宿主代码中设置 `preview=False`。
 
 | 选项 | 用途 |
 | --- | --- |
 | `id` | 为每个变更操作指定稳定的 ID，例如 `booking.update`。读取操作可省略此项。 |
 | `preview` | 向做决定的人展示变更内容。 |
-| `preview_in_chat` | 还允许模型请求只读的估价结果。 |
-| `reconcile` | 若回复丢失，按操作 ID 查询回执。 |
 
-选择一个预览选项。使用智能体或 MCP 时，请提供 `reconcile`。每个智能体或 MCP 服务器都会拒绝重复的 ID，读取操作的 ID 也不例外。参见[变更操作定义](approval.md#define-an-action)和 [Python 参考](../reference/python.md#tool)。
+如需估价，请注册返回价格的读取工具。每个智能体或 MCP 服务器都会拒绝重复 ID，包括读取工具的 ID。参阅[变更操作定义](approval.md#define-an-action)和 [Python 参考](../reference/python.md#tool)。
 
 变更操作始终需要使用 await。直接读取保留原函数的同步或异步调用方式。
 
-请将 `preview` 和 `hash` 留给调用者使用。与智能体共用处理程序时，请为仅限关键字传递的参数 `revision` 和 `action_id` 设置默认值，并处理直接调用时缺少这些参数的情况。
+要允许立即执行，请为仅限关键字传递的参数 `revision` 和 `action_id` 设置默认值，并处理缺少这些参数的情况。
 
-[在同一端点预览和保存](approval.md#preview-and-save-on-one-endpoint)
+## 请求审批
+
+可以[不用模型提交表单](approval.md#request-approval-from-a-form)，也可以[使用聊天](approval.md#request-approval-from-chat)。两者共用同一套[确认和恢复流程](approval.md#confirm-or-decline)。
+
+预览必须返回非空白的 `summary`、非空白的私有 `revision` 和非空的 `changes` 对象。可选的 `warnings` 是字符串数组。序列化后的预览不得超过 16 KiB。
+
+提交 JSON 参数。验证器可以生成 Pydantic 模型、日期、日期时间和有限小数。请确保验证器具有确定性。审批时，SDK 会根据保存的参数重建值并重新检查方案。
+
+在 `agent_inside.tools` 日志记录器上启用 DEBUG 可跟踪直接调用的读取和变更操作。异步处理程序使用 Python 任务取消机制。
+
+### 版本冲突
+
+如果修订版本已变且没有写入任何内容，请返回 `{"status":"version_conflict"}`。调用者会收到 `{"status":"not_executed"}`。请获取新的预览并再次请求确认。
+
+立即调用不提供获批的修订版本或操作 ID。如需通过持久化存储恢复操作，请使用[线程审批](approval.md)。

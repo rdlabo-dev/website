@@ -1,6 +1,6 @@
 ---
 title: "Serveur MCP · Python"
-sourceRevision: ed10b8aa779ef18e8f70371921846873abecb104263be292d152c11a3208cb5b
+sourceRevision: 0f1f4b6553ce941b23c4f982cb2e82a69945294604e9d17d64b074bb1551df03
 ---
 
 Lancez un serveur local proposant une recherche publique. Le client MCP exécute sa propre boucle, vous n’avez donc besoin ni de modèle ni de clé d’API.
@@ -86,34 +86,45 @@ from agent_inside.mcp import register_tools
 register_tools(server, tools=[tables])
 ```
 
-Passez un `Server` de bas niveau du SDK. Pour les outils privés, fournissez `context=resolve_guest`. Avec un transport local, la fonction de rappel de contexte peut ne recevoir aucune requête. L’enregistrement installe les gestionnaires de liste et d’appel et refuse un serveur qui gère déjà des outils. Pour les actions, fournissez `storage` et `approve` et utilisez la version du contrat comme version du serveur.
+Passez un `Server` de bas niveau du SDK. Pour les outils privés, fournissez `context=resolve_guest`. Sur un transport local, le rappel de contexte peut ne recevoir aucune requête. L’enregistrement installe les gestionnaires de liste et d’appel et refuse un serveur qui gère déjà des outils. Pour les actions, fournissez une fabrique de stockage limitée à l’appelant et `approve`, et utilisez la version du contrat comme version du serveur.
 
 Pour les paramètres `x-mcp-header`, laissez `Server.get_tool_input_schema` non défini afin que le SDK recherche le schéma parmi les outils visibles par l’appelant.
 
 ## Approuver une modification dans l’hôte
 
-Utilisez les mêmes [outils de réservation](approval.md#define-an-action), le même stockage et la même version pour MCP et la reprise. L’interface de confirmation doit enregistrer l’identifiant du fil avant d’attendre la décision de l’utilisateur authentifié.
+Pour MCP et la récupération, utilisez les mêmes [outils de réservation](approval.md#define-an-action), le même stockage délimité et la même version. L’interface de confirmation doit enregistrer l’identifiant de l’outil, la version, l’identifiant du fil et l’identifiant d’action affiché avant d’attendre l’utilisateur authentifié. `storage_for(context)` est l’adaptateur applicatif limité au propriétaire authentifié et à la ressource.
 
 ```python
-async def approve(*, thread_id, action_id, interrupt, context):
-    return await confirm_in_app(context, thread_id, action_id, interrupt)
+async def approve(*, offer, context):
+    return await confirm_in_app(context, offer.thread_id, offer.action_id, offer)
 
-options = dict(tools=booking_tools, storage=storage, version="booking-v1")
-app = create_mcp_server("venue", **options,
-    approve=approve, context=authenticated_guest, allowed_hosts=["example.org"])
+options = dict(tools=booking_tools, version="booking-v1")
+app = create_mcp_server(
+    "venue",
+    **options,
+    storage=storage_for,
+    approve=approve,
+    context=authenticated_guest,
+    allowed_hosts=["example.org"],
+)
 ```
+
+Si toutes les modifications exposées par un serveur peuvent s’exécuter immédiatement, définissez `preview=False` à l’enregistrement et omettez `approve`. Conservez la fabrique de stockage délimitée pour suivre les écritures. Les clients ne peuvent pas définir cette option par les arguments de l’outil.
+
+Si les conditions changent pendant l’approbation, MCP demande à l’utilisateur de revoir les nouvelles conditions dans l’application.
+La décision initiale ne peut autoriser la nouvelle offre. Le SDK n’appelle le rappel d’approbation qu’une fois par requête.
+Rouvrez le fil enregistré comme ci-dessous, affichez la dernière offre et [demandez une nouvelle décision](approval.md)
+avec son nouvel identifiant d’action. Ne répétez pas `tools/call`.
 
 ### Récupérer une réponse perdue
 
-Après une déconnexion, ne répétez pas `tools/call`. Rouvrez le fil enregistré avec la même configuration et le contexte à jour du propriétaire.
+Limitez le stockage du serveur MCP au propriétaire authentifié et à la ressource. Gardez le même périmètre pour la récupération. Après une déconnexion, ne répétez pas `tools/call`. Rouvrez le fil enregistré avec la même configuration et le contexte actualisé du propriétaire.
 
 ```python
-from agent_inside import Agent
-
-actions = Agent(**options)
-result = await actions.thread(id=thread_id).restore(context=context)
+access = dict(context=context, storage=storage_for(context), version=options["version"])
+result = await update.restore(thread_id, **access)
 ```
 
-Si l’offre est en attente, affichez-la de nouveau. Si le résultat est incertain, [vérifiez l’opération d’origine](../guides/recovery.md#restore-the-operation).
+Si l’offre est en attente, réaffichez-la. Après approbation explicite, utilisez `await update(approve=result.action_id, **access)`. En cas de doute sur le résultat, [vérifiez l’opération initiale](../guides/recovery.md#restore-the-operation).
 
 [Référence Python](../reference/python.md#create_mcp_server) · [Tests d’enregistrement](../../test/mcp_read.py)

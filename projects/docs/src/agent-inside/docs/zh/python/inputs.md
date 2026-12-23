@@ -1,9 +1,9 @@
 ---
 title: "输入与输出 · Python"
-sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
+sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
 ---
 
-在单轮对话中，可将 `files` 或 `output` 传给 `agent.run` 或 `thread.run`。在[聊天示例](agent.md)中，请替换第一次调用 `agent.run` 的代码和随后打印结果的代码块，这两部分都位于 `async with AsyncOpenAI() as client:` 内。等待每次调用完成期间，请保持客户端处于打开状态。
+将 `files` 或 `output` 传给 `agent.run`，仅对本轮生效。在[聊天示例](agent.md)中，替换第一次 `agent.run` 调用和相应的打印代码块，二者都在 `async with AsyncOpenAI() as client:` 内。等待每次调用时请保持客户端打开。
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,8 +36,8 @@ class Seats(BaseModel):
     count: int
 
 answer = await agent.run("Count the seats at two tables of four.", output=Seats)
-if answer.output is not None:
+if isinstance(answer.output, Seats):
     print(answer.output.count)
 ```
 
-可以同时使用 `files` 和 `output`。使用回答前，请检查是否发生中断。若回答无效，在剩余预算允许的情况下，系统会仅针对回答重试一次。无效回答不会保存。结构有效并不能保证内容符合事实。回执直接来自服务，无需再次生成。
+可以组合使用 `files` 和 `output`。使用答复前先检查是否有待处理的审批。答复无效时，在剩余预算内只允许再尝试生成一次答复，不会保存无效答复。结构有效并不保证事实准确。回执直接来自服务，无需再次生成。

@@ -5,7 +5,7 @@ describe('Agent Inside published fragments', () => {
     for (const sdk of ['typescript', 'python']) {
       expect(
         movedAgentInsideFragment('ja', sdk, '1-つのエンドポイントでプレビューと保存を行う'),
-      ).toBe('/ja/projects/agent-inside/docs/' + sdk + '-drafts#preview-and-save-on-one-endpoint');
+      ).toBe('/ja/projects/agent-inside/docs/' + sdk + '-migration#migrate-direct-previews');
     }
   });
 
@@ -19,6 +19,6 @@ describe('Agent Inside published fragments', () => {
     expect(movedAgentInsideFragment('en', 'getting-started', 'typescript')).toBeUndefined();
     expect(
       movedAgentInsideFragment('en', 'python-drafts', 'preview-and-save-on-one-endpoint'),
-    ).toBeUndefined();
+    ).toBe('/projects/agent-inside/docs/python-migration#migrate-direct-previews');
   });
 });

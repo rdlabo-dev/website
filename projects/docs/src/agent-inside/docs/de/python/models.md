@@ -1,6 +1,6 @@
 ---
 title: "Modelle · Python"
-sourceRevision: 6375854aef337654d2d8439737868ab49d694975d33dd30a5e9b794b1a052b63
+sourceRevision: c9a902ed3c5a2ec94c3d730b387ba5f00bf3e8d4fa0a08ed71fb2e8536463877
 ---
 
 Verwenden Sie für Tools ein Modell mit Unterstützung für Funktionsaufrufe. Standardmäßig prüft dasselbe Modell die vorgeschlagenen Aufrufe.
@@ -63,7 +63,7 @@ async def ask(question):
         return await agent.run(question)
 ```
 
-Die Prüfung greift auf das gemeinsame Budget der Runde zurück. Der Prüfer sieht die Argumentbeschreibungen und bei Abfragen über mehrere Tools auch Namen und Felder anderer autorisierter Lesevorgänge. Änderungen erfordern weiterhin eine [Freigabe durch einen Menschen](../guides/approval.md).
+Die Prüfung nutzt dasselbe Rundenbudget. Der Prüfer sieht Argumentbeschreibungen und bei Abfragen mit mehreren Tools auch Namen und Felder anderer autorisierter Lesezugriffe. Änderungen erfordern standardmäßig weiterhin eine [menschliche Freigabe](../guides/approval.md).
 
 ### Entscheidungsmodelle
 

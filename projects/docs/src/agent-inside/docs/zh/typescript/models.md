@@ -1,6 +1,6 @@
 ---
 title: "模型 · TypeScript"
-sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
+sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
 ---
 
 要使用工具，请选择支持函数调用的模型。默认由同一模型审核提议的调用。
@@ -56,7 +56,7 @@ const reviewer = google('gemini-2.5-flash')
 const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
 
-审核与生成共用本轮预算。审核模型可以看到参数说明。对于涉及多个工具的查询，它还可以看到其他已获授权的读取操作的名称和字段。变更仍需[人工审批](../guides/approval.md)。
+审核共用本轮预算。审核器可查看参数说明。涉及多个工具的查询还可查看其他获授权的读取工具的名称和字段。默认情况下，变更仍需[人工审批](../guides/approval.md)。
 
 ### 决策模型
 

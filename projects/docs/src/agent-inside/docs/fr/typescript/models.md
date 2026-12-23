@@ -1,6 +1,6 @@
 ---
 title: "Modèles · TypeScript"
-sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
+sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
 ---
 
 Pour les outils, utilisez un modèle prenant en charge les appels de fonctions. Par défaut, le même modèle évalue les appels proposés.
@@ -56,7 +56,7 @@ const reviewer = google('gemini-2.5-flash')
 const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
 
-L’évaluation partage le budget du tour. L’évaluateur voit les descriptions des arguments et, pour les recherches impliquant plusieurs outils, les noms et les champs des autres lectures autorisées. Les modifications nécessitent toujours une [approbation humaine](../guides/approval.md).
+La vérification partage le budget du tour. Le vérificateur voit les descriptions des arguments et, pour les consultations multi-outils, les noms et champs des autres lectures autorisées. Par défaut, les modifications exigent toujours une [approbation humaine](../guides/approval.md).
 
 ### Modèles de décision
 

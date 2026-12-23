@@ -1,6 +1,6 @@
 ---
 title: "MCP-Server · Python"
-sourceRevision: ed10b8aa779ef18e8f70371921846873abecb104263be292d152c11a3208cb5b
+sourceRevision: 0f1f4b6553ce941b23c4f982cb2e82a69945294604e9d17d64b074bb1551df03
 ---
 
 Starten Sie einen lokalen Server mit einer öffentlichen Abfrage. Der MCP-Client führt seine eigene Schleife aus, sodass Sie weder ein Modell noch einen API-Schlüssel benötigen.
@@ -86,34 +86,45 @@ from agent_inside.mcp import register_tools
 register_tools(server, tools=[tables])
 ```
 
-Übergeben Sie einen `Server` aus der Low-Level-API des SDK. Geben Sie für private Tools `context=resolve_guest` an. Bei lokalem Transport erhält der Kontext-Callback unter Umständen keine Anfrage. Die Registrierung richtet Handler für Auflistung und Aufruf ein und lehnt Server ab, die bereits Tools verarbeiten. Übergeben Sie für Aktionen `storage` und `approve` und verwenden Sie die Vertragsversion als Serverversion.
+Übergeben Sie einen `Server` aus der Low-Level-API des SDK. Geben Sie für private Tools `context=resolve_guest` an. Bei lokalem Transport erhält der Kontext-Callback eventuell keine Anfrage. Die Registrierung installiert Handler für Auflistung und Aufruf und lehnt Server mit vorhandenen Tool-Handlern ab. Geben Sie für Aktionen eine auf den Aufrufer beschränkte Speicher-Factory und `approve` an und verwenden Sie die Vertragsversion als Serverversion.
 
 Lassen Sie bei `x-mcp-header`-Parametern `Server.get_tool_input_schema` ungesetzt, damit das SDK das Schema unter den für den Aufrufer sichtbaren Tools sucht.
 
 ## Änderung im Host freigeben
 
-Verwenden Sie für MCP und Wiederherstellung dieselben [Buchungstools](approval.md#define-an-action), denselben Speicher und dieselbe Version. Lassen Sie die Bestätigungsansicht die Thread-ID speichern, bevor sie auf den authentifizierten Nutzer wartet.
+Verwenden Sie für MCP und Wiederherstellung dieselben [Buchungstools](approval.md#define-an-action), denselben eingeschränkten Speicher und dieselbe Version. Die Bestätigungsoberfläche muss Tool-ID, Version, Thread-ID und angezeigte Aktions-ID speichern, bevor sie auf den authentifizierten Nutzer wartet. `storage_for(context)` ist der auf authentifizierten Eigentümer und Ressource beschränkte App-Adapter.
 
 ```python
-async def approve(*, thread_id, action_id, interrupt, context):
-    return await confirm_in_app(context, thread_id, action_id, interrupt)
+async def approve(*, offer, context):
+    return await confirm_in_app(context, offer.thread_id, offer.action_id, offer)
 
-options = dict(tools=booking_tools, storage=storage, version="booking-v1")
-app = create_mcp_server("venue", **options,
-    approve=approve, context=authenticated_guest, allowed_hosts=["example.org"])
+options = dict(tools=booking_tools, version="booking-v1")
+app = create_mcp_server(
+    "venue",
+    **options,
+    storage=storage_for,
+    approve=approve,
+    context=authenticated_guest,
+    allowed_hosts=["example.org"],
+)
 ```
+
+Dürfen alle vom Server angebotenen Änderungen sofort ausgeführt werden, setzen Sie bei der Registrierung `preview=False` und lassen Sie `approve` weg. Behalten Sie die eingeschränkte Speicher-Factory zur Nachverfolgung von Schreibvorgängen bei. Clients können diese Option nicht über Toolargumente setzen.
+
+Ändern sich während der Freigabe die Bedingungen, bittet MCP den Nutzer, die neuen Bedingungen in der App zu prüfen.
+Die ursprüngliche Entscheidung gilt nicht für das neue Angebot. Das SDK ruft den Freigabe-Callback nur einmal pro Anfrage auf.
+Öffnen Sie wie unten den gespeicherten Thread erneut, zeigen Sie das neueste Angebot und [bitten Sie um eine neue Entscheidung](approval.md)
+mit der neuen Aktions-ID. Wiederholen Sie `tools/call` nicht.
 
 ### Eine verlorene Antwort wiederherstellen
 
-Wiederholen Sie `tools/call` nach einem Verbindungsabbruch nicht. Öffnen Sie den gespeicherten Thread erneut mit derselben Konfiguration und dem aktuellen Kontext des Eigentümers.
+Beschränken Sie den Speicher des MCP-Servers auf den authentifizierten Eigentümer und die Ressource. Verwenden Sie denselben Bereich zur Wiederherstellung. Wiederholen Sie nach Verbindungsabbruch `tools/call` nicht. Öffnen Sie den gespeicherten Thread mit derselben Konfiguration und aktuellem Eigentümerkontext erneut.
 
 ```python
-from agent_inside import Agent
-
-actions = Agent(**options)
-result = await actions.thread(id=thread_id).restore(context=context)
+access = dict(context=context, storage=storage_for(context), version=options["version"])
+result = await update.restore(thread_id, **access)
 ```
 
-Steht die Entscheidung noch aus, zeigen Sie das Angebot erneut an. Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Vorgang](../guides/recovery.md#restore-the-operation).
+Zeigen Sie ein offenes Angebot erneut an. Verwenden Sie bei ausdrücklicher Freigabe `await update(approve=result.action_id, **access)`. Bei unklarem Ergebnis [prüfen Sie den ursprünglichen Vorgang](../guides/recovery.md#restore-the-operation).
 
 [Python-Referenz](../reference/python.md#create_mcp_server) · [Registrierungstests](../../test/mcp_read.py)

@@ -1,9 +1,9 @@
 ---
 title: "Entradas y salidas · Python"
-sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
+sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
 ---
 
-Pasa `files` o `output` a `agent.run` o `thread.run` para un turno. En el [ejemplo de chat](agent.md), sustituye la primera llamada a `agent.run` y su bloque de impresión dentro de `async with AsyncOpenAI() as client:`. Mantén abierto el cliente mientras esperas cada llamada.
+Pasa `files` u `output` a `agent.run` para un turno. En el [ejemplo de chat](agent.md), sustituye la primera llamada a `agent.run` y su bloque de impresión dentro de `async with AsyncOpenAI() as client:`. Mantén el cliente abierto mientras esperas cada llamada.
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,8 +36,8 @@ class Seats(BaseModel):
     count: int
 
 answer = await agent.run("Count the seats at two tables of four.", output=Seats)
-if answer.output is not None:
+if isinstance(answer.output, Seats):
     print(answer.output.count)
 ```
 
-Puedes combinar `files` y `output`. Comprueba si hay una interrupción antes de usar la respuesta. Si la respuesta no es válida, se reintenta solo la generación de la respuesta una vez dentro del presupuesto restante. Las respuestas inválidas nunca se guardan. Una estructura válida no garantiza la veracidad del contenido. Los comprobantes proceden directamente del servicio sin otra generación.
+Puedes combinar `files` y `output`. Comprueba si hay aprobaciones pendientes antes de usar la respuesta. Si una respuesta no es válida, se permite un único reintento solo para responder dentro del presupuesto restante. Las respuestas no válidas nunca se guardan. Una estructura válida no garantiza la veracidad. Los comprobantes llegan directamente del servicio sin otra generación.

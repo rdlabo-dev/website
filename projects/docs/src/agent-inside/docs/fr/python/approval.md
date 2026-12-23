@@ -1,11 +1,11 @@
 ---
 title: "Python Aperçu et approbation"
-sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
+sourceRevision: 94955e8ba0c4c4eb0ec450285dd20cea874f889fc42f9789806e550512f7ecd5
 ---
 
-Utilisez un fil pour que le SDK attende l’approbation et revérifie l’offre. Le chat, MCP et les formulaires utilisant `agent.run(proposal)` prennent tous en charge ce processus.
+Utilisez un fil pour que le SDK attende l’approbation et revérifie l’offre. Un formulaire peut appeler la même action que celle enregistrée pour le chat et MCP.
 
-Par défaut, un appel direct de l’action exécute immédiatement le gestionnaire. Avec [`preview=True`](#preview-and-save-on-one-endpoint), si l’empreinte correspond, le gestionnaire s’exécute sans nouveau devis. Votre application gère la confirmation et la récupération.
+Par défaut, les actions demandent une approbation. Passez à la fonction ou à l’agent un `storage` limité au périmètre autorisé. Réservez `preview=False` au code de confiance de l’hôte lorsque l’application autorise l’exécution immédiate.
 
 ## Définir une action
 
@@ -36,31 +36,24 @@ class Receipt(TypedDict):
 def preview(guests: Guests, *, context):
     return context.quote(guests)
 
-def lookup(*, context, action_id):
-    return context.receipt(action_id)
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
-def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt:
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=preview)
+def update(guests: Guests, *, context, revision, action_id) -> Receipt:
     """Change the number of guests on my booking"""
-    if revision is None and action_id is None:
-        approval = context.approval
-        revision, action_id = approval.revision, approval.action_id
-    if not revision or not action_id:
-        raise ValueError("Missing approval")
     return context.change(guests, revision, action_id)
 
 booking_tools = [update]
 ```
 
-L’identifiant de l’outil `booking.update` reste fixe. Chaque offre du fil reçoit son propre `action_id` et contient la valeur approuvée de `revision`. Pour un enregistrement direct, chargez ces deux valeurs depuis le registre d’approbation de l’application pour ce client, cette réservation et cette entrée.
+L’identifiant d’outil `booking.update` reste fixe. Chaque offre du fil reçoit son propre `action_id` et porte la `revision` approuvée.
 
-Passez `context`, `revision` et `action_id` uniquement par mot-clé. Associez tout champ métier nommé `action_id` à un argument d’outil distinct.
+Si `revision` ou `action_id` n’a pas de valeur par défaut, `preview=False` lève `TypeError` avant l’exécution.
+Pour les actions d’agent et MCP, déclarez `context`, `revision` et `action_id` comme paramètres exclusivement nommés. Associez tout champ métier nommé `action_id` à un argument distinct de l’outil.
 
-Lors de la validation, `change` doit vérifier les droits, le nombre de convives et la révision approuvée, puis enregistrer la modification au plus une fois par identifiant d’action, le tout de façon atomique. Lors de la récupération, `receipt` renvoie le reçu correspondant, `not_executed` si l’écriture ne pourra jamais être validée ou `unknown` si le résultat est incertain.
+À la validation, `change` doit vérifier l’accès, le nombre de convives et la révision approuvée et enregistrer au plus une fois par identifiant d’action, le tout de façon atomique.
 
 ## Stockage des fils
 
-Les actions des agents et de MCP nécessitent un stockage persistant des fils. Les [appels directs](#preview-and-save-on-one-endpoint) peuvent s’en passer. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation concernée. Ces méthodes enregistrent les instantanés sous forme de texte JSON.
+Utilisez un stockage persistant pour l’approbation. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation. Ces méthodes enregistrent les instantanés en texte JSON.
 
 ```python
 import json
@@ -82,47 +75,113 @@ async def storage(thread_id):
 
 Le SDK passe un objet instantané à `save`. Renvoyez l’objet décodé depuis `load` ou `None` pour un nouveau fil. Maintenez un verrou exclusif par fil commun à tous les processus de travail. Chaque sauvegarde doit être validée avant de rendre la main, y compris celle qui consigne la prise en charge avant l’exécution de l’action. Une transaction unique couvrant toute la durée du verrou retarderait cette validation.
 
-## De la question à la modification confirmée
-
 Définissez `version` pour identifier le contrat enregistré. Modifiez cette valeur lorsque les opérations enregistrées changent de sens.
 
-Le modèle peut demander une estimation via `preview_in_chat`. Utilisez `preview` si seule la personne qui confirme la modification doit voir l’offre.
+## Appeler une action comme fonction
 
-Dans votre fonction asynchrone, utilisez le client du modèle déjà ouvert et le contexte de réservation autorisé. Affichez le devis et attendez le message suivant. La réservation reste pour deux personnes.
+Passez les valeurs JSON brutes avec les noms de paramètres Python. Pour un modèle Pydantic imbriqué, passez le dictionnaire d’origine afin que chaque aperçu valide une fois la même entrée. Utilisez des alias de validation uniques de type chaîne. L’enveloppe réserve `approve`, `reject`, `storage`, `version`, `preview` et `approval_timeout_ms` aux options de l’hôte. Elle refuse aussi les anciens paramètres `hash` et `expected_version`. Si le nom transmis correspond, utilisez un alias de champ. Renvoyez la décision à la même fonction avec un contexte authentifié à jour et un stockage limité au même client.
 
+```python
+result = await update(4, context=context, storage=storage)
+while result.status == "pending":
+    if await confirm_in_app(result):
+        result = await update(approve=result.action_id, context=context, storage=storage)
+    else:
+        result = await update(reject=result.action_id, context=context, storage=storage)
+```
+
+Si le prix change, présentez les nouvelles conditions et demandez une nouvelle décision. La fonction utilise par défaut son identifiant d’outil comme version du contrat. Si vous définissez `version`, passez la même valeur pour la vérification, la décision et `update.restore`.
+
+## Demander une approbation depuis un formulaire
+
+Lors de la **vérification**, ne passez que les champs métier modifiés. Construisez les options de décision dans l’hôte authentifié après un choix explicite. Ne transmettez jamais comme options le corps d’une requête ou la sortie d’un modèle. L’identifiant d’action désigne une offre sans conférer de droit.
+
+```python
+offer = await update(form.values()["guests"], context=context, storage=storage)
+if not offer.thread_id:
+    raise ValueError("Missing thread")
+```
+
+Conservez l’identifiant du fil et l’identifiant d’action affiché dans la session autorisée. Utilisez la [fonction ci-dessus](#call-an-action-as-a-function) pour les décisions. Le gestionnaire de chat intégré accepte les requêtes de chat. Un formulaire peut utiliser sa propre route sans modèle.
+
+### Définir le délai d’approbation
+
+Les offres expirent par défaut après **15 minutes**. Pour un délai de cinq minutes, passez `approval_timeout_ms=5 * 60 * 1000`
+avec `context` dans `update`, `agent.run` ou les options `handle` de l’hôte. Utilisez un nombre entier positif de millisecondes.
+Fixez le délai lors de la proposition. La décision ne peut pas le modifier.
+Le délai commence à l’émission de l’offre. La restauration conserve l’échéance. Si les conditions changent, la nouvelle offre bénéficie
+du même délai et requiert une nouvelle décision. L’exécution suivante reprend le délai par défaut sauf nouvelle configuration.
+
+### Modifier une offre
+
+Pour abandonner une offre et vérifier les modifications, refusez d’abord l’action portant l’identifiant affiché. Un message dans le chat laisse à lui seul l’offre en attente. Utilisez un contexte à jour pour chaque opération. Le SDK capture les arguments modifiés au début du traitement. Avant de poursuivre les modifications, attendez la fin de la coroutine ou planifiez son exécution.
+
+```python
+if offer.status == "pending":
+    discarded = await update(reject=offer.action_id, context=context, storage=storage)
+    if discarded.status != "rejected":
+        raise RuntimeError("Restore the original thread")
+    offer = await update(form.values()["guests"], context=context, storage=storage)
+    if not offer.thread_id:
+        raise ValueError("Missing thread")
+```
+
+Si le refus échoue ou reste incertain, arrêtez-vous et restaurez le fil initial. Après une nouvelle proposition, remplacez l’identifiant de fil enregistré dans la session autorisée et [demandez une nouvelle décision](#confirm-or-decline).
+
+<a id="from-a-question-to-a-confirmed-change"></a>
+
+## Demander une approbation dans le chat
+
+Pour « Combien pour quatre ? », enregistrez une [consultation de prix](../../test/booking.py) en plus de l’action. Le modèle peut demander le prix sans créer d’offre. Seule la personne qui décide voit l’aperçu d’approbation.
+
+Dans la fonction asynchrone, utilisez le client de modèle ouvert et le contexte de réservation autorisé.
 ```python
 from agent_inside import Agent
 
-agent = Agent(model, tools=booking_tools, storage=storage, version="booking-v1")
-thread = agent.thread()
-quote = await thread.run("What would four guests cost?", context=context)
+agent = Agent(model, tools=booking_tools, version="booking-v1")
+offer = await agent.run("Change my booking to four.", context=context, storage=storage)
 ```
 
-Ne transmettez le message du client au même fil que s’il demande une modification. `confirm_in_app` représente votre interface utilisateur. Affichez chaque fois l’aperçu complet et attendez un oui ou un non explicite.
+## Demander une approbation via MCP
+
+[Recueillez la décision dans l’hôte authentifié](mcp.md#approve-a-change-in-the-host). Réutilisez les outils, le stockage et la version du contrat. Enregistrez les identifiants du fil et de l’action avant d’interroger le client pour que l’application puisse récupérer une offre modifiée ou une réponse perdue.
+
+## Confirmer ou refuser
+
+Pour un formulaire, remplacez `agent.run` par `update` ci-dessous. Dans le chat, `confirm_in_app` représente votre interface. Affichez la cible, les modifications, les avertissements et l’échéance. Attendez un oui ou un non explicite pour chaque offre. Recréez le contexte authentifié à chaque requête. Conservez l’`action_id` affiché avec l’identifiant du fil pour la [récupération](../guides/recovery.md).
 
 ```python
-result = await thread.run("Change my booking to four.", context=context)
-while result.interrupt:
-    approved = await confirm_in_app(result.interrupt)
-    result = await thread.resume(action_id=result.action_id, approved=approved, context=context)
+result = offer
+while result.status == "pending":
+    approved = await confirm_in_app(result)
+    result = await agent.run(**{"approve" if approved else "reject": result.action_id}, context=context, storage=storage)
 ```
 
-Si le prix change, l’aperçu suivant reçoit un nouvel identifiant d’action. Ne réutilisez jamais la décision précédente. Seul `result.action_status == "completed"` confirme l’enregistrement de la modification.
+Si le prix change, l’aperçu suivant reçoit un nouvel identifiant d’action. Ne réutilisez jamais la décision précédente. Seul `result.status == "executed"` confirme l’enregistrement d’une modification.
 
-### Rouvrir le fil après la perte d’une réponse
+## Récupérer une écriture au résultat incertain
 
-Enregistrez `thread.id` dans la session autorisée avant d’afficher une offre. Après une déconnexion, vérifiez à nouveau le client et la réservation et utilisez un contexte à jour. Restaurez le fil enregistré avant d’envisager un nouvel essai.
+Après une déconnexion, revérifiez le client et la réservation et utilisez un contexte à jour. Utilisez `update.restore` pour un formulaire ou `agent.restore` pour le chat. Restaurez le fil enregistré avant d’envisager une nouvelle tentative.
 
 ```python
-reopened = agent.thread(id=saved_thread_id)
-pending = await reopened.restore(context=context)
+pending = await agent.restore(saved_thread_id, context=context, storage=storage)
 ```
 
-Si un aperçu est toujours en attente, reprenez la même boucle de décision avec `reopened` et le résultat restauré. En cas de `outcome_unknown`, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt) avant de proposer une autre modification.
+Si un aperçu reste en attente, reprenez la même boucle de décision avec le résultat restauré. Pour `outcome_unknown`, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt) avant de proposer une autre modification.
+
+## Séparer la notification d’opération du chat
+
+N’affichez un succès que pour `executed`. Si l’actualisation de l’enregistrement échoue, répétez uniquement la lecture.
+
+```python
+if result.status == "executed":
+    show_notice("Reservation updated.")
+    render_booking(context.current())
+```
 
 ## Préparer une modification dans un formulaire existant
 
-L’utilisateur peut modifier la valeur suggérée avant de demander un aperçu. Un modèle sans outils remplit le formulaire. Un autre agent, sans modèle, propose l’action modifiée.
+L’utilisateur peut modifier une valeur suggérée avant de demander un aperçu. Un modèle sans outils remplit le formulaire. Le formulaire appelle directement la fonction avec les valeurs modifiées.
 
 Ne réutilisez le schéma d’entrée que si la validation conserve les valeurs modifiables. Sinon, utilisez un schéma de formulaire sans transformation et appliquez la transformation une seule fois lors de la proposition.
 
@@ -133,90 +192,11 @@ async def fill_draft(model, form):
     draft = await Agent(model).run(
         "Add two guests", ephemeral={"guests": 2}, output=update.inputs
     )
-    if draft.output is not None:
+    if isinstance(draft.output, update.inputs):
         form.fill(draft.output.model_dump())
 
-# On Review, with the edited form values
-actions = Agent(tools=booking_tools, storage=storage, version="booking-v1")
-
-async def review(form, context):
-    return await actions.run({"name": "update", "args": form.values()}, context=context)
+await fill_draft(model, form)
 ```
-
-Appelez `await fill_draft(model, form)` pour remplir le formulaire et `offer = await review(form, context)` lors du choix de **Vérifier**. Rouvrez le fil renvoyé pour reprendre ou restaurer l’offre. Affichez l’aperçu complet et attendez une décision explicite.
-
-## Modifier une offre et actualiser l’écran
-
-Pour abandonner une offre et vérifier les modifications, refusez d’abord l’action portant l’identifiant affiché. Un message dans le chat laisse à lui seul l’offre en attente. Utilisez un contexte à jour pour chaque opération. Le SDK capture les arguments modifiés au début du traitement. Avant de poursuivre les modifications, attendez la fin de la coroutine ou planifiez son exécution.
-
-```python
-if offer.interrupt and offer.thread_id:
-    thread = actions.thread(id=offer.thread_id)
-    discarded = await thread.resume(action_id=offer.action_id, approved=False, context=context)
-    if discarded.action_status == "declined":
-        next_offer = await review(form, context)
-        # Display the new preview and wait for a separate decision.
-```
-
-## Séparer la notification d’opération du chat
-
-Utilisez `finish_reason` pour le tour et `action_status` pour l’écriture. Si l’actualisation de l’enregistrement échoue, réessayez uniquement la lecture.
-
-```python
-if result.action_status == "completed":
-    show_notice("Reservation updated.")
-    render_booking(context.current())
-```
-
-## Afficher un aperçu et enregistrer via le même point de terminaison
-
-Cet exemple définit un outil distinct pour les appels directs.
-
-Pour réserver une table pour une à quatre personnes, utilisez le même point de terminaison pour afficher le prix et enregistrer la modification. Activez le mode aperçu sur le serveur. N’acceptez du client que le nombre de convives et, éventuellement, l’empreinte. Votre application fournit la réservation authentifiée.
-
-```python
-from typing import Annotated
-from pydantic import Field
-from agent_inside import tool
-
-type Guests = Annotated[int, Field(ge=1, le=4)]
-
-def quote(guests: Guests, *, context):
-    return context.quote(guests)
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
-def update(guests: Guests, *, context) -> int:
-    return context.save(guests)
-
-async def submit(booking, guests, received_hash=None):
-    return await update(guests, context=booking, preview=True, hash=received_hash)
-```
-
-### Aperçu
-
-Renvoyez un `summary` et une `revision` privée contenant chacun au moins un caractère autre qu’une espace, ainsi qu’un objet `changes` non vide, depuis `quote`. Le champ facultatif `warnings` est un tableau de chaînes. L’aperçu sérialisé ne doit pas dépasser 16 Kio.
-
-Appelez `await submit(booking, 4)`. Affichez le résumé, les modifications et les avertissements de `preview`. Conservez la valeur de `hash` pour la confirmation. La révision reste privée.
-
-Pour les aperçus en appel direct, utilisez des valeurs compatibles avec JSON après validation. Les actions des agents et de MCP acceptent aussi les modèles Pydantic typés, reconstruits à la reprise à partir de l’entrée enregistrée.
-
-### Confirmation
-
-Après validation de l’entrée, le SDK calcule `hash` en appliquant SHA-256 au tableau JSON `[toolId, normalizedInput]`. Utilisez le même SDK pour les deux requêtes.
-
-| Décision du client | Appel côté serveur | Résultat |
-| --- | --- | --- |
-| Confirmer pour quatre | `await submit(booking, 4, hash)` | Exécuter `save` sans nouveau devis et renvoyer le résultat validé. |
-| Passer à trois | `await submit(booking, 3, hash)` | Afficher le nouvel aperçu et redemander confirmation. |
-| Annuler | Aucun appel | La réservation reste inchangée. |
-
-Le mode aperçu transmet du JSON normalisé aux deux fonctions de rappel. Utilisez des clés de type chaîne et des tableaux explicites lorsque l’ordre importe. Distinguez la sortie en cas de réussite de `{preview, hash}`.
-
-### Conflits de version
-
-Si la révision a changé et qu’aucune écriture n’a eu lieu, renvoyez `{"status":"version_conflict"}`. L’appelant reçoit `{"status":"not_executed"}`. Obtenez un nouvel aperçu et redemandez confirmation.
-
-Les appels directs ne fournissent ni révision ni identifiant d’action gérés par le SDK. Pour permettre la récupération à partir d’un stockage persistant, utilisez [l’approbation dans un fil](#define-an-action).
 
 ## Pour en savoir plus
 

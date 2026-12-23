@@ -1,6 +1,6 @@
 ---
 title: "MCP-Server · TypeScript"
-sourceRevision: 0814f460ffc6d403d93b7dac2fb6323d514b46e8b6779f6f458f449a75076800
+sourceRevision: ecebbfd26db7382e271c401ce9043bec97ab116b307cd6457d68d4a1725478f1
 ---
 
 Starten Sie einen lokalen Server mit einer öffentlichen Abfrage. Der MCP-Client führt seine eigene Schleife aus, sodass Sie weder ein Modell noch einen API-Schlüssel benötigen.
@@ -96,35 +96,40 @@ Registrieren Sie die Tools vor dem Verbinden der Transportschicht. Der Host übe
 server.register(existingMcpServer)
 ```
 
-Übergeben Sie für private Tools `{ context }` als zweites Argument und verwenden Sie einen SDK-Server pro autorisiertem Bereich. Bei der Registrierung werden die sichtbaren Tools ausgewählt. Jeder Aufruf prüft den Zugriff erneut. Erstellen Sie den Server bei Änderungen des Bereichs neu. Wählen Sie andere Namen als die der nativen Tools des Hosts.
+Übergeben Sie für private Tools `{ context }` als zweites Argument und verwenden Sie eine Registrierung pro Berechtigungsbereich. Die Registrierung wählt sichtbare Tools aus und jeder Aufruf prüft den Zugriff erneut. Erstellen Sie die Registrierung bei Bereichsänderungen neu. Wählen Sie andere Namen als die nativen Hosttools. Bei Aktionen erhält die Speicher-Factory denselben vertrauenswürdigen Kontext.
 
 ## Änderung im Host freigeben
 
-Verwenden Sie für MCP und Wiederherstellung dieselben [Buchungstools](approval.md#define-an-action), denselben Speicher und dieselbe Version. Lassen Sie die Bestätigungsansicht die Thread-ID speichern, bevor sie auf den authentifizierten Nutzer wartet.
+Verwenden Sie für MCP und Wiederherstellung dieselben [Buchungstools](approval.md#define-an-action), denselben eingeschränkten Speicher und dieselbe Version. Die Bestätigungsoberfläche muss Tool-ID, Version, Thread-ID und angezeigte Aktions-ID speichern, bevor sie auf den authentifizierten Nutzer wartet. `storageFor(context)` ist der auf authentifizierten Eigentümer und Ressource beschränkte App-Adapter.
 
 ```ts
 const tools = bookingTools
 const version = 'booking-v1'
 const server = createMcpServer({
-  name: 'venue', tools, storage, version,
-  // Vorschaufelder und expiresAt bleiben auch auf der obersten Ebene verfügbar.
-  async approve({ threadId, actionId, context, interrupt }) {
-    return await confirmInApp(context, threadId, actionId, interrupt)
+  name: 'venue', tools, version,
+  storage: storageFor,
+  async approve({ context, ...offer }) {
+    return await confirmInApp(context, offer.threadId, offer.actionId, offer)
   },
 })
 ```
 
+Dürfen alle vom Server angebotenen Änderungen sofort ausgeführt werden, setzen Sie bei der Registrierung `preview: false` und lassen Sie `approve` weg. Behalten Sie die eingeschränkte Speicher-Factory zur Nachverfolgung von Schreibvorgängen bei. Clients können diese Option nicht über Toolargumente setzen.
+
+Ändern sich während der Freigabe die Bedingungen, bittet MCP den Nutzer, die neuen Bedingungen in der App zu prüfen.
+Die ursprüngliche Entscheidung gilt nicht für das neue Angebot. Das SDK ruft den Freigabe-Callback nur einmal pro Anfrage auf.
+Öffnen Sie wie unten den gespeicherten Thread erneut, zeigen Sie das neueste Angebot und [bitten Sie um eine neue Entscheidung](approval.md)
+mit der neuen Aktions-ID. Wiederholen Sie `tools/call` nicht.
+
 ### Eine verlorene Antwort wiederherstellen
 
-Wiederholen Sie `tools/call` nach einem Verbindungsabbruch nicht. Öffnen Sie den gespeicherten Thread erneut mit derselben Konfiguration und dem aktuellen Kontext des Eigentümers.
+Beschränken Sie den Speicher des MCP-Servers auf den authentifizierten Eigentümer und die Ressource. Verwenden Sie denselben Bereich zur Wiederherstellung. Wiederholen Sie nach Verbindungsabbruch `tools/call` nicht. Öffnen Sie den gespeicherten Thread mit derselben Konfiguration und aktuellem Eigentümerkontext erneut.
 
 ```ts
-import { createAgent } from '@agent-inside/core'
-
-const actions = createAgent({ tools, storage, version })
-const result = await actions.thread({ id: threadId }).restore({ context })
+const access = { context, storage: storageFor(context), version }
+const result = await tools.update.restore(threadId, access)
 ```
 
-Steht die Entscheidung noch aus, zeigen Sie das Angebot erneut an. Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Vorgang](../guides/recovery.md#restore-the-operation).
+Zeigen Sie ein offenes Angebot erneut an. Verwenden Sie bei ausdrücklicher Freigabe `await tools.update({ approve: result.actionId, ...access })`. Bei unklarem Ergebnis [prüfen Sie den ursprünglichen Vorgang](../guides/recovery.md#restore-the-operation).
 
 [TypeScript-Referenz](../reference/@agent-inside.mcp.md#createmcpserver) · [Registrierungstests](../../test/mcp-read.mjs)

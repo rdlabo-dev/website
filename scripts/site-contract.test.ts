@@ -1486,10 +1486,10 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
       pages.set(prefix + page.slug, page.html);
     }
     for (const [slug, ids] of [
-      ['typescript-drafts', ['preview-and-save-on-one-endpoint']],
-      ['python-drafts', ['preview-and-save-on-one-endpoint']],
       ...['typescript', 'python'].flatMap((sdk) => [
-        [sdk + '-agent', ['async-run', 'thread', 'async-handle']] as const,
+        [sdk + '-agent', ['async-run', 'thread', 'agentthread', 'async-handle']] as const,
+        [sdk + '-migration', ['migrate-direct-previews']] as const,
+        [sdk + '-drafts', ['request-approval-from-a-form', 'confirm-or-decline']] as const,
         [
           sdk + '-models',
           [
@@ -1506,10 +1506,8 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     }
     for (const sdk of ['typescript', 'python']) {
       const tool = pages.get(prefix + sdk)!;
-      const approval = pages.get(prefix + sdk + '-drafts')!;
-      assert.ok(tool.includes(prefix + sdk + '-drafts#preview-and-save-on-one-endpoint'));
-      assert.doesNotMatch(tool, /SHA-256|id="preview-and-save-on-one-endpoint"/);
-      assert.match(approval, /SHA-256/);
+      assert.ok(tool.includes(prefix + sdk + '-drafts#request-approval-from-a-form'));
+      assert.ok(tool.includes(prefix + sdk + '-drafts#confirm-or-decline'));
     }
     const linked = new Set<string>();
     for (const [path, html] of pages) {
@@ -1553,7 +1551,7 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     }
     assert.deepEqual(
       [...linked],
-      [prefix + 'typescript', prefix + 'python'],
+      [prefix + 'typescript', prefix + 'python', prefix + 'approval'],
       code + ' introduction links to both runnable examples',
     );
   }

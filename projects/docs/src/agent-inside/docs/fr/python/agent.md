@@ -1,6 +1,6 @@
 ---
 title: "Agent · Python"
-sourceRevision: d5dd4667fbfcbaa2c7d32800f1c1b00e5c64665cae6573ba96fdbcd6099bd51d
+sourceRevision: 93bdf91b27ccb26de1c9a982ee2ce567be98533655d0ed3e4e749a208cd89459
 ---
 
 Un agent permet au modèle d’appeler vos outils. Ici, le modèle déduit le nombre de convives de la question et `tables` fournit les créneaux disponibles.
@@ -31,8 +31,8 @@ async def main():
         model = create_openai(client)("gpt-4.1")
         agent = Agent(model, tools=[tables])
         result = await agent.run("Which times are available for four tonight?")
-        if result.finish_reason == "completed":
-            print(result.text)
+        if result.status == "completed":
+            print(result.output)
 
 asyncio.run(main())
 ```
@@ -41,74 +41,55 @@ Enregistrez le code dans `chat.py` et exécutez `python chat.py` avec Python 3.1
 
 | Option | Quand l’utiliser |
 | --- | --- |
-| `model` | Utilisez un modèle prenant en charge les appels d’outils. Omettez-le pour les propositions issues d’un formulaire et la reprise. |
+| `model` | Obligatoire pour le chat. Les formulaires appellent l’action directement. |
 | `tools` | Liste des fonctions décorées. Fournissez uniquement les opérations nécessaires à cet agent. |
 | `reviewer` | Par défaut, le modèle du chat évalue les appels. [Choisir un autre modèle](models.md#choose-a-separate-reviewer). |
-| `storage` | Rouvrir les conversations entre deux requêtes. Les actions exigent un stockage persistant. |
 | `version` | Identifier le contrat enregistré. Obligatoire pour les actions. |
 
 <a id="async-run"></a>
 
 ## async agent.run()
 
-Exécutez un tour. Vérifiez `result.finish_reason` avant d’utiliser la réponse.
+Consultez `result.status` pour déterminer la suite dans l’application.
 
-| Valeur | Marche à suivre |
+| État | Marche à suivre |
 | --- | --- |
-| `completed` | Lire `text` ou la valeur typée `output`. Pour une écriture, vérifier `result.action_status`. |
-| `interrupted` | Afficher l’aperçu et attendre une décision. |
-| `outcome_unknown` ou `thread_conflict` | Vérifier l’état enregistré avant de réessayer. |
-| `limit`, `max_steps` ou `error` | Traiter l’arrêt sans supposer que la tâche a réussi. |
+| `completed` | Lisez la réponse textuelle ou typée dans `result.output`. |
+| `pending` | Affichez l’offre et demandez une décision, y compris si les conditions changent. |
+| `executed` | Affichez la confirmation publique de `output` et rechargez l’enregistrement. |
+| `rejected` | La personne a refusé. Laissez l’enregistrement intact. |
+| `not_executed` | Le service confirme l’absence d’écriture. Actualisez les données avant de proposer une modification. |
+| `outcome_unknown` | [Vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt) avant de réessayer. |
 
-Le tour peut se terminer normalement même si l’action est refusée. Seule une valeur de `action_status` égale à `completed` confirme que l’écriture est terminée.
+Encadrez les appels susceptibles d’échouer avec `try/except`. Un conflit de fil, un budget épuisé, la limite d’étapes atteinte ou une réponse finale invalide lève une exception standard `RuntimeError`. Consultez le [journal des tours](../guides/context.md#observing-calls) pour les détails. Les exceptions applicatives se propagent. Après la perte d’une réponse, restaurez le fil avant toute nouvelle écriture.
 
 <a id="thread"></a>
 
-## agent.thread()
+## Questions de suivi
 
-`agent.thread()` démarre une conversation. Un agent sans modèle peut uniquement rouvrir une conversation enregistrée.
-
-### async thread.run()
-
-Réutilisez le même fil pour les questions suivantes. Exécutez ce code dans le bloc `async with` tant que le client est ouvert.
+Passez `storage` pour enregistrer la conversation, lectures comprises. Omettez `thread_id` au début. Pour les questions suivantes, passez l’UUID renvoyé dans `thread_id`. À chaque appel, limitez le stockage à l’utilisateur authentifié et à la ressource. Ne partagez un agent que si ses outils et son contexte respectent ce périmètre.
 
 ```python
-thread = agent.thread()
-await thread.run("Which times are available for four tonight?")
-follow_up = await thread.run("What about six?")
+first = await agent.run("Which times are available for four tonight?", storage=storage)
+if first.thread_id:
+    next_turn = await agent.run("What about six?", thread_id=first.thread_id, storage=storage)
+    print(next_turn.output)
 ```
 
-La première réponse devrait inclure 19:00 et 20:00. Seul le créneau de 20:00 convient pour six personnes.
-
-### Quand le fil est-il enregistré ?
-
-| Appel | Durée de vie |
-| --- | --- |
-| `agent.run` en lecture seule | Aucun fil, même avec un stockage. Pour l’historique géré par l’application, passez les paires de questions et réponses dans `prior`. Si vous passez `prior` à `thread.run`, vous obtenez `thread_conflict`. |
-| `thread.run` | En mémoire par défaut. Configurez un stockage pour rouvrir la conversation plus tard. |
-| `agent.run` avec des actions disponibles | Un nouveau fil à chaque appel, même pour une question. |
-
-Rouvrez le fil avec `agent.thread(id=id)`. Limitez le stockage au propriétaire authentifié et à la ressource. Recréez les outils autorisés et le contexte à chaque requête. Un appel au modèle interrompu ne peut pas reprendre à mi-parcours.
+Pour une seule lecture, omettez `storage`. Si l’application gère déjà l’historique, passez des paires question-réponse dans `prior`. Elles ne servent qu’au premier tour. Avec stockage, le SDK enregistre la nouvelle question et sa réponse sans copier les paires fournies dans le fil. Une question de suivi avec `thread_id` lit son propre historique et n’accepte pas `prior`.
 
 ## Approbation et reprise
 
-Seuls les fils dotés d’[actions](approval.md#define-an-action) prennent en charge ces méthodes. Ici, `context` identifie la réservation autorisée.
-
-### async thread.resume()
-
-Envoyez la décision de l’utilisateur avec l’identifiant d’action de l’offre qui lui a été présentée.
+Pour les [actions](approval.md#define-an-action), passez le contexte autorisé et le stockage à chaque requête. Affichez l’aperçu complet, puis envoyez la décision explicite avec l’identifiant affiché. Si la réponse se perd, lisez le dernier état enregistré avec `agent.restore`.
 
 ```python
-result = await thread.resume(action_id=action_id, approved=approved, context=context)
+result = await agent.run(message, context=context, storage=storage)
+if result.status == "pending":
+    approved = await confirm_in_app(result)
+    return await agent.run(**{"approve" if approved else "reject": result.action_id}, context=context, storage=storage)
 ```
 
-### async thread.restore()
-
-Si la réponse se perd, examinez le dernier état enregistré avant de réessayer une modification.
-
-```python
-result = await thread.restore(context=context)
-```
+Utilisez `agent.run(question, thread_id=thread_id, context=context, storage=storage)` pour une question de suivi et `await agent.restore(thread_id, context=context, storage=storage)` pour la récupération.
 
 Si le résultat est incertain, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt).
 
@@ -116,6 +97,6 @@ Si le résultat est incertain, [vérifiez le reçu d’origine](../guides/recove
 
 ## async agent.handle()
 
-`await agent.handle(scope, receive, send, context=context)` traite une requête ASGI. Utilisez un seul [point de terminaison HTTP](../guides/http.md) pour le chat, l’approbation et la récupération. Sans modèle, il peut reprendre ou restaurer les actions enregistrées. Les questions renvoient `thread_conflict` (HTTP 409 pour JSON).
+`await agent.handle(scope, receive, send, context=context, storage=storage)` traite une requête ASGI. Utilisez un seul [point de terminaison HTTP](../guides/http.md) pour le chat, l’approbation et la récupération. Les décisions et la récupération n’appellent pas le modèle.
 
 [Référence Python](../reference/python.md#agent) · [Contexte et historique](../guides/context.md) · [Fichiers et réponses typées](inputs.md)

@@ -1,6 +1,6 @@
 ---
 title: "Modelle · TypeScript"
-sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
+sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
 ---
 
 Verwenden Sie für Tools ein Modell mit Unterstützung für Funktionsaufrufe. Standardmäßig prüft dasselbe Modell die vorgeschlagenen Aufrufe.
@@ -56,7 +56,7 @@ const reviewer = google('gemini-2.5-flash')
 const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
 
-Die Prüfung greift auf das gemeinsame Budget der Runde zurück. Der Prüfer sieht die Argumentbeschreibungen und bei Abfragen über mehrere Tools auch Namen und Felder anderer autorisierter Lesevorgänge. Änderungen erfordern weiterhin eine [Freigabe durch einen Menschen](../guides/approval.md).
+Die Prüfung nutzt dasselbe Rundenbudget. Der Prüfer sieht Argumentbeschreibungen und bei Abfragen mit mehreren Tools auch Namen und Felder anderer autorisierter Lesezugriffe. Änderungen erfordern standardmäßig weiterhin eine [menschliche Freigabe](../guides/approval.md).
 
 ### Entscheidungsmodelle
 

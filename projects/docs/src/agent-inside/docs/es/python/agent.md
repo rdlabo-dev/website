@@ -1,6 +1,6 @@
 ---
 title: "Agente · Python"
-sourceRevision: d5dd4667fbfcbaa2c7d32800f1c1b00e5c64665cae6573ba96fdbcd6099bd51d
+sourceRevision: 93bdf91b27ccb26de1c9a982ee2ce567be98533655d0ed3e4e749a208cd89459
 ---
 
 Un agente permite al modelo invocar tus herramientas. Aquí el modelo obtiene el número de comensales de la pregunta y `tables` aporta los horarios disponibles.
@@ -31,8 +31,8 @@ async def main():
         model = create_openai(client)("gpt-4.1")
         agent = Agent(model, tools=[tables])
         result = await agent.run("Which times are available for four tonight?")
-        if result.finish_reason == "completed":
-            print(result.text)
+        if result.status == "completed":
+            print(result.output)
 
 asyncio.run(main())
 ```
@@ -41,74 +41,55 @@ Guarda el código como `chat.py` y ejecuta `python chat.py` con Python 3.12 o su
 
 | Opción | Cuándo usarla |
 | --- | --- |
-| `model` | Usa un modelo que invoque herramientas. Omítelo para propuestas de formulario y recuperación. |
+| `model` | Obligatorio para el chat. Los formularios llaman a la acción directamente. |
 | `tools` | Lista de funciones decoradas. Proporciona solo las operaciones que necesita este agente. |
 | `reviewer` | El modelo de chat revisa las llamadas por defecto. [Elegir otro modelo](models.md#choose-a-separate-reviewer). |
-| `storage` | Reabrir conversaciones entre solicitudes. Las acciones requieren almacenamiento persistente. |
 | `version` | Identificar el contrato guardado. Obligatorio para acciones. |
 
 <a id="async-run"></a>
 
 ## async agent.run()
 
-Ejecuta un turno. Comprueba `result.finish_reason` antes de usar la respuesta.
+Consulta `result.status` para decidir el siguiente paso de la aplicación.
 
-| Valor | Qué hacer |
+| Estado | Qué hacer |
 | --- | --- |
-| `completed` | Lee `text` o el valor tipado `output`. Para escrituras comprueba `result.action_status`. |
-| `interrupted` | Muestra la vista previa y espera la decisión. |
-| `outcome_unknown` o `thread_conflict` | Comprueba el estado guardado antes de reintentar. |
-| `limit`, `max_steps` o `error` | Gestiona la interrupción sin suponer que la tarea se completó. |
+| `completed` | Lee `result.output` para obtener la respuesta de texto o con tipo. |
+| `pending` | Muestra la oferta y pide una decisión, también si cambian las condiciones. |
+| `executed` | Muestra la confirmación pública de `output` y recarga el registro. |
+| `rejected` | La persona rechazó la oferta. Deja el registro intacto. |
+| `not_executed` | El servicio confirmó que no hubo escritura. Actualiza los datos antes de proponer un cambio. |
+| `outcome_unknown` | [Verifica el comprobante original](../guides/recovery.md#verify-the-receipt) antes de reintentar. |
 
-Una acción rechazada también puede finalizar un turno correctamente. Solo si `action_status` es igual a `completed` se confirma una escritura completada.
+Usa `try/except` en las llamadas que puedan fallar. Un conflicto de hilo, el agotamiento del presupuesto, alcanzar el límite de pasos o una respuesta final no válida generan una excepción estándar `RuntimeError`. Consulta el [registro del turno](../guides/context.md#observing-calls) para ver los detalles. Las excepciones de la aplicación se propagan. Si se pierde una respuesta, restaura el hilo antes de intentar otra escritura.
 
 <a id="thread"></a>
 
-## agent.thread()
+## Preguntas de seguimiento
 
-`agent.thread()` inicia una conversación. Un agente sin modelo solo puede reabrir una conversación guardada.
-
-### async thread.run()
-
-Usa el mismo hilo para preguntas posteriores. Ejecuta esto en el bloque `async with` mientras el cliente esté abierto.
+Pasa `storage` para guardar la conversación, incluidos los turnos de solo lectura. Omite `thread_id` al iniciar una conversación. Para continuarla, pasa el UUID devuelto en `thread_id`. En cada llamada, limita el almacenamiento al usuario autenticado y al recurso. Compartir un agente solo es seguro si sus herramientas y su contexto respetan ese mismo ámbito.
 
 ```python
-thread = agent.thread()
-await thread.run("Which times are available for four tonight?")
-follow_up = await thread.run("What about six?")
+first = await agent.run("Which times are available for four tonight?", storage=storage)
+if first.thread_id:
+    next_turn = await agent.run("What about six?", thread_id=first.thread_id, storage=storage)
+    print(next_turn.output)
 ```
 
-La primera respuesta debería incluir las 19:00 y las 20:00. Para seis solo sirven las 20:00.
-
-### ¿Cuándo se guarda un hilo?
-
-| Llamada | Duración |
-| --- | --- |
-| `agent.run` solo con lecturas | No hay hilo, ni siquiera con almacenamiento. Pasa pares de preguntas y respuestas como `prior` para el historial de la aplicación. Pasar `prior` a `thread.run` devuelve `thread_conflict`. |
-| `thread.run` | En memoria por defecto. Configura almacenamiento para reabrir la conversación más tarde. |
-| `agent.run` con acciones disponibles | Se crea un hilo por llamada, incluso para una pregunta. |
-
-Vuelve a abrir el hilo con `agent.thread(id=id)`. Limita el almacenamiento al titular autenticado y al recurso. Reconstruye las herramientas autorizadas y el contexto en cada solicitud. No se puede reanudar una llamada al modelo en el punto de interrupción.
+Para un único turno de solo lectura, omite `storage`. Si tu aplicación ya gestiona el historial, pasa pares de preguntas y respuestas como `prior`. Solo sirven de contexto para el primer turno. Con almacenamiento, el SDK guarda la nueva pregunta y su respuesta sin copiar esos pares al hilo. Una pregunta de seguimiento con `thread_id` lee su propio historial y no admite `prior`.
 
 ## Aprobación y recuperación
 
-Solo los hilos con [acciones](approval.md#define-an-action) admiten estos métodos. Aquí `context` identifica la reserva autorizada.
-
-### async thread.resume()
-
-Envía la decisión del usuario con el ID de acción de la oferta que vio.
+Para las [acciones](approval.md#define-an-action), pasa contexto autorizado y almacenamiento en cada solicitud. Muestra la vista previa completa y envía la decisión explícita con el ID que vio la persona. Si se pierde una respuesta, lee el último estado guardado con `agent.restore`.
 
 ```python
-result = await thread.resume(action_id=action_id, approved=approved, context=context)
+result = await agent.run(message, context=context, storage=storage)
+if result.status == "pending":
+    approved = await confirm_in_app(result)
+    return await agent.run(**{"approve" if approved else "reject": result.action_id}, context=context, storage=storage)
 ```
 
-### async thread.restore()
-
-Si se pierde la respuesta, revisa el último estado guardado antes de volver a intentar el cambio.
-
-```python
-result = await thread.restore(context=context)
-```
+Usa `agent.run(question, thread_id=thread_id, context=context, storage=storage)` para continuar la conversación y `await agent.restore(thread_id, context=context, storage=storage)` para recuperarla.
 
 Si el resultado es incierto, [verifica el comprobante original](../guides/recovery.md#verify-the-receipt).
 
@@ -116,6 +97,6 @@ Si el resultado es incierto, [verifica el comprobante original](../guides/recove
 
 ## async agent.handle()
 
-`await agent.handle(scope, receive, send, context=context)` atiende una solicitud ASGI. Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación. Sin modelo, el endpoint puede reanudar o restaurar acciones guardadas. Las preguntas devuelven `thread_conflict` (HTTP 409 para JSON).
+`await agent.handle(scope, receive, send, context=context, storage=storage)` atiende una solicitud ASGI. Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación. Las decisiones y la recuperación no llaman al modelo.
 
 [Referencia de Python](../reference/python.md#agent) · [Contexto e historial](../guides/context.md) · [Archivos y respuestas tipadas](inputs.md)

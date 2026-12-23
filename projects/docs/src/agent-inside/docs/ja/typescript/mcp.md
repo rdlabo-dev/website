@@ -1,6 +1,6 @@
 ---
 title: "MCP サーバー · TypeScript"
-sourceRevision: 0814f460ffc6d403d93b7dac2fb6323d514b46e8b6779f6f458f449a75076800
+sourceRevision: ecebbfd26db7382e271c401ce9043bec97ab116b307cd6457d68d4a1725478f1
 ---
 
 公開検索を提供するローカルサーバーを起動します。MCP クライアントが独自のループを実行するため、モデルや API キーは不要です。
@@ -96,35 +96,37 @@ MCP リクエストごとに現在の利用者を `handle` に渡します。
 server.register(existingMcpServer)
 ```
 
-非公開ツールには第 2 引数として `{ context }` を渡し、認可されたスコープごとに SDK サーバーを 1 つ使います。登録時に公開するツールを選び、呼び出しごとにアクセス権を再確認します。スコープが変わったらサーバーを作り直します。ホストのネイティブツールとは異なる名前を選んでください。
+非公開のツールでは第 2 引数に `{ context }` を渡し、認可の範囲ごとに 1 回登録します。登録時に公開するツールを選び、呼び出しごとにアクセス権を再確認します。範囲が変わったら再構築します。ホスト標準のツールと異なる名前を付けてください。アクションではストレージファクトリーにも同じ信頼済みのコンテキストが渡されます。
 
 ## ホストで変更を承認する
 
-MCP と復旧には同じ[予約ツール](approval.md#define-an-action)、ストレージ、バージョンを使います。確認画面では、認証済みユーザーの判断を待つ前にスレッド ID を記録してください。
+MCP と復旧では同じ[予約ツール](approval.md#define-an-action)、範囲を限定したストレージ、バージョンを使います。確認 UI では認証済みユーザーの判断を待つ前に、ツール ID、バージョン、スレッド ID、表示したアクション ID を記録します。`storageFor(context)` は認証済みの所有者とリソースに範囲を限定したアプリのアダプターです。
 
 ```ts
 const tools = bookingTools
 const version = 'booking-v1'
 const server = createMcpServer({
-  name: 'venue', tools, storage, version,
-  // プレビューのフィールドと expiresAt は引き続きトップレベルでも利用できます。
-  async approve({ threadId, actionId, context, interrupt }) {
-    return await confirmInApp(context, threadId, actionId, interrupt)
+  name: 'venue', tools, version,
+  storage: storageFor,
+  async approve({ context, ...offer }) {
+    return await confirmInApp(context, offer.threadId, offer.actionId, offer)
   },
 })
 ```
 
+公開しているすべての変更を即時実行できるサーバーでは、登録時に `preview: false` を設定し、`approve` を省略します。書き込みを追跡するため、範囲を限定したストレージファクトリーは残します。クライアントはツールの引数でこのオプションを設定できません。
+
+承認中に条件が変わると、MCP はアプリで新しい条件を確認するよう利用者に求めます。元の判断で新しい提案を承認することはできません。SDK が承認コールバックを呼び出すのはリクエストごとに 1 回だけです。以下のように保存済みのスレッドを開き直し、最新の提案を表示して、新しいアクション ID で[改めて判断を求めます](approval.md)。`tools/call` を繰り返さないでください。
+
 ### 失われた応答を復旧する
 
-切断後に `tools/call` を繰り返してはいけません。同じ設定と所有者の最新のコンテキストで保存済みスレッドを開き直します。
+MCP サーバーのストレージは認証済みの所有者とリソースに範囲を限定し、復旧にも同じ範囲を使います。切断後は `tools/call` を繰り返さず、同じ設定と所有者の最新のコンテキストで保存済みのスレッドを開き直します。
 
 ```ts
-import { createAgent } from '@agent-inside/core'
-
-const actions = createAgent({ tools, storage, version })
-const result = await actions.thread({ id: threadId }).restore({ context })
+const access = { context, storage: storageFor(context), version }
+const result = await tools.update.restore(threadId, access)
 ```
 
-提案が保留中なら再表示します。結果が不明なら[元の操作を確認](../guides/recovery.md#restore-the-operation)します。
+提案が承認待ちなら再表示します。明示的な承認を得たら `await tools.update({ approve: result.actionId, ...access })` を使います。結果が不確かな場合は[元の操作を確認](../guides/recovery.md#restore-the-operation)します。
 
 [TypeScript リファレンス](../reference/@agent-inside.mcp.md#createmcpserver) · [登録テスト](../../test/mcp-read.mjs)

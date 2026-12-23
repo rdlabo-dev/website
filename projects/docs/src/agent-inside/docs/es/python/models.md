@@ -1,6 +1,6 @@
 ---
 title: "Modelos · Python"
-sourceRevision: 6375854aef337654d2d8439737868ab49d694975d33dd30a5e9b794b1a052b63
+sourceRevision: c9a902ed3c5a2ec94c3d730b387ba5f00bf3e8d4fa0a08ed71fb2e8536463877
 ---
 
 Para usar herramientas, elige un modelo que admita llamadas a funciones. Por defecto, el mismo modelo revisa las llamadas propuestas.
@@ -63,7 +63,7 @@ async def ask(question):
         return await agent.run(question)
 ```
 
-La revisión comparte el presupuesto del turno. El revisor ve las descripciones de los argumentos y, en consultas con varias herramientas, los nombres y campos de otras lecturas autorizadas. Los cambios siguen requiriendo [aprobación humana](../guides/approval.md).
+La revisión comparte el presupuesto del turno. El revisor ve las descripciones de los argumentos y, en consultas con varias herramientas, los nombres y campos de otras lecturas autorizadas. Por defecto, los cambios siguen requiriendo [aprobación humana](../guides/approval.md).
 
 ### Modelos de decisión
 

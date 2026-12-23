@@ -1,6 +1,6 @@
 ---
 title: "Tool · Python"
-sourceRevision: 5ca63085c6f6c19c4ed1fbd4dfadce82ce72474b3779eea8cdd8e7e2ff4c9a1f
+sourceRevision: 955b50c93ea26b0a6d84d8bd38fbeeab3176def1da75c8c1a19676cff9efab6d
 ---
 
 Ein Lesetool ist eine direkt aufrufbare Funktion. Übergeben Sie dieselbe Funktion an einen [Agenten](agent.md) oder [MCP-Server](mcp.md), damit andere Aufrufer sie nutzen können.
@@ -75,19 +75,31 @@ booking(context=context)
 
 ## Aktionen
 
-Agenten und MCP erfordern für Änderungen eine Freigabe. Ein direkter Aktionsaufruf prüft `enabled`, validiert die Eingabe und führt die Aktion standardmäßig sofort aus.
+Aktionen erfordern standardmäßig eine Freigabe. Übergeben Sie der Funktion oder dem Agenten einen auf den zulässigen Bereich beschränkten `storage`. Setzen Sie `preview=False` nur in vertrauenswürdigem Hostcode, wenn die App die sofortige Ausführung erlaubt.
 
 | Option | Zweck |
 | --- | --- |
 | `id` | Jeder Aktion eine stabile ID wie `booking.update` zuweisen. Bei Lesevorgängen ist sie optional. |
 | `preview` | Der entscheidenden Person die Änderung zeigen. |
-| `preview_in_chat` | Auch dem Modell erlauben, eine schreibgeschützte Schätzung anzufordern. |
-| `reconcile` | Bei Antwortverlust den Beleg per Aktions-ID abrufen. |
 
-Wählen Sie eine Vorschauoption. Geben Sie für Agenten und MCP `reconcile` an. Jeder Agent oder MCP-Server lehnt doppelte IDs ab, auch bei Lesevorgängen. Siehe [Aktionsdefinition](approval.md#define-an-action) und [Python-Referenz](../reference/python.md#tool).
+Registrieren Sie für Schätzungen einen Lesezugriff, der den Preis liefert. Agenten und MCP-Server lehnen doppelte IDs auch für Lesezugriffe ab. Siehe [Aktionsdefinition](approval.md#define-an-action) und [Python-Referenz](../reference/python.md#tool).
 
 Warten Sie bei Aktionen immer mit await auf das Ergebnis. Direkte Lesevorgänge behalten die synchrone oder asynchrone Aufrufweise der ursprünglichen Funktion bei.
 
-Reservieren Sie `preview` und `hash` für den Aufrufer. Wenn Sie einen Handler gemeinsam mit einem Agenten nutzen, geben Sie den nur per Schlüsselwort übergebbaren Parametern `revision` und `action_id` Standardwerte und behandeln Sie den Fall, dass sie bei direkten Aufrufen fehlen.
+Erlauben Sie die sofortige Ausführung, indem Sie für die reinen Schlüsselwortparameter `revision` und `action_id` Standardwerte festlegen und fehlende Werte behandeln.
 
-[Vorschau und Speichern über denselben Endpunkt](approval.md#preview-and-save-on-one-endpoint)
+## Freigabe anfordern
+
+[Senden Sie ein Formular ohne Modell ab](approval.md#request-approval-from-a-form) oder [verwenden Sie den Chat](approval.md#request-approval-from-chat). Beide nutzen denselben [Ablauf für Bestätigung und Wiederherstellung](approval.md#confirm-or-decline).
+
+Die Vorschau muss `summary` und eine private `revision` mit jeweils mindestens einem sichtbaren Zeichen sowie ein nicht leeres Objekt `changes` liefern. Die optionalen `warnings` bilden ein Array aus Zeichenketten. Die serialisierte Vorschau darf höchstens 16 KiB umfassen.
+
+Senden Sie JSON-Argumente. Validatoren können Pydantic-Modelle, Datumswerte mit oder ohne Uhrzeit und endliche Dezimalzahlen liefern. Halten Sie sie deterministisch. Bei der Freigabe werden die Werte aus den gespeicherten Argumenten rekonstruiert und das Angebot erneut geprüft.
+
+Aktivieren Sie DEBUG beim Logger `agent_inside.tools`, um direkte Lesezugriffe und Aktionen zu verfolgen. Asynchrone Handler verwenden den Aufgabenabbruch von Python.
+
+### Versionskonflikte
+
+Hat sich der Versionsstand ohne Schreibvorgang geändert, geben Sie `{"status":"version_conflict"}` zurück. Der Aufrufer erhält `{"status":"not_executed"}`. Holen Sie eine neue Vorschau ein und fragen Sie erneut.
+
+Sofortige Aufrufe liefern weder einen freigegebenen Versionsstand noch eine Aktions-ID. Nutzen Sie für dauerhafte Wiederherstellbarkeit die [Freigabe im Thread](approval.md).

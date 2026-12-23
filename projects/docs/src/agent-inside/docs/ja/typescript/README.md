@@ -1,6 +1,6 @@
 ---
 title: "ツール · TypeScript"
-sourceRevision: 2b009c4aa3181c51a33cce08b13627e4963cde9210aac5af997e3c091a5c9ff6
+sourceRevision: 4db8e282918199c2c4a378eec2d61e690b34b36d3256ada46b07eb5ba02a0738
 ---
 
 読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
@@ -79,15 +79,27 @@ await booking({}, { context })
 
 ## アクション
 
-エージェントと MCP では変更に承認が必要です。アクションを直接呼び出すと、`enabled` の確認と入力の検証を行った後、既定では直ちに実行します。
+アクションは既定で承認を求めます。範囲を限定した `storage` を関数またはエージェントに渡します。アプリが即時実行を許可する場合に限り、信頼できるホストのコードで `preview: false` を設定します。
 
 | オプション | 役割 |
 | --- | --- |
-| `id` | 各アクションに `booking.update` などの固定 ID を付けます。読み取りでは省略できます。 |
-| `preview` | 判断する人に変更内容を表示します。 |
-| `previewInChat` | モデルからも読み取り専用の見積もりを依頼できるようにします。 |
-| `reconcile` | 応答が失われた場合にアクション ID で処理記録を検索します。 |
+| `id` | アクションごとに `booking.update` などの固定 ID を付けます。読み取りでは省略できます。 |
+| `preview` | 判断する本人に変更内容を表示します。 |
 
-プレビューのオプションを 1 つ選びます。エージェントと MCP には `reconcile` を指定します。各エージェントと MCP サーバーは、読み取りの ID も含めて重複した ID を拒否します。[アクションの定義](approval.md#define-an-action)と [TypeScript リファレンス](../reference/@agent-inside.core.md#tool)を参照してください。
+見積もりには料金を返す読み取りを登録します。エージェントや MCP サーバーは、読み取りの ID も含めて ID の重複を拒否します。[アクションの定義](approval.md#define-an-action)と [TypeScript リファレンス](../reference/@agent-inside.core.md#tool)を参照してください。
 
-[1 つのエンドポイントでプレビューと保存を行う](approval.md#preview-and-save-on-one-endpoint)
+## 承認を求める
+
+[モデルを使わずにフォームを送信](approval.md#request-approval-from-a-form)するか、[チャットを使います](approval.md#request-approval-from-chat)。どちらも同じ[確認と復旧の手順](approval.md#confirm-or-decline)を使います。
+
+プレビューでは、空白以外の文字を含む `summary` と非公開の `revision`、空でない `changes` オブジェクトを返します。任意の `warnings` は文字列の配列です。シリアライズ後のプレビューは 16 KiB 以内に収めます。
+
+引数は JSON で送ります。スキーマによる変換では、有効な `Date` または通常の JSON 値を返せます。SDK は元の入力を保存し、承認時に再検証します。同じ入力からは常に同じ変換結果が得られるようにし、重要な条件はすべてリビジョンに紐付けてください。
+
+直接の読み取りとアクションは `{ context, logger, signal }` を受け取ります。読み取りとプレビューには、利用可能な場合、呼び出し元のシグナルが渡されます。承認済みの書き込みが始まると、呼び出し元が切断しても SDK は結果の記録を完了します。
+
+### バージョンの競合
+
+リビジョンが変わり、何も書き込まなかった場合は `{"status":"version_conflict"}` を返します。呼び出し元には `{"status":"not_executed"}` が返ります。新しいプレビューを取得し、改めて確認を求めます。
+
+即時実行では承認済みのリビジョンやアクション ID は渡されません。永続化した状態から復旧するには[スレッドでの承認](approval.md)を使います。

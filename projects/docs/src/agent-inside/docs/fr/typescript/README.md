@@ -1,6 +1,6 @@
 ---
 title: "Outil · TypeScript"
-sourceRevision: 2b009c4aa3181c51a33cce08b13627e4963cde9210aac5af997e3c091a5c9ff6
+sourceRevision: 4db8e282918199c2c4a378eec2d61e690b34b36d3256ada46b07eb5ba02a0738
 ---
 
 Un outil de lecture est une fonction que vous pouvez appeler directement. Pour permettre à un autre appelant de l’utiliser, passez cette même fonction à un [agent](agent.md) ou à un [serveur MCP](mcp.md).
@@ -79,15 +79,27 @@ await booking({}, { context })
 
 ## Actions
 
-Les agents et MCP exigent une approbation pour les modifications. Par défaut, un appel direct vérifie `enabled`, valide l’entrée puis exécute immédiatement l’action.
+Par défaut, les actions demandent une approbation. Passez à la fonction ou à l’agent un `storage` limité au périmètre autorisé. Réservez `preview: false` au code de confiance de l’hôte lorsque l’application autorise l’exécution immédiate.
 
 | Option | Rôle |
 | --- | --- |
 | `id` | Attribuer à chaque action un identifiant stable comme `booking.update`. Il est facultatif pour les lectures. |
 | `preview` | Montrer la modification à la personne qui décide. |
-| `previewInChat` | Permettre aussi au modèle de demander une estimation en lecture seule. |
-| `reconcile` | Retrouver le reçu par identifiant d’action si la réponse se perd. |
 
-Choisissez une option d’aperçu. Fournissez `reconcile` pour les agents et MCP. Chaque agent ou serveur MCP refuse les identifiants en double, y compris ceux des lectures. Voir la [définition de l’action](approval.md#define-an-action) et la [référence TypeScript](../reference/@agent-inside.core.md#tool).
+Pour les estimations, enregistrez une lecture qui renvoie le prix. Chaque agent ou serveur MCP refuse les identifiants en double, même pour les lectures. Consultez la [définition de l’action](approval.md#define-an-action) et la [référence TypeScript](../reference/@agent-inside.core.md#tool).
 
-[Afficher un aperçu et enregistrer via le même point de terminaison](approval.md#preview-and-save-on-one-endpoint)
+## Demander une approbation
+
+[Soumettez un formulaire sans modèle](approval.md#request-approval-from-a-form) ou [utilisez le chat](approval.md#request-approval-from-chat). Les deux suivent le même [processus de confirmation et de récupération](approval.md#confirm-or-decline).
+
+L’aperçu doit renvoyer un `summary` et une `revision` privée contenant chacun du texte non blanc, et un objet `changes` non vide. Les `warnings` facultatifs forment un tableau de chaînes. L’aperçu sérialisé ne doit pas dépasser 16 Kio.
+
+Envoyez des arguments JSON. Une transformation du schéma peut renvoyer une `Date` valide ou des valeurs JSON simples. Le SDK conserve l’entrée initiale et la revalide à l’approbation. Gardez les transformations déterministes et liez toutes les conditions essentielles à la révision.
+
+Les lectures et actions directes acceptent `{ context, logger, signal }`. Les lectures et aperçus reçoivent le signal de l’appelant si disponible. Une fois l’écriture approuvée lancée, le SDK finit d’enregistrer son résultat même si l’appelant se déconnecte.
+
+### Conflits de version
+
+Si la révision a changé sans écriture, renvoyez `{"status":"version_conflict"}`. L’appelant reçoit `{"status":"not_executed"}`. Produisez un nouvel aperçu et redemandez l’approbation.
+
+Les appels immédiats ne fournissent ni révision approuvée ni identifiant d’action. Utilisez l’[approbation dans un fil](approval.md) pour pouvoir récupérer l’état durablement.

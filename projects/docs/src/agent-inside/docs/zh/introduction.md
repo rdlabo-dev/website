@@ -1,6 +1,6 @@
 ---
 title: "简介"
-sourceRevision: 0161449c64e289e5d39fdd665e15407a673ddf6173f1661a1deaaa91ce222149
+sourceRevision: b3f2d2ec75dc091371f0c62a5af2099e8552a832e6bf39102e58852682afbe29
 ---
 
 **内置于应用中的 AI 智能体。**
@@ -15,30 +15,30 @@ Agent Inside 是一个适用于 TypeScript 和 Python 的 AI 智能体库。只�
 
 ## 为什么选择 Agent Inside？
 
-| TypeScript 功能 | [AI SDK 7.1](https://vercel.com/blog/ai-sdk-7-1) | [MCP SDK 2.5](https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/v2.5.0) | **Agent Inside** |
-| --- | :---: | :---: | :---: |
-| 智能体循环 | ✅ | — | ✅ |
-| MCP 服务器 | — | ✅ | ✅ |
-| 聊天中的人工审批 | ✅ | — | ✅ |
-| 聊天中调用本地工具前由模型审核 | — | — | ✅ |
-| 聊天与 MCP 共用权限 | — | — | ✅ |
-| 根据变更操作预览提供只读工具 | — | — | ✅ |
-| 预览变化时重新请求审批 | — | — | ✅ |
-| MCP 客户端 | ✅ | ✅ | — |
-| 实时文本流式输出 | ✅ | — | — |
+| | [AI SDK 7.1](https://vercel.com/blog/ai-sdk-7-1) | [MCP TypeScript SDK 2.5](https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/v2.5.0) | [Mastra](https://mastra.ai/docs/agents/human-in-the-loop) | **Agent Inside** |
+| --- | :---: | :---: | :---: | :---: |
+| 智能体循环 | ✅ | — | ✅ | ✅ |
+| 实时文本流式传输 | ✅ | — | ✅ | — |
+| MCP 支持 | 客户端 | 客户端和服务器 | 客户端和服务器 | 服务器 |
+| 聊天和 MCP 共用工具授权 | — | — | [FGA](https://mastra.ai/docs/auth/fga) (EE) | ✅ |
+| 在聊天调用工具前由模型审核意图 | — | — | — | ✅ |
+| 内置工具审批 | [聊天](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#tool-execution-approval) | — | 聊天 | 表单、聊天、MCP |
+| 预览变化后重新审批 | — | — | — | ✅ |
+| 许可证 | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
 
-✅ 由 SDK 或官方包提供 · — 由应用或第三方库提供
+> **注意：** MCP SDK 的部分贡献仍采用 MIT 许可证。在生产环境中使用 Mastra 的细粒度授权（FGA）需要 Enterprise Edition（EE）许可证。
 
-AI SDK 和 MCP SDK 可帮助你构建 AI 智能体和 MCP 服务器。Agent Inside 专为将 AI 智能体集成到现有应用中而设计。
+应用定义业务逻辑，Agent Inside 负责管理智能体。
 
-**“四个人要多少钱？”**\
-**“把我的预订改成四人。”**
+以餐厅预订应用为例。
 
-这两句话都会得到 `{ guests: 4 }`，但只有一句要求修改预订。
+“四个人要多少钱？”\
+“把我的预订改成四人。”
 
-在聊天中，Agent Inside 会在执行工具调用之前对照对话内容审核调用。如果只是询价，预订人数仍为两人。如果要求修改预订，系统会显示四人的价格并等待批准。如果确认前价格发生变化，系统会再次请求审批。
+两个请求都可能生成 `{ guests: 4 }`。请注册一个用于询价的读取工具和一个用于修改预订的变更操作。两者共用同一个计价函数。在聊天中，Agent Inside 会对照对话内容审核拟议的工具调用。默认情况下，变更操作会等到获批后才修改预订。
 
-你可以专注于工具本身的功能。
+客人批准 200 美元的报价后，Agent Inside 会要求应用再次预览变更。如果应用此时报价 220 美元，Agent Inside 会保留原预订，要求[重新审批](docs/guides/approval.md)。
+无需 API 密钥即可[试用预订变更](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval)。选择**批准**来模拟价格变化。只有选择**批准 $220** 才会更新演示预订。
 
 ## 定义一次，三种用法
 

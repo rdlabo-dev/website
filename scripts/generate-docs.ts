@@ -698,6 +698,10 @@ async function generateProject(
             '](https://docs.rdlabo.dev/projects/agent-inside/playground/)',
             (link) => link + ' · ' + quickstarts.join(' · '),
           )
+          .replace(
+            '](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval)',
+            `](${playgroundUrl(locale, page.slug)}&demo=restaurant&scenario=reapproval)`,
+          )
           .trimEnd();
       }
       preparedDocgen.markdown = preparedDocgen.markdown.replaceAll(

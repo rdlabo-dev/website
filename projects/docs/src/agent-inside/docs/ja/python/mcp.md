@@ -1,6 +1,6 @@
 ---
 title: "MCP サーバー · Python"
-sourceRevision: ed10b8aa779ef18e8f70371921846873abecb104263be292d152c11a3208cb5b
+sourceRevision: 0f1f4b6553ce941b23c4f982cb2e82a69945294604e9d17d64b074bb1551df03
 ---
 
 公開検索を提供するローカルサーバーを起動します。MCP クライアントが独自のループを実行するため、モデルや API キーは不要です。
@@ -86,34 +86,42 @@ from agent_inside.mcp import register_tools
 register_tools(server, tools=[tables])
 ```
 
-SDK の低レベルの `Server` を渡します。非公開ツールには `context=resolve_guest` を指定します。ローカルトランスポートではコンテキストのコールバックにリクエストが渡らないことがあります。登録時に一覧取得と呼び出しのハンドラーが設定されます。すでにツールを扱うサーバーは拒否されます。アクションには `storage` と `approve` を指定し、サーバーのバージョンには契約のバージョンを使います。
+低レベル SDK の `Server` を渡します。非公開のツールでは `context=resolve_guest` を指定します。ローカルトランスポートではコンテキストのコールバックにリクエストが渡らない場合があります。登録時に一覧取得と呼び出しのハンドラーを設定します。すでにツールを処理しているサーバーは登録できません。アクションでは呼び出し元に範囲を限定したストレージファクトリーと `approve` を渡し、サーバーバージョンには契約バージョンを使います。
 
 `x-mcp-header` パラメーターがある場合は `Server.get_tool_input_schema` を未設定にして、SDK が呼び出し元から見えるツールの中からスキーマを検索できるようにします。
 
 ## ホストで変更を承認する
 
-MCP と復旧には同じ[予約ツール](approval.md#define-an-action)、ストレージ、バージョンを使います。確認画面では、認証済みユーザーの判断を待つ前にスレッド ID を記録してください。
+MCP と復旧では同じ[予約ツール](approval.md#define-an-action)、範囲を限定したストレージ、バージョンを使います。確認 UI では認証済みユーザーの判断を待つ前に、ツール ID、バージョン、スレッド ID、表示したアクション ID を記録します。`storage_for(context)` は認証済みの所有者とリソースに範囲を限定したアプリのアダプターです。
 
 ```python
-async def approve(*, thread_id, action_id, interrupt, context):
-    return await confirm_in_app(context, thread_id, action_id, interrupt)
+async def approve(*, offer, context):
+    return await confirm_in_app(context, offer.thread_id, offer.action_id, offer)
 
-options = dict(tools=booking_tools, storage=storage, version="booking-v1")
-app = create_mcp_server("venue", **options,
-    approve=approve, context=authenticated_guest, allowed_hosts=["example.org"])
+options = dict(tools=booking_tools, version="booking-v1")
+app = create_mcp_server(
+    "venue",
+    **options,
+    storage=storage_for,
+    approve=approve,
+    context=authenticated_guest,
+    allowed_hosts=["example.org"],
+)
 ```
+
+公開しているすべての変更を即時実行できるサーバーでは、登録時に `preview=False` を設定し、`approve` を省略します。書き込みを追跡するため、範囲を限定したストレージファクトリーは残します。クライアントはツールの引数でこのオプションを設定できません。
+
+承認中に条件が変わると、MCP はアプリで新しい条件を確認するよう利用者に求めます。元の判断で新しい提案を承認することはできません。SDK が承認コールバックを呼び出すのはリクエストごとに 1 回だけです。以下のように保存済みのスレッドを開き直し、最新の提案を表示して、新しいアクション ID で[改めて判断を求めます](approval.md)。`tools/call` を繰り返さないでください。
 
 ### 失われた応答を復旧する
 
-切断後に `tools/call` を繰り返してはいけません。同じ設定と所有者の最新のコンテキストで保存済みスレッドを開き直します。
+MCP サーバーのストレージは認証済みの所有者とリソースに範囲を限定し、復旧にも同じ範囲を使います。切断後は `tools/call` を繰り返さず、同じ設定と所有者の最新のコンテキストで保存済みのスレッドを開き直します。
 
 ```python
-from agent_inside import Agent
-
-actions = Agent(**options)
-result = await actions.thread(id=thread_id).restore(context=context)
+access = dict(context=context, storage=storage_for(context), version=options["version"])
+result = await update.restore(thread_id, **access)
 ```
 
-提案が保留中なら再表示します。結果が不明なら[元の操作を確認](../guides/recovery.md#restore-the-operation)します。
+提案が承認待ちなら再表示します。明示的な承認を得たら `await update(approve=result.action_id, **access)` を使います。結果が不確かな場合は[元の操作を確認](../guides/recovery.md#restore-the-operation)します。
 
 [Python リファレンス](../reference/python.md#create_mcp_server) · [登録テスト](../../test/mcp_read.py)

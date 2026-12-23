@@ -343,7 +343,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'docs/guides/approval.md': '/docs/approval',
       LICENSE: 'https://github.com/rdlabo-dev/agent-inside/blob/v0.6.0/LICENSE',
       'examples/typescript/serverless-nestjs/':
-        'https://github.com/rdlabo-dev/agent-inside/tree/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/',
+        'https://github.com/rdlabo-dev/agent-inside/tree/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/',
       'reference/typescript.md': '/projects/agent-inside/reference/current/typescript',
       'reference/python.md': '/projects/agent-inside/reference/current/python',
       'reference/@agent-inside.core.md#tool':
@@ -358,9 +358,9 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'reference/python.md#tool': '/projects/agent-inside/reference/current/python#tool',
       '../playground': 'https://docs.rdlabo.dev/projects/agent-inside/playground/',
       '../test':
-        'https://github.com/rdlabo-dev/agent-inside/tree/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test',
+        'https://github.com/rdlabo-dev/agent-inside/tree/5929370b7831b1aa70e94b776b5125bb2cb9a119/test',
     },
-    englishDocsRef: '2bf567306d8dd74b6f4d850229d6c79f30de3c6a',
+    englishDocsRef: '5929370b7831b1aa70e94b776b5125bb2cb9a119',
     entryGuideSlugs: ['motivation', 'context', 'typescript-quickstart'],
     category: 'developer-tools',
     icon: 'server',

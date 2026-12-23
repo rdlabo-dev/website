@@ -118,6 +118,18 @@ try {
       await page.locator('article a[href*="demo=walkthrough"]').first().click();
       const log = page.getByRole('log');
       await log.getByText(/12 red bottles/).waitFor();
+      const inspector = page.getByRole('region', { name: 'Inspector' });
+      await inspector
+        .getByRole('group', { name: 'stock', exact: true })
+        .getByText('count · integer')
+        .waitFor();
+      await inspector.getByRole('group', { name: 'estimate', exact: true }).waitFor();
+      await inspector.getByText('Events', { exact: true }).click();
+      const events = inspector.getByRole('listitem');
+      await events.last().getByText('run.completed').waitFor();
+      const sequence = await events.allTextContents();
+      const read = sequence.findIndex((text) => text.includes('read.started'));
+      assert.ok(read >= 0 && read < sequence.findIndex((text) => text.includes('tool.completed')));
       const choices = page.locator('.suggestions');
       await choices.getByRole('button', { name: 'Preview', exact: true }).click();
       await log.getByText(/11 bottles/).waitFor();

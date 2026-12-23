@@ -1,6 +1,6 @@
 ---
 title: "Modelle · TypeScript"
-sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
+sourceRevision: 3c2836fa9699280c6b26b77ba8575695c60f7a8ac357d7fe1b3ee53144be6566
 ---
 
 Verwenden Sie für Tools ein Modell mit Unterstützung für Funktionsaufrufe. Standardmäßig prüft dasselbe Modell die vorgeschlagenen Aufrufe.
@@ -75,3 +75,15 @@ Für vorhandene TypeScript-Verbindungen können Sie auch diese Adapter verwenden
 Installieren Sie bei einer Workers AI-Bindung und konfiguriertem Gateway `@ai-sdk/openai` für den Responses-Adapter. Importieren Sie `workersProvider` aus `@agent-inside/core/cloudflare` und übergeben Sie `workersProvider(env.AI, gatewayId, 'gpt-4.1')` als `model`. So kombinieren Sie OpenAI-Generierung mit Prüfung durch Workers Jev. Ein explizites `reviewer` überschreibt diese Wahl.
 
 Ein rein textbasierter Entscheidungsdienst kann keine Anhänge prüfen. Sind Tools sichtbar, weist das SDK Dateien vor der Generierung zurück. Wählen Sie ein Prüfmodell, das die Formate unterstützt, oder stellen Sie eine Frage ohne Tools. Implementieren Sie für eigene Anbindungen die Methode `doGenerate` des AI SDK.
+
+### Eigene Entscheidungsanbieter
+
+Ein `DecisionProvider` erhält ein Eingabeobjekt und ein optionales `AbortSignal`. Liefern Sie ein Promise mit der Entscheidung.
+
+| Feld | Typ | Richtung | Bedeutung |
+| --- | --- | --- | --- |
+| `instructions` | string | Eingabe | Prüfanweisungen. |
+| `messages` | LanguageModelV4Prompt | Eingabe | Zu prüfendes Gespräch. |
+| `criteria` | Zuordnung von Zeichenketten | Eingabe | Zulässige Auswahlmöglichkeiten und Kriterien. |
+| `choice` | string oder `null` | Ausgabe | Gewählter Schlüssel oder uneindeutiges Ergebnis. |
+| `tokens` | number | Optionale Ausgabe | Gesamtverbrauch der Prüfung. |

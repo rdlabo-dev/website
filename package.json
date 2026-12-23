@@ -59,7 +59,7 @@
     "docs:validate-translations": "tsx scripts/validate-docs-translations.ts"
   },
   "dependencies": {
-    "@agent-inside/core": "0.5.0",
+    "@agent-inside/core": "0.6.0",
     "@angular/common": "^22.3.0",
     "@angular/compiler": "^22.3.0",
     "@angular/core": "^22.3.0",
@@ -83,7 +83,7 @@
     "zenn-markdown-html": "^0.5.15"
   },
   "devDependencies": {
-    "@agent-inside/mcp": "0.5.0",
+    "@agent-inside/mcp": "0.6.0",
     "@angular-eslint/template-parser": "22.8.0",
     "@angular/build": "^22.3.0",
     "@angular/cli": "^22.3.0",

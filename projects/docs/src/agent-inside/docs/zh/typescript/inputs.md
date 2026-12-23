@@ -1,6 +1,6 @@
 ---
 title: "输入与输出 · TypeScript"
-sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
+sourceRevision: 77662a8d99e3d20ac1661704e002f9db04cc605bb9e39a6e66833c374a8c65ef
 ---
 
 将 `files` 或 `output` 传给 `agent.run`，仅对本轮生效。以下示例使用[已配置的智能体](agent.md)。
@@ -10,7 +10,13 @@ sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
 
 ## files
 
-按顺序传入一个或多个文件。每一项可以是 `File`、指定了类型的 `Blob` 或 `{ mediaType, data: Uint8Array, filename? }`。如果提供了 `filename` 或 `File.name`，其值必须是非空白字符串。这里的 `photoBytes` 包含 JPEG 字节数据，`menuPdf` 是一个 PDF 文件。
+按顺序传入文件，格式可以是 `File`、带类型的 `Blob` 或包含以下字段的对象。这里 `photoBytes` 包含 JPEG 图片，`menuPdf` 是 PDF 文件。
+
+| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `mediaType` | string | 是 | — | MIME 类型。 |
+| `data` | Uint8Array | 是 | — | 文件内容。 |
+| `filename` | string | 否 | 文件使用 `File.name` | 提供时不得为空白。 |
 
 ```ts
 await agent.run('Which dish on the menu is in this photo?', {

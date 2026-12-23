@@ -1,6 +1,6 @@
 ---
 title: "Ein- und Ausgaben · Python"
-sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
+sourceRevision: bf65465766a762f6453ab516a7113f93a7ace759b4717b325974ff1b7091bc92
 ---
 
 Übergeben Sie `files` oder `output` für eine Runde an `agent.run`. Ersetzen Sie im [Chatbeispiel](agent.md) den ersten Aufruf von `agent.run` und seinen Ausgabeblock innerhalb von `async with AsyncOpenAI() as client:`. Halten Sie den Client beim Warten auf jeden Aufruf offen.
@@ -10,11 +10,18 @@ sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
 
 ## files
 
-Übergeben Sie eine oder mehrere Dateien in der gewünschten Reihenfolge. Kombinieren Sie jeden MIME-Typ mit den zugehörigen Bytes. Für einen Dateinamen fügen Sie als drittes Element eine Zeichenkette hinzu, die mindestens ein sichtbares Zeichen enthält, etwa `("application/pdf", menu_pdf, "menu.pdf")`. Eigene Adapter erhalten dieselben zwei oder drei Elemente. Chat Completions verwendet Dateinamen für PDFs. Google erhält sie als Anzeigenamen.
+Übergeben Sie eine geordnete Liste von [Attachment](../reference/python.md#attachment)-Dictionaries. Eigene Anbieter erhalten dieselben Felder. Chat Completions nutzt bei PDFs die Dateinamen. Google erhält sie als Anzeigenamen.
+
+| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
+| --- | --- | --- | --- | --- |
+| `media_type` | string | Ja | — | MIME-Typ. |
+| `data` | bytes | Ja | — | Dateiinhalt. |
+| `filename` | string | Nein | Keine | Falls vorhanden, weder leer noch ausschließlich Leerraum. |
 
 ```python
 await agent.run("Which dish on the menu is in this photo?", files=[
-    ("image/jpeg", photo_bytes), ("application/pdf", menu_pdf)
+    {"media_type": "image/jpeg", "data": photo_bytes},
+    {"media_type": "application/pdf", "data": menu_pdf, "filename": "menu.pdf"},
 ])
 ```
 

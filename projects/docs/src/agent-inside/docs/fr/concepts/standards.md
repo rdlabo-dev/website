@@ -1,6 +1,6 @@
 ---
 title: "Normes"
-sourceRevision: 712b0a8dde62bd0688a936a41e913cc3419857b1c0575022734d762538430950
+sourceRevision: d0eb568581e978efb64130757200eb71772cc490c8773194739a5c1a05a7615a
 ---
 
 Agent Inside utilise les contrats que votre application implémente déjà. Vous pouvez conserver vos validations, vos routes HTTP et votre fournisseur d’identité.
@@ -9,11 +9,11 @@ Agent Inside utilise les contrats que votre application implémente déjà. Vous
 
 Un validateur contrôle une valeur. Un modèle ou un client MCP a aussi besoin d’une description des valeurs qu’il peut envoyer. En TypeScript, un schéma peut assurer les deux fonctions.
 
-Les lectures directes utilisent [Standard Schema V1](https://standardschema.dev/). Les modèles, les réponses structurées et MCP exigent aussi Standard JSON Schema V1. Voir les [options de schéma](../typescript/README.md#schemas). L’[exemple ArkType](../../test/standard.mjs) teste HTTP sans installer Zod.
+Les lectures directes utilisent [Standard Schema V1](https://standardschema.dev/). Les modèles, les réponses structurées et MCP nécessitent aussi Standard JSON Schema V1. Consultez les [choix de schémas](../typescript/tools.md#schemas). L’[exemple ArkType](../../test/standard.mjs) teste HTTP sans installer Zod.
 
 ## Annotations de type Python
 
-Le SDK déduit les entrées et sorties des [annotations de la fonction](../python/README.md#schemas). La docstring décrit au modèle ce que fait la fonction. Pour un enregistrement, utilisez un [TypedDict](../../test/tools.py) pour décrire ses champs publics.
+Le SDK déduit l’entrée et la sortie des [annotations de fonction](../python/tools.md#schemas). La docstring décrit la fonction au modèle. Pour un enregistrement, décrivez les champs publics avec un [TypedDict](../../test/tools.py).
 
 ## Standards du Web
 

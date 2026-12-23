@@ -1,6 +1,6 @@
 ---
 title: "MCP-Server · TypeScript"
-sourceRevision: ecebbfd26db7382e271c401ce9043bec97ab116b307cd6457d68d4a1725478f1
+sourceRevision: eed14e2f1d502af1f2f4a54ac0a26e534f5b72d57c4b698dd694aaa7bbd2f61f
 ---
 
 Starten Sie einen lokalen Server mit einer öffentlichen Abfrage. Der MCP-Client führt seine eigene Schleife aus, sodass Sie weder ein Modell noch einen API-Schlüssel benötigen.
@@ -11,9 +11,26 @@ npm install @agent-inside/core @agent-inside/mcp zod @hono/node-server
 
 ## createMcpServer
 
-Speichern Sie den Code als `server.mjs` (Node.js 24). MCP erfordert eine ausdrückliche Einstellung für `enabled`.
+| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
+| --- | --- | --- | --- | --- |
+| `name` | string | Ja | — | Servername. |
+| `version` | string | Ja | — | Serverversion. |
+| `tools` | Zuordnung benannter Tools | Ja | — | `enabled` für jedes Tool setzen. |
+| `logger` | [Logger](../guides/context.md#observing-calls) | Nein | Keine | Aufrufe und Runden protokollieren. |
+| `storage` | Funktion | Aktionen | Keine | Aktuellen Kontext dem [Thread-Speicher](approval.md#thread-storage) zuordnen. |
+| `preview` | Boolescher Wert | Nein | `true` | Freigaberichtlinie des Hosts. |
+| `approve` | Funktion | Aktionen mit Vorschau | Keine | Offenes Angebot mit `threadId` und `context` empfangen. Promise für einen booleschen Wert zurückgeben. Bei sofortigem Schreiben weglassen. |
 
-```js
+Übergeben Sie `context`, wenn die Tools dies verlangen.
+
+| Methode | Erforderliches Argument | Rückgabewert |
+| --- | --- | --- |
+| `handle(request, { context })` | Fetch `request` | `Promise<Response>` |
+| `register(server, { context })` | Vorhandener MCP-`server` | Registrierter `McpServer` |
+
+Speichern Sie den Code als `server.mts`. MCP erfordert eine explizite Einstellung für `enabled`.
+
+```ts
 import { tool } from '@agent-inside/core'
 import { createMcpServer } from '@agent-inside/mcp'
 import { serve } from '@hono/node-server'
@@ -36,7 +53,7 @@ serve({
 ```
 
 ```sh
-node server.mjs
+node server.mts
 ```
 
 ### Was der Client sieht
@@ -100,19 +117,25 @@ server.register(existingMcpServer)
 
 ## Änderung im Host freigeben
 
-Verwenden Sie für MCP und Wiederherstellung dieselben [Buchungstools](approval.md#define-an-action), denselben eingeschränkten Speicher und dieselbe Version. Die Bestätigungsoberfläche muss Tool-ID, Version, Thread-ID und angezeigte Aktions-ID speichern, bevor sie auf den authentifizierten Nutzer wartet. `storageFor(context)` ist der auf authentifizierten Eigentümer und Ressource beschränkte App-Adapter.
+Importieren Sie die [definierte Aktion](approval.md#define-an-action) und die Adapter aus Ihrem Projekt. Ihre Speicher-Factory beschränkt jede Anfrage auf den authentifizierten Gast und die Buchung. Die Bestätigungsoberfläche speichert vor der Nachfrage Tool-ID, Version, Thread-ID und angezeigte Aktions-ID. Erst nach ausdrücklicher Entscheidung liefert sie einen booleschen Wert.
 
 ```ts
-const tools = bookingTools
+import { createMcpServer } from '@agent-inside/mcp'
+import { updateBooking } from './booking'
+import { storageFor } from './database'
+import { confirmBookingChange } from './mcp-ui'
+
 const version = 'booking-v1'
 const server = createMcpServer({
-  name: 'venue', tools, version,
+  name: 'venue', tools: { updateBooking }, version,
   storage: storageFor,
   async approve({ context, ...offer }) {
-    return await confirmInApp(context, offer.threadId, offer.actionId, offer)
+    return confirmBookingChange(offer, context)
   },
 })
 ```
+
+Übergeben Sie bei jeder Anfrage den Buchungsdienst des Gastes als `context` an `server.handle`.
 
 Dürfen alle vom Server angebotenen Änderungen sofort ausgeführt werden, setzen Sie bei der Registrierung `preview: false` und lassen Sie `approve` weg. Behalten Sie die eingeschränkte Speicher-Factory zur Nachverfolgung von Schreibvorgängen bei. Clients können diese Option nicht über Toolargumente setzen.
 
@@ -123,13 +146,13 @@ mit der neuen Aktions-ID. Wiederholen Sie `tools/call` nicht.
 
 ### Eine verlorene Antwort wiederherstellen
 
-Beschränken Sie den Speicher des MCP-Servers auf den authentifizierten Eigentümer und die Ressource. Verwenden Sie denselben Bereich zur Wiederherstellung. Wiederholen Sie nach Verbindungsabbruch `tools/call` nicht. Öffnen Sie den gespeicherten Thread mit derselben Konfiguration und aktuellem Eigentümerkontext erneut.
+Verwenden Sie die [oben importierte](#approve-a-change-in-the-host) Aktion und Speicher-Factory. Beschränken Sie den Speicher des MCP-Servers auf den authentifizierten Eigentümer und die Ressource. Nutzen Sie denselben Bereich zur Wiederherstellung. Wiederholen Sie nach Verbindungsabbruch `tools/call` nicht. Öffnen Sie den gespeicherten Thread mit derselben Konfiguration und aktuellem Eigentümerkontext erneut.
 
 ```ts
 const access = { context, storage: storageFor(context), version }
-const result = await tools.update.restore(threadId, access)
+const result = await updateBooking.restore(threadId, access)
 ```
 
-Zeigen Sie ein offenes Angebot erneut an. Verwenden Sie bei ausdrücklicher Freigabe `await tools.update({ approve: result.actionId, ...access })`. Bei unklarem Ergebnis [prüfen Sie den ursprünglichen Vorgang](../guides/recovery.md#restore-the-operation).
+Zeigen Sie ein offenes Angebot erneut an. Verwenden Sie bei ausdrücklicher Freigabe `await updateBooking({ actionId: result.actionId, action: 'approve', ...access })`. Bei unklarem Ergebnis [prüfen Sie den ursprünglichen Vorgang](../guides/recovery.md#restore-the-operation).
 
 [TypeScript-Referenz](../reference/@agent-inside.mcp.md#createmcpserver) · [Registrierungstests](../../test/mcp-read.mjs)

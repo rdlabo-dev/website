@@ -1,6 +1,6 @@
 ---
 title: "Serveur MCP · TypeScript"
-sourceRevision: ecebbfd26db7382e271c401ce9043bec97ab116b307cd6457d68d4a1725478f1
+sourceRevision: eed14e2f1d502af1f2f4a54ac0a26e534f5b72d57c4b698dd694aaa7bbd2f61f
 ---
 
 Lancez un serveur local proposant une recherche publique. Le client MCP exécute sa propre boucle, vous n’avez donc besoin ni de modèle ni de clé d’API.
@@ -11,9 +11,26 @@ npm install @agent-inside/core @agent-inside/mcp zod @hono/node-server
 
 ## createMcpServer
 
-Enregistrez ce code dans `server.mjs` (Node.js 24). MCP exige un réglage explicite de `enabled`.
+| Propriété | Type | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | Oui | — | Nom du serveur. |
+| `version` | string | Oui | — | Version du serveur. |
+| `tools` | Table d’outils nommés | Oui | — | Définir `enabled` sur chaque outil. |
+| `logger` | [Enregistreur](../guides/context.md#observing-calls) | Non | Aucune | Consigner les appels et les tours. |
+| `storage` | Fonction | Actions | Aucune | Associer le contexte actuel au [stockage des fils](approval.md#thread-storage). |
+| `preview` | Booléen | Non | `true` | Règle d’approbation de l’hôte. |
+| `approve` | Fonction | Actions avec aperçu | Aucune | Recevoir une offre en attente avec `threadId` et `context`. Renvoyer une promesse de booléen. Omettre pour les écritures immédiates. |
 
-```js
+Fournissez `context` si les outils l’exigent.
+
+| Méthode | Argument obligatoire | Valeur de retour |
+| --- | --- | --- |
+| `handle(request, { context })` | Fetch `request` | `Promise<Response>` |
+| `register(server, { context })` | `server` MCP existant | `McpServer` enregistré |
+
+Enregistrez ce code dans `server.mts`. MCP exige un réglage explicite de `enabled`.
+
+```ts
 import { tool } from '@agent-inside/core'
 import { createMcpServer } from '@agent-inside/mcp'
 import { serve } from '@hono/node-server'
@@ -36,7 +53,7 @@ serve({
 ```
 
 ```sh
-node server.mjs
+node server.mts
 ```
 
 ### Ce que voit le client
@@ -100,19 +117,25 @@ Pour les outils privés, passez `{ context }` comme second argument et utilisez 
 
 ## Approuver une modification dans l’hôte
 
-Pour MCP et la récupération, utilisez les mêmes [outils de réservation](approval.md#define-an-action), le même stockage délimité et la même version. L’interface de confirmation doit enregistrer l’identifiant de l’outil, la version, l’identifiant du fil et l’identifiant d’action affiché avant d’attendre l’utilisateur authentifié. `storageFor(context)` est l’adaptateur applicatif limité au propriétaire authentifié et à la ressource.
+Importez l’[action définie](approval.md#define-an-action) et les adaptateurs de votre projet. La fabrique de stockage limite chaque requête au client authentifié et à sa réservation. Avant d’interroger le client, l’interface de confirmation conserve l’identifiant d’outil, la version, l’identifiant du fil et l’identifiant d’action affiché. Elle ne renvoie un booléen qu’après une décision explicite.
 
 ```ts
-const tools = bookingTools
+import { createMcpServer } from '@agent-inside/mcp'
+import { updateBooking } from './booking'
+import { storageFor } from './database'
+import { confirmBookingChange } from './mcp-ui'
+
 const version = 'booking-v1'
 const server = createMcpServer({
-  name: 'venue', tools, version,
+  name: 'venue', tools: { updateBooking }, version,
   storage: storageFor,
   async approve({ context, ...offer }) {
-    return await confirmInApp(context, offer.threadId, offer.actionId, offer)
+    return confirmBookingChange(offer, context)
   },
 })
 ```
+
+Pour chaque requête, passez le service de réservation du client comme `context` à `server.handle`.
 
 Si toutes les modifications exposées par un serveur peuvent s’exécuter immédiatement, définissez `preview: false` à l’enregistrement et omettez `approve`. Conservez la fabrique de stockage délimitée pour suivre les écritures. Les clients ne peuvent pas définir cette option par les arguments de l’outil.
 
@@ -123,13 +146,13 @@ avec son nouvel identifiant d’action. Ne répétez pas `tools/call`.
 
 ### Récupérer une réponse perdue
 
-Limitez le stockage du serveur MCP au propriétaire authentifié et à la ressource. Gardez le même périmètre pour la récupération. Après une déconnexion, ne répétez pas `tools/call`. Rouvrez le fil enregistré avec la même configuration et le contexte actualisé du propriétaire.
+Utilisez l’action et la fabrique de stockage [importées ci-dessus](#approve-a-change-in-the-host). Limitez le stockage du serveur MCP au propriétaire authentifié et à la ressource. Gardez ce périmètre pour la récupération. Après une déconnexion, ne répétez pas `tools/call`. Rouvrez le fil enregistré avec la même configuration et le contexte actualisé du propriétaire.
 
 ```ts
 const access = { context, storage: storageFor(context), version }
-const result = await tools.update.restore(threadId, access)
+const result = await updateBooking.restore(threadId, access)
 ```
 
-Si l’offre est en attente, réaffichez-la. Après approbation explicite, utilisez `await tools.update({ approve: result.actionId, ...access })`. En cas de doute sur le résultat, [vérifiez l’opération initiale](../guides/recovery.md#restore-the-operation).
+Si l’offre est en attente, réaffichez-la. Après approbation explicite, utilisez `await updateBooking({ actionId: result.actionId, action: 'approve', ...access })`. En cas de doute sur le résultat, [vérifiez l’opération initiale](../guides/recovery.md#restore-the-operation).
 
 [Référence TypeScript](../reference/@agent-inside.mcp.md#createmcpserver) · [Tests d’enregistrement](../../test/mcp-read.mjs)

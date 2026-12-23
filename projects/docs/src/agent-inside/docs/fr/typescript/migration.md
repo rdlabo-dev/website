@@ -1,7 +1,15 @@
 ---
 title: "Migration · TypeScript"
-sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
+sourceRevision: 8d9c4cad89be9d863fb7979cfd95e3be08d5050b81e07c5ea7525d6a97c8410c
 ---
+
+## Mise à niveau depuis la version 0.5.0
+
+Interceptez [`AgentError`](../guides/recovery.md#stopped-turns) de `@agent-inside/core`. Pour les tours interrompus, utilisez `reason` et `limitReason`. Adaptez les clients HTTP et SSE pour distinguer `max_steps` de `limit`, lire le champ facultatif `limitReason` et traiter `error` à la place de `failed` ou d’une réponse 500 vide. Les [réponses JSON](../guides/http.md#http-status-codes) pour `limit` et `max_steps` utilisent désormais 422 au lieu de 429. Supprimez la temporisation automatique pour ces arrêts. Les clients en streaming reçoivent toujours un événement d’erreur.
+
+Remplacez `{ approve: id }` et `{ reject: id }` par `{ actionId: id, action: 'approve' }` et `{ actionId: id, action: 'reject' }`. Passez la paire avec le stockage délimité et le contexte à `agent.run` ou à la fonction d’action.
+
+Mettez à jour [clients HTTP](../guides/http.md) et serveurs ensemble. Envoyez `actionId` et `action` dans le corps de la requête. Les anciens formats de décision renvoient HTTP 400. Les offres existantes conservent leur identifiant et leur échéance. Le rappel de l’hôte MCP renvoie toujours un booléen.
 
 ## Mise à niveau depuis la version 0.4.0
 
@@ -11,8 +19,8 @@ Remplacez `agent.thread()` par des [appels à l’agent](agent.md#thread). Retir
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, { context, storage })` |
 | `agent.thread({ id }).run(question)` | `agent.run(question, { threadId: id, context, storage })` |
-| `thread.resume({ actionId, approved: true })` | `agent.run({ approve: actionId, context, storage })` |
-| `thread.resume({ actionId, approved: false })` | `agent.run({ reject: actionId, context, storage })` |
+| `thread.resume({ actionId, approved: true })` | `agent.run({ actionId, action: 'approve', context, storage })` |
+| `thread.resume({ actionId, approved: false })` | `agent.run({ actionId, action: 'reject', context, storage })` |
 | `thread.restore()` | `agent.restore(id, { context, storage })` |
 
 Mettez à niveau `@agent-inside/core` et `@agent-inside/mcp` ensemble. Remplacez `invoke` par un appel direct à l’outil. Pour les contrôles de visibilité qui utilisaient `allowed`, réutilisez la politique passée à `enabled` sans appeler l’outil. Le SDK vérifie `enabled` pour les appels directs, le chat et MCP. Vérifiez les noms d’options de `run`, `handle` et `restore`. Les clés inconnues comme `token_budget` ou `approvalTimeout` lèvent désormais une exception. Utilisez `tokenBudget` et `approvalTimeoutMs`.
@@ -21,13 +29,13 @@ Pour les questions suivantes, utilisez l’UUID généré par le SDK. Avec un id
 
 Vérifiez les [limites de stockage et de longueur des identifiants en aval](../guides/approval.md#upgrading-existing-integrations). Les nouveaux identifiants d’action sont des chaînes opaques de 76 caractères actuellement.
 
-Pour [HTTP](../guides/http.md), remplacez la décision à trois champs par `approve` ou `reject` avec le nouvel identifiant d’action. Lisez `status` et `output` et gérez l’événement SSE `error`. Dans les filtres du journal des tours, remplacez `resume` par `approve` et `reject`.
+Pour [HTTP](../guides/http.md), remplacez la décision à trois champs par `actionId` et `action`. Lisez `status` et `output` et gérez l’événement SSE `error`. Dans les filtres du journal des tours, remplacez `resume` par `approve` et `reject`.
 
 ## Gérer les résultats et les échecs
 
 Remplacez `finishReason` et `actionStatus` par [`result.status`](agent.md#async-run). Une réponse donne `completed`, une écriture effectuée `executed` et une offre refusée `rejected`. Lisez les textes, réponses typées et confirmations publiques dans `output`. La restauration d’un fil valide sans offre ni reçu en cours donne `null`.
 
-Gérez les échecs avec `try/catch`. Déplacez les diagnostics comme `limitReason` et `totalTokens` vers le [journal des tours](../guides/context.md#observing-calls). Continuez à traiter `outcome_unknown` comme résultat. Vérifiez le service d’origine avant de répéter une écriture incertaine.
+Consultez le [journal des tours](../guides/context.md#observing-calls) pour les décomptes de jetons. Traitez `outcome_unknown` comme un résultat et vérifiez le service d’origine avant de répéter une écriture.
 
 ## Appeler directement les actions
 

@@ -1,6 +1,6 @@
 ---
 title: "HTTP 経由のチャット"
-sourceRevision: 70cfb1c6dd44bcbc891a837bb7afc1fccdac69c1ca6c1a59262e978b518b352a
+sourceRevision: 82b41ecaf226aa7b51235e87c88ae7a98c484900bbe1091498ab70a561702a74
 ---
 
 認証済みの 1 つの POST ルートで、新しい質問、追加の質問、判断、失われた応答の復旧リクエストを扱います。複数のリクエストにまたがって会話を続けるには、[TypeScript](../typescript/approval.md#thread-storage) または [Python](../python/approval.md#thread-storage) でスレッドのストレージを設定します。
@@ -38,10 +38,10 @@ JSON とストリーミングの応答については [ASGI の例](../../test/a
 | 質問 | `{ "question": "A table for four?" }` |
 | 続行 | `{ "threadId": "...", "question": "How about six?" }` |
 | 復元 | `{ "threadId": "...", "restore": true }` |
-| 承認 | `{ "approve": "..." }` |
-| 拒否 | `{ "reject": "..." }` |
+| 承認 | `{ "actionId": "...", "action": "approve" }` |
+| 拒否 | `{ "actionId": "...", "action": "reject" }` |
 
-`approve` または `reject` の値には表示中のアクション ID を使います。クライアントからコンテキストや利用額の上限は指定できません。
+表示中の提案の ID を `actionId` に指定します。利用者が明示的に選択した後で、`action` を `"approve"` または `"reject"` に設定します。クライアントからコンテキストや利用額の上限は指定できません。
 
 ## 応答
 
@@ -96,10 +96,12 @@ HTTP 200 の場合は `status` で応答、提案、処理記録を区別しま�
 | 409 | `thread_conflict` | JSON |
 | 413 | 本文が 64 KiB を超えている | JSON と SSE |
 | 415 | 未対応の `Content-Type` | JSON と SSE |
-| 429 | ランタイムの制限（`limit`） | JSON |
+| 422 | `limit` または `max_steps` | JSON |
 | 500 | ターンまたは実行依頼の失敗 | JSON |
 
-409 は `{"error":"thread_conflict"}`、429 は `{"error":"limit"}` を返します。ここに挙げたその他のエラーでは本文は空です。
+422 の場合は、再試行前にリクエストまたは予算を調整します。ターンの処理上限に達しているため、レート制限の解除を待っても解決しません。リクエスト本文が 64 KiB を超える場合は、従来どおりターン開始前に 413 を返します。
+
+[ターンが停止](recovery.md#stopped-turns)すると JSON オブジェクトが返ります。たとえば `{"error":"thread_conflict"}`、`{"error":"limit","limitReason":"token_budget"}`、`{"error":"max_steps"}`、`{"error":"error"}` です。`limit` の場合、`limitReason` は `request_size` または `token_budget` で、省略されることもあります。500 の応答には内部の詳細を含めません。400 や 413 などリクエストのエラーでは本文は空です。
 
 ## ストリーミング
 
@@ -113,7 +115,7 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-ストリーミングが始まると、HTTP ステータスは 200 のままです。終了イベントは 2 種類とも処理してください。成功時の `result` には上記と同じ JSON が含まれます。`error` イベントは `{"error":"thread_conflict"}`、`{"error":"limit"}`、`{"error":"failed"}` のいずれかを返します。
+ストリーミングが始まると、HTTP ステータスは 200 のままです。終了イベントは 2 種類とも処理してください。成功時の `result` には上記と同じ JSON が含まれます。`error` イベントには JSON 応答と同じエラーオブジェクトが含まれ、制限の理由がわかる場合はそれも含まれます。
 
 切断するとクライアントの応答待ちが終了します。Fetch と ASGI では、実行を依頼する前にキャンセルすると書き込みは行われません。実行開始後はサーバーが処理記録の保存まで続行します。プロセスの終了やストレージ障害で結果が不確かになることはあります。別の変更を提案する前に[結果が不確かな書き込みを復元](recovery.md)してください。
 

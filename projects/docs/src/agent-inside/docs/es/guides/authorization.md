@@ -1,6 +1,6 @@
 ---
 title: "Autorización MCP"
-sourceRevision: 45e21d1b311afe228f8ccbe853a2a0dbaf32f3184f6c306eed27210c10fb2251
+sourceRevision: c3365f29b7672ad28dfede50d1953c88347428a5b6c3d0df481f6f6e3f76ee7e
 ---
 
 Un token de acceso puede permitir llamar al servidor de reservas. Tu aplicación aún debe decidir **qué reserva** puede leer o cambiar el solicitante.
@@ -10,6 +10,8 @@ Si el host ya verifica las solicitudes, asocia la identidad verificada a los per
 ## Responsabilidades del host
 
 Enruta solo solicitudes para hosts de confianza, conserva la cabecera Origin al pasar por proxies y construye las URL de Fetch a partir de un origen público de confianza. Ambos adaptadores devuelven HTTP 403 si Origin no está permitido. Limita la frecuencia de las solicitudes, valida las entradas y expón solo campos de salida saneados. Habilita explícitamente cada herramienta MCP y vuelve a comprobar los permisos en el servicio al ejecutarla.
+
+TypeScript compara la URL de la solicitud con el recurso protegido en `protectMcp`. Envía a Fetch solo las solicitudes destinadas al host público de confianza. Python usa la lista de hosts permitidos del transporte MCP. Con OAuth, el valor predeterminado es la autoridad de `resource_server_url`, incluido el puerto si no es el predeterminado. Sin OAuth, pasa una lista `allowed_hosts` no vacía. Una lista explícita sustituye al valor predeterminado al enrutar a través de un proxy de confianza.
 
 ## OAuth
 
@@ -21,10 +23,21 @@ Para un recurso protegido, usa un emisor de confianza.
 
 ## TypeScript
 
+Pasa las opciones siguientes a `protectMcp` seguidas de un manejador asíncrono. El manejador recibe una solicitud Fetch y la identidad verificada sin el token original, y devuelve una respuesta.
+
+| Propiedad | Tipo | Obligatoria | Valor predeterminado | Descripción |
+| --- | --- | --- | --- | --- |
+| `resource` | URL | Sí | — | Endpoint MCP público por HTTPS. |
+| `issuer` | URL | Sí | — | Servidor de autorización HTTPS de confianza. |
+| `verifier` | OAuthTokenVerifier | Sí | — | Verifica el token de portador. |
+| `scopes` | string[] | No | `[]` | Ámbitos necesarios para el acceso. |
+
 Para este verificador ejecuta `npm install @agent-inside/auth`. Dirige el recurso y su ruta de metadatos a este controlador Fetch. Usa el contrato oficial OAuthTokenVerifier. Si las credenciales no son válidas devuelve desde el verificador el error de token inválido del SDK. Proporciona tu `server` de MCP y una función `resolveGuest` que asocie las identidades verificadas a los permisos de la aplicación.
 
 ```ts
 import { protectMcp } from '@agent-inside/auth'
+import { resolveGuest, verifier } from './auth'
+import { server } from './mcp-server'
 
 const fetch = protectMcp({
   resource: new URL('https://example.org/mcp'),
@@ -43,9 +56,11 @@ Usa el extra MCP del paquete wheel. El SDK oficial de Python proporciona middlew
 ```python
 from mcp.server.auth.settings import AuthSettings
 from agent_inside.mcp import create_mcp_server
+from auth import resolve_guest, verifier
+from tools import tools
 
 app = create_mcp_server("venue", version="1", tools=tools,
-    allowed_hosts=["example.org"], context=lambda req: resolve_guest(req.user.access_token.subject),
+    context=lambda req: resolve_guest(req.user.access_token.subject),
     auth=AuthSettings(issuer_url="https://login.example.org/oauth",
         resource_server_url="https://example.org/mcp", validate_token_resource=True,
         required_scopes=["booking"]), token_verifier=verifier)

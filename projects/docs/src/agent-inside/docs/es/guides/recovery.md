@@ -1,6 +1,6 @@
 ---
 title: "Recuperación"
-sourceRevision: b07cbbd450cd65ead82f2e9e503466dee67aae023e5609f8485b64f99d9d2b9b
+sourceRevision: 3f792e606d56b07acddcfce0cc22f8fc98318c31475914659357486b31372d04
 ---
 
 Captura las excepciones de las herramientas donde llamas al SDK. Una lectura o la primera vista previa pueden generar excepciones. Al procesar una decisión también pueden producirse durante la nueva vista previa o la escritura aprobada. Tu aplicación decide si reintentar.
@@ -10,6 +10,30 @@ Si se pierde la conexión tras pulsar **Confirmar**, la reserva podría haber ca
 - **Chat.** Restaura el hilo original con el agente.
 - **Función, formulario o MCP.** Llama a `restore` en la misma acción con el ID del hilo, el almacenamiento delimitado y la versión original del contrato. Para MCP, usa la versión del servidor.
 - **Escrituras inmediatas.** Proporciona un ID de solicitud de la aplicación para evitar duplicados. Si pierdes la primera respuesta antes de recibir el ID del hilo, busca el envío en tu servicio antes de reintentar.
+
+## Turnos interrumpidos
+
+Captura `AgentError` de `@agent-inside/core` o `agent_inside` y revisa `reason`. El mensaje de excepción sugiere al desarrollador el siguiente paso. Basa las decisiones en los campos, ya que el texto puede cambiar. Las excepciones de la aplicación y la cancelación se propagan por separado. Si recibes `outcome_unknown`, verifica la escritura original.
+
+| Campo de la excepción | Tipo | Disponibilidad |
+| --- | --- | --- |
+| `reason` | string | Siempre. Consulta la tabla siguiente. |
+| `limitReason` (Python `limit_reason`) | string | Detalle opcional de `limit`. Puede ser `request_size` o `token_budget`. |
+
+| Motivo | Siguiente paso |
+| --- | --- |
+| `thread_conflict` | Comprueba el ámbito del solicitante y el ID del hilo. Para una acción, recupera la oferta o el comprobante más reciente antes de volver a decidir. |
+| `limit` | Revisa `limitReason` (Python `limit_reason`) cuando esté disponible. [Reduce la solicitud o ajusta el presupuesto](context.md#limits). |
+| `max_steps` | Acota la pregunta o reduce las consultas. Repetir la misma solicitud puede volver a alcanzar el límite de pasos. |
+| `error` | Revisa el registro del turno, la respuesta del proveedor y el esquema de salida. Verifica cualquier posible escritura antes de reintentar. |
+
+## Cancelación
+
+Interrumpe la solicitud de TypeScript con una señal `AbortSignal` o cancela la tarea de Python. Las lecturas y vistas previas asíncronas deben transmitir la señal o dejar que se propague `asyncio.CancelledError`. Una llamada síncrona no puede interrumpirse durante su ejecución.
+
+El entorno de ejecución reserva el derecho a ejecutar las escrituras aprobadas y las inmediatas realizadas mediante un agente o MCP. Cancelar antes de la reserva impide la ejecución. Si se cancela mientras se guarda la reserva de ejecución, el entorno completa ese trámite y registra `not_executed` si se detuvo la escritura. Una vez enviada la escritura reservada, sigue ejecutándola e intenta guardar el comprobante aunque el solicitante se desconecte. Si tienes el ID del hilo, restáuralo para comprobar el resultado.
+
+Una llamada directa a la función de acción con `preview: false` o `preview=False` omite la reserva de ejecución. La cancelación puede interrumpir la llamada y el SDK no guarda ningún comprobante. Consulta el servicio con el ID de solicitud de tu aplicación antes de reintentar.
 
 ## Recuperar la operación
 

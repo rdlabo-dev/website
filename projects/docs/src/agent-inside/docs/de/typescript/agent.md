@@ -1,6 +1,6 @@
 ---
 title: "Agent · TypeScript"
-sourceRevision: ce339656d442783dde84ace43efa13cc62dac92999500fae147570ae92fd47bc
+sourceRevision: 021fc13b80b83b558003188936b3b63b5cda0cdaaa88c811b9ab1b514c1e16f5
 ---
 
 Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Modell die Gästezahl der Frage und `tables` liefert die verfügbaren Zeiten.
@@ -32,18 +32,49 @@ const result = await agent.run('Which times are available for four tonight?')
 if (result.status === 'completed') console.log(result.output)
 ```
 
-Speichern Sie das Beispiel als `chat.mjs` und führen Sie `node chat.mjs` mit Node.js 24 aus. Die Antwort sollte 19:00 und 20:00 enthalten.
+Die Antwort sollte 19:00 und 20:00 enthalten.
 
-| Option | Wann verwenden? |
-| --- | --- |
-| `model` | Für den Chat erforderlich. Formulare rufen die Aktion direkt auf. |
-| `tools` | Ein Objekt mit benannten Tools. Stellen Sie nur die Vorgänge bereit, die dieser Agent benötigt. |
-| `reviewer` | Standardmäßig prüft das Chatmodell die Aufrufe. [Anderes Modell wählen](models.md#choose-a-separate-reviewer). |
-| `version` | Gespeicherten Vertrag kennzeichnen. Für Aktionen erforderlich. |
+| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
+| --- | --- | --- | --- | --- |
+| `model` | [Chatmodell](models.md) | Ja | — | Antwort erzeugen oder Aufrufe vorschlagen. |
+| `tools` | Zuordnung benannter Tools | Nein | Leer | Nur benötigte Vorgänge registrieren. |
+| `reviewer` | [Prüfer](models.md#choose-a-separate-reviewer) | Nein | Prüfer des Modells oder Modell | Vorgeschlagene Aufrufe prüfen. |
+| `version` | string | Bei Aktionen | Keine | Gespeicherten Vertrag identifizieren. |
+| `logger` | [Logger](../guides/context.md#observing-calls) | Nein | Keine | Diagnosen protokollieren. |
 
 <a id="async-run"></a>
 
 ## async agent.run()
+
+Übergeben Sie eine Frage und bei Bedarf ein Optionsobjekt. [Kontext und Verlauf](../guides/context.md) zeigt, was das Modell sieht.
+
+| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
+| --- | --- | --- | --- | --- |
+| `question` | string | Runde mit Frage | — | Nutzernachricht. |
+| `context` | Von der App festgelegt | Bei Bedarf der Tools | Keine | Aktuelle Rechte und Dienste übergeben. |
+| `storage` | [Thread-Speicher](approval.md#thread-storage) | Aktionen oder gespeicherte Threads | Keine | Runden für den aktuellen Aufrufer speichern. |
+| `threadId` | UUID als Zeichenkette | Folgefrage | Neuer Thread mit Speicher | Gespeichertes Gespräch fortsetzen. |
+| `prior` | Zeichenkettenpaare | Nein | Leer | Fragen und Antworten für die erste Runde vorgeben. |
+| `instructions` | string | Nein | Keine | Vertrauenswürdige App-Vorgaben für diese Runde. |
+| `ephemeral` | JSON-Objekt | Nein | Keine | Für das Modell sichtbare Fakten dieser Runde. |
+| `files` | [Anhänge](inputs.md#files) | Nein | Leer | Dateien der Reihe nach senden. |
+| `output` | Objektschema | Nein | Text | Eine [typisierte Antwort](inputs.md#output) anfordern. |
+| `onProgress` | Callback | Nein | Keine | `generate`, `review` oder `read` empfangen. |
+| `tokenBudget` | Ganzzahl | Nein | Kein eigenes Budget | Tokens für Generierung und Prüfung begrenzen. |
+| `preview` | Boolescher Wert | Nein | `true` | Menschliche Freigabe verlangen. Nur der Host darf dies ändern. |
+| `approvalTimeoutMs` | Ganzzahl | Nein | 900000 | Positive Gültigkeitsdauer pro Angebot in Millisekunden. |
+| `signal` | AbortSignal | Nein | Keine | Abbruch anfordern. |
+
+### Entscheidungen
+
+Lassen Sie die Frage weg. Übergeben Sie nur diese Felder, denselben eingeschränkten `storage`, aktuellen `context` und optional `signal`. Siehe [Freigabe und Wiederherstellung](#approval-and-recovery).
+
+| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
+| --- | --- | --- | --- | --- |
+| `actionId` | string | Ja | — | ID des angezeigten Angebots verwenden. |
+| `action` | string | Ja | — | Nach der Auswahl `approve` oder `reject` senden. |
+
+### Ergebnis
 
 Bestimmen Sie anhand von `result.status` den nächsten Schritt der App.
 
@@ -56,7 +87,19 @@ Bestimmen Sie anhand von `result.status` den nächsten Schritt der App.
 | `not_executed` | Der Dienst bestätigt, dass nichts geschrieben wurde. Aktualisieren Sie die Daten vor einem Änderungsvorschlag. |
 | `outcome_unknown` | [Prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt), bevor Sie es erneut versuchen. |
 
-Sichern Sie fehleranfällige Aufrufe mit `try/catch` ab. Ein Thread-Konflikt, ein erschöpftes Budget, das Erreichen des Schrittlimits oder eine ungültige Endantwort löst einen regulären `Error` aus. Details stehen im [Durchgangsprotokoll](../guides/context.md#observing-calls). Anwendungsausnahmen werden weitergereicht. Stellen Sie nach Antwortverlust vor einem weiteren Schreibversuch den Thread wieder her.
+| Eigenschaft | Typ | Wann verfügbar |
+| --- | --- | --- |
+| `status` | string | Immer. Siehe die sechs Statuswerte oben. |
+| `threadId` | string | Wenn eine Thread-ID zum Speichern zurückgegeben wird. |
+| `output` | Text oder typisierte Antwort | `completed` liefert die Antwort. `executed`, `rejected` und `not_executed` liefern den Belegtext. |
+| `actionId` | string | Offenes Angebot oder Beleg. |
+| `toolId` | string | Nur bei offenem Angebot. Kennzeichnet die Aktionsdefinition. |
+| `summary` | string | Nur bei offenem Angebot. |
+| `changes` | Objekt | Nur bei offenem Angebot. |
+| `warnings` | Liste von Zeichenketten | Optional bei offenem Angebot. |
+| `expiresAt` | Ganzzahl | Nur bei offenem Angebot. Unix-Zeit in Millisekunden. |
+
+Fangen Sie `AgentError` aus `@agent-inside/core` ab und prüfen Sie `reason` und `limitReason`. Anwendungsausnahmen werden separat weitergereicht. [Wählen Sie einen Wiederherstellungsschritt](../guides/recovery.md#stopped-turns), bevor Sie einen Schreibvorgang wiederholen.
 
 <a id="thread"></a>
 
@@ -78,18 +121,19 @@ Lassen Sie `storage` bei einer einzelnen Leserunde weg. Verwaltet die App bereit
 
 Wenn Sie Tools zur Laufzeit zusammenstellen und das Register Aktionen enthalten kann, setzen Sie `version` und übergeben Sie eingeschränkten Speicher. Derselbe Agent kann Entscheidungen annehmen und Angebote wiederherstellen. Ein Worker ohne Aktionen lehnt beides vor dem Öffnen des Speichers ab.
 
-Übergeben Sie für [Aktionen](approval.md#define-an-action) bei jeder Anfrage autorisierten Kontext und Speicher. Zeigen Sie die vollständige Vorschau und senden Sie dann die ausdrückliche Entscheidung mit der angezeigten ID. Lesen Sie bei Antwortverlust den letzten gespeicherten Zustand mit `agent.restore`.
+Verwenden Sie den [mit Ihrer Buchungsaktion konfigurierten Agenten](approval.md#request-approval-from-chat). Die App liefert den `context` des authentifizierten Gastes und den eingeschränkten `storage`.
 
 ```ts
-const result = await agent.run(message, { context, storage })
-if (result.status === 'pending') {
-  const approved = await confirmInApp(result)
-  const decision = approved ? { approve: result.actionId } : { reject: result.actionId }
-  return agent.run({ ...decision, context, storage })
-}
+const initial = await agent.run('Change my booking to four.', { context, storage })
 ```
 
+Steht `initial.status` auf `pending`, benötigt die App eine Entscheidung. Zeigen Sie Ziel, Änderungen, Warnungen und Ablaufzeit an und speichern Sie Thread- und Aktions-ID zur Wiederherstellung. Warten Sie, bis der Gast **Genehmigen** oder **Ablehnen** wählt. Beim Schließen des Dialogs bleibt das Angebot offen.
+
+[Senden Sie nach der Auswahl die Entscheidung](approval.md#confirm-or-decline) mit erneuertem Zugriff auf dieselbe Buchung. Verwenden Sie `agent.run({ actionId, action, context, storage })`. Bei geänderten Bedingungen zeigen Sie das neue Angebot und warten auf eine neue Entscheidung. Nur `executed` bestätigt den Schreibvorgang.
+
 Verwenden Sie `agent.run(question, { threadId, context, storage })` für Folgefragen und `agent.restore(threadId, { context, storage })` zur Wiederherstellung.
+
+Die Wiederherstellung benötigt nur Thread-ID, `context` und `storage`. Sie liefert das aktuelle Angebot, den Beleg, ein unbekanntes Ergebnis oder bei fehlendem Vorgang `null`.
 
 Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt).
 
@@ -97,6 +141,10 @@ Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../guides/recove
 
 ## async agent.handle()
 
-`return agent.handle(request, { context, storage })` verarbeitet eine Fetch-Anfrage. Verwenden Sie einen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung. Entscheidungen und Wiederherstellung erfolgen ohne Modellaufrufe.
+Verwenden Sie einen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung. Entscheidungen und Wiederherstellung erfolgen ohne Modellaufrufe.
+
+`return agent.handle(request, { context, storage })` nimmt einen Fetch-`request` entgegen und liefert eine `Promise<Response>`.
+
+Die Hostoptionen sind `context`, `storage`, `instructions`, `ephemeral`, `tokenBudget`, `preview` und `approvalTimeoutMs` mit [denselben Standardwerten wie bei einer Frage](#async-run).
 
 [TypeScript-Referenz](../reference/@agent-inside.core.md#createagent) · [Kontext und Verlauf](../guides/context.md) · [Dateien und typisierte Antworten](inputs.md)

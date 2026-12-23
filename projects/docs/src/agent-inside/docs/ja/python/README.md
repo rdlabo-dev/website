@@ -1,105 +1,141 @@
 ---
-title: "ツール · Python"
-sourceRevision: 955b50c93ea26b0a6d84d8bd38fbeeab3176def1da75c8c1a19676cff9efab6d
+title: "Python クイックスタート"
+sourceRevision: ecb61c360ac6310c377f5416f1cdaaab53889c655244348449a889decafd6b79
 ---
 
-読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
+一度定義したツールは、直接呼び出すことも、チャットエージェントや MCP サーバーを介して呼び出すこともできます。どの経路でも同じ権限チェックと承認ルールが適用されます。
+
+## 1. ツールを作成する
+
+`@tool()` を付けると、エージェントや MCP クライアントから Python 関数を使えるようになります。SDK は引数と戻り値の型注釈を使って、渡された値と処理結果を検証します。
+
+ここでは 1 人あたり `$50` のレストランを例にします。モデルや API キーを使わずに、メモリ上にある予約の人数を 2 人から 4 人に変更します。
 
 ```sh
 python -m pip install agent-inside
 ```
 
-wheel は Linux（glibc 2.17 以上、x86-64 または arm64）、macOS arm64、Windows x86-64 の標準 CPython 3.12 以上に対応します。
-
-## 読み取り
-
-このコードを `lookup.py` として保存し、`python lookup.py` を実行します。モデルも API キーも不要です。
-
-<!-- quickstart -->
+<!-- quickstart python -->
 
 ```python
 from agent_inside import tool
 
-@tool(enabled=True)
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected a positive guest count")
-    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
+booking = {"guests": 2}
 
-times = tables(4)
-print(", ".join(times))  # 19:00, 20:00
+def total(guests: int) -> int:
+    return guests * 50
+
+@tool(
+    id="booking.update",
+)
+def update_booking(guests: int) -> str:
+    """Change the number of guests on my booking."""
+    booking["guests"] = guests
+    return f"${total(guests)}"
+
+result = update_booking(4)
+print(result)  # $200
 ```
 
-4 人で検索すると 2 つの時間帯が返ります。6 人の場合、`tables(6)` が返すのは `["20:00"]` だけです。
+`update_booking` を呼び出すと予約がすぐに更新され、`$200` が返ります。次の 2 ステップで権限チェックと料金を確認する手順を追加します。
 
-## @tool()
+## 2. `enabled` でアクセスを制御する
 
-関数名がチャットと MCP でのツール名になります。
+`enabled` でツールを実行できる人を制限します。アプリはツールの呼び出し時に、ログイン済みユーザーの ID や権限を `context` に含めて渡せます。SDK はそのコンテキストで `enabled` を呼び出します。
 
-| 定義 | 役割 |
-| --- | --- |
-| docstring | ツールをいつ使うかモデルに伝えます。 |
-| パラメーターの型注釈 | 呼び出し元が渡す引数を検証します。 |
-| 戻り値の型注釈 | 公開する結果を検証します。 |
-| 関数本体 | 検証済みの引数でサービスを呼び出します。 |
-| `enabled` | 呼び出し元ごとに[アクセスを制御](#context-and-permissions)します。 |
+```diff
+  @tool(
+      id="booking.update",
++     enabled=lambda guest: guest.can_change,
+  )
+- def update_booking(guests: int) -> str:
++ def update_booking(guests: int, *, context) -> str:
+```
 
-## スキーマ
+呼び出しを許可する場合は `True`、拒否する場合は `False` を返します。ここではアプリが利用者の権限を確認し、結果を `context.can_change` に保存済みです。
 
-レコードでは [TypedDict](../../test/tools.py) を使うと、非公開のメモを除外しながら空き時間と料金を公開できます。
+```diff
+- result = update_booking(4)
++ result = update_booking(4, context=context)
+```
 
-SDK は Pydantic の `Annotated` の制約、バリデーター、シリアライザーを維持します。Python から直接呼び出す場合は引数名を使い、検証済みの Python の値が返ります。エージェントと MCP はスキーマの入力エイリアスを使い、シリアライズ済みの結果を受け取ります。アップグレード時は既存の型注釈、特に以前は無視されていたバリデーターやエイリアスを確認します。バリデーターとデフォルトファクトリーには副作用のないものを使います。承認処理の再開時に再検証されることがあります。
+`can_change` が `False` の場合、直接呼び出すと予約を変更する前に `PermissionError: Access denied` が発生します。
 
-呼び出し元の `context` はキーワード専用引数にします。SDK がモデルの引数とは別に渡します。
+## 3. 変更をプレビューする
 
-## コンテキストと権限
+予約を変更する権限があっても、先に料金を確認したい場合があります。更新前に処理を一時停止して承認を待つように、`preview` を追加します。
 
-| `enabled` | 直接の読み取り | チャット | MCP |
-| --- | --- | --- | --- |
-| 省略 | 許可 | 利用可能 | 登録失敗 |
-| `True` | 許可 | 利用可能 | 利用可能 |
-| `False` | 拒否 | 非表示 | 非表示 |
-| 述語関数 | 真なら許可 | 真なら表示 | 真なら表示 |
+```diff
++ def preview(guests, *, context):
++     return {
++         "revision": str(booking["guests"]),
++         "summary": "Change my booking?",
++         "changes": {"guests": guests, "total": total(guests)},
++     }
 
-公開データには `True` を使います。非公開の予約では、ログイン中の利用者から [`context`](../guides/context.md) を作成し、サービスでアクセス権を再確認します。
+  @tool(
+      id="booking.update",
+      enabled=lambda guest: guest.can_change,
++     preview=preview,
+  )
+```
+
+利用者が確認できるように、短い概要（`summary`）と変更案（`changes`）を返します。SDK は非公開の `revision` を使って予約の変更を検出します。ここで変更できるのは人数だけです。以下の各例は元の 2 人分の予約から始めます。
+
+| | 現在 | 変更案 |
+| --- | ---: | ---: |
+| 人数 | 2 | 4 |
+| 合計 | $100 | $200 |
+
+実際の予約では、提案に影響するすべての条件をリビジョンに含めます。[保存時に再確認](approval.md#define-an-action)し、書き込みはアクション ID ごとに最大 1 回とします。
+
+## 4. ツールを直接呼び出す
+
+フォームから `update_booking` に人数を直接渡せます。`preview` を有効にすると、SDK は[この利用者に範囲を限定した `storage`](approval.md#thread-storage) に提案を保存し、利用者の判断を待ちます。
 
 ```python
-@tool(enabled=lambda ctx: ctx.allowed)
-def booking(*, context) -> str:
-    """Read my booking time"""
-    return context.time
-
-booking(context=context)
+result = await update_booking(4, context=context, storage=storage)
 ```
 
-## アクション
+`result.status` が `pending` の間、予約はまだ 2 人のままです。`result.summary`、`result.changes`、警告があればその内容、有効期限を表示します。利用者が承認を選んだら、表示中の提案の `action_id` を同じ関数に返します。
 
-アクションは既定で承認を求めます。範囲を限定した `storage` を関数またはエージェントに渡します。アプリが即時実行を許可する場合に限り、信頼できるホストのコードで `preview=False` を設定します。
+```python
+result = await update_booking(
+    action_id=result.action_id, action="approve", context=context, storage=storage
+)
+```
 
-| オプション | 役割 |
-| --- | --- |
-| `id` | アクションごとに `booking.update` などの固定 ID を付けます。読み取りでは省略できます。 |
-| `preview` | 判断する本人に変更内容を表示します。 |
+利用者が拒否した場合は `reject` を使います。`result.status` が再び `pending` になった場合は、新しい提案を表示し、新しい `action_id` で改めて判断を待ちます。更新が確定したと判断できるのは `executed` の場合だけです。
 
-見積もりには料金を返す読み取りを登録します。エージェントや MCP サーバーは、読み取りの ID も含めて ID の重複を拒否します。[アクションの定義](approval.md#define-an-action)と [Python リファレンス](../reference/python.md#tool)を参照してください。
+## 5. チャットでツールを使う
 
-アクションは必ず await します。直接読み取る場合は元の関数と同じ同期または非同期の呼び出し規約に従います。
+メッセージから[チャットモデル](agent.md)が人数を提案できるよう、`update_booking` を `tools` に登録します。`context` と `storage` は引き続きアプリが渡します。保存した提案を開き直すときは同じ `version` を使います。
 
-即時実行を許可するには、キーワード専用引数 `revision` と `action_id` に既定値を設定し、省略された場合にも対応します。
+```python
+from agent_inside import Agent
 
-## 承認を求める
+agent = Agent(model, tools=[update_booking], version="booking-v1")
+result = await agent.run("Change my booking to four.", context=context, storage=storage)
+```
 
-[モデルを使わずにフォームを送信](approval.md#request-approval-from-a-form)するか、[チャットを使います](approval.md#request-approval-from-chat)。どちらも同じ[確認と復旧の手順](approval.md#confirm-or-decline)を使います。
+[Playground で試してみましょう](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py)。`$200` の提案で「Approve」を選びます。SDK が提案を再確認する直前に、デモでは料金が `$220` に上がります。
 
-プレビューでは、空白以外の文字を含む `summary` と非公開の `revision`、空でない `changes` オブジェクトを返します。任意の `warnings` は文字列の配列です。シリアライズ後のプレビューは 16 KiB 以内に収めます。
+ツールも引数も変わっていません。ただし、利用者が承認したのは `$200` なので、新しい料金には改めて承認が必要です。利用者が「Approve $220」を選ぶまで、「Writes」は 0 のままです。
 
-引数は JSON で送ります。バリデーターは Pydantic モデル、日付、日時、有限の十進数を返せます。同じ入力から常に同じ結果を返すようにしてください。承認時に保存済みの引数から値を再構築し、提案を再確認します。
+## 6. MCP でツールを公開する
 
-直接の読み取りとアクションを追跡するには、`agent_inside.tools` ロガーで DEBUG を有効にします。非同期ハンドラーは Python のタスクキャンセルを使います。
+クライアントから予約変更を依頼できるよう、同じツールを [MCP サーバー](mcp.md#approve-a-change-in-the-host)に登録します。人数はクライアントが渡し、承認は引き続きアプリで管理します。
 
-### バージョンの競合
+```python
+from agent_inside.mcp import create_mcp_server
 
-リビジョンが変わり、何も書き込まなかった場合は `{"status":"version_conflict"}` を返します。呼び出し元には `{"status":"not_executed"}` が返ります。新しいプレビューを取得し、改めて確認を求めます。
+server = create_mcp_server(
+    "restaurant", version="booking-v1", tools=[update_booking],
+    storage=storage_for, approve=confirm_booking_change,
+    context=authenticated_guest, allowed_hosts=["example.org"],
+)
+```
 
-即時実行では承認済みのリビジョンやアクション ID は渡されません。永続化した状態から復旧するには[スレッドでの承認](approval.md)を使います。
+コールバックはアプリが用意します。`authenticated_guest` が呼び出し元を識別し、`storage_for` がその呼び出し元のストレージを選び、`confirm_booking_change` が利用者に承認または拒否を求めます。
+
+[ツールのオプション](tools.md) · [承認とストレージ](approval.md) · [対応する実行環境](../README.md#runtime-support)

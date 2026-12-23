@@ -1467,7 +1467,7 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
         (name) => 'guides/' + name + '.md',
       ),
       ...['typescript', 'python'].flatMap((sdk) =>
-        ['README', 'agent', 'models', 'inputs', 'approval', 'mcp'].map(
+        ['README', 'tools', 'agent', 'models', 'inputs', 'approval', 'mcp'].map(
           (name) => sdk + '/' + name + '.md',
         ),
       ),
@@ -1551,8 +1551,17 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
     }
     assert.deepEqual(
       [...linked],
-      [prefix + 'typescript', prefix + 'python', prefix + 'approval'],
-      code + ' introduction links to both runnable examples',
+      [
+        prefix + 'typescript-quickstart',
+        prefix + 'python-quickstart',
+        prefix + 'approval',
+        ...['', '-agent', '-models', '-inputs', '-drafts', '-mcp'].flatMap((suffix) =>
+          ['typescript', 'python'].map((sdk) => prefix + sdk + suffix),
+        ),
+        prefix + 'context',
+        prefix + 'recovery',
+      ],
+      code + ' introduction links to both quickstarts and the guide for each goal',
     );
   }
 });

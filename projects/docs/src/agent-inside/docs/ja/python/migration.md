@@ -1,18 +1,28 @@
 ---
 title: "Python 移行ガイド"
-sourceRevision: c714568cca93e70cdc03aabd5c8efe7327e7717ee969626e4ae7334b0b342f88
+sourceRevision: 5f8cde6ac1978223b1f6545863f80e02a29eada2c9dfd71ba444f66fc0f170d1
 ---
+
+## 0.5.0 からのアップグレード
+
+`agent_inside` の [`AgentError`](../guides/recovery.md#stopped-turns) を捕捉します。ターンの停止時には `reason` と `limit_reason` を使います。HTTP と SSE のクライアントを更新し、`max_steps` と `limit` を区別して、任意の `limitReason` を読み取り、従来の `failed` や空の 500 応答に代わる `error` を処理します。`limit` と `max_steps` の [JSON 応答](../guides/http.md#http-status-codes)は 429 から 422 に変わりました。これらの停止に対する自動バックオフは削除します。ストリーミングクライアントには引き続きエラーイベントが届きます。
+
+呼び出しとカスタムプロバイダーで、ファイルのタプルを[添付ファイルの辞書](inputs.md#files)に置き換えます。提案のフィールドを読み取る前に `result.status` で `Result` のユニオン型を絞り込みます。直接のインスタンス生成と `isinstance(value, Result)` による確認は削除します。エージェントや MCP に登録する各ツールには、空白以外の文字を含む docstring を付けます。検証用のエイリアスを使う場合は、入力ごとに一意の文字列を指定してください。
+
+`approve=key` と `reject=key` をそれぞれ `action_id=key, action="approve"` と `action_id=key, action="reject"` に置き換えます。2 つの値を、範囲を限定したストレージとコンテキストとともに `agent.run` またはアクション関数へ渡します。変更用ツールに `action` という業務用の引数があれば改名します。通信時の名前は Pydantic のエイリアスで維持します。
+
+[HTTP クライアント](../guides/http.md)とサーバーを一緒に更新します。リクエスト本文で `actionId` と `action` を送ります。旧形式の判断リクエスト本文には HTTP 400 が返ります。既存の提案の ID と有効期限は変わりません。MCP ホストのコールバックは引き続き真偽値を返します。
 
 ## 0.4.0 からのアップグレード
 
 `agent.thread()` を[エージェントの呼び出し](agent.md#thread)に置き換えます。エージェント作成時の `storage` は削除し、`handle` を含む各呼び出しで、認証済みのユーザーとリソースに範囲を限定して渡します。単発の読み取りでは省略します。メモリ上だけで会話を続ける場合でもストレージを渡し、返された `thread_id` を保持します。
 
-| v0.4.0 | 現行版 |
+| v0.4.0 | 現在 |
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, context=context, storage=storage)` |
 | `agent.thread(id=id).run(question)` | `agent.run(question, thread_id=id, context=context, storage=storage)` |
-| `thread.resume(action_id=key, approved=True)` | `agent.run(approve=key, context=context, storage=storage)` |
-| `thread.resume(action_id=key, approved=False)` | `agent.run(reject=key, context=context, storage=storage)` |
+| `thread.resume(action_id=key, approved=True)` | `agent.run(action_id=key, action="approve", context=context, storage=storage)` |
+| `thread.resume(action_id=key, approved=False)` | `agent.run(action_id=key, action="reject", context=context, storage=storage)` |
 | `thread.restore()` | `agent.restore(id, context=context, storage=storage)` |
 
 各呼び出しを await します。呼び出しごとの制限には `token_budget` と `approval_timeout_ms` を使います。
@@ -21,13 +31,13 @@ sourceRevision: c714568cca93e70cdc03aabd5c8efe7327e7717ee969626e4ae7334b0b342f88
 
 [ストレージと連携先の ID の制限](../guides/approval.md#upgrading-existing-integrations)を確認します。新しいアクション ID は現在 76 文字の不透明な文字列です。
 
-[HTTP](../guides/http.md) では、判断の送信に使っていた 3 フィールドを、`approve` または `reject` とその値となる新しいアクション ID だけに置き換えます。`status` と `output` を読み取り、SSE の `error` イベントを処理します。ターンのログフィルターでは `resume` を `approve` と `reject` に置き換えます。
+[HTTP](../guides/http.md) では、判断の送信に使っていた 3 フィールドを `actionId` と `action` に置き換えます。`status` と `output` を読み取り、SSE の `error` イベントを処理します。ターンのログフィルターでは `resume` を `approve` と `reject` に置き換えます。
 
 ## 結果と失敗を処理する
 
 `finish_reason` と `action_status` を [`result.status`](agent.md#async-run) に置き換えます。応答は `completed`、書き込み完了は `executed`、提案の拒否は `rejected` です。テキスト、型付き回答、公開用の確認メッセージは `output` から読み取ります。有効なスレッドに現在の提案も処理記録もなければ、復元時に `None` が返ります。
 
-失敗は `try/except` で処理します。`limit_reason` や `total_tokens` などの診断情報は[ターンのログ](../guides/context.md#observing-calls)で確認するように変更します。`outcome_unknown` は引き続き結果として扱います。結果が不確かな書き込みを再試行する前に元のサービスで確認します。
+トークン数は[ターンのログ](../guides/context.md#observing-calls)で確認します。`outcome_unknown` は結果として扱い、書き込みを再試行する前に元のサービスで確認します。
 
 ## アクションを直接呼び出す
 

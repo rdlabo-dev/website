@@ -1,6 +1,6 @@
 ---
 title: "Wiederherstellung"
-sourceRevision: b07cbbd450cd65ead82f2e9e503466dee67aae023e5609f8485b64f99d9d2b9b
+sourceRevision: 3f792e606d56b07acddcfce0cc22f8fc98318c31475914659357486b31372d04
 ---
 
 Fangen Sie Tool-Ausnahmen beim SDK-Aufruf ab. Beim Lesen oder der ersten Vorschau kann eine Ausnahme auftreten, ebenso bei der erneuten Vorschau oder dem freigegebenen Schreibvorgang während der Entscheidung. Ihre App entscheidet über einen neuen Versuch.
@@ -10,6 +10,30 @@ Bricht die Verbindung nach **Bestätigen** ab, kann die Buchung bereits geänder
 - **Chat.** Stellen Sie mit dem Agenten den ursprünglichen Thread wieder her.
 - **Funktion, Formular oder MCP.** Rufen Sie `restore` für dieselbe Aktion mit Thread-ID, eingeschränktem Speicher und ursprünglicher Vertragsversion auf. Verwenden Sie bei MCP die Serverversion.
 - **Sofortige Schreibvorgänge.** Übergeben Sie zur Deduplizierung eine App-Anfrage-ID. Geht die erste Antwort vor Erhalt der Thread-ID verloren, suchen Sie vor einem weiteren Versuch die Anfrage in Ihrem Dienst.
+
+## Abgebrochene Runden
+
+Fangen Sie `AgentError` aus `@agent-inside/core` oder `agent_inside` ab und prüfen Sie `reason`. Die Meldung schlägt Entwicklern einen nächsten Schritt vor. Verwenden Sie für Verzweigungen die Felder, da sich der Wortlaut ändern kann. Anwendungsausnahmen und Abbruch werden separat weitergereicht. Prüfen Sie beim Rückgabewert `outcome_unknown` den ursprünglichen Schreibvorgang.
+
+| Ausnahmefeld | Typ | Verfügbarkeit |
+| --- | --- | --- |
+| `reason` | string | Immer. Siehe folgende Tabelle. |
+| `limitReason` (Python `limit_reason`) | string | Optionale Angabe für `limit`, entweder `request_size` oder `token_budget`. |
+
+| Grund | Nächster Schritt |
+| --- | --- |
+| `thread_conflict` | Prüfen Sie Berechtigungsbereich und Thread-ID. Stellen Sie bei einer Aktion vor einer erneuten Entscheidung das letzte Angebot oder den letzten Beleg wieder her. |
+| `limit` | Prüfen Sie `limitReason` (Python `limit_reason`), falls vorhanden. [Verkleinern Sie die Anfrage oder passen Sie das Budget an](context.md#limits). |
+| `max_steps` | Grenzen Sie die Frage ein oder reduzieren Sie die Zahl der Abfragen. Dieselbe Anfrage kann erneut das Schrittlimit erreichen. |
+| `error` | Prüfen Sie Rundenprotokoll, Anbieterantwort und Ausgabeschema. Klären Sie vor einem neuen Versuch mögliche Schreibvorgänge. |
+
+## Abbruch
+
+Brechen Sie die TypeScript-Anfrage mit einem `AbortSignal` ab oder beenden Sie die Python-Task. Asynchrone Lesezugriffe und Vorschauen sollten das Signal weiterleiten oder `asyncio.CancelledError` durchreichen. Synchrone Aufrufe lassen sich während der Ausführung nicht unterbrechen.
+
+Die Laufzeit reserviert freigegebene Schreibvorgänge sowie sofortige Schreibvorgänge über Agenten oder MCP. Ein Abbruch vor der Reservierung verhindert die Ausführung. Bei einem Abbruch während der Speicherung der Reservierung schließt die Laufzeit diese ab und vermerkt `not_executed` für einen gestoppten Schreibvorgang. Nach dem Start eines reservierten Schreibvorgangs setzt sie die Ausführung fort und versucht auch bei Verbindungsabbruch, den Beleg zu speichern. Haben Sie die Thread-ID, stellen Sie den Thread zur Ergebniskontrolle wieder her.
+
+Ein direkter Aufruf der Aktionsfunktion mit `preview: false` oder `preview=False` überspringt die Reservierung. Ein Abbruch kann den Aufruf unterbrechen und das SDK speichert keinen Beleg. Prüfen Sie vor einem neuen Versuch den Dienst anhand Ihrer App-Anfrage-ID.
 
 ## Vorgang wiederherstellen
 

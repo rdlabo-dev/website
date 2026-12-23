@@ -1,6 +1,6 @@
 ---
 title: "MCP サーバー · Python"
-sourceRevision: 0f1f4b6553ce941b23c4f982cb2e82a69945294604e9d17d64b074bb1551df03
+sourceRevision: c67c855c7880966cccd7943549e6b66df447d2fd0205f06b3ff248cc661792bc
 ---
 
 公開検索を提供するローカルサーバーを起動します。MCP クライアントが独自のループを実行するため、モデルや API キーは不要です。
@@ -11,7 +11,23 @@ python -m pip install "agent-inside[mcp]" uvicorn
 
 ## create_mcp_server
 
-このコードを `restaurant.py` として保存します（Python 3.12 以降）。MCP では `enabled` を明示的に設定する必要があります。
+| プロパティ | 型 | 必須 | 既定値 | 説明 |
+| --- | --- | --- | --- | --- |
+| `name` | string | はい | — | サーバー名。 |
+| `version` | string | はい | — | サーバーバージョン。 |
+| `tools` | ツールのシーケンス | はい | — | すべてのツールに `enabled` を設定します。 |
+| `logger` | [ロガー](../guides/context.md#observing-calls) | いいえ | なし | 呼び出しとターンを記録します。 |
+| `storage` | 関数 | アクション | なし | 現在のコンテキストを[スレッドのストレージ](approval.md#thread-storage)に対応付けます。 |
+| `preview` | Boolean | いいえ | `True` | 承認に関するホストのポリシー。 |
+| `approve` | 関数 | プレビュー付きのアクション | なし | `offer` と `context` をキーワード引数で受け取ります。真偽値を直接または非同期で返します。即時書き込みでは省略します。 |
+| `allowed_hosts` | 文字列のリスト | OAuth を使わない場合 | OAuth リソースのホストとポート | 信頼できる Host ヘッダーを許可します。 |
+| `context` | 関数 | 非公開のツール | なし | リクエストから呼び出し元のコンテキストを取得します。非同期でも構いません。 |
+| `auth` | AuthSettings | トークン検証器を使う場合 | なし | [OAuth 設定](../guides/authorization.md#python)。 |
+| `token_verifier` | TokenVerifier | 認証を使う場合 | なし | アクセストークンを検証します。 |
+
+ファクトリーは ASGI アプリを返します。稼働中のホストを再利用するには、[そのサーバーにツールを登録します](#add-tools-to-an-existing-server)。
+
+このコードを `restaurant.py` として保存します。MCP では `enabled` の明示的な設定が必要です。
 
 ```python
 from agent_inside import tool
@@ -78,7 +94,7 @@ private_app = create_mcp_server("venue", version="1", tools=tools,
 
 ## 既存のサーバーにツールを追加する
 
-トランスポートを接続する前に登録します。認証、レート制限、オリジンの確認、リソース、プロンプトはホストが管理します。
+`register_tools` に既存の `server` を渡し、続けて[ファクトリーの表](#create_mcp_server)にある `tools`、`context`、`storage`、`preview`、`approve`、`logger` をキーワード引数で指定します。戻り値は渡したサーバーです。トランスポートに接続する前に登録してください。認証、レート制限、オリジンの検証、リソース、プロンプトはホストが扱います。
 
 ```python
 from agent_inside.mcp import register_tools
@@ -92,22 +108,28 @@ register_tools(server, tools=[tables])
 
 ## ホストで変更を承認する
 
-MCP と復旧では同じ[予約ツール](approval.md#define-an-action)、範囲を限定したストレージ、バージョンを使います。確認 UI では認証済みユーザーの判断を待つ前に、ツール ID、バージョン、スレッド ID、表示したアクション ID を記録します。`storage_for(context)` は認証済みの所有者とリソースに範囲を限定したアプリのアダプターです。
+自分のプロジェクトから[定義済みのアクション](approval.md#define-an-action)とアダプターをインポートします。ストレージファクトリーはリクエストごとに対象を認証済みの利用者と予約に限定します。確認 UI は、利用者に判断を求める前にツール ID、バージョン、スレッド ID、表示したアクション ID を記録します。真偽値を返すのは明示的な判断があった場合だけです。
 
 ```python
-async def approve(*, offer, context):
-    return await confirm_in_app(context, offer.thread_id, offer.action_id, offer)
+from agent_inside.mcp import create_mcp_server
+from booking import update_booking
+from mcp_ui import confirm_booking_change
+from database import storage_for
+from auth import authenticated_guest
 
-options = dict(tools=booking_tools, version="booking-v1")
+version = "booking-v1"
 app = create_mcp_server(
     "venue",
-    **options,
+    tools=[update_booking],
+    version=version,
     storage=storage_for,
-    approve=approve,
+    approve=confirm_booking_change,
     context=authenticated_guest,
     allowed_hosts=["example.org"],
 )
 ```
+
+利用者の予約サービスはアプリの `authenticated_guest(request)` が提供します。SDK はキーワード引数 `offer` と `context` を渡して UI のコールバックを呼び出します。
 
 公開しているすべての変更を即時実行できるサーバーでは、登録時に `preview=False` を設定し、`approve` を省略します。書き込みを追跡するため、範囲を限定したストレージファクトリーは残します。クライアントはツールの引数でこのオプションを設定できません。
 
@@ -115,13 +137,13 @@ app = create_mcp_server(
 
 ### 失われた応答を復旧する
 
-MCP サーバーのストレージは認証済みの所有者とリソースに範囲を限定し、復旧にも同じ範囲を使います。切断後は `tools/call` を繰り返さず、同じ設定と所有者の最新のコンテキストで保存済みのスレッドを開き直します。
+[上でインポートした](#approve-a-change-in-the-host)アクションとストレージファクトリーを使います。MCP サーバーのストレージは認証済みの所有者とリソースに範囲を限定し、復旧にも同じ範囲を使います。切断後は `tools/call` を繰り返さず、同じ設定と所有者の最新のコンテキストで保存済みのスレッドを開き直します。
 
 ```python
-access = dict(context=context, storage=storage_for(context), version=options["version"])
-result = await update.restore(thread_id, **access)
+access = dict(context=context, storage=storage_for(context), version=version)
+result = await update_booking.restore(thread_id, **access)
 ```
 
-提案が承認待ちなら再表示します。明示的な承認を得たら `await update(approve=result.action_id, **access)` を使います。結果が不確かな場合は[元の操作を確認](../guides/recovery.md#restore-the-operation)します。
+提案が承認待ちなら再表示します。明示的な承認を得たら `await update_booking(action_id=result.action_id, action="approve", **access)` を使います。結果が不確かな場合は[元の操作を確認](../guides/recovery.md#restore-the-operation)します。
 
 [Python リファレンス](../reference/python.md#create_mcp_server) · [登録テスト](../../test/mcp_read.py)

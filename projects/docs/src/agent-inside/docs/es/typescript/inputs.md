@@ -1,6 +1,6 @@
 ---
 title: "Entradas y salidas · TypeScript"
-sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
+sourceRevision: 77662a8d99e3d20ac1661704e002f9db04cc605bb9e39a6e66833c374a8c65ef
 ---
 
 Pasa `files` u `output` a `agent.run` para un turno. Estos ejemplos usan un [agente configurado](agent.md).
@@ -10,7 +10,13 @@ Pasa `files` u `output` a `agent.run` para un turno. Estos ejemplos usan un [age
 
 ## files
 
-Pasa uno o más archivos en orden. Cada entrada puede ser un `File`, un `Blob` con tipo especificado o `{ mediaType, data: Uint8Array, filename? }`. Si se indica `filename` o `File.name`, debe ser una cadena que no esté en blanco. Aquí `photoBytes` contiene una imagen JPEG y `menuPdf` es un archivo PDF.
+Pasa los archivos en orden como `File`, como `Blob` con tipo o como objetos con los campos siguientes. Aquí `photoBytes` contiene una imagen JPEG y `menuPdf` es un archivo PDF.
+
+| Propiedad | Tipo | Obligatoria | Valor predeterminado | Descripción |
+| --- | --- | --- | --- | --- |
+| `mediaType` | string | Sí | — | Tipo MIME. |
+| `data` | Uint8Array | Sí | — | Contenido del archivo. |
+| `filename` | string | No | `File.name` para archivos | No puede estar en blanco si se incluye. |
 
 ```ts
 await agent.run('Which dish on the menu is in this photo?', {

@@ -1,6 +1,6 @@
 ---
 title: "Ein Tool, drei Einsatzmöglichkeiten"
-sourceRevision: c4617fafd12e340d3b9f38dd9ab49fbf8dbe23cff692c5d3e555787c2a19e3c7
+sourceRevision: 9399149974888e76eeb860a720ce6ab7ee0d09ea06523b242fb566f31bdc8734
 ---
 
 Ihr Buchungsdienst berücksichtigt bereits Öffnungszeiten, Gruppengröße und vorhandene Reservierungen. Wie können Chat und MCP dieselben Regeln nutzen?
@@ -29,7 +29,8 @@ flowchart TD
 
 ## Wie funktionieren Änderungen?
 
-Dieselbe Aktion `update` kann eine Buchung über ein Formular, den Chat oder MCP ändern.
+Ihre App definiert die Buchungsaktion einmal und verwendet sie in Formularen, Chat und MCP.
+In den Beispielen heißt sie [`updateBooking`](../typescript/approval.md#define-an-action) in TypeScript und [`update_booking`](../python/approval.md#define-an-action) in Python.
 Eine Aktion mit Vorschau fordert standardmäßig auch beim Funktionsaufruf eine Freigabe an.
 
 Rufen Sie für die [Freigabe im Thread](../guides/approval.md) dieselbe Funktion erst mit den bearbeiteten Werten und dann mit der Entscheidung des Gastes auf. Ein Formular braucht kein Modell.
@@ -40,4 +41,4 @@ Rufen Sie für die [Freigabe im Thread](../guides/approval.md) dieselbe Funktion
 
 Bei einer privaten Buchung identifiziert Ihre App den Aufrufer und stellt einen auf die Buchung beschränkten Dienst bereit. Das Tool steuert die zurückgegebenen Felder. Ihre App bindet weiterhin den MCP-Endpunkt ein und [schützt ihn](../guides/authorization.md).
 
-[Tool-API für TypeScript](../typescript/README.md) · [Tool-API für Python](../python/README.md)
+[Tool-API für TypeScript](../typescript/tools.md) · [Tool-API für Python](../python/tools.md)

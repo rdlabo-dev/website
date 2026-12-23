@@ -152,27 +152,27 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/standards</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/standards</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/standards</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/standards</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/standards</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/standards</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/benchmarks</loc>
@@ -296,27 +296,51 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/authorization</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/authorization</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/authorization</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/authorization</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/authorization</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/authorization</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/typescript-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/typescript-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/typescript-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/typescript-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/typescript</loc>
@@ -460,6 +484,30 @@
   </url>
   <url>
     <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/typescript-mcp</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/projects/agent-inside/docs/python-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/ja/projects/agent-inside/docs/python-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/fr/projects/agent-inside/docs/python-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/de/projects/agent-inside/docs/python-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/es/projects/agent-inside/docs/python-quickstart</loc>
+    <lastmod>2026-12-23</lastmod>
+  </url>
+  <url>
+    <loc>https://docs.rdlabo.dev/zh/projects/agent-inside/docs/python-quickstart</loc>
     <lastmod>2026-12-23</lastmod>
   </url>
   <url>

@@ -1,6 +1,6 @@
 ---
 title: "Modèles · TypeScript"
-sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
+sourceRevision: 3c2836fa9699280c6b26b77ba8575695c60f7a8ac357d7fe1b3ee53144be6566
 ---
 
 Pour les outils, utilisez un modèle prenant en charge les appels de fonctions. Par défaut, le même modèle évalue les appels proposés.
@@ -75,3 +75,15 @@ Pour une connexion TypeScript existante, vous pouvez aussi utiliser ces adaptate
 Avec une liaison Workers AI et une passerelle configurée, installez `@ai-sdk/openai` pour l’adaptateur Responses. Importez `workersProvider` depuis `@agent-inside/core/cloudflare` et passez `workersProvider(env.AI, gatewayId, 'gpt-4.1')` dans `model`. Cette configuration associe la génération OpenAI à l’évaluation Workers Jev. Un paramètre `reviewer` explicite remplace ce choix.
 
 Un service de choix limité au texte ne peut pas évaluer les pièces jointes. Si des outils sont visibles, le SDK refuse les fichiers avant la génération. Choisissez un évaluateur compatible avec les formats fournis ou posez une question sans outils. Pour une connexion personnalisée, implémentez la méthode `doGenerate` d’AI SDK.
+
+### Fournisseurs de décisions personnalisés
+
+Un `DecisionProvider` reçoit un objet d’entrée et un `AbortSignal` facultatif. Renvoyez une promesse contenant la décision.
+
+| Champ | Type | Sens | Signification |
+| --- | --- | --- | --- |
+| `instructions` | string | Entrée | Instructions de vérification. |
+| `messages` | LanguageModelV4Prompt | Entrée | Conversation à vérifier. |
+| `criteria` | Dictionnaire de chaînes | Entrée | Choix autorisés et critères associés. |
+| `choice` | string ou `null` | Sortie | Clé choisie ou résultat non concluant. |
+| `tokens` | number | Sortie facultative | Consommation totale pour cette vérification. |

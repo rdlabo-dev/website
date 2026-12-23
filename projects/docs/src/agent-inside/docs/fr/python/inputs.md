@@ -1,6 +1,6 @@
 ---
 title: "Entrées et sorties · Python"
-sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
+sourceRevision: bf65465766a762f6453ab516a7113f93a7ace759b4717b325974ff1b7091bc92
 ---
 
 Passez `files` ou `output` à `agent.run` pour un tour. Dans l’[exemple de chat](agent.md), remplacez le premier appel à `agent.run` et son bloc d’affichage dans `async with AsyncOpenAI() as client:`. Gardez le client ouvert pendant l’attente de chaque appel.
@@ -10,11 +10,18 @@ Passez `files` ou `output` à `agent.run` pour un tour. Dans l’[exemple de cha
 
 ## files
 
-Passez un ou plusieurs fichiers dans l’ordre. Associez chaque type MIME à ses octets. Pour indiquer le nom du fichier, ajoutez en troisième position une chaîne contenant au moins un caractère autre qu’une espace, par exemple `("application/pdf", menu_pdf, "menu.pdf")`. Les adaptateurs personnalisés reçoivent les mêmes deux ou trois éléments. Chat Completions utilise les noms de fichiers pour les PDF. Google les reçoit comme noms d’affichage.
+Fournissez une liste ordonnée de dictionnaires [Attachment](../reference/python.md#attachment). Les fournisseurs personnalisés reçoivent les mêmes champs. Chat Completions utilise les noms de fichiers des PDF. Google les reçoit comme noms d’affichage.
+
+| Propriété | Type | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- |
+| `media_type` | string | Oui | — | Type MIME. |
+| `data` | bytes | Oui | — | Contenu du fichier. |
+| `filename` | string | Non | Aucune | Si présent, ne doit pas être vide ni composé uniquement d’espaces. |
 
 ```python
 await agent.run("Which dish on the menu is in this photo?", files=[
-    ("image/jpeg", photo_bytes), ("application/pdf", menu_pdf)
+    {"media_type": "image/jpeg", "data": photo_bytes},
+    {"media_type": "application/pdf", "data": menu_pdf, "filename": "menu.pdf"},
 ])
 ```
 

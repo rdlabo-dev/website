@@ -1,105 +1,141 @@
 ---
-title: "Outil · TypeScript"
-sourceRevision: 4db8e282918199c2c4a378eec2d61e690b34b36d3256ada46b07eb5ba02a0738
+title: "TypeScript · Démarrage rapide"
+sourceRevision: 8766da47b79e2deb65986acfd7d67f1518c33e31e390700dd95ee0b4f965882e
 ---
 
-Un outil de lecture est une fonction que vous pouvez appeler directement. Pour permettre à un autre appelant de l’utiliser, passez cette même fonction à un [agent](agent.md) ou à un [serveur MCP](mcp.md).
+Définissez un outil une fois, puis appelez-le directement, depuis un agent de chat ou via un serveur MCP. Les trois utilisent le même contrôle d’accès et les mêmes règles d’approbation.
+
+## 1. Créer un outil
+
+`tool()` transforme une opération de l’application en fonction appelable. Le SDK vérifie les arguments selon `inputSchema`, appelle `execute` et vérifie le résultat selon `outputSchema`.
+
+Ici, un restaurant facture `$50` par convive. L’exemple fait passer une réservation en mémoire de deux à quatre personnes sans modèle ni clé d’API.
 
 ```sh
 npm install @agent-inside/core zod
 ```
 
-Cet exemple s’exécute sous Node.js 24. Il utilise Zod, mais vous pouvez [réutiliser un autre validateur](#schemas).
+<!-- quickstart ts -->
 
-## Lecture
-
-Enregistrez ce code dans `lookup.mjs` et exécutez `node lookup.mjs`. Aucun modèle ni clé API n’est nécessaire.
-
-<!-- quickstart -->
-
-```js
+```ts
 import { tool } from '@agent-inside/core'
 import { z } from 'zod'
 
-const tables = tool({
-  enabled: true,
-  description: 'Find tables tonight',
+const booking = { guests: 2 }
+const total = (guests: number) => guests * 50
+
+const updateBooking = tool({
+  id: 'booking.update',
+  description: 'Change the number of guests on my booking',
   inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.array(z.string()),
-  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
+  outputSchema: z.string(),
+  execute({ guests }) {
+    booking.guests = guests
+    return '$' + total(guests)
+  },
 })
-const times = await tables({ guests: 4 })
-console.log(times.join(', ')) // 19:00, 20:00
+
+const result = await updateBooking({ guests: 4 })
+console.log(result) // $200
 ```
 
-Pour quatre personnes, la recherche renvoie deux créneaux. Pour six, `await tables({ guests: 6 })` renvoie uniquement `["20:00"]`.
+L’appel à `updateBooking` modifie immédiatement la réservation et renvoie `$200`. Les deux étapes suivantes ajoutent un contrôle d’accès et la possibilité de vérifier le prix.
 
-## tool()
+## 2. Contrôler l’accès avec `enabled`
 
-La clé dans `tools: { tables }` donne son nom à l’outil pour le chat et MCP.
+Utilisez `enabled` pour déterminer qui peut exécuter un outil. À l’appel, votre application peut transmettre l’identifiant ou les droits de l’utilisateur connecté dans `context`. Le SDK appelle `enabled` avec ce contexte.
 
-| Option | Rôle |
-| --- | --- |
-| `description` | Indiquer au modèle quand utiliser l’outil. |
-| `inputSchema` | Valider les arguments fournis par l’appelant. |
-| `outputSchema` | Valider le résultat public. |
-| `execute` | Appeler le service avec les arguments validés. |
-| `enabled` | [Contrôler l’accès](#context-and-permissions) pour chaque appelant. |
+```diff
+  const updateBooking = tool({
+    id: 'booking.update',
++   enabled: (guest: { canChange: boolean }) => guest.canChange,
+    description: 'Change the number of guests on my booking',
+```
 
-## Schémas
+Renvoyez `true` pour autoriser l’appel ou `false` pour le refuser. Ici, l’application a déjà vérifié le droit du client et l’a enregistré dans `context.canChange`.
 
-Les lectures directes acceptent [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema), y compris les validateurs asynchrones. Pour le chat, les sorties structurées et MCP, choisissez un schéma qui implémente aussi Standard JSON Schema V1. `agent.handle` utilise les mêmes schémas d’outils que `agent.run`.
+```diff
+- const result = await updateBooking({ guests: 4 })
++ const result = await updateBooking({ guests: 4 }, { context })
+```
 
-- Les entrées du modèle utilisent draft-07. Les résultats des outils et MCP utilisent draft-2020-12.
-- Les objets Zod conservent le contrôle strict des clés. Configurez les autres validateurs pour refuser les champs supplémentaires si nécessaire.
-- Utilisez des transformations déterministes dont la sortie peut être représentée par un schéma. L’approbation valide de nouveau l’entrée initiale.
+Si `canChange` vaut `false`, l’appel direct lève `Error: Access denied` avant toute modification de la réservation.
 
-## Contexte et droits d’accès
+## 3. Prévisualiser la modification
 
-| `enabled` | Lecture directe | Chat | MCP |
-| --- | --- | --- | --- |
-| Omis | Autorisée | Disponible | Échec de l’enregistrement |
-| `true` | Autorisée | Disponible | Disponible |
-| `false` | Refusée | Masqué | Masqué |
-| Prédicat | Autorisée si vrai | Visible si vrai | Visible si vrai |
+Un client autorisé à modifier une réservation peut vouloir vérifier le prix. Ajoutez `preview` pour attendre son approbation avant la modification.
 
-Utilisez `true` pour les données publiques. Pour les réservations privées, déduisez [`context`](../guides/context.md) de l’identité du client connecté et revérifiez ses droits dans le service.
+```diff
+    enabled: (guest: { canChange: boolean }) => guest.canChange,
++   preview: ({ guests }) => ({
++     revision: String(booking.guests),
++     summary: 'Change my booking?',
++     changes: { guests, total: total(guests) },
++   }),
+    description: 'Change the number of guests on my booking',
+```
+
+Renvoyez un bref `summary` et les `changes` proposés pour examen par le client. Le SDK détecte les modifications de la réservation avec la `revision` privée. Ici, seul le nombre de convives peut changer. Chaque exemple ci-dessous part de la réservation initiale pour deux.
+
+| | Actuel | Proposé |
+| --- | ---: | ---: |
+| Convives | 2 | 4 |
+| Total | $100 | $200 |
+
+Pour une réservation réelle, incluez dans la révision toutes les conditions qui influent sur l’offre. [Revérifiez-la à l’enregistrement](approval.md#define-an-action) et écrivez au plus une fois par identifiant d’action.
+
+## 4. Appeler l’outil directement
+
+Un formulaire peut passer directement le nombre de convives à `updateBooking`. Avec `preview` activé, le SDK utilise un [`storage` limité à ce client](approval.md#thread-storage) pour conserver l’offre jusqu’à la décision du client.
 
 ```ts
-const booking = tool({
-  description: 'Read my booking time',
-  enabled: (ctx: { allowed: boolean; time: string }) => ctx.allowed,
-  inputSchema: z.object({}),
-  outputSchema: z.string(),
-  execute: (_, { context }) => context.time,
-})
-
-await booking({}, { context })
+const result = await updateBooking({ guests: 4 }, { context, storage })
 ```
 
-## Actions
+Si `result.status` vaut `pending`, la réservation reste pour deux. Affichez `result.summary`, `result.changes`, les avertissements éventuels et l’échéance. Si le client choisit Approuver, renvoyez l’`actionId` de l’offre affichée à la même fonction.
 
-Par défaut, les actions demandent une approbation. Passez à la fonction ou à l’agent un `storage` limité au périmètre autorisé. Réservez `preview: false` au code de confiance de l’hôte lorsque l’application autorise l’exécution immédiate.
+```ts
+if (result.status === 'pending') {
+  const next = await updateBooking({
+    actionId: result.actionId, action: 'approve', context, storage,
+  })
+}
+```
 
-| Option | Rôle |
-| --- | --- |
-| `id` | Attribuer à chaque action un identifiant stable comme `booking.update`. Il est facultatif pour les lectures. |
-| `preview` | Montrer la modification à la personne qui décide. |
+Utilisez `reject` si le client refuse. Si `next.status` vaut à nouveau `pending`, affichez la nouvelle offre et attendez une nouvelle décision avec son nouvel `actionId`. Seul `executed` confirme la modification.
 
-Pour les estimations, enregistrez une lecture qui renvoie le prix. Chaque agent ou serveur MCP refuse les identifiants en double, même pour les lectures. Consultez la [définition de l’action](approval.md#define-an-action) et la [référence TypeScript](../reference/@agent-inside.core.md#tool).
+## 5. Utiliser l’outil dans le chat
 
-## Demander une approbation
+Enregistrez `updateBooking` dans `tools` pour que le [modèle de chat](agent.md) puisse proposer un nombre de convives à partir d’un message. Votre application fournit toujours `context` et `storage`. Gardez la même `version` pour rouvrir les offres enregistrées.
 
-[Soumettez un formulaire sans modèle](approval.md#request-approval-from-a-form) ou [utilisez le chat](approval.md#request-approval-from-chat). Les deux suivent le même [processus de confirmation et de récupération](approval.md#confirm-or-decline).
+```ts
+import { createAgent } from '@agent-inside/core'
 
-L’aperçu doit renvoyer un `summary` et une `revision` privée contenant chacun du texte non blanc, et un objet `changes` non vide. Les `warnings` facultatifs forment un tableau de chaînes. L’aperçu sérialisé ne doit pas dépasser 16 Kio.
+const agent = createAgent({ model, tools: { updateBooking }, version: 'booking-v1' })
+const result = await agent.run('Change my booking to four.', { context, storage })
+```
 
-Envoyez des arguments JSON. Une transformation du schéma peut renvoyer une `Date` valide ou des valeurs JSON simples. Le SDK conserve l’entrée initiale et la revalide à l’approbation. Gardez les transformations déterministes et liez toutes les conditions essentielles à la révision.
+[Essayez dans le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval). Choisissez Approve pour l’offre à `$200`. La démo porte le prix à `$220` juste avant que le SDK revérifie l’offre.
 
-Les lectures et actions directes acceptent `{ context, logger, signal }`. Les lectures et aperçus reçoivent le signal de l’appelant si disponible. Une fois l’écriture approuvée lancée, le SDK finit d’enregistrer son résultat même si l’appelant se déconnecte.
+L’outil et ses arguments restent identiques. Le nouveau prix exige une approbation car le client a accepté `$200`. Le compteur **Writes** reste à 0 jusqu’à ce que le client choisisse Approve $220.
 
-### Conflits de version
+## 6. Exposer l’outil via MCP
 
-Si la révision a changé sans écriture, renvoyez `{"status":"version_conflict"}`. L’appelant reçoit `{"status":"not_executed"}`. Produisez un nouvel aperçu et redemandez l’approbation.
+Enregistrez le même outil sur un [serveur MCP](mcp.md#approve-a-change-in-the-host) pour qu’un client MCP puisse demander une modification de réservation. Le client MCP fournit le nombre de convives. Votre application garde le contrôle de l’approbation.
 
-Les appels immédiats ne fournissent ni révision approuvée ni identifiant d’action. Utilisez l’[approbation dans un fil](approval.md) pour pouvoir récupérer l’état durablement.
+```ts
+import { createMcpServer } from '@agent-inside/mcp'
+
+const server = createMcpServer({
+  name: 'restaurant', version: 'booking-v1',
+  tools: { updateBooking },
+  storage: storageFor,
+  async approve({ context, ...offer }) {
+    return confirmBookingChange(offer, context)
+  },
+})
+```
+
+Passez le `context` de l’appelant à `server.handle`. Dans votre application, `storageFor` sélectionne son stockage et `confirmBookingChange` demande au client d’approuver ou de refuser.
+
+[Options des outils](tools.md) · [Approbation et stockage](approval.md) · [Environnements d’exécution pris en charge](../README.md#runtime-support)

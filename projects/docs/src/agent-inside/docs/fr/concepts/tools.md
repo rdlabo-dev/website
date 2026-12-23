@@ -1,6 +1,6 @@
 ---
 title: "Un outil, trois usages"
-sourceRevision: c4617fafd12e340d3b9f38dd9ab49fbf8dbe23cff692c5d3e555787c2a19e3c7
+sourceRevision: 9399149974888e76eeb860a720ce6ab7ee0d09ea06523b242fb566f31bdc8734
 ---
 
 Votre service de réservation tient déjà compte des horaires d’ouverture, du nombre de convives et des réservations existantes. Comment utiliser ces mêmes règles dans le chat et avec MCP ?
@@ -29,7 +29,8 @@ flowchart TD
 
 ## Et pour les modifications ?
 
-La même action `update` peut modifier une réservation depuis un formulaire, le chat ou MCP.
+Votre application définit une seule fois l’action de réservation et la réutilise dans les formulaires, le chat et MCP.
+Les exemples l’appellent [`updateBooking`](../typescript/approval.md#define-an-action) en TypeScript et [`update_booking`](../python/approval.md#define-an-action) en Python.
 Une action avec aperçu demande par défaut une approbation, même si vous l’appelez comme fonction.
 
 Pour une [approbation dans un fil](../guides/approval.md), appelez la même fonction avec les valeurs modifiées, puis avec la décision du client. Le formulaire n’a besoin d’aucun modèle.
@@ -40,4 +41,4 @@ Modifiez les règles de placement une seule fois dans le service. Les trois appe
 
 Pour une réservation privée, l’application identifie l’appelant et fournit un service limité à cette réservation. L’outil détermine les champs renvoyés. L’application reste responsable du montage et de la [protection du point de terminaison MCP](../guides/authorization.md).
 
-[API des outils TypeScript](../typescript/README.md) · [API des outils Python](../python/README.md)
+[API des outils TypeScript](../typescript/tools.md) · [API des outils Python](../python/tools.md)

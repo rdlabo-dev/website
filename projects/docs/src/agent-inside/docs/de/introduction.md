@@ -1,6 +1,6 @@
 ---
 title: "Einführung"
-sourceRevision: b3f2d2ec75dc091371f0c62a5af2099e8552a832e6bf39102e58852682afbe29
+sourceRevision: c5be282599eee63322ae9a7232e2c3f3829c3fb9f8d279b86fed96ea04c1229f
 ---
 
 **Ein KI-Agent direkt in Ihrer App.**
@@ -12,6 +12,94 @@ Agent Inside ist eine Bibliothek für KI-Agenten in TypeScript und Python. Defin
 [Playground ausprobieren](https://docs.rdlabo.dev/projects/agent-inside/playground/)
 
 > Dieses Repository entstand 2018 als [Serverless NestJS](examples/typescript/serverless-nestjs/). Seit 2026 wird hier Agent Inside entwickelt.
+
+## Einmal definieren, auf drei Arten nutzen
+
+Dieselbe Funktion `tables` funktioniert in Ihrer **App**, im **Chat** und über **MCP**. Nur das Chatbeispiel erfordert ein konfiguriertes `model`.
+
+### TypeScript
+
+**1. Rufen Sie `tables` direkt in Ihrer App auf**
+
+<!-- quickstart js -->
+
+```js
+import { tool } from '@agent-inside/core'
+import { z } from 'zod'
+
+const tables = tool({
+  description: 'Find tables tonight',
+  enabled: true,
+  inputSchema: z.object({ guests: z.int().positive() }),
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
+})
+
+const times = await tables({ guests: 4 })
+console.log(times.join(', ')) // 19:00, 20:00
+```
+
+**2. Lassen Sie Ihren Chatagenten `tables` aufrufen**
+
+```js
+import { createAgent } from '@agent-inside/core'
+
+const agent = createAgent({ model, tools: { tables } })
+const reply = await agent.run('A table for four tonight?')
+```
+
+**3. Bieten Sie `tables` über Ihren MCP-Server an**
+
+```js
+import { createMcpServer } from '@agent-inside/mcp'
+
+const mcp = createMcpServer({ name: 'restaurant', version: '1', tools: { tables } })
+```
+
+[TypeScript-Schnellstart](docs/typescript/README.md)
+
+### Python
+
+**1. Rufen Sie `tables` direkt in Ihrer App auf**
+
+<!-- quickstart python -->
+
+```python
+from agent_inside import tool
+
+@tool(enabled=True)
+def tables(guests: int) -> list[str]:
+    """Find tables tonight"""
+    if guests < 1:
+        raise ValueError("Expected a positive guest count")
+    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
+
+print(", ".join(tables(4)))  # 19:00, 20:00
+```
+
+**2. Lassen Sie Ihren Chatagenten `tables` aufrufen**
+
+```python
+from agent_inside import Agent
+
+# Inside your app's async request handler
+agent = Agent(model, tools=[tables])
+reply = await agent.run("A table for four tonight?")
+```
+
+**3. Bieten Sie `tables` über Ihren MCP-Server an**
+
+```python
+from agent_inside.mcp import create_mcp_server
+
+app = create_mcp_server(
+    "restaurant", version="1", tools=[tables], allowed_hosts=["booking.example.com"],
+)
+```
+
+[Python-Schnellstart](docs/python/README.md)
+
+[Definieren Sie für Änderungen eine Aktion](docs/guides/approval.md). Ändern sich die Bedingungen vor der Freigabe, fragt Agent Inside erneut nach. [Testen Sie die erneute Freigabe im Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval) ohne API-Schlüssel.
 
 ## Warum Agent Inside?
 
@@ -27,103 +115,3 @@ Agent Inside ist eine Bibliothek für KI-Agenten in TypeScript und Python. Defin
 | Lizenz | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
 
 > **Hinweis** Einige Beiträge zum MCP SDK unterliegen weiterhin der MIT-Lizenz. Die feingranulare Autorisierung (FGA) von Mastra erfordert im Produktivbetrieb eine Lizenz der Enterprise Edition (EE).
-
-Ihre App definiert die Geschäftslogik. Agent Inside kümmert sich um den Agenten.
-
-Nehmen wir eine App für Tischreservierungen.
-
-„Was würde es für vier Personen kosten?“\
-„Ändern Sie meine Buchung auf vier Personen.“
-
-Beide Anfragen können `{ guests: 4 }` ergeben. Registrieren Sie einen Lesezugriff für Preisabfragen und eine Aktion für Änderungen. Beide nutzen dieselbe Preisfunktion. Im Chat gleicht Agent Inside den vorgeschlagenen Toolaufruf mit dem Gespräch ab. Standardmäßig wartet die Aktion vor der Buchungsänderung auf die Freigabe.
-
-Stimmt der Gast 200 $ zu, fordert Agent Inside von der App eine erneute Vorschau der Änderung an. Veranschlagt die App jetzt 220 $, lässt Agent Inside die Buchung unverändert und verlangt eine [erneute Freigabe](docs/guides/approval.md).
-[Probieren Sie die Buchungsänderung](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval) ohne API-Schlüssel aus. Wählen Sie **Genehmigen**, um die Preisänderung zu simulieren. Erst **Genehmigen $220** ändert die Demobuchung.
-
-## Einmal definieren, auf drei Arten nutzen
-
-[Probieren Sie den Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/) ohne API-Schlüssel aus. Wählen Sie in **Restaurant** die Option **5 Gäste**, um zu sehen, wie sich die Verfügbarkeit ändert. Wechseln Sie zu **MCP**, um die Ein- und Ausgaben desselben Tools zu untersuchen.
-
-### TypeScript
-
-```js
-import { tool } from '@agent-inside/core';
-import { z } from 'zod';
-
-const tables = tool({
-  enabled: true,
-  description: 'Find tables tonight',
-  inputSchema: z.object({ guests: z.int().min(1) }),
-  outputSchema: z.array(z.string()),
-  execute: ({ guests }) => venue.findTables(guests),
-});
-
-export const tools = { tables };
-```
-
-**Direkt aufrufen**
-
-```js
-await tools.tables({ guests: 4 });
-```
-
-**Vom Agenten aufrufen lassen**
-
-```js
-import { createAgent } from '@agent-inside/core';
-
-const agent = createAgent({ model, tools });
-await agent.run('A table for four tonight?');
-```
-
-**Über MCP bereitstellen**
-
-```js
-import { createMcpServer } from '@agent-inside/mcp';
-
-export const mcp = createMcpServer({ name: 'restaurant', version: '1.0.0', tools });
-```
-
-[TypeScript-Schnellstart](docs/typescript/README.md)
-
-### Python
-
-```python
-from agent_inside import tool
-
-@tool(enabled=True)
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected at least one guest")
-    return venue.find_tables(guests)
-
-tools = [tables]
-```
-
-**Direkt aufrufen**
-
-```python
-tables(4)
-```
-
-**Vom Agenten aufrufen lassen**
-
-```python
-from agent_inside import Agent
-
-agent = Agent(model, tools=tools)
-await agent.run("A table for four tonight?")
-```
-
-**Über MCP bereitstellen**
-
-```python
-from agent_inside.mcp import create_mcp_server
-
-app = create_mcp_server(
-    "restaurant", version="1.0.0", tools=tools, allowed_hosts=["booking.example.com"],
-)
-```
-
-[Python-Schnellstart](docs/python/README.md)

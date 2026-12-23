@@ -1,6 +1,6 @@
 ---
 title: "Contexte et historique"
-sourceRevision: 6a24f8b1deebdc50e2a934fb065bc9d7dc90f6806859c198c6fc4b11e5c31b4a
+sourceRevision: b5c3aa34f2149ff93bc6f7a5daf2bb801e7f3c4ab91603893847ff5e790ebd25
 ---
 
 Un client consulte l’établissement West et demande « Combien de places ? ». Le modèle a besoin du nom de l’établissement. Votre outil a besoin des droits du client authentifié.
@@ -46,7 +46,7 @@ Un tour autorise cinq générations. Après quatre lectures de pages sans correc
 
 Les données d’écran et la conversation antérieure ne doivent pas dépasser 16 Kio au total. Les consignes sérialisées, instructions comprises, sont limitées à 64 Kio. La requête complète au modèle, définitions des outils comprises, doit également tenir dans 64 Kio avant ajout des pièces jointes.
 
-Si un tour lève une exception, consultez l’entrée `turn` du journal. Si `finishReason` vaut `limit`, examinez `limitReason` et `totalTokens` lorsqu’ils sont disponibles. Les deux SDK utilisent ces noms de champs.
+Pour une exception [`AgentError`](recovery.md#stopped-turns) de motif `limit`, vérifiez `limitReason` en TypeScript ou `limit_reason` en Python. Les deux SDK consignent aussi `limitReason` et `totalTokens` si disponibles.
 
 | Motif | Vérifications |
 | --- | --- |
@@ -70,9 +70,24 @@ agent = Agent(model, tools=tools, logger=logging.getLogger("agent"))
 
 TypeScript envoie un objet à `debug`, `info` (ou `log` pour NestJS), `warn` ou `error`. Vous pouvez aussi passer une instance de Pino ou Winston. Python envoie un message lisible et des champs structurés dans `record.agent_inside`. Configurez les niveaux et destinations dans l’application. Par exemple, utilisez `logging.basicConfig(level=logging.DEBUG)` dans un script Python autonome. Avec un transport stdio, évitez d’écrire les journaux sur stdout.
 
-- Activez le niveau debug pour voir `generate`, `tool.review`, `answer.review`, `read`, `preview` et `execute`. Les entrées indiquent `durationMs` et, si disponibles, le nom de l’outil, le verdict ou le nombre de jetons.
-- Consultez l’entrée `turn` pour connaître l’opération, le motif de fin et, le cas échéant, l’état de l’action, la limite atteinte ou le total des jetons. Les tours terminés ou en attente utilisent info, les autres arrêts comme `outcome_unknown` utilisent warning et les erreurs utilisent error. Une exception peut produire `failed: true` sans motif de fin.
-- Une entrée `execute` mesure la durée du rappel. Consultez `actionStatus` pour le résultat métier. Un tour terminé peut consigner une action refusée.
+Activez debug pour les appels individuels. Les tours terminés ou en attente utilisent info, les autres arrêts comme `outcome_unknown` utilisent warning et les erreurs utilisent error. Les deux SDK emploient les noms de champs ci-dessous.
+
+| Champ | Type | Présence |
+| --- | --- | --- |
+| `message` | string | Entrée TypeScript. Python consigne le message lisible séparément. |
+| `event` | string | Toujours. `generate`, `tool.review`, `answer.review`, `read`, `preview`, `execute` ou `turn`. |
+| `durationMs` | number | Durée de chaque événement. |
+| `operation` | string | Opération du tour parmi `run`, `propose`, `approve`, `reject` ou `restore`. |
+| `tool` | string | Nom de l’outil si disponible. |
+| `verdict` | string | Décision du vérificateur si disponible. |
+| `tokens` | number | Consommation déclarée pour un appel au modèle. |
+| `totalTokens` | number | Consommation du tour si connue. |
+| `finishReason` | string | `completed`, `pending`, `outcome_unknown` ou un [motif d’arrêt](recovery.md#stopped-turns). |
+| `actionStatus` | string | État du reçu enregistré parmi `completed`, `declined` ou `not_executed`. |
+| `limitReason` | string | [Limite précise](#limits) si connue. |
+| `failed` | Booléen | Un appel a levé une exception. Le motif de fin peut manquer. |
+
+Un événement `execute` mesure la durée du rappel. Consultez le reçu pour le résultat métier. Un tour terminé peut consigner une action refusée.
 
 Passez la même option à `createMcpServer`, `create_mcp_server` ou `register_tools` pour les lectures et tours d’action MCP. Les appels directs ont leurs propres diagnostics. Passez un enregistreur dans les options d’appel TypeScript ou activez DEBUG sur l’enregistreur Python agent_inside.tools. Utilisez des noms d’outils stables sans données personnelles. Les entrées excluent les prompts, arguments, sorties, messages d’exception et identifiants de fils et d’actions.
 

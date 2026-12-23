@@ -1,6 +1,6 @@
 ---
 title: "一个工具，三种用法"
-sourceRevision: c4617fafd12e340d3b9f38dd9ab49fbf8dbe23cff692c5d3e555787c2a19e3c7
+sourceRevision: 9399149974888e76eeb860a720ce6ab7ee0d09ea06523b242fb566f31bdc8734
 ---
 
 你的预订服务已经考虑了营业时间、用餐人数和现有预订。如何让聊天和 MCP 也使用同一套规则？
@@ -29,7 +29,8 @@ flowchart TD
 
 ## 如何处理变更？
 
-在表单、聊天或 MCP 中，都可以用同一个 `update` 操作修改预订。
+应用只需定义一次预订操作，即可在表单、聊天和 MCP 中复用。
+示例中的操作名为 [`updateBooking`](../typescript/approval.md#define-an-action)（TypeScript）和 [`update_booking`](../python/approval.md#define-an-action)（Python）。
 带预览的变更操作默认请求审批，作为函数调用时也一样。
 
 要使用[线程审批](../guides/approval.md)，先用编辑后的值调用同一函数，再传入客人的决定调用一次。表单无需模型。
@@ -40,4 +41,4 @@ flowchart TD
 
 对于私有预订，应用负责识别调用者，并提供仅能访问该预订的服务。工具控制返回哪些字段。应用仍需挂载并[保护 MCP 端点](../guides/authorization.md)。
 
-[TypeScript 工具 API](../typescript/README.md) · [Python 工具 API](../python/README.md)
+[TypeScript 工具 API](../typescript/tools.md) · [Python 工具 API](../python/tools.md)

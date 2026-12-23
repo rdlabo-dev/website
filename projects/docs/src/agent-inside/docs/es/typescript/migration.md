@@ -1,7 +1,15 @@
 ---
 title: "Migración · TypeScript"
-sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
+sourceRevision: 8d9c4cad89be9d863fb7979cfd95e3be08d5050b81e07c5ea7525d6a97c8410c
 ---
+
+## Actualizar desde 0.5.0
+
+Captura [`AgentError`](../guides/recovery.md#stopped-turns) de `@agent-inside/core`. Usa `reason` y `limitReason` para los turnos interrumpidos. Actualiza los clientes HTTP y SSE para distinguir `max_steps` de `limit`, leer el campo opcional `limitReason` y gestionar `error` en lugar de `failed` o una respuesta 500 vacía. Las [respuestas JSON](../guides/http.md#http-status-codes) para `limit` y `max_steps` ahora usan 422 en vez de 429. Elimina la espera progresiva automática para estas interrupciones. Los clientes de streaming siguen recibiendo un evento de error.
+
+Sustituye `{ approve: id }` y `{ reject: id }` por `{ actionId: id, action: 'approve' }` y `{ actionId: id, action: 'reject' }`. Pasa el par de campos con almacenamiento delimitado y contexto a `agent.run` o a la función de acción.
+
+Actualiza a la vez los [clientes HTTP](../guides/http.md) y los servidores. Envía `actionId` y `action` en el cuerpo de la solicitud. Los cuerpos de decisión antiguos devuelven HTTP 400. Las ofertas existentes conservan sus ID y su caducidad. La función de aprobación del anfitrión MCP sigue devolviendo un booleano.
 
 ## Actualizar desde 0.4.0
 
@@ -11,8 +19,8 @@ Sustituye `agent.thread()` por [llamadas al agente](agent.md#thread). Elimina `s
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, { context, storage })` |
 | `agent.thread({ id }).run(question)` | `agent.run(question, { threadId: id, context, storage })` |
-| `thread.resume({ actionId, approved: true })` | `agent.run({ approve: actionId, context, storage })` |
-| `thread.resume({ actionId, approved: false })` | `agent.run({ reject: actionId, context, storage })` |
+| `thread.resume({ actionId, approved: true })` | `agent.run({ actionId, action: 'approve', context, storage })` |
+| `thread.resume({ actionId, approved: false })` | `agent.run({ actionId, action: 'reject', context, storage })` |
 | `thread.restore()` | `agent.restore(id, { context, storage })` |
 
 Actualiza `@agent-inside/core` y `@agent-inside/mcp` a la vez. Sustituye `invoke` por una llamada directa a la herramienta. Para las comprobaciones de visibilidad que usaban `allowed`, reutiliza la política que pasas a `enabled` sin llamar a la herramienta. El SDK comprueba `enabled` en las llamadas directas, el chat y MCP. Revisa los nombres de las opciones de `run`, `handle` y `restore`. Las claves desconocidas como `token_budget` o `approvalTimeout` ahora generan excepciones. Usa `tokenBudget` y `approvalTimeoutMs`.
@@ -21,13 +29,13 @@ Usa el UUID generado por el SDK para preguntas de seguimiento. Si usas un ID per
 
 Comprueba los [límites de ID del almacenamiento y los sistemas posteriores](../guides/approval.md#upgrading-existing-integrations). Los nuevos ID de acción son cadenas opacas de 76 caracteres en la versión actual.
 
-Para [HTTP](../guides/http.md), sustituye la decisión de tres campos por `approve` o `reject` con el nuevo ID de acción como único valor. Lee `status` y `output` y gestiona el evento `error` de SSE. En los filtros del registro de turnos, sustituye `resume` por `approve` y `reject`.
+Para [HTTP](../guides/http.md), sustituye la decisión de tres campos por `actionId` y `action`. Lee `status` y `output` y gestiona el evento `error` de SSE. En los filtros del registro de turnos, sustituye `resume` por `approve` y `reject`.
 
 ## Gestionar resultados y fallos
 
 Sustituye `finishReason` y `actionStatus` por [`result.status`](agent.md#async-run). Una respuesta devuelve `completed`, una escritura realizada devuelve `executed` y una oferta rechazada devuelve `rejected`. Lee el texto, las respuestas tipadas y las confirmaciones públicas en `output`. La recuperación de un hilo válido sin oferta ni comprobante actual devuelve `null`.
 
-Usa `try/catch` para los fallos. Traslada diagnósticos como `limitReason` y `totalTokens` al [registro del turno](../guides/context.md#observing-calls). Sigue tratando `outcome_unknown` como resultado. Consulta el servicio original antes de reintentar una escritura incierta.
+Consulta el [registro del turno](../guides/context.md#observing-calls) para ver los recuentos de tokens. Trata `outcome_unknown` como resultado y comprueba el servicio original antes de reintentar una escritura.
 
 ## Llamar directamente a las acciones
 

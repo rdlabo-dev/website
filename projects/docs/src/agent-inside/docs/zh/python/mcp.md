@@ -1,6 +1,6 @@
 ---
 title: "MCP 服务器 · Python"
-sourceRevision: 0f1f4b6553ce941b23c4f982cb2e82a69945294604e9d17d64b074bb1551df03
+sourceRevision: c67c855c7880966cccd7943549e6b66df447d2fd0205f06b3ff248cc661792bc
 ---
 
 在本地启动一台提供公开查询的服务器。MCP 客户端自行运行循环，因此无需模型或 API 密钥。
@@ -11,7 +11,23 @@ python -m pip install "agent-inside[mcp]" uvicorn
 
 ## create_mcp_server
 
-将代码保存为 `restaurant.py`（Python 3.12 或更高版本）。MCP 要求显式设置 `enabled`。
+| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `name` | string | 是 | — | 服务器名称。 |
+| `version` | string | 是 | — | 服务器版本。 |
+| `tools` | 工具序列 | 是 | — | 为每个工具设置 `enabled`。 |
+| `logger` | [日志记录器](../guides/context.md#observing-calls) | 否 | 无 | 记录调用和轮次。 |
+| `storage` | 函数 | 变更操作 | 无 | 将当前上下文映射到[线程存储](approval.md#thread-storage)。 |
+| `preview` | Boolean | 否 | `True` | 宿主的审批策略。 |
+| `approve` | 函数 | 带预览的变更操作 | 无 | 以关键字参数接收 `offer` 和 `context`。直接或异步返回布尔值。立即写入时省略。 |
+| `allowed_hosts` | 字符串列表 | 不使用 OAuth 时 | OAuth 资源的主机和端口 | 允许可信的 Host 请求头。 |
+| `context` | 函数 | 私有工具 | 无 | 从请求解析调用者上下文，可异步执行。 |
+| `auth` | AuthSettings | 使用令牌验证器时 | 无 | [OAuth 设置](../guides/authorization.md#python)。 |
+| `token_verifier` | TokenVerifier | 使用 auth 时 | 无 | 验证访问令牌。 |
+
+工厂返回 ASGI 应用。要复用运行中的宿主，请[在其服务器上注册工具](#add-tools-to-an-existing-server)。
+
+将示例保存为 `restaurant.py`。MCP 要求显式设置 `enabled`。
 
 ```python
 from agent_inside import tool
@@ -78,7 +94,7 @@ private_app = create_mcp_server("venue", version="1", tools=tools,
 
 ## 向现有服务器添加工具
 
-请先注册工具，再连接传输层。宿主负责身份验证、速率限制、来源检查，以及资源和提示词的管理。
+将现有的 `server` 传给 `register_tools`，再传入关键字选项 `tools`、`context`、`storage`、`preview`、`approve` 和 `logger`，详见[工厂参数表](#create_mcp_server)。调用返回同一服务器。请在连接传输层前注册工具。宿主负责身份验证、速率限制、来源检查、资源和提示词。
 
 ```python
 from agent_inside.mcp import register_tools
@@ -92,22 +108,28 @@ register_tools(server, tools=[tables])
 
 ## 在宿主中审批变更
 
-MCP 和恢复流程应使用相同的[预订工具](approval.md#define-an-action)、限定范围的存储和版本。确认界面应先记录工具 ID、版本、线程 ID 和显示的操作 ID，再等待已通过身份验证的用户做出决定。`storage_for(context)` 是应用适配器，其范围限定为已通过身份验证的所有者和对应资源。
+从自己的项目中导入[已定义的变更操作](approval.md#define-an-action)和适配器。存储工厂将每个请求限定为已通过身份验证的客人及其预订。确认界面在询问客人前记录工具 ID、版本、线程 ID 和显示的操作 ID。只有在客人明确做出决定后才返回布尔值。
 
 ```python
-async def approve(*, offer, context):
-    return await confirm_in_app(context, offer.thread_id, offer.action_id, offer)
+from agent_inside.mcp import create_mcp_server
+from booking import update_booking
+from mcp_ui import confirm_booking_change
+from database import storage_for
+from auth import authenticated_guest
 
-options = dict(tools=booking_tools, version="booking-v1")
+version = "booking-v1"
 app = create_mcp_server(
     "venue",
-    **options,
+    tools=[update_booking],
+    version=version,
     storage=storage_for,
-    approve=approve,
+    approve=confirm_booking_change,
     context=authenticated_guest,
     allowed_hosts=["example.org"],
 )
 ```
+
+你的 `authenticated_guest(request)` 提供客人的预订服务。SDK 使用关键字参数 `offer` 和 `context` 调用界面回调。
 
 如果服务器公开的所有变更都可以立即执行，请在注册时设置 `preview=False` 并省略 `approve`。保留限定范围的存储工厂以跟踪写入。客户端无法通过工具参数设置此选项。
 
@@ -118,13 +140,13 @@ app = create_mcp_server(
 
 ### 恢复丢失的回复
 
-将 MCP 服务器的存储范围限定为已通过身份验证的所有者和对应资源。恢复时使用相同范围。断开连接后，不要重复调用 `tools/call`。请使用相同配置和所有者的最新上下文重新打开已保存的线程。
+使用[上文导入的](#approve-a-change-in-the-host)变更操作和存储工厂。将 MCP 服务器的存储范围限定为已通过身份验证的所有者和对应资源。恢复时使用相同范围。断开连接后，不要重复调用 `tools/call`。请使用相同配置和所有者的最新上下文重新打开已保存的线程。
 
 ```python
-access = dict(context=context, storage=storage_for(context), version=options["version"])
-result = await update.restore(thread_id, **access)
+access = dict(context=context, storage=storage_for(context), version=version)
+result = await update_booking.restore(thread_id, **access)
 ```
 
-若方案仍待审批，请再次显示。得到明确批准后，使用 `await update(approve=result.action_id, **access)`。如果结果不确定，请[核实原操作](../guides/recovery.md#restore-the-operation)。
+若方案仍待审批，请再次显示。得到明确批准后，使用 `await update_booking(action_id=result.action_id, action="approve", **access)`。如果结果不确定，请[核实原操作](../guides/recovery.md#restore-the-operation)。
 
 [Python 参考](../reference/python.md#create_mcp_server) · [注册测试](../../test/mcp_read.py)

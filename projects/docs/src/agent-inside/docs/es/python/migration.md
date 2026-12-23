@@ -1,7 +1,17 @@
 ---
 title: "Migración · Python"
-sourceRevision: c714568cca93e70cdc03aabd5c8efe7327e7717ee969626e4ae7334b0b342f88
+sourceRevision: 5f8cde6ac1978223b1f6545863f80e02a29eada2c9dfd71ba444f66fc0f170d1
 ---
+
+## Actualizar desde 0.5.0
+
+Captura [`AgentError`](../guides/recovery.md#stopped-turns) de `agent_inside`. Usa `reason` y `limit_reason` para los turnos interrumpidos. Actualiza los clientes HTTP y SSE para distinguir `max_steps` de `limit`, leer el campo opcional `limitReason` y gestionar `error` en lugar de `failed` o una respuesta 500 vacía. Las [respuestas JSON](../guides/http.md#http-status-codes) para `limit` y `max_steps` ahora usan 422 en vez de 429. Elimina la espera progresiva automática para estas interrupciones. Los clientes de streaming siguen recibiendo un evento de error.
+
+Sustituye las tuplas de archivos por [diccionarios de adjuntos](inputs.md#files) en las llamadas y los proveedores personalizados. Usa `result.status` para acotar la unión `Result` antes de leer los campos de la oferta. Elimina la construcción directa y las comprobaciones con `isinstance(value, Result)`. Incluye una cadena de documentación no vacía en cada herramienta registrada con un agente o MCP. Si usas alias de validación, proporciona una cadena única por entrada.
+
+Sustituye `approve=key` y `reject=key` por `action_id=key, action="approve"` y `action_id=key, action="reject"`. Pasa el par de campos con almacenamiento delimitado y contexto a `agent.run` o a la función de acción. Cambia el nombre de los parámetros de negocio llamados `action` en herramientas de cambio. Usa un alias de Pydantic para mantener el nombre en el protocolo.
+
+Actualiza a la vez los [clientes HTTP](../guides/http.md) y los servidores. Envía `actionId` y `action` en el cuerpo de la solicitud. Los cuerpos de decisión antiguos devuelven HTTP 400. Las ofertas existentes conservan sus ID y su caducidad. La función de aprobación del anfitrión MCP sigue devolviendo un booleano.
 
 ## Actualizar desde 0.4.0
 
@@ -11,8 +21,8 @@ Sustituye `agent.thread()` por [llamadas al agente](agent.md#thread). Elimina `s
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, context=context, storage=storage)` |
 | `agent.thread(id=id).run(question)` | `agent.run(question, thread_id=id, context=context, storage=storage)` |
-| `thread.resume(action_id=key, approved=True)` | `agent.run(approve=key, context=context, storage=storage)` |
-| `thread.resume(action_id=key, approved=False)` | `agent.run(reject=key, context=context, storage=storage)` |
+| `thread.resume(action_id=key, approved=True)` | `agent.run(action_id=key, action="approve", context=context, storage=storage)` |
+| `thread.resume(action_id=key, approved=False)` | `agent.run(action_id=key, action="reject", context=context, storage=storage)` |
 | `thread.restore()` | `agent.restore(id, context=context, storage=storage)` |
 
 Usa await en cada llamada. Configura `token_budget` y `approval_timeout_ms` para limitar cada llamada.
@@ -21,13 +31,13 @@ Usa el UUID generado por el SDK para preguntas de seguimiento. Si usas un ID per
 
 Comprueba los [límites de ID del almacenamiento y los sistemas posteriores](../guides/approval.md#upgrading-existing-integrations). Los nuevos ID de acción son cadenas opacas de 76 caracteres en la versión actual.
 
-Para [HTTP](../guides/http.md), sustituye la decisión de tres campos por `approve` o `reject` con el nuevo ID de acción como único valor. Lee `status` y `output` y gestiona el evento `error` de SSE. En los filtros del registro de turnos, sustituye `resume` por `approve` y `reject`.
+Para [HTTP](../guides/http.md), sustituye la decisión de tres campos por `actionId` y `action`. Lee `status` y `output` y gestiona el evento `error` de SSE. En los filtros del registro de turnos, sustituye `resume` por `approve` y `reject`.
 
 ## Gestionar resultados y fallos
 
 Sustituye `finish_reason` y `action_status` por [`result.status`](agent.md#async-run). Una respuesta devuelve `completed`, una escritura realizada devuelve `executed` y una oferta rechazada devuelve `rejected`. Lee el texto, las respuestas tipadas y las confirmaciones públicas en `output`. La recuperación de un hilo válido sin oferta ni comprobante actual devuelve `None`.
 
-Usa `try/except` para los fallos. Traslada diagnósticos como `limit_reason` y `total_tokens` al [registro del turno](../guides/context.md#observing-calls). Sigue tratando `outcome_unknown` como resultado. Consulta el servicio original antes de reintentar una escritura incierta.
+Consulta el [registro del turno](../guides/context.md#observing-calls) para ver los recuentos de tokens. Trata `outcome_unknown` como resultado y comprueba el servicio original antes de reintentar una escritura.
 
 ## Llamar directamente a las acciones
 

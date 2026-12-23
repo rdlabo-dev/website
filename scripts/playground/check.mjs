@@ -51,17 +51,22 @@ try {
       '/projects/',
       lang === 'en' ? '/projects/' : '/' + lang + '/projects/',
     );
-    const labels = JSON.parse(
-      await readFile('scripts/playground/locales/' + lang + '.json', 'utf8'),
-    );
     await page.goto(guide + '/docs/getting-started');
     await page.locator('article a[href*="scenario=reapproval"]').first().click();
-    const approve = page.getByRole('button', { name: labels.Approve, exact: true });
+    await page.getByRole('combobox', { name: 'Model', exact: true }).waitFor();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.equal(await page.locator('.ui-language').count(), 0);
+    const tabs = page.locator('.inspect mat-button-toggle');
+    assert.deepEqual(
+      (await tabs.allTextContents()).map((label) => label.trim()),
+      ['Tools', 'Reviewer', 'Events'],
+    );
+    const approve = page.getByRole('button', { name: 'Approve', exact: true });
     await approve.click();
-    await page.getByText(labels['Simulated price change'], { exact: true }).waitFor();
-    await page.getByRole('button', { name: labels.Approve + ' $220', exact: true }).click();
+    await page.getByText('Simulated price change', { exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Approve $220', exact: true }).click();
     await page
-      .getByText(labels['Your booking has been updated to 4 guests. The total is $220.'], {
+      .getByText('Your booking has been updated to 4 guests. The total is $220.', {
         exact: true,
       })
       .waitFor();
@@ -70,7 +75,7 @@ try {
       await page.goto(from);
       await page.locator('article a[href*="view=mcp"]').first().click();
       await page.getByRole('article').first().waitFor();
-      assert.equal(await page.locator('html').getAttribute('lang'), lang);
+      assert.equal(await page.locator('html').getAttribute('lang'), 'en');
       assert.equal(
         await page
           .locator('.language')
@@ -79,17 +84,17 @@ try {
         sdk === 'python' ? 'Python' : 'TypeScript',
       );
       assert.equal(await page.locator('.user').count(), 0);
-      await page.getByText(labels['Server setup'], { exact: true }).click();
-      await page.getByText(labels['Tool source'], { exact: true }).click();
+      await page.getByText('Server setup', { exact: true }).click();
+      await page.getByText('Tool source', { exact: true }).click();
       await page.getByText('Chat', { exact: true }).click();
       await page.locator('.reply p').first().waitFor();
       assert.match(await page.locator('.reply p').first().innerText(), /12/);
-      await page.getByLabel(labels.Message, { exact: true }).fill('draft');
+      await page.getByLabel('Message', { exact: true }).fill('draft');
       for (const [label, key] of [
         ['Resize code', 'ArrowRight'],
         ['Resize chat and Inspector', 'ArrowDown'],
       ]) {
-        const divider = page.getByRole('separator', { name: labels[label], exact: true });
+        const divider = page.getByRole('separator', { name: label, exact: true });
         await divider.waitFor();
         const initial = await divider.getAttribute('aria-valuenow');
         assert(initial);
@@ -114,9 +119,9 @@ try {
       const log = page.getByRole('log');
       await log.getByText(/12 red bottles/).waitFor();
       const choices = page.locator('.suggestions');
-      await choices.getByRole('button', { name: labels.Preview, exact: true }).click();
+      await choices.getByRole('button', { name: 'Preview', exact: true }).click();
       await log.getByText(/11 bottles/).waitFor();
-      await choices.getByRole('button', { name: labels.Reserve, exact: true }).click();
+      await choices.getByRole('button', { name: 'Reserve', exact: true }).click();
       await log.getByText(/from 12 to 11 bottles.*Reserve one red bottle/).waitFor();
       console.log(lang, sdk, 'OK');
     }
@@ -130,8 +135,7 @@ try {
     await page.locator('header a').first().getAttribute('href'),
     '/projects/agent-inside/docs/getting-started',
   );
-  await page.locator('.ui-language').selectOption('ja');
-  assert.equal(await page.locator('html').getAttribute('lang'), 'ja');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
   await page.locator('.suggestions button').nth(1).click();
   assert.match(await page.locator('.reply p').nth(1).innerText(), /5.*8 pm/);
   await page.setViewportSize({ width: 390, height: 844 });

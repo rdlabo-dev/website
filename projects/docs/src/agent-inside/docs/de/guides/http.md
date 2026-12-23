@@ -1,6 +1,6 @@
 ---
 title: "Chat über HTTP"
-sourceRevision: 70cfb1c6dd44bcbc891a837bb7afc1fccdac69c1ca6c1a59262e978b518b352a
+sourceRevision: 82b41ecaf226aa7b51235e87c88ae7a98c484900bbe1091498ab70a561702a74
 ---
 
 Eine authentifizierte POST-Route verarbeitet neue Fragen, Rückfragen, Entscheidungen und Anfragen zur Wiederherstellung verlorener Antworten. Konfigurieren Sie in [TypeScript](../typescript/approval.md#thread-storage) oder [Python](../python/approval.md#thread-storage) einen Thread-Speicher, um ein Gespräch über mehrere Anfragen hinweg fortzusetzen.
@@ -38,10 +38,10 @@ Setzen Sie `Content-Type: application/json`. Senden Sie höchstens 64 KiB JSON i
 | Fragen | `{ "question": "A table for four?" }` |
 | Fortsetzen | `{ "threadId": "...", "question": "How about six?" }` |
 | Wiederherstellen | `{ "threadId": "...", "restore": true }` |
-| Freigeben | `{ "approve": "..." }` |
-| Ablehnen | `{ "reject": "..." }` |
+| Genehmigen | `{ "actionId": "...", "action": "approve" }` |
+| Ablehnen | `{ "actionId": "...", "action": "reject" }` |
 
-Übergeben Sie die angezeigte Aktions-ID als Wert von `approve` oder `reject`. Clients können weder Kontext noch Ausgabenlimits angeben.
+Verwenden Sie die ID des angezeigten Angebots als `actionId`. Setzen Sie `action` nach ausdrücklicher Auswahl auf `"approve"` oder `"reject"`. Clients können weder Kontext noch Ausgabenlimits vorgeben.
 
 ## Antworten
 
@@ -96,10 +96,12 @@ Unterscheiden Sie bei HTTP 200 anhand von `status` zwischen Antworten, Angeboten
 | 409 | `thread_conflict` | JSON |
 | 413 | Nachrichteninhalt überschreitet 64 KiB | JSON und SSE |
 | 415 | Nicht unterstützter `Content-Type` | JSON und SSE |
-| 429 | Laufzeitlimit (`limit`) | JSON |
+| 422 | `limit` oder `max_steps` | JSON |
 | 500 | Durchgang oder Versand fehlgeschlagen | JSON |
 
-409 liefert `{"error":"thread_conflict"}` und 429 liefert `{"error":"limit"}`. Bei den anderen aufgeführten Fehlern bleibt der Antwortkörper leer.
+Passen Sie bei 422 vor einem neuen Versuch Anfrage oder Budget an. Die Runde hat eine Verarbeitungsgrenze erreicht. Auf die Rücksetzung eines Ratenlimits zu warten hilft hier nicht. Bei einem Anfragekörper über 64 KiB folgt weiterhin 413 vor Rundenbeginn.
+
+Eine [abgebrochene Runde](recovery.md#stopped-turns) liefert ein JSON-Objekt, etwa `{"error":"thread_conflict"}`, `{"error":"limit","limitReason":"token_budget"}`, `{"error":"max_steps"}` oder `{"error":"error"}`. Bei `limit` kann `limitReason` den Wert `request_size` oder `token_budget` haben oder fehlen. Eine 500-Antwort enthält keine internen Details. Anfragefehler wie 400 und 413 haben einen leeren Antwortkörper.
 
 ## Streaming
 
@@ -113,7 +115,7 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-Nach Streamingbeginn bleibt der HTTP-Status bei 200. Behandeln Sie beide Abschlussereignisse. Bei Erfolg enthält `result` dasselbe JSON wie oben. Ein Ereignis vom Typ `error` enthält `{"error":"thread_conflict"}`, `{"error":"limit"}` oder `{"error":"failed"}`.
+Nach Streamingbeginn bleibt der HTTP-Status bei 200. Behandeln Sie beide Abschlussereignisse. Bei Erfolg enthält `result` dasselbe JSON wie oben. Ein Ereignis vom Typ `error` enthält dasselbe Fehlerobjekt wie die JSON-Antwort einschließlich des Begrenzungsgrunds, sofern verfügbar.
 
 Bei einem Verbindungsabbruch wartet der Client nicht weiter. Bei Fetch und ASGI verhindert ein Abbruch vor dem Versand des Auftrags den Schreibvorgang. Nach Ausführungsbeginn arbeitet der Server weiter, bis der Beleg gespeichert ist. Wird der Prozess beendet oder fällt der Speicher aus, kann das Ergebnis dennoch ungewiss bleiben. [Stellen Sie einen Schreibvorgang mit ungewissem Ergebnis wieder her](recovery.md), bevor Sie eine weitere Änderung anbieten.
 

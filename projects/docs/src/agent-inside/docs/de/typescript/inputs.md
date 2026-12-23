@@ -1,6 +1,6 @@
 ---
 title: "Ein- und Ausgaben · TypeScript"
-sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
+sourceRevision: 77662a8d99e3d20ac1661704e002f9db04cc605bb9e39a6e66833c374a8c65ef
 ---
 
 Übergeben Sie `files` oder `output` für eine Runde an `agent.run`. Diese Beispiele verwenden einen [konfigurierten Agenten](agent.md).
@@ -10,7 +10,13 @@ sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
 
 ## files
 
-Übergeben Sie eine oder mehrere Dateien in der gewünschten Reihenfolge. Jeder Eintrag kann ein `File`, ein typisierter `Blob` oder `{ mediaType, data: Uint8Array, filename? }` sein. Falls angegeben, müssen `filename` oder `File.name` Zeichenketten sein, die nicht nur aus Leerraum bestehen und nicht leer sind. Hier enthält `photoBytes` ein JPEG und `menuPdf` ist eine PDF-Datei.
+Übergeben Sie die Dateien der Reihe nach als `File`, typisierten `Blob` oder Objekt mit den folgenden Feldern. Hier enthält `photoBytes` ein JPEG und `menuPdf` ist eine PDF-Datei.
+
+| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
+| --- | --- | --- | --- | --- |
+| `mediaType` | string | Ja | — | MIME-Typ. |
+| `data` | Uint8Array | Ja | — | Dateiinhalt. |
+| `filename` | string | Nein | `File.name` für Dateien | Falls vorhanden, weder leer noch ausschließlich Leerraum. |
 
 ```ts
 await agent.run('Which dish on the menu is in this photo?', {

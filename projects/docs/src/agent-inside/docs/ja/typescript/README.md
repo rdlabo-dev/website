@@ -1,105 +1,141 @@
 ---
-title: "ツール · TypeScript"
-sourceRevision: 4db8e282918199c2c4a378eec2d61e690b34b36d3256ada46b07eb5ba02a0738
+title: "TypeScript クイックスタート"
+sourceRevision: 8766da47b79e2deb65986acfd7d67f1518c33e31e390700dd95ee0b4f965882e
 ---
 
-読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
+一度定義したツールは、直接呼び出すことも、チャットエージェントや MCP サーバーを介して呼び出すこともできます。どの経路でも同じ権限チェックと承認ルールが適用されます。
+
+## 1. ツールを作成する
+
+`tool()` はアプリの操作を呼び出し可能な関数に変えます。SDK は `inputSchema` で引数を検証して `execute` を呼び出し、`outputSchema` で結果を検証します。
+
+ここでは 1 人あたり `$50` のレストランを例にします。モデルや API キーを使わずに、メモリ上にある予約の人数を 2 人から 4 人に変更します。
 
 ```sh
 npm install @agent-inside/core zod
 ```
 
-この例は Node.js 24 で動作します。Zod を使っていますが、[別のバリデーターを再利用](#schemas)することもできます。
+<!-- quickstart ts -->
 
-## 読み取り
-
-このコードを `lookup.mjs` として保存し、`node lookup.mjs` を実行します。モデルも API キーも不要です。
-
-<!-- quickstart -->
-
-```js
+```ts
 import { tool } from '@agent-inside/core'
 import { z } from 'zod'
 
-const tables = tool({
-  enabled: true,
-  description: 'Find tables tonight',
+const booking = { guests: 2 }
+const total = (guests: number) => guests * 50
+
+const updateBooking = tool({
+  id: 'booking.update',
+  description: 'Change the number of guests on my booking',
   inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.array(z.string()),
-  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
+  outputSchema: z.string(),
+  execute({ guests }) {
+    booking.guests = guests
+    return '$' + total(guests)
+  },
 })
-const times = await tables({ guests: 4 })
-console.log(times.join(', ')) // 19:00, 20:00
+
+const result = await updateBooking({ guests: 4 })
+console.log(result) // $200
 ```
 
-4 人で検索すると 2 つの時間帯が返ります。6 人の場合、`await tables({ guests: 6 })` が返すのは `["20:00"]` だけです。
+`updateBooking` を呼び出すと予約がすぐに更新され、`$200` が返ります。次の 2 ステップで権限チェックと料金を確認する手順を追加します。
 
-## tool()
+## 2. `enabled` でアクセスを制御する
 
-`tools: { tables }` 内のキーがチャットと MCP でのツール名になります。
+`enabled` でツールを実行できる人を制限します。アプリはツールの呼び出し時に、ログイン済みユーザーの ID や権限を `context` に含めて渡せます。SDK はそのコンテキストで `enabled` を呼び出します。
 
-| オプション | 役割 |
-| --- | --- |
-| `description` | ツールをいつ使うかモデルに伝えます。 |
-| `inputSchema` | 呼び出し元が渡す引数を検証します。 |
-| `outputSchema` | 公開する結果を検証します。 |
-| `execute` | 検証済みの引数でサービスを呼び出します。 |
-| `enabled` | 呼び出し元ごとに[アクセスを制御](#context-and-permissions)します。 |
+```diff
+  const updateBooking = tool({
+    id: 'booking.update',
++   enabled: (guest: { canChange: boolean }) => guest.canChange,
+    description: 'Change the number of guests on my booking',
+```
 
-## スキーマ
+呼び出しを許可する場合は `true`、拒否する場合は `false` を返します。ここではアプリが利用者の権限を確認し、結果を `context.canChange` に保存済みです。
 
-直接の読み取りでは、非同期バリデーターを含めて [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema) を使えます。チャット、構造化出力、MCP には Standard JSON Schema V1 も実装するスキーマを選びます。`agent.handle` は `agent.run` と同じツールスキーマを使います。
+```diff
+- const result = await updateBooking({ guests: 4 })
++ const result = await updateBooking({ guests: 4 }, { context })
+```
 
-- モデルの入力には draft-07、ツールの結果と MCP には draft-2020-12 を使います。
-- Zod オブジェクトでは厳密なキー検査が維持されます。他のバリデーターでは必要に応じて追加フィールドを拒否するように設定してください。
-- 変換は同じ入力に対して常に同じ結果を返し、出力をスキーマで表現できるようにします。承認時には元の入力を再検証します。
+`canChange` が `false` の場合、直接呼び出すと予約を変更する前に `Error: Access denied` が発生します。
 
-## コンテキストと権限
+## 3. 変更をプレビューする
 
-| `enabled` | 直接の読み取り | チャット | MCP |
-| --- | --- | --- | --- |
-| 省略 | 許可 | 利用可能 | 登録失敗 |
-| `true` | 許可 | 利用可能 | 利用可能 |
-| `false` | 拒否 | 非表示 | 非表示 |
-| 述語関数 | 真なら許可 | 真なら表示 | 真なら表示 |
+予約を変更する権限があっても、先に料金を確認したい場合があります。更新前に処理を一時停止して承認を待つように、`preview` を追加します。
 
-公開データには `true` を使います。非公開の予約では、ログイン中の利用者から [`context`](../guides/context.md) を作成し、サービスでアクセス権を再確認します。
+```diff
+    enabled: (guest: { canChange: boolean }) => guest.canChange,
++   preview: ({ guests }) => ({
++     revision: String(booking.guests),
++     summary: 'Change my booking?',
++     changes: { guests, total: total(guests) },
++   }),
+    description: 'Change the number of guests on my booking',
+```
+
+利用者が確認できるように、短い概要（`summary`）と変更案（`changes`）を返します。SDK は非公開の `revision` を使って予約の変更を検出します。ここで変更できるのは人数だけです。以下の各例は元の 2 人分の予約から始めます。
+
+| | 現在 | 変更案 |
+| --- | ---: | ---: |
+| 人数 | 2 | 4 |
+| 合計 | $100 | $200 |
+
+実際の予約では、提案に影響するすべての条件をリビジョンに含めます。[保存時に再確認](approval.md#define-an-action)し、書き込みはアクション ID ごとに最大 1 回とします。
+
+## 4. ツールを直接呼び出す
+
+フォームから `updateBooking` に人数を直接渡せます。`preview` を有効にすると、SDK は[この利用者に範囲を限定した `storage`](approval.md#thread-storage) に提案を保存し、利用者の判断を待ちます。
 
 ```ts
-const booking = tool({
-  description: 'Read my booking time',
-  enabled: (ctx: { allowed: boolean; time: string }) => ctx.allowed,
-  inputSchema: z.object({}),
-  outputSchema: z.string(),
-  execute: (_, { context }) => context.time,
-})
-
-await booking({}, { context })
+const result = await updateBooking({ guests: 4 }, { context, storage })
 ```
 
-## アクション
+`result.status` が `pending` の間、予約はまだ 2 人のままです。`result.summary`、`result.changes`、警告があればその内容、有効期限を表示します。利用者が承認を選んだら、表示中の提案の `actionId` を同じ関数に返します。
 
-アクションは既定で承認を求めます。範囲を限定した `storage` を関数またはエージェントに渡します。アプリが即時実行を許可する場合に限り、信頼できるホストのコードで `preview: false` を設定します。
+```ts
+if (result.status === 'pending') {
+  const next = await updateBooking({
+    actionId: result.actionId, action: 'approve', context, storage,
+  })
+}
+```
 
-| オプション | 役割 |
-| --- | --- |
-| `id` | アクションごとに `booking.update` などの固定 ID を付けます。読み取りでは省略できます。 |
-| `preview` | 判断する本人に変更内容を表示します。 |
+利用者が拒否した場合は `reject` を使います。`next.status` が再び `pending` になった場合は、新しい提案を表示し、新しい `actionId` で改めて判断を待ちます。更新が確定したと判断できるのは `executed` の場合だけです。
 
-見積もりには料金を返す読み取りを登録します。エージェントや MCP サーバーは、読み取りの ID も含めて ID の重複を拒否します。[アクションの定義](approval.md#define-an-action)と [TypeScript リファレンス](../reference/@agent-inside.core.md#tool)を参照してください。
+## 5. チャットでツールを使う
 
-## 承認を求める
+メッセージから[チャットモデル](agent.md)が人数を提案できるよう、`updateBooking` を `tools` に登録します。`context` と `storage` は引き続きアプリが渡します。保存した提案を開き直すときは同じ `version` を使います。
 
-[モデルを使わずにフォームを送信](approval.md#request-approval-from-a-form)するか、[チャットを使います](approval.md#request-approval-from-chat)。どちらも同じ[確認と復旧の手順](approval.md#confirm-or-decline)を使います。
+```ts
+import { createAgent } from '@agent-inside/core'
 
-プレビューでは、空白以外の文字を含む `summary` と非公開の `revision`、空でない `changes` オブジェクトを返します。任意の `warnings` は文字列の配列です。シリアライズ後のプレビューは 16 KiB 以内に収めます。
+const agent = createAgent({ model, tools: { updateBooking }, version: 'booking-v1' })
+const result = await agent.run('Change my booking to four.', { context, storage })
+```
 
-引数は JSON で送ります。スキーマによる変換では、有効な `Date` または通常の JSON 値を返せます。SDK は元の入力を保存し、承認時に再検証します。同じ入力からは常に同じ変換結果が得られるようにし、重要な条件はすべてリビジョンに紐付けてください。
+[Playground で試してみましょう](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval)。`$200` の提案で「Approve」を選びます。SDK が提案を再確認する直前に、デモでは料金が `$220` に上がります。
 
-直接の読み取りとアクションは `{ context, logger, signal }` を受け取ります。読み取りとプレビューには、利用可能な場合、呼び出し元のシグナルが渡されます。承認済みの書き込みが始まると、呼び出し元が切断しても SDK は結果の記録を完了します。
+ツールも引数も変わっていません。ただし、利用者が承認したのは `$200` なので、新しい料金には改めて承認が必要です。利用者が「Approve $220」を選ぶまで、「Writes」は 0 のままです。
 
-### バージョンの競合
+## 6. MCP でツールを公開する
 
-リビジョンが変わり、何も書き込まなかった場合は `{"status":"version_conflict"}` を返します。呼び出し元には `{"status":"not_executed"}` が返ります。新しいプレビューを取得し、改めて確認を求めます。
+クライアントから予約変更を依頼できるよう、同じツールを [MCP サーバー](mcp.md#approve-a-change-in-the-host)に登録します。人数はクライアントが渡し、承認は引き続きアプリで管理します。
 
-即時実行では承認済みのリビジョンやアクション ID は渡されません。永続化した状態から復旧するには[スレッドでの承認](approval.md)を使います。
+```ts
+import { createMcpServer } from '@agent-inside/mcp'
+
+const server = createMcpServer({
+  name: 'restaurant', version: 'booking-v1',
+  tools: { updateBooking },
+  storage: storageFor,
+  async approve({ context, ...offer }) {
+    return confirmBookingChange(offer, context)
+  },
+})
+```
+
+`server.handle` に呼び出し元の `context` を渡します。アプリの `storageFor` が呼び出し元のストレージを選び、`confirmBookingChange` が利用者に承認または拒否を求めます。
+
+[ツールのオプション](tools.md) · [承認とストレージ](approval.md) · [対応する実行環境](../README.md#runtime-support)

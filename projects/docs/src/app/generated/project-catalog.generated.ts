@@ -51,7 +51,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/agent-inside",
     "category": "developer-tools",
     "icon": "server",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "description": "An AI agent that lives inside your app.",
     "resourceSections": [
       {
@@ -62,15 +62,15 @@ export const PROJECTS_EN = [
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
             "navTitle": "Booking in TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
             "navTitle": "Booking in Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS and PostgreSQL"
           }
         ]
@@ -169,6 +169,13 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/authorization"
       },
       {
+        "title": "TypeScript Quick Start",
+        "navTitle": "TypeScript Quick Start",
+        "slug": "typescript-quickstart",
+        "section": "TypeScript",
+        "path": "/projects/agent-inside/docs/typescript-quickstart"
+      },
+      {
         "title": "TypeScript Tool",
         "navTitle": "TypeScript Tool",
         "slug": "typescript",
@@ -209,6 +216,13 @@ export const PROJECTS_EN = [
         "slug": "typescript-mcp",
         "section": "TypeScript",
         "path": "/projects/agent-inside/docs/typescript-mcp"
+      },
+      {
+        "title": "Python Quick Start",
+        "navTitle": "Python Quick Start",
+        "slug": "python-quickstart",
+        "section": "Python",
+        "path": "/projects/agent-inside/docs/python-quickstart"
       },
       {
         "title": "Python Tool",
@@ -1899,15 +1913,15 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
             "navTitle": "TypeScript での予約"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
             "navTitle": "Python での予約"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS と PostgreSQL"
           }
         ]
@@ -1972,6 +1986,10 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "title": "MCP の認可",
         "section": "ガイド"
       },
+      "typescript-quickstart": {
+        "title": "TypeScript クイックスタート",
+        "section": "TypeScript"
+      },
       "typescript": {
         "title": "ツール · TypeScript",
         "navTitle": "TypeScript Tool",
@@ -2000,6 +2018,10 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "title": "MCP サーバー · TypeScript",
         "navTitle": "TypeScript MCP サーバー",
         "section": "TypeScript"
+      },
+      "python-quickstart": {
+        "title": "Python クイックスタート",
+        "section": "Python"
       },
       "python": {
         "title": "ツール · Python",
@@ -2957,15 +2979,15 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
             "navTitle": "Réservation en TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
             "navTitle": "Réservation en Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS et PostgreSQL"
           }
         ]
@@ -3031,6 +3053,10 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "title": "Autorisation MCP",
         "section": "Guides"
       },
+      "typescript-quickstart": {
+        "title": "TypeScript · Démarrage rapide",
+        "section": "TypeScript"
+      },
       "typescript": {
         "title": "Outil · TypeScript",
         "navTitle": "TypeScript Tool",
@@ -3059,6 +3085,10 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "title": "Serveur MCP · TypeScript",
         "navTitle": "TypeScript · Serveur MCP",
         "section": "TypeScript"
+      },
+      "python-quickstart": {
+        "title": "Python · Démarrage rapide",
+        "section": "Python"
       },
       "python": {
         "title": "Outil · Python",
@@ -4022,15 +4052,15 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
             "navTitle": "Buchung in TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
             "navTitle": "Buchung in Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS und PostgreSQL"
           }
         ]
@@ -4095,6 +4125,10 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "title": "MCP-Autorisierung",
         "section": "Anleitungen"
       },
+      "typescript-quickstart": {
+        "title": "TypeScript · Schnellstart",
+        "section": "TypeScript"
+      },
       "typescript": {
         "title": "Tool · TypeScript",
         "navTitle": "TypeScript Tool",
@@ -4123,6 +4157,10 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "title": "MCP-Server · TypeScript",
         "navTitle": "TypeScript · MCP-Server",
         "section": "TypeScript"
+      },
+      "python-quickstart": {
+        "title": "Python · Schnellstart",
+        "section": "Python"
       },
       "python": {
         "title": "Tool · Python",
@@ -5087,15 +5125,15 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
             "navTitle": "Reservas en TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
             "navTitle": "Reservas en Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS y PostgreSQL"
           }
         ]
@@ -5161,6 +5199,10 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Autorización de MCP",
         "section": "Guías"
       },
+      "typescript-quickstart": {
+        "title": "TypeScript · Inicio rápido",
+        "section": "TypeScript"
+      },
       "typescript": {
         "title": "Herramienta · TypeScript",
         "navTitle": "TypeScript Tool",
@@ -5189,6 +5231,10 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "title": "Servidor MCP · TypeScript",
         "navTitle": "TypeScript · Servidor MCP",
         "section": "TypeScript"
+      },
+      "python-quickstart": {
+        "title": "Python · Inicio rápido",
+        "section": "Python"
       },
       "python": {
         "title": "Herramienta · Python",
@@ -6160,15 +6206,15 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
             "navTitle": "TypeScript 预订示例"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
             "navTitle": "Python 预订示例"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS 与 PostgreSQL"
           }
         ]
@@ -6233,6 +6279,10 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "title": "MCP 授权",
         "section": "指南"
       },
+      "typescript-quickstart": {
+        "title": "TypeScript · 快速入门",
+        "section": "TypeScript"
+      },
       "typescript": {
         "title": "工具 · TypeScript",
         "navTitle": "TypeScript Tool",
@@ -6261,6 +6311,10 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "title": "MCP 服务器 · TypeScript",
         "navTitle": "TypeScript · MCP 服务器",
         "section": "TypeScript"
+      },
+      "python-quickstart": {
+        "title": "Python · 快速入门",
+        "section": "Python"
       },
       "python": {
         "title": "工具 · Python",

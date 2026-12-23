@@ -1,6 +1,6 @@
 ---
 title: "標準規格"
-sourceRevision: 712b0a8dde62bd0688a936a41e913cc3419857b1c0575022734d762538430950
+sourceRevision: d0eb568581e978efb64130757200eb71772cc490c8773194739a5c1a05a7615a
 ---
 
 Agent Inside はアプリがすでに実装している契約を使います。既存の検証処理、HTTP ルート、ID プロバイダーをそのまま利用できます。
@@ -9,11 +9,11 @@ Agent Inside はアプリがすでに実装している契約を使います。�
 
 バリデーターは値を検証します。モデルや MCP クライアントには、送信できる値の説明も必要です。TypeScript ではスキーマがその両方を提供できます。
 
-直接の読み取りには [Standard Schema V1](https://standardschema.dev/) を使います。モデル、構造化応答、MCP には Standard JSON Schema V1 も必要です。[スキーマの選択肢](../typescript/README.md#schemas)を参照してください。[ArkType の例](../../test/standard.mjs)では Zod をインストールせずに HTTP を試します。
+直接の読み取りには [Standard Schema V1](https://standardschema.dev/) を使います。モデル、構造化応答、MCP には Standard JSON Schema V1 も必要です。[スキーマの選択肢](../typescript/tools.md#schemas)を参照してください。[ArkType の例](../../test/standard.mjs)では Zod をインストールせずに HTTP を試します。
 
 ## Python の型ヒント
 
-SDK は[関数の型注釈](../python/README.md#schemas)から入力と出力を導き出します。docstring は関数の役割をモデルに伝えます。レコードの場合は [TypedDict](../../test/tools.py) で公開フィールドを記述します。
+SDK は[関数の型注釈](../python/tools.md#schemas)から入力と出力を導き出します。docstring は関数の役割をモデルに伝えます。レコードの場合は [TypedDict](../../test/tools.py) で公開フィールドを記述します。
 
 ## Web 標準
 

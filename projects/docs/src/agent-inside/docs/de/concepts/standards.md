@@ -1,6 +1,6 @@
 ---
 title: "Standards"
-sourceRevision: 712b0a8dde62bd0688a936a41e913cc3419857b1c0575022734d762538430950
+sourceRevision: d0eb568581e978efb64130757200eb71772cc490c8773194739a5c1a05a7615a
 ---
 
 Agent Inside nutzt die Verträge, die Ihre App bereits implementiert. Sie können Validierung, HTTP-Routen und Identitätsanbieter beibehalten.
@@ -9,11 +9,11 @@ Agent Inside nutzt die Verträge, die Ihre App bereits implementiert. Sie könne
 
 Ein Validator prüft einen Wert. Ein Modell oder MCP-Client benötigt auch eine Beschreibung der zulässigen Werte. Ein TypeScript-Schema kann beides liefern.
 
-Direkte Lesezugriffe verwenden [Standard Schema V1](https://standardschema.dev/). Modelle, strukturierte Antworten und MCP benötigen auch Standard JSON Schema V1. Siehe [Schemaauswahl](../typescript/README.md#schemas). Das [ArkType-Beispiel](../../test/standard.mjs) testet HTTP ohne Zod-Installation.
+Direkte Lesezugriffe nutzen [Standard Schema V1](https://standardschema.dev/). Modelle, strukturierte Antworten und MCP benötigen zusätzlich Standard JSON Schema V1. Siehe [Schemaauswahl](../typescript/tools.md#schemas). Das [ArkType-Beispiel](../../test/standard.mjs) testet HTTP ohne Zod-Installation.
 
 ## Python-Typhinweise
 
-Das SDK leitet Ein- und Ausgabe aus Ihren [Funktionsannotationen](../python/README.md#schemas) ab. Der Docstring erklärt dem Modell die Funktion. Beschreiben Sie öffentliche Felder eines Datensatzes mit einem [TypedDict](../../test/tools.py).
+Das SDK leitet Ein- und Ausgabe aus Ihren [Funktionsannotationen](../python/tools.md#schemas) ab. Der Docstring erklärt dem Modell die Funktion. Beschreiben Sie öffentliche Felder eines Datensatzes mit einem [TypedDict](../../test/tools.py).
 
 ## Webstandards
 

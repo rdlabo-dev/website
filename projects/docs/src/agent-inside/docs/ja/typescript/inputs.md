@@ -1,6 +1,6 @@
 ---
 title: "入出力 · TypeScript"
-sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
+sourceRevision: 77662a8d99e3d20ac1661704e002f9db04cc605bb9e39a6e66833c374a8c65ef
 ---
 
 1 ターン分の `files` または `output` を `agent.run` に渡します。この例では[設定済みのエージェント](agent.md)を使います。
@@ -10,7 +10,13 @@ sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
 
 ## files
 
-ファイルを 1 つ以上、順番に渡します。各要素には `File`、型を指定した `Blob`、または `{ mediaType, data: Uint8Array, filename? }` を使えます。`filename` または `File.name` を指定する場合は、空白以外の文字を含む文字列にします。ここでは `photoBytes` に JPEG が入っており、`menuPdf` は PDF ファイルです。
+ファイルは `File`、型を指定した `Blob`、または以下のフィールドを持つオブジェクトとして順に渡します。ここで `photoBytes` は JPEG データ、`menuPdf` は PDF ファイルです。
+
+| プロパティ | 型 | 必須 | 既定値 | 説明 |
+| --- | --- | --- | --- | --- |
+| `mediaType` | string | はい | — | MIME タイプ。 |
+| `data` | Uint8Array | はい | — | ファイルの内容。 |
+| `filename` | string | いいえ | ファイルの場合は `File.name` | 指定する場合は空白以外の文字を含めます。 |
 
 ```ts
 await agent.run('Which dish on the menu is in this photo?', {

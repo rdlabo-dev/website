@@ -62,15 +62,15 @@ export const PROJECTS_EN = [
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
             "navTitle": "Booking in TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
             "navTitle": "Booking in Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS and PostgreSQL"
           }
         ]
@@ -1913,15 +1913,15 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
             "navTitle": "TypeScript での予約"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
             "navTitle": "Python での予約"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS と PostgreSQL"
           }
         ]
@@ -2979,15 +2979,15 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
             "navTitle": "Réservation en TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
             "navTitle": "Réservation en Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS et PostgreSQL"
           }
         ]
@@ -4052,15 +4052,15 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
             "navTitle": "Buchung in TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
             "navTitle": "Buchung in Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS und PostgreSQL"
           }
         ]
@@ -5125,15 +5125,15 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
             "navTitle": "Reservas en TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
             "navTitle": "Reservas en Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS y PostgreSQL"
           }
         ]
@@ -6206,15 +6206,15 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
             "navTitle": "TypeScript 预订示例"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
             "navTitle": "Python 预订示例"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS 与 PostgreSQL"
           }
         ]

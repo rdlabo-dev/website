@@ -115,9 +115,9 @@ const agent = createAgent({ model, tools: { updateBooking }, version: 'booking-v
 const result = await agent.run('Change my booking to four.', { context, storage })
 ```
 
-[Playground で試してみましょう](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval)。`$200` の提案で「承認」を選びます。SDK が提案を再確認する直前に、デモでは料金が `$220` に上がります。
+[Playground で試してみましょう](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval)。`$200` の提案で「Approve」を選びます。SDK が提案を再確認する直前に、デモでは料金が `$220` に上がります。
 
-ツールも引数も変わっていません。ただし、利用者が承認したのは `$200` なので、新しい料金には改めて承認が必要です。利用者が「承認 $220」を選ぶまで、書き込み回数は 0 のままです。
+ツールも引数も変わっていません。ただし、利用者が承認したのは `$200` なので、新しい料金には改めて承認が必要です。利用者が「Approve $220」を選ぶまで、「Writes」は 0 のままです。
 
 ## 6. MCP でツールを公開する
 

@@ -118,9 +118,9 @@ agent = Agent(model, tools=[update_booking], version="booking-v1")
 result = await agent.run("Change my booking to four.", context=context, storage=storage)
 ```
 
-[Im Playground ausprobieren](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py). Wählen Sie beim Angebot über `$200` „Genehmigen“. Die Demo erhöht den Preis auf `$220`, kurz bevor das SDK das Angebot erneut prüft.
+[Im Playground ausprobieren](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py). Wählen Sie beim Angebot über `$200` „Approve“. Die Demo erhöht den Preis auf `$220`, kurz bevor das SDK das Angebot erneut prüft.
 
-Tool und Argumente bleiben unverändert. Der neue Preis braucht eine Freigabe, da der Gast `$200` zugestimmt hat. Die Zahl der Schreibvorgänge bleibt bei 0, bis der Gast „Genehmigen $220“ wählt.
+Tool und Argumente bleiben unverändert. Der neue Preis braucht eine Freigabe, da der Gast `$200` zugestimmt hat. Der Zähler **Writes** bleibt bei 0, bis der Gast „Approve $220“ wählt.
 
 ## 6. Das Tool über MCP anbieten
 

@@ -118,9 +118,9 @@ agent = Agent(model, tools=[update_booking], version="booking-v1")
 result = await agent.run("Change my booking to four.", context=context, storage=storage)
 ```
 
-[在 Playground 中试用](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py)。对 `$200` 的方案选择批准。演示会在 SDK 重新核对方案前将价格提高到 `$220`。
+[在 Playground 中试用](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py)。对 `$200` 的方案选择“Approve”。演示会在 SDK 重新核对方案前将价格提高到 `$220`。
 
-工具及参数没有变化。客人同意的价格是 `$200`，所以新价格仍需审批。客人选择批准 $220 前，写入次数一直为 0。
+工具及参数没有变化。客人同意的价格是 `$200`，所以新价格仍需审批。客人选择“Approve $220” 前，“Writes”一直为 0。
 
 ## 6. 通过 MCP 公开工具
 

@@ -118,9 +118,9 @@ agent = Agent(model, tools=[update_booking], version="booking-v1")
 result = await agent.run("Change my booking to four.", context=context, storage=storage)
 ```
 
-[Pruébalo en el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py). Elige Aprobar en la oferta de `$200`. La demostración sube el precio a `$220` justo antes de que el SDK vuelva a comprobar la oferta.
+[Pruébalo en el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py). Elige Approve en la oferta de `$200`. La demostración sube el precio a `$220` justo antes de que el SDK vuelva a comprobar la oferta.
 
-La herramienta y sus argumentos no cambian. El nuevo precio requiere otra aprobación porque el cliente aceptó `$200`. El contador de escrituras se mantiene en 0 hasta que el cliente elige Aprobar $220.
+La herramienta y sus argumentos no cambian. El nuevo precio requiere otra aprobación porque el cliente aceptó `$200`. El contador **Writes** se mantiene en 0 hasta que el cliente elige Approve $220.
 
 ## 6. Exponer la herramienta mediante MCP
 

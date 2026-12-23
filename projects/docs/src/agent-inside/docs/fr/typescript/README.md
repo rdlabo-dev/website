@@ -115,9 +115,9 @@ const agent = createAgent({ model, tools: { updateBooking }, version: 'booking-v
 const result = await agent.run('Change my booking to four.', { context, storage })
 ```
 
-[Essayez dans le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval). Choisissez Approuver pour l’offre à `$200`. La démo porte le prix à `$220` juste avant que le SDK revérifie l’offre.
+[Essayez dans le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval). Choisissez Approve pour l’offre à `$200`. La démo porte le prix à `$220` juste avant que le SDK revérifie l’offre.
 
-L’outil et ses arguments restent identiques. Le nouveau prix exige une approbation car le client a accepté `$200`. Le compteur d’écritures reste à 0 jusqu’à ce que le client choisisse Approuver $220.
+L’outil et ses arguments restent identiques. Le nouveau prix exige une approbation car le client a accepté `$200`. Le compteur **Writes** reste à 0 jusqu’à ce que le client choisisse Approve $220.
 
 ## 6. Exposer l’outil via MCP
 

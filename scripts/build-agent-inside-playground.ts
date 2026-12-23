@@ -51,31 +51,35 @@ async function main() {
       await cp(join(root, 'sdk/typescript/core/dist', file), join(app, 'python', file));
     }
     npm(app, 'ci', '--no-audit', '--no-fund');
-    const languages = await Promise.all(
-      PUBLISHED_DOCS_LOCALES.map(async ({ code, name }) => ({
-        code,
-        name,
-        messages: JSON.parse(
-          await readFile(`scripts/playground/locales/${code}.json`, 'utf8'),
-        ) as Record<string, string>,
-      })),
-    );
-    const english = languages.find((item) => item.code === 'en')!.messages;
-    for (const { code, messages } of languages) {
-      for (const key of new Set([...Object.keys(english), ...Object.keys(messages)])) {
-        if (
-          !english[key] ||
-          !messages[key]?.trim() ||
-          (messages[key].match(/{provider}/g) ?? []).length !==
-            (key.match(/{provider}/g) ?? []).length
-        )
-          throw Error(`Invalid Playground label: ${code} / ${key}`);
-      }
-    }
+    const languages = [{ code: 'en', name: 'English', messages: {} }];
     const guides = Object.fromEntries(
       project.pages.map(({ slug }) => [slug, `/projects/agent-inside/docs/${slug}`]),
     );
-    await writeFile(join(app, 'src/host.json'), JSON.stringify({ languages, guides }));
+    const guideLocales = PUBLISHED_DOCS_LOCALES.map(({ code }) => code);
+    await writeFile(
+      join(app, 'src/host.json'),
+      JSON.stringify({ languages, guides, guideLocales }),
+    );
+
+    // The pinned Playground couples the return locale to the UI language and reuses
+    // Model for the provider picker and the tools tab. Keep these host overrides scoped.
+    async function replacePlaygroundSource(file: string, before: string, after: string) {
+      const path = join(app, 'src', file);
+      const source = await readFile(path, 'utf8');
+      if (source.split(before).length !== 2) throw Error('Review Playground integration: ' + file);
+      await writeFile(path, source.replace(before, after));
+    }
+    await replacePlaygroundSource(
+      'ui-language.ts',
+      "return path ? (locale() === 'en' ? '' : '/' + locale()) + path : '';",
+      `const lang = host.guideLocales.find(code => code === params.get('lang'));
+    return path && lang && lang !== 'en' ? '/' + lang + path : path || '';`,
+    );
+    await replacePlaygroundSource(
+      'playground.html',
+      '{{ t(view) }}',
+      "{{ view === 'Model' ? 'Tools' : view }}",
+    );
     npm(app, 'test');
     // Cloudflare drops trailing slashes. Keep script, worker and fetch URLs inside this directory.
     npm(app, 'run', 'build', '--', '--base-href=/projects/agent-inside/playground/');
@@ -89,23 +93,9 @@ async function main() {
     const turns: { question: string; answer: string }[] = JSON.parse(
       execFileSync(process.execPath, ['record.mjs'], { cwd: app, env, encoding: 'utf8' }),
     );
-    const labels = languages.map(({ code, messages }) => ({
-      code,
-      title: messages['Availability'],
-      guests: messages['Guests'],
-      note: messages['Local demo · No API key'],
-      prompt: messages['Select a party size to check tonight’s tables.'],
-      labels: turns.map(({ question }) => {
-        if (!messages[question]) throw Error('Untranslated mock choice: ' + question);
-        return messages[question];
-      }),
-    }));
     await cp('scripts/playground/embed.html', join(dist, 'lookup.html'));
     const render = await readFile('scripts/playground/embed.js', 'utf8');
-    await writeFile(
-      join(dist, 'lookup.js'),
-      `const languages=${JSON.stringify(labels)},answers=${JSON.stringify(turns.map((t) => t.answer))};\n${render}`,
-    );
+    await writeFile(join(dist, 'lookup.js'), `const turns=${JSON.stringify(turns)};\n${render}`);
     for (const asset of [
       'index.html',
       'python/turn_bg.wasm',

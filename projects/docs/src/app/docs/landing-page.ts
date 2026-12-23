@@ -152,7 +152,7 @@ export class LandingPageComponent implements OnInit {
   protected readonly showLookup = signal(false);
   // Only the fixed same-site mock page and a registered locale can enter this resource URL.
   protected readonly lookupSrc = inject(DomSanitizer).bypassSecurityTrustResourceUrl(
-    '/projects/agent-inside/playground/lookup.html?lang=' + resolveDocsLocale(this.#locale),
+    '/projects/agent-inside/playground/lookup.html',
   );
   protected readonly playground = playgroundUrl(this.#locale);
   readonly #stars = inject(GitHubStarsService);

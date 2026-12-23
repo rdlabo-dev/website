@@ -1,6 +1,6 @@
 ---
 title: "MCP サーバー · TypeScript"
-sourceRevision: ecebbfd26db7382e271c401ce9043bec97ab116b307cd6457d68d4a1725478f1
+sourceRevision: eed14e2f1d502af1f2f4a54ac0a26e534f5b72d57c4b698dd694aaa7bbd2f61f
 ---
 
 公開検索を提供するローカルサーバーを起動します。MCP クライアントが独自のループを実行するため、モデルや API キーは不要です。
@@ -11,9 +11,26 @@ npm install @agent-inside/core @agent-inside/mcp zod @hono/node-server
 
 ## createMcpServer
 
-このコードを `server.mjs` として保存します（Node.js 24）。MCP では `enabled` を明示的に設定する必要があります。
+| プロパティ | 型 | 必須 | 既定値 | 説明 |
+| --- | --- | --- | --- | --- |
+| `name` | string | はい | — | サーバー名。 |
+| `version` | string | はい | — | サーバーバージョン。 |
+| `tools` | ツール名をキーとするマップ | はい | — | すべてのツールに `enabled` を設定します。 |
+| `logger` | [ロガー](../guides/context.md#observing-calls) | いいえ | なし | 呼び出しとターンを記録します。 |
+| `storage` | 関数 | アクション | なし | 現在のコンテキストを[スレッドのストレージ](approval.md#thread-storage)に対応付けます。 |
+| `preview` | Boolean | いいえ | `true` | 承認に関するホストのポリシー。 |
+| `approve` | 関数 | プレビュー付きのアクション | なし | `threadId` と `context` を含む承認待ちの提案を受け取ります。真偽値を返す Promise を返します。即時書き込みでは省略します。 |
 
-```js
+ツールが必要とする場合は `context` を渡します。
+
+| メソッド | 必須引数 | 戻り値 |
+| --- | --- | --- |
+| `handle(request, { context })` | Fetch の `request` | `Promise<Response>` |
+| `register(server, { context })` | 既存の MCP `server` | 登録済みの `McpServer` |
+
+このコードを `server.mts` として保存します。MCP では `enabled` の明示的な設定が必要です。
+
+```ts
 import { tool } from '@agent-inside/core'
 import { createMcpServer } from '@agent-inside/mcp'
 import { serve } from '@hono/node-server'
@@ -36,7 +53,7 @@ serve({
 ```
 
 ```sh
-node server.mjs
+node server.mts
 ```
 
 ### クライアントから見える内容
@@ -100,19 +117,25 @@ server.register(existingMcpServer)
 
 ## ホストで変更を承認する
 
-MCP と復旧では同じ[予約ツール](approval.md#define-an-action)、範囲を限定したストレージ、バージョンを使います。確認 UI では認証済みユーザーの判断を待つ前に、ツール ID、バージョン、スレッド ID、表示したアクション ID を記録します。`storageFor(context)` は認証済みの所有者とリソースに範囲を限定したアプリのアダプターです。
+自分のプロジェクトから[定義済みのアクション](approval.md#define-an-action)とアダプターをインポートします。ストレージファクトリーはリクエストごとに対象を認証済みの利用者と予約に限定します。確認 UI は、利用者に判断を求める前にツール ID、バージョン、スレッド ID、表示したアクション ID を記録します。真偽値を返すのは明示的な判断があった場合だけです。
 
 ```ts
-const tools = bookingTools
+import { createMcpServer } from '@agent-inside/mcp'
+import { updateBooking } from './booking'
+import { storageFor } from './database'
+import { confirmBookingChange } from './mcp-ui'
+
 const version = 'booking-v1'
 const server = createMcpServer({
-  name: 'venue', tools, version,
+  name: 'venue', tools: { updateBooking }, version,
   storage: storageFor,
   async approve({ context, ...offer }) {
-    return await confirmInApp(context, offer.threadId, offer.actionId, offer)
+    return confirmBookingChange(offer, context)
   },
 })
 ```
+
+リクエストごとに、利用者の予約サービスを `context` として `server.handle` に渡します。
 
 公開しているすべての変更を即時実行できるサーバーでは、登録時に `preview: false` を設定し、`approve` を省略します。書き込みを追跡するため、範囲を限定したストレージファクトリーは残します。クライアントはツールの引数でこのオプションを設定できません。
 
@@ -120,13 +143,13 @@ const server = createMcpServer({
 
 ### 失われた応答を復旧する
 
-MCP サーバーのストレージは認証済みの所有者とリソースに範囲を限定し、復旧にも同じ範囲を使います。切断後は `tools/call` を繰り返さず、同じ設定と所有者の最新のコンテキストで保存済みのスレッドを開き直します。
+[上でインポートした](#approve-a-change-in-the-host)アクションとストレージファクトリーを使います。MCP サーバーのストレージは認証済みの所有者とリソースに範囲を限定し、復旧にも同じ範囲を使います。切断後は `tools/call` を繰り返さず、同じ設定と所有者の最新のコンテキストで保存済みのスレッドを開き直します。
 
 ```ts
 const access = { context, storage: storageFor(context), version }
-const result = await tools.update.restore(threadId, access)
+const result = await updateBooking.restore(threadId, access)
 ```
 
-提案が承認待ちなら再表示します。明示的な承認を得たら `await tools.update({ approve: result.actionId, ...access })` を使います。結果が不確かな場合は[元の操作を確認](../guides/recovery.md#restore-the-operation)します。
+提案が承認待ちなら再表示します。明示的な承認を得たら `await updateBooking({ actionId: result.actionId, action: 'approve', ...access })` を使います。結果が不確かな場合は[元の操作を確認](../guides/recovery.md#restore-the-operation)します。
 
 [TypeScript リファレンス](../reference/@agent-inside.mcp.md#createmcpserver) · [登録テスト](../../test/mcp-read.mjs)

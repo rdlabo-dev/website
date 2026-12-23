@@ -1,105 +1,141 @@
 ---
-title: "工具 · Python"
-sourceRevision: 955b50c93ea26b0a6d84d8bd38fbeeab3176def1da75c8c1a19676cff9efab6d
+title: "Python · 快速入门"
+sourceRevision: ecb61c360ac6310c377f5416f1cdaaab53889c655244348449a889decafd6b79
 ---
 
-读取工具是可以直接调用的函数。要让其他调用方使用它，请将同一个函数传给[智能体](agent.md)或 [MCP 服务器](mcp.md)。
+定义一次工具，就能直接调用、从聊天智能体调用，或通过 MCP 服务器调用。三种方式使用相同的权限检查和审批规则。
+
+## 1. 创建工具
+
+`@tool()` 让智能体和 MCP 客户端能使用 Python 函数。SDK 根据参数和返回类型注解检查参数和结果。
+
+示例中，餐厅每位客人收费 `$50`。我们将内存中的两人预订改为四人，无需模型或 API 密钥。
 
 ```sh
 python -m pip install agent-inside
 ```
 
-wheel 包支持以下平台上的标准 CPython 3.12 及更高版本：Linux（glibc 2.17 及以上，x86-64 或 arm64）、macOS arm64 和 Windows x86-64。
-
-## 读取
-
-将代码保存为 `lookup.py`，然后运行 `python lookup.py`。无需模型或 API 密钥。
-
-<!-- quickstart -->
+<!-- quickstart python -->
 
 ```python
 from agent_inside import tool
 
-@tool(enabled=True)
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected a positive guest count")
-    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
+booking = {"guests": 2}
 
-times = tables(4)
-print(", ".join(times))  # 19:00, 20:00
+def total(guests: int) -> int:
+    return guests * 50
+
+@tool(
+    id="booking.update",
+)
+def update_booking(guests: int) -> str:
+    """Change the number of guests on my booking."""
+    booking["guests"] = guests
+    return f"${total(guests)}"
+
+result = update_booking(4)
+print(result)  # $200
 ```
 
-查询四人桌会返回两个时段。对于六人桌，`tables(6)` 只返回 `["20:00"]`。
+调用 `update_booking` 会立即更新预订并返回 `$200`。接下来的两步将添加权限检查，并让客人有机会核对价格。
 
-## @tool()
+## 2. 用 `enabled` 控制访问
 
-函数名就是聊天和 MCP 中的工具名。
+用 `enabled` 控制谁可以运行工具。调用工具时，应用可通过 `context` 传入登录用户的 ID 或权限。SDK 会使用该上下文调用 `enabled`。
 
-| 定义 | 用途 |
-| --- | --- |
-| 文档字符串 | 告诉模型何时使用该工具。 |
-| 参数注解 | 验证调用者提供的参数。 |
-| 返回类型注解 | 验证公开结果。 |
-| 函数体 | 使用已验证的参数调用服务。 |
-| `enabled` | 针对每个调用者[控制访问权限](#context-and-permissions)。 |
+```diff
+  @tool(
+      id="booking.update",
++     enabled=lambda guest: guest.can_change,
+  )
+- def update_booking(guests: int) -> str:
++ def update_booking(guests: int, *, context) -> str:
+```
 
-## 模式
+返回 `True` 允许调用，返回 `False` 拒绝调用。此处应用已检查客人的权限并将结果保存在 `context.can_change` 中。
 
-对于记录，可以用 [TypedDict](../../test/tools.py) 公开可用时段和价格，同时排除私有备注。
+```diff
+- result = update_booking(4)
++ result = update_booking(4, context=context)
+```
 
-SDK 会保留 Pydantic 的 `Annotated` 约束、验证器和序列化器。在 Python 中直接调用时，使用参数名并返回已验证的 Python 值。智能体和 MCP 调用方使用模式中的输入别名，并接收序列化后的结果。升级时请检查现有注解，尤其是先前被忽略的验证器或别名。请使用无副作用的验证器和默认值工厂。恢复审批流程时可能会再次验证。
+如果 `can_change` 为 `False`，直接调用会在修改预订前引发 `PermissionError: Access denied`。
 
-调用者的 `context` 应设为仅限关键字传递的参数。SDK 会将其与模型参数分开提供。
+## 3. 预览变更
 
-## 上下文与权限
+即使客人有权修改预订，也可能想先核对价格。添加 `preview` 即可在更新前暂停并等待审批。
 
-| `enabled` | 直接读取 | 聊天 | MCP |
-| --- | --- | --- | --- |
-| 省略 | 允许 | 可用 | 注册失败 |
-| `True` | 允许 | 可用 | 可用 |
-| `False` | 拒绝 | 隐藏 | 隐藏 |
-| 谓词函数 | 返回真值时允许 | 返回真值时可见 | 返回真值时可见 |
+```diff
++ def preview(guests, *, context):
++     return {
++         "revision": str(booking["guests"]),
++         "summary": "Change my booking?",
++         "changes": {"guests": guests, "total": total(guests)},
++     }
 
-对于公开数据，请使用 `True`。对于私有预订，请根据已登录的客人构建 [`context`](../guides/context.md)，并在服务中重新检查访问权限。
+  @tool(
+      id="booking.update",
+      enabled=lambda guest: guest.can_change,
++     preview=preview,
+  )
+```
+
+返回简短的 `summary` 和拟议的 `changes`，供客人审核。SDK 使用私有的 `revision` 检测预订变化。这里仅人数可变。以下每个示例均从最初的两人预订开始。
+
+| | 当前 | 拟议 |
+| --- | ---: | ---: |
+| 人数 | 2 | 4 |
+| 总价 | $100 | $200 |
+
+处理实际预订时，请将影响方案的所有条件纳入修订版本。[保存时再次核对](approval.md#define-an-action)，每个操作 ID 最多写入一次。
+
+## 4. 直接调用工具
+
+表单可以将人数直接传给 `update_booking`。启用 `preview` 后，SDK 使用[仅限该客人的 `storage`](approval.md#thread-storage) 保存方案，直到客人做出决定。
 
 ```python
-@tool(enabled=lambda ctx: ctx.allowed)
-def booking(*, context) -> str:
-    """Read my booking time"""
-    return context.time
-
-booking(context=context)
+result = await update_booking(4, context=context, storage=storage)
 ```
 
-## 变更操作
+当 `result.status` 为 `pending` 时，预订仍为两人。请显示 `result.summary`、`result.changes`、可能的警告和到期时间。如果客人选择批准，请将所显示方案的 `action_id` 传回同一函数。
 
-变更操作默认请求审批。请向函数或智能体传入已限定范围的 `storage`。仅当应用授权立即执行时，才在可信的宿主代码中设置 `preview=False`。
+```python
+result = await update_booking(
+    action_id=result.action_id, action="approve", context=context, storage=storage
+)
+```
 
-| 选项 | 用途 |
-| --- | --- |
-| `id` | 为每个变更操作指定稳定的 ID，例如 `booking.update`。读取操作可省略此项。 |
-| `preview` | 向做决定的人展示变更内容。 |
+如果客人拒绝，请使用 `reject`。若 `result.status` 再次为 `pending`，请显示新方案，使用新的 `action_id` 等待客人重新决定。只有 `executed` 才能确认更新已完成。
 
-如需估价，请注册返回价格的读取工具。每个智能体或 MCP 服务器都会拒绝重复 ID，包括读取工具的 ID。参阅[变更操作定义](approval.md#define-an-action)和 [Python 参考](../reference/python.md#tool)。
+## 5. 在聊天中使用工具
 
-变更操作始终需要使用 await。直接读取保留原函数的同步或异步调用方式。
+将 `update_booking` 注册到 `tools` 中，让[聊天模型](agent.md)根据消息提出人数。应用仍负责提供 `context` 和 `storage`。重新打开已保存的方案时请使用相同的 `version`。
 
-要允许立即执行，请为仅限关键字传递的参数 `revision` 和 `action_id` 设置默认值，并处理缺少这些参数的情况。
+```python
+from agent_inside import Agent
 
-## 请求审批
+agent = Agent(model, tools=[update_booking], version="booking-v1")
+result = await agent.run("Change my booking to four.", context=context, storage=storage)
+```
 
-可以[不用模型提交表单](approval.md#request-approval-from-a-form)，也可以[使用聊天](approval.md#request-approval-from-chat)。两者共用同一套[确认和恢复流程](approval.md#confirm-or-decline)。
+[在 Playground 中试用](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py)。对 `$200` 的方案选择批准。演示会在 SDK 重新核对方案前将价格提高到 `$220`。
 
-预览必须返回非空白的 `summary`、非空白的私有 `revision` 和非空的 `changes` 对象。可选的 `warnings` 是字符串数组。序列化后的预览不得超过 16 KiB。
+工具及参数没有变化。客人同意的价格是 `$200`，所以新价格仍需审批。客人选择批准 $220 前，写入次数一直为 0。
 
-提交 JSON 参数。验证器可以生成 Pydantic 模型、日期、日期时间和有限小数。请确保验证器具有确定性。审批时，SDK 会根据保存的参数重建值并重新检查方案。
+## 6. 通过 MCP 公开工具
 
-在 `agent_inside.tools` 日志记录器上启用 DEBUG 可跟踪直接调用的读取和变更操作。异步处理程序使用 Python 任务取消机制。
+在 [MCP 服务器](mcp.md#approve-a-change-in-the-host)上注册同一个工具，让客户端能够请求修改预订。客户端提供人数，应用仍负责控制审批。
 
-### 版本冲突
+```python
+from agent_inside.mcp import create_mcp_server
 
-如果修订版本已变且没有写入任何内容，请返回 `{"status":"version_conflict"}`。调用者会收到 `{"status":"not_executed"}`。请获取新的预览并再次请求确认。
+server = create_mcp_server(
+    "restaurant", version="booking-v1", tools=[update_booking],
+    storage=storage_for, approve=confirm_booking_change,
+    context=authenticated_guest, allowed_hosts=["example.org"],
+)
+```
 
-立即调用不提供获批的修订版本或操作 ID。如需通过持久化存储恢复操作，请使用[线程审批](approval.md)。
+回调由应用提供。`authenticated_guest` 识别调用者，`storage_for` 选择其存储，`confirm_booking_change` 询问客人是批准还是拒绝。
+
+[工具选项](tools.md) · [审批与存储](approval.md) · [运行时支持](../README.md#runtime-support)

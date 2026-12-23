@@ -1,7 +1,15 @@
 ---
 title: "迁移指南 · TypeScript"
-sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
+sourceRevision: 8d9c4cad89be9d863fb7979cfd95e3be08d5050b81e07c5ea7525d6a97c8410c
 ---
+
+## 从 0.5.0 升级
+
+捕获 [`AgentError`](../guides/recovery.md#stopped-turns)（来自 `@agent-inside/core`）。轮次停止时使用 `reason` 和 `limitReason`。更新 HTTP 和 SSE 客户端，区分 `max_steps` 和 `limit`，读取可选的 `limitReason`，并处理 `error`，取代原来的 `failed` 或空的 500 响应。现在，[JSON 响应](../guides/http.md#http-status-codes)对 `limit` 和 `max_steps` 使用 422 代替 429。请移除针对这些停止情况的自动退避。流式客户端仍会收到错误事件。
+
+将 `{ approve: id }` 和 `{ reject: id }` 替换为 `{ actionId: id, action: 'approve' }` 和 `{ actionId: id, action: 'reject' }`。将这两个字段与限定范围的存储和上下文一起传给 `agent.run` 或变更操作函数。
+
+同时更新 [HTTP 客户端](../guides/http.md)和服务器。将 `actionId` 和 `action` 放入请求体发送。旧格式的决策请求体会返回 HTTP 400。现有方案的 ID 和到期时间保持不变。MCP 宿主回调仍返回布尔值。
 
 ## 从 0.4.0 升级
 
@@ -11,8 +19,8 @@ sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, { context, storage })` |
 | `agent.thread({ id }).run(question)` | `agent.run(question, { threadId: id, context, storage })` |
-| `thread.resume({ actionId, approved: true })` | `agent.run({ approve: actionId, context, storage })` |
-| `thread.resume({ actionId, approved: false })` | `agent.run({ reject: actionId, context, storage })` |
+| `thread.resume({ actionId, approved: true })` | `agent.run({ actionId, action: 'approve', context, storage })` |
+| `thread.resume({ actionId, approved: false })` | `agent.run({ actionId, action: 'reject', context, storage })` |
 | `thread.restore()` | `agent.restore(id, { context, storage })` |
 
 请同时升级 `@agent-inside/core` 和 `@agent-inside/mcp`。将 `invoke` 替换为直接调用工具。对于以前使用 `allowed` 的可见性检查，复用传给 `enabled` 的策略，无需调用工具。SDK 会在直接调用、聊天和 MCP 中检查 `enabled`。请核对 `run`、`handle` 和 `restore` 的选项名称。`token_budget` 或 `approvalTimeout` 等未知键现在会引发异常。请使用 `tokenBudget` 和 `approvalTimeoutMs`。
@@ -21,13 +29,13 @@ sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
 
 检查[存储和下游系统的 ID 限制](../guides/approval.md#upgrading-existing-integrations)。新操作 ID 为不透明字符串，目前长度为 76 个字符。
 
-对于 [HTTP](../guides/http.md)，将原先的三字段决策替换为单个 `approve` 或 `reject` 字段，值为新操作 ID。读取 `status` 和 `output`，并处理 SSE 的 `error` 事件。在轮次日志过滤器中将 `resume` 替换为 `approve` 和 `reject`。
+对于 [HTTP](../guides/http.md)，将三字段决策替换为 `actionId` 和 `action`。读取 `status` 和 `output`，并处理 SSE 的 `error` 事件。在轮次日志过滤器中将 `resume` 替换为 `approve` 和 `reject`。
 
 ## 处理结果和故障
 
 将 `finishReason` 和 `actionStatus` 替换为 [`result.status`](agent.md#async-run)。答复的状态是 `completed`，写入完成为 `executed`，方案被拒绝为 `rejected`。从 `output` 中读取文本、带类型的答复和公开确认信息。恢复当前没有方案或回执的有效线程时，返回 `null`。
 
-使用 `try/catch` 处理故障。将 `limitReason` 和 `totalTokens` 等诊断信息移到[轮次日志](../guides/context.md#observing-calls)。继续将 `outcome_unknown` 作为结果处理。重试结果不确定的写入前，请检查原服务。
+在[轮次日志](../guides/context.md#observing-calls)中查看 token 数量。将 `outcome_unknown` 作为结果处理，重试写入前请检查原服务。
 
 ## 直接调用变更操作
 

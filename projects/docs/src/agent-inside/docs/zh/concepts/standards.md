@@ -1,6 +1,6 @@
 ---
 title: "标准"
-sourceRevision: 712b0a8dde62bd0688a936a41e913cc3419857b1c0575022734d762538430950
+sourceRevision: d0eb568581e978efb64130757200eb71772cc490c8773194739a5c1a05a7615a
 ---
 
 Agent Inside 使用应用已实现的契约。你可以保留现有的验证逻辑、HTTP 路由和身份提供方。
@@ -9,11 +9,11 @@ Agent Inside 使用应用已实现的契约。你可以保留现有的验证逻�
 
 验证器检查值是否有效。模型或 MCP 客户端还需要了解可以发送哪些值。在 TypeScript 中，一个模式就能同时满足这两项需求。
 
-直接读取使用 [Standard Schema V1](https://standardschema.dev/)。模型、结构化回答和 MCP 还需要 Standard JSON Schema V1。请参见[模式选择](../typescript/README.md#schemas)。[ArkType 示例](../../test/standard.mjs)展示了如何在不安装 Zod 的情况下测试 HTTP。
+直接读取使用 [Standard Schema V1](https://standardschema.dev/)。模型、结构化答复和 MCP 还需要 Standard JSON Schema V1。请参阅[模式选择](../typescript/tools.md#schemas)。[ArkType 示例](../../test/standard.mjs)无需安装 Zod 即可测试 HTTP。
 
 ## Python 类型提示
 
-SDK 根据[函数注解](../python/README.md#schemas)推导输入和输出。文档字符串告诉模型函数的用途。对于记录，请使用 [TypedDict](../../test/tools.py) 描述其公开字段。
+SDK 根据[函数注解](../python/tools.md#schemas)推导输入和输出。文档字符串向模型说明函数的用途。对于记录，请使用 [TypedDict](../../test/tools.py) 描述其公开字段。
 
 ## Web 标准
 

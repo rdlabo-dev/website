@@ -1,6 +1,6 @@
 ---
 title: "Una herramienta, tres usos"
-sourceRevision: c4617fafd12e340d3b9f38dd9ab49fbf8dbe23cff692c5d3e555787c2a19e3c7
+sourceRevision: 9399149974888e76eeb860a720ce6ab7ee0d09ea06523b242fb566f31bdc8734
 ---
 
 Tu servicio de reservas ya tiene en cuenta el horario de apertura, el número de comensales y las reservas existentes. ¿Cómo pueden el chat y MCP usar esas mismas reglas?
@@ -29,7 +29,8 @@ flowchart TD
 
 ## ¿Cómo se hacen los cambios?
 
-La misma acción `update` permite modificar una reserva desde un formulario, el chat o MCP.
+Tu aplicación define la acción de reserva una vez y la reutiliza en formularios, chat y MCP.
+En los ejemplos se llama [`updateBooking`](../typescript/approval.md#define-an-action) en TypeScript y [`update_booking`](../python/approval.md#define-an-action) en Python.
 Una acción con vista previa solicita aprobación por defecto, incluso si se llama como función.
 
 Para la [aprobación en el hilo](../guides/approval.md), llama a la misma función con los valores editados y después con la decisión del cliente. El formulario no necesita un modelo.
@@ -40,4 +41,4 @@ Modifica una sola vez en el servicio las reglas para asignar mesas. Los tres sol
 
 Para una reserva privada, tu aplicación identifica al solicitante y proporciona un servicio limitado a esa reserva. La herramienta controla qué campos devuelve. Tu aplicación sigue montando y [protegiendo el endpoint MCP](../guides/authorization.md).
 
-[API de herramientas para TypeScript](../typescript/README.md) · [API de herramientas para Python](../python/README.md)
+[API de herramientas para TypeScript](../typescript/tools.md) · [API de herramientas para Python](../python/tools.md)

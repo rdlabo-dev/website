@@ -1,6 +1,6 @@
 ---
 title: "Chat via HTTP"
-sourceRevision: 70cfb1c6dd44bcbc891a837bb7afc1fccdac69c1ca6c1a59262e978b518b352a
+sourceRevision: 82b41ecaf226aa7b51235e87c88ae7a98c484900bbe1091498ab70a561702a74
 ---
 
 Une seule route POST authentifiée traite les nouvelles questions, les questions de suivi, les décisions et les demandes de récupération d’une réponse perdue. Pour poursuivre une conversation sur plusieurs requêtes, configurez le stockage des fils en [TypeScript](../typescript/approval.md#thread-storage) ou en [Python](../python/approval.md#thread-storage).
@@ -38,10 +38,10 @@ Définissez `Content-Type: application/json`. Envoyez au plus 64 Kio de JSON en 
 | Poser une question | `{ "question": "A table for four?" }` |
 | Continuer | `{ "threadId": "...", "question": "How about six?" }` |
 | Restaurer | `{ "threadId": "...", "restore": true }` |
-| Approuver | `{ "approve": "..." }` |
-| Refuser | `{ "reject": "..." }` |
+| Approuver | `{ "actionId": "...", "action": "approve" }` |
+| Refuser | `{ "actionId": "...", "action": "reject" }` |
 
-Passez l’identifiant d’action affiché comme valeur de `approve` ou `reject`. Les clients ne peuvent fournir ni contexte ni plafond de dépenses.
+Utilisez l’identifiant de l’offre affichée comme `actionId`. Après un choix explicite, définissez `action` sur `"approve"` ou `"reject"`. Les clients ne peuvent fournir ni contexte ni plafond de dépenses.
 
 ## Réponses
 
@@ -96,10 +96,12 @@ Avec HTTP 200, consultez `status` pour distinguer réponses, offres et reçus. L
 | 409 | `thread_conflict` | JSON |
 | 413 | Corps de plus de 64 Kio | JSON et SSE |
 | 415 | `Content-Type` non pris en charge | JSON et SSE |
-| 429 | Limite du moteur (`limit`) | JSON |
+| 422 | `limit` ou `max_steps` | JSON |
 | 500 | Échec du tour ou de l’envoi | JSON |
 
-Le code 409 renvoie `{"error":"thread_conflict"}` et le code 429 renvoie `{"error":"limit"}`. Les autres erreurs de cette liste ont un corps vide.
+Pour le code 422, ajustez la requête ou le budget avant de réessayer. Le tour a atteint une limite de traitement. Attendre la réinitialisation d’un quota de requêtes ne résoudra rien. Un corps de requête de plus de 64 Kio renvoie toujours 413 avant le début du tour.
+
+Un [tour interrompu](recovery.md#stopped-turns) renvoie un objet JSON, par exemple `{"error":"thread_conflict"}`, `{"error":"limit","limitReason":"token_budget"}`, `{"error":"max_steps"}` ou `{"error":"error"}`. Pour `limit`, `limitReason` peut valoir `request_size` ou `token_budget` ou être absent. Une réponse 500 omet les détails internes. Les erreurs de requête comme 400 et 413 ont un corps vide.
 
 ## Streaming
 
@@ -113,7 +115,7 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-Une fois le flux lancé, le statut HTTP reste à 200. Gérez les deux événements de fin. En cas de succès, `result` contient le même JSON que ci-dessus. Un événement `error` contient `{"error":"thread_conflict"}`, `{"error":"limit"}` ou `{"error":"failed"}`.
+Une fois le flux lancé, le statut HTTP reste à 200. Gérez les deux événements de fin. En cas de succès, `result` contient le même JSON que ci-dessus. Un événement `error` contient le même objet d’erreur que la réponse JSON, y compris le motif de limitation si disponible.
 
 Une déconnexion met fin à l’attente du client. Avec Fetch et ASGI, une annulation avant l’envoi empêche l’écriture. Une fois l’exécution commencée, le serveur poursuit le traitement jusqu’à l’enregistrement du reçu. L’arrêt du processus ou une défaillance du stockage peuvent encore laisser le résultat incertain. [Restaurez l’écriture au résultat incertain](recovery.md) avant de proposer une autre modification.
 

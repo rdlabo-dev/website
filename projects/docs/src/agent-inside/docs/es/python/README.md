@@ -1,105 +1,141 @@
 ---
-title: "Herramienta · Python"
-sourceRevision: 955b50c93ea26b0a6d84d8bd38fbeeab3176def1da75c8c1a19676cff9efab6d
+title: "Python · Inicio rápido"
+sourceRevision: ecb61c360ac6310c377f5416f1cdaaab53889c655244348449a889decafd6b79
 ---
 
-Una herramienta de lectura es una función que puedes invocar directamente. Pasa esa misma función a un [agente](agent.md) o [servidor MCP](mcp.md) para que otros puedan usarla.
+Define una herramienta una vez y llámala directamente, desde un agente de chat o a través de un servidor MCP. Las tres vías comparten la comprobación de permisos y las reglas de aprobación.
+
+## 1. Crear una herramienta
+
+`@tool()` permite que los agentes y los clientes MCP usen una función de Python. El SDK verifica los argumentos y el resultado mediante las anotaciones de parámetros y del tipo de retorno.
+
+En este ejemplo, un restaurante cobra `$50` por comensal. Sin modelo ni clave de API, modificaremos una reserva en memoria de dos a cuatro personas.
 
 ```sh
 python -m pip install agent-inside
 ```
 
-El paquete wheel admite CPython estándar 3.12+ en Linux (glibc 2.17+, x86-64 o arm64), macOS arm64 y Windows x86-64.
-
-## Lectura
-
-Guarda el código como `lookup.py` y ejecuta `python lookup.py`. No necesitas modelo ni clave de API.
-
-<!-- quickstart -->
+<!-- quickstart python -->
 
 ```python
 from agent_inside import tool
 
-@tool(enabled=True)
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected a positive guest count")
-    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
+booking = {"guests": 2}
 
-times = tables(4)
-print(", ".join(times))  # 19:00, 20:00
+def total(guests: int) -> int:
+    return guests * 50
+
+@tool(
+    id="booking.update",
+)
+def update_booking(guests: int) -> str:
+    """Change the number of guests on my booking."""
+    booking["guests"] = guests
+    return f"${total(guests)}"
+
+result = update_booking(4)
+print(result)  # $200
 ```
 
-La consulta devuelve dos horarios para cuatro personas. Para seis, `tables(6)` solo devuelve `["20:00"]`.
+Llamar a `update_booking` actualiza la reserva de inmediato y devuelve `$200`. En los dos pasos siguientes añadiremos una comprobación de permisos y la posibilidad de revisar el precio.
 
-## @tool()
+## 2. Controlar el acceso con `enabled`
 
-El nombre de la función pasa a ser el de la herramienta en el chat y MCP.
+Usa `enabled` para controlar quién puede ejecutar una herramienta. Al llamarla, la aplicación puede pasar el ID o los permisos del usuario autenticado en `context`. El SDK llama a `enabled` con ese contexto.
 
-| Definición | Finalidad |
-| --- | --- |
-| Cadena de documentación | Indicar al modelo cuándo usar la herramienta. |
-| Anotaciones de parámetros | Validar los argumentos del solicitante. |
-| Anotación de retorno | Validar el resultado público. |
-| Cuerpo de la función | Llamar al servicio con argumentos validados. |
-| `enabled` | [Controlar el acceso](#context-and-permissions) de cada solicitante. |
+```diff
+  @tool(
+      id="booking.update",
++     enabled=lambda guest: guest.can_change,
+  )
+- def update_booking(guests: int) -> str:
++ def update_booking(guests: int, *, context) -> str:
+```
 
-## Esquemas
+Devuelve `True` para permitir la llamada o `False` para denegarla. Aquí la aplicación ya comprobó el permiso del cliente y lo guardó en `context.can_change`.
 
-En registros, un [TypedDict](../../test/tools.py) puede exponer horarios disponibles y precios sin revelar notas privadas.
+```diff
+- result = update_booking(4)
++ result = update_booking(4, context=context)
+```
 
-El SDK conserva las restricciones, los validadores y los serializadores de `Annotated` de Pydantic. Las llamadas directas de Python usan nombres de parámetros y devuelven valores de Python validados. Los agentes y MCP usan los alias de entrada del esquema y reciben resultados serializados. Al actualizar, revisa las anotaciones existentes, sobre todo los validadores o alias que antes se ignoraban. Usa validadores y funciones de creación de valores predeterminados sin efectos secundarios. La aprobación puede volver a validar al reanudar la operación.
+Si `can_change` es `False`, la llamada directa genera `PermissionError: Access denied` antes de modificar la reserva.
 
-Admite `context` del solicitante solo como argumento por nombre. El SDK lo pasa separado de los argumentos del modelo.
+## 3. Previsualizar el cambio
 
-## Contexto y permisos
+Aunque el cliente tenga permiso para modificar una reserva, quizá quiera comprobar el precio. Añade `preview` para esperar su aprobación antes de actualizarla.
 
-| `enabled` | Lectura directa | Chat | MCP |
-| --- | --- | --- | --- |
-| Omitido | Permitida | Disponible | Falla el registro |
-| `True` | Permitida | Disponible | Disponible |
-| `False` | Denegada | Oculta | Oculta |
-| Predicado | Permitida si es verdadero | Visible si es verdadero | Visible si es verdadero |
+```diff
++ def preview(guests, *, context):
++     return {
++         "revision": str(booking["guests"]),
++         "summary": "Change my booking?",
++         "changes": {"guests": guests, "total": total(guests)},
++     }
 
-Usa `True` para datos públicos. Para reservas privadas deriva [`context`](../guides/context.md) del cliente autenticado y vuelve a verificar el acceso en el servicio.
+  @tool(
+      id="booking.update",
+      enabled=lambda guest: guest.can_change,
++     preview=preview,
+  )
+```
+
+Devuelve un `summary` breve y los `changes` propuestos para que el cliente los revise. El SDK usa la `revision` privada para detectar cambios en la reserva. Aquí solo puede cambiar el número de comensales. Cada ejemplo parte de la reserva original para dos.
+
+| | Actual | Propuesta |
+| --- | ---: | ---: |
+| Comensales | 2 | 4 |
+| Total | $100 | $200 |
+
+Para una reserva real, incluye en la revisión todas las condiciones que afecten a la oferta. [Vuelve a comprobarla al guardar](approval.md#define-an-action) y escribe como máximo una vez por ID de acción.
+
+## 4. Llamar directamente a la herramienta
+
+Un formulario puede pasar el número de comensales directamente a `update_booking`. Con `preview` activado, el SDK usa [`storage` limitado a este cliente](approval.md#thread-storage) para conservar la oferta hasta que decida.
 
 ```python
-@tool(enabled=lambda ctx: ctx.allowed)
-def booking(*, context) -> str:
-    """Read my booking time"""
-    return context.time
-
-booking(context=context)
+result = await update_booking(4, context=context, storage=storage)
 ```
 
-## Acciones
+Si `result.status` es `pending`, la reserva sigue siendo para dos. Muestra `result.summary`, `result.changes`, las advertencias que haya y la caducidad. Si el cliente elige Aprobar, devuelve el `action_id` de la oferta mostrada a la misma función.
 
-Por defecto, las acciones solicitan aprobación. Pasa `storage` con el ámbito adecuado a la función o al agente. Establece `preview=False` únicamente en código de confianza del anfitrión cuando la aplicación autorice la ejecución inmediata.
+```python
+result = await update_booking(
+    action_id=result.action_id, action="approve", context=context, storage=storage
+)
+```
 
-| Opción | Finalidad |
-| --- | --- |
-| `id` | Asignar a cada acción un ID estable, como `booking.update`. Las lecturas pueden omitirlo. |
-| `preview` | Mostrar el cambio a quien decide. |
+Usa `reject` si el cliente rechaza la oferta. Si `result.status` vuelve a ser `pending`, muestra la oferta nueva y espera otra decisión con su nuevo `action_id`. Solo `executed` confirma la actualización.
 
-Para las estimaciones, registra una lectura que devuelva el precio. Cada agente o servidor MCP rechaza los ID duplicados, incluidos los de las lecturas. Consulta la [definición de la acción](approval.md#define-an-action) y la [referencia de Python](../reference/python.md#tool).
+## 5. Usar la herramienta en el chat
 
-Usa siempre await con las acciones. Las lecturas directas conservan la convención de llamada síncrona o asíncrona de la función original.
+Registra `update_booking` en `tools` para que el [modelo de chat](agent.md) proponga el número de comensales a partir de un mensaje. Tu aplicación sigue proporcionando `context` y `storage`. Usa la misma `version` al volver a abrir ofertas guardadas.
 
-Para permitir la ejecución inmediata, asigna valores predeterminados a los parámetros `revision` y `action_id`, que solo se pasan por nombre, y gestiona su ausencia.
+```python
+from agent_inside import Agent
 
-## Solicitar aprobación
+agent = Agent(model, tools=[update_booking], version="booking-v1")
+result = await agent.run("Change my booking to four.", context=context, storage=storage)
+```
 
-[Envía un formulario sin modelo](approval.md#request-approval-from-a-form) o [usa el chat](approval.md#request-approval-from-chat). Ambos usan el mismo [flujo de confirmación y recuperación](approval.md#confirm-or-decline).
+[Pruébalo en el Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py). Elige Aprobar en la oferta de `$200`. La demostración sube el precio a `$220` justo antes de que el SDK vuelva a comprobar la oferta.
 
-Devuelve en la vista previa un `summary` y una `revision` privada que no estén en blanco, y un objeto `changes` no vacío. El campo opcional `warnings` es un array de cadenas. La vista previa serializada no puede superar los 16 KiB.
+La herramienta y sus argumentos no cambian. El nuevo precio requiere otra aprobación porque el cliente aceptó `$200`. El contador de escrituras se mantiene en 0 hasta que el cliente elige Aprobar $220.
 
-Envía argumentos JSON. Los validadores pueden generar modelos Pydantic, fechas, fechas con hora y decimales finitos. Mantén los validadores deterministas. Al aprobar, el SDK reconstruye los valores a partir de los argumentos guardados y vuelve a comprobar la oferta.
+## 6. Exponer la herramienta mediante MCP
 
-Activa DEBUG en el registrador `agent_inside.tools` para trazar las lecturas y acciones directas. Los manejadores asíncronos usan la cancelación de tareas de Python.
+Registra la misma herramienta en un [servidor MCP](mcp.md#approve-a-change-in-the-host) para que un cliente pueda solicitar un cambio de reserva. El cliente MCP proporciona el número de comensales. Tu aplicación sigue controlando la aprobación.
 
-### Conflictos de versión
+```python
+from agent_inside.mcp import create_mcp_server
 
-Si la revisión cambió y no se escribió nada, devuelve `{"status":"version_conflict"}`. Quien llama recibe `{"status":"not_executed"}`. Obtén una nueva vista previa y vuelve a pedir confirmación.
+server = create_mcp_server(
+    "restaurant", version="booking-v1", tools=[update_booking],
+    storage=storage_for, approve=confirm_booking_change,
+    context=authenticated_guest, allowed_hosts=["example.org"],
+)
+```
 
-Las llamadas inmediatas no proporcionan revisión aprobada ni ID de acción. Para recuperar operaciones con almacenamiento persistente, usa la [aprobación en el hilo](approval.md).
+Tu aplicación proporciona las funciones de retorno. `authenticated_guest` identifica al solicitante, `storage_for` selecciona su almacenamiento y `confirm_booking_change` pide al cliente que apruebe o rechace la oferta.
+
+[Opciones de la herramienta](tools.md) · [Aprobación y almacenamiento](approval.md) · [Entornos de ejecución compatibles](../README.md#runtime-support)

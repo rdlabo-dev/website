@@ -1,6 +1,6 @@
 ---
 title: "上下文与历史记录"
-sourceRevision: 6a24f8b1deebdc50e2a934fb065bc9d7dc90f6806859c198c6fc4b11e5c31b4a
+sourceRevision: b5c3aa34f2149ff93bc6f7a5daf2bb801e7f3c4ab91603893847ff5e790ebd25
 ---
 
 客人在查看 West 门店时问：“有多少个座位？”模型需要知道门店名称，而工具需要知道已通过身份验证的客人有哪些权限。
@@ -46,7 +46,7 @@ await agent.run("How many seats?", context=context, ephemeral={"venue": "West"})
 
 界面数据与历史对话合计不得超过 16 KiB。包括指令在内的指导信息序列化后不得超过 64 KiB。添加附件前，包含工具定义在内的整个模型请求也不得超过 64 KiB。
 
-某轮引发异常时，请检查 `turn` 日志条目。如果 `finishReason` 为 `limit`，请查看可用的 `limitReason` 和 `totalTokens`。两个 SDK 都使用这些日志字段名。
+如果 [`AgentError`](recovery.md#stopped-turns) 的原因为 `limit`，请查看 `limitReason`（TypeScript）或 `limit_reason`（Python）。两个 SDK 还会在有数据时记录 `limitReason` 和 `totalTokens`。
 
 | 原因 | 检查内容 |
 | --- | --- |
@@ -70,9 +70,24 @@ agent = Agent(model, tools=tools, logger=logging.getLogger("agent"))
 
 TypeScript 将一个对象发送给 `debug`、`info`（NestJS 使用 `log`）、`warn` 或 `error`。也可以传入 Pino 或 Winston 实例。Python 发送可读消息，结构化字段位于 `record.agent_inside`。请在应用中配置级别和输出目标。例如，在独立脚本中使用 `logging.basicConfig(level=logging.DEBUG)`（适用于 Python）。使用 stdio 传输时，请勿将日志写入 stdout。
 
-- 启用 debug 即可查看 `generate`、`tool.review`、`answer.review`、`read`、`preview` 和 `execute`。条目中包含 `durationMs` 以及可用的工具名称、审核结论或 token 数量。
-- 查看 `turn` 条目，了解操作、结束原因以及可能记录的操作状态、触发限制的原因或 token 总数。已完成和待处理的轮次使用 info，其他停止情况（如 `outcome_unknown`）使用 warning，错误使用 error。引发异常的操作可能记录 `failed: true` 而没有结束原因。
-- `execute` 条目记录回调耗时。请查看 `actionStatus` 了解业务结果。已完成的轮次也可能记录被拒绝的操作。
+启用 debug 可查看单次调用。已完成和待处理的轮次使用 info，其他停止情况（如 `outcome_unknown`）使用 warning，错误使用 error。两个 SDK 都使用以下字段名。
+
+| 字段 | 类型 | 出现条件 |
+| --- | --- | --- |
+| `message` | string | TypeScript 的日志条目。Python 单独记录可读消息。 |
+| `event` | string | 始终存在。可为 `generate`、`tool.review`、`answer.review`、`read`、`preview`、`execute` 或 `turn`。 |
+| `durationMs` | number | 每个事件的耗时。 |
+| `operation` | string | 本轮操作，可为 `run`、`propose`、`approve`、`reject` 或 `restore`。 |
+| `tool` | string | 工具名称（如有）。 |
+| `verdict` | string | 审核结论（如有）。 |
+| `tokens` | number | 模型调用报告的用量。 |
+| `totalTokens` | number | 本轮用量（如已知）。 |
+| `finishReason` | string | `completed`、`pending`、`outcome_unknown` 或[停止原因](recovery.md#stopped-turns)。 |
+| `actionStatus` | string | 已保存的回执状态，可为 `completed`、`declined` 或 `not_executed`。 |
+| `limitReason` | string | [具体限制](#limits)（如已知）。 |
+| `failed` | Boolean | 调用引发异常。可能没有结束原因。 |
+
+`execute` 事件记录回调耗时。请查看回执了解业务结果。已完成的轮次也可能记录被拒绝的操作。
 
 对于 MCP 读取和变更操作轮次，将同一选项传给 `createMcpServer`、`create_mcp_server` 或 `register_tools`。直接调用有独立的诊断机制。请在 TypeScript 调用选项中传入日志记录器，或在 Python 中为名为 agent_inside.tools 的日志记录器启用 DEBUG。请使用不含个人数据的稳定工具名称。条目不包含提示词、参数、输出、异常消息、线程 ID 或操作 ID。
 

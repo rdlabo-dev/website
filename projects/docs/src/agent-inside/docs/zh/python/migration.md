@@ -1,7 +1,17 @@
 ---
 title: "迁移指南 · Python"
-sourceRevision: c714568cca93e70cdc03aabd5c8efe7327e7717ee969626e4ae7334b0b342f88
+sourceRevision: 5f8cde6ac1978223b1f6545863f80e02a29eada2c9dfd71ba444f66fc0f170d1
 ---
+
+## 从 0.5.0 升级
+
+捕获 [`AgentError`](../guides/recovery.md#stopped-turns)（来自 `agent_inside`）。轮次停止时使用 `reason` 和 `limit_reason`。更新 HTTP 和 SSE 客户端，区分 `max_steps` 和 `limit`，读取可选的 `limitReason`，并处理 `error`，取代原来的 `failed` 或空的 500 响应。现在，[JSON 响应](../guides/http.md#http-status-codes)对 `limit` 和 `max_steps` 使用 422 代替 429。请移除针对这些停止情况的自动退避。流式客户端仍会收到错误事件。
+
+在调用和自定义提供商中，用[附件字典](inputs.md#files)替换文件元组。读取方案字段前，使用 `result.status` 缩小 `Result` 联合类型的范围。移除直接构造和 `isinstance(value, Result)` 检查。为每个注册到智能体或 MCP 的工具提供非空白的文档字符串。若使用验证别名，每个输入都应有唯一的字符串。
+
+将 `approve=key` 和 `reject=key` 替换为 `action_id=key, action="approve"` 和 `action_id=key, action="reject"`。将这两个字段与限定范围的存储和上下文一起传给 `agent.run` 或变更操作函数。请重命名变更工具中名为 `action` 的业务参数。用 Pydantic 别名保留传输字段名。
+
+同时更新 [HTTP 客户端](../guides/http.md)和服务器。将 `actionId` 和 `action` 放入请求体发送。旧格式的决策请求体会返回 HTTP 400。现有方案的 ID 和到期时间保持不变。MCP 宿主回调仍返回布尔值。
 
 ## 从 0.4.0 升级
 
@@ -11,8 +21,8 @@ sourceRevision: c714568cca93e70cdc03aabd5c8efe7327e7717ee969626e4ae7334b0b342f88
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, context=context, storage=storage)` |
 | `agent.thread(id=id).run(question)` | `agent.run(question, thread_id=id, context=context, storage=storage)` |
-| `thread.resume(action_id=key, approved=True)` | `agent.run(approve=key, context=context, storage=storage)` |
-| `thread.resume(action_id=key, approved=False)` | `agent.run(reject=key, context=context, storage=storage)` |
+| `thread.resume(action_id=key, approved=True)` | `agent.run(action_id=key, action="approve", context=context, storage=storage)` |
+| `thread.resume(action_id=key, approved=False)` | `agent.run(action_id=key, action="reject", context=context, storage=storage)` |
 | `thread.restore()` | `agent.restore(id, context=context, storage=storage)` |
 
 每次调用都用 await 等待结果。使用 `token_budget` 和 `approval_timeout_ms` 设置单次调用的限制。
@@ -21,13 +31,13 @@ sourceRevision: c714568cca93e70cdc03aabd5c8efe7327e7717ee969626e4ae7334b0b342f88
 
 检查[存储和下游系统的 ID 限制](../guides/approval.md#upgrading-existing-integrations)。新操作 ID 为不透明字符串，目前长度为 76 个字符。
 
-对于 [HTTP](../guides/http.md)，将原先的三字段决策替换为单个 `approve` 或 `reject` 字段，值为新操作 ID。读取 `status` 和 `output`，并处理 SSE 的 `error` 事件。在轮次日志过滤器中将 `resume` 替换为 `approve` 和 `reject`。
+对于 [HTTP](../guides/http.md)，将三字段决策替换为 `actionId` 和 `action`。读取 `status` 和 `output`，并处理 SSE 的 `error` 事件。在轮次日志过滤器中将 `resume` 替换为 `approve` 和 `reject`。
 
 ## 处理结果和故障
 
 将 `finish_reason` 和 `action_status` 替换为 [`result.status`](agent.md#async-run)。答复的状态是 `completed`，写入完成为 `executed`，方案被拒绝为 `rejected`。从 `output` 中读取文本、带类型的答复和公开确认信息。恢复当前没有方案或回执的有效线程时，返回 `None`。
 
-使用 `try/except` 处理故障。将 `limit_reason` 和 `total_tokens` 等诊断信息移到[轮次日志](../guides/context.md#observing-calls)。继续将 `outcome_unknown` 作为结果处理。重试结果不确定的写入前，请检查原服务。
+在[轮次日志](../guides/context.md#observing-calls)中查看 token 数量。将 `outcome_unknown` 作为结果处理，重试写入前请检查原服务。
 
 ## 直接调用变更操作
 

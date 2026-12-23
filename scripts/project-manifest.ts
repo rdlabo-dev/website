@@ -332,13 +332,18 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
     releaseNotesUrl: 'https://github.com/rdlabo-dev/agent-inside/releases',
     sourceLinkAliases: {
+      'README.md#runtime-support': '/docs/getting-started#runtime-support',
+      'reference/@agent-inside.core.md#toolservices':
+        '/projects/agent-inside/reference/current/typescript/core#toolservices',
+      'reference/python.md#attachment':
+        '/projects/agent-inside/reference/current/python#attachment',
       'README.md#models-and-structured-output': '/docs/typescript-models',
-      'docs/typescript/README.md': '/docs/typescript',
-      'docs/python/README.md': '/docs/python',
+      'docs/typescript/README.md': '/docs/typescript-quickstart',
+      'docs/python/README.md': '/docs/python-quickstart',
       'docs/guides/approval.md': '/docs/approval',
-      LICENSE: 'https://github.com/rdlabo-dev/agent-inside/blob/v0.5.0/LICENSE',
+      LICENSE: 'https://github.com/rdlabo-dev/agent-inside/blob/v0.6.0/LICENSE',
       'examples/typescript/serverless-nestjs/':
-        'https://github.com/rdlabo-dev/agent-inside/tree/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/',
+        'https://github.com/rdlabo-dev/agent-inside/tree/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/examples/typescript/serverless-nestjs/',
       'reference/typescript.md': '/projects/agent-inside/reference/current/typescript',
       'reference/python.md': '/projects/agent-inside/reference/current/python',
       'reference/@agent-inside.core.md#tool':
@@ -353,10 +358,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'reference/python.md#tool': '/projects/agent-inside/reference/current/python#tool',
       '../playground': 'https://docs.rdlabo.dev/projects/agent-inside/playground/',
       '../test':
-        'https://github.com/rdlabo-dev/agent-inside/tree/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test',
+        'https://github.com/rdlabo-dev/agent-inside/tree/2bf567306d8dd74b6f4d850229d6c79f30de3c6a/test',
     },
-    englishDocsRef: '70b4ffc33da68b6136b4b2dc5984df959eb11ec0',
-    entryGuideSlugs: ['motivation', 'context', 'typescript'],
+    englishDocsRef: '2bf567306d8dd74b6f4d850229d6c79f30de3c6a',
+    entryGuideSlugs: ['motivation', 'context', 'typescript-quickstart'],
     category: 'developer-tools',
     icon: 'server',
     adapter: 'markdown',
@@ -415,7 +420,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         { updatedAt: agentInsideUpdatedAt },
       ),
       page('Standards', '標準規格', 'standards', 'concepts/standards.md', 'Concepts', '基本概念', {
-        updatedAt: agentInsidePreviousUpdate,
+        updatedAt: agentInsideUpdatedAt,
       }),
       page(
         'Benchmarks',
@@ -453,17 +458,27 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'guides/authorization.md',
         'Guides',
         'ガイド',
-        { updatedAt: agentInsidePreviousUpdate },
+        { updatedAt: agentInsideUpdatedAt },
+      ),
+      page(
+        'TypeScript Quick Start',
+        'TypeScript クイックスタート',
+        'typescript-quickstart',
+        'typescript/README.md',
+        'TypeScript',
+        'TypeScript',
+        { updatedAt: agentInsideUpdatedAt },
       ),
       page(
         'TypeScript Tool',
         'TypeScript Tool',
         'typescript',
-        'typescript/README.md',
+        'typescript/tools.md',
         'TypeScript',
         'TypeScript',
         {
           updatedAt: agentInsideUpdatedAt,
+          headingAliases: { read: 'direct-calls' },
         },
       ),
       page(
@@ -514,8 +529,18 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'TypeScript',
         { updatedAt: agentInsideUpdatedAt },
       ),
-      page('Python Tool', 'Python Tool', 'python', 'python/README.md', 'Python', 'Python', {
+      page(
+        'Python Quick Start',
+        'Python クイックスタート',
+        'python-quickstart',
+        'python/README.md',
+        'Python',
+        'Python',
+        { updatedAt: agentInsideUpdatedAt },
+      ),
+      page('Python Tool', 'Python Tool', 'python', 'python/tools.md', 'Python', 'Python', {
         updatedAt: agentInsideUpdatedAt,
+        headingAliases: { read: 'direct-calls' },
       }),
       page('Python Agent', 'Python Agent', 'python-agent', 'python/agent.md', 'Python', 'Python', {
         updatedAt: agentInsideUpdatedAt,

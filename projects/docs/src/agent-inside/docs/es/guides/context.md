@@ -1,6 +1,6 @@
 ---
 title: "Contexto e historial"
-sourceRevision: 6a24f8b1deebdc50e2a934fb065bc9d7dc90f6806859c198c6fc4b11e5c31b4a
+sourceRevision: b5c3aa34f2149ff93bc6f7a5daf2bb801e7f3c4ab91603893847ff5e790ebd25
 ---
 
 Un cliente pregunta «¿Cuántas plazas?» mientras consulta el restaurante West. El modelo necesita el nombre del restaurante. Tu herramienta necesita los permisos del cliente autenticado.
@@ -46,7 +46,7 @@ Cada turno permite cinco generaciones. Tras leer cuatro páginas queda una gener
 
 Los datos de pantalla y la conversación previa tienen un límite conjunto de 16 KiB. Las indicaciones serializadas, incluidas las instrucciones, se limitan a 64 KiB. La solicitud completa al modelo, incluidas las definiciones de herramientas, tampoco puede superar los 64 KiB antes de añadir adjuntos.
 
-Si un turno genera una excepción, consulta la entrada `turn` del registro. Si `finishReason` es `limit`, revisa `limitReason` y `totalTokens` cuando estén disponibles. Ambos SDK usan estos nombres de campo en los registros.
+Ante un [`AgentError`](recovery.md#stopped-turns) con motivo `limit`, comprueba `limitReason` en TypeScript o `limit_reason` en Python. Ambos SDK también registran `limitReason` y `totalTokens` cuando están disponibles.
 
 | Motivo | Qué comprobar |
 | --- | --- |
@@ -70,9 +70,24 @@ agent = Agent(model, tools=tools, logger=logging.getLogger("agent"))
 
 TypeScript envía un objeto a `debug`, `info` (o `log` con NestJS), `warn` o `error`. También puedes pasar una instancia de Pino o Winston. Python envía un mensaje legible con campos estructurados en `record.agent_inside`. Configura los niveles y destinos en tu aplicación. Por ejemplo, usa `logging.basicConfig(level=logging.DEBUG)` en un script de Python independiente. Si usas transporte stdio, evita enviar registros a stdout.
 
-- Activa debug para ver `generate`, `tool.review`, `answer.review`, `read`, `preview` y `execute`. Las entradas incluyen `durationMs` y, cuando están disponibles, el nombre de la herramienta, el veredicto o el recuento de tokens.
-- Consulta la entrada `turn` para ver la operación, el motivo de finalización y, si constan, el estado de la acción, el motivo del límite o el total de tokens. Los turnos completados y pendientes usan info. Otras interrupciones como `outcome_unknown` usan warning. Los errores usan error. Una operación que genera una excepción puede incluir `failed: true` sin motivo de finalización.
-- Una entrada `execute` mide la duración de la función de retorno. Comprueba `actionStatus` para conocer el resultado de negocio. Un turno completado puede registrar una acción rechazada.
+Activa debug para ver llamadas individuales. Los turnos completados y pendientes usan info. Otras interrupciones como `outcome_unknown` usan warning. Los errores usan error. Ambos SDK usan los siguientes nombres de campo.
+
+| Campo | Tipo | Cuándo aparece |
+| --- | --- | --- |
+| `message` | string | Entrada de TypeScript. Python registra el mensaje legible por separado. |
+| `event` | string | Siempre. Puede ser `generate`, `tool.review`, `answer.review`, `read`, `preview`, `execute` o `turn`. |
+| `durationMs` | number | Tiempo transcurrido en cada evento. |
+| `operation` | string | Operación del turno. Puede ser `run`, `propose`, `approve`, `reject` o `restore`. |
+| `tool` | string | Nombre de la herramienta, si está disponible. |
+| `verdict` | string | Decisión de la revisión, si está disponible. |
+| `tokens` | number | Consumo declarado para una llamada al modelo. |
+| `totalTokens` | number | Consumo del turno, si se conoce. |
+| `finishReason` | string | `completed`, `pending`, `outcome_unknown` o un [motivo de interrupción](recovery.md#stopped-turns). |
+| `actionStatus` | string | Estado del comprobante guardado. Puede ser `completed`, `declined` o `not_executed`. |
+| `limitReason` | string | [Límite concreto](#limits), si se conoce. |
+| `failed` | Boolean | Una llamada generó una excepción. Puede faltar el motivo de finalización. |
+
+Un evento `execute` mide la duración de la función de retorno. Consulta el comprobante para conocer el resultado de negocio. Un turno completado puede registrar una acción rechazada.
 
 Pasa la misma opción a `createMcpServer`, `create_mcp_server` o `register_tools` para las lecturas y los turnos de acción de MCP. Las llamadas directas tienen diagnósticos propios. Pasa un registrador en las opciones de llamada de TypeScript o activa DEBUG en el registrador de Python llamado agent_inside.tools. Usa nombres de herramienta estables sin datos personales. Las entradas omiten instrucciones del modelo, argumentos, salidas, mensajes de excepción e identificadores de hilos y acciones.
 

@@ -2,7 +2,7 @@
 export const PROJECT_LOADERS = {
   "agent-inside": {
     en: () => import('./projects/agent-inside.en.generated').then((module) => module.PROJECT),
-    ja: () => import('./projects/agent-inside.ja.generated').then((module) => module.PROJECT),
+    ja: () => Promise.all([import('./projects/agent-inside.ja.generated'), import('./projects/agent-inside.ja.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
     fr: () => import('./projects/agent-inside.fr.generated').then((module) => module.PROJECT),
     de: () => import('./projects/agent-inside.de.generated').then((module) => module.PROJECT),
     es: () => import('./projects/agent-inside.es.generated').then((module) => module.PROJECT),

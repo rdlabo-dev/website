@@ -643,6 +643,7 @@ async function generateProject(
     ? new Map([...apiAnchors].map(([name, fragment]) => [name, `/docs/api#${fragment}`]))
     : new Map<string, string>();
 
+  let agentInsideIndexGuides = '';
   for (const {
     page,
     body,
@@ -682,32 +683,49 @@ async function generateProject(
     );
     // The Playground is a standalone app with no locale-prefixed routes.
     if (project.id === 'agent-inside') {
+      if (file === 'README.md') {
+        // The upstream index also contains two sections that readers need in the introduction.
+        const sections = preparedDocgen.markdown.split(/(?=^## )/m);
+        const goals = sections.find((section) =>
+          section.includes('](/docs/typescript-quickstart)'),
+        );
+        const runtime = sections.find((section) => section.includes('CPython'));
+        if (!goals || !runtime)
+          throw new Error(context + ': missing SDK comparison or runtime support');
+        agentInsideIndexGuides = [goals, runtime]
+          .map((section) => section.split('<a id=')[0].trim())
+          .join('\n\n');
+      }
       if (file === 'introduction.md') {
         // Put both runnable quickstarts before the comparison and integration snippets.
         const quickstarts: string[] = [];
         preparedDocgen.markdown = preparedDocgen.markdown.replace(
-          /^\[[^\n]+?\]\(\/docs\/(?:typescript|python)\)$/gm,
+          /^\[[^\n]+?\]\(\/docs\/(?:typescript|python)-quickstart\)$/gm,
           (link) => {
             quickstarts.push(link);
             return '';
           },
         );
         if (quickstarts.length !== 2) throw new Error(context + ': missing SDK quickstarts');
-        preparedDocgen.markdown = preparedDocgen.markdown
-          .replace(
-            '](https://docs.rdlabo.dev/projects/agent-inside/playground/)',
-            (link) => link + ' · ' + quickstarts.join(' · '),
-          )
-          .replace(
-            '](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval)',
-            `](${playgroundUrl(locale, page.slug)}&demo=restaurant&scenario=reapproval)`,
-          )
-          .trimEnd();
+        preparedDocgen.markdown =
+          preparedDocgen.markdown
+            .replace(
+              '](https://docs.rdlabo.dev/projects/agent-inside/playground/)',
+              (link) => link + ' · ' + quickstarts.join(' · '),
+            )
+            .trimEnd() +
+          '\n\n' +
+          agentInsideIndexGuides;
       }
-      preparedDocgen.markdown = preparedDocgen.markdown.replaceAll(
-        '](https://docs.rdlabo.dev/projects/agent-inside/playground/)',
-        `](${playgroundUrl(locale, page.slug)})`,
-      );
+      preparedDocgen.markdown = preparedDocgen.markdown
+        .replaceAll(
+          '](https://docs.rdlabo.dev/projects/agent-inside/playground/)',
+          `](${playgroundUrl(locale, page.slug)})`,
+        )
+        .replace(
+          /\]\(https:\/\/docs\.rdlabo\.dev\/projects\/agent-inside\/playground\/\?demo=restaurant&scenario=reapproval(?:&sdk=py)?\)/g,
+          `](${playgroundUrl(locale, page.slug)}&demo=restaurant&scenario=reapproval)`,
+        );
     }
     let html = rewriteInternalLinks(
       await markdownToHtml(preparedDocgen.markdown),
@@ -719,11 +737,19 @@ async function generateProject(
     // Examples and API references are links, not additional guide pages.
     if (project.id === 'agent-inside' && file === 'README.md') {
       const prefix = docsLocalePrefix(locale) + '/projects/agent-inside/docs/';
-      const linkedSlugs = Array.from(htmlDocument.querySelectorAll('li a[href]'), (a) =>
-        a.getAttribute('href')!,
-      )
-        .filter((href) => href.startsWith(prefix) && !href.includes('#'))
-        .map((href) => href.slice(prefix.length));
+      const guideSlugs = (selector: string) =>
+        Array.from(htmlDocument.querySelectorAll(selector), (a) => a.getAttribute('href')!)
+          .filter((href) => href.startsWith(prefix) && !href.includes('#'))
+          .map((href) => href.slice(prefix.length));
+      // The SDK guides are now columns in the goal table, between shared guides and migration.
+      const shared = guideSlugs('li a[href]');
+      const migration = shared.filter((slug) => slug.endsWith('-migration'));
+      const linkedSlugs = [
+        ...shared.filter((slug) => !slug.endsWith('-migration')),
+        ...guideSlugs('td:nth-child(3) a[href]'),
+        ...guideSlugs('td:nth-child(4) a[href]'),
+        ...migration,
+      ];
       if (
         linkedSlugs.join('/') !==
         project.pages

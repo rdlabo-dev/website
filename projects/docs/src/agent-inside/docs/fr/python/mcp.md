@@ -1,6 +1,6 @@
 ---
 title: "Serveur MCP · Python"
-sourceRevision: 0f1f4b6553ce941b23c4f982cb2e82a69945294604e9d17d64b074bb1551df03
+sourceRevision: c67c855c7880966cccd7943549e6b66df447d2fd0205f06b3ff248cc661792bc
 ---
 
 Lancez un serveur local proposant une recherche publique. Le client MCP exécute sa propre boucle, vous n’avez donc besoin ni de modèle ni de clé d’API.
@@ -11,7 +11,23 @@ python -m pip install "agent-inside[mcp]" uvicorn
 
 ## create_mcp_server
 
-Enregistrez ce code dans `restaurant.py` (Python 3.12 ou ultérieur). MCP exige un réglage explicite de `enabled`.
+| Propriété | Type | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- |
+| `name` | string | Oui | — | Nom du serveur. |
+| `version` | string | Oui | — | Version du serveur. |
+| `tools` | Séquence d’outils | Oui | — | Définir `enabled` sur chaque outil. |
+| `logger` | [Enregistreur](../guides/context.md#observing-calls) | Non | Aucune | Consigner les appels et les tours. |
+| `storage` | Fonction | Actions | Aucune | Associer le contexte actuel au [stockage des fils](approval.md#thread-storage). |
+| `preview` | Booléen | Non | `True` | Règle d’approbation de l’hôte. |
+| `approve` | Fonction | Actions avec aperçu | Aucune | Recevoir `offer` et `context` comme arguments nommés. Renvoyer un booléen directement ou de façon asynchrone. Omettre pour les écritures immédiates. |
+| `allowed_hosts` | Liste de chaînes | Sans OAuth | Hôte et port de la ressource OAuth | Autoriser les en-têtes Host de confiance. |
+| `context` | Fonction | Pour les outils privés | Aucune | Déduire le contexte de l’appelant de la requête, éventuellement de façon asynchrone. |
+| `auth` | AuthSettings | Avec vérificateur de jeton | Aucune | [Paramètres OAuth](../guides/authorization.md#python). |
+| `token_verifier` | TokenVerifier | Avec auth | Aucune | Vérifier le jeton d’accès. |
+
+La fabrique renvoie une application ASGI. Pour réutiliser un hôte actif, [enregistrez les outils sur son serveur](#add-tools-to-an-existing-server).
+
+Enregistrez ce code dans `restaurant.py`. MCP exige un réglage explicite de `enabled`.
 
 ```python
 from agent_inside import tool
@@ -78,7 +94,7 @@ Si l’accès est refusé, l’appel direct échoue et l’outil est masqué dan
 
 ## Ajouter des outils à un serveur existant
 
-Enregistrez les outils avant de connecter le transport. L’hôte gère l’authentification, les limites de débit, la vérification des origines, les ressources et les prompts.
+Passez le `server` existant à `register_tools`, puis les options nommées `tools`, `context`, `storage`, `preview`, `approve` et `logger` du [tableau de la fabrique](#create_mcp_server). La fonction renvoie le même serveur. Enregistrez les outils avant de connecter le transport. L’hôte gère l’authentification, les limites de débit, le contrôle de l’origine, les ressources et les prompts.
 
 ```python
 from agent_inside.mcp import register_tools
@@ -92,22 +108,28 @@ Pour les paramètres `x-mcp-header`, laissez `Server.get_tool_input_schema` non 
 
 ## Approuver une modification dans l’hôte
 
-Pour MCP et la récupération, utilisez les mêmes [outils de réservation](approval.md#define-an-action), le même stockage délimité et la même version. L’interface de confirmation doit enregistrer l’identifiant de l’outil, la version, l’identifiant du fil et l’identifiant d’action affiché avant d’attendre l’utilisateur authentifié. `storage_for(context)` est l’adaptateur applicatif limité au propriétaire authentifié et à la ressource.
+Importez l’[action définie](approval.md#define-an-action) et les adaptateurs de votre projet. La fabrique de stockage limite chaque requête au client authentifié et à sa réservation. Avant d’interroger le client, l’interface de confirmation conserve l’identifiant d’outil, la version, l’identifiant du fil et l’identifiant d’action affiché. Elle ne renvoie un booléen qu’après une décision explicite.
 
 ```python
-async def approve(*, offer, context):
-    return await confirm_in_app(context, offer.thread_id, offer.action_id, offer)
+from agent_inside.mcp import create_mcp_server
+from booking import update_booking
+from mcp_ui import confirm_booking_change
+from database import storage_for
+from auth import authenticated_guest
 
-options = dict(tools=booking_tools, version="booking-v1")
+version = "booking-v1"
 app = create_mcp_server(
     "venue",
-    **options,
+    tools=[update_booking],
+    version=version,
     storage=storage_for,
-    approve=approve,
+    approve=confirm_booking_change,
     context=authenticated_guest,
     allowed_hosts=["example.org"],
 )
 ```
+
+Votre fonction `authenticated_guest(request)` fournit le service de réservation du client. Le SDK appelle le rappel d’interface avec les arguments nommés `offer` et `context`.
 
 Si toutes les modifications exposées par un serveur peuvent s’exécuter immédiatement, définissez `preview=False` à l’enregistrement et omettez `approve`. Conservez la fabrique de stockage délimitée pour suivre les écritures. Les clients ne peuvent pas définir cette option par les arguments de l’outil.
 
@@ -118,13 +140,13 @@ avec son nouvel identifiant d’action. Ne répétez pas `tools/call`.
 
 ### Récupérer une réponse perdue
 
-Limitez le stockage du serveur MCP au propriétaire authentifié et à la ressource. Gardez le même périmètre pour la récupération. Après une déconnexion, ne répétez pas `tools/call`. Rouvrez le fil enregistré avec la même configuration et le contexte actualisé du propriétaire.
+Utilisez l’action et la fabrique de stockage [importées ci-dessus](#approve-a-change-in-the-host). Limitez le stockage du serveur MCP au propriétaire authentifié et à la ressource. Gardez ce périmètre pour la récupération. Après une déconnexion, ne répétez pas `tools/call`. Rouvrez le fil enregistré avec la même configuration et le contexte actualisé du propriétaire.
 
 ```python
-access = dict(context=context, storage=storage_for(context), version=options["version"])
-result = await update.restore(thread_id, **access)
+access = dict(context=context, storage=storage_for(context), version=version)
+result = await update_booking.restore(thread_id, **access)
 ```
 
-Si l’offre est en attente, réaffichez-la. Après approbation explicite, utilisez `await update(approve=result.action_id, **access)`. En cas de doute sur le résultat, [vérifiez l’opération initiale](../guides/recovery.md#restore-the-operation).
+Si l’offre est en attente, réaffichez-la. Après approbation explicite, utilisez `await update_booking(action_id=result.action_id, action="approve", **access)`. En cas de doute sur le résultat, [vérifiez l’opération initiale](../guides/recovery.md#restore-the-operation).
 
 [Référence Python](../reference/python.md#create_mcp_server) · [Tests d’enregistrement](../../test/mcp_read.py)

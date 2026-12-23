@@ -1,6 +1,6 @@
 ---
 title: "Agent · Python"
-sourceRevision: 93bdf91b27ccb26de1c9a982ee2ce567be98533655d0ed3e4e749a208cd89459
+sourceRevision: 8b3241ffdd1375c2d44557e6702cf7989efd95f4ed4400b31d3792ceb6519778
 ---
 
 Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Modell die Gästezahl der Frage und `tables` liefert die verfügbaren Zeiten.
@@ -37,18 +37,48 @@ async def main():
 asyncio.run(main())
 ```
 
-Speichern Sie den Code als `chat.py` und führen Sie `python chat.py` mit Python 3.12+ aus. Die Antwort sollte 19:00 und 20:00 enthalten.
+Die Antwort sollte 19:00 und 20:00 enthalten.
 
-| Option | Wann verwenden? |
-| --- | --- |
-| `model` | Für den Chat erforderlich. Formulare rufen die Aktion direkt auf. |
-| `tools` | Liste dekorierter Funktionen. Nur die benötigten Vorgänge dieses Agenten übergeben. |
-| `reviewer` | Standardmäßig prüft das Chatmodell die Aufrufe. [Anderes Modell wählen](models.md#choose-a-separate-reviewer). |
-| `version` | Gespeicherten Vertrag kennzeichnen. Für Aktionen erforderlich. |
+| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
+| --- | --- | --- | --- | --- |
+| `model` | [Chatmodell](models.md) | Ja | — | Antwort erzeugen oder Aufrufe vorschlagen. |
+| `tools` | Sequenz dekorierter Funktionen | Nein | Leer | Nur benötigte Vorgänge registrieren. |
+| `reviewer` | [Prüfer](models.md#choose-a-separate-reviewer) | Nein | Chatmodell | Vorgeschlagene Aufrufe prüfen. |
+| `version` | string | Bei Aktionen | Keine | Gespeicherten Vertrag identifizieren. |
+| `logger` | [Logger](../guides/context.md#observing-calls) | Nein | Keine | Diagnosen protokollieren. |
 
 <a id="async-run"></a>
 
 ## async agent.run()
+
+Übergeben Sie eine Frage und die Optionen als Schlüsselwortargumente. [Kontext und Verlauf](../guides/context.md) zeigt, was das Modell sieht.
+
+| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
+| --- | --- | --- | --- | --- |
+| `question` | string | Runde mit Frage | — | Nutzernachricht. |
+| `context` | Von der App festgelegt | Bei Bedarf der Tools | Keine | Aktuelle Rechte und Dienste übergeben. |
+| `storage` | [Thread-Speicher](approval.md#thread-storage) | Aktionen oder gespeicherte Threads | Keine | Runden für den aktuellen Aufrufer speichern. |
+| `thread_id` | UUID als Zeichenkette | Folgefrage | Neuer Thread mit Speicher | Gespeichertes Gespräch fortsetzen. |
+| `prior` | Zeichenkettenpaare | Nein | Leer | Fragen und Antworten für die erste Runde vorgeben. |
+| `instructions` | string | Nein | Keine | Vertrauenswürdige App-Vorgaben für diese Runde. |
+| `ephemeral` | JSON-Objekt | Nein | Keine | Für das Modell sichtbare Fakten dieser Runde. |
+| `files` | [Anhänge](inputs.md#files) | Nein | Leer | Dateien der Reihe nach senden. |
+| `output` | Python-Typ | Nein | Text | Eine [typisierte Antwort](inputs.md#output) anfordern. |
+| `on_progress` | Callback | Nein | Keine | `generate`, `review` oder `read` empfangen. |
+| `token_budget` | Ganzzahl | Nein | Kein eigenes Budget | Tokens für Generierung und Prüfung begrenzen. |
+| `preview` | Boolescher Wert | Nein | `True` | Menschliche Freigabe verlangen. Nur der Host darf dies ändern. |
+| `approval_timeout_ms` | Ganzzahl | Nein | 900000 | Positive Gültigkeitsdauer pro Angebot in Millisekunden. |
+
+### Entscheidungen
+
+Lassen Sie die Frage weg. Übergeben Sie nur diese Felder, denselben eingeschränkten `storage` und aktuellen `context`. Siehe [Freigabe und Wiederherstellung](#approval-and-recovery).
+
+| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
+| --- | --- | --- | --- | --- |
+| `action_id` | string | Ja | — | ID des angezeigten Angebots verwenden. |
+| `action` | string | Ja | — | Nach der Auswahl `approve` oder `reject` senden. |
+
+### Ergebnis
 
 Bestimmen Sie anhand von `result.status` den nächsten Schritt der App.
 
@@ -61,7 +91,19 @@ Bestimmen Sie anhand von `result.status` den nächsten Schritt der App.
 | `not_executed` | Der Dienst bestätigt, dass nichts geschrieben wurde. Aktualisieren Sie die Daten vor einem Änderungsvorschlag. |
 | `outcome_unknown` | [Prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt), bevor Sie es erneut versuchen. |
 
-Sichern Sie fehleranfällige Aufrufe mit `try/except` ab. Ein Thread-Konflikt, ein erschöpftes Budget, das Erreichen des Schrittlimits oder eine ungültige Endantwort löst einen regulären `RuntimeError` aus. Details stehen im [Durchgangsprotokoll](../guides/context.md#observing-calls). Anwendungsausnahmen werden weitergereicht. Stellen Sie nach Antwortverlust vor einem weiteren Schreibversuch den Thread wieder her.
+| Eigenschaft | Typ | Wann verfügbar |
+| --- | --- | --- |
+| `status` | string | Immer. Siehe die sechs Statuswerte oben. |
+| `thread_id` | string | Wenn eine Thread-ID zum Speichern zurückgegeben wird. |
+| `output` | Text oder typisierte Antwort | `completed` liefert die Antwort. `executed`, `rejected` und `not_executed` liefern den Belegtext. |
+| `action_id` | string | Offenes Angebot oder Beleg. |
+| `tool_id` | string | Nur bei offenem Angebot. Kennzeichnet die Aktionsdefinition. |
+| `summary` | string | Nur bei offenem Angebot. |
+| `changes` | Objekt | Nur bei offenem Angebot. |
+| `warnings` | Liste von Zeichenketten | Optional bei offenem Angebot. |
+| `expires_at` | Ganzzahl | Nur bei offenem Angebot. Unix-Zeit in Millisekunden. |
+
+Fangen Sie `AgentError` aus `agent_inside` ab und prüfen Sie `reason` und `limit_reason`. Anwendungsausnahmen werden separat weitergereicht. [Wählen Sie einen Wiederherstellungsschritt](../guides/recovery.md#stopped-turns), bevor Sie einen Schreibvorgang wiederholen.
 
 <a id="thread"></a>
 
@@ -80,16 +122,19 @@ Lassen Sie `storage` bei einer einzelnen Leserunde weg. Verwaltet die App bereit
 
 ## Freigabe und Wiederherstellung
 
-Übergeben Sie für [Aktionen](approval.md#define-an-action) bei jeder Anfrage autorisierten Kontext und Speicher. Zeigen Sie die vollständige Vorschau und senden Sie dann die ausdrückliche Entscheidung mit der angezeigten ID. Lesen Sie bei Antwortverlust den letzten gespeicherten Zustand mit `agent.restore`.
+Verwenden Sie den [mit Ihrer Buchungsaktion konfigurierten Agenten](approval.md#request-approval-from-chat). Die App liefert den `context` des authentifizierten Gastes und den eingeschränkten `storage`.
 
 ```python
-result = await agent.run(message, context=context, storage=storage)
-if result.status == "pending":
-    approved = await confirm_in_app(result)
-    return await agent.run(**{"approve" if approved else "reject": result.action_id}, context=context, storage=storage)
+initial = await agent.run("Change my booking to four.", context=context, storage=storage)
 ```
 
+Steht `initial.status` auf `pending`, benötigt die App eine Entscheidung. Zeigen Sie Ziel, Änderungen, Warnungen und Ablaufzeit an und speichern Sie Thread- und Aktions-ID zur Wiederherstellung. Warten Sie, bis der Gast **Genehmigen** oder **Ablehnen** wählt. Beim Schließen des Dialogs bleibt das Angebot offen.
+
+[Senden Sie nach der Auswahl die Entscheidung](approval.md#confirm-or-decline) mit erneuertem Zugriff auf dieselbe Buchung. Verwenden Sie `agent.run(action_id=action_id, action=action, context=context, storage=storage)`. Bei geänderten Bedingungen zeigen Sie das neue Angebot und warten auf eine neue Entscheidung. Nur `executed` bestätigt den Schreibvorgang.
+
 Verwenden Sie `agent.run(question, thread_id=thread_id, context=context, storage=storage)` für Folgefragen und `await agent.restore(thread_id, context=context, storage=storage)` zur Wiederherstellung.
+
+Die Wiederherstellung benötigt nur Thread-ID, `context` und `storage`. Sie liefert das aktuelle Angebot, den Beleg, ein unbekanntes Ergebnis oder bei fehlendem Vorgang `None`.
 
 Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt).
 
@@ -97,6 +142,16 @@ Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../guides/recove
 
 ## async agent.handle()
 
-`await agent.handle(scope, receive, send, context=context, storage=storage)` verarbeitet eine ASGI-Anfrage. Verwenden Sie einen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung. Entscheidungen und Wiederherstellung erfolgen ohne Modellaufrufe.
+Verwenden Sie einen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung. Entscheidungen und Wiederherstellung erfolgen ohne Modellaufrufe.
+
+`await agent.handle(scope, receive, send, context=context, storage=storage)` sendet die Antwort und gibt `None` zurück.
+
+| Erforderliches ASGI-Argument | Typ | Zweck |
+| --- | --- | --- |
+| `scope` | Dictionary | Metadaten der HTTP-Anfrage. |
+| `receive` | Asynchrones Aufrufobjekt | Anfrageereignisse lesen. |
+| `send` | Asynchrones Aufrufobjekt | Antwortereignisse senden. |
+
+Die Hostoptionen sind `context`, `storage`, `instructions`, `ephemeral`, `token_budget`, `preview` und `approval_timeout_ms` mit [denselben Standardwerten wie bei einer Frage](#async-run).
 
 [Python-Referenz](../reference/python.md#agent) · [Kontext und Verlauf](../guides/context.md) · [Dateien und typisierte Antworten](inputs.md)

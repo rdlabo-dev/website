@@ -1,6 +1,6 @@
 ---
 title: "模型 · TypeScript"
-sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
+sourceRevision: 3c2836fa9699280c6b26b77ba8575695c60f7a8ac357d7fe1b3ee53144be6566
 ---
 
 要使用工具，请选择支持函数调用的模型。默认由同一模型审核提议的调用。
@@ -75,3 +75,15 @@ TypeScript 支持可处理选择题且能提供原始决策响应的 AI SDK v4 �
 如果已有 Workers AI 绑定并已配置网关，请安装 `@ai-sdk/openai` 以使用 Responses 适配器。从 `@agent-inside/core/cloudflare` 导入 `workersProvider`，并将 `workersProvider(env.AI, gatewayId, 'gpt-4.1')` 作为 `model` 传入。这会将 OpenAI 生成与 Workers Jev 审核结合起来。显式指定 `reviewer` 可以覆盖这一选择。
 
 仅支持文本的选择题判定服务无法审核附件。如果有可见工具，SDK 会在生成前拒绝文件输入。请选择支持相应格式的审核模型，或在不使用工具的情况下提问。对于自定义连接，请实现 AI SDK 的 `doGenerate` 方法。
+
+### 自定义决策提供商
+
+`DecisionProvider` 接收一个输入对象和一个可选的 `AbortSignal`。请返回包含决策的 Promise。
+
+| 字段 | 类型 | 方向 | 含义 |
+| --- | --- | --- | --- |
+| `instructions` | string | 输入 | 审核指令。 |
+| `messages` | LanguageModelV4Prompt | 输入 | 待审核的对话。 |
+| `criteria` | 字符串记录 | 输入 | 允许的选项及其判断标准。 |
+| `choice` | string 或 `null` | 输出 | 选中的键或不确定的结果。 |
+| `tokens` | number | 可选输出 | 本次审核的总用量。 |

@@ -1,6 +1,6 @@
 ---
 title: "コンテキストと履歴"
-sourceRevision: 6a24f8b1deebdc50e2a934fb065bc9d7dc90f6806859c198c6fc4b11e5c31b4a
+sourceRevision: b5c3aa34f2149ff93bc6f7a5daf2bb801e7f3c4ab91603893847ff5e790ebd25
 ---
 
 利用者が West 店の画面を見ながら「何席ありますか？」と質問します。モデルには店舗名が必要です。ツールには認証済みの利用者の権限が必要です。
@@ -46,7 +46,7 @@ await agent.run("How many seats?", context=context, ephemeral={"venue": "West"})
 
 画面データと過去の会話は合わせて 16 KiB 以内に収めます。指示を含むガイダンスはシリアライズ後に 64 KiB が上限です。ツール定義を含むモデルリクエスト全体も、ファイル添付前の時点で 64 KiB 以内に収める必要があります。
 
-ターンで例外が発生したら、ログの `turn` を確認します。`finishReason` が `limit` なら、記録されている場合は `limitReason` と `totalTokens` を確認します。両 SDK ともログにはこのフィールド名を使います。
+[`AgentError`](recovery.md#stopped-turns) の理由が `limit` なら、TypeScript では `limitReason`、Python では `limit_reason` を確認します。両 SDK とも、取得できた場合には `limitReason` と `totalTokens` をログにも記録します。
 
 | 理由 | 確認事項 |
 | --- | --- |
@@ -70,9 +70,24 @@ agent = Agent(model, tools=tools, logger=logging.getLogger("agent"))
 
 TypeScript では `debug`、`info`（NestJS では `log` も可）、`warn`、`error` のいずれかにオブジェクトを 1 つ渡します。Pino や Winston のインスタンスも使えます。Python では読みやすいメッセージを送り、構造化フィールドを `record.agent_inside` に格納します。ログレベルと出力先はアプリで設定します。たとえば単独で動く Python スクリプトでは `logging.basicConfig(level=logging.DEBUG)` を使います。stdio トランスポートを使う場合、ログは標準出力に書き込まないでください。
 
-- debug を有効にすると `generate`、`tool.review`、`answer.review`、`read`、`preview`、`execute` を確認できます。各項目には `durationMs` が含まれ、取得できる場合はツール名、判定、トークン数も含まれます。
-- `turn` には操作と終了理由のほか、該当する場合にアクションの状態、制限の理由、合計トークン数が記録されます。完了と承認待ちは info、`outcome_unknown` などその他の停止は warning、エラーは error です。例外が発生した操作では、終了理由がなく `failed: true` だけが記録される場合があります。
-- `execute` はコールバックの所要時間を記録します。業務上の結果は `actionStatus` で確認します。ターンが完了してもアクションが拒否されている場合があります。
+個々の呼び出しを確認するには debug を有効にします。完了または承認待ちのターンは info、`outcome_unknown` などその他の停止は warning、エラーは error で記録されます。両 SDK とも以下のフィールド名を使います。
+
+| フィールド | 型 | 記録される条件 |
+| --- | --- | --- |
+| `message` | string | TypeScript のログ項目。Python では読みやすいメッセージを別に記録します。 |
+| `event` | string | 常に記録。`generate`、`tool.review`、`answer.review`、`read`、`preview`、`execute`、`turn` のいずれか。 |
+| `durationMs` | number | 各イベントの経過時間。 |
+| `operation` | string | ターンの操作。`run`、`propose`、`approve`、`reject`、`restore` のいずれか。 |
+| `tool` | string | ツール名を取得できる場合。 |
+| `verdict` | string | レビューの判定を取得できる場合。 |
+| `tokens` | number | モデルの呼び出しで報告された使用量。 |
+| `totalTokens` | number | 判明している場合のターン全体の使用量。 |
+| `finishReason` | string | `completed`、`pending`、`outcome_unknown`、または[停止理由](recovery.md#stopped-turns)。 |
+| `actionStatus` | string | 保存された処理記録の状態。`completed`、`declined`、`not_executed` のいずれか。 |
+| `limitReason` | string | 判明している場合の[具体的な制限](#limits)。 |
+| `failed` | Boolean | 呼び出しで例外が発生した場合。終了理由はない場合があります。 |
+
+`execute` イベントはコールバックの所要時間を記録します。業務上の結果は処理記録で確認します。ターンが完了してもアクションが拒否されている場合があります。
 
 MCP の読み取りとアクションのターンでは、同じオプションを `createMcpServer`、`create_mcp_server`、`register_tools` に渡します。直接呼び出しの診断は別に設定します。TypeScript では呼び出しオプションにロガーを渡し、Python では agent_inside.tools という名前のロガーで DEBUG を有効にします。ツール名には個人情報を含まない固定の名前を使います。プロンプト、引数、出力、例外メッセージ、スレッドやアクションの識別子は記録されません。
 

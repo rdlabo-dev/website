@@ -727,7 +727,7 @@ test('Agent Inside lists guides, examples and references in README order in ever
           a.getAttribute('href')!,
         ).filter((href) => !href.includes('#'));
       const toc = links(overview, '#documentation li a[href]').slice(1);
-      assert.equal(toc.length, 30, base);
+      assert.equal(toc.length, 32, base);
       const article = index.window.document.querySelector('article [appHeadingLinks]')!;
       assert.ok(article.querySelector('table'));
       assert.ok(article.querySelector('pre code'));
@@ -767,6 +767,8 @@ test('Agent Inside serves one static playground and preserves the source SDK and
       ['/docs/typescript-agent', 'article a[href*="/playground?"]'],
       ['/docs/python-mcp', 'article a[href*="/playground?"]'],
       ['/docs/typescript', 'article a[href*="/playground?"]'],
+      ['/docs/typescript-quickstart', 'article a[href*="scenario=reapproval"]'],
+      ['/docs/python-quickstart', 'article a[href*="scenario=reapproval"]'],
       ['/docs/typescript-drafts', 'article a[href*="/playground?"]'],
     ]) {
       const dom = new JSDOM(await readFile(base + route + '/index.html', 'utf8'));
@@ -778,6 +780,8 @@ test('Agent Inside serves one static playground and preserves the source SDK and
       assert.equal(url.searchParams.get('from'), route.split('/').pop() || 'getting-started');
       assert.equal(url.searchParams.get('sdk'), route.includes('python') ? 'py' : null);
       const demos: Record<string, string> = {
+        '/docs/typescript-quickstart': 'restaurant',
+        '/docs/python-quickstart': 'restaurant',
         '/docs/typescript-agent': 'inventory',
         '/docs/python-mcp': 'shared',
         '/docs/typescript-drafts': 'walkthrough',
@@ -820,6 +824,8 @@ test('Agent Inside guides link to current SDK references and existing fragment I
       ['', 'typescript'],
       ['', 'python'],
       ['typescript', 'typescript/core#tool'],
+      ['typescript', 'typescript/core#toolservices'],
+      ['python-inputs', 'python#attachment'],
       ['typescript-agent', 'typescript/core#createagent'],
       ['typescript-mcp', 'typescript/mcp#createmcpserver'],
       ['python', 'python#tool'],

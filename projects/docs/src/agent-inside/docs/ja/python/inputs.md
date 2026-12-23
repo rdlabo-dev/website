@@ -1,6 +1,6 @@
 ---
 title: "入出力 · Python"
-sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
+sourceRevision: bf65465766a762f6453ab516a7113f93a7ace759b4717b325974ff1b7091bc92
 ---
 
 1 ターン分の `files` または `output` を `agent.run` に渡します。[チャットの例](agent.md)の `async with AsyncOpenAI() as client:` 内で、最初の `agent.run` 呼び出しとその結果を表示する部分を置き換えます。各呼び出しの完了を待つ間、クライアントは開いたままにします。
@@ -10,11 +10,18 @@ sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
 
 ## files
 
-ファイルを 1 つ以上、順番に渡します。各 MIME タイプとバイト列をペアにします。ファイル名を指定するには、`("application/pdf", menu_pdf, "menu.pdf")` のように空白以外の文字を含む文字列を 3 番目の要素として追加します。独自のアダプターも同じ 2 要素または 3 要素を受け取ります。Chat Completions は PDF にファイル名を使います。Google には表示名として渡されます。
+[Attachment](../reference/python.md#attachment) 辞書を順番に並べたリストを渡します。カスタムプロバイダーにも同じフィールドが渡されます。Chat Completions は PDF にファイル名を使います。Google には表示名として渡されます。
+
+| プロパティ | 型 | 必須 | 既定値 | 説明 |
+| --- | --- | --- | --- | --- |
+| `media_type` | string | はい | — | MIME タイプ。 |
+| `data` | bytes | はい | — | ファイルの内容。 |
+| `filename` | string | いいえ | なし | 指定する場合は空白以外の文字を含めます。 |
 
 ```python
 await agent.run("Which dish on the menu is in this photo?", files=[
-    ("image/jpeg", photo_bytes), ("application/pdf", menu_pdf)
+    {"media_type": "image/jpeg", "data": photo_bytes},
+    {"media_type": "application/pdf", "data": menu_pdf, "filename": "menu.pdf"},
 ])
 ```
 

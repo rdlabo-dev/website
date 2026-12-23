@@ -1,6 +1,6 @@
 ---
 title: "Chat por HTTP"
-sourceRevision: 70cfb1c6dd44bcbc891a837bb7afc1fccdac69c1ca6c1a59262e978b518b352a
+sourceRevision: 82b41ecaf226aa7b51235e87c88ae7a98c484900bbe1091498ab70a561702a74
 ---
 
 Una única ruta POST autenticada atiende preguntas nuevas, preguntas de seguimiento, decisiones y solicitudes para recuperar respuestas perdidas. Para continuar una conversación entre solicitudes, configura el almacenamiento de hilos en [TypeScript](../typescript/approval.md#thread-storage) o [Python](../python/approval.md#thread-storage).
@@ -38,10 +38,10 @@ Establece `Content-Type: application/json`. Envía hasta 64 KiB de JSON en UTF-8
 | Preguntar | `{ "question": "A table for four?" }` |
 | Continuar | `{ "threadId": "...", "question": "How about six?" }` |
 | Restaurar | `{ "threadId": "...", "restore": true }` |
-| Aprobar | `{ "approve": "..." }` |
-| Rechazar | `{ "reject": "..." }` |
+| Aprobar | `{ "actionId": "...", "action": "approve" }` |
+| Rechazar | `{ "actionId": "...", "action": "reject" }` |
 
-Usa el ID de acción mostrado como valor de `approve` o `reject`. Los clientes no pueden proporcionar contexto ni límites de gasto.
+Usa el ID de la oferta mostrada como `actionId`. Tras una elección explícita, establece `action` en `"approve"` o `"reject"`. Los clientes no pueden proporcionar contexto ni límites de gasto.
 
 ## Respuestas
 
@@ -96,10 +96,12 @@ Con HTTP 200, consulta `status` para distinguir respuestas, ofertas y comprobant
 | 409 | `thread_conflict` | JSON |
 | 413 | El cuerpo supera los 64 KiB | JSON y SSE |
 | 415 | `Content-Type` no admitido | JSON y SSE |
-| 429 | Límite del entorno de ejecución (`limit`) | JSON |
+| 422 | `limit` o `max_steps` | JSON |
 | 500 | Fallo del turno o del envío | JSON |
 
-El código 409 devuelve `{"error":"thread_conflict"}` y el 429 devuelve `{"error":"limit"}`. Los demás errores de esta lista tienen el cuerpo vacío.
+Si recibes un 422, ajusta la solicitud o el presupuesto antes de reintentar. El turno alcanzó un límite de procesamiento. Esperar a que se restablezca la cuota de solicitudes no lo resolverá. Si el cuerpo supera los 64 KiB, se sigue devolviendo 413 antes de iniciar el turno.
+
+Un [turno interrumpido](recovery.md#stopped-turns) devuelve un objeto JSON, por ejemplo `{"error":"thread_conflict"}`, `{"error":"limit","limitReason":"token_budget"}`, `{"error":"max_steps"}` o `{"error":"error"}`. Para `limit`, el campo `limitReason` puede ser `request_size`, `token_budget` o estar ausente. Las respuestas 500 omiten los detalles internos. Los errores de solicitud como 400 y 413 tienen el cuerpo vacío.
 
 ## Transmisión en flujo
 
@@ -113,7 +115,7 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-Una vez iniciada la transmisión, el estado HTTP sigue siendo 200. Gestiona los dos eventos finales posibles. Un `result` correcto contiene el mismo JSON de arriba. Un evento `error` contiene `{"error":"thread_conflict"}`, `{"error":"limit"}` o `{"error":"failed"}`.
+Una vez iniciada la transmisión, el estado HTTP sigue siendo 200. Gestiona los dos posibles eventos finales. Un `result` correcto contiene el mismo JSON anterior. Un evento `error` incluye el mismo objeto de error que la respuesta JSON, con el motivo del límite cuando esté disponible.
 
 Cuando se corta la conexión, el cliente deja de esperar. En Fetch y ASGI, cancelar antes del envío impide la escritura. Una vez iniciada la ejecución, el servidor continúa hasta guardar el comprobante. Si el proceso se cierra o falla el almacenamiento, el resultado aún puede ser incierto. [Recupera la escritura de resultado incierto](recovery.md) antes de ofrecer otro cambio.
 

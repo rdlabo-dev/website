@@ -1,6 +1,6 @@
 ---
 title: "通过 HTTP 聊天"
-sourceRevision: 70cfb1c6dd44bcbc891a837bb7afc1fccdac69c1ca6c1a59262e978b518b352a
+sourceRevision: 82b41ecaf226aa7b51235e87c88ae7a98c484900bbe1091498ab70a561702a74
 ---
 
 用一条需要身份验证的 POST 路由处理新问题、追问、决定和恢复丢失回复的请求。要跨请求继续对话，请在 [TypeScript](../typescript/approval.md#thread-storage) 或 [Python](../python/approval.md#thread-storage) 中配置线程存储。
@@ -38,10 +38,10 @@ JSON 和流式响应请参见 [ASGI 示例](../../test/app_http.py)。
 | 提问 | `{ "question": "A table for four?" }` |
 | 继续对话 | `{ "threadId": "...", "question": "How about six?" }` |
 | 恢复 | `{ "threadId": "...", "restore": true }` |
-| 批准 | `{ "approve": "..." }` |
-| 拒绝 | `{ "reject": "..." }` |
+| 批准 | `{ "actionId": "...", "action": "approve" }` |
+| 拒绝 | `{ "actionId": "...", "action": "reject" }` |
 
-将显示的操作 ID 作为 `approve` 或 `reject` 的值。客户端不能提供上下文或支出上限。
+将显示的方案 ID 用作 `actionId`。用户明确选择后，将 `action` 设为 `"approve"` 或 `"reject"`。客户端不能提供上下文或支出上限。
 
 ## 响应
 
@@ -96,10 +96,12 @@ JSON 和流式响应请参见 [ASGI 示例](../../test/app_http.py)。
 | 409 | `thread_conflict` | JSON |
 | 413 | 请求体超过 64 KiB | JSON 和 SSE |
 | 415 | 不支持的 `Content-Type` | JSON 和 SSE |
-| 429 | 达到运行时限制（`limit`） | JSON |
+| 422 | `limit` 或 `max_steps` | JSON |
 | 500 | 本轮处理或分派失败 | JSON |
 
-409 返回 `{"error":"thread_conflict"}`，429 返回 `{"error":"limit"}`。此处列出的其他错误的响应体均为空。
+收到 422 时，先调整请求或预算再重试。本轮已达到处理上限，等待速率限制重置无法解决问题。请求体超过 64 KiB 时，仍会在本轮开始前返回 413。
+
+[轮次停止](recovery.md#stopped-turns)时返回 JSON 对象，例如 `{"error":"thread_conflict"}`、`{"error":"limit","limitReason":"token_budget"}`、`{"error":"max_steps"}` 或 `{"error":"error"}`。对于 `limit`，`limitReason` 可以是 `request_size`、`token_budget`，也可以省略。500 响应会省略内部详细信息。400 和 413 等请求错误的响应体为空。
 
 ## 流式传输
 
@@ -113,7 +115,7 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-流式传输开始后，HTTP 状态始终为 200。请处理两种终止事件。成功的 `result` 包含与上文相同的 JSON。`error` 事件携带 `{"error":"thread_conflict"}`、`{"error":"limit"}` 或 `{"error":"failed"}`。
+流式传输开始后，HTTP 状态始终为 200。请处理两种终止事件。成功的 `result` 包含与上文相同的 JSON。`error` 事件携带与 JSON 响应相同的错误对象，其中包含可用的限制原因。
 
 断开连接后，客户端停止等待。对于 Fetch 和 ASGI，如果下发前取消请求，就能阻止写入。一旦开始执行，服务器就会继续处理，直至保存回执。如果进程关闭或存储失败，结果仍可能不确定。提出另一项变更之前，请先[恢复结果不确定的写入](recovery.md)。
 

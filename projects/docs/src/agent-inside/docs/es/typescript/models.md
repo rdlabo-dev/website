@@ -1,6 +1,6 @@
 ---
 title: "Modelos · TypeScript"
-sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
+sourceRevision: 3c2836fa9699280c6b26b77ba8575695c60f7a8ac357d7fe1b3ee53144be6566
 ---
 
 Para usar herramientas, elige un modelo que admita llamadas a funciones. Por defecto, el mismo modelo revisa las llamadas propuestas.
@@ -75,3 +75,15 @@ Para una conexión TypeScript existente también puedes usar estos adaptadores.
 Con una vinculación de Workers AI y una puerta de enlace configurada instala `@ai-sdk/openai` para el adaptador Responses. Importa `workersProvider` de `@agent-inside/core/cloudflare` y pasa `workersProvider(env.AI, gatewayId, 'gpt-4.1')` como `model`. Así combinas generación de OpenAI con revisión de Workers Jev. Un `reviewer` explícito sustituye esa selección.
 
 Un servicio de decisión que solo procesa texto no puede revisar adjuntos. Si hay herramientas visibles, el SDK rechaza los archivos antes de la generación. Elige un revisor compatible con los formatos o haz una pregunta sin herramientas. Para conexiones propias, implementa el método `doGenerate` de AI SDK.
+
+### Proveedores de decisiones personalizados
+
+Un `DecisionProvider` recibe un objeto de entrada y una señal `AbortSignal` opcional. Devuelve una promesa que contenga la decisión.
+
+| Campo | Tipo | Dirección | Significado |
+| --- | --- | --- | --- |
+| `instructions` | string | Entrada | Instrucciones de revisión. |
+| `messages` | LanguageModelV4Prompt | Entrada | Conversación que se revisará. |
+| `criteria` | Registro de cadenas | Entrada | Opciones permitidas y sus criterios. |
+| `choice` | string o `null` | Salida | Clave seleccionada o resultado no concluyente. |
+| `tokens` | number | Salida opcional | Consumo total de esta revisión. |

@@ -1,6 +1,6 @@
 ---
 title: "Modelle · Python"
-sourceRevision: c9a902ed3c5a2ec94c3d730b387ba5f00bf3e8d4fa0a08ed71fb2e8536463877
+sourceRevision: a545e25fb84fa9c2145dbc66930fc9de9f48468ef11d701b65c32b1502de69ed
 ---
 
 Verwenden Sie für Tools ein Modell mit Unterstützung für Funktionsaufrufe. Standardmäßig prüft dasselbe Modell die vorgeschlagenen Aufrufe.
@@ -42,6 +42,19 @@ async def ask(question):
 
 `create_openai(client)` verwendet Chat Completions. Konfigurieren Sie für kompatible Endpunkte zuerst Basis-URL und API-Schlüssel des Clients. Für eine eigenständige Funktion wie `acompletion` von LiteLLM importieren Sie `chat` aus `agent_inside.providers`.
 
+Übergeben Sie beim Erstellen des Clients die API-Basis-URL, um denselben Adapter mit einem Chat-Completions-Dienst zu verbinden.
+
+```python
+import os
+from openai import AsyncOpenAI
+from agent_inside.providers import create_openai
+
+client = AsyncOpenAI(base_url=os.environ["CHAT_BASE_URL"], api_key=os.environ["CHAT_API_KEY"])
+model = create_openai(client)(os.environ["CHAT_MODEL"])
+```
+
+Schließen Sie den Client nach Gebrauch. Prüfen Sie Funktionsaufrufe und Prüfantworten am Zielendpunkt. Typisierte Antworten benötigen zusätzlich JSON-Schema-Unterstützung. Prüfen Sie Dateiformate, Verbrauchszahlen und Abbruch pro Verbindung. Eine kompatible Chatroute allein bietet keinen Decisions-Endpunkt.
+
 Der Funktionsumfang hängt von Modell und Endpunkt ab. Die [Transporttests](../../test/providers.py) verwenden die offiziellen SDKs mit lokalen Antworten.
 
 ## Separaten Prüfer wählen
@@ -71,4 +84,55 @@ Ersetzen Sie für Textprüfungen die obige Zuweisung an `reviewer` durch `review
 
 Verwenden Sie `create_openai(client).decision_model(id)` für OpenAI-kompatible Decisions-Endpunkte einschließlich Vercel AI Gateway. Verwenden Sie für Abbruchunterstützung einen asynchronen Client. Bei unvollständiger oder verweigerter Prüfung endet die Runde ohne Modellwechsel.
 
-Ein rein textbasierter Entscheidungsdienst kann keine Anhänge prüfen. Sind Tools sichtbar, weist das SDK Dateien vor der Generierung zurück. Wählen Sie ein Prüfmodell, das die Formate unterstützt, oder stellen Sie eine Frage ohne Tools. Implementieren Sie für eigene Anbindungen `generate` und `review`. Siehe [Modelltests](../../test/model.py).
+Ein reiner Textauswahldienst kann keine Anhänge prüfen. Bei sichtbaren Tools lehnt das SDK Dateien vor der Generierung ab. Wählen Sie einen Prüfer mit passender Formatunterstützung oder stellen Sie eine Frage ohne Tools.
+
+Die Hilfsfunktionen für Anbieter stehen in `agent_inside.providers`.
+
+| Aufruf | Erforderliche Eingaben | Rückgabewert |
+| --- | --- | --- |
+| `create_openai(client)` | Asynchroner OpenAI-Client | Anbieter mit Chat und `decision_model(model)`. |
+| `create_google(client)` | Asynchroner Google-Client | Anbieter mit Chat und `decision_model(model)`. |
+| `chat(create, model=...)` | Aufrufobjekt für Chat Completions und Modell-ID | Chatadapter. |
+| `decision(resource, model=...)` | Decisions-Ressource und Modell-ID | Auswahlprüfer. |
+
+## Eigene Verbindungen
+
+| Argument | Verwendet von | Bedeutung |
+| --- | --- | --- |
+| `question` | Beide | Aktuelle Nutzernachricht. |
+| `system` | Beide | Anweisungen für diesen Aufruf. |
+| `history` | Beide | Gespräch und Toolergebnisse in Reihenfolge. |
+| `files` | Beide, optional | [Anhänge](inputs.md#files), standardmäßig leer. |
+| `tools` | `generate` | Verfügbare Tooldefinitionen. |
+| `output` | `generate`, optional | Gewünschtes Antwortschema, fehlt bei einfachem Text. |
+| `proposal` | `review` | Zu prüfender Vorschlag. |
+| `description` | `review` | Beschreibung zur Prüfung. |
+| `brief`, `verdict_request` | Erweiterte Prüfung | Zusätzlicher Kontext und Urteilsvorgaben, sofern unterstützt. |
+
+Dieses Offline-Beispiel testet das SDK ohne Anbieterkonto. Es beantwortet eine feste Frage und lehnt jede Vorschlagsprüfung ab.
+
+```python
+import asyncio
+from agent_inside import Agent
+
+class Hours:
+    async def generate(self, question, *, tools, system, history, output=None, files=()):
+        if question != "When do you close?" or tools or output or files:
+            return None, 0
+        return {"text": "We close at 8 pm."}, 0
+
+    async def review(self, question, proposal, *, system, history, description, files=()):
+        return None, 0
+
+answer = asyncio.run(Agent(Hours()).run("When do you close?"))
+assert answer.status == "completed" and answer.output == "We close at 8 pm."
+```
+
+Übermitteln Sie bei einer echten Verbindung die bereitgestellten Systemanweisungen, Frage, Verlauf und [Dateien](inputs.md#files) bei jedem relevanten Aufruf. Lassen Sie privaten App-Kontext aus Modellanfragen heraus.
+
+| Methode | Rückgabewert |
+| --- | --- |
+| `generate` | `{"text": "..."}` oder `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`. Nur bereitgestellte Tools anbieten. Bei vorhandenem `output` das schemakonforme JSON in `text` ablegen. |
+| `review` | Das von `system` angeforderte Urteil zu Vorschlag und Beschreibung. Bei fehlgeschlagener Prüfung `None` zurückgeben. Auch angenommene Vorschläge benötigen weiterhin vorgeschriebene menschliche Freigaben. |
+
+Geben Sie jeden Wert zusammen mit der Tokenzahl des Aufrufs zurück. Verwenden Sie `None` bei unbekanntem Verbrauch. Fehlen erforderliche Verbrauchswerte, stoppt eine Runde mit Budget. Lassen Sie den Aufgabenabbruch durch den asynchronen Client durchlaufen. Siehe [Szenarien mit simuliertem Anbieter](../../test/model.py).

@@ -1,6 +1,6 @@
 ---
 title: "恢复"
-sourceRevision: b07cbbd450cd65ead82f2e9e503466dee67aae023e5609f8485b64f99d9d2b9b
+sourceRevision: 3f792e606d56b07acddcfce0cc22f8fc98318c31475914659357486b31372d04
 ---
 
 在调用 SDK 的位置捕获工具异常。读取或首次预览可能引发异常。处理决定时，重新预览或执行已获批准的写入也可能引发异常。是否重试由应用决定。
@@ -10,6 +10,30 @@ sourceRevision: b07cbbd450cd65ead82f2e9e503466dee67aae023e5609f8485b64f99d9d2b9b
 - **聊天。** 使用智能体恢复原线程。
 - **函数、表单或 MCP。** 对同一操作调用 `restore`，传入线程 ID、限定了范围的存储和原契约版本。MCP 使用服务器版本。
 - **立即写入。** 提供应用请求 ID 用于去重。如果在收到线程 ID 前丢失了首次答复，请先在服务中查找提交记录，再考虑重试。
+
+## 轮次停止
+
+捕获 `AgentError`（来自 `@agent-inside/core` 或 `agent_inside`）并检查 `reason`。异常消息会提示开发者下一步操作。由于措辞可能变化，请根据字段决定后续流程。应用异常和取消操作会分别传播。返回 `outcome_unknown` 时应核实原始写入。
+
+| 异常字段 | 类型 | 可用性 |
+| --- | --- | --- |
+| `reason` | string | 始终存在，参阅下表。 |
+| `limitReason`（Python 为 `limit_reason`） | string | `limit` 的可选详情，可为 `request_size` 或 `token_budget`。 |
+
+| 原因 | 下一步 |
+| --- | --- |
+| `thread_conflict` | 检查调用者的权限范围和线程 ID。对于变更操作，请先恢复最新的方案或回执，再重新决定。 |
+| `limit` | 检查 `limitReason`（Python 为 `limit_reason`，如有）。[缩减请求或调整预算](context.md#limits)。 |
+| `max_steps` | 缩小问题范围或减少查询次数。重复相同请求可能再次达到步数上限。 |
+| `error` | 检查轮次日志、提供商响应和输出模式。重试前请核实可能发生的写入。 |
+
+## 取消
+
+在 TypeScript 中用 `AbortSignal` 中止请求，或取消 Python 任务。异步读取和预览应透传信号或允许 `asyncio.CancelledError` 传播。同步调用无法中途打断。
+
+对于已获批的写入和通过智能体或 MCP 进行的立即写入，运行时会声明执行权。在声明执行权前取消可阻止执行。若在保存执行权声明期间收到取消请求，运行时会完成声明处理，并在写入被阻止时记录 `not_executed`。一旦分派已声明执行权的写入，即使调用者断开连接，运行时也会继续执行并尝试保存回执。若有线程 ID，请恢复线程来检查结果。
+
+使用 `preview: false` 或 `preview=False` 直接调用变更操作函数时，会跳过执行权声明。取消可中断调用，SDK 不保存回执。重试前请使用应用请求 ID 查询服务。
 
 ## 恢复操作
 

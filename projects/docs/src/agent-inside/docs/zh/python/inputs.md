@@ -1,6 +1,6 @@
 ---
 title: "输入与输出 · Python"
-sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
+sourceRevision: bf65465766a762f6453ab516a7113f93a7ace759b4717b325974ff1b7091bc92
 ---
 
 将 `files` 或 `output` 传给 `agent.run`，仅对本轮生效。在[聊天示例](agent.md)中，替换第一次 `agent.run` 调用和相应的打印代码块，二者都在 `async with AsyncOpenAI() as client:` 内。等待每次调用时请保持客户端打开。
@@ -10,11 +10,18 @@ sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
 
 ## files
 
-按顺序传入一个或多个文件。将每个文件的 MIME 类型与对应的字节数据配对。要指定文件名，请将非空白字符串作为第三项，例如 `("application/pdf", menu_pdf, "menu.pdf")`。自定义适配器收到的也是这两项或三项。Chat Completions 对 PDF 使用文件名，Google 则将文件名作为显示名称。
+传入有序的 [Attachment](../reference/python.md#attachment) 字典列表。自定义提供商接收相同的字段。Chat Completions 对 PDF 使用文件名，Google 则将文件名作为显示名称。
+
+| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `media_type` | string | 是 | — | MIME 类型。 |
+| `data` | bytes | 是 | — | 文件内容。 |
+| `filename` | string | 否 | 无 | 提供时不得为空白。 |
 
 ```python
 await agent.run("Which dish on the menu is in this photo?", files=[
-    ("image/jpeg", photo_bytes), ("application/pdf", menu_pdf)
+    {"media_type": "image/jpeg", "data": photo_bytes},
+    {"media_type": "application/pdf", "data": menu_pdf, "filename": "menu.pdf"},
 ])
 ```
 

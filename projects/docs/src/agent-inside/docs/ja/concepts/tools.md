@@ -1,6 +1,6 @@
 ---
 title: "1 つのツール、3 つの使い方"
-sourceRevision: c4617fafd12e340d3b9f38dd9ab49fbf8dbe23cff692c5d3e555787c2a19e3c7
+sourceRevision: 9399149974888e76eeb860a720ce6ab7ee0d09ea06523b242fb566f31bdc8734
 ---
 
 予約サービスはすでに営業時間、人数、既存の予約を考慮しています。チャットと MCP からも同じルールを使うにはどうすればよいでしょうか。
@@ -29,7 +29,7 @@ flowchart TD
 
 ## 変更する場合は？
 
-フォーム、チャット、MCP から同じ `update` アクションで予約を変更できます。プレビューのあるアクションは、関数として呼び出す場合も既定で承認を求めます。
+アプリで予約のアクションを一度定義すれば、フォーム、チャット、MCP で再利用できます。例では TypeScript で [`updateBooking`](../typescript/approval.md#define-an-action)、Python で [`update_booking`](../python/approval.md#define-an-action) と名付けています。プレビューのあるアクションは、関数として呼び出す場合も既定で承認を求めます。
 
 [スレッドでの承認](../guides/approval.md)では、編集後の値を渡して関数を呼び出し、次に利用者の判断を渡して同じ関数を呼び出します。フォームにモデルは不要です。
 
@@ -39,4 +39,4 @@ flowchart TD
 
 非公開の予約では、アプリが呼び出し元を識別し、その予約だけを対象とするサービスを渡します。返すフィールドはツールが制御します。MCP エンドポイントのマウントと[保護](../guides/authorization.md)は引き続きアプリが担当します。
 
-[TypeScript のツール API](../typescript/README.md) · [Python のツール API](../python/README.md)
+[TypeScript のツール API](../typescript/tools.md) · [Python のツール API](../python/tools.md)

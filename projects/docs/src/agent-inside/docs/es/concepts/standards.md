@@ -1,6 +1,6 @@
 ---
 title: "Estándares"
-sourceRevision: 712b0a8dde62bd0688a936a41e913cc3419857b1c0575022734d762538430950
+sourceRevision: d0eb568581e978efb64130757200eb71772cc490c8773194739a5c1a05a7615a
 ---
 
 Agent Inside usa los contratos que ya implementa tu aplicación. Puedes conservar tu validación, rutas HTTP y proveedor de identidad.
@@ -9,11 +9,11 @@ Agent Inside usa los contratos que ya implementa tu aplicación. Puedes conserva
 
 Un validador comprueba un valor. Un modelo o cliente MCP también necesita una descripción de los valores que puede enviar. En TypeScript un esquema puede proporcionar ambas cosas.
 
-Las lecturas directas usan [Standard Schema V1](https://standardschema.dev/). Los modelos, las respuestas estructuradas y MCP también requieren Standard JSON Schema V1. Consulta las [opciones de esquema](../typescript/README.md#schemas). El [ejemplo de ArkType](../../test/standard.mjs) prueba HTTP sin instalar Zod.
+Las lecturas directas usan [Standard Schema V1](https://standardschema.dev/). Los modelos, las respuestas estructuradas y MCP también necesitan Standard JSON Schema V1. Consulta las [opciones de esquema](../typescript/tools.md#schemas). El [ejemplo con ArkType](../../test/standard.mjs) prueba HTTP sin instalar Zod.
 
 ## Anotaciones de tipos de Python
 
-El SDK deriva la entrada y la salida de las [anotaciones de función](../python/README.md#schemas). La cadena de documentación explica al modelo qué hace la función. Para registros usa un [TypedDict](../../test/tools.py) para describir los campos públicos.
+El SDK deduce la entrada y la salida de las [anotaciones de tu función](../python/tools.md#schemas). La cadena de documentación explica al modelo qué hace la función. Para un registro, usa un [TypedDict](../../test/tools.py) para describir los campos públicos.
 
 ## Estándares web
 

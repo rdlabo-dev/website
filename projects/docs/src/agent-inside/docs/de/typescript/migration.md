@@ -1,7 +1,15 @@
 ---
 title: "Migration · TypeScript"
-sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
+sourceRevision: 8d9c4cad89be9d863fb7979cfd95e3be08d5050b81e07c5ea7525d6a97c8410c
 ---
+
+## Umstieg von 0.5.0
+
+Fangen Sie [`AgentError`](../guides/recovery.md#stopped-turns) aus `@agent-inside/core` ab. Nutzen Sie `reason` und `limitReason` bei abgebrochenen Runden. Aktualisieren Sie HTTP- und SSE-Clients, um `max_steps` von `limit` zu unterscheiden, das optionale `limitReason` zu lesen und `error` statt `failed` oder einer leeren 500-Antwort zu verarbeiten. [JSON-Antworten](../guides/http.md#http-status-codes) für `limit` und `max_steps` verwenden jetzt 422 statt 429. Entfernen Sie für diese Abbrüche den automatischen Backoff. Streaming-Clients erhalten weiterhin ein Fehlerereignis.
+
+Ersetzen Sie `{ approve: id }` und `{ reject: id }` durch `{ actionId: id, action: 'approve' }` und `{ actionId: id, action: 'reject' }`. Übergeben Sie das Paar mit eingeschränktem Speicher und Kontext an `agent.run` oder die Aktionsfunktion.
+
+Aktualisieren Sie [HTTP-Clients](../guides/http.md) und Server gemeinsam. Senden Sie `actionId` und `action` im Anfragekörper. Alte Entscheidungsformate ergeben HTTP 400. Bestehende Angebote behalten IDs und Ablaufzeiten. Der MCP-Host-Callback liefert weiterhin einen booleschen Wert.
 
 ## Umstieg von 0.4.0
 
@@ -11,8 +19,8 @@ Ersetzen Sie `agent.thread()` durch [Agentenaufrufe](agent.md#thread). Entfernen
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, { context, storage })` |
 | `agent.thread({ id }).run(question)` | `agent.run(question, { threadId: id, context, storage })` |
-| `thread.resume({ actionId, approved: true })` | `agent.run({ approve: actionId, context, storage })` |
-| `thread.resume({ actionId, approved: false })` | `agent.run({ reject: actionId, context, storage })` |
+| `thread.resume({ actionId, approved: true })` | `agent.run({ actionId, action: 'approve', context, storage })` |
+| `thread.resume({ actionId, approved: false })` | `agent.run({ actionId, action: 'reject', context, storage })` |
 | `thread.restore()` | `agent.restore(id, { context, storage })` |
 
 Aktualisieren Sie `@agent-inside/core` und `@agent-inside/mcp` gemeinsam. Ersetzen Sie `invoke` durch einen direkten Toolaufruf. Nutzen Sie für Sichtbarkeitsprüfungen mit bisherigem `allowed` dieselbe Richtlinie wie für `enabled`, ohne das Tool aufzurufen. Das SDK prüft `enabled` bei Direktaufrufen, Chat und MCP. Prüfen Sie die Optionsnamen bei `run`, `handle` und `restore`. Unbekannte Schlüssel wie `token_budget` oder `approvalTimeout` lösen jetzt Ausnahmen aus. Verwenden Sie `tokenBudget` und `approvalTimeoutMs`.
@@ -21,13 +29,13 @@ Verwenden Sie für Folgefragen die vom SDK erzeugte UUID. Stellen Sie bei eigene
 
 Prüfen Sie [Speichergrenzen und nachgelagerte ID-Limits](../guides/approval.md#upgrading-existing-integrations). Neue Aktions-IDs sind opake Zeichenketten mit derzeit 76 Zeichen.
 
-Ersetzen Sie bei [HTTP](../guides/http.md) die Entscheidung mit drei Feldern durch `approve` oder `reject` mit der neuen Aktions-ID. Lesen Sie `status` und `output` und verarbeiten Sie das SSE-Ereignis `error`. Ersetzen Sie in den Protokollfiltern `resume` durch `approve` und `reject`.
+Ersetzen Sie bei [HTTP](../guides/http.md) die Entscheidung mit drei Feldern durch `actionId` und `action`. Lesen Sie `status` und `output` und verarbeiten Sie das SSE-Ereignis `error`. Ersetzen Sie in den Protokollfiltern `resume` durch `approve` und `reject`.
 
 ## Ergebnisse und Fehler behandeln
 
 Ersetzen Sie `finishReason` und `actionStatus` durch [`result.status`](agent.md#async-run). Eine Antwort liefert `completed`, ein abgeschlossener Schreibvorgang `executed` und ein abgelehntes Angebot `rejected`. Lesen Sie Texte, typisierte Antworten und öffentliche Bestätigungen aus `output`. Die Wiederherstellung eines gültigen Threads ohne aktuelles Angebot oder Beleg liefert `null`.
 
-Behandeln Sie Fehler mit `try/catch`. Verschieben Sie Diagnosen wie `limitReason` und `totalTokens` ins [Durchgangsprotokoll](../guides/context.md#observing-calls). Behandeln Sie `outcome_unknown` weiterhin als Ergebnis. Prüfen Sie vor der Wiederholung eines unklaren Schreibvorgangs den ursprünglichen Dienst.
+Lesen Sie die Tokenzahlen im [Rundenprotokoll](../guides/context.md#observing-calls). Behandeln Sie `outcome_unknown` als Ergebnis und prüfen Sie vor einem neuen Schreibversuch den ursprünglichen Dienst.
 
 ## Aktionen direkt aufrufen
 

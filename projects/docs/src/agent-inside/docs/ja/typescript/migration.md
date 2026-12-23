@@ -1,18 +1,26 @@
 ---
 title: "TypeScript 移行ガイド"
-sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
+sourceRevision: 8d9c4cad89be9d863fb7979cfd95e3be08d5050b81e07c5ea7525d6a97c8410c
 ---
+
+## 0.5.0 からのアップグレード
+
+`@agent-inside/core` の [`AgentError`](../guides/recovery.md#stopped-turns) を捕捉します。ターンの停止時には `reason` と `limitReason` を使います。HTTP と SSE のクライアントを更新し、`max_steps` と `limit` を区別して、任意の `limitReason` を読み取り、従来の `failed` や空の 500 応答に代わる `error` を処理します。`limit` と `max_steps` の [JSON 応答](../guides/http.md#http-status-codes)は 429 から 422 に変わりました。これらの停止に対する自動バックオフは削除します。ストリーミングクライアントには引き続きエラーイベントが届きます。
+
+`{ approve: id }` と `{ reject: id }` をそれぞれ `{ actionId: id, action: 'approve' }` と `{ actionId: id, action: 'reject' }` に置き換えます。2 つの値を、範囲を限定したストレージとコンテキストとともに `agent.run` またはアクション関数へ渡します。
+
+[HTTP クライアント](../guides/http.md)とサーバーを一緒に更新します。リクエスト本文で `actionId` と `action` を送ります。旧形式の判断リクエスト本文には HTTP 400 が返ります。既存の提案の ID と有効期限は変わりません。MCP ホストのコールバックは引き続き真偽値を返します。
 
 ## 0.4.0 からのアップグレード
 
 `agent.thread()` を[エージェントの呼び出し](agent.md#thread)に置き換えます。エージェント作成時の `storage` は削除し、`handle` を含む各呼び出しで、認証済みのユーザーとリソースに範囲を限定して渡します。単発の読み取りでは省略します。メモリ上だけで会話を続ける場合でもストレージを渡し、返された `threadId` を保持します。
 
-| v0.4.0 | 現行版 |
+| v0.4.0 | 現在 |
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, { context, storage })` |
 | `agent.thread({ id }).run(question)` | `agent.run(question, { threadId: id, context, storage })` |
-| `thread.resume({ actionId, approved: true })` | `agent.run({ approve: actionId, context, storage })` |
-| `thread.resume({ actionId, approved: false })` | `agent.run({ reject: actionId, context, storage })` |
+| `thread.resume({ actionId, approved: true })` | `agent.run({ actionId, action: 'approve', context, storage })` |
+| `thread.resume({ actionId, approved: false })` | `agent.run({ actionId, action: 'reject', context, storage })` |
 | `thread.restore()` | `agent.restore(id, { context, storage })` |
 
 `@agent-inside/core` と `@agent-inside/mcp` を一緒にアップグレードします。`invoke` をツールの直接呼び出しに置き換えます。`allowed` で公開範囲を確認していた箇所では、ツールを呼び出さずに `enabled` に渡すポリシーを再利用します。SDK は直接呼び出し、チャット、MCP で `enabled` を確認します。`run`、`handle`、`restore` のオプション名を確認してください。`token_budget` や `approvalTimeout` など未定義のキーを指定すると例外が発生するようになりました。`tokenBudget` と `approvalTimeoutMs` を使います。
@@ -21,13 +29,13 @@ sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
 
 [ストレージと連携先の ID の制限](../guides/approval.md#upgrading-existing-integrations)を確認します。新しいアクション ID は現在 76 文字の不透明な文字列です。
 
-[HTTP](../guides/http.md) では、判断の送信に使っていた 3 フィールドを、`approve` または `reject` とその値となる新しいアクション ID だけに置き換えます。`status` と `output` を読み取り、SSE の `error` イベントを処理します。ターンのログフィルターでは `resume` を `approve` と `reject` に置き換えます。
+[HTTP](../guides/http.md) では、判断の送信に使っていた 3 フィールドを `actionId` と `action` に置き換えます。`status` と `output` を読み取り、SSE の `error` イベントを処理します。ターンのログフィルターでは `resume` を `approve` と `reject` に置き換えます。
 
 ## 結果と失敗を処理する
 
 `finishReason` と `actionStatus` を [`result.status`](agent.md#async-run) に置き換えます。応答は `completed`、書き込み完了は `executed`、提案の拒否は `rejected` です。テキスト、型付き回答、公開用の確認メッセージは `output` から読み取ります。有効なスレッドに現在の提案も処理記録もなければ、復元時に `null` が返ります。
 
-失敗は `try/catch` で処理します。`limitReason` や `totalTokens` などの診断情報は[ターンのログ](../guides/context.md#observing-calls)で確認するように変更します。`outcome_unknown` は引き続き結果として扱います。結果が不確かな書き込みを再試行する前に元のサービスで確認します。
+トークン数は[ターンのログ](../guides/context.md#observing-calls)で確認します。`outcome_unknown` は結果として扱い、書き込みを再試行する前に元のサービスで確認します。
 
 ## アクションを直接呼び出す
 

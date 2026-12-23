@@ -1,6 +1,6 @@
 ---
 title: "モデル · TypeScript"
-sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
+sourceRevision: 3c2836fa9699280c6b26b77ba8575695c60f7a8ac357d7fe1b3ee53144be6566
 ---
 
 ツールには関数呼び出しに対応したモデルを使います。既定では同じモデルが呼び出し案をレビューします。
@@ -75,3 +75,15 @@ TypeScript は、選択式の質問に対応し、判定の元の応答を公開
 Workers AI のバインディングと設定済みのゲートウェイを使う場合は、Responses アダプター用に `@ai-sdk/openai` をインストールします。`workersProvider` を `@agent-inside/core/cloudflare` からインポートし、`workersProvider(env.AI, gatewayId, 'gpt-4.1')` を `model` として渡します。これで OpenAI による生成と Workers Jev によるレビューを組み合わせます。`reviewer` を明示的に指定すると、この選択を上書きします。
 
 テキスト専用の選択式判定サービスは添付ファイルをレビューできません。ツールが見える場合、SDK は生成前にファイルを拒否します。ファイル形式に対応したレビュアーを選ぶか、ツールなしで質問してください。独自の接続では AI SDK の `doGenerate` メソッドを実装します。
+
+### 独自の判定プロバイダー
+
+`DecisionProvider` は入力オブジェクトと任意の `AbortSignal` を受け取ります。判定を含む Promise を返してください。
+
+| フィールド | 型 | 入出力 | 意味 |
+| --- | --- | --- | --- |
+| `instructions` | string | 入力 | レビューの指示。 |
+| `messages` | LanguageModelV4Prompt | 入力 | レビューする会話。 |
+| `criteria` | 文字列のレコード | 入力 | 許可された選択肢とその基準。 |
+| `choice` | string または `null` | 出力 | 選択されたキーまたは判定不能を示す値。 |
+| `tokens` | number | 任意の出力 | このレビューでの合計使用量。 |

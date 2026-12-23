@@ -1,6 +1,6 @@
 ---
 title: "Kontext und Verlauf"
-sourceRevision: 6a24f8b1deebdc50e2a934fb065bc9d7dc90f6806859c198c6fc4b11e5c31b4a
+sourceRevision: b5c3aa34f2149ff93bc6f7a5daf2bb801e7f3c4ab91603893847ff5e790ebd25
 ---
 
 Ein Gast betrachtet das Restaurant West und fragt „Wie viele Plätze?“. Das Modell benötigt den Restaurantnamen. Ihr Tool benötigt die Berechtigungen des authentifizierten Gastes.
@@ -46,7 +46,7 @@ Pro Durchgang sind fünf Generierungen möglich. Nach vier Seitenabrufen ohne Ko
 
 Bildschirmdaten und bisheriges Gespräch dürfen zusammen 16 KiB umfassen. Für serialisierte Vorgaben einschließlich Anweisungen gelten 64 KiB. Die gesamte Modellanfrage samt Tool-Definitionen darf vor dem Hinzufügen von Anhängen ebenfalls höchstens 64 KiB umfassen.
 
-Prüfen Sie bei einer Ausnahme den Protokolleintrag `turn`. Steht `finishReason` auf `limit`, prüfen Sie `limitReason` und `totalTokens`, sofern vorhanden. Beide SDKs verwenden diese Feldnamen.
+Prüfen Sie bei einem [`AgentError`](recovery.md#stopped-turns) mit Grund `limit` das Feld `limitReason` in TypeScript oder `limit_reason` in Python. Beide SDKs protokollieren auch `limitReason` und `totalTokens`, falls verfügbar.
 
 | Grund | Was Sie prüfen sollten |
 | --- | --- |
@@ -70,9 +70,24 @@ agent = Agent(model, tools=tools, logger=logging.getLogger("agent"))
 
 TypeScript sendet ein Objekt an `debug`, `info` (oder `log` für NestJS), `warn` oder `error`. Auch eine Pino- oder Winston-Instanz ist möglich. Python sendet eine lesbare Nachricht mit strukturierten Feldern unter `record.agent_inside`. Konfigurieren Sie Stufen und Ziele in der App. Verwenden Sie etwa `logging.basicConfig(level=logging.DEBUG)` in einem eigenständigen Python-Skript. Halten Sie bei stdio-Transporten stdout frei von Protokollen.
 
-- Aktivieren Sie debug für `generate`, `tool.review`, `answer.review`, `read`, `preview` und `execute`. Einträge enthalten `durationMs` und, sofern verfügbar, Toolname, Urteil oder Tokenzahl.
-- Der Eintrag `turn` enthält Vorgang, Abschlussgrund und ggf. Aktionsstatus, Grund der Begrenzung oder Gesamtzahl der Tokens. Abgeschlossene und offene Durchgänge nutzen info, andere Stopps wie `outcome_unknown` warning und Fehler error. Bei einer Ausnahme kann `failed: true` ohne Abschlussgrund stehen.
-- Ein Eintrag `execute` misst die Dauer des Callbacks. Das fachliche Ergebnis steht in `actionStatus`. Ein abgeschlossener Durchgang kann eine abgelehnte Aktion enthalten.
+Aktivieren Sie debug für einzelne Aufrufe. Abgeschlossene und offene Runden nutzen info, andere Stopps wie `outcome_unknown` warning und Fehler error. Beide SDKs verwenden die folgenden Feldnamen.
+
+| Feld | Typ | Wann vorhanden |
+| --- | --- | --- |
+| `message` | string | TypeScript-Eintrag. Python protokolliert die lesbare Nachricht separat. |
+| `event` | string | Immer. `generate`, `tool.review`, `answer.review`, `read`, `preview`, `execute` oder `turn`. |
+| `durationMs` | number | Dauer des jeweiligen Ereignisses. |
+| `operation` | string | Vorgang der Runde, also `run`, `propose`, `approve`, `reject` oder `restore`. |
+| `tool` | string | Toolname, falls verfügbar. |
+| `verdict` | string | Prüfentscheidung, falls verfügbar. |
+| `tokens` | number | Gemeldeter Verbrauch eines Modellaufrufs. |
+| `totalTokens` | number | Verbrauch der Runde, falls bekannt. |
+| `finishReason` | string | `completed`, `pending`, `outcome_unknown` oder ein [Abbruchgrund](recovery.md#stopped-turns). |
+| `actionStatus` | string | Status des gespeicherten Belegs, also `completed`, `declined` oder `not_executed`. |
+| `limitReason` | string | [Genaue Grenze](#limits), falls bekannt. |
+| `failed` | Boolescher Wert | Ein Aufruf hat eine Ausnahme ausgelöst. Der Abschlussgrund kann fehlen. |
+
+Ein `execute`-Ereignis misst die Callback-Dauer. Das fachliche Ergebnis steht im Beleg. Eine abgeschlossene Runde kann eine abgelehnte Aktion enthalten.
 
 Übergeben Sie für MCP-Lesezugriffe und Aktionsdurchgänge dieselbe Option an `createMcpServer`, `create_mcp_server` oder `register_tools`. Direktaufrufe haben eigene Diagnosen. Übergeben Sie einen Logger in den TypeScript-Aufrufoptionen oder aktivieren Sie DEBUG im Python-Logger agent_inside.tools. Verwenden Sie stabile Toolnamen ohne personenbezogene Daten. Die Einträge enthalten keine Prompts, Argumente, Ausgaben, Ausnahmemeldungen, Thread- oder Aktions-IDs.
 

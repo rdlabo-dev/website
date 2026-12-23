@@ -1,6 +1,6 @@
 ---
 title: "MCP 服务器 · TypeScript"
-sourceRevision: ecebbfd26db7382e271c401ce9043bec97ab116b307cd6457d68d4a1725478f1
+sourceRevision: eed14e2f1d502af1f2f4a54ac0a26e534f5b72d57c4b698dd694aaa7bbd2f61f
 ---
 
 在本地启动一台提供公开查询的服务器。MCP 客户端自行运行循环，因此无需模型或 API 密钥。
@@ -11,9 +11,26 @@ npm install @agent-inside/core @agent-inside/mcp zod @hono/node-server
 
 ## createMcpServer
 
-将代码保存为 `server.mjs`（Node.js 24）。MCP 要求显式设置 `enabled`。
+| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `name` | string | 是 | — | 服务器名称。 |
+| `version` | string | 是 | — | 服务器版本。 |
+| `tools` | 按名称索引的工具映射 | 是 | — | 为每个工具设置 `enabled`。 |
+| `logger` | [日志记录器](../guides/context.md#observing-calls) | 否 | 无 | 记录调用和轮次。 |
+| `storage` | 函数 | 变更操作 | 无 | 将当前上下文映射到[线程存储](approval.md#thread-storage)。 |
+| `preview` | Boolean | 否 | `true` | 宿主的审批策略。 |
+| `approve` | 函数 | 带预览的变更操作 | 无 | 接收包含 `threadId` 和 `context` 的待审批方案。返回解析为布尔值的 Promise。立即写入时省略。 |
 
-```js
+工具需要时请提供 `context`。
+
+| 方法 | 必需参数 | 返回值 |
+| --- | --- | --- |
+| `handle(request, { context })` | Fetch 的 `request` | `Promise<Response>` |
+| `register(server, { context })` | 现有的 MCP `server` | 已注册的 `McpServer` |
+
+将示例保存为 `server.mts`。MCP 要求显式设置 `enabled`。
+
+```ts
 import { tool } from '@agent-inside/core'
 import { createMcpServer } from '@agent-inside/mcp'
 import { serve } from '@hono/node-server'
@@ -36,7 +53,7 @@ serve({
 ```
 
 ```sh
-node server.mjs
+node server.mts
 ```
 
 ### 客户端看到的内容
@@ -100,19 +117,25 @@ server.register(existingMcpServer)
 
 ## 在宿主中审批变更
 
-MCP 和恢复流程应使用相同的[预订工具](approval.md#define-an-action)、限定范围的存储和版本。确认界面应先记录工具 ID、版本、线程 ID 和显示的操作 ID，再等待已通过身份验证的用户做出决定。`storageFor(context)` 是应用适配器，其范围限定为已通过身份验证的所有者和对应资源。
+从自己的项目中导入[已定义的变更操作](approval.md#define-an-action)和适配器。存储工厂将每个请求限定为已通过身份验证的客人及其预订。确认界面在询问客人前记录工具 ID、版本、线程 ID 和显示的操作 ID。只有在客人明确做出决定后才返回布尔值。
 
 ```ts
-const tools = bookingTools
+import { createMcpServer } from '@agent-inside/mcp'
+import { updateBooking } from './booking'
+import { storageFor } from './database'
+import { confirmBookingChange } from './mcp-ui'
+
 const version = 'booking-v1'
 const server = createMcpServer({
-  name: 'venue', tools, version,
+  name: 'venue', tools: { updateBooking }, version,
   storage: storageFor,
   async approve({ context, ...offer }) {
-    return await confirmInApp(context, offer.threadId, offer.actionId, offer)
+    return confirmBookingChange(offer, context)
   },
 })
 ```
+
+每次请求时，将客人的预订服务作为 `context` 传给 `server.handle`。
 
 如果服务器公开的所有变更都可以立即执行，请在注册时设置 `preview: false` 并省略 `approve`。保留限定范围的存储工厂以跟踪写入。客户端无法通过工具参数设置此选项。
 
@@ -123,13 +146,13 @@ const server = createMcpServer({
 
 ### 恢复丢失的回复
 
-将 MCP 服务器的存储范围限定为已通过身份验证的所有者和对应资源。恢复时使用相同范围。断开连接后，不要重复调用 `tools/call`。请使用相同配置和所有者的最新上下文重新打开已保存的线程。
+使用[上文导入的](#approve-a-change-in-the-host)变更操作和存储工厂。将 MCP 服务器的存储范围限定为已通过身份验证的所有者和对应资源。恢复时使用相同范围。断开连接后，不要重复调用 `tools/call`。请使用相同配置和所有者的最新上下文重新打开已保存的线程。
 
 ```ts
 const access = { context, storage: storageFor(context), version }
-const result = await tools.update.restore(threadId, access)
+const result = await updateBooking.restore(threadId, access)
 ```
 
-若方案仍待审批，请再次显示。得到明确批准后，使用 `await tools.update({ approve: result.actionId, ...access })`。如果结果不确定，请[核实原操作](../guides/recovery.md#restore-the-operation)。
+若方案仍待审批，请再次显示。得到明确批准后，使用 `await updateBooking({ actionId: result.actionId, action: 'approve', ...access })`。如果结果不确定，请[核实原操作](../guides/recovery.md#restore-the-operation)。
 
 [TypeScript 参考](../reference/@agent-inside.mcp.md#createmcpserver) · [注册测试](../../test/mcp-read.mjs)

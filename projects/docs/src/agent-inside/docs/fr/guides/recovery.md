@@ -1,6 +1,6 @@
 ---
 title: "Reprise"
-sourceRevision: b07cbbd450cd65ead82f2e9e503466dee67aae023e5609f8485b64f99d9d2b9b
+sourceRevision: 3f792e606d56b07acddcfce0cc22f8fc98318c31475914659357486b31372d04
 ---
 
 Interceptez les exceptions des outils à l’endroit où vous appelez le SDK. Une lecture ou le premier aperçu peut lever une exception, tout comme le nouvel aperçu ou l’écriture approuvée lors de la décision. L’application décide si elle réessaie.
@@ -10,6 +10,30 @@ Si la connexion tombe après **Confirmer**, la réservation a peut-être déjà 
 - **Chat.** Restaurez le fil d’origine avec l’agent.
 - **Fonction, formulaire ou MCP.** Appelez `restore` sur la même action avec l’identifiant du fil, le stockage délimité et la version initiale du contrat. Pour MCP, utilisez la version du serveur.
 - **Écritures immédiates.** Fournissez un identifiant de requête applicatif pour éviter les doublons. Si la première réponse se perd avant réception de l’identifiant du fil, recherchez la demande dans votre service avant de réessayer.
+
+## Tours interrompus
+
+Interceptez `AgentError` de `@agent-inside/core` ou `agent_inside` et examinez `reason`. Le message suggère une suite aux développeurs. Comme sa formulation peut changer, fondez vos branchements sur les champs. Les exceptions applicatives et l’annulation se propagent séparément. Si le résultat est `outcome_unknown`, vérifiez l’écriture initiale.
+
+| Champ d’exception | Type | Disponibilité |
+| --- | --- | --- |
+| `reason` | string | Toujours. Voir le tableau suivant. |
+| `limitReason` (Python `limit_reason`) | string | Précision facultative pour `limit`, soit `request_size` ou `token_budget`. |
+
+| Motif | Étape suivante |
+| --- | --- |
+| `thread_conflict` | Vérifiez le périmètre de l’appelant et l’identifiant du fil. Pour une action, restaurez la dernière offre ou le dernier reçu avant de décider à nouveau. |
+| `limit` | Examinez `limitReason` (en Python, `limit_reason`) si disponible. [Réduisez la requête ou ajustez le budget](context.md#limits). |
+| `max_steps` | Précisez la question ou réduisez le nombre de consultations. La même requête peut atteindre la même limite d’étapes. |
+| `error` | Vérifiez le journal du tour, la réponse du fournisseur et le schéma de sortie. Contrôlez toute écriture éventuelle avant de réessayer. |
+
+## Annulation
+
+Interrompez la requête TypeScript avec un `AbortSignal` ou annulez la tâche Python. Les lectures et aperçus asynchrones doivent transmettre le signal ou laisser `asyncio.CancelledError` se propager. Un appel synchrone ne peut être interrompu en cours d’exécution.
+
+Le moteur réserve les écritures approuvées et les écritures immédiates effectuées via un agent ou MCP. Une annulation avant la réservation empêche l’exécution. Si elle survient pendant l’enregistrement de la réservation d’écriture, le moteur finalise cette étape et consigne `not_executed` si l’écriture a été arrêtée. Une fois l’écriture réservée lancée, le moteur poursuit son exécution et tente d’enregistrer le reçu même si l’appelant se déconnecte. Si vous avez l’identifiant du fil, restaurez le fil pour vérifier le résultat.
+
+Un appel direct à la fonction d’action avec `preview: false` ou `preview=False` omet la réservation d’écriture. L’annulation peut interrompre l’appel et le SDK ne stocke aucun reçu. Vérifiez le service avec l’identifiant de requête de votre application avant de réessayer.
 
 ## Restaurer l’opération
 

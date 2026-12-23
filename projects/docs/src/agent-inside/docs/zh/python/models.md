@@ -1,6 +1,6 @@
 ---
 title: "模型 · Python"
-sourceRevision: c9a902ed3c5a2ec94c3d730b387ba5f00bf3e8d4fa0a08ed71fb2e8536463877
+sourceRevision: a545e25fb84fa9c2145dbc66930fc9de9f48468ef11d701b65c32b1502de69ed
 ---
 
 要使用工具，请选择支持函数调用的模型。默认由同一模型审核提议的调用。
@@ -42,6 +42,19 @@ async def ask(question):
 
 `create_openai(client)` 使用 Chat Completions。对于兼容端点，请先配置客户端的基础 URL 和 API 密钥。要使用 LiteLLM 的 `acompletion` 等独立可调用对象，请从 `agent_inside.providers` 导入 `chat`。
 
+要让同一适配器连接 Chat Completions 服务，请在创建客户端时传入该服务的 API 根地址。
+
+```python
+import os
+from openai import AsyncOpenAI
+from agent_inside.providers import create_openai
+
+client = AsyncOpenAI(base_url=os.environ["CHAT_BASE_URL"], api_key=os.environ["CHAT_API_KEY"])
+model = create_openai(client)(os.environ["CHAT_MODEL"])
+```
+
+使用后请关闭客户端。用目标端点验证函数调用和审核答复。带类型的答复还要求支持 JSON 模式。请逐个连接检查文件格式、用量统计和取消操作。仅有兼容的聊天路由并不意味着提供了 Decisions 端点。
+
 支持的功能因模型和端点而异。[传输测试](../../test/providers.py)使用官方 SDK 和本地响应。
 
 ## 选择独立的审核模型
@@ -71,4 +84,55 @@ async def ask(question):
 
 对于兼容 OpenAI 的 Decisions 端点（包括 Vercel AI Gateway），请使用 `create_openai(client).decision_model(id)`。要支持取消操作，请使用异步客户端。如果审核未完成或被拒绝，本轮会停止，不会切换模型。
 
-仅支持文本的选择题判定服务无法审核附件。如果有可见工具，SDK 会在生成前拒绝文件输入。请选择支持相应格式的审核模型，或在不使用工具的情况下提问。对于自定义连接，请实现 `generate` 和 `review`。参见[模型测试](../../test/model.py)。
+只接受文本的选择服务无法审核附件。有可见工具时，SDK 会在生成前拒绝文件。请选择支持这些格式的审核器，或在不使用工具的情况下提问。
+
+提供商辅助函数位于 `agent_inside.providers`。
+
+| 调用 | 必需输入 | 返回值 |
+| --- | --- | --- |
+| `create_openai(client)` | 异步 OpenAI 客户端 | 提供聊天和 `decision_model(model)` 的提供商。 |
+| `create_google(client)` | 异步 Google 客户端 | 提供聊天和 `decision_model(model)` 的提供商。 |
+| `chat(create, model=...)` | Chat Completions 可调用对象和模型 ID | 聊天适配器。 |
+| `decision(resource, model=...)` | Decisions 资源和模型 ID | 选择审核器。 |
+
+## 自定义连接
+
+| 参数 | 使用方 | 含义 |
+| --- | --- | --- |
+| `question` | 两者 | 当前用户消息。 |
+| `system` | 两者 | 本次调用的指令。 |
+| `history` | 两者 | 有序的对话和工具结果。 |
+| `files` | 两者，可选 | [附件](inputs.md#files)，默认为空。 |
+| `tools` | `generate` | 可用工具的定义。 |
+| `output` | `generate`，可选 | 请求的答复模式，普通文本不提供。 |
+| `proposal` | `review` | 待评估的提案。 |
+| `description` | `review` | 供审核使用的说明。 |
+| `brief`、`verdict_request` | 扩展审核 | 支持时提供额外上下文和判断指令。 |
+
+此离线示例无需提供商账户即可试用 SDK。它只回答一个固定问题，拒绝审核任何提案。
+
+```python
+import asyncio
+from agent_inside import Agent
+
+class Hours:
+    async def generate(self, question, *, tools, system, history, output=None, files=()):
+        if question != "When do you close?" or tools or output or files:
+            return None, 0
+        return {"text": "We close at 8 pm."}, 0
+
+    async def review(self, question, proposal, *, system, history, description, files=()):
+        return None, 0
+
+answer = asyncio.run(Agent(Hours()).run("When do you close?"))
+assert answer.status == "completed" and answer.output == "We close at 8 pm."
+```
+
+实际连接时，在每次适用的调用中转发所提供的系统指令、问题、历史记录和[文件](inputs.md#files)。请勿将应用的私有上下文放入模型请求。
+
+| 方法 | 应返回的内容 |
+| --- | --- |
+| `generate` | `{"text": "..."}` 或 `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`。仅公开所提供的工具。若提供了 `output`，请将符合该模式的 JSON 放入 `text` 中。 |
+| `review` | 根据 `system` 的要求对提案及其说明给出判断。若审核失败，返回 `None`。即使提案获准，仍需完成规定的人工审批。 |
+
+将每个值和该次调用的 token 总数成对返回。用量未知时使用 `None`。若缺少必需的用量数据，设有预算的轮次将停止。允许任务取消通过异步客户端传播。请参阅[预设响应的提供商示例](../../test/model.py)。

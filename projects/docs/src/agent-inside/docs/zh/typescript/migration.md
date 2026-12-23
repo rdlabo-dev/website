@@ -1,15 +1,71 @@
 ---
 title: "迁移指南 · TypeScript"
-sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
+sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
 ---
+
+## 从 0.4.0 升级
+
+将 `agent.thread()` 替换为[智能体调用](agent.md#thread)。创建智能体时移除 `storage`。每次调用（包括 `handle`）都要将存储范围限定为已通过身份验证的用户和对应资源。一次性读取可省略存储。即使是内存中的对话，要继续对话也需要提供存储并保留返回的 `threadId`。
+
+| v0.4.0 | 当前版本 |
+| --- | --- |
+| `agent.thread().run(question)` | `agent.run(question, { context, storage })` |
+| `agent.thread({ id }).run(question)` | `agent.run(question, { threadId: id, context, storage })` |
+| `thread.resume({ actionId, approved: true })` | `agent.run({ approve: actionId, context, storage })` |
+| `thread.resume({ actionId, approved: false })` | `agent.run({ reject: actionId, context, storage })` |
+| `thread.restore()` | `agent.restore(id, { context, storage })` |
+
+请同时升级 `@agent-inside/core` 和 `@agent-inside/mcp`。将 `invoke` 替换为直接调用工具。对于以前使用 `allowed` 的可见性检查，复用传给 `enabled` 的策略，无需调用工具。SDK 会在直接调用、聊天和 MCP 中检查 `enabled`。请核对 `run`、`handle` 和 `restore` 的选项名称。`token_budget` 或 `approvalTimeout` 等未知键现在会引发异常。请使用 `tokenBudget` 和 `approvalTimeoutMs`。
+
+追问时使用 SDK 生成的 UUID。如果使用自定义 ID，请通过 SDK 恢复回执或结果不确定的写入，然后不传 ID 开启新对话。在应用中维护与应用自身 ID 的映射。[切换流量前检查现有方案和写入](../guides/recovery.md#switch-traffic-safely)。
+
+检查[存储和下游系统的 ID 限制](../guides/approval.md#upgrading-existing-integrations)。新操作 ID 为不透明字符串，目前长度为 76 个字符。
+
+对于 [HTTP](../guides/http.md)，将原先的三字段决策替换为单个 `approve` 或 `reject` 字段，值为新操作 ID。读取 `status` 和 `output`，并处理 SSE 的 `error` 事件。在轮次日志过滤器中将 `resume` 替换为 `approve` 和 `reject`。
+
+## 处理结果和故障
+
+将 `finishReason` 和 `actionStatus` 替换为 [`result.status`](agent.md#async-run)。答复的状态是 `completed`，写入完成为 `executed`，方案被拒绝为 `rejected`。从 `output` 中读取文本、带类型的答复和公开确认信息。恢复当前没有方案或回执的有效线程时，返回 `null`。
+
+使用 `try/catch` 处理故障。将 `limitReason` 和 `totalTokens` 等诊断信息移到[轮次日志](../guides/context.md#observing-calls)。继续将 `outcome_unknown` 作为结果处理。重试结果不确定的写入前，请检查原服务。
+
+## 直接调用变更操作
+
+智能体现在必须使用模型。将具名表单提案替换为[直接调用变更操作](approval.md#call-an-action-as-a-function)。MCP 审批回调直接接收待处理的结果和可信上下文。请提供限定为该调用者的存储工厂。
+
+函数、表单和 MCP 现在以稳定的工具 ID 存储单个变更操作。升级前，请在旧部署中处理完这些途径的待审批方案，或等待其过期。使用旧部署恢复旧回执。请求其他变更前，先对照原始回执核实结果不确定的写入。对于新的 MCP 方案，请使用服务器版本[通过变更操作恢复](mcp.md#recover-a-lost-reply)。
+
+## 将估价与审批分开
+
+将 `previewInChat` 替换为 `preview`。对于价格问题，请注册一个共用计价函数、只返回公开字段的读取工具。单独检查其访问权限。仅当 MCP 客户端应看到该工具时，才将其加入 MCP。
+
+估价遵循正常的读取流程。有可用变更操作时，SDK 在查询后还会审核每条生成的答复，检查是否误称操作已完成。审核器可能漏判。请使用已完成操作的回执来表明变更已保存。
+
+已保存的线程会检查获授权的工具名称。要保留原目录，请使用相同权限将读取工具注册为 `preview_<name>`。含义不变时，保持变更操作的工具 ID 和契约版本不变。
+
+## 读取待审批方案
+
+无论首次提出方案还是条款发生变化，都请检查 `result.status === 'pending'`。旧的结束原因 `interrupted` 以及 `result.interrupt` 和 `result.preview` 属性已移除。请直接从结果中读取 `toolId`、`summary`、`changes`、`warnings` 和 `expiresAt`。[显示方案并征求决定](approval.md#confirm-or-decline)。
+
+更新 [JSON 和 SSE 客户端](../guides/http.md#waiting-for-approval)以及日志过滤器以支持 `pending`。HTTP 使用顶层 camelCase 字段。
+
+## 在应用中处理错误
+
+从工具定义和日志过滤器中移除 `reconcile`。对读取、预览、审批检查和写入，请在调用变更操作或 `agent.run()` 时捕获异常。批准前请保存线程 ID 和 `actionId`。
+
+聊天回执仍可通过原注册配置恢复。如果已保存执行权声明但没有回执，`restore()` 现在会直接返回 `outcome_unknown`，不查询服务。提供其他变更选项前，请[核实原操作](../guides/recovery.md#verify-the-receipt)。SDK 绝不会重试该写入。
+
+## 迁移直接预览
+
+变更操作默认请求审批。请向函数或智能体传入已限定范围的 `storage`。仅当应用授权立即执行时，才在可信的宿主代码中设置 `preview: false`。立即调用函数会返回已验证的业务结果，不使用线程存储。
+
+丢弃尚未使用的哈希值。[调用函数](approval.md#call-an-action-as-a-function)以显示新方案。通过相同途径提交显示的 `actionId`。若条款发生变化，请重新请求确认。
 
 ## 0.3.0 以来的变更
 
-为每个使用 `preview` 或 `previewInChat` 的变更操作指定稳定的 `id`，例如 `tool({ ...options, id: 'booking.update' })`。读取操作可省略此项。同一个智能体或 MCP 服务器内的所有已指定 ID 都必须唯一。请保留原工具名。
+为每个使用 `preview` 的变更操作指定稳定的 `id`，例如 `tool({ ...options, id: 'booking.update' })`。读取工具可以省略该字段。在同一智能体或 MCP 服务器中，所有提供的 ID 必须唯一。保留现有工具名称。
 
-部署之前，请[检查待审批的方案和待处理的写入](../guides/recovery.md#switch-traffic-safely)。如果已存储的方案或已取得执行权的写入缺少原工具 ID，恢复时会返回 `thread_conflict`。重试写入前，请按操作 ID 向原服务核实。
-
-为智能体和 MCP 保留 `reconcile` 和存储。也可以直接调用工具，默认会立即执行。共用的处理程序必须考虑到[直接调用](approval.md#define-an-action)时可能缺少 `revision` 和 `actionId`。
+部署前请[检查待处理的审批和写入](../guides/recovery.md#switch-traffic-safely)。如果已保存的方案或已声明执行权的写入缺少原工具 ID，SDK 会引发异常。若配置了轮次日志记录器，它会报告 `thread_conflict`。重试写入前，请使用操作 ID 查询原服务。
 
 检查智能体和 MCP 变更操作中的模式转换。如果转换原先返回的是类实例，也请改为返回普通 JSON 数据。
 
@@ -21,7 +77,7 @@ sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
 
 同时升级[核心 SDK](README.md) 和所有用到的 [MCP 或身份验证包](mcp.md)。已发布的 SDK 包含 Rust 运行时。
 
-从读取工具中移除 `kind: ToolKind.Read`。为公开结果提供 `outputSchema`。用 `agent.thread()` 替换 `agent.startThread()`。让 TypeScript 推断工具映射的类型，以便检查操作参数和所需的存储。使用 NestJS 时，请将 [HTTP 处理程序](../guides/http.md)挂载到现有的已认证路由中。
+从读取工具中移除 `kind: ToolKind.Read`。为公开结果提供 `outputSchema`。让 TypeScript 推断工具映射，以便检查变更操作参数和必需的存储。对于 NestJS，将 [HTTP 处理程序](../guides/http.md)挂载到现有的已认证路由上。
 
 为 MCP 显式设置 `enabled`。在业务服务中重新核对权限。切换签发方前，请停用旧令牌端点，撤销过时的授权和令牌。新资源必须重新授权。
 
@@ -33,11 +89,11 @@ sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
 
 ### 迁移需要审批的写入
 
-在 `tools` 中同时注册变更和读取工具。智能体的每项变更操作都需要预览和回执查询（`reconcile`）。为智能体提供持久化的 `storage` 和契约 `version`。每次变更都必须明确获得[人工批准](../guides/approval.md)。
+在 `tools` 中同时注册变更操作和读取工具。每个智能体变更操作都需要预览。在智能体上设置契约版本 `version`，每次调用都要传入持久化存储 `storage`。请明确要求[人工审批](../guides/approval.md)。
 
-移除 `kind: ToolKind.Action` 和 `approval`。如果有 `result.interrupt`，请使用 `result.actionId`。将该 ID 作为 `actionId` 传给 `resume`，替换 `interruptId`。在执行和查询回执时，用 `actionId` 替换 `idempotencyKey`。提交时用 `revision` 替换 `expectedVersion`。
+移除 `kind: ToolKind.Action` 和 `approval`。当 `result.status === 'pending'` 时，使用 `result.actionId` 提交决定。执行时，`actionId` 取代 `idempotencyKey`。提交时使用 `revision` 代替 `expectedVersion`。
 
-[重新打开线程](approval.md#from-a-question-to-a-confirmed-change)以确认或恢复变更。切勿将 0.2 版的决定重放到 0.3 版的操作上。
+[重新打开线程](approval.md#confirm-or-decline)以确认或恢复变更。切勿对 0.3 的变更操作重放 0.2 的决定。
 
 ### 其他变更
 
@@ -47,7 +103,7 @@ sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
 | 聊天与恢复分别使用 HTTP 处理程序 | 使用[同一个需要身份验证的端点](../guides/http.md)处理提问、决定和恢复请求。 |
 | 单独管理身份验证或个人令牌存储 | 复用宿主已验证的身份或现有 OAuth 签发方。无需管理令牌。 |
 | 带类型的回复和附件 | 每轮传入[文件和输出模式](inputs.md#send-an-image)。在应用中设置上传限制。 |
-| 长时间持续的对话 | [线程](agent.md#agentthread)保留有限的近期对话，不自动生成摘要。 |
+| 长对话 | [线程](agent.md#thread)只保留有限的近期对话，不自动生成摘要。 |
 | 自动拆分结果 | 业务服务每次返回一页，并在工具中声明游标。 |
 | 独立的跟踪包 | 使用进度回调和报告的 token 用量。不内置导出器。 |
 | 框架与部署示例 | [Serverless NestJS](../../examples/typescript/serverless-nestjs/)，以及 [test](../../test) 和 [Playground](../../playground) 中可运行的服务、HTTP、SQL 和 MCP 示例。 |

@@ -1,11 +1,13 @@
 ---
 title: "TypeScript Aperçu et approbation"
-sourceRevision: 297fdd9cf6b79a90f8d1f2d10a3e7ca5a703b3e0d88869c32606dbc8ac1d8520
+sourceRevision: 41c26a61889ef64f6c2281595457984d780ec4f3888c6916db2fc5f81afeae92
 ---
 
-Utilisez un fil pour que le SDK attende l’approbation et revérifie l’offre. Le chat, MCP et les formulaires utilisant `agent.run(proposal)` prennent tous en charge ce processus.
+Utilisez un fil pour que le SDK attende l’approbation et revérifie l’offre. Un formulaire peut appeler la même action que celle enregistrée pour le chat et MCP.
 
-Par défaut, un appel direct de l’action exécute immédiatement le gestionnaire. Avec [`preview: true`](#preview-and-save-on-one-endpoint), si l’empreinte correspond, le gestionnaire s’exécute sans nouveau devis. Votre application gère la confirmation et la récupération.
+Par défaut, les actions demandent une approbation. Passez à la fonction ou à l’agent un `storage` limité au périmètre autorisé. Réservez `preview: false` au code de confiance de l’hôte lorsque l’application autorise l’exécution immédiate.
+
+Pour les [diagnostics](../guides/context.md#observing-calls), passez `logger` à chaque appel direct de l’action, y compris pour l’approbation, le refus et `restore`. Le SDK ne l’enregistre pas avec l’offre.
 
 ## Définir une action
 
@@ -32,28 +34,27 @@ const update = tool({
   enabled: (booking: Booking) => booking.canChange,
   inputSchema: z.strictObject({ guests: z.int().min(1).max(4) }),
   outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
-  previewInChat({ guests }, { context }: ToolContext<Booking>) {
+  preview({ guests }, { context }: ToolContext<Booking>) {
     return context.quote(guests)
   },
   execute({ guests }, { context, revision, actionId }) {
-    revision ??= context.approval?.revision
-    actionId ??= context.approval?.actionId
-    if (!revision || !actionId) throw new Error('Missing approval')
+    if (!actionId) throw new Error('Approval required')
     return context.change(guests, revision, actionId)
   },
-  reconcile: ({ context, actionId }) => context.receipt(actionId),
 })
 
 const bookingTools = { update }
 ```
 
-L’identifiant de l’outil `booking.update` reste fixe. Chaque offre du fil reçoit son propre `actionId` et contient la valeur approuvée de `revision`. Pour un enregistrement direct, chargez ces deux valeurs depuis le registre d’approbation de l’application pour ce client, cette réservation et cette entrée.
+L’identifiant d’outil `booking.update` reste fixe. Chaque offre du fil reçoit son propre `actionId` et porte la `revision` approuvée.
 
-Lors de la validation, `change` doit vérifier les droits, le nombre de convives et la révision approuvée, puis enregistrer la modification au plus une fois par identifiant d’action, le tout de façon atomique. Lors de la récupération, `receipt` renvoie le reçu correspondant, `not_executed` si l’écriture ne pourra jamais être validée ou `unknown` si le résultat est incertain.
+Ce gestionnaire exige une révision approuvée. Un gestionnaire autorisant l’exécution immédiate doit gérer l’absence des deux champs.
+
+À la validation, `change` doit vérifier l’accès, le nombre de convives et la révision approuvée et enregistrer au plus une fois par identifiant d’action, le tout de façon atomique.
 
 ## Stockage des fils
 
-Les actions des agents et de MCP nécessitent un stockage persistant des fils. Les [appels directs](#preview-and-save-on-one-endpoint) peuvent s’en passer. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation concernée. Ces méthodes enregistrent les instantanés sous forme de texte JSON.
+Utilisez un stockage persistant pour l’approbation. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation. Ces méthodes enregistrent les instantanés en texte JSON.
 
 ```ts
 import type { ThreadStorage } from '@agent-inside/core'
@@ -67,48 +68,115 @@ const storage: ThreadStorage = {
 
 Le SDK passe une chaîne opaque à `save`. Renvoyez `undefined` depuis `load` pour un nouveau fil. Maintenez un verrou exclusif par fil commun à tous les processus de travail. Chaque sauvegarde doit être validée avant de rendre la main, y compris celle qui consigne la prise en charge avant l’exécution de l’action. Une transaction unique couvrant toute la durée du verrou retarderait cette validation.
 
-## De la question à la modification confirmée
-
 Définissez `version` pour identifier le contrat enregistré. Modifiez cette valeur lorsque les opérations enregistrées changent de sens.
 
-Le modèle peut demander une estimation via `previewInChat`. Utilisez `preview` si seule la personne qui confirme la modification doit voir l’offre.
+## Appeler une action comme fonction
 
-Utilisez le modèle configuré et le contexte de réservation autorisé. Affichez le devis et attendez le message suivant. La réservation reste pour deux personnes.
-
-```ts
-import { createAgent } from '@agent-inside/core'
-
-const agent = createAgent({ model, tools: bookingTools, storage, version: 'booking-v1' })
-const thread = agent.thread()
-const quote = await thread.run('What would four guests cost?', { context })
-```
-
-Ne transmettez le message du client au même fil que s’il demande une modification. `confirmInApp` représente votre interface utilisateur. Affichez chaque fois l’aperçu complet et attendez un oui ou un non explicite.
+Renvoyez la décision à la même fonction avec un contexte authentifié à jour et un stockage limité au même client.
 
 ```ts
-let result = await thread.run('Change my booking to four.', { context })
-while (result.interrupt) {
-  const approved = await confirmInApp(result.interrupt)
-  result = await thread.resume({ actionId: result.actionId, approved }, { context })
+let result = await update({ guests: 4 }, { context, storage })
+while (result.status === 'pending') {
+  const approved = await confirmInApp(result)
+  result = approved
+    ? await update({ approve: result.actionId, context, storage })
+    : await update({ reject: result.actionId, context, storage })
 }
 ```
 
-Si le prix change, l’aperçu suivant reçoit un nouvel identifiant d’action. Ne réutilisez jamais la décision précédente. Seul `result.actionStatus === 'completed'` confirme l’enregistrement de la modification.
+Si le prix change, présentez les nouvelles conditions et demandez une nouvelle décision. La fonction utilise par défaut son identifiant d’outil comme version du contrat. Si vous définissez `version`, passez la même valeur pour la vérification, la décision et `update.restore`.
 
-### Rouvrir le fil après la perte d’une réponse
+## Demander une approbation depuis un formulaire
 
-Enregistrez `thread.id` dans la session autorisée avant d’afficher une offre. Après une déconnexion, vérifiez à nouveau le client et la réservation et utilisez un contexte à jour. Restaurez le fil enregistré avant d’envisager un nouvel essai.
+Lors de la **vérification**, ne passez que les champs métier modifiés. Construisez les options de décision dans l’hôte authentifié après un choix explicite. Ne transmettez jamais comme options le corps d’une requête ou la sortie d’un modèle. L’identifiant d’action désigne une offre sans conférer de droit.
 
 ```ts
-const reopened = agent.thread({ id: savedThreadId })
-const pending = await reopened.restore({ context })
+let offer = await update({ guests: form.values().guests }, { context, storage })
+if (!offer.threadId) throw new Error('Missing thread')
 ```
 
-Si un aperçu est toujours en attente, reprenez la même boucle de décision avec `reopened` et le résultat restauré. En cas de `outcome_unknown`, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt) avant de proposer une autre modification.
+Conservez l’identifiant du fil et l’identifiant d’action affiché dans la session autorisée. Utilisez la [fonction ci-dessus](#call-an-action-as-a-function) pour les décisions. Le gestionnaire de chat intégré accepte les requêtes de chat. Un formulaire peut utiliser sa propre route sans modèle.
+
+### Définir le délai d’approbation
+
+Les offres expirent par défaut après **15 minutes**. Pour un délai de cinq minutes, passez `approvalTimeoutMs: 5 * 60 * 1000`
+avec `context` dans `update`, `agent.run` ou les options `handle` de l’hôte. Utilisez un nombre entier positif de millisecondes.
+Fixez le délai lors de la proposition. La décision ne peut pas le modifier.
+Le délai commence à l’émission de l’offre. La restauration conserve l’échéance. Si les conditions changent, la nouvelle offre bénéficie
+du même délai et requiert une nouvelle décision. L’exécution suivante reprend le délai par défaut sauf nouvelle configuration.
+
+### Modifier une offre
+
+Pour abandonner une offre et vérifier les modifications, refusez d’abord l’action portant l’identifiant affiché. Un message dans le chat laisse à lui seul l’offre en attente. Utilisez un contexte à jour pour chaque opération. Le SDK capture les arguments modifiés au début du traitement.
+
+```ts
+if (offer.status === 'pending') {
+  const discarded = await update({ reject: offer.actionId, context, storage })
+  if (discarded.status !== 'rejected') throw new Error('Restore the original thread')
+  offer = await update({ guests: form.values().guests }, { context, storage })
+  if (!offer.threadId) throw new Error('Missing thread')
+}
+```
+
+Si le refus échoue ou reste incertain, arrêtez-vous et restaurez le fil initial. Après une nouvelle proposition, remplacez l’identifiant de fil enregistré dans la session autorisée et [demandez une nouvelle décision](#confirm-or-decline).
+
+<a id="from-a-question-to-a-confirmed-change"></a>
+
+## Demander une approbation dans le chat
+
+Pour « Combien pour quatre ? », enregistrez une [consultation de prix](../../test/booking.ts) en plus de l’action. Le modèle peut demander le prix sans créer d’offre. Seule la personne qui décide voit l’aperçu d’approbation.
+
+Utilisez votre modèle configuré et le contexte de réservation autorisé.
+```ts
+import { createAgent } from '@agent-inside/core'
+
+const agent = createAgent({ model, tools: bookingTools, version: 'booking-v1' })
+const offer = await agent.run('Change my booking to four.', { context, storage })
+```
+
+## Demander une approbation via MCP
+
+[Recueillez la décision dans l’hôte authentifié](mcp.md#approve-a-change-in-the-host). Réutilisez les outils, le stockage et la version du contrat. Enregistrez les identifiants du fil et de l’action avant d’interroger le client pour que l’application puisse récupérer une offre modifiée ou une réponse perdue.
+
+## Confirmer ou refuser
+
+Pour un formulaire, remplacez `agent.run` par `update` ci-dessous. Dans le chat, `confirmInApp` représente votre interface. Affichez la cible, les modifications, les avertissements et l’échéance. Attendez un oui ou un non explicite pour chaque offre. Recréez le contexte authentifié à chaque requête. Conservez l’`actionId` affiché avec l’identifiant du fil pour la [récupération](../guides/recovery.md).
+
+```ts
+let result = offer
+while (result.status === 'pending') {
+  const approved = await confirmInApp(result)
+  result = await agent.run(approved ? { approve: result.actionId, context, storage } : { reject: result.actionId, context, storage })
+}
+```
+
+Si le prix change, l’aperçu suivant reçoit un nouvel identifiant d’action. Ne réutilisez jamais la décision précédente. Seul `result.status === 'executed'` confirme l’enregistrement d’une modification.
+
+## Récupérer une écriture au résultat incertain
+
+Après une déconnexion, revérifiez le client et la réservation et utilisez un contexte à jour. Utilisez `update.restore` pour un formulaire ou `agent.restore` pour le chat. Restaurez le fil enregistré avant d’envisager une nouvelle tentative.
+
+```ts
+const pending = await agent.restore(savedThreadId, { context, storage })
+```
+
+Si un aperçu reste en attente, reprenez la même boucle de décision avec le résultat restauré. Pour `outcome_unknown`, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt) avant de proposer une autre modification.
+
+## Séparer la notification d’opération du chat
+
+N’affichez un succès que pour `executed`. Si l’actualisation de l’enregistrement échoue, répétez uniquement la lecture.
+
+```ts
+if (result.status === 'executed') {
+  showNotice('Reservation updated.')
+  const current = await context.current()
+  renderBooking(current)
+}
+```
 
 ## Préparer une modification dans un formulaire existant
 
-L’utilisateur peut modifier la valeur suggérée avant de demander un aperçu. Un modèle sans outils remplit le formulaire. Un autre agent, sans modèle, propose l’action modifiée.
+L’utilisateur peut modifier une valeur suggérée avant de demander un aperçu. Un modèle sans outils remplit le formulaire. Le formulaire appelle directement la fonction avec les valeurs modifiées.
 
 Ne réutilisez le schéma d’entrée que si la validation conserve les valeurs modifiables. Sinon, utilisez un schéma de formulaire sans transformation et appliquez la transformation une seule fois lors de la proposition.
 
@@ -118,92 +186,8 @@ import { createAgent } from '@agent-inside/core'
 const draft = await createAgent({ model }).run('Add two guests', {
   ephemeral: { guests: 2 }, output: bookingTools.update.inputSchema,
 })
-if (draft.output) form.fill(draft.output)
-
-// Lors de la vérification, avec les valeurs modifiées du formulaire
-const actions = createAgent({ tools: bookingTools, storage, version: 'booking-v1' })
-const offer = await actions.run({ name: 'update', args: form.values() }, { context })
+if (draft.status === 'completed') form.fill(draft.output)
 ```
-
-Rouvrez le fil renvoyé pour reprendre ou restaurer l’offre. Affichez l’aperçu complet et attendez une décision explicite.
-
-## Modifier une offre et actualiser l’écran
-
-Pour abandonner une offre et vérifier les modifications, refusez d’abord l’action portant l’identifiant affiché. Un message dans le chat laisse à lui seul l’offre en attente. Utilisez un contexte à jour pour chaque opération. Le SDK capture les arguments modifiés au début du traitement.
-
-```ts
-if (offer.interrupt && offer.threadId) {
-  const thread = actions.thread({ id: offer.threadId })
-  const discarded = await thread.resume({ actionId: offer.actionId, approved: false }, { context })
-  if (discarded.actionStatus === 'declined') {
-    const next = await actions.run({ name: 'update', args: form.values() }, { context })
-    // Afficher le nouvel aperçu et attendre une autre décision.
-  }
-}
-```
-
-## Séparer la notification d’opération du chat
-
-Utilisez `finishReason` pour le tour et `actionStatus` pour l’écriture. Si l’actualisation de l’enregistrement échoue, réessayez uniquement la lecture.
-
-```ts
-if (result.actionStatus === 'completed') {
-  showNotice('Reservation updated.')
-  const current = await context.current()
-  renderBooking(current)
-}
-```
-
-## Afficher un aperçu et enregistrer via le même point de terminaison
-
-Cet exemple définit un outil distinct pour les appels directs.
-
-Pour réserver une table pour une à quatre personnes, utilisez le même point de terminaison pour afficher le prix et enregistrer la modification. Activez le mode aperçu sur le serveur. N’acceptez du client que le nombre de convives et, éventuellement, l’empreinte. Votre application fournit la réservation authentifiée.
-
-```ts
-import { tool } from '@agent-inside/core'
-import { z } from 'zod'
-
-const update = tool({
-  id: 'booking.update',
-  description: 'Change the guest count',
-  inputSchema: z.object({ guests: z.int().min(1).max(4) }),
-  outputSchema: z.object({ guests: z.int() }),
-  enabled: (booking: Booking) => booking.canChange,
-  preview: ({ guests }, { context }) => context.quote(guests),
-  execute: ({ guests }, { context }) => context.save(guests),
-})
-
-function submit(booking: Booking, guests: number, hash?: string) {
-  return update({ guests }, { context: booking, preview: true, hash })
-}
-```
-
-### Aperçu
-
-Renvoyez un `summary` et une `revision` privée contenant chacun au moins un caractère autre qu’une espace, ainsi qu’un objet `changes` non vide, depuis `quote`. Le champ facultatif `warnings` est un tableau de chaînes. L’aperçu sérialisé ne doit pas dépasser 16 Kio.
-
-Appelez `await submit(booking, 4)`. Affichez le résumé, les modifications et les avertissements de `preview`. Conservez la valeur de `hash` pour la confirmation. La révision reste privée.
-
-Pour les aperçus en appel direct et les actions des agents et de MCP, renvoyez des valeurs simples compatibles avec JSON lors des transformations de schéma.
-
-### Confirmation
-
-Après validation de l’entrée, le SDK calcule `hash` en appliquant SHA-256 au tableau JSON `[toolId, normalizedInput]`. Utilisez le même SDK pour les deux requêtes.
-
-| Décision du client | Appel côté serveur | Résultat |
-| --- | --- | --- |
-| Confirmer pour quatre | `await submit(booking, 4, hash)` | Exécuter `save` sans nouveau devis et renvoyer le résultat validé. |
-| Passer à trois | `await submit(booking, 3, hash)` | Afficher le nouvel aperçu et redemander confirmation. |
-| Annuler | Aucun appel | La réservation reste inchangée. |
-
-Le mode aperçu transmet du JSON normalisé aux deux fonctions de rappel. Utilisez des clés de type chaîne et des tableaux explicites lorsque l’ordre importe. Distinguez la sortie en cas de réussite de `{preview, hash}`.
-
-### Conflits de version
-
-Si la révision a changé et qu’aucune écriture n’a eu lieu, renvoyez `{"status":"version_conflict"}`. L’appelant reçoit `{"status":"not_executed"}`. Obtenez un nouvel aperçu et redemandez confirmation.
-
-Les appels directs ne fournissent ni révision ni identifiant d’action gérés par le SDK. Pour permettre la récupération à partir d’un stockage persistant, utilisez [l’approbation dans un fil](#define-an-action).
 
 ## Pour en savoir plus
 

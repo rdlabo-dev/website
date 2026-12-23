@@ -1,6 +1,6 @@
 ---
 title: "Servidor MCP · Python"
-sourceRevision: ed10b8aa779ef18e8f70371921846873abecb104263be292d152c11a3208cb5b
+sourceRevision: 0f1f4b6553ce941b23c4f982cb2e82a69945294604e9d17d64b074bb1551df03
 ---
 
 Ejecuta un servidor local con una consulta pública. El cliente MCP ejecuta su propio bucle, así que no necesitas modelo ni clave de API.
@@ -86,34 +86,45 @@ from agent_inside.mcp import register_tools
 register_tools(server, tools=[tables])
 ```
 
-Pasa un `Server` de la API de bajo nivel del SDK. Para herramientas privadas, proporciona `context=resolve_guest`. Con un transporte local, es posible que la función de contexto no reciba ninguna solicitud. El registro instala los manejadores de listado e invocación y rechaza los servidores que ya gestionan herramientas. Para las acciones, proporciona `storage` y `approve` y usa la versión del contrato como versión del servidor.
+Pasa un `Server` del SDK de bajo nivel. Para herramientas privadas, proporciona `context=resolve_guest`. En un transporte local, la función de contexto podría no recibir ninguna solicitud. El registro instala los manejadores de listado y llamada y rechaza servidores que ya gestionen herramientas. Para acciones, proporciona una fábrica de almacenamiento limitada al solicitante y `approve`, y usa la versión del contrato como versión del servidor.
 
 Para parámetros `x-mcp-header`, deja `Server.get_tool_input_schema` sin definir para que el SDK busque el esquema entre las herramientas visibles para el solicitante.
 
 ## Aprobar un cambio en el host
 
-Usa las mismas [herramientas de reserva](approval.md#define-an-action), el mismo almacenamiento y la misma versión para MCP y la recuperación. Haz que la interfaz de confirmación guarde el ID del hilo antes de esperar al usuario autenticado.
+Usa las mismas [herramientas de reserva](approval.md#define-an-action), el mismo almacenamiento delimitado y la misma versión para MCP y la recuperación. Antes de esperar la decisión del usuario autenticado, la interfaz de confirmación debe guardar el ID de herramienta, la versión, el ID del hilo y el ID de acción mostrado. `storage_for(context)` es el adaptador de la aplicación limitado al propietario autenticado y al recurso.
 
 ```python
-async def approve(*, thread_id, action_id, interrupt, context):
-    return await confirm_in_app(context, thread_id, action_id, interrupt)
+async def approve(*, offer, context):
+    return await confirm_in_app(context, offer.thread_id, offer.action_id, offer)
 
-options = dict(tools=booking_tools, storage=storage, version="booking-v1")
-app = create_mcp_server("venue", **options,
-    approve=approve, context=authenticated_guest, allowed_hosts=["example.org"])
+options = dict(tools=booking_tools, version="booking-v1")
+app = create_mcp_server(
+    "venue",
+    **options,
+    storage=storage_for,
+    approve=approve,
+    context=authenticated_guest,
+    allowed_hosts=["example.org"],
+)
 ```
+
+Si todos los cambios expuestos por un servidor pueden ejecutarse de inmediato, establece `preview=False` al registrarlos y omite `approve`. Conserva la fábrica de almacenamiento delimitada para hacer un seguimiento de las escrituras. Los clientes no pueden establecer esta opción mediante argumentos de las herramientas.
+
+Si las condiciones cambian durante la aprobación, MCP pide al usuario que revise las nuevas condiciones en la aplicación.
+La decisión original no autoriza la nueva oferta. El SDK llama a la función de aprobación solo una vez por solicitud.
+Vuelve a abrir el hilo guardado como se indica a continuación, muestra la última oferta y [pide otra decisión](approval.md)
+con el nuevo ID de acción. No repitas `tools/call`.
 
 ### Recuperar una respuesta perdida
 
-Tras una desconexión, no repitas `tools/call`. Vuelve a abrir el hilo guardado con la misma configuración y el contexto actualizado del titular.
+Limita el almacenamiento del servidor MCP al propietario autenticado y al recurso. Usa el mismo ámbito para la recuperación. Tras una desconexión, no repitas `tools/call`. Vuelve a abrir el hilo guardado con la misma configuración y el contexto actualizado del propietario.
 
 ```python
-from agent_inside import Agent
-
-actions = Agent(**options)
-result = await actions.thread(id=thread_id).restore(context=context)
+access = dict(context=context, storage=storage_for(context), version=options["version"])
+result = await update.restore(thread_id, **access)
 ```
 
-Si la oferta sigue pendiente, vuelve a mostrarla. Si el resultado es incierto, [comprueba la operación original](../guides/recovery.md#restore-the-operation).
+Si la oferta está pendiente, vuelve a mostrarla. Cuando recibas la aprobación explícita, usa `await update(approve=result.action_id, **access)`. Si el resultado es incierto, [verifica la operación original](../guides/recovery.md#restore-the-operation).
 
 [Referencia de Python](../reference/python.md#create_mcp_server) · [Pruebas de registro](../../test/mcp_read.py)

@@ -1,6 +1,6 @@
 ---
 title: "Una herramienta, tres usos"
-sourceRevision: 7b0aa4b835e461d0209b7639b1442c9368242692cc293411001eb55a23c00829
+sourceRevision: c4617fafd12e340d3b9f38dd9ab49fbf8dbe23cff692c5d3e555787c2a19e3c7
 ---
 
 Tu servicio de reservas ya tiene en cuenta el horario de apertura, el número de comensales y las reservas existentes. ¿Cómo pueden el chat y MCP usar esas mismas reglas?
@@ -29,9 +29,10 @@ flowchart TD
 
 ## ¿Cómo se hacen los cambios?
 
-La misma acción `update` permite modificar una reserva desde un formulario, el chat o MCP. Por defecto, una llamada directa ejecuta el cambio de inmediato. Usa esta vía si tu aplicación ya gestiona la confirmación.
+La misma acción `update` permite modificar una reserva desde un formulario, el chat o MCP.
+Una acción con vista previa solicita aprobación por defecto, incluso si se llama como función.
 
-Para la [aprobación en el hilo](../guides/approval.md), envía una propuesta a un agente o expón la acción mediante MCP. Incluso un formulario puede usar `agent.run(proposal)` sin modelo.
+Para la [aprobación en el hilo](../guides/approval.md), llama a la misma función con los valores editados y después con la decisión del cliente. El formulario no necesita un modelo.
 
 ## ¿Qué permanece en tu aplicación?
 

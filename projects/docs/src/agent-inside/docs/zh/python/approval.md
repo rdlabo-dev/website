@@ -1,11 +1,11 @@
 ---
 title: "Python 预览与审批"
-sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
+sourceRevision: 94955e8ba0c4c4eb0ec450285dd20cea874f889fc42f9789806e550512f7ecd5
 ---
 
-如果希望 SDK 暂停执行以等待审批并重新核对方案，请使用线程。聊天、MCP 和调用 `agent.run(proposal)` 的表单都支持这一流程。
+如果希望 SDK 暂停执行以等待审批并重新核对方案，请使用线程。表单可以调用为聊天和 MCP 注册的同一变更操作。
 
-直接调用变更操作时，默认会立即执行处理程序。如果设置了 [`preview=True`](#preview-and-save-on-one-endpoint)，哈希值匹配时就会执行，无需重新报价。应用负责确认和恢复。
+变更操作默认请求审批。请向函数或智能体传入已限定范围的 `storage`。仅当应用授权立即执行时，才在可信的宿主代码中设置 `preview=False`。
 
 ## 定义变更操作
 
@@ -36,31 +36,24 @@ class Receipt(TypedDict):
 def preview(guests: Guests, *, context):
     return context.quote(guests)
 
-def lookup(*, context, action_id):
-    return context.receipt(action_id)
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
-def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt:
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=preview)
+def update(guests: Guests, *, context, revision, action_id) -> Receipt:
     """Change the number of guests on my booking"""
-    if revision is None and action_id is None:
-        approval = context.approval
-        revision, action_id = approval.revision, approval.action_id
-    if not revision or not action_id:
-        raise ValueError("Missing approval")
     return context.change(guests, revision, action_id)
 
 booking_tools = [update]
 ```
 
-工具 ID `booking.update` 保持不变。线程中的每份方案都有自己的 `action_id`，并携带获批的 `revision`。直接保存时，请从应用中与这位客人、这笔预订和本次输入对应的审批记录中读取这两个值。
+工具 ID `booking.update` 保持不变。线程中的每份方案都有自己的 `action_id`，并携带获批的 `revision`。
 
-`context`、`revision` 和 `action_id` 都必须设为仅限关键字传递的参数。将名为 `action_id` 的业务字段映射到另一个名称不同的工具参数。
+如果 `revision` 或 `action_id` 没有默认值，`preview=False` 会在执行前引发 `TypeError`。
+对于智能体和 MCP 的变更操作，请将 `context`、`revision` 和 `action_id` 声明为仅限关键字传递的参数。将名为 `action_id` 的业务字段映射到名称不同的工具参数。
 
-提交时，`change` 必须在同一次原子操作中检查访问权限和用餐人数、核对获批的修订版本，并确保每个操作 ID 最多保存一次。恢复时，`receipt` 返回匹配的回执；若写入已不可能提交，则返回 `not_executed`；若结果不确定，则返回 `unknown`。
+提交时，`change` 必须在同一次原子操作中检查访问权限和用餐人数、核对获批的修订版本，并确保每个操作 ID 最多保存一次。
 
 ## 线程存储
 
-通过智能体和 MCP 执行变更操作需要持久化线程存储。[直接调用](#preview-and-save-on-one-endpoint)则无需此类存储。这里的 `db` 是应用的数据库适配器，其访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
+审批请使用持久化存储。这里的 `db` 是应用的数据库适配器，访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
 
 ```python
 import json
@@ -82,48 +75,113 @@ async def storage(thread_id):
 
 SDK 将快照对象传给 `save`。`load` 应返回解码后的对象，新线程则返回 `None`。所有工作进程必须共用每个线程的排他锁。每次保存都必须在返回前提交，包括执行变更操作前保存的执行权声明。若用一个事务覆盖整个持锁期间，就会延迟这次提交。
 
-## 从提问到确认变更
-
 设置 `version` 来标识已存储的契约。已保存操作的含义发生变化时，请更新版本。
 
-模型可以通过 `preview_in_chat` 请求估价。如果只有确认变更的人可以查看方案，请使用 `preview`。
+## 将变更操作作为函数调用
 
-在异步函数中使用已打开的模型客户端和获授权的预订上下文。显示报价并等待下一条消息。预订人数仍为两人。
+按 Python 参数名传入原始 JSON 值。对于嵌套的 Pydantic 模型，请传入原始字典，确保每次预览对相同输入只验证一次。验证别名应使用唯一的字符串。包装器保留 `approve`、`reject`、`storage`、`version`、`preview` 和 `approval_timeout_ms` 作为宿主选项，也会拒绝旧参数 `hash` 和 `expected_version`。传输字段名如有冲突，请使用字段别名。将决定传回同一函数，并提供最新的已验证上下文以及限定为同一客人的存储。
 
+```python
+result = await update(4, context=context, storage=storage)
+while result.status == "pending":
+    if await confirm_in_app(result):
+        result = await update(approve=result.action_id, context=context, storage=storage)
+    else:
+        result = await update(reject=result.action_id, context=context, storage=storage)
+```
+
+如果价格发生变化，请显示新条款并重新征求决定。函数默认使用工具 ID 作为契约版本。若设置了 `version`，请在审核、决策和调用 `update.restore` 时传入相同的值。
+
+## 从表单请求审批
+
+点击**审核**时，仅传入编辑过的业务字段。待用户明确选择后，在经过身份验证的宿主中构造决策选项。切勿将请求体或模型输出直接转发为选项。操作 ID 只用于标识方案，不授予任何权限。
+
+```python
+offer = await update(form.values()["guests"], context=context, storage=storage)
+if not offer.thread_id:
+    raise ValueError("Missing thread")
+```
+
+将线程 ID 和显示的操作 ID 保存在已授权的会话中。使用[上面的函数](#call-an-action-as-a-function)提交决定。内置聊天处理程序接收聊天请求。表单可以使用自己的路由，无需模型。
+
+### 设置审批时限
+
+方案默认在 **15 分钟**后过期。要将时限设为五分钟，请传入 `approval_timeout_ms=5 * 60 * 1000`，
+与 `context` 一起用于 `update`、`agent.run` 或宿主的 `handle` 选项。毫秒数必须是正整数。
+请在提出方案时设置时限。决策时无法更改。
+方案发出时开始计时。恢复方案不会改变截止时间。如果条款发生变化，新方案将沿用
+相同的时限，并需要重新决策。下次运行会使用默认值，除非再次设置。
+
+### 编辑方案
+
+要放弃现有方案并审核修改，请先拒绝当前显示的操作 ID 对应的方案。仅发送聊天消息不会改变方案的待处理状态。每次操作都请使用最新的上下文。SDK 在开始处理时获取编辑后的参数。继续编辑之前，请先等待协程执行完毕或调度该协程。
+
+```python
+if offer.status == "pending":
+    discarded = await update(reject=offer.action_id, context=context, storage=storage)
+    if discarded.status != "rejected":
+        raise RuntimeError("Restore the original thread")
+    offer = await update(form.values()["guests"], context=context, storage=storage)
+    if not offer.thread_id:
+        raise ValueError("Missing thread")
+```
+
+如果拒绝失败或结果不明，请停止操作并恢复原线程。提出新方案后，替换已授权会话中保存的线程 ID，并[重新征求决定](#confirm-or-decline)。
+
+<a id="from-a-question-to-a-confirmed-change"></a>
+
+## 从聊天请求审批
+
+要回答“四个人要多少钱？”，请在注册变更操作时一并注册[价格查询](../../test/booking.py)。模型可以查询价格而不创建方案。只有做决定的人才能看到审批预览。
+
+在异步函数中使用已打开的模型客户端和获授权的预订上下文。
 ```python
 from agent_inside import Agent
 
-agent = Agent(model, tools=booking_tools, storage=storage, version="booking-v1")
-thread = agent.thread()
-quote = await thread.run("What would four guests cost?", context=context)
+agent = Agent(model, tools=booking_tools, version="booking-v1")
+offer = await agent.run("Change my booking to four.", context=context, storage=storage)
 ```
 
-只有当客人要求变更时，才将其消息传给同一线程。
-`confirm_in_app` 由你的界面实现。每次都要显示完整预览，等待用户明确同意或拒绝。
+## 通过 MCP 请求审批
+
+[在已通过身份验证的宿主中获取决定](mcp.md#approve-a-change-in-the-host)。复用工具、存储和契约版本。询问客人前，请保存线程 ID 和操作 ID，以便应用恢复已更改的方案或丢失的答复。
+
+## 确认或拒绝
+
+对于表单，请将下例中的 `agent.run` 替换为 `update`。在聊天中，`confirm_in_app` 由你的界面实现。显示变更对象、变更内容、警告和到期时间。每个方案都要等待明确的同意或拒绝。每次请求都要重新构建经过身份验证的上下文。将显示的 `action_id` 与线程 ID 一起保存，以便[恢复](../guides/recovery.md)。
 
 ```python
-result = await thread.run("Change my booking to four.", context=context)
-while result.interrupt:
-    approved = await confirm_in_app(result.interrupt)
-    result = await thread.resume(action_id=result.action_id, approved=approved, context=context)
+result = offer
+while result.status == "pending":
+    approved = await confirm_in_app(result)
+    result = await agent.run(**{"approve" if approved else "reject": result.action_id}, context=context, storage=storage)
 ```
 
-如果价格发生变化，下一次预览将使用新的操作 ID。切勿沿用上一次的决定。只有 `result.action_status == "completed"` 才能确认变更已保存。
+如果价格变化，下次预览将使用新的操作 ID。切勿沿用上次的决定。只有 `result.status == "executed"` 才能确认变更已保存。
 
-### 回复丢失后重新打开线程
+## 恢复结果不确定的写入
 
-显示方案之前，将 `thread.id` 保存在获授权的会话中。断开连接后，请重新验证客人和预订，并使用最新的上下文。先恢复已保存的线程，再考虑重试。
+断开连接后，重新验证客人和预订并使用最新的上下文。表单使用 `update.restore`，聊天使用 `agent.restore`。先恢复已保存的线程，再考虑重试。
 
 ```python
-reopened = agent.thread(id=saved_thread_id)
-pending = await reopened.restore(context=context)
+pending = await agent.restore(saved_thread_id, context=context, storage=storage)
 ```
 
-如果仍有预览待确认，请使用 `reopened` 和恢复的结果运行相同的决策循环。如果返回 `outcome_unknown`，请先[核实原始回执](../guides/recovery.md#verify-the-receipt)，再提供新的变更选项。
+如果仍有待处理的预览，请对恢复的结果使用相同的决策循环。如果返回 `outcome_unknown`，请先[核实原始回执](../guides/recovery.md#verify-the-receipt)再提供其他变更选项。
+
+## 将操作通知与聊天内容分开
+
+仅当结果为 `executed` 时才显示成功。如果刷新记录失败，只重试读取。
+
+```python
+if result.status == "executed":
+    show_notice("Reservation updated.")
+    render_booking(context.current())
+```
 
 ## 在现有表单中起草变更
 
-用户可以先编辑建议值，再请求预览。没有工具的模型负责填充表单，另一个没有模型的智能体负责根据编辑后的值提出变更。
+用户可以先编辑建议值，再请求预览。不带工具的模型负责填写表单。表单使用编辑后的值直接调用函数。
 
 只有在验证不会改变可编辑值时，才能复用输入模式。否则，请使用普通的表单模式，仅在提出变更时执行一次转换。
 
@@ -134,90 +192,11 @@ async def fill_draft(model, form):
     draft = await Agent(model).run(
         "Add two guests", ephemeral={"guests": 2}, output=update.inputs
     )
-    if draft.output is not None:
+    if isinstance(draft.output, update.inputs):
         form.fill(draft.output.model_dump())
 
-# On Review, with the edited form values
-actions = Agent(tools=booking_tools, storage=storage, version="booking-v1")
-
-async def review(form, context):
-    return await actions.run({"name": "update", "args": form.values()}, context=context)
+await fill_draft(model, form)
 ```
-
-调用 `await fill_draft(model, form)` 填充表单，点击**审核**时调用 `offer = await review(form, context)`。重新打开返回的线程以继续处理或恢复方案。显示完整预览并等待明确的决定。
-
-## 编辑方案并刷新界面
-
-要放弃现有方案并审核修改，请先拒绝当前显示的操作 ID 对应的方案。仅发送聊天消息不会改变方案的待处理状态。每次操作都请使用最新的上下文。SDK 在开始处理时获取编辑后的参数。继续编辑之前，请先等待协程执行完毕或调度该协程。
-
-```python
-if offer.interrupt and offer.thread_id:
-    thread = actions.thread(id=offer.thread_id)
-    discarded = await thread.resume(action_id=offer.action_id, approved=False, context=context)
-    if discarded.action_status == "declined":
-        next_offer = await review(form, context)
-        # Display the new preview and wait for a separate decision.
-```
-
-## 将操作通知与聊天内容分开
-
-用 `finish_reason` 判断本轮对话的状态，用 `action_status` 判断写入状态。如果刷新记录失败，请仅重试读取。
-
-```python
-if result.action_status == "completed":
-    show_notice("Reservation updated.")
-    render_booking(context.current())
-```
-
-## 在同一端点预览和保存
-
-本示例单独定义了一个用于直接调用的工具。
-
-对于一至四人的预订，使用同一个端点显示价格和保存变更。在服务器上设置预览模式。只接受客户端提供的用餐人数和可选的哈希值。应用负责提供已通过身份验证的预订。
-
-```python
-from typing import Annotated
-from pydantic import Field
-from agent_inside import tool
-
-type Guests = Annotated[int, Field(ge=1, le=4)]
-
-def quote(guests: Guests, *, context):
-    return context.quote(guests)
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
-def update(guests: Guests, *, context) -> int:
-    return context.save(guests)
-
-async def submit(booking, guests, received_hash=None):
-    return await update(guests, context=booking, preview=True, hash=received_hash)
-```
-
-### 预览
-
-请返回非空白的 `summary`、非空白的私有 `revision` 和非空的 `changes` 对象，作为 `quote` 的结果。可选的 `warnings` 是字符串数组。序列化后的预览不得超过 16 KiB。
-
-调用 `await submit(booking, 4)`。显示 `preview` 中的摘要、变更内容和警告。保留返回的 `hash`，供确认时使用。修订版本不对外公开。
-
-直接预览时，请确保验证后的值与 JSON 兼容。智能体和 MCP 的变更操作还支持带类型的 Pydantic 模型，恢复时会根据已保存的输入重建模型。
-
-### 确认
-
-SDK 验证输入后，对 JSON 数组 `[toolId, normalizedInput]` 应用 SHA-256 算法来计算 `hash`。两次请求请使用同一个 SDK。
-
-| 客人的决定 | 服务器调用 | 结果 |
-| --- | --- | --- |
-| 确认四人 | `await submit(booking, 4, hash)` | 直接执行 `save`，无需重新报价，返回已验证的结果。 |
-| 改为三人 | `await submit(booking, 3, hash)` | 显示新预览并再次请求确认。 |
-| 取消 | 不调用 | 预订保持不变。 |
-
-在预览模式下，两个回调收到的都是规范化的 JSON。若顺序很重要，请使用字符串键和显式数组。成功时返回的输出结构应与 `{preview, hash}` 不同。
-
-### 版本冲突
-
-如果修订版本已变且没有写入任何内容，请返回 `{"status":"version_conflict"}`。调用者会收到 `{"status":"not_executed"}`。请获取新的预览并再次请求确认。
-
-直接调用不会提供由 SDK 管理的修订版本或操作 ID。若需借助持久化记录恢复操作，请使用[线程审批](#define-an-action)。
 
 ## 延伸阅读
 

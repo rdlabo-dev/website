@@ -1,23 +1,22 @@
 ---
 title: "Aprobación"
-sourceRevision: bb1caeee648a44abd4712f17a32611d1be68ec4be70332ce19d175fdfeb8b6ef
+sourceRevision: 09933a43706dfe39813bcfaf3032ed0387dca4e5249da2f636b638bcb4bdd068
 ---
 
 ## ¿Quién pide la confirmación?
 
 | Forma de invocar la acción | Qué ocurre |
 | --- | --- |
-| Llamada directa | El manejador se ejecuta de inmediato. Tu aplicación obtiene antes las aprobaciones necesarias. |
-| Llamada directa en modo de vista previa | Si falta el hash o no coincide, se devuelve una vista previa. Si coincide, el manejador se ejecuta sin generar otra vista previa. |
-| Agente o MCP | El SDK guarda una oferta. Tu aplicación pide al cliente que decida. Al aprobar, el SDK vuelve a comprobar las condiciones. |
+| Función, formulario, chat o MCP | Por defecto, el SDK guarda una oferta y vuelve a comprobar las condiciones cuando el cliente la aprueba. |
+| El anfitrión establece `preview: false` o `preview=False` | El manejador se ejecuta sin oferta, revisión aprobada ni ID de aprobación. El anfitrión se encarga de la confirmación y evita duplicados. |
 
-Tras validar la entrada, el SDK calcula `hash` aplicando SHA-256 al array JSON `[toolId, normalizedInput]`.
+Establece esta opción solo en código de confianza de la aplicación. Nunca la copies del cuerpo de la solicitud ni de la salida del modelo. Se aplica a todas las acciones disponibles en esa ejecución o registro MCP. Comprueba la identidad, los permisos y las condiciones de negocio que puedan cambiar dentro de la transacción de escritura.
 
-Un formulario que llama a `agent.run(proposal)` usa la aprobación en el hilo incluso sin modelo.
+Usa [TypeScript](../typescript/approval.md#request-approval-from-a-form) o [Python](../python/approval.md#request-approval-from-a-form) para solicitar aprobación desde un formulario existente sin modelo.
 
 ## Aprobación en el hilo
 
-Un cliente tiene una reserva para dos.
+Un cliente tiene una reserva para dos. Una consulta de precio responde a su primera pregunta. La acción prepara la oferta con las mismas reglas de precios.
 
 | Qué ocurre | Qué ve el cliente | Comensales guardados |
 | --- | --- | --- |
@@ -27,9 +26,15 @@ Un cliente tiene una reserva para dos.
 
 ## Qué aprueba el usuario
 
-Muestra el destino, los cambios, las advertencias y el vencimiento de cada oferta del hilo. Las ofertas caducan a los 15 minutos. Rechazar una oferta la cierra sin enviar una solicitud de escritura.
+En cada oferta del hilo, muestra el objeto del cambio, los cambios, las advertencias y la caducidad. Por defecto, las ofertas caducan a los 15 minutos. El anfitrión puede cambiar el plazo en cada ejecución en [TypeScript](../typescript/approval.md#set-the-approval-window) o [Python](../python/approval.md#set-the-approval-window). Rechazar una oferta la cierra sin enviar una escritura.
+
+Actualiza todos los procesos que puedan reabrir un hilo antes de personalizar el plazo. Los entornos de ejecución anteriores rechazan las ofertas pendientes que incluyen el nuevo campo de duración. Deja la opción sin definir para mantener el formato de almacenamiento actual.
 
 Usa el ID del hilo para volver a abrir la conversación. Envía la decisión con el ID de acción de **la oferta en pantalla**.
+
+### Actualizar integraciones existentes
+
+Los nuevos ID de acción son cadenas opacas (actualmente de 76 caracteres) que contienen el ID del hilo. Usa columnas de texto para las claves de idempotencia y los comprobantes, comprueba los límites de longitud de los sistemas posteriores y excluye los ID de los registros. Ningún ID de hilo o acción concede acceso. Antes de cargar una fila, limita el almacenamiento al propietario autenticado y al recurso. Pasa ese almacenamiento en cada solicitud. Para acciones MCP, configura una fábrica que lo derive del contexto de confianza del solicitante. Compartir un almacén sin delimitar entre usuarios puede exponer el historial y las aprobaciones.
 
 <a id="when-a-request-is-conditional"></a>
 <a id="when-the-price-changes"></a>
@@ -38,10 +43,9 @@ Usa el ID del hilo para volver a abrir la conversación. Envía la decisión con
 
 Ante «Cancela solo si me devuelven todo», continúa únicamente si la vista previa confirma un reembolso íntegro. Vuelve a comprobarlo en la transacción de escritura.
 
-Supón que el precio para cuatro sube de 20 000 ¥ a 22 000 ¥ mientras el cliente decide.
+Supón que el precio para cuatro sube de 200 a 220 dólares mientras el cliente decide.
 
-- **Aprobación en el hilo.** El SDK vuelve a generar la vista previa y compara la revisión, el resumen, los cambios y las advertencias. Muestra la nueva oferta y solicita de nuevo la aprobación con el nuevo ID de acción.
-- **Vista previa directa.** Tu servicio comprueba la revisión aprobada al confirmar la escritura. Si cambiaron las condiciones, muestra el nuevo presupuesto y vuelve a pedir la aprobación.
+El SDK repite la vista previa y compara la revisión, el resumen, los cambios y las advertencias. Muestra la nueva oferta y vuelve a pedir una decisión con el nuevo ID de acción.
 
 [Implementación en TypeScript](../typescript/approval.md) · [Implementación en Python](../python/approval.md)
 
@@ -66,6 +70,6 @@ Durante la confirmación no se ejecuta ningún modelo. Un rechazo devuelve un co
 ### Agentes y MCP
 
 - **Almacenamiento.** Usa almacenamiento persistente con un bloqueo exclusivo por hilo compartido entre todos los procesos de trabajo. Cada escritura debe confirmarse antes de devolver el control, incluido el registro del derecho a ejecutar la operación antes del envío. Los ejemplos de SQLite separan el bloqueo de la transacción de datos.
-- **Versionado.** Cambia la versión del contrato si cambia el significado de una operación guardada. MCP usa la versión del servidor. Si no coincide, se devuelve `thread_conflict`. Resuelve los cambios pendientes con la versión original.
+- **Versionado.** Cambia la versión del contrato cuando cambie el significado de una operación almacenada. MCP usa la versión del servidor. Una discrepancia genera una excepción. Si hay un registrador de turnos configurado, indica `thread_conflict`. Resuelve los cambios pendientes con la versión original.
 - **Aprobación en MCP.** Recoge la decisión del usuario autenticado en el host. Los argumentos de la herramienta y la solicitud de información por MCP no bastan para acreditar la aprobación.
 - **Desconexiones de MCP.** Restaura el hilo con las mismas herramientas, el mismo titular, el mismo almacenamiento y la misma versión del contrato. Repetir `tools/call` crea una oferta independiente.

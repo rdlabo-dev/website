@@ -1,6 +1,6 @@
 ---
 title: "Modèles · Python"
-sourceRevision: 6375854aef337654d2d8439737868ab49d694975d33dd30a5e9b794b1a052b63
+sourceRevision: c9a902ed3c5a2ec94c3d730b387ba5f00bf3e8d4fa0a08ed71fb2e8536463877
 ---
 
 Pour les outils, utilisez un modèle prenant en charge les appels de fonctions. Par défaut, le même modèle évalue les appels proposés.
@@ -63,7 +63,7 @@ async def ask(question):
         return await agent.run(question)
 ```
 
-L’évaluation partage le budget du tour. L’évaluateur voit les descriptions des arguments et, pour les recherches impliquant plusieurs outils, les noms et les champs des autres lectures autorisées. Les modifications nécessitent toujours une [approbation humaine](../guides/approval.md).
+La vérification partage le budget du tour. Le vérificateur voit les descriptions des arguments et, pour les consultations multi-outils, les noms et champs des autres lectures autorisées. Par défaut, les modifications exigent toujours une [approbation humaine](../guides/approval.md).
 
 ### Modèles de décision
 

@@ -94,7 +94,7 @@ code,pre{font: .94em/1.6 ui-monospace,monospace;background:color-mix(in srgb,cur
 pre{padding:1rem;overflow:auto}pre code{background:none}table{display:block;overflow:auto;border-collapse:collapse}
 td,th{padding:.5rem;text-align:left;border:1px solid var(--line)}:target{scroll-margin-top:1rem;background:color-mix(in srgb,#599aff 18%,transparent)}
 </style></head><body>
-${archived ? `<p>Agent Inside 0.2 archive · <a href="/projects/agent-inside/docs/${sdk}-migration">Upgrade to 0.3</a> · <a href="${referenceRoot}/current/${sdk}">Current reference</a></p>` : ''}<nav><a href="/projects/agent-inside/docs/${sdk}">Agent Inside · Guide</a><a href="${base}/typescript">TypeScript API</a><a href="${base}/python">Python API</a></nav>
+${archived ? `<p>Agent Inside 0.2 archive · <a href="/projects/agent-inside/docs/${sdk}-migration">Migration guide</a> · <a href="${referenceRoot}/current/${sdk}">Current reference</a></p>` : ''}<nav><a href="/projects/agent-inside/docs/${sdk}">Agent Inside · Guide</a><a href="${base}/typescript">TypeScript API</a><a href="${base}/python">Python API</a></nav>
 <main>${doc.body.innerHTML}</main></body></html>`,
     );
     doc.defaultView?.close();

@@ -1,6 +1,6 @@
 ---
 title: "Kontext und Verlauf"
-sourceRevision: e9343072250d510a9fefc666e46c07acebb5e8ad34856d400ce3d2c1e6593b72
+sourceRevision: 6a24f8b1deebdc50e2a934fb065bc9d7dc90f6806859c198c6fc4b11e5c31b4a
 ---
 
 Ein Gast betrachtet das Restaurant West und fragt „Wie viele Plätze?“. Das Modell benötigt den Restaurantnamen. Ihr Tool benötigt die Berechtigungen des authentifizierten Gastes.
@@ -40,12 +40,40 @@ Nur Fragen und endgültige Antworten gehen in spätere Runden ein. Toolergebniss
 
 Lassen Sie die App Anzahlen oder Summen berechnen. Stellen Sie zum Blättern ein gewöhnliches Lesetool bereit, das über sein öffentliches Ergebnisschema `{ items, nextCursor }` zurückgibt. Prüfen Sie in der App den Cursor und den Zugriff auf jede Seite. Siehe die Beispiele für [TypeScript](../../test/agent.mjs) und [Python](../../test/agent.py).
 
-Eine Runde erlaubt fünf Generierungen. Nach vier Seitenabfragen bleibt eine Generierung für die Antwort, sofern keine Korrekturen nötig waren. Bei der letzten Generierung stehen nur autorisierte Änderungen zur Wahl. Fordert das Modell trotzdem einen Lesevorgang oder eine Schätzung an, endet die Runde vor Prüfung oder Ausführung mit `max_steps`. Eine vorgeschlagene Änderung kann weiterhin geprüft und als Vorschau zur menschlichen Freigabe vorgelegt werden. Gesammelte Belege können schon früher zu `limit` führen, weil der serialisierte Laufzeitbefehl vor dem Anhängen des bisherigen Gesprächs in 16 KiB passen muss.
+Pro Durchgang sind fünf Generierungen möglich. Nach vier Seitenabrufen ohne Korrekturen bleibt eine Generierung für die Antwort. Die letzte bietet nur autorisierte Änderungen an. Fordert das Modell erneut einen Lesezugriff an, endet der Durchgang vor Prüfung oder Ausführung mit `max_steps`. Eine vorgeschlagene Änderung kann weiterhin geprüft und zur menschlichen Freigabe angezeigt werden. Gesammelte Belege können schon früher `limit` auslösen, da der serialisierte Laufzeitbefehl vor dem Anfügen des Verlaufs in 16 KiB passen muss.
 
 ## Grenzen
 
 Bildschirmdaten und bisheriges Gespräch dürfen zusammen 16 KiB umfassen. Für serialisierte Vorgaben einschließlich Anweisungen gelten 64 KiB. Die gesamte Modellanfrage samt Tool-Definitionen darf vor dem Hinzufügen von Anhängen ebenfalls höchstens 64 KiB umfassen.
 
+Prüfen Sie bei einer Ausnahme den Protokolleintrag `turn`. Steht `finishReason` auf `limit`, prüfen Sie `limitReason` und `totalTokens`, sofern vorhanden. Beide SDKs verwenden diese Feldnamen.
+
+| Grund | Was Sie prüfen sollten |
+| --- | --- |
+| `request_size` | Begrenzen Sie die Frage auf 16 KiB. Die Grenze von 64 KiB gilt separat für die serialisierten Vorgaben und jede Modellanfrage. Kürzen Sie Anweisungen, Verlauf oder Tooldefinitionen. Teilen Sie große Ergebnisse in Seiten auf. Auch wenn die erste Anfrage passt, kann eine Prüfung oder die nächste Generierung das Limit überschreiten. |
+| `token_budget` | Prüfen Sie Budget und Verbrauch für Generierung und Prüfung. Fehlende oder ungültige Zählwerte stoppen die Inferenz mit Budget ebenfalls. |
+| Fehlt | Andere Grenzen wie die obigen für Belege und Kontext protokollieren weiterhin `limit` ohne Grund. |
+
 ## Aufrufe beobachten
 
-Instrumentieren Sie `run`, `resume` und `restore` mit dem Tracer des Hosts. Erfassen Sie Vorgang, Abschlussgrund und gemeldete Tokenzahl. Nutzen Sie `onProgress` oder `on_progress` für Ereignisse bei Generierung, Prüfung und Lesevorgängen. Diese Ereignisse messen nicht die Dauer von Schreibvorgängen oder Wiederherstellung. Halten Sie Nutzerdaten aus Traces heraus. Fangen Sie Exportfehler im Beobachter ab. Löst ein Fortschritts-Callback eine Ausnahme aus, wird der Vorgang unterbrochen.
+Übergeben Sie Ihren bisherigen Logger, um ausgeführte Tools, Prüfentscheidungen und die Dauer jedes Schritts zu sehen. Ohne Logger bleiben SDK-Diagnosen deaktiviert.
+
+```ts
+const agent = createAgent({ model, tools, logger: console });
+```
+
+```python
+import logging
+
+agent = Agent(model, tools=tools, logger=logging.getLogger("agent"))
+```
+
+TypeScript sendet ein Objekt an `debug`, `info` (oder `log` für NestJS), `warn` oder `error`. Auch eine Pino- oder Winston-Instanz ist möglich. Python sendet eine lesbare Nachricht mit strukturierten Feldern unter `record.agent_inside`. Konfigurieren Sie Stufen und Ziele in der App. Verwenden Sie etwa `logging.basicConfig(level=logging.DEBUG)` in einem eigenständigen Python-Skript. Halten Sie bei stdio-Transporten stdout frei von Protokollen.
+
+- Aktivieren Sie debug für `generate`, `tool.review`, `answer.review`, `read`, `preview` und `execute`. Einträge enthalten `durationMs` und, sofern verfügbar, Toolname, Urteil oder Tokenzahl.
+- Der Eintrag `turn` enthält Vorgang, Abschlussgrund und ggf. Aktionsstatus, Grund der Begrenzung oder Gesamtzahl der Tokens. Abgeschlossene und offene Durchgänge nutzen info, andere Stopps wie `outcome_unknown` warning und Fehler error. Bei einer Ausnahme kann `failed: true` ohne Abschlussgrund stehen.
+- Ein Eintrag `execute` misst die Dauer des Callbacks. Das fachliche Ergebnis steht in `actionStatus`. Ein abgeschlossener Durchgang kann eine abgelehnte Aktion enthalten.
+
+Übergeben Sie für MCP-Lesezugriffe und Aktionsdurchgänge dieselbe Option an `createMcpServer`, `create_mcp_server` oder `register_tools`. Direktaufrufe haben eigene Diagnosen. Übergeben Sie einen Logger in den TypeScript-Aufrufoptionen oder aktivieren Sie DEBUG im Python-Logger agent_inside.tools. Verwenden Sie stabile Toolnamen ohne personenbezogene Daten. Die Einträge enthalten keine Prompts, Argumente, Ausgaben, Ausnahmemeldungen, Thread- oder Aktions-IDs.
+
+Aktualisieren Sie die Oberfläche während Generierung, Prüfung und Lesezugriffen mit `onProgress` oder `on_progress`. Eine Ausnahme im Fortschritts-Callback unterbricht den Vorgang. Das SDK isoliert Logger-Fehler und lässt den Fortschrittsstrom unverändert.

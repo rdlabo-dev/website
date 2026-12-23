@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: f265d64efd9c01ca134c570db1c05d279df013e24d17588c1796cd3f987224b2
+sourceRevision: a19b796bc872e0ad505659f0a17412e756279a8d1f13fd6e033c374488bc80f5
 ---
 
 „Was würde ein Abendessen für vier kosten?“ und „Ändern Sie meine Buchung auf vier Personen“ können beide `{ "guests": 4 }` ergeben. Das Eingabeschema akzeptiert beides. Nur die zweite Anfrage verlangt eine Änderung.
@@ -23,13 +23,13 @@ flowchart TD
     A -->|Change| Offer["Show a preview and pause"]
 ```
 
-Bei „Was würde ein Abendessen für vier kosten?“ sollte der Prüfer eine Buchungsänderung ablehnen und eine reine Preisvorschau akzeptieren. Beide verwenden dieselben Preisregeln.
+Bei „Was kostet ein Abendessen für vier?“ sollte die Prüfinstanz eine Buchungsänderung ablehnen und eine Preisabfrage zulassen. Für beide gelten dieselben Preisregeln.
 
 ## Antworten prüfen
 
 Eine Schätzung belegt „Es würde 20.000 ¥ kosten.“ Sie belegt nicht „Ich habe Ihre Buchung geändert.“
 
-Sind Aktionen verfügbar, prüft der Harness bei Antworten, die auf Schätzungen beruhen oder für die Toolbelege fehlen, ob sie fälschlich eine Änderung in dieser Runde behaupten. Bei dieser Prüfung entfallen die App-Anweisungen und aktuellen Bildschirmdaten, die bei der Generierung und Toolprüfung verwendet wurden. Gewöhnliche reine Leseantworten durchlaufen diese zusätzliche Prüfung nicht. Die Antwortprüfung kann kein Ausgabeformat erzwingen. Verwenden Sie für [strukturierte Antworten](../README.md#models-and-structured-output) ein Schema.
+Sind Aktionen verfügbar, prüft der Harness Antworten ohne Belege aus Toolaufrufen auf falsche Behauptungen über Änderungen im aktuellen Durchgang. Dabei entfallen die bei Generierung und Toolprüfung verwendeten App-Anweisungen und aktuellen Bildschirmdaten. Antworten auf Basis von Lesezugriffen, auch Preisschätzungen, überspringen diese Zusatzprüfung. Zeigen Sie eine Änderung nur anhand des Aktionsbelegs als gespeichert an. Die Antwortprüfung kann kein Ausgabeformat erzwingen. Verwenden Sie für [strukturierte Antworten](../README.md#models-and-structured-output) ein Schema.
 
 ## Menschliche Freigabe
 

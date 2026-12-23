@@ -1,6 +1,6 @@
 ---
 title: "Modelos · TypeScript"
-sourceRevision: f9490e02e0bc7595f875b30628dc9703b58e63dadde41c27040cd33eb15fdc03
+sourceRevision: 1cf99ff77b798b2c20a110a2a76cbd9e80cd0dfd3bf1f4704e827e015d2ee318
 ---
 
 Para usar herramientas, elige un modelo que admita llamadas a funciones. Por defecto, el mismo modelo revisa las llamadas propuestas.
@@ -56,7 +56,7 @@ const reviewer = google('gemini-2.5-flash')
 const agent = createAgent({ model, reviewer, tools: { tables } })
 ```
 
-La revisión comparte el presupuesto del turno. El revisor ve las descripciones de los argumentos y, en consultas con varias herramientas, los nombres y campos de otras lecturas autorizadas. Los cambios siguen requiriendo [aprobación humana](../guides/approval.md).
+La revisión comparte el presupuesto del turno. El revisor ve las descripciones de los argumentos y, en consultas con varias herramientas, los nombres y campos de otras lecturas autorizadas. Por defecto, los cambios siguen requiriendo [aprobación humana](../guides/approval.md).
 
 ### Modelos de decisión
 

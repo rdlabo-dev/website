@@ -1,6 +1,6 @@
 ---
 title: "Einführung"
-sourceRevision: 0161449c64e289e5d39fdd665e15407a673ddf6173f1661a1deaaa91ce222149
+sourceRevision: b3f2d2ec75dc091371f0c62a5af2099e8552a832e6bf39102e58852682afbe29
 ---
 
 **Ein KI-Agent direkt in Ihrer App.**
@@ -15,30 +15,30 @@ Agent Inside ist eine Bibliothek für KI-Agenten in TypeScript und Python. Defin
 
 ## Warum Agent Inside?
 
-| TypeScript-Funktion | [AI SDK 7.1](https://vercel.com/blog/ai-sdk-7-1) | [MCP SDK 2.5](https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/v2.5.0) | **Agent Inside** |
-| --- | :---: | :---: | :---: |
-| Agentenschleife | ✅ | — | ✅ |
-| MCP-Server | — | ✅ | ✅ |
-| Freigabe durch einen Menschen im Chat | ✅ | — | ✅ |
-| Prüfung durch ein Modell vor lokalen Toolaufrufen im Chat | — | — | ✅ |
-| Gemeinsame Berechtigungen für Chat und MCP | — | — | ✅ |
-| Lesetools aus Aktionsvorschauen | — | — | ✅ |
-| Erneute Freigabe bei Änderungen der Vorschau | — | — | ✅ |
-| MCP-Client | ✅ | ✅ | — |
-| Textstreaming in Echtzeit | ✅ | — | — |
+| | [AI SDK 7.1](https://vercel.com/blog/ai-sdk-7-1) | [MCP TypeScript SDK 2.5](https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/v2.5.0) | [Mastra](https://mastra.ai/docs/agents/human-in-the-loop) | **Agent Inside** |
+| --- | :---: | :---: | :---: | :---: |
+| Agentenschleife | ✅ | — | ✅ | ✅ |
+| Textstreaming in Echtzeit | ✅ | — | ✅ | — |
+| MCP-Unterstützung | Client | Client und Server | Client und Server | Server |
+| Gemeinsame Toolberechtigungen für Chat und MCP | — | — | [FGA](https://mastra.ai/docs/auth/fga) (EE) | ✅ |
+| Absichtsprüfung durch ein Modell vor Toolaufrufen im Chat | — | — | — | ✅ |
+| Integrierte Toolfreigabe | [Chat](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#tool-execution-approval) | — | Chat | Formular, Chat, MCP |
+| Erneute Freigabe bei geänderter Vorschau | — | — | — | ✅ |
+| Lizenz | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
 
-✅ SDK oder offizielles Paket · — App oder Drittanbieterbibliothek
+> **Hinweis** Einige Beiträge zum MCP SDK unterliegen weiterhin der MIT-Lizenz. Die feingranulare Autorisierung (FGA) von Mastra erfordert im Produktivbetrieb eine Lizenz der Enterprise Edition (EE).
 
-AI SDK und MCP SDK helfen Ihnen, KI-Agenten und MCP-Server zu entwickeln. Mit Agent Inside können Sie einen KI-Agenten in Ihre bestehende App integrieren.
+Ihre App definiert die Geschäftslogik. Agent Inside kümmert sich um den Agenten.
 
-**„Was würde es für vier Personen kosten?“**\
-**„Ändern Sie meine Buchung auf vier Personen.“**
+Nehmen wir eine App für Tischreservierungen.
 
-Beide Anfragen ergeben `{ guests: 4 }`. Nur eine davon verlangt eine Änderung der Buchung.
+„Was würde es für vier Personen kosten?“\
+„Ändern Sie meine Buchung auf vier Personen.“
 
-Im Chat gleicht Agent Inside Toolaufrufe vor der Ausführung mit dem Gespräch ab. Bei einer Preisanfrage bleibt die Reservierung bei zwei Personen. Bei einem Änderungswunsch zeigt Agent Inside den Preis für vier Personen an und wartet auf die Freigabe. Ändert sich der Preis vor der Bestätigung, bittet Agent Inside erneut um Freigabe.
+Beide Anfragen können `{ guests: 4 }` ergeben. Registrieren Sie einen Lesezugriff für Preisabfragen und eine Aktion für Änderungen. Beide nutzen dieselbe Preisfunktion. Im Chat gleicht Agent Inside den vorgeschlagenen Toolaufruf mit dem Gespräch ab. Standardmäßig wartet die Aktion vor der Buchungsänderung auf die Freigabe.
 
-So können Sie sich auf die Aufgaben Ihrer Tools konzentrieren.
+Stimmt der Gast 200 $ zu, fordert Agent Inside von der App eine erneute Vorschau der Änderung an. Veranschlagt die App jetzt 220 $, lässt Agent Inside die Buchung unverändert und verlangt eine [erneute Freigabe](docs/guides/approval.md).
+[Probieren Sie die Buchungsänderung](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval) ohne API-Schlüssel aus. Wählen Sie **Genehmigen**, um die Preisänderung zu simulieren. Erst **Genehmigen $220** ändert die Demobuchung.
 
 ## Einmal definieren, auf drei Arten nutzen
 

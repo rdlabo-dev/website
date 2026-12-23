@@ -1,44 +1,50 @@
 ---
 title: "Recuperación"
-sourceRevision: b9d27d99ae53a67f24cc318bcfbb899e6f9a931d5d95fbef7bd68ec74fbff01b
+sourceRevision: b07cbbd450cd65ead82f2e9e503466dee67aae023e5609f8485b64f99d9d2b9b
 ---
 
-Se perdió la conexión tras pulsar **Confirmar**. Comprueba el resultado antes de ofrecer un nuevo intento.
+Captura las excepciones de las herramientas donde llamas al SDK. Una lectura o la primera vista previa pueden generar excepciones. Al procesar una decisión también pueden producirse durante la nueva vista previa o la escritura aprobada. Tu aplicación decide si reintentar.
 
-- **Agente o MCP.** Restaura el hilo original. Esto incluye las propuestas de formularios enviadas a través de un agente sin modelo.
-- **Llamada directa.** Busca el envío en tu servicio con el ID de solicitud de tu aplicación.
+Si se pierde la conexión tras pulsar **Confirmar**, la reserva podría haber cambiado ya. Guarda el ID del hilo y el ID de acción mostrado en la sesión autorizada antes de enviar la decisión.
+
+- **Chat.** Restaura el hilo original con el agente.
+- **Función, formulario o MCP.** Llama a `restore` en la misma acción con el ID del hilo, el almacenamiento delimitado y la versión original del contrato. Para MCP, usa la versión del servidor.
+- **Escrituras inmediatas.** Proporciona un ID de solicitud de la aplicación para evitar duplicados. Si pierdes la primera respuesta antes de recibir el ID del hilo, busca el envío en tu servicio antes de reintentar.
 
 ## Recuperar la operación
 
 Vuelve a autorizar al propietario original y el recurso. Usa el ID de hilo guardado y contexto actualizado.
 
 ```ts
-const result = await agent.thread({ id }).restore({ context })
+const result = await agent.restore(threadId, { context, storage })
 ```
 
 ```python
-result = await agent.thread(id=id).restore(context=context)
+result = await agent.restore(thread_id, context=context, storage=storage)
 ```
 
-Actualiza la pantalla con el resultado de la operación, independientemente del texto generado.
+La recuperación devuelve el último estado del hilo. Antes de mostrar que la operación se completó, verifica que el comprobante corresponda al ID de acción enviado. Si se perdió una respuesta con una oferta nueva, muestra la vista previa recuperada y vuelve a preguntar. Nunca apliques la decisión anterior al nuevo ID.
 
 | Resultado | Qué hacer |
 | --- | --- |
-| Oferta pendiente | Muestra toda la vista previa y espera una decisión explícita. |
-| Acción completada | Muestra la confirmación y vuelve a cargar el registro. Si falla, repite solo la lectura. |
-| Rechazada o sin ejecutar con certeza | Informa al cliente de que no se realizó el cambio. |
+| `pending` | Muestra la vista previa completa y espera una decisión explícita. |
+| `executed` | Muestra la confirmación y recarga el registro. Si falla la lectura, reintenta solo la lectura. |
+| `rejected` o `not_executed` | Informa al cliente de que no se realizó el cambio. |
 | `outcome_unknown` | Mantén la operación bloqueada y resuélvela con el servicio original. |
-| `thread_conflict` | Verifica propietario, herramientas autorizadas y versión del contrato antes de volver a abrir. |
+| `null` o `None` | Este hilo no tiene ninguna oferta ni comprobante vigente. |
+| Excepción con `thread_conflict` en el registro | Comprueba el propietario, las herramientas autorizadas y la versión del contrato antes de reabrir el hilo. |
 
 ## Verificar el comprobante
 
-Cada acción proporciona `reconcile` para consultar el comprobante por ID de acción.
+Si el SDK guardó un comprobante antes de perderse la respuesta, `restore()` lo devuelve. Si solo guardó la reserva de ejecución, `restore()` devuelve `outcome_unknown` sin llamar a la herramienta. El proceso pudo detenerse antes del envío o después de que el servicio confirmara la escritura. El hilo original sigue bloqueado incluso cuando caduca la oferta.
 
-- Devuelve `completed` si el comprobante coincide.
-- Devuelve `not_executed` solo si la operación original nunca podrá confirmarse.
-- Devuelve `unknown` si ninguna conclusión es segura. La ausencia del comprobante no basta para decidir. Un fallo entre el registro del derecho a ejecutar la operación y el envío de la escritura puede requerir una resolución en el servicio.
+Comprueba la operación original en tu servicio con el ID de acción guardado antes de la aprobación.
 
-Para confirmaciones públicas devuelve los mismos campos `status` y `text` en ejecución y conciliación. Incluye ambos en el esquema de salida. Otros resultados satisfactorios reciben confirmación genérica. Excluye datos privados del mensaje porque se añade a la conversación.
+- Si el servicio confirma el cambio, muestra el resultado y actualiza la reserva.
+- Si el servicio garantiza que la escritura original ya no podrá confirmarse, puedes solicitar otra aprobación en un hilo nuevo.
+- En los demás casos, deja el cambio en espera y remítelo para su investigación. Ni la falta de comprobante ni la coincidencia del número de comensales bastan para saber qué ocurrió. Un hilo nuevo recibe un ID de acción distinto y podría duplicar la escritura.
+
+Para una confirmación pública, devuelve `status: "completed"` y `text` al ejecutar la acción. Incluye ambos campos en el esquema de salida. Los demás resultados correctos reciben una confirmación genérica. El mensaje se incorpora a la conversación, así que evita incluir datos privados.
 
 Repetir una decisión idéntica puede devolver el último comprobante. Una decisión obsoleta o contraria no puede escribir. El siguiente turno guardado sustituye la última decisión. Consulta las [pruebas de reinicio](../../test/journey.py).
 
@@ -48,14 +54,24 @@ Rust registra los pares completos de preguntas y respuestas y el catálogo autor
 
 ## Redirigir el tráfico de forma segura
 
-Una oferta pendiente o una escritura cuyo derecho de ejecución ya se registró requiere el nombre registrado y el ID de herramienta originales. Si el ID cambia o falta, se devuelve `thread_conflict` antes de la vista previa, la ejecución o la consulta del comprobante. Los comprobantes de operaciones completadas y el historial siguen disponibles si coinciden el titular, el catálogo y la versión del contrato.
+Una oferta pendiente o una escritura con ejecución reservada requieren el nombre de registro y el ID de herramienta originales. Si el ID es distinto o falta, la operación se detiene antes de la vista previa, la ejecución o la recuperación. El SDK genera una excepción. Si se ha configurado el registro de turnos, indica `thread_conflict`. HTTP devuelve 409 para una solicitud válida en conflicto, o un evento de error SSE. Los comprobantes de operaciones completadas y el historial siguen disponibles si coinciden el propietario, el catálogo y la versión del contrato.
+
+Para los hilos de chat de v0.4.0, conserva el mismo ámbito de almacenamiento, las herramientas autorizadas y la versión del contrato.
+
+- **Pendiente** — La nueva versión no permite aprobar o rechazar un ID de acción que sea solo un UUID. Completa la decisión en la versión anterior o espera a que caduque. Tras la caducidad, la recuperación no devuelve ninguna oferta y una pregunta nueva puede continuar el hilo con UUID. Solicita una decisión nueva para cada oferta nueva.
+- **Ejecución reservada** — La recuperación devuelve `outcome_unknown`. Comprueba el servicio original antes de iniciar otra escritura, incluso tras la caducidad.
+- **Comprobante** — La recuperación lee el resultado guardado sin volver a ejecutar la acción. Conserva el ID de acción original para buscar el comprobante.
+
+Si usas ID de hilo personalizados, recupera los comprobantes y las reservas de ejecución con el SDK. Para seguir preguntando, inicia una conversación con un UUID generado por el SDK. HTTP rechaza con 400 los ID de hilo que no sean UUID y los cuerpos de decisión antiguos.
 
 Al migrar desde instantáneas sin ID de herramienta, completa las aprobaciones pendientes en el despliegue anterior o pide una nueva confirmación en un hilo nuevo. Si ya se registró el derecho a ejecutar una escritura, **consulta el servicio original por ID de acción antes de reintentarla**. Un conflicto no demuestra que la escritura haya fallado. No rellenes los ID ausentes con los del catálogo actual.
 
-En una actualización gradual, mantén versiones de contrato y espacios de nombres de almacenamiento separados para los despliegues incompatibles. No hay migración automática desde formatos anteriores de instantáneas.
+### Formatos de almacenamiento incompatibles
 
-1. Pausa las escrituras nuevas en el despliegue anterior. Resuelve allí las aprobaciones pendientes o deja que caduquen. Concilia las escrituras inciertas con el servicio original antes de reintentar.
-2. Separa las instantáneas antiguas. Inicia hilos 0.3 en un espacio de almacenamiento nuevo limitado al usuario autenticado y al recurso. Nunca reutilices una aprobación antigua con una herramienta nueva.
-3. Antes de redirigir el tráfico prueba acceso, aprobación, rechazo y recuperación con una reserva de prueba. Para revertir, pausa las escrituras y concilia primero el despliegue nuevo. Abre solo el espacio anterior con el código anterior. Vuelve a revisar los registros de negocio antes de aceptar cambios.
+Para despliegues incompatibles, usa versiones de contrato y espacios de nombres de almacenamiento distintos durante la actualización gradual. No hay migración automática de formatos de instantánea anteriores.
+
+1. Pausa las escrituras nuevas en el despliegue anterior. Completa allí las aprobaciones pendientes o deja que caduquen. Verifica las escrituras inciertas en el servicio original antes de reintentarlas.
+2. Separa las instantáneas antiguas. Inicia los hilos nuevos en un espacio de nombres de almacenamiento nuevo limitado al usuario autenticado y al recurso. Nunca reutilices una aprobación anterior con una herramienta nueva.
+3. Comprueba el acceso, la aprobación, el rechazo y la recuperación con una reserva de prueba antes de redirigir el tráfico. Para revertir el despliegue, pausa las escrituras y comprueba primero las escrituras inciertas de la nueva versión. Vuelve a abrir solo el espacio de nombres anterior con el código antiguo. Comprueba de nuevo los registros de negocio antes de aceptar un cambio.
 
 [Aprobación](approval.md) · [TypeScript](../typescript/agent.md#approval-and-recovery) · [Python](../python/agent.md#approval-and-recovery)

@@ -1,11 +1,11 @@
 ---
 title: "Python Vorschau und Genehmigung"
-sourceRevision: 95fbb425c10db0261014e66d15a18a54ca9ac72c330605a00d15c89980e75ca0
+sourceRevision: 94955e8ba0c4c4eb0ec450285dd20cea874f889fc42f9789806e550512f7ecd5
 ---
 
-Verwenden Sie einen Thread, wenn das SDK auf die Freigabe warten und das Angebot erneut prüfen soll. Chat, MCP und Formulare mit `agent.run(proposal)` unterstützen diesen Ablauf.
+Verwenden Sie einen Thread, damit das SDK auf die Freigabe wartet und das Angebot erneut prüft. Ein Formular kann dieselbe Aktion aufrufen, die Sie für Chat und MCP registrieren.
 
-Ein direkter Aktionsaufruf führt den Handler standardmäßig sofort aus. Mit [`preview=True`](#preview-and-save-on-one-endpoint) wird er bei übereinstimmendem Hashwert ohne neuen Kostenvoranschlag ausgeführt. Ihre App übernimmt Bestätigung und Wiederherstellung.
+Aktionen erfordern standardmäßig eine Freigabe. Übergeben Sie der Funktion oder dem Agenten einen auf den zulässigen Bereich beschränkten `storage`. Setzen Sie `preview=False` nur in vertrauenswürdigem Hostcode, wenn die App die sofortige Ausführung erlaubt.
 
 ## Eine Aktion definieren
 
@@ -36,31 +36,24 @@ class Receipt(TypedDict):
 def preview(guests: Guests, *, context):
     return context.quote(guests)
 
-def lookup(*, context, action_id):
-    return context.receipt(action_id)
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview_in_chat=preview, reconcile=lookup)
-def update(guests: Guests, *, context, revision=None, action_id=None) -> Receipt:
+@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=preview)
+def update(guests: Guests, *, context, revision, action_id) -> Receipt:
     """Change the number of guests on my booking"""
-    if revision is None and action_id is None:
-        approval = context.approval
-        revision, action_id = approval.revision, approval.action_id
-    if not revision or not action_id:
-        raise ValueError("Missing approval")
     return context.change(guests, revision, action_id)
 
 booking_tools = [update]
 ```
 
-Die Tool-ID `booking.update` bleibt unverändert. Jedes Angebot im Thread erhält eine eigene `action_id` und enthält die freigegebene `revision`. Laden Sie beim direkten Speichern beide Werte aus dem Freigabeprotokoll Ihrer App für diesen Gast, diese Buchung und diese Eingabe.
+Die Tool-ID `booking.update` bleibt konstant. Jedes Angebot im Thread erhält eine eigene `action_id` und enthält die freigegebene `revision`.
 
-Lassen Sie `context`, `revision` und `action_id` nur als Schlüsselwortargumente zu. Ordnen Sie ein Geschäftsfeld namens `action_id` einem anders benannten Toolargument zu.
+Fehlt bei `revision` oder `action_id` ein Standardwert, löst `preview=False` vor der Ausführung einen `TypeError` aus.
+Deklarieren Sie für Agenten- und MCP-Aktionen `context`, `revision` und `action_id` als reine Schlüsselwortparameter. Ordnen Sie ein Geschäftsfeld namens `action_id` einem eigenen Toolargument zu.
 
-Beim Commit muss `change` in einem atomaren Vorgang die Zugriffsrechte, die Gästezahl und die freigegebene Revision prüfen und höchstens einmal pro Aktions-ID speichern. Bei der Wiederherstellung liefert `receipt` den passenden Beleg, `not_executed`, wenn der Schreibvorgang definitiv nicht mehr abgeschlossen werden kann, oder `unknown` bei ungewissem Ergebnis.
+Beim Commit muss `change` Zugriff, Gästezahl und freigegebenen Versionsstand prüfen und höchstens einmal pro Aktions-ID speichern. All dies muss atomar erfolgen.
 
 ## Thread-Speicher
 
-Aktionen von Agenten und MCP benötigen persistenten Thread-Speicher. [Direkte Aufrufe](#preview-and-save-on-one-endpoint) kommen ohne ihn aus. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
+Verwenden Sie für Freigaben dauerhaften Speicher. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
 
 ```python
 import json
@@ -82,47 +75,113 @@ async def storage(thread_id):
 
 Das SDK übergibt ein Snapshot-Objekt an `save`. Geben Sie aus `load` das dekodierte Objekt zurück, bei einem neuen Thread `None`. Halten Sie pro Thread eine exklusive Sperre über alle Worker hinweg. Jeder Speichervorgang muss vor der Rückkehr festgeschrieben sein, auch beim Erfassen des Ausführungsrechts vor der Aktion. Eine einzige Transaktion für die gesamte Sperrdauer würde diesen Commit verzögern.
 
-## Von der Frage zur bestätigten Änderung
-
 Setzen Sie `version` zur Kennzeichnung des gespeicherten Vertrags. Ändern Sie den Wert, wenn sich die Bedeutung gespeicherter Vorgänge ändert.
 
-Das Modell kann über `preview_in_chat` einen Kostenvoranschlag anfordern. Verwenden Sie `preview`, wenn nur die Person, die die Änderung bestätigt, das Angebot sehen soll.
+## Eine Aktion als Funktion aufrufen
 
-Verwenden Sie in Ihrer asynchronen Funktion den geöffneten Modellclient und den autorisierten Buchungskontext. Zeigen Sie den Kostenvoranschlag an und warten Sie auf die nächste Nachricht. Die Reservierung bleibt bei zwei Personen.
+Übergeben Sie rohe JSON-Werte mit den Python-Parameternamen. Übergeben Sie bei einem verschachtelten Pydantic-Modell das ursprüngliche Dictionary, damit jede Vorschau dieselbe Eingabe einmal validiert. Verwenden Sie eindeutige Zeichenketten als Validierungsaliase. Der Wrapper reserviert `approve`, `reject`, `storage`, `version`, `preview` und `approval_timeout_ms` für Hostoptionen. Er lehnt auch die früheren Parameter `hash` und `expected_version` ab. Verwenden Sie bei gleichnamigen Übertragungsfeldern einen Feldalias. Übergeben Sie die Entscheidung derselben Funktion mit aktuellem authentifiziertem Kontext und auf denselben Gast beschränktem Speicher.
 
+```python
+result = await update(4, context=context, storage=storage)
+while result.status == "pending":
+    if await confirm_in_app(result):
+        result = await update(approve=result.action_id, context=context, storage=storage)
+    else:
+        result = await update(reject=result.action_id, context=context, storage=storage)
+```
+
+Zeigen Sie bei Preisänderungen die neuen Bedingungen und holen Sie eine neue Entscheidung ein. Die Funktion nutzt standardmäßig ihre Tool-ID als Vertragsversion. Wenn Sie `version` setzen, übergeben Sie denselben Wert für Prüfung, Entscheidung und `update.restore`.
+
+## Freigabe über ein Formular anfordern
+
+Übergeben Sie bei der **Prüfung** nur bearbeitete Geschäftsfelder. Erstellen Sie Entscheidungsoptionen im authentifizierten Host nach ausdrücklicher Auswahl. Übernehmen Sie nie Anfragekörper oder Modellausgaben als Optionen. Die Aktions-ID bezeichnet ein Angebot und gewährt keine Befugnisse.
+
+```python
+offer = await update(form.values()["guests"], context=context, storage=storage)
+if not offer.thread_id:
+    raise ValueError("Missing thread")
+```
+
+Speichern Sie Thread-ID und angezeigte Aktions-ID in der autorisierten Sitzung. Verwenden Sie für Entscheidungen die [obige Funktion](#call-an-action-as-a-function). Der integrierte Chat-Handler akzeptiert Chatanfragen. Ein Formular kann eine eigene Route ohne Modell nutzen.
+
+### Freigabefrist festlegen
+
+Angebote verfallen standardmäßig nach **15 Minuten**. Für fünf Minuten übergeben Sie `approval_timeout_ms=5 * 60 * 1000`
+zusammen mit `context` in `update`, `agent.run` oder den `handle`-Optionen des Hosts. Geben Sie die Millisekunden als positive ganze Zahl an.
+Legen Sie die Frist beim Vorschlag fest. Die Entscheidung kann sie nicht ändern.
+Die Frist beginnt mit der Angebotserstellung. Eine Wiederherstellung behält den Ablaufzeitpunkt bei. Bei geänderten Bedingungen erhält das neue Angebot
+dieselbe Frist und verlangt eine neue Entscheidung. Der nächste Lauf nutzt ohne erneute Angabe den Standardwert.
+
+### Angebot bearbeiten
+
+Um ein Angebot zu verwerfen und Änderungen zu prüfen, lehnen Sie zuerst die angezeigte Aktions-ID ab. Bei einer Chatnachricht allein bleibt das Angebot offen. Verwenden Sie pro Vorgang aktuellen Kontext. Das SDK erfasst die bearbeiteten Argumente zu Beginn der Verarbeitung. Warten Sie vor weiteren Änderungen auf die Coroutine oder planen Sie sie ein.
+
+```python
+if offer.status == "pending":
+    discarded = await update(reject=offer.action_id, context=context, storage=storage)
+    if discarded.status != "rejected":
+        raise RuntimeError("Restore the original thread")
+    offer = await update(form.values()["guests"], context=context, storage=storage)
+    if not offer.thread_id:
+        raise ValueError("Missing thread")
+```
+
+Scheitert die Ablehnung oder bleibt ihr Ergebnis unklar, stoppen Sie und stellen Sie den ursprünglichen Thread wieder her. Ersetzen Sie nach einem neuen Vorschlag die gespeicherte Thread-ID in der autorisierten Sitzung und [holen Sie eine neue Entscheidung ein](#confirm-or-decline).
+
+<a id="from-a-question-to-a-confirmed-change"></a>
+
+## Freigabe im Chat anfordern
+
+Registrieren Sie für „Was kostet es für vier?“ neben der Aktion eine [Preisabfrage](../../test/booking.py). Das Modell kann den Preis ohne Angebotserstellung abfragen. Nur die entscheidende Person sieht die Freigabevorschau.
+
+Verwenden Sie in der asynchronen Funktion den geöffneten Modellclient und den autorisierten Buchungskontext.
 ```python
 from agent_inside import Agent
 
-agent = Agent(model, tools=booking_tools, storage=storage, version="booking-v1")
-thread = agent.thread()
-quote = await thread.run("What would four guests cost?", context=context)
+agent = Agent(model, tools=booking_tools, version="booking-v1")
+offer = await agent.run("Change my booking to four.", context=context, storage=storage)
 ```
 
-Übergeben Sie die Nachricht des Gastes erst dann an denselben Thread, wenn der Gast eine Änderung verlangt. `confirm_in_app` steht für Ihre Benutzeroberfläche. Zeigen Sie jedes Mal die vollständige Vorschau und warten Sie auf ein ausdrückliches Ja oder Nein.
+## Freigabe über MCP anfordern
+
+[Holen Sie die Entscheidung im authentifizierten Host ein](mcp.md#approve-a-change-in-the-host). Verwenden Sie dieselben Tools, denselben Speicher und dieselbe Vertragsversion. Speichern Sie vor der Nachfrage Thread- und Aktions-ID, damit die App ein geändertes Angebot oder eine verlorene Antwort wiederherstellen kann.
+
+## Bestätigen oder ablehnen
+
+Ersetzen Sie für ein Formular unten `agent.run` durch `update`. Im Chat steht `confirm_in_app` für Ihre Oberfläche. Zeigen Sie Ziel, Änderungen, Warnungen und Ablaufzeit. Warten Sie bei jedem Angebot auf ein ausdrückliches Ja oder Nein. Erstellen Sie für jede Anfrage den authentifizierten Kontext neu. Speichern Sie die angezeigte `action_id` zusammen mit der Thread-ID zur [Wiederherstellung](../guides/recovery.md).
 
 ```python
-result = await thread.run("Change my booking to four.", context=context)
-while result.interrupt:
-    approved = await confirm_in_app(result.interrupt)
-    result = await thread.resume(action_id=result.action_id, approved=approved, context=context)
+result = offer
+while result.status == "pending":
+    approved = await confirm_in_app(result)
+    result = await agent.run(**{"approve" if approved else "reject": result.action_id}, context=context, storage=storage)
 ```
 
-Ändert sich der Preis, erhält die nächste Vorschau eine neue Aktions-ID. Verwenden Sie die vorherige Entscheidung niemals erneut. Nur `result.action_status == "completed"` bestätigt, dass die Änderung gespeichert wurde.
+Bei einer Preisänderung erhält die nächste Vorschau eine neue Aktions-ID. Verwenden Sie die frühere Entscheidung nie erneut. Nur `result.status == "executed"` bestätigt eine gespeicherte Änderung.
 
-### Nach Verlust einer Antwort erneut öffnen
+## Schreibvorgang mit unklarem Ergebnis wiederherstellen
 
-Speichern Sie `thread.id` in der autorisierten Sitzung, bevor Sie ein Angebot anzeigen. Prüfen Sie nach einem Verbindungsabbruch Gast und Buchung erneut und verwenden Sie aktuellen Kontext. Stellen Sie den gespeicherten Thread wieder her, bevor Sie einen neuen Versuch erwägen.
+Prüfen Sie nach einem Verbindungsabbruch Gast und Buchung erneut und nutzen Sie aktuellen Kontext. Verwenden Sie `update.restore` für ein Formular oder `agent.restore` für den Chat. Stellen Sie den gespeicherten Thread vor einem möglichen neuen Versuch wieder her.
 
 ```python
-reopened = agent.thread(id=saved_thread_id)
-pending = await reopened.restore(context=context)
+pending = await agent.restore(saved_thread_id, context=context, storage=storage)
 ```
 
-Steht eine Vorschau noch aus, verwenden Sie dieselbe Entscheidungsschleife mit `reopened` und dem wiederhergestellten Ergebnis. Bei `outcome_unknown` [prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt), bevor Sie eine weitere Änderung anbieten.
+Steht eine Vorschau noch aus, verwenden Sie dieselbe Entscheidungsschleife mit dem wiederhergestellten Ergebnis. Bei `outcome_unknown` [prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt), bevor Sie eine weitere Änderung anbieten.
+
+## Vorgangsmeldung vom Chat trennen
+
+Zeigen Sie nur bei `executed` eine Erfolgsmeldung an. Schlägt das Aktualisieren des Datensatzes fehl, wiederholen Sie nur den Lesezugriff.
+
+```python
+if result.status == "executed":
+    show_notice("Reservation updated.")
+    render_booking(context.current())
+```
 
 ## Änderung in einem vorhandenen Formular entwerfen
 
-Der Nutzer kann einen vorgeschlagenen Wert bearbeiten, bevor er eine Vorschau anfordert. Ein Modell ohne Tools füllt das Formular aus. Ein separater Agent ohne Modell schlägt die bearbeitete Aktion vor.
+Der Nutzer kann einen vorgeschlagenen Wert vor der Vorschau bearbeiten. Ein Modell ohne Tools füllt das Formular aus. Das Formular ruft die Funktion direkt mit den bearbeiteten Werten auf.
 
 Verwenden Sie das Eingabeschema nur dann erneut, wenn die Validierung die bearbeitbaren Werte unverändert lässt. Andernfalls verwenden Sie ein einfaches Formularschema und wenden Sie die Transformation einmalig beim Vorschlagen der Aktion an.
 
@@ -133,90 +192,11 @@ async def fill_draft(model, form):
     draft = await Agent(model).run(
         "Add two guests", ephemeral={"guests": 2}, output=update.inputs
     )
-    if draft.output is not None:
+    if isinstance(draft.output, update.inputs):
         form.fill(draft.output.model_dump())
 
-# On Review, with the edited form values
-actions = Agent(tools=booking_tools, storage=storage, version="booking-v1")
-
-async def review(form, context):
-    return await actions.run({"name": "update", "args": form.values()}, context=context)
+await fill_draft(model, form)
 ```
-
-Rufen Sie `await fill_draft(model, form)` zum Ausfüllen des Formulars und `offer = await review(form, context)` bei **Prüfen** auf. Öffnen Sie den zurückgegebenen Thread erneut, um das Angebot fortzusetzen oder wiederherzustellen. Zeigen Sie die vollständige Vorschau und warten Sie auf eine ausdrückliche Entscheidung.
-
-## Angebot bearbeiten und Ansicht aktualisieren
-
-Um ein Angebot zu verwerfen und Änderungen zu prüfen, lehnen Sie zuerst die angezeigte Aktions-ID ab. Bei einer Chatnachricht allein bleibt das Angebot offen. Verwenden Sie pro Vorgang aktuellen Kontext. Das SDK erfasst die bearbeiteten Argumente zu Beginn der Verarbeitung. Warten Sie vor weiteren Änderungen auf die Coroutine oder planen Sie sie ein.
-
-```python
-if offer.interrupt and offer.thread_id:
-    thread = actions.thread(id=offer.thread_id)
-    discarded = await thread.resume(action_id=offer.action_id, approved=False, context=context)
-    if discarded.action_status == "declined":
-        next_offer = await review(form, context)
-        # Display the new preview and wait for a separate decision.
-```
-
-## Vorgangsmeldung vom Chat trennen
-
-Verwenden Sie `finish_reason` für die Runde und `action_status` für den Schreibvorgang. Schlägt das Aktualisieren der Ansicht fehl, wiederholen Sie nur den Lesevorgang.
-
-```python
-if result.action_status == "completed":
-    show_notice("Reservation updated.")
-    render_booking(context.current())
-```
-
-## Vorschau und Speichern über denselben Endpunkt
-
-Dieses Beispiel definiert ein separates Tool für direkte Aufrufe.
-
-Verwenden Sie bei einer Buchung für eine bis vier Personen denselben Endpunkt, um den Preis anzuzeigen und die Änderung zu speichern. Aktivieren Sie den Vorschaumodus auf dem Server. Akzeptieren Sie vom Client nur die Gästezahl und den optionalen Hashwert. Ihre App stellt die authentifizierte Buchung bereit.
-
-```python
-from typing import Annotated
-from pydantic import Field
-from agent_inside import tool
-
-type Guests = Annotated[int, Field(ge=1, le=4)]
-
-def quote(guests: Guests, *, context):
-    return context.quote(guests)
-
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=quote)
-def update(guests: Guests, *, context) -> int:
-    return context.save(guests)
-
-async def submit(booking, guests, received_hash=None):
-    return await update(guests, context=booking, preview=True, hash=received_hash)
-```
-
-### Vorschau
-
-Geben Sie aus `quote` einen Wert für `summary`, einen privaten Wert für `revision` und ein nicht leeres Objekt `changes` zurück. Die beiden Zeichenketten dürfen weder leer sein noch nur Leerraum enthalten. Die optionalen `warnings` bilden ein Array aus Zeichenketten. Die serialisierte Vorschau darf höchstens 16 KiB groß sein.
-
-Rufen Sie `await submit(booking, 4)` auf. Zeigen Sie die Zusammenfassung, Änderungen und Warnungen aus `preview` an. Bewahren Sie den zurückgegebenen Wert `hash` für die Bestätigung auf. Die Revision bleibt vertraulich.
-
-Verwenden Sie für direkte Vorschauen nach der Validierung JSON-kompatible Werte. Aktionen von Agenten und MCP unterstützen auch typisierte Pydantic-Modelle, die bei der Fortsetzung aus der gespeicherten Eingabe rekonstruiert werden.
-
-### Bestätigung
-
-Nach der Eingabevalidierung berechnet das SDK `hash`, indem es SHA-256 auf das JSON-Array `[toolId, normalizedInput]` anwendet. Verwenden Sie für beide Anfragen dasselbe SDK.
-
-| Entscheidung des Gastes | Serveraufruf | Ergebnis |
-| --- | --- | --- |
-| Vier Personen bestätigen | `await submit(booking, 4, hash)` | `save` ohne neuen Kostenvoranschlag ausführen und das validierte Ergebnis zurückgeben. |
-| Auf drei Personen ändern | `await submit(booking, 3, hash)` | Neue Vorschau anzeigen und erneut fragen. |
-| Abbrechen | Kein Aufruf | Die Buchung bleibt unverändert. |
-
-Im Vorschaumodus erhalten beide Callbacks normalisiertes JSON. Verwenden Sie Zeichenketten als Schlüssel und bei relevanter Reihenfolge explizite Arrays. Die Ausgabe im Erfolgsfall muss sich von `{preview, hash}` unterscheiden.
-
-### Versionskonflikte
-
-Hat sich die Revision geändert und wurde nichts geschrieben, geben Sie `{"status":"version_conflict"}` zurück. Der Aufrufer erhält `{"status":"not_executed"}`. Fordern Sie eine neue Vorschau an und fragen Sie erneut.
-
-Direkte Aufrufe liefern weder eine verwaltete Revision noch eine verwaltete Aktions-ID. Für eine Wiederherstellung über Neustarts hinweg verwenden Sie die [Freigabe im Thread](#define-an-action).
 
 ## Weiterführende Informationen
 

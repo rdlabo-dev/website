@@ -255,7 +255,7 @@ export function documentationSources(project: ProjectDefinition): readonly Proje
   ];
 }
 
-const agentInsideUpdatedAt = {
+const agentInsidePreviousUpdate = {
   en: '2026-12-22',
   ja: '2026-12-22',
   fr: '2026-12-22',
@@ -263,6 +263,31 @@ const agentInsideUpdatedAt = {
   es: '2026-12-22',
   zh: '2026-12-22',
 } as const;
+
+const agentInsideUpdatedAt = {
+  en: '2026-12-23',
+  ja: '2026-12-23',
+  fr: '2026-12-23',
+  de: '2026-12-23',
+  es: '2026-12-23',
+  zh: '2026-12-23',
+} as const;
+
+const agentInsideAgentAliases = {
+  agentthread: 'follow-up-questions',
+  'agent.thread()': 'follow-up-questions',
+  'async-thread.run()': 'follow-up-questions',
+  'when-is-a-thread-saved%3F': 'follow-up-questions',
+  'async-thread.resume()': 'approval-and-recovery',
+  'async-thread.restore()': 'approval-and-recovery',
+};
+
+const agentInsideApprovalAliases = {
+  preview: 'request-approval-from-a-form',
+  confirmation: 'confirm-or-decline',
+  'reopen-after-a-lost-reply': 'recover-an-uncertain-write',
+  'edit-an-offer-and-refresh-the-screen': 'edit-an-offer',
+};
 
 export const projectDefinitions: readonly ProjectDefinition[] = [
   {
@@ -310,8 +335,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'README.md#models-and-structured-output': '/docs/typescript-models',
       'docs/typescript/README.md': '/docs/typescript',
       'docs/python/README.md': '/docs/python',
+      'docs/guides/approval.md': '/docs/approval',
+      LICENSE: 'https://github.com/rdlabo-dev/agent-inside/blob/v0.5.0/LICENSE',
       'examples/typescript/serverless-nestjs/':
-        'https://github.com/rdlabo-dev/agent-inside/tree/6bd20f9f6d80f7598741d8eded19a85b5ab38575/examples/typescript/serverless-nestjs/',
+        'https://github.com/rdlabo-dev/agent-inside/tree/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/',
       'reference/typescript.md': '/projects/agent-inside/reference/current/typescript',
       'reference/python.md': '/projects/agent-inside/reference/current/python',
       'reference/@agent-inside.core.md#tool':
@@ -326,9 +353,9 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'reference/python.md#tool': '/projects/agent-inside/reference/current/python#tool',
       '../playground': 'https://docs.rdlabo.dev/projects/agent-inside/playground/',
       '../test':
-        'https://github.com/rdlabo-dev/agent-inside/tree/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test',
+        'https://github.com/rdlabo-dev/agent-inside/tree/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test',
     },
-    englishDocsRef: '6bd20f9f6d80f7598741d8eded19a85b5ab38575',
+    englishDocsRef: '70b4ffc33da68b6136b4b2dc5984df959eb11ec0',
     entryGuideSlugs: ['motivation', 'context', 'typescript'],
     category: 'developer-tools',
     icon: 'server',
@@ -366,7 +393,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'Concepts',
         '基本概念',
         {
-          updatedAt: agentInsideUpdatedAt,
+          updatedAt: agentInsidePreviousUpdate,
         },
       ),
       page(
@@ -388,7 +415,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         { updatedAt: agentInsideUpdatedAt },
       ),
       page('Standards', '標準規格', 'standards', 'concepts/standards.md', 'Concepts', '基本概念', {
-        updatedAt: agentInsideUpdatedAt,
+        updatedAt: agentInsidePreviousUpdate,
       }),
       page(
         'Benchmarks',
@@ -397,7 +424,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/benchmarks.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsidePreviousUpdate },
       ),
       page(
         'Context and history',
@@ -426,7 +453,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'guides/authorization.md',
         'Guides',
         'ガイド',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsidePreviousUpdate },
       ),
       page(
         'TypeScript Tool',
@@ -446,7 +473,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/agent.md',
         'TypeScript',
         'TypeScript',
-        { updatedAt: agentInsideUpdatedAt, headingAliases: { agentthread: 'agent.thread()' } },
+        {
+          updatedAt: agentInsideUpdatedAt,
+          headingAliases: agentInsideAgentAliases,
+        },
       ),
       page(
         'TypeScript Models',
@@ -473,7 +503,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'typescript/approval.md',
         'TypeScript',
         'TypeScript',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideUpdatedAt, headingAliases: agentInsideApprovalAliases },
       ),
       page(
         'TypeScript MCP server',
@@ -489,7 +519,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       }),
       page('Python Agent', 'Python Agent', 'python-agent', 'python/agent.md', 'Python', 'Python', {
         updatedAt: agentInsideUpdatedAt,
-        headingAliases: { agentthread: 'agent.thread()' },
+        headingAliases: agentInsideAgentAliases,
       }),
       page(
         'Python Models',
@@ -516,7 +546,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'python/approval.md',
         'Python',
         'Python',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideUpdatedAt, headingAliases: agentInsideApprovalAliases },
       ),
       page(
         'Python MCP server',
@@ -530,21 +560,21 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         },
       ),
       page(
-        'TypeScript Upgrade to 0.3',
-        'TypeScript 0.3 への移行',
+        'TypeScript Migration',
+        'TypeScript 移行ガイド',
         'typescript-migration',
         'typescript/migration.md',
-        'Upgrade to 0.3',
-        '0.3 への移行',
+        'Migration',
+        '移行ガイド',
         { updatedAt: agentInsideUpdatedAt },
       ),
       page(
-        'Python Upgrade to 0.3',
-        'Python 0.3 への移行',
+        'Python Migration',
+        'Python 移行ガイド',
         'python-migration',
         'python/migration.md',
-        'Upgrade to 0.3',
-        '0.3 への移行',
+        'Migration',
+        '移行ガイド',
         { updatedAt: agentInsideUpdatedAt },
       ),
     ],

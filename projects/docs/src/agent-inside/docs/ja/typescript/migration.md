@@ -1,15 +1,71 @@
 ---
-title: "移行 · TypeScript"
-sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
+title: "TypeScript 移行ガイド"
+sourceRevision: 0c1ddf4723ce8e02de9a04c53a4fde33429247a1bfdcc13b4d843fb8b578ab87
 ---
+
+## 0.4.0 からのアップグレード
+
+`agent.thread()` を[エージェントの呼び出し](agent.md#thread)に置き換えます。エージェント作成時の `storage` は削除し、`handle` を含む各呼び出しで、認証済みのユーザーとリソースに範囲を限定して渡します。単発の読み取りでは省略します。メモリ上だけで会話を続ける場合でもストレージを渡し、返された `threadId` を保持します。
+
+| v0.4.0 | 現行版 |
+| --- | --- |
+| `agent.thread().run(question)` | `agent.run(question, { context, storage })` |
+| `agent.thread({ id }).run(question)` | `agent.run(question, { threadId: id, context, storage })` |
+| `thread.resume({ actionId, approved: true })` | `agent.run({ approve: actionId, context, storage })` |
+| `thread.resume({ actionId, approved: false })` | `agent.run({ reject: actionId, context, storage })` |
+| `thread.restore()` | `agent.restore(id, { context, storage })` |
+
+`@agent-inside/core` と `@agent-inside/mcp` を一緒にアップグレードします。`invoke` をツールの直接呼び出しに置き換えます。`allowed` で公開範囲を確認していた箇所では、ツールを呼び出さずに `enabled` に渡すポリシーを再利用します。SDK は直接呼び出し、チャット、MCP で `enabled` を確認します。`run`、`handle`、`restore` のオプション名を確認してください。`token_budget` や `approvalTimeout` など未定義のキーを指定すると例外が発生するようになりました。`tokenBudget` と `approvalTimeoutMs` を使います。
+
+追加の質問には SDK が生成した UUID を使います。独自の ID を使っている場合、まず SDK で処理記録や結果が不確かな書き込みを復元してから、ID を指定せずに新しい会話を始めます。アプリ独自の ID との対応はアプリで管理します。[トラフィックを切り替える前に既存の提案と書き込みを確認します](../guides/recovery.md#switch-traffic-safely)。
+
+[ストレージと連携先の ID の制限](../guides/approval.md#upgrading-existing-integrations)を確認します。新しいアクション ID は現在 76 文字の不透明な文字列です。
+
+[HTTP](../guides/http.md) では、判断の送信に使っていた 3 フィールドを、`approve` または `reject` とその値となる新しいアクション ID だけに置き換えます。`status` と `output` を読み取り、SSE の `error` イベントを処理します。ターンのログフィルターでは `resume` を `approve` と `reject` に置き換えます。
+
+## 結果と失敗を処理する
+
+`finishReason` と `actionStatus` を [`result.status`](agent.md#async-run) に置き換えます。応答は `completed`、書き込み完了は `executed`、提案の拒否は `rejected` です。テキスト、型付き回答、公開用の確認メッセージは `output` から読み取ります。有効なスレッドに現在の提案も処理記録もなければ、復元時に `null` が返ります。
+
+失敗は `try/catch` で処理します。`limitReason` や `totalTokens` などの診断情報は[ターンのログ](../guides/context.md#observing-calls)で確認するように変更します。`outcome_unknown` は引き続き結果として扱います。結果が不確かな書き込みを再試行する前に元のサービスで確認します。
+
+## アクションを直接呼び出す
+
+エージェントにはモデルが必須になりました。フォームで名前を指定して提案する処理を[アクションの呼び出し](approval.md#call-an-action-as-a-function)に置き換えます。MCP の承認コールバックは、信頼できるコンテキストとともに承認待ちの結果を直接受け取ります。呼び出し元に範囲を限定したストレージファクトリーを渡してください。
+
+関数、フォーム、MCP では、固定のツール ID を使って単一のアクションを保存するようになりました。アップグレード前に、これらの経路の承認待ちの提案は旧版で処理を終えるか、期限切れを待ちます。古い処理記録は旧版で復元します。結果が不確かな書き込みは、次の変更を求める前に元の処理記録と照合します。新しい MCP の提案は、サーバーバージョンを指定して[アクションから復元します](mcp.md#recover-a-lost-reply)。
+
+## 見積もりと承認を分ける
+
+`previewInChat` を `preview` に置き換えます。料金の質問には、料金計算の関数を共有して公開フィールドだけを返す読み取りを登録します。アクセス権は個別に確認します。MCP に含めるのは、そのクライアントに公開してよい場合だけです。
+
+見積もりは通常の読み取りと同じ手順で処理します。アクションを使える場合、SDK は照会後に生成された回答ごとに、完了したと誤って伝えていないかもレビューします。レビュアーが見落とす可能性があるため、変更を保存したと表示するときは、完了したアクションの処理記録を使います。
+
+保存済みのスレッドでは許可されたツール名を確認します。同じカタログを維持するには、同じ権限で読み取りを `preview_<name>` として登録します。意味が変わらなければ、アクションのツール ID と契約バージョンは維持します。
+
+## 承認待ちの提案を読み取る
+
+最初の提案でも条件の変更時でも `result.status === 'pending'` を確認します。従来の終了理由 `interrupted` と、`result.interrupt`、`result.preview` プロパティは削除されました。結果から直接 `toolId`、`summary`、`changes`、`warnings`、`expiresAt` を読み取り、[提案を表示して判断を求めます](approval.md#confirm-or-decline)。
+
+[JSON と SSE のクライアント](../guides/http.md#waiting-for-approval)とログフィルターを `pending` に対応させます。HTTP では最上位のフィールドに camelCase を使います。
+
+## エラー処理をアプリに移す
+
+ツール定義とログフィルターから `reconcile` を削除します。読み取り、プレビュー、承認の確認、書き込みでは、アクションや `agent.run()` の呼び出し箇所で例外を捕捉します。承認する前にスレッド ID と `actionId` を保存します。
+
+チャットの処理記録は引き続き元の登録内容で復元できます。引き受け記録だけがあり処理記録がない場合、`restore()` はサービスに問い合わせずに `outcome_unknown` を返すようになりました。次の変更を提案する前に[元の操作を確認](../guides/recovery.md#verify-the-receipt)してください。SDK はこの書き込みを再試行しません。
+
+## 直接呼び出しのプレビューを移行する
+
+アクションは既定で承認を求めます。範囲を限定した `storage` を関数またはエージェントに渡します。アプリが即時実行を許可する場合に限り、信頼できるホストのコードで `preview: false` を設定します。関数を即時実行すると、スレッドのストレージを使わずに検証済みの業務結果を返します。
+
+未使用のハッシュは破棄します。[関数を呼び出して](approval.md#call-an-action-as-a-function)新しい提案を表示します。表示した `actionId` を同じ経路で送信します。条件が変わった場合は改めて確認します。
 
 ## 0.3.0 以降の変更点
 
-`preview` または `previewInChat` を使うすべてのアクションに固定の `id` を付けます。例として `tool({ ...options, id: 'booking.update' })` のように指定します。読み取りでは省略できます。指定する ID はエージェントまたは MCP サーバー内ですべて一意でなければなりません。既存のツール名は維持します。
+`preview` を使うすべてのアクションに `tool({ ...options, id: 'booking.update' })` のように固定の `id` を付けます。読み取りでは省略できます。指定する ID はエージェントまたは MCP サーバー内ですべて一意でなければなりません。既存のツール名は維持します。
 
-デプロイ前に[保留中の承認と書き込みを確認](../guides/recovery.md#switch-traffic-safely)してください。保存した提案や引き受け済みの書き込みに元のツール ID がない場合、再開時に `thread_conflict` が返ります。書き込みを再試行する前に、アクション ID を使って元のサービスで確認します。
-
-エージェントと MCP では `reconcile` とストレージを引き続き使います。ツールを直接呼び出すこともでき、その場合は既定で直ちに実行されます。共通のハンドラーでは、`revision` と `actionId` が[直接呼び出し](approval.md#define-an-action)で渡されない場合を考慮する必要があります。
+デプロイ前に[保留中の承認と書き込みを確認](../guides/recovery.md#switch-traffic-safely)してください。保存した提案や引き受け済みの書き込みに元のツール ID がない場合、SDK は例外を送出し、ターンのロガーを設定していれば `thread_conflict` が記録されます。書き込みを再試行する前に、アクション ID を使って元のサービスで確認します。
 
 エージェントと MCP のアクションでスキーマによる変換を確認します。従来クラスのインスタンスを返していた変換も含め、通常の JSON データを返してください。
 
@@ -21,7 +77,7 @@ sourceRevision: 5e220b43c0a45d643931f032c48ab14cb83f53b036350a94b0c20eb006bc5db2
 
 [コア SDK](README.md) と利用中の [MCP または認証パッケージ](mcp.md)を一緒にアップグレードします。公開された SDK には Rust ランタイムが含まれます。
 
-読み取りから `kind: ToolKind.Read` を削除します。公開結果には `outputSchema` を指定します。`agent.startThread()` を `agent.thread()` に置き換えます。アクションの引数と必要なストレージを検査できるよう、ツールマップの型は TypeScript に推論させます。NestJS では既存の認証済みルートに [HTTP ハンドラー](../guides/http.md)をマウントします。
+読み取りから `kind: ToolKind.Read` を削除します。公開結果には `outputSchema` を指定します。アクションの引数と必要なストレージを検査できるよう、ツールマップの型は TypeScript に推論させます。NestJS では既存の認証済みルートに [HTTP ハンドラー](../guides/http.md)をマウントします。
 
 MCP 用に `enabled` を明示的に設定します。業務サービスで権限を再確認してください。発行者を変更する前に、古いトークンエンドポイントを廃止し、不要な認可とトークンを失効させます。新しいリソースには改めて認可を求めてください。
 
@@ -33,11 +89,11 @@ MCP 用に `enabled` を明示的に設定します。業務サービスで権�
 
 ### 承認が必要な書き込みを移行する
 
-`tools` に読み取りと変更をまとめて登録します。エージェントの各アクションにはプレビューと処理記録の検索（`reconcile`）が必要です。エージェントには永続ストレージ（`storage`）と契約のバージョン（`version`）を指定します。[人による承認](../guides/approval.md)を明示的に求めます。
+`tools` に読み取りと変更をまとめて登録します。エージェントの各アクションにはプレビューが必要です。エージェントには契約の `version` を設定し、呼び出しごとに永続ストレージ `storage` を渡します。[人による承認](../guides/approval.md)を明示的に求めます。
 
-`kind: ToolKind.Action` と `approval` を削除します。`result.actionId` を使うのは `result.interrupt` がある場合です。この ID を `resume` に `actionId` として渡し、従来の `interruptId` を置き換えます。実行時と処理記録の検索時には `actionId` が `idempotencyKey` に代わります。コミット時は `revision` を使い、従来の `expectedVersion` を置き換えます。
+`kind: ToolKind.Action` と `approval` を削除します。`result.status === 'pending'` の場合は `result.actionId` を使って判断を送ります。実行時は `idempotencyKey` を `actionId` に、コミット時は `expectedVersion` を `revision` に置き換えます。
 
-変更を確認または復旧するには[スレッドを開き直します](approval.md#from-a-question-to-a-confirmed-change)。0.2 の判断を 0.3 のアクションに再適用してはいけません。
+変更を確認または復旧するには[スレッドを開き直します](approval.md#confirm-or-decline)。0.2 の判断を 0.3 のアクションに再適用してはいけません。
 
 ### その他の変更
 
@@ -47,7 +103,7 @@ MCP 用に `enabled` を明示的に設定します。業務サービスで権�
 | チャットと再開の HTTP ハンドラー | 質問、判断、復旧を [1 つの認証済みエンドポイント](../guides/http.md)で扱います。 |
 | 認証用または個人トークン用の専用ストレージ | ホストで検証済みの本人情報または既存の OAuth 発行者を再利用します。トークン管理は不要です。 |
 | 型付き応答と添付ファイル | ターンごとに[ファイルと出力スキーマ](inputs.md#send-an-image)を渡します。アップロード制限はアプリで設定します。 |
-| 長時間の会話 | [スレッド](agent.md#agentthread)は直近の会話を一定量だけ保持します。自動要約はありません。 |
+| 長時間の会話 | [スレッド](agent.md#thread)は直近の会話を一定量だけ保持します。自動要約はありません。 |
 | 結果の自動分割 | 業務サービスから 1 ページずつ返し、ツールでカーソルを宣言します。 |
 | 専用のトレーシングパッケージ | 進捗コールバックと報告されたトークン使用量。エクスポーターは同梱されません。 |
 | フレームワークとデプロイの例 | [Serverless NestJS](../../examples/typescript/serverless-nestjs/) に加え、[test](../../test) と [Playground](../../playground) にサービス、HTTP、SQL、MCP の実行可能な例があります。 |

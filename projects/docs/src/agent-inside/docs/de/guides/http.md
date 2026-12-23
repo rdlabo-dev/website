@@ -1,6 +1,6 @@
 ---
 title: "Chat über HTTP"
-sourceRevision: 1d29d093f5a4c648c1846a2acbb6c91990e162ada15a698c81412e6a83a5e960
+sourceRevision: 70cfb1c6dd44bcbc891a837bb7afc1fccdac69c1ca6c1a59262e978b518b352a
 ---
 
 Eine authentifizierte POST-Route verarbeitet neue Fragen, Rückfragen, Entscheidungen und Anfragen zur Wiederherstellung verlorener Antworten. Konfigurieren Sie in [TypeScript](../typescript/approval.md#thread-storage) oder [Python](../python/approval.md#thread-storage) einen Thread-Speicher, um ein Gespräch über mehrere Anfragen hinweg fortzusetzen.
@@ -12,7 +12,7 @@ Die App authentifiziert den Aufrufer, übernimmt den CSRF-Schutz und autorisiert
 Geben Sie aus einer authentifizierten Route eine Fetch-Antwort zurück. Verwenden Sie etwa in Hono den von Ihrer Middleware bereitgestellten Kontext.
 
 ```ts
-app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context') }))
+app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context'), storage: c.get('storage') }))
 ```
 
 Bei JSON-Antworten kann eine abgebrochene Fetch-Anfrage vor oder während der Weiterleitung mit dem im Signal angegebenen Grund abgelehnt werden. Stellen Sie eine ausstehende Aktion wieder her, bevor Sie einen Schreibvorgang erneut versuchen.
@@ -24,70 +24,69 @@ Auf Workers wählt die Paketbedingung `workerd` einen statischen Wasm-Import. Ak
 Übergeben Sie in einer authentifizierten ASGI-HTTP-Route die Anfrage und den Aufruferkontext an den Agenten.
 
 ```python
-await agent.handle(scope, receive, send, context=context)
+await agent.handle(scope, receive, send, context=context, storage=storage)
 ```
 
 Siehe [ASGI-Beispiel](../../test/app_http.py) für JSON- und Streaming-Antworten.
 
 ## Anfragen
 
-Setzen Sie `Content-Type: application/json`. Senden Sie höchstens 64 KiB JSON in UTF-8. Verwenden Sie nur die unten gezeigten Felder und geben Sie UUIDs unverändert zurück. Beide SDKs entfernen wie `String.trim()` in JavaScript Leerraum am Anfang und Ende von Fragen und lehnen leere Fragen ab.
+Setzen Sie `Content-Type: application/json`. Senden Sie höchstens 64 KiB JSON in UTF-8. Verwenden Sie nur die folgenden Felder und senden Sie IDs unverändert zurück. Beide SDKs entfernen Randabstände wie JavaScripts `String.trim()` und lehnen leere Fragen ab.
 
 | Anfrage | JSON-Anfragekörper |
 | --- | --- |
 | Fragen | `{ "question": "A table for four?" }` |
 | Fortsetzen | `{ "threadId": "...", "question": "How about six?" }` |
 | Wiederherstellen | `{ "threadId": "...", "restore": true }` |
-| Entscheiden | `{ "threadId": "...", "actionId": "...", "approved": true }` |
+| Freigeben | `{ "approve": "..." }` |
+| Ablehnen | `{ "reject": "..." }` |
 
-Binden Sie jede Entscheidung an das angezeigte Angebot. Clients können weder Kontext noch Ausgabenlimits vorgeben.
+Übergeben Sie die angezeigte Aktions-ID als Wert von `approve` oder `reject`. Clients können weder Kontext noch Ausgabenlimits angeben.
 
 ## Antworten
 
-Eine Abfrage ohne Speicher kann nur die Antwort und den Abschlussgrund zurückgeben.
+Ein erfolgreicher Lesezugriff ohne Speicher liefert `status` und die Antwort in `output`.
 
 ```json
-{"finishReason":"completed","text":"19:00"}
+{"status":"completed","output":"19:00"}
 ```
 
-Bei konfiguriertem Speicher liefert `handle` nach dem Speichern des Threads `threadId`, selbst bei Abfragen. Senden Sie diese ID bei Folgefragen mit. Endet die erste Runde vor dem Speichern, lassen Sie die ID beim erneuten Versuch weg.
+Mit Speicher liefert `handle` nach dem Speichern des Threads auch bei Lesezugriffen `threadId` zurück. Senden Sie diese UUID bei Folgefragen mit. Endet der erste Durchgang vor dem Speichern, lassen Sie die ID beim nächsten Versuch weg.
+
+Stellen Sie bei einem Agenten mit Aktionen über `restore` und dieselbe UUID ein Angebot oder einen Beleg wieder her. Ein reiner Leseagent lehnt die Wiederherstellung mit `thread_conflict` ab. Ist `threadId` keine UUID, folgt HTTP 400 vor dem Streaming.
 
 ### Warten auf Freigabe
 
-Zeigen Sie `interrupt` vollständig an und behalten Sie `actionId` der obersten Ebene für die Entscheidung. Das folgende [ASGI-Beispiel](../../test/app_http.py) verwendet gekürzte IDs.
+Steht `status` auf `pending`, zeigen Sie Zusammenfassung, Änderungen, etwaige Warnungen und Ablaufzeit an. Bewahren Sie die angezeigte `actionId` für die Entscheidung auf. Das folgende [ASGI-Beispiel](../../test/app_http.py) verwendet verkürzte IDs.
 
 ```json
 {
-  "finishReason": "interrupted",
-  "text": null,
+  "status": "pending",
   "threadId": "...",
-  "totalTokens": 8,
   "actionId": "...",
-  "interrupt": {
-    "summary": "Seats?",
-    "changes": { "guests": 4 },
-    "expiresAt": 1797927492855
-  }
+  "toolId": "booking.update",
+  "summary": "Seats?",
+  "changes": { "guests": 4 },
+  "warnings": ["Non-refundable"],
+  "expiresAt": 1797927492855
 }
 ```
 
 ### Nach der Freigabe
 
-`actionStatus` bestätigt, ob der Schreibzugriff erfolgreich war. JSON und SSE enthalten `actionId` nur bei ausstehender Entscheidung.
+Nur `executed` bestätigt den Schreibvorgang. Eine Ablehnung liefert `rejected`, ein nachweislich ausgebliebener Schreibvorgang `not_executed`. Die Wiederherstellung eines gültigen Threads ohne aktuelle Aktion liefert den JSON-Wert `null`. Prüfen Sie bei `outcome_unknown` vor einem neuen Versuch den ursprünglichen Beleg. JSON und SSE enthalten `actionId` bei offenen Angeboten und wiederhergestellten Belegen. Vergleichen Sie den Wert bei Antwortverlust mit der gesendeten ID.
 
 ```json
 {
-  "finishReason": "completed",
-  "text": "Reserved 4",
-  "threadId": "...",
-  "totalTokens": 0,
-  "actionStatus": "completed"
+  "status": "executed",
+  "output": "Reserved 4",
+  "threadId": "..."
 }
 ```
 
 ## HTTP-Statuscodes
 
-Prüfen Sie `finishReason` auch bei HTTP 200. Eine Runde kann auf Freigabe warten oder mit einem Fehler enden. Die Anfrage wird vor Beginn des Streamings geprüft.
+Unterscheiden Sie bei HTTP 200 anhand von `status` zwischen Antworten, Angeboten und Belegen. Die Anfrageprüfung erfolgt vor dem Streaming.
 
 | Status | Bedeutung | Gilt für |
 | --- | --- | --- |
@@ -98,9 +97,9 @@ Prüfen Sie `finishReason` auch bei HTTP 200. Eine Runde kann auf Freigabe warte
 | 413 | Nachrichteninhalt überschreitet 64 KiB | JSON und SSE |
 | 415 | Nicht unterstützter `Content-Type` | JSON und SSE |
 | 429 | Laufzeitlimit (`limit`) | JSON |
-| 500 | Nicht abgefangener Fehler bei der Weiterleitung | JSON |
+| 500 | Durchgang oder Versand fehlgeschlagen | JSON |
 
-Nur 409 und 429 in dieser Tabelle enthalten einen JSON-Antwortkörper. Bei den anderen aufgeführten Fehlern ist der Antwortkörper leer.
+409 liefert `{"error":"thread_conflict"}` und 429 liefert `{"error":"limit"}`. Bei den anderen aufgeführten Fehlern bleibt der Antwortkörper leer.
 
 ## Streaming
 
@@ -111,15 +110,15 @@ event: progress
 data: "generate"
 
 event: result
-data: {"finishReason":"completed","text":"19:00"}
+data: {"status":"completed","output":"19:00"}
 ```
 
-Nach Beginn des Streamings bleibt der Status 200. Lesen Sie `finishReason` im Ereignis `result` aus, um `thread_conflict` oder `limit` zu erkennen. Bei einem nicht abgefangenen Fehler in der Weiterleitung wird `error` mit `{"finishReason":"error"}` statt `result` ausgegeben.
+Nach Streamingbeginn bleibt der HTTP-Status bei 200. Behandeln Sie beide Abschlussereignisse. Bei Erfolg enthält `result` dasselbe JSON wie oben. Ein Ereignis vom Typ `error` enthält `{"error":"thread_conflict"}`, `{"error":"limit"}` oder `{"error":"failed"}`.
 
 Bei einem Verbindungsabbruch wartet der Client nicht weiter. Bei Fetch und ASGI verhindert ein Abbruch vor dem Versand des Auftrags den Schreibvorgang. Nach Ausführungsbeginn arbeitet der Server weiter, bis der Beleg gespeichert ist. Wird der Prozess beendet oder fällt der Speicher aus, kann das Ergebnis dennoch ungewiss bleiben. [Stellen Sie einen Schreibvorgang mit ungewissem Ergebnis wieder her](recovery.md), bevor Sie eine weitere Änderung anbieten.
 
 ## Grenzen
 
-Die Laufzeit begrenzt Fragen auf 16 KiB und serialisierte Modellanfragen vor dem Hinzufügen von Anhängen auf 64 KiB. Begrenzen Sie Anhänge im Host. Siehe [Anfragekontext](context.md#limits).
+Vor dem Hinzufügen von Anhängen begrenzt die Laufzeit Fragen auf 16 KiB und serialisierte Modellanfragen auf 64 KiB. Begrenzen Sie Anhänge im Host. Einzelheiten zu Grenzen und Tokenzahlen finden Sie im [Durchgangsprotokoll](context.md#limits).
 
-Der Host kann pro Anfrage `tokenBudget` oder `token_budget` festlegen. In beiden Sprachen enthalten HTTP-Antworten bei verfügbaren Verbrauchsdaten `totalTokens`. Jede Generierung und jede Prüfung zählt. Ein konfiguriertes Budget verhindert die nächste Modellanfrage, wenn es erschöpft ist oder der Anbieter fehlende, negative, nicht ganzzahlige oder außerhalb des sicheren Ganzzahlbereichs liegende Tokenzahlen meldet. Eine einzelne Antwort kann das Restbudget überschreiten.
+Der Host kann `tokenBudget` oder `token_budget` pro Anfrage setzen. Jede Generierung und Prüfung zählt. Bei festgelegtem Budget entfällt die nächste Modellanfrage, wenn das Budget erschöpft ist oder der Anbieter keine, negative, gebrochene oder nicht sicher darstellbare Tokenzahlen meldet. Eine einzelne Antwort kann das Restbudget überschreiten.

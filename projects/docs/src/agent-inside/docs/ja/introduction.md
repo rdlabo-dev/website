@@ -1,6 +1,6 @@
 ---
 title: "はじめに"
-sourceRevision: 0161449c64e289e5d39fdd665e15407a673ddf6173f1661a1deaaa91ce222149
+sourceRevision: b3f2d2ec75dc091371f0c62a5af2099e8552a832e6bf39102e58852682afbe29
 ---
 
 **あなたのアプリに組み込める AI エージェント。**
@@ -15,30 +15,29 @@ Agent Inside は TypeScript と Python 向けの AI エージェントライブ�
 
 ## Agent Inside を選ぶ理由
 
-| TypeScript の機能 | [AI SDK 7.1](https://vercel.com/blog/ai-sdk-7-1) | [MCP SDK 2.5](https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/v2.5.0) | **Agent Inside** |
-| --- | :---: | :---: | :---: |
-| エージェントループ | ✅ | — | ✅ |
-| MCP サーバー | — | ✅ | ✅ |
-| チャットでの人による承認 | ✅ | — | ✅ |
-| チャットでのローカルツール呼び出し前のモデルによるレビュー | — | — | ✅ |
-| チャットと MCP での権限の共有 | — | — | ✅ |
-| アクションのプレビューから作る読み取り専用ツール | — | — | ✅ |
-| プレビューの変更時に再承認を要求 | — | — | ✅ |
-| MCP クライアント | ✅ | ✅ | — |
-| リアルタイムのテキストストリーミング | ✅ | — | — |
+| | [AI SDK 7.1](https://vercel.com/blog/ai-sdk-7-1) | [MCP TypeScript SDK 2.5](https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/v2.5.0) | [Mastra](https://mastra.ai/docs/agents/human-in-the-loop) | **Agent Inside** |
+| --- | :---: | :---: | :---: | :---: |
+| エージェントループ | ✅ | — | ✅ | ✅ |
+| リアルタイムのテキストストリーミング | ✅ | — | ✅ | — |
+| MCP 対応 | クライアント | クライアントとサーバー | クライアントとサーバー | サーバー |
+| チャットと MCP に共通のツール認可 | — | — | [FGA](https://mastra.ai/docs/auth/fga)（EE） | ✅ |
+| チャットでのツール呼び出し前にモデルが意図を確認 | — | — | — | ✅ |
+| 組み込みのツール承認機能 | [チャット](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#tool-execution-approval) | — | チャット | フォーム、チャット、MCP |
+| プレビューの変更時に再承認を要求 | — | — | — | ✅ |
+| ライセンス | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
 
-✅ SDK または公式パッケージ · — アプリまたはサードパーティ製ライブラリ
+> **注記** MCP SDK への貢献の一部には、引き続き MIT ライセンスが適用されます。Mastra のきめ細かな認可（FGA）を本番環境で使うには Enterprise Edition（EE）ライセンスが必要です。
 
-AI SDK と MCP SDK は、AI エージェントや MCP サーバーの構築に役立ちます。Agent Inside は既存のアプリに AI エージェントを組み込むために設計されています。
+ビジネスロジックはアプリで定義し、エージェントの処理は Agent Inside に任せます。
 
-**「4 人だといくらですか？」**\
-**「予約を 4 人に変更して」**
+レストランの予約アプリを例に考えてみましょう。
 
-どちらも `{ guests: 4 }` になります。予約の変更を求めているのは一方だけです。
+「4 人だといくらですか？」\
+「予約を 4 人に変更して」
 
-チャットでは、Agent Inside が実行前にツールの呼び出しを会話の内容と照らし合わせて確認します。見積もりなら予約は 2 人のままです。変更なら 4 人分の料金を表示し、承認を待ちます。確定前に料金が変わると、改めて承認を求めます。
+どちらの依頼からも `{ guests: 4 }` が得られます。見積もりには読み取りを、変更にはアクションを登録し、両方で同じ料金計算の関数を使います。チャットでは、Agent Inside がツールの呼び出し案を会話の内容と照らし合わせて確認します。既定では、アクションは承認を待ってから予約を変更します。
 
-開発者はツールの処理に集中できます。
+利用者が 200 ドルで承認すると、Agent Inside はアプリに再度プレビューを求めます。ここでアプリが 220 ドルの見積もりを返すと、Agent Inside は予約を変更せずに[改めて承認を求めます](docs/guides/approval.md)。API キーなしで[予約変更を試せます](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval)。**承認**を選ぶと料金の変更をシミュレートできます。デモの予約が更新されるのは **承認 $220** を選んだときだけです。
 
 ## 一度定義して 3 通りに使う
 

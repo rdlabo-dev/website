@@ -1,6 +1,6 @@
 ---
 title: "Un outil, trois usages"
-sourceRevision: 7b0aa4b835e461d0209b7639b1442c9368242692cc293411001eb55a23c00829
+sourceRevision: c4617fafd12e340d3b9f38dd9ab49fbf8dbe23cff692c5d3e555787c2a19e3c7
 ---
 
 Votre service de réservation tient déjà compte des horaires d’ouverture, du nombre de convives et des réservations existantes. Comment utiliser ces mêmes règles dans le chat et avec MCP ?
@@ -29,9 +29,10 @@ flowchart TD
 
 ## Et pour les modifications ?
 
-La même action `update` peut modifier une réservation depuis un formulaire, le chat ou MCP. Par défaut, un appel direct applique la modification immédiatement. Utilisez cette méthode si votre application gère déjà la confirmation.
+La même action `update` peut modifier une réservation depuis un formulaire, le chat ou MCP.
+Une action avec aperçu demande par défaut une approbation, même si vous l’appelez comme fonction.
 
-Pour obtenir une [approbation dans un fil](../guides/approval.md), soumettez une proposition à un agent ou exposez l’action via MCP. Même un formulaire peut utiliser `agent.run(proposal)` sans modèle.
+Pour une [approbation dans un fil](../guides/approval.md), appelez la même fonction avec les valeurs modifiées, puis avec la décision du client. Le formulaire n’a besoin d’aucun modèle.
 
 ## Ce qui reste dans l’application
 

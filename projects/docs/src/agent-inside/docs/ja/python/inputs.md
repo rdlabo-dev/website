@@ -1,9 +1,9 @@
 ---
 title: "入出力 · Python"
-sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
+sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
 ---
 
-1 ターン分の `files` または `output` を `agent.run` または `thread.run` に渡します。[チャットの例](agent.md)では、最初の `agent.run` 呼び出しとその出力処理を `async with AsyncOpenAI() as client:` の中で置き換えます。各呼び出しの完了を待つ間はクライアントを開いたままにします。
+1 ターン分の `files` または `output` を `agent.run` に渡します。[チャットの例](agent.md)の `async with AsyncOpenAI() as client:` 内で、最初の `agent.run` 呼び出しとその結果を表示する部分を置き換えます。各呼び出しの完了を待つ間、クライアントは開いたままにします。
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,8 +36,8 @@ class Seats(BaseModel):
     count: int
 
 answer = await agent.run("Count the seats at two tables of four.", output=Seats)
-if answer.output is not None:
+if isinstance(answer.output, Seats):
     print(answer.output.count)
 ```
 
-`files` と `output` は併用できます。回答を使う前に中断の有無を確認します。回答が無効な場合は残り予算内で回答だけを 1 回再試行し、無効な回答は保存しません。形式が正しくても内容が事実と合っているとは限りません。処理記録はサービスから直接返り、再生成は発生しません。
+`files` と `output` は併用できます。回答を使う前に承認待ちの有無を確認します。不正な回答の場合、残りの予算内で回答だけを 1 回再生成します。不正な回答は保存されません。形式が正しくても内容の正確さは保証されません。処理記録は再生成を挟まずサービスから直接返ります。

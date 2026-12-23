@@ -1,9 +1,9 @@
 ---
 title: "输入与输出 · TypeScript"
-sourceRevision: 8003d7b3e692503117df9ddc88a98ea91aa732c66168441c91e2f0b488fac5e0
+sourceRevision: 4d915da198663dfddbbe0385b164f0be87759691a69950712a8c738ee64f35a6
 ---
 
-在单轮对话中，可将 `files` 或 `output` 传给 `agent.run` 或 `thread.run`。以下示例使用[已配置的智能体](agent.md)。
+将 `files` 或 `output` 传给 `agent.run`，仅对本轮生效。以下示例使用[已配置的智能体](agent.md)。
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,7 +36,7 @@ import { z } from 'zod'
 const answer = await agent.run('Count the seats at two tables of four.', {
   output: z.strictObject({ count: z.int() }),
 })
-if (answer.output) console.log(answer.output.count)
+if (answer.status === 'completed') console.log(answer.output.count)
 ```
 
-可以同时使用 `files` 和 `output`。使用回答前，请检查是否发生中断。若回答无效，在剩余预算允许的情况下，系统会仅针对回答重试一次。无效回答不会保存。结构有效并不能保证内容符合事实。回执直接来自服务，无需再次生成。
+可以组合使用 `files` 和 `output`。使用答复前先检查是否有待处理的审批。答复无效时，在剩余预算内只允许再尝试生成一次答复，不会保存无效答复。结构有效并不保证事实准确。回执直接来自服务，无需再次生成。

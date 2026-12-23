@@ -1,6 +1,6 @@
 ---
 title: "模型 · Python"
-sourceRevision: 6375854aef337654d2d8439737868ab49d694975d33dd30a5e9b794b1a052b63
+sourceRevision: c9a902ed3c5a2ec94c3d730b387ba5f00bf3e8d4fa0a08ed71fb2e8536463877
 ---
 
 要使用工具，请选择支持函数调用的模型。默认由同一模型审核提议的调用。
@@ -63,7 +63,7 @@ async def ask(question):
         return await agent.run(question)
 ```
 
-审核与生成共用本轮预算。审核模型可以看到参数说明。对于涉及多个工具的查询，它还可以看到其他已获授权的读取操作的名称和字段。变更仍需[人工审批](../guides/approval.md)。
+审核共用本轮预算。审核器可查看参数说明。涉及多个工具的查询还可查看其他获授权的读取工具的名称和字段。默认情况下，变更仍需[人工审批](../guides/approval.md)。
 
 ### 决策模型
 

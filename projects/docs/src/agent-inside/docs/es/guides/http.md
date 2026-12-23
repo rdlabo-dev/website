@@ -1,6 +1,6 @@
 ---
 title: "Chat por HTTP"
-sourceRevision: 1d29d093f5a4c648c1846a2acbb6c91990e162ada15a698c81412e6a83a5e960
+sourceRevision: 70cfb1c6dd44bcbc891a837bb7afc1fccdac69c1ca6c1a59262e978b518b352a
 ---
 
 Una única ruta POST autenticada atiende preguntas nuevas, preguntas de seguimiento, decisiones y solicitudes para recuperar respuestas perdidas. Para continuar una conversación entre solicitudes, configura el almacenamiento de hilos en [TypeScript](../typescript/approval.md#thread-storage) o [Python](../python/approval.md#thread-storage).
@@ -12,7 +12,7 @@ La aplicación autentica al solicitante, protege frente a CSRF y autoriza el acc
 Devuelve una respuesta Fetch desde una ruta autenticada. En Hono, por ejemplo, usa el contexto proporcionado por el middleware.
 
 ```ts
-app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context') }))
+app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context'), storage: c.get('storage') }))
 ```
 
 En las respuestas JSON, una solicitud Fetch cancelada puede rechazarse con el motivo indicado por la señal antes o durante el envío. Restaura la acción pendiente antes de reintentar la escritura.
@@ -24,70 +24,69 @@ En Workers la condición de paquete `workerd` selecciona una importación Wasm e
 En una ruta HTTP autenticada de ASGI pasa la solicitud y el contexto del solicitante al agente.
 
 ```python
-await agent.handle(scope, receive, send, context=context)
+await agent.handle(scope, receive, send, context=context, storage=storage)
 ```
 
 Consulta el [ejemplo ASGI](../../test/app_http.py) de respuestas JSON y en flujo.
 
 ## Solicitudes
 
-Establece `Content-Type: application/json`. Envía hasta 64 KiB de JSON en UTF-8. Usa solo los campos siguientes y devuelve los UUID sin cambios. Ambos SDK eliminan los espacios en los extremos de las preguntas como `String.trim()` de JavaScript y rechazan las preguntas vacías.
+Establece `Content-Type: application/json`. Envía hasta 64 KiB de JSON en UTF-8. Usa solo los campos siguientes y devuelve los ID sin cambios. Ambos SDK eliminan los espacios en los extremos de las preguntas como `String.trim()` de JavaScript y rechazan las preguntas vacías.
 
 | Solicitud | Cuerpo JSON |
 | --- | --- |
 | Preguntar | `{ "question": "A table for four?" }` |
 | Continuar | `{ "threadId": "...", "question": "How about six?" }` |
 | Restaurar | `{ "threadId": "...", "restore": true }` |
-| Decidir | `{ "threadId": "...", "actionId": "...", "approved": true }` |
+| Aprobar | `{ "approve": "..." }` |
+| Rechazar | `{ "reject": "..." }` |
 
-Vincula cada decisión a la oferta mostrada. Los clientes no pueden proporcionar contexto ni límites de gasto.
+Usa el ID de acción mostrado como valor de `approve` o `reject`. Los clientes no pueden proporcionar contexto ni límites de gasto.
 
 ## Respuestas
 
-Una lectura sin almacenamiento puede devolver solo la respuesta y el motivo de finalización.
+Una lectura correcta sin almacenamiento devuelve `status` y la respuesta en `output`.
 
 ```json
-{"finishReason":"completed","text":"19:00"}
+{"status":"completed","output":"19:00"}
 ```
 
-Con almacenamiento, `handle` devuelve `threadId` una vez guardado el hilo, incluso en lecturas. Envía ese ID en preguntas posteriores. Si el primer turno se detiene antes de guardar, omite el ID al reintentar.
+Con almacenamiento, `handle` devuelve `threadId` al guardar el hilo, incluso para lecturas. Envía ese UUID con las preguntas de seguimiento. Si el primer turno se detiene antes de guardarse, omite el ID al reintentar.
+
+Usa `restore` con el mismo UUID para recuperar una oferta o un comprobante en un agente con acciones. Un agente de solo lectura rechaza la recuperación con `thread_conflict`. Si `threadId` no es un UUID, se devuelve HTTP 400 antes de iniciar la transmisión.
 
 ### En espera de aprobación
 
-Muestra `interrupt` completo y conserva el `actionId` del nivel superior para la decisión. El siguiente [ejemplo ASGI](../../test/app_http.py) usa ID abreviados.
+Si `status` es `pending`, muestra el resumen, los cambios, las posibles advertencias y la caducidad. Conserva el `actionId` mostrado para la decisión. El siguiente [ejemplo ASGI](../../test/app_http.py) usa ID abreviados.
 
 ```json
 {
-  "finishReason": "interrupted",
-  "text": null,
+  "status": "pending",
   "threadId": "...",
-  "totalTokens": 8,
   "actionId": "...",
-  "interrupt": {
-    "summary": "Seats?",
-    "changes": { "guests": 4 },
-    "expiresAt": 1797927492855
-  }
+  "toolId": "booking.update",
+  "summary": "Seats?",
+  "changes": { "guests": 4 },
+  "warnings": ["Non-refundable"],
+  "expiresAt": 1797927492855
 }
 ```
 
 ### Tras la aprobación
 
-`actionStatus` confirma si la escritura tuvo éxito. JSON y SSE incluyen `actionId` solo mientras haya una decisión pendiente.
+Solo `executed` confirma la escritura. Un rechazo devuelve `rejected`. Si se confirma que no hubo escritura, se devuelve `not_executed`. La recuperación devuelve `null` de JSON para un hilo válido sin acción actual. Ante `outcome_unknown`, verifica el comprobante original antes de reintentar. JSON y SSE incluyen `actionId` en las ofertas pendientes y los comprobantes recuperados. Compáralo con el ID enviado al recuperar una respuesta perdida.
 
 ```json
 {
-  "finishReason": "completed",
-  "text": "Reserved 4",
-  "threadId": "...",
-  "totalTokens": 0,
-  "actionStatus": "completed"
+  "status": "executed",
+  "output": "Reserved 4",
+  "threadId": "..."
 }
 ```
 
 ## Códigos de estado HTTP
 
-Comprueba `finishReason` incluso con HTTP 200. Un turno puede quedar en pausa a la espera de aprobación o terminar con un error. Las solicitudes se comprueban antes de iniciar el streaming.
+Con HTTP 200, consulta `status` para distinguir respuestas, ofertas y comprobantes. La solicitud se verifica antes de iniciar la transmisión.
 
 | Estado | Significado | Se aplica a |
 | --- | --- | --- |
@@ -98,9 +97,9 @@ Comprueba `finishReason` incluso con HTTP 200. Un turno puede quedar en pausa a 
 | 413 | El cuerpo supera los 64 KiB | JSON y SSE |
 | 415 | `Content-Type` no admitido | JSON y SSE |
 | 429 | Límite del entorno de ejecución (`limit`) | JSON |
-| 500 | Error no capturado al despachar la solicitud | JSON |
+| 500 | Fallo del turno o del envío | JSON |
 
-Solo los códigos 409 y 429 de esta tabla incluyen un cuerpo JSON. Los demás errores enumerados tienen el cuerpo vacío.
+El código 409 devuelve `{"error":"thread_conflict"}` y el 429 devuelve `{"error":"limit"}`. Los demás errores de esta lista tienen el cuerpo vacío.
 
 ## Transmisión en flujo
 
@@ -111,15 +110,15 @@ event: progress
 data: "generate"
 
 event: result
-data: {"finishReason":"completed","text":"19:00"}
+data: {"status":"completed","output":"19:00"}
 ```
 
-Una vez iniciado el streaming, el estado sigue siendo 200. Lee `finishReason` en el evento `result` para detectar `thread_conflict` o `limit`. Un error no capturado al despachar la solicitud emite `error` con `{"finishReason":"error"}` en lugar de `result`.
+Una vez iniciada la transmisión, el estado HTTP sigue siendo 200. Gestiona los dos eventos finales posibles. Un `result` correcto contiene el mismo JSON de arriba. Un evento `error` contiene `{"error":"thread_conflict"}`, `{"error":"limit"}` o `{"error":"failed"}`.
 
 Cuando se corta la conexión, el cliente deja de esperar. En Fetch y ASGI, cancelar antes del envío impide la escritura. Una vez iniciada la ejecución, el servidor continúa hasta guardar el comprobante. Si el proceso se cierra o falla el almacenamiento, el resultado aún puede ser incierto. [Recupera la escritura de resultado incierto](recovery.md) antes de ofrecer otro cambio.
 
 ## Límites
 
-El entorno limita las preguntas a 16 KiB y las solicitudes serializadas al modelo a 64 KiB antes de añadir adjuntos. Aplica límites de adjuntos en el host. Consulta el [contexto de solicitud](context.md#limits).
+El entorno de ejecución limita las preguntas a 16 KiB y las solicitudes serializadas al modelo a 64 KiB antes de añadir adjuntos. Limita los adjuntos en el anfitrión. Consulta el [registro del turno](context.md#limits) para conocer los límites y recuentos de tokens.
 
-El host puede fijar `tokenBudget` o `token_budget` por solicitud. Las respuestas HTTP usan `totalTokens` en ambos lenguajes cuando hay datos de consumo. Cada generación y revisión cuenta. Si hay un presupuesto configurado, se bloquea la siguiente solicitud al modelo cuando se agota o cuando el proveedor omite el recuento de tokens o indica un valor negativo, fraccionario o fuera del rango de enteros seguros. Una respuesta individual puede superar el saldo restante.
+El anfitrión puede fijar `tokenBudget` o `token_budget` por solicitud. Cada generación y revisión cuenta. Si se agota el presupuesto configurado o el proveedor omite el recuento de tokens o informa de un valor negativo, fraccionario o fuera del intervalo seguro, se bloquea la siguiente solicitud al modelo. Una respuesta puede superar el saldo restante.

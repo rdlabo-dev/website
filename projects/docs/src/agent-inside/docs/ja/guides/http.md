@@ -1,6 +1,6 @@
 ---
 title: "HTTP 経由のチャット"
-sourceRevision: 1d29d093f5a4c648c1846a2acbb6c91990e162ada15a698c81412e6a83a5e960
+sourceRevision: 70cfb1c6dd44bcbc891a837bb7afc1fccdac69c1ca6c1a59262e978b518b352a
 ---
 
 認証済みの 1 つの POST ルートで、新しい質問、追加の質問、判断、失われた応答の復旧リクエストを扱います。複数のリクエストにまたがって会話を続けるには、[TypeScript](../typescript/approval.md#thread-storage) または [Python](../python/approval.md#thread-storage) でスレッドのストレージを設定します。
@@ -12,7 +12,7 @@ sourceRevision: 1d29d093f5a4c648c1846a2acbb6c91990e162ada15a698c81412e6a83a5e960
 認証済みのルートから Fetch の応答を返します。たとえば Hono ではミドルウェアから渡されるコンテキストを使います。
 
 ```ts
-app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context') }))
+app.post('/chat', c => agent.handle(c.req.raw, { context: c.get('context'), storage: c.get('storage') }))
 ```
 
 JSON 応答の場合、処理の振り分け前や振り分け中に Fetch リクエストが中止されると、シグナルの中止理由で Promise が拒否されることがあります。書き込みを再試行する前に保留中のアクションを復元してください。
@@ -24,83 +24,82 @@ Workers ではパッケージの `workerd` 条件により Wasm の静的イン�
 認証済みの ASGI HTTP ルート内で、リクエストと呼び出し元のコンテキストをエージェントに渡します。
 
 ```python
-await agent.handle(scope, receive, send, context=context)
+await agent.handle(scope, receive, send, context=context, storage=storage)
 ```
 
 JSON とストリーミングの応答については [ASGI の例](../../test/app_http.py)を参照してください。
 
 ## リクエスト
 
-`Content-Type: application/json` を設定し、64 KiB 以内の UTF-8 エンコードの JSON を送信します。以下のフィールドだけを使い、UUID は変更せず返してください。両 SDK は JavaScript の `String.trim()` と同様に質問の前後の空白を取り除き、空の質問を拒否します。
+`Content-Type: application/json` を設定します。UTF-8 の JSON を 64 KiB 以内で送信します。以下のフィールドだけを使い、ID は変更せずに返してください。両 SDK とも JavaScript の `String.trim()` と同様に質問の前後の空白を取り除き、空の質問を拒否します。
 
 | リクエスト | JSON ボディ |
 | --- | --- |
 | 質問 | `{ "question": "A table for four?" }` |
 | 続行 | `{ "threadId": "...", "question": "How about six?" }` |
 | 復元 | `{ "threadId": "...", "restore": true }` |
-| 判断 | `{ "threadId": "...", "actionId": "...", "approved": true }` |
+| 承認 | `{ "approve": "..." }` |
+| 拒否 | `{ "reject": "..." }` |
 
-判断はそれぞれ画面に表示された提案に結び付けます。クライアントはコンテキストや支出上限を指定できません。
+`approve` または `reject` の値には表示中のアクション ID を使います。クライアントからコンテキストや利用額の上限は指定できません。
 
 ## 応答
 
-ストレージを使わない読み取りでは、回答と終了理由だけが返ることがあります。
+ストレージを使わずに読み取りが成功すると、`status` と、`output` に入った回答が返ります。
 
 ```json
-{"finishReason":"completed","text":"19:00"}
+{"status":"completed","output":"19:00"}
 ```
 
-ストレージがある場合、`handle` は読み取りでもスレッドの保存後に `threadId` を返します。追加の質問にはその ID を添えます。最初のターンが保存前に停止した場合は、再試行時に ID を省略してください。
+ストレージを使うと、読み取りでもスレッドの保存後に `handle` が `threadId` を返します。追加の質問にはその UUID を添えます。最初のターンが保存前に停止した場合、再試行時は ID を省略します。
+
+アクションのあるエージェントで提案や処理記録を復元するには、同じ UUID を指定して `restore` を使います。読み取り専用のエージェントは復元リクエストを `thread_conflict` で拒否します。`threadId` が UUID でない場合、ストリーミングの開始前に HTTP 400 を返します。
 
 ### 承認待ち
 
-`interrupt` をすべて表示し、トップレベルの `actionId` を判断用に保持します。次の [ASGI の例](../../test/app_http.py)では ID を短縮しています。
+`status` が `pending` なら、概要、変更内容、警告があればその内容、有効期限を表示します。判断を送るために、表示した `actionId` を保持します。次の [ASGI の例](../../test/app_http.py)では ID を短縮しています。
 
 ```json
 {
-  "finishReason": "interrupted",
-  "text": null,
+  "status": "pending",
   "threadId": "...",
-  "totalTokens": 8,
   "actionId": "...",
-  "interrupt": {
-    "summary": "Seats?",
-    "changes": { "guests": 4 },
-    "expiresAt": 1797927492855
-  }
+  "toolId": "booking.update",
+  "summary": "Seats?",
+  "changes": { "guests": 4 },
+  "warnings": ["Non-refundable"],
+  "expiresAt": 1797927492855
 }
 ```
 
 ### 承認後
 
-`actionStatus` で書き込みの成否を確認できます。JSON と SSE に `actionId` が含まれるのは判断待ちの間だけです。
+書き込みを確認できるのは `executed` の場合だけです。拒否時は `rejected`、書き込まれなかったことが確認できた場合は `not_executed` が返ります。有効なスレッドに現在のアクションがなければ、復元時に JSON の `null` が返ります。`outcome_unknown` の場合、再試行前に元の処理記録を確認します。JSON と SSE では承認待ちの提案と復元した処理記録に `actionId` が含まれます。失われた応答を復元するときは送信した ID と照合してください。
 
 ```json
 {
-  "finishReason": "completed",
-  "text": "Reserved 4",
-  "threadId": "...",
-  "totalTokens": 0,
-  "actionStatus": "completed"
+  "status": "executed",
+  "output": "Reserved 4",
+  "threadId": "..."
 }
 ```
 
 ## HTTP ステータスコード
 
-HTTP 200 でも `finishReason` を確認してください。ターンは承認待ちで一時停止したり、エラーで終了したりすることがあります。リクエストの検証はストリーミング開始前に行われます。
+HTTP 200 の場合は `status` で応答、提案、処理記録を区別します。リクエストの検証はストリーミングの開始前に行います。
 
 | ステータス | 意味 | 対象 |
 | --- | --- | --- |
-| 400 | JSON またはメッセージのフィールドが不正（空の質問を含む） | JSON と SSE |
+| 400 | JSON やメッセージのフィールドが不正（空の質問を含む） | JSON と SSE |
 | 405 | POST 以外のメソッド | JSON と SSE |
-| 406 | `Accept` が JSON も SSE も許可していない | JSON と SSE |
+| 406 | `Accept` が JSON と SSE のどちらも許可していない | JSON と SSE |
 | 409 | `thread_conflict` | JSON |
-| 413 | ボディが 64 KiB を超過 | JSON と SSE |
+| 413 | 本文が 64 KiB を超えている | JSON と SSE |
 | 415 | 未対応の `Content-Type` | JSON と SSE |
 | 429 | ランタイムの制限（`limit`） | JSON |
-| 500 | 処理の振り分け時に捕捉されなかったエラー | JSON |
+| 500 | ターンまたは実行依頼の失敗 | JSON |
 
-この表のうち JSON ボディを含むのは 409 と 429 だけです。ほかのエラーはボディが空です。
+409 は `{"error":"thread_conflict"}`、429 は `{"error":"limit"}` を返します。ここに挙げたその他のエラーでは本文は空です。
 
 ## ストリーミング
 
@@ -111,15 +110,15 @@ event: progress
 data: "generate"
 
 event: result
-data: {"finishReason":"completed","text":"19:00"}
+data: {"status":"completed","output":"19:00"}
 ```
 
-ストリーミング開始後のステータスは 200 のままです。`finishReason` を `result` イベントで読み、`thread_conflict` や `limit` を確認します。処理の振り分けで捕捉されなかったエラーがあると、`error` が `{"finishReason":"error"}` を伴って `result` の代わりに送出されます。
+ストリーミングが始まると、HTTP ステータスは 200 のままです。終了イベントは 2 種類とも処理してください。成功時の `result` には上記と同じ JSON が含まれます。`error` イベントは `{"error":"thread_conflict"}`、`{"error":"limit"}`、`{"error":"failed"}` のいずれかを返します。
 
 切断するとクライアントの応答待ちが終了します。Fetch と ASGI では、実行を依頼する前にキャンセルすると書き込みは行われません。実行開始後はサーバーが処理記録の保存まで続行します。プロセスの終了やストレージ障害で結果が不確かになることはあります。別の変更を提案する前に[結果が不確かな書き込みを復元](recovery.md)してください。
 
 ## 制限
 
-ランタイムは質問を 16 KiB 以内、シリアライズ後のモデルリクエストをファイル添付前の時点で 64 KiB 以内に制限します。添付ファイルの制限はホストで適用します。[リクエストのコンテキスト](context.md#limits)を参照してください。
+ランタイムは質問を 16 KiB、添付ファイルを追加する前のシリアライズ済みモデルリクエストを 64 KiB に制限します。添付ファイルの制限はホストで適用してください。制限の詳細とトークン数は[ターンのログ](context.md#limits)で確認します。
 
-ホストはリクエストごとに `tokenBudget` または `token_budget` を設定できます。使用量が得られる場合、どちらの言語でも HTTP 応答に `totalTokens` を使います。生成とレビューのたびに消費量を計上します。予算を設定すると、使い切った場合やプロバイダーがトークン数を報告しない場合、負数、小数、安全な整数の範囲外の値を報告した場合に、モデルへの次のリクエストを停止します。1 回の応答で残りの予算を超えることはあります。
+ホストではリクエストごとに `tokenBudget` または `token_budget` を設定できます。生成とレビューのたびに使用量を計上します。予算を使い切った場合や、プロバイダーが報告するトークン数が欠落しているか、負数、小数、安全な整数の範囲外の場合は、予算を設定していると次のモデルリクエストを停止します。1 回の応答で残りの予算を超えることがあります。

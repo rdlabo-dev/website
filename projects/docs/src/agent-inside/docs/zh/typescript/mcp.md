@@ -1,6 +1,6 @@
 ---
 title: "MCP 服务器 · TypeScript"
-sourceRevision: 0814f460ffc6d403d93b7dac2fb6323d514b46e8b6779f6f458f449a75076800
+sourceRevision: ecebbfd26db7382e271c401ce9043bec97ab116b307cd6457d68d4a1725478f1
 ---
 
 在本地启动一台提供公开查询的服务器。MCP 客户端自行运行循环，因此无需模型或 API 密钥。
@@ -96,35 +96,40 @@ function handle(request: Request, guest: Guest) {
 server.register(existingMcpServer)
 ```
 
-对于私有工具，请将 `{ context }` 作为第二个参数传入，并为每个授权范围使用一个 SDK 服务器。注册时会选出可见工具，每次调用都会重新检查访问权限。授权范围变化后，请重新构建服务器。工具名称应与宿主的原生工具不同。
+对于私有工具，将 `{ context }` 作为第二个参数传入，并为每个授权范围单独注册。注册时选择可见工具，每次调用都会重新检查访问权限。范围变化后请重新注册。请使用与宿主原生工具不同的名称。对于变更操作，存储工厂接收相同的可信上下文。
 
 ## 在宿主中审批变更
 
-MCP 与恢复流程应使用相同的[预订工具](approval.md#define-an-action)、存储和版本。确认界面应先记录线程 ID，再等待已通过身份验证的用户做决定。
+MCP 和恢复流程应使用相同的[预订工具](approval.md#define-an-action)、限定范围的存储和版本。确认界面应先记录工具 ID、版本、线程 ID 和显示的操作 ID，再等待已通过身份验证的用户做出决定。`storageFor(context)` 是应用适配器，其范围限定为已通过身份验证的所有者和对应资源。
 
 ```ts
 const tools = bookingTools
 const version = 'booking-v1'
 const server = createMcpServer({
-  name: 'venue', tools, storage, version,
-  // 顶层仍可访问预览字段和 expiresAt。
-  async approve({ threadId, actionId, context, interrupt }) {
-    return await confirmInApp(context, threadId, actionId, interrupt)
+  name: 'venue', tools, version,
+  storage: storageFor,
+  async approve({ context, ...offer }) {
+    return await confirmInApp(context, offer.threadId, offer.actionId, offer)
   },
 })
 ```
 
+如果服务器公开的所有变更都可以立即执行，请在注册时设置 `preview: false` 并省略 `approve`。保留限定范围的存储工厂以跟踪写入。客户端无法通过工具参数设置此选项。
+
+如果审批期间条款发生变化，MCP 会要求用户在应用中审核新条款。
+原决定不能授权新方案。SDK 每个请求只调用一次审批回调。
+按下例重新打开已保存的线程，显示最新方案，并[重新征求决定](approval.md)。
+请使用新方案的操作 ID。不要重复调用 `tools/call`。
+
 ### 恢复丢失的回复
 
-断开连接后，请勿重复调用 `tools/call`。使用相同的配置和所有者的最新上下文重新打开已保存的线程。
+将 MCP 服务器的存储范围限定为已通过身份验证的所有者和对应资源。恢复时使用相同范围。断开连接后，不要重复调用 `tools/call`。请使用相同配置和所有者的最新上下文重新打开已保存的线程。
 
 ```ts
-import { createAgent } from '@agent-inside/core'
-
-const actions = createAgent({ tools, storage, version })
-const result = await actions.thread({ id: threadId }).restore({ context })
+const access = { context, storage: storageFor(context), version }
+const result = await tools.update.restore(threadId, access)
 ```
 
-如果方案仍待确认，请再次显示。如果结果不确定，请[核实原操作](../guides/recovery.md#restore-the-operation)。
+若方案仍待审批，请再次显示。得到明确批准后，使用 `await tools.update({ approve: result.actionId, ...access })`。如果结果不确定，请[核实原操作](../guides/recovery.md#restore-the-operation)。
 
 [TypeScript 参考](../reference/@agent-inside.mcp.md#createmcpserver) · [注册测试](../../test/mcp-read.mjs)

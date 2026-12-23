@@ -1,6 +1,6 @@
 ---
 title: "Contexto e historial"
-sourceRevision: e9343072250d510a9fefc666e46c07acebb5e8ad34856d400ce3d2c1e6593b72
+sourceRevision: 6a24f8b1deebdc50e2a934fb065bc9d7dc90f6806859c198c6fc4b11e5c31b4a
 ---
 
 Un cliente pregunta «¿Cuántas plazas?» mientras consulta el restaurante West. El modelo necesita el nombre del restaurante. Tu herramienta necesita los permisos del cliente autenticado.
@@ -40,12 +40,40 @@ Solo las preguntas y las respuestas finales pasan a turnos posteriores. Los resu
 
 Deja que la aplicación calcule recuentos o totales. Para explorar los datos, expón una herramienta de lectura normal que devuelva `{ items, nextCursor }` mediante su esquema público de resultados. Valida el cursor y el acceso a cada página en la aplicación. Consulta los ejemplos de [TypeScript](../../test/agent.mjs) y [Python](../../test/agent.py).
 
-Cada turno permite cinco generaciones. Tras leer cuatro páginas queda una generación para responder si no hubo que hacer correcciones. La última generación solo ofrece cambios autorizados. Si el modelo aún solicita una lectura o una estimación, el turno termina con `max_steps` antes de la revisión o la ejecución. Un cambio propuesto aún puede revisarse y mostrarse en una vista previa para la aprobación humana. Las pruebas acumuladas pueden provocar `limit` antes, porque el comando serializado del entorno de ejecución debe caber en 16 KiB antes de adjuntar la conversación anterior.
+Cada turno permite cinco generaciones. Tras leer cuatro páginas queda una generación para responder si no hubo correcciones. La última solo ofrece cambios autorizados. Si el modelo insiste en leer, se detiene con `max_steps` antes de la revisión o ejecución. Un cambio propuesto aún puede pasar por la revisión y la vista previa para su aprobación humana. Los datos acumulados pueden alcanzar `limit` antes porque el comando serializado del entorno de ejecución debe caber en 16 KiB antes de adjuntar la conversación anterior.
 
 ## Límites
 
 Los datos de pantalla y la conversación previa tienen un límite conjunto de 16 KiB. Las indicaciones serializadas, incluidas las instrucciones, se limitan a 64 KiB. La solicitud completa al modelo, incluidas las definiciones de herramientas, tampoco puede superar los 64 KiB antes de añadir adjuntos.
 
+Si un turno genera una excepción, consulta la entrada `turn` del registro. Si `finishReason` es `limit`, revisa `limitReason` y `totalTokens` cuando estén disponibles. Ambos SDK usan estos nombres de campo en los registros.
+
+| Motivo | Qué comprobar |
+| --- | --- |
+| `request_size` | Limita la pregunta a 16 KiB. El máximo de 64 KiB se aplica por separado a las directrices serializadas y a cada solicitud al modelo. Acorta las instrucciones, el historial o las definiciones de herramientas. Pagina los resultados grandes. La revisión o la siguiente generación pueden superar el límite aunque la primera solicitud quepa. |
+| `token_budget` | Comprueba el presupuesto configurado y el consumo durante la generación y la revisión. Los recuentos ausentes o no válidos también detienen la inferencia con presupuesto. |
+| Ausente | Otros límites, como los de evidencias y contexto anteriores, aún registran `limit` sin motivo. |
+
 ## Observar las llamadas
 
-Instrumenta `run`, `resume` y `restore` con el trazador del host. Registra la operación, el motivo de finalización y el número de tokens declarado. Usa `onProgress` u `on_progress` para eventos de generación, revisión y lectura. Estos eventos no miden la duración de las escrituras ni de la recuperación. Excluye los datos de usuario de las trazas. Aísla los fallos del exportador dentro del observador. Si el callback de progreso lanza una excepción, se interrumpe la operación.
+Pasa tu registrador habitual para ver qué herramientas se ejecutaron, qué decidió el revisor y cuánto tardó cada paso. Omítelo para desactivar los diagnósticos del SDK.
+
+```ts
+const agent = createAgent({ model, tools, logger: console });
+```
+
+```python
+import logging
+
+agent = Agent(model, tools=tools, logger=logging.getLogger("agent"))
+```
+
+TypeScript envía un objeto a `debug`, `info` (o `log` con NestJS), `warn` o `error`. También puedes pasar una instancia de Pino o Winston. Python envía un mensaje legible con campos estructurados en `record.agent_inside`. Configura los niveles y destinos en tu aplicación. Por ejemplo, usa `logging.basicConfig(level=logging.DEBUG)` en un script de Python independiente. Si usas transporte stdio, evita enviar registros a stdout.
+
+- Activa debug para ver `generate`, `tool.review`, `answer.review`, `read`, `preview` y `execute`. Las entradas incluyen `durationMs` y, cuando están disponibles, el nombre de la herramienta, el veredicto o el recuento de tokens.
+- Consulta la entrada `turn` para ver la operación, el motivo de finalización y, si constan, el estado de la acción, el motivo del límite o el total de tokens. Los turnos completados y pendientes usan info. Otras interrupciones como `outcome_unknown` usan warning. Los errores usan error. Una operación que genera una excepción puede incluir `failed: true` sin motivo de finalización.
+- Una entrada `execute` mide la duración de la función de retorno. Comprueba `actionStatus` para conocer el resultado de negocio. Un turno completado puede registrar una acción rechazada.
+
+Pasa la misma opción a `createMcpServer`, `create_mcp_server` o `register_tools` para las lecturas y los turnos de acción de MCP. Las llamadas directas tienen diagnósticos propios. Pasa un registrador en las opciones de llamada de TypeScript o activa DEBUG en el registrador de Python llamado agent_inside.tools. Usa nombres de herramienta estables sin datos personales. Las entradas omiten instrucciones del modelo, argumentos, salidas, mensajes de excepción e identificadores de hilos y acciones.
+
+Usa `onProgress` u `on_progress` para actualizar la interfaz durante la generación, la revisión y las lecturas. Si la función de progreso genera una excepción, interrumpe la operación. El SDK aísla los fallos del registrador y mantiene intacto el flujo de progreso.

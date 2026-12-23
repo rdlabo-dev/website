@@ -1,9 +1,9 @@
 ---
 title: "Ein- und Ausgaben · Python"
-sourceRevision: 340a9c73ac0c32d13ca92414026ca7e7295bf1835785426368f7e32d24d77b8e
+sourceRevision: e2198854c8218be5d58e44a3ca46350912077745749f329d56be49fb705b1a32
 ---
 
-Übergeben Sie für eine Runde `files` oder `output` an `agent.run` oder `thread.run`. Ersetzen Sie im [Chatbeispiel](agent.md) den ersten Aufruf von `agent.run` und den zugehörigen Ausgabeblock innerhalb von `async with AsyncOpenAI() as client:`. Halten Sie den Client offen, während Sie auf die einzelnen Aufrufe warten.
+Übergeben Sie `files` oder `output` für eine Runde an `agent.run`. Ersetzen Sie im [Chatbeispiel](agent.md) den ersten Aufruf von `agent.run` und seinen Ausgabeblock innerhalb von `async with AsyncOpenAI() as client:`. Halten Sie den Client beim Warten auf jeden Aufruf offen.
 
 <a id="send-an-image"></a>
 <a id="send-multiple-files"></a>
@@ -36,8 +36,8 @@ class Seats(BaseModel):
     count: int
 
 answer = await agent.run("Count the seats at two tables of four.", output=Seats)
-if answer.output is not None:
+if isinstance(answer.output, Seats):
     print(answer.output.count)
 ```
 
-Sie können `files` und `output` kombinieren. Prüfen Sie vor Verwendung der Antwort, ob eine Unterbrechung vorliegt. Bei ungültigen Antworten wird innerhalb des verbleibenden Budgets nur die Antwort einmal neu angefordert. Ungültige Antworten werden nie gespeichert. Eine gültige Struktur garantiert keine sachliche Richtigkeit. Belege kommen direkt vom Dienst ohne weitere Generierung.
+Sie können `files` und `output` kombinieren. Prüfen Sie vor Nutzung der Antwort auf offene Freigaben. Bei ungültigen Antworten folgt im Restbudget ein weiterer Versuch nur für die Antwort. Ungültige Antworten werden nie gespeichert. Eine gültige Struktur garantiert keine sachliche Richtigkeit. Belege kommen direkt vom Dienst ohne weitere Generierung.

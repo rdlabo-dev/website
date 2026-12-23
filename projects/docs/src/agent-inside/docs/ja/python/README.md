@@ -1,6 +1,6 @@
 ---
 title: "ツール · Python"
-sourceRevision: 5ca63085c6f6c19c4ed1fbd4dfadce82ce72474b3779eea8cdd8e7e2ff4c9a1f
+sourceRevision: 955b50c93ea26b0a6d84d8bd38fbeeab3176def1da75c8c1a19676cff9efab6d
 ---
 
 読み取りツールは直接呼び出せる関数です。別の呼び出し元から使えるようにするには、同じ関数を[エージェント](agent.md)や [MCP サーバー](mcp.md)に渡します。
@@ -75,19 +75,31 @@ booking(context=context)
 
 ## アクション
 
-エージェントと MCP では変更に承認が必要です。アクションを直接呼び出すと、`enabled` の確認と入力の検証を行った後、既定では直ちに実行します。
+アクションは既定で承認を求めます。範囲を限定した `storage` を関数またはエージェントに渡します。アプリが即時実行を許可する場合に限り、信頼できるホストのコードで `preview=False` を設定します。
 
 | オプション | 役割 |
 | --- | --- |
-| `id` | 各アクションに `booking.update` などの固定 ID を付けます。読み取りでは省略できます。 |
-| `preview` | 判断する人に変更内容を表示します。 |
-| `preview_in_chat` | モデルからも読み取り専用の見積もりを依頼できるようにします。 |
-| `reconcile` | 応答が失われた場合にアクション ID で処理記録を検索します。 |
+| `id` | アクションごとに `booking.update` などの固定 ID を付けます。読み取りでは省略できます。 |
+| `preview` | 判断する本人に変更内容を表示します。 |
 
-プレビューのオプションを 1 つ選びます。エージェントと MCP には `reconcile` を指定します。各エージェントと MCP サーバーは、読み取りの ID も含めて重複した ID を拒否します。[アクションの定義](approval.md#define-an-action)と [Python リファレンス](../reference/python.md#tool)を参照してください。
+見積もりには料金を返す読み取りを登録します。エージェントや MCP サーバーは、読み取りの ID も含めて ID の重複を拒否します。[アクションの定義](approval.md#define-an-action)と [Python リファレンス](../reference/python.md#tool)を参照してください。
 
 アクションは必ず await します。直接読み取る場合は元の関数と同じ同期または非同期の呼び出し規約に従います。
 
-`preview` と `hash` は呼び出し元のために予約します。エージェントとハンドラーを共有する場合は、キーワード専用引数の `revision` と `action_id` に既定値を設定し、直接呼び出しで渡されなかった場合を処理します。
+即時実行を許可するには、キーワード専用引数 `revision` と `action_id` に既定値を設定し、省略された場合にも対応します。
 
-[1 つのエンドポイントでプレビューと保存を行う](approval.md#preview-and-save-on-one-endpoint)
+## 承認を求める
+
+[モデルを使わずにフォームを送信](approval.md#request-approval-from-a-form)するか、[チャットを使います](approval.md#request-approval-from-chat)。どちらも同じ[確認と復旧の手順](approval.md#confirm-or-decline)を使います。
+
+プレビューでは、空白以外の文字を含む `summary` と非公開の `revision`、空でない `changes` オブジェクトを返します。任意の `warnings` は文字列の配列です。シリアライズ後のプレビューは 16 KiB 以内に収めます。
+
+引数は JSON で送ります。バリデーターは Pydantic モデル、日付、日時、有限の十進数を返せます。同じ入力から常に同じ結果を返すようにしてください。承認時に保存済みの引数から値を再構築し、提案を再確認します。
+
+直接の読み取りとアクションを追跡するには、`agent_inside.tools` ロガーで DEBUG を有効にします。非同期ハンドラーは Python のタスクキャンセルを使います。
+
+### バージョンの競合
+
+リビジョンが変わり、何も書き込まなかった場合は `{"status":"version_conflict"}` を返します。呼び出し元には `{"status":"not_executed"}` が返ります。新しいプレビューを取得し、改めて確認を求めます。
+
+即時実行では承認済みのリビジョンやアクション ID は渡されません。永続化した状態から復旧するには[スレッドでの承認](approval.md)を使います。

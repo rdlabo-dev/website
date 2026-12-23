@@ -51,7 +51,7 @@ export const PROJECTS_EN = [
     "repositoryUrl": "https://github.com/rdlabo-dev/agent-inside",
     "category": "developer-tools",
     "icon": "server",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "description": "An AI agent that lives inside your app.",
     "resourceSections": [
       {
@@ -62,15 +62,15 @@ export const PROJECTS_EN = [
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
             "navTitle": "Booking in TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
             "navTitle": "Booking in Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS and PostgreSQL"
           }
         ]
@@ -253,17 +253,17 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/python-mcp"
       },
       {
-        "title": "TypeScript Upgrade to 0.3",
-        "navTitle": "TypeScript Upgrade to 0.3",
+        "title": "TypeScript Migration",
+        "navTitle": "TypeScript Migration",
         "slug": "typescript-migration",
-        "section": "Upgrade to 0.3",
+        "section": "Migration",
         "path": "/projects/agent-inside/docs/typescript-migration"
       },
       {
-        "title": "Python Upgrade to 0.3",
-        "navTitle": "Python Upgrade to 0.3",
+        "title": "Python Migration",
+        "navTitle": "Python Migration",
         "slug": "python-migration",
-        "section": "Upgrade to 0.3",
+        "section": "Migration",
         "path": "/projects/agent-inside/docs/python-migration"
       }
     ]
@@ -1899,15 +1899,15 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
             "navTitle": "TypeScript での予約"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
             "navTitle": "Python での予約"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS と PostgreSQL"
           }
         ]
@@ -2031,14 +2031,12 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "Python"
       },
       "typescript-migration": {
-        "title": "移行 · TypeScript",
-        "navTitle": "TypeScript 0.3 への移行",
-        "section": "0.3 への移行"
+        "title": "TypeScript 移行ガイド",
+        "section": "移行ガイド"
       },
       "python-migration": {
-        "title": "移行 · Python",
-        "navTitle": "Python 0.3 への移行",
-        "section": "0.3 への移行"
+        "title": "Python 移行ガイド",
+        "section": "移行ガイド"
       }
     }
   },
@@ -2959,15 +2957,15 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
             "navTitle": "Réservation en TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
             "navTitle": "Réservation en Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS et PostgreSQL"
           }
         ]
@@ -3093,13 +3091,13 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
       },
       "typescript-migration": {
         "title": "Migration · TypeScript",
-        "navTitle": "TypeScript Migration vers la version 0.3",
-        "section": "Migration vers la version 0.3"
+        "navTitle": "TypeScript Migration",
+        "section": "Migration"
       },
       "python-migration": {
         "title": "Migration · Python",
-        "navTitle": "Python Migration vers la version 0.3",
-        "section": "Migration vers la version 0.3"
+        "navTitle": "Python Migration",
+        "section": "Migration"
       }
     }
   },
@@ -4024,15 +4022,15 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
             "navTitle": "Buchung in TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
             "navTitle": "Buchung in Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS und PostgreSQL"
           }
         ]
@@ -4157,13 +4155,13 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
       },
       "typescript-migration": {
         "title": "Migration · TypeScript",
-        "navTitle": "TypeScript Umstieg auf 0.3",
-        "section": "Upgrade auf 0.3"
+        "navTitle": "TypeScript Migration",
+        "section": "Migration"
       },
       "python-migration": {
         "title": "Migration · Python",
-        "navTitle": "Python Umstieg auf 0.3",
-        "section": "Upgrade auf 0.3"
+        "navTitle": "Python Migration",
+        "section": "Migration"
       }
     }
   },
@@ -5089,15 +5087,15 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
             "navTitle": "Reservas en TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
             "navTitle": "Reservas en Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS y PostgreSQL"
           }
         ]
@@ -5223,13 +5221,13 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
       },
       "typescript-migration": {
         "title": "Migración · TypeScript",
-        "navTitle": "TypeScript Migración a la versión 0.3",
-        "section": "Actualización a 0.3"
+        "navTitle": "TypeScript Migración",
+        "section": "Migración"
       },
       "python-migration": {
         "title": "Migración · Python",
-        "navTitle": "Python Migración a la versión 0.3",
-        "section": "Actualización a 0.3"
+        "navTitle": "Python Migración",
+        "section": "Migración"
       }
     }
   },
@@ -6162,15 +6160,15 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.ts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.ts",
             "navTitle": "TypeScript 预订示例"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/test/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/test/booking.py",
             "navTitle": "Python 预订示例"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/6bd20f9f6d80f7598741d8eded19a85b5ab38575/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/70b4ffc33da68b6136b4b2dc5984df959eb11ec0/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS 与 PostgreSQL"
           }
         ]
@@ -6295,13 +6293,13 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
       },
       "typescript-migration": {
         "title": "迁移指南 · TypeScript",
-        "navTitle": "TypeScript 升级到 0.3",
-        "section": "升级到 0.3"
+        "navTitle": "TypeScript 迁移",
+        "section": "迁移"
       },
       "python-migration": {
         "title": "迁移指南 · Python",
-        "navTitle": "Python 升级到 0.3",
-        "section": "升级到 0.3"
+        "navTitle": "Python 迁移",
+        "section": "迁移"
       }
     }
   },

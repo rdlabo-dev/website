@@ -1,6 +1,6 @@
 ---
 title: "MCP 服务器 · Python"
-sourceRevision: ed10b8aa779ef18e8f70371921846873abecb104263be292d152c11a3208cb5b
+sourceRevision: 0f1f4b6553ce941b23c4f982cb2e82a69945294604e9d17d64b074bb1551df03
 ---
 
 在本地启动一台提供公开查询的服务器。MCP 客户端自行运行循环，因此无需模型或 API 密钥。
@@ -86,34 +86,45 @@ from agent_inside.mcp import register_tools
 register_tools(server, tools=[tables])
 ```
 
-传入底层 SDK 的 `Server`。对于私有工具，请提供 `context=resolve_guest`。使用本地传输时，上下文回调可能收不到请求。注册时会安装列出工具和调用工具的处理程序，若服务器已在处理工具，则注册会被拒绝。对于变更操作，请提供 `storage` 和 `approve`，并将契约版本用作服务器版本。
+传入底层 SDK 的 `Server`。对于私有工具，请提供 `context=resolve_guest`。使用本地传输时，上下文回调可能收不到请求。注册时会安装列表和调用处理程序，并拒绝已处理工具的服务器。对于变更操作，请提供按调用者限定范围的存储工厂和 `approve`，并将契约版本用作服务器版本。
 
 对于 `x-mcp-header` 参数，请不要设置 `Server.get_tool_input_schema`，以便 SDK 在调用者可见的工具中查找模式。
 
 ## 在宿主中审批变更
 
-MCP 与恢复流程应使用相同的[预订工具](approval.md#define-an-action)、存储和版本。确认界面应先记录线程 ID，再等待已通过身份验证的用户做决定。
+MCP 和恢复流程应使用相同的[预订工具](approval.md#define-an-action)、限定范围的存储和版本。确认界面应先记录工具 ID、版本、线程 ID 和显示的操作 ID，再等待已通过身份验证的用户做出决定。`storage_for(context)` 是应用适配器，其范围限定为已通过身份验证的所有者和对应资源。
 
 ```python
-async def approve(*, thread_id, action_id, interrupt, context):
-    return await confirm_in_app(context, thread_id, action_id, interrupt)
+async def approve(*, offer, context):
+    return await confirm_in_app(context, offer.thread_id, offer.action_id, offer)
 
-options = dict(tools=booking_tools, storage=storage, version="booking-v1")
-app = create_mcp_server("venue", **options,
-    approve=approve, context=authenticated_guest, allowed_hosts=["example.org"])
+options = dict(tools=booking_tools, version="booking-v1")
+app = create_mcp_server(
+    "venue",
+    **options,
+    storage=storage_for,
+    approve=approve,
+    context=authenticated_guest,
+    allowed_hosts=["example.org"],
+)
 ```
+
+如果服务器公开的所有变更都可以立即执行，请在注册时设置 `preview=False` 并省略 `approve`。保留限定范围的存储工厂以跟踪写入。客户端无法通过工具参数设置此选项。
+
+如果审批期间条款发生变化，MCP 会要求用户在应用中审核新条款。
+原决定不能授权新方案。SDK 每个请求只调用一次审批回调。
+按下例重新打开已保存的线程，显示最新方案，并[重新征求决定](approval.md)。
+请使用新方案的操作 ID。不要重复调用 `tools/call`。
 
 ### 恢复丢失的回复
 
-断开连接后，请勿重复调用 `tools/call`。使用相同的配置和所有者的最新上下文重新打开已保存的线程。
+将 MCP 服务器的存储范围限定为已通过身份验证的所有者和对应资源。恢复时使用相同范围。断开连接后，不要重复调用 `tools/call`。请使用相同配置和所有者的最新上下文重新打开已保存的线程。
 
 ```python
-from agent_inside import Agent
-
-actions = Agent(**options)
-result = await actions.thread(id=thread_id).restore(context=context)
+access = dict(context=context, storage=storage_for(context), version=options["version"])
+result = await update.restore(thread_id, **access)
 ```
 
-如果方案仍待确认，请再次显示。如果结果不确定，请[核实原操作](../guides/recovery.md#restore-the-operation)。
+若方案仍待审批，请再次显示。得到明确批准后，使用 `await update(approve=result.action_id, **access)`。如果结果不确定，请[核实原操作](../guides/recovery.md#restore-the-operation)。
 
 [Python 参考](../reference/python.md#create_mcp_server) · [注册测试](../../test/mcp_read.py)

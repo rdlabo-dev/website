@@ -1,6 +1,6 @@
 ---
 title: "Tool · TypeScript"
-sourceRevision: 2b009c4aa3181c51a33cce08b13627e4963cde9210aac5af997e3c091a5c9ff6
+sourceRevision: 4db8e282918199c2c4a378eec2d61e690b34b36d3256ada46b07eb5ba02a0738
 ---
 
 Ein Lesetool ist eine direkt aufrufbare Funktion. Übergeben Sie dieselbe Funktion an einen [Agenten](agent.md) oder [MCP-Server](mcp.md), damit andere Aufrufer sie nutzen können.
@@ -79,15 +79,27 @@ await booking({}, { context })
 
 ## Aktionen
 
-Agenten und MCP erfordern für Änderungen eine Freigabe. Ein direkter Aktionsaufruf prüft `enabled`, validiert die Eingabe und führt die Aktion standardmäßig sofort aus.
+Aktionen erfordern standardmäßig eine Freigabe. Übergeben Sie der Funktion oder dem Agenten einen auf den zulässigen Bereich beschränkten `storage`. Setzen Sie `preview: false` nur in vertrauenswürdigem Hostcode, wenn die App die sofortige Ausführung erlaubt.
 
 | Option | Zweck |
 | --- | --- |
 | `id` | Jeder Aktion eine stabile ID wie `booking.update` zuweisen. Bei Lesevorgängen ist sie optional. |
 | `preview` | Der entscheidenden Person die Änderung zeigen. |
-| `previewInChat` | Auch dem Modell erlauben, eine schreibgeschützte Schätzung anzufordern. |
-| `reconcile` | Bei Antwortverlust den Beleg per Aktions-ID abrufen. |
 
-Wählen Sie eine Vorschauoption. Geben Sie für Agenten und MCP `reconcile` an. Jeder Agent oder MCP-Server lehnt doppelte IDs ab, auch bei Lesevorgängen. Siehe [Aktionsdefinition](approval.md#define-an-action) und [TypeScript-Referenz](../reference/@agent-inside.core.md#tool).
+Registrieren Sie für Schätzungen einen Lesezugriff, der den Preis liefert. Agenten und MCP-Server lehnen doppelte IDs auch für Lesezugriffe ab. Siehe [Aktionsdefinition](approval.md#define-an-action) und [TypeScript-Referenz](../reference/@agent-inside.core.md#tool).
 
-[Vorschau und Speichern über denselben Endpunkt](approval.md#preview-and-save-on-one-endpoint)
+## Freigabe anfordern
+
+[Senden Sie ein Formular ohne Modell ab](approval.md#request-approval-from-a-form) oder [verwenden Sie den Chat](approval.md#request-approval-from-chat). Beide nutzen denselben [Ablauf für Bestätigung und Wiederherstellung](approval.md#confirm-or-decline).
+
+Die Vorschau muss `summary` und eine private `revision` mit jeweils mindestens einem sichtbaren Zeichen sowie ein nicht leeres Objekt `changes` liefern. Die optionalen `warnings` bilden ein Array aus Zeichenketten. Die serialisierte Vorschau darf höchstens 16 KiB umfassen.
+
+Übergeben Sie JSON-Argumente. Eine Schematransformation kann ein gültiges `Date`-Objekt oder einfache JSON-Werte liefern. Das SDK speichert die ursprüngliche Eingabe und validiert sie bei der Freigabe erneut. Halten Sie Transformationen deterministisch und binden Sie alle wesentlichen Bedingungen an den Versionsstand.
+
+Direkte Lesezugriffe und Aktionen akzeptieren `{ context, logger, signal }`. Lesezugriffe und Vorschauen erhalten das Signal des Aufrufers, sofern verfügbar. Sobald ein freigegebener Schreibvorgang beginnt, speichert das SDK dessen Ergebnis auch bei Verbindungsabbruch vollständig.
+
+### Versionskonflikte
+
+Hat sich der Versionsstand ohne Schreibvorgang geändert, geben Sie `{"status":"version_conflict"}` zurück. Der Aufrufer erhält `{"status":"not_executed"}`. Holen Sie eine neue Vorschau ein und fragen Sie erneut.
+
+Sofortige Aufrufe liefern weder einen freigegebenen Versionsstand noch eine Aktions-ID. Nutzen Sie für dauerhafte Wiederherstellbarkeit die [Freigabe im Thread](approval.md).

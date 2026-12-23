@@ -1,17 +1,73 @@
 ---
 title: "Migración · Python"
-sourceRevision: 51e0d58e0743eb5d9b2c86b3c651f4ea7e560f5de2de81ca1820bc1dbb522b32
+sourceRevision: c714568cca93e70cdc03aabd5c8efe7327e7717ee969626e4ae7334b0b342f88
 ---
+
+## Actualizar desde 0.4.0
+
+Sustituye `agent.thread()` por [llamadas al agente](agent.md#thread). Elimina `storage` de la creación del agente. En cada llamada, incluida `handle`, limita el almacenamiento al usuario autenticado y al recurso. Omítelo para una lectura puntual. Para continuar una conversación, incluso en memoria, proporciona almacenamiento y conserva el `thread_id` devuelto.
+
+| v0.4.0 | Versión actual |
+| --- | --- |
+| `agent.thread().run(question)` | `agent.run(question, context=context, storage=storage)` |
+| `agent.thread(id=id).run(question)` | `agent.run(question, thread_id=id, context=context, storage=storage)` |
+| `thread.resume(action_id=key, approved=True)` | `agent.run(approve=key, context=context, storage=storage)` |
+| `thread.resume(action_id=key, approved=False)` | `agent.run(reject=key, context=context, storage=storage)` |
+| `thread.restore()` | `agent.restore(id, context=context, storage=storage)` |
+
+Usa await en cada llamada. Configura `token_budget` y `approval_timeout_ms` para limitar cada llamada.
+
+Usa el UUID generado por el SDK para preguntas de seguimiento. Si usas un ID personalizado, recupera los comprobantes o las escrituras inciertas mediante el SDK y luego inicia una conversación sin ID. Conserva en tu aplicación la correspondencia con su propio ID. [Comprueba las ofertas y escrituras existentes antes de redirigir el tráfico](../guides/recovery.md#switch-traffic-safely).
+
+Comprueba los [límites de ID del almacenamiento y los sistemas posteriores](../guides/approval.md#upgrading-existing-integrations). Los nuevos ID de acción son cadenas opacas de 76 caracteres en la versión actual.
+
+Para [HTTP](../guides/http.md), sustituye la decisión de tres campos por `approve` o `reject` con el nuevo ID de acción como único valor. Lee `status` y `output` y gestiona el evento `error` de SSE. En los filtros del registro de turnos, sustituye `resume` por `approve` y `reject`.
+
+## Gestionar resultados y fallos
+
+Sustituye `finish_reason` y `action_status` por [`result.status`](agent.md#async-run). Una respuesta devuelve `completed`, una escritura realizada devuelve `executed` y una oferta rechazada devuelve `rejected`. Lee el texto, las respuestas tipadas y las confirmaciones públicas en `output`. La recuperación de un hilo válido sin oferta ni comprobante actual devuelve `None`.
+
+Usa `try/except` para los fallos. Traslada diagnósticos como `limit_reason` y `total_tokens` al [registro del turno](../guides/context.md#observing-calls). Sigue tratando `outcome_unknown` como resultado. Consulta el servicio original antes de reintentar una escritura incierta.
+
+## Llamar directamente a las acciones
+
+Los agentes ahora requieren un modelo. Sustituye las propuestas de formulario con nombre por [llamadas a la acción](approval.md#call-an-action-as-a-function). Las funciones de aprobación de MCP reciben directamente el resultado pendiente y el contexto de confianza. Proporciona una fábrica de almacenamiento limitada a ese solicitante.
+
+Las funciones, los formularios y MCP ahora guardan una única acción bajo su ID de herramienta estable. Antes de actualizar, resuelve las ofertas pendientes de estas vías en el despliegue anterior o deja que caduquen. Usa ese despliegue para recuperar comprobantes antiguos. Contrasta las escrituras inciertas con el comprobante original antes de solicitar otro cambio. Para las ofertas nuevas de MCP, [recupera mediante la acción](mcp.md#recover-a-lost-reply) con la versión del servidor.
+
+## Separar estimaciones y aprobación
+
+Sustituye `preview_in_chat` por `preview`. Para las consultas de precio, registra una lectura que comparta la función de cálculo de precios y devuelva solo campos públicos. Verifica el acceso por separado. Inclúyela en MCP solo si esos clientes deben verla.
+
+Las estimaciones siguen el flujo normal de lectura. Si hay acciones disponibles, tras una consulta el SDK también revisa cada respuesta generada para detectar afirmaciones falsas de que se completó una operación. El revisor puede pasar alguna por alto. Usa el comprobante de la acción completada para mostrar que el cambio se guardó.
+
+Los hilos guardados comprueban los nombres de las herramientas autorizadas. Para conservar el catálogo, registra la lectura como `preview_<name>` con los mismos permisos. Si el significado no cambia, mantén el ID de herramienta de la acción y la versión del contrato.
+
+## Leer las aprobaciones pendientes
+
+Comprueba `result.status == "pending"` tanto para la oferta inicial como si cambian las condiciones. Se han eliminado el motivo de finalización `interrupted` y las propiedades `result.interrupt` y `result.preview`. Lee `tool_id`, `summary`, `changes`, `warnings` y `expires_at` directamente del resultado. [Muestra la oferta y pide una decisión](approval.md#confirm-or-decline).
+
+Actualiza los [clientes JSON y SSE](../guides/http.md#waiting-for-approval) y los filtros del registro para admitir `pending`. HTTP usa campos de nivel superior en camelCase.
+
+## Trasladar la gestión de errores a la aplicación
+
+Elimina `reconcile` de las definiciones de herramientas y de los filtros de registro. Captura las excepciones al llamar a la acción o a `agent.run()` para lecturas, vistas previas, comprobaciones de aprobación y escrituras. Guarda el ID del hilo y `action_id` antes de aprobar.
+
+Los comprobantes del chat se siguen recuperando con el registro original. Si hay una reserva de ejecución guardada sin comprobante, `restore()` ahora devuelve `outcome_unknown` sin consultar el servicio. [Verifica la operación original](../guides/recovery.md#verify-the-receipt) antes de ofrecer otro cambio. El SDK nunca reintenta esa escritura.
+
+## Migrar las vistas previas directas
+
+Por defecto, las acciones solicitan aprobación. Pasa `storage` con el ámbito adecuado a la función o al agente. Establece `preview=False` únicamente en código de confianza del anfitrión cuando la aplicación autorice la ejecución inmediata. Una llamada inmediata a la función devuelve el resultado de negocio validado sin almacenar el hilo.
+
+Descarta los hashes pendientes. [Llama a la función](approval.md#call-an-action-as-a-function) para mostrar una oferta nueva. Envía el `action_id` mostrado por la misma vía. Si cambian las condiciones, vuelve a pedir confirmación.
 
 ## Cambios desde 0.3.0
 
-Asigna a cada acción que use `preview` o `preview_in_chat` un `id` estable, por ejemplo `@tool(id="booking.update", preview=quote, reconcile=lookup)`. Las lecturas pueden omitirlo. Todos los ID proporcionados deben ser únicos dentro de cada agente o servidor MCP. Conserva el nombre actual de la herramienta.
+Asigna a cada acción que use `preview` un `id` estable, por ejemplo `@tool(id="booking.update", preview=quote)`. Las lecturas pueden omitirlo. Todos los ID proporcionados deben ser únicos dentro de cada agente o servidor MCP. Conserva el nombre de herramienta actual.
 
-Antes del despliegue, [comprueba las aprobaciones y escrituras pendientes](../guides/recovery.md#switch-traffic-safely). Si una oferta guardada o una escritura cuyo derecho de ejecución ya se registró carece del ID original de herramienta, al reanudar se obtiene `thread_conflict`. Consulta el servicio original por ID de acción antes de reintentar la escritura.
+Antes de desplegar, [comprueba las aprobaciones y escrituras pendientes](../guides/recovery.md#switch-traffic-safely). Si una oferta guardada o una escritura con ejecución reservada carece del ID de herramienta original, el SDK genera una excepción. Si se ha configurado el registro de turnos, indica `thread_conflict`. Antes de reintentar la escritura, consulta el servicio original con el ID de acción.
 
-Mantén `reconcile` y el almacenamiento para los agentes y MCP. La llamada directa a la herramienta es opcional y la ejecuta de inmediato por defecto. Un manejador compartido debe prever la ausencia de `revision` y `action_id` en las [llamadas directas](approval.md#define-an-action).
-
-En las acciones de Python, cambia el nombre de los argumentos de negocio llamados `preview` o `hash`. El SDK los reserva para las llamadas directas. Ahora también se validan los valores predeterminados de las entradas de herramientas. Por ejemplo, usa `guests: int = 2` en lugar de `guests: int = "2"`.
+Las entradas de las herramientas ahora validan también los valores predeterminados. Por ejemplo, usa `guests: int = 2` en lugar de `guests: int = "2"`.
 
 Revisa las restricciones, los validadores y los serializadores de `Annotated` de Pydantic. Las llamadas directas usan nombres de parámetros. Los agentes y MCP usan alias de entrada y reciben resultados serializados.
 
@@ -23,7 +79,7 @@ Revisa las restricciones, los validadores y los serializadores de `Annotated` de
 
 Actualiza [agent-inside](README.md) con el [extra de MCP](mcp.md) si lo necesitas. El paquete wheel incluye el entorno de ejecución de Rust.
 
-Decora las consultas tipadas con `@tool()`. Conserva la cadena de documentación y la anotación de retorno. Pasa las funciones decoradas a `Agent(model, tools=[...])`. Usa `agent.thread()` para preguntas posteriores.
+Decora las consultas tipadas con `@tool()`. Conserva la cadena de documentación y la anotación del tipo de retorno. Pasa las funciones decoradas a `Agent(model, tools=[...])`.
 
 Define `enabled` explícitamente para MCP. Vuelve a comprobar permisos en el servicio de negocio. Retira los endpoints antiguos de tokens y revoca permisos y tokens obsoletos antes de cambiar de emisor. Exige una autorización nueva para el recurso nuevo.
 
@@ -35,11 +91,11 @@ Sustituye el extra `agent-inside[chat]` por `agent-inside` y `openai`. Sustituye
 
 ### Migrar una escritura aprobada
 
-Registra los cambios junto con las lecturas en `tools`. Cada acción de agente necesita una vista previa y una consulta de comprobantes (`reconcile`). Proporciona al agente almacenamiento persistente (`storage`) y una versión del contrato (`version`). Exige una [aprobación humana](../guides/approval.md) explícita.
+Registra los cambios junto con las lecturas en `tools`. Cada acción del agente necesita una vista previa. Configura la `version` del contrato en el agente y pasa almacenamiento persistente mediante `storage` en cada llamada. Mantén explícita la [aprobación humana](../guides/approval.md).
 
 Sustituye `actions` y `contract_version` por `tools` y `version`. Sustituye `operation` y `journal` de cada ejecución por un hilo guardado. Acepta `context`, `revision` (antes `expected_version`) y `action_id` solo como argumentos por nombre. Usa `action_id` para evitar escrituras duplicadas y localizar el comprobante.
 
-[Vuelve a abrir el hilo](approval.md#from-a-question-to-a-confirmed-change) para confirmar o recuperar un cambio. Nunca apliques una decisión de 0.2 a una acción de 0.3.
+[Vuelve a abrir el hilo](approval.md#confirm-or-decline) para confirmar o recuperar un cambio. Nunca reutilices una decisión de 0.2 para una acción de 0.3.
 
 ### Otros cambios
 
@@ -49,7 +105,7 @@ Sustituye `actions` y `contract_version` por `tools` y `version`. Sustituye `ope
 | Manejadores HTTP de chat y reanudación | [Un único endpoint autenticado](../guides/http.md) para preguntas, decisiones y recuperación. |
 | Autenticación separada o almacenes de tokens personales | Reutiliza la identidad verificada del host o un emisor OAuth existente. Sin administración de tokens. |
 | Respuestas tipadas y adjuntos | Pasa [archivos y un esquema de salida](inputs.md#send-an-image) por turno. Define límites de carga en la aplicación. |
-| Conversaciones largas | Los [hilos](agent.md#agentthread) conservan una parte limitada del diálogo reciente sin resúmenes automáticos. |
+| Conversaciones largas | Los [hilos](agent.md#thread) conservan una parte limitada del diálogo reciente sin resúmenes automáticos. |
 | División automática de resultados | Devuelve una página del servicio de negocio y declara su cursor en la herramienta. |
 | Trazas | Usa `on_progress` y el consumo de tokens declarado. Sin exportador integrado. |
 

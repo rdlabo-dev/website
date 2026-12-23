@@ -1,6 +1,6 @@
 ---
 title: "工具 · TypeScript"
-sourceRevision: 2b009c4aa3181c51a33cce08b13627e4963cde9210aac5af997e3c091a5c9ff6
+sourceRevision: 4db8e282918199c2c4a378eec2d61e690b34b36d3256ada46b07eb5ba02a0738
 ---
 
 读取工具是可以直接调用的函数。要让其他调用方使用它，请将同一个函数传给[智能体](agent.md)或 [MCP 服务器](mcp.md)。
@@ -79,15 +79,27 @@ await booking({}, { context })
 
 ## 变更操作
 
-通过智能体或 MCP 执行变更需要审批。直接调用变更操作时，系统会检查 `enabled` 并验证输入，随后默认立即执行。
+变更操作默认请求审批。请向函数或智能体传入已限定范围的 `storage`。仅当应用授权立即执行时，才在可信的宿主代码中设置 `preview: false`。
 
 | 选项 | 用途 |
 | --- | --- |
 | `id` | 为每个变更操作指定稳定的 ID，例如 `booking.update`。读取操作可省略此项。 |
 | `preview` | 向做决定的人展示变更内容。 |
-| `previewInChat` | 还允许模型请求只读的估价结果。 |
-| `reconcile` | 若回复丢失，按操作 ID 查询回执。 |
 
-选择一个预览选项。使用智能体或 MCP 时，请提供 `reconcile`。每个智能体或 MCP 服务器都会拒绝重复的 ID，读取操作的 ID 也不例外。参见[变更操作定义](approval.md#define-an-action)和 [TypeScript 参考](../reference/@agent-inside.core.md#tool)。
+如需估价，请注册返回价格的读取工具。每个智能体或 MCP 服务器都会拒绝重复 ID，包括读取工具的 ID。参阅[变更操作定义](approval.md#define-an-action)和 [TypeScript 参考](../reference/@agent-inside.core.md#tool)。
 
-[在同一端点预览和保存](approval.md#preview-and-save-on-one-endpoint)
+## 请求审批
+
+可以[不用模型提交表单](approval.md#request-approval-from-a-form)，也可以[使用聊天](approval.md#request-approval-from-chat)。两者共用同一套[确认和恢复流程](approval.md#confirm-or-decline)。
+
+预览必须返回非空白的 `summary`、非空白的私有 `revision` 和非空的 `changes` 对象。可选的 `warnings` 是字符串数组。序列化后的预览不得超过 16 KiB。
+
+提交 JSON 参数。模式转换可以返回有效的 `Date` 或普通 JSON 值。SDK 保存原始输入，并在审批时重新验证。请确保转换具有确定性，将所有重要条款与修订版本绑定。
+
+直接调用的读取和变更操作接受 `{ context, logger, signal }`。如果调用者提供了信号，读取和预览就会收到该信号。一旦获批的写入开始，即使调用者断开连接，SDK 也会完成结果记录。
+
+### 版本冲突
+
+如果修订版本已变且没有写入任何内容，请返回 `{"status":"version_conflict"}`。调用者会收到 `{"status":"not_executed"}`。请获取新的预览并再次请求确认。
+
+立即调用不提供获批的修订版本或操作 ID。如需通过持久化存储恢复操作，请使用[线程审批](approval.md)。

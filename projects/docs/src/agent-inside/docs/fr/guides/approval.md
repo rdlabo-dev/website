@@ -1,23 +1,22 @@
 ---
 title: "Approbation"
-sourceRevision: bb1caeee648a44abd4712f17a32611d1be68ec4be70332ce19d175fdfeb8b6ef
+sourceRevision: 09933a43706dfe39813bcfaf3032ed0387dca4e5249da2f636b638bcb4bdd068
 ---
 
 ## Qui demande la confirmation ?
 
 | Mode d’appel de l’action | Comportement |
 | --- | --- |
-| Appel direct | Le gestionnaire s’exécute immédiatement. Votre application recueille au préalable toute approbation nécessaire. |
-| Appel direct en mode aperçu | Si l’empreinte manque ou ne correspond pas, l’appel renvoie un aperçu. Si elle correspond, le gestionnaire s’exécute sans nouvel aperçu. |
-| Agent ou MCP | Le SDK enregistre une offre. Votre application demande au client de se prononcer. Le SDK revérifie les conditions lors de l’approbation. |
+| Fonction, formulaire, chat ou MCP | Par défaut, le SDK enregistre une offre et en revérifie les conditions quand le client l’approuve. |
+| L’hôte définit `preview: false` ou `preview=False` | Le gestionnaire s’exécute sans offre, révision approuvée ni identifiant d’approbation. L’hôte gère la confirmation et évite les doublons. |
 
-Après validation de l’entrée, le SDK calcule `hash` en appliquant SHA-256 au tableau JSON `[toolId, normalizedInput]`.
+Réservez cette option au code de confiance de l’application. Ne la copiez jamais depuis le corps d’une requête ou la sortie d’un modèle. Elle concerne toutes les actions disponibles pour cette exécution ou cet enregistrement MCP. Vérifiez l’identité, les permissions et les conditions métier susceptibles de changer dans la transaction d’écriture.
 
-Un formulaire qui appelle `agent.run(proposal)` utilise l’approbation dans un fil, même sans modèle.
+Utilisez [TypeScript](../typescript/approval.md#request-approval-from-a-form) ou [Python](../python/approval.md#request-approval-from-a-form) pour demander une approbation depuis un formulaire existant sans modèle.
 
 ## Approbation dans un fil
 
-Un client a réservé pour deux personnes.
+Un client a réservé pour deux. Une consultation du prix répond à la première question. L’action prépare l’offre selon les mêmes règles tarifaires.
 
 | Déroulement | Ce que voit le client | Nombre de convives enregistré |
 | --- | --- | --- |
@@ -27,9 +26,15 @@ Un client a réservé pour deux personnes.
 
 ## Ce que l’utilisateur approuve
 
-Pour chaque offre du fil, affichez la cible, les modifications, les avertissements et l’expiration. Les offres expirent après 15 minutes. Un refus clôt l’offre sans envoyer de demande d’écriture.
+Pour chaque offre du fil, affichez la cible, les modifications, les avertissements et l’échéance. Les offres expirent par défaut après 15 minutes. L’hôte peut ajuster cette durée à chaque exécution en [TypeScript](../typescript/approval.md#set-the-approval-window) ou en [Python](../python/approval.md#set-the-approval-window). Un refus clôt l’offre sans lancer d’écriture.
+
+Avant de personnaliser la durée, mettez à jour tous les workers pouvant rouvrir un fil. Les anciens environnements d’exécution refusent les offres en attente avec le nouveau champ de durée. Omettez l’option pour conserver le format de stockage existant.
 
 Utilisez l’identifiant du fil pour rouvrir la conversation. Transmettez la décision avec l’identifiant d’action de **l’offre affichée à l’écran**.
+
+### Mise à niveau des intégrations existantes
+
+Les nouveaux identifiants d’action sont des chaînes opaques de 76 caractères actuellement, qui contiennent l’identifiant du fil. Utilisez des colonnes texte pour les clés d’idempotence et les reçus, vérifiez les limites de longueur en aval et excluez les identifiants des journaux. Aucun identifiant de fil ou d’action ne donne accès aux données. Avant de charger une ligne, limitez le stockage au propriétaire authentifié et à la ressource. Passez ce stockage à chaque requête. Pour les actions MCP, configurez une fabrique qui détermine ce périmètre à partir du contexte fiable de l’appelant. Un stockage partagé sans cloisonnement peut exposer l’historique et les approbations d’autres utilisateurs.
 
 <a id="when-a-request-is-conditional"></a>
 <a id="when-the-price-changes"></a>
@@ -38,10 +43,9 @@ Utilisez l’identifiant du fil pour rouvrir la conversation. Transmettez la dé
 
 Pour « Annulez uniquement si le remboursement est intégral », ne poursuivez que si l’aperçu confirme un remboursement intégral. Vérifiez-le à nouveau dans la transaction d’écriture.
 
-Supposons que le prix pour quatre passe de 20 000 ¥ à 22 000 ¥ pendant que le client réfléchit.
+Supposons que le prix pour quatre passe de 200 à 220 $ pendant que le client réfléchit.
 
-- **Approbation dans un fil.** Le SDK régénère l’aperçu et compare la révision, le résumé, les modifications et les avertissements. Affichez la nouvelle offre et redemandez l’approbation avec son nouvel identifiant d’action.
-- **Aperçu en appel direct.** Votre service vérifie la révision approuvée lors de la validation de la transaction. Si les conditions ont changé, affichez un nouveau devis et redemandez l’approbation.
+Le SDK renouvelle l’aperçu et compare la révision, le résumé, les modifications et les avertissements. Présentez la nouvelle offre et redemandez l’approbation avec son nouvel identifiant d’action.
 
 [Implémentation TypeScript](../typescript/approval.md) · [Implémentation Python](../python/approval.md)
 
@@ -66,6 +70,6 @@ Aucun modèle ne s’exécute pendant la confirmation. Un refus donne lieu à un
 ### Agents et MCP
 
 - **Stockage.** Utilisez un stockage persistant avec un verrou exclusif par fil commun à tous les processus de travail. Chaque sauvegarde doit être validée avant de rendre la main, y compris celle qui consigne la prise en charge avant l’envoi. Les exemples SQLite séparent le verrou de la transaction sur les données.
-- **Gestion des versions.** Modifiez la version du contrat lorsque le sens d’une opération enregistrée change. MCP utilise la version du serveur. Une incompatibilité renvoie `thread_conflict`. Réglez les modifications en attente avec la version d’origine.
+- **Gestion des versions.** Modifiez la version du contrat si le sens d’une opération enregistrée change. MCP utilise la version du serveur. Une divergence lève une exception. Si la journalisation des tours est activée, elle signale `thread_conflict`. Traitez les modifications en attente avec la version d’origine.
 - **Approbation MCP.** Recueillez la décision de l’utilisateur authentifié dans l’hôte. Les arguments de l’outil et la demande de saisie MCP ne suffisent pas à établir l’approbation.
 - **Déconnexions MCP.** Restaurez le fil avec les mêmes outils, le même propriétaire, le même stockage et la même version de contrat. Répéter `tools/call` crée une offre distincte.

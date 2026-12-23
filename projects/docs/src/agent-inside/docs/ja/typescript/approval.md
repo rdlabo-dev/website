@@ -1,11 +1,13 @@
 ---
 title: "TypeScript プレビューと承認"
-sourceRevision: 297fdd9cf6b79a90f8d1f2d10a3e7ca5a703b3e0d88869c32606dbc8ac1d8520
+sourceRevision: 41c26a61889ef64f6c2281595457984d780ec4f3888c6916db2fc5f81afeae92
 ---
 
-SDK に承認待ちで一時停止させ、提案を再確認させるにはスレッドを使います。チャット、MCP、`agent.run(proposal)` を使うフォームのいずれでもこのフローを利用できます。
+SDK が承認待ちで一時停止し、提案を再確認するようにするにはスレッドを使います。フォームからはチャットや MCP に登録したアクションをそのまま呼び出せます。
 
-アクションを直接呼び出すと、既定ではハンドラーが直ちに実行されます。[`preview: true`](#preview-and-save-on-one-endpoint) の場合はハッシュが一致すると新しい見積もりを取らずに実行します。確認と復旧はアプリが担当します。
+アクションは既定で承認を求めます。範囲を限定した `storage` を関数またはエージェントに渡します。アプリが即時実行を許可する場合に限り、信頼できるホストのコードで `preview: false` を設定します。
+
+[診断](../guides/context.md#observing-calls)には、承認、拒否、`restore` を含め、アクションを直接呼び出すたびに `logger` を渡します。SDK は提案と一緒には保存しません。
 
 ## アクションを定義する
 
@@ -32,28 +34,27 @@ const update = tool({
   enabled: (booking: Booking) => booking.canChange,
   inputSchema: z.strictObject({ guests: z.int().min(1).max(4) }),
   outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
-  previewInChat({ guests }, { context }: ToolContext<Booking>) {
+  preview({ guests }, { context }: ToolContext<Booking>) {
     return context.quote(guests)
   },
   execute({ guests }, { context, revision, actionId }) {
-    revision ??= context.approval?.revision
-    actionId ??= context.approval?.actionId
-    if (!revision || !actionId) throw new Error('Missing approval')
+    if (!actionId) throw new Error('Approval required')
     return context.change(guests, revision, actionId)
   },
-  reconcile: ({ context, actionId }) => context.receipt(actionId),
 })
 
 const bookingTools = { update }
 ```
 
-ツール ID `booking.update` は固定です。スレッド内の提案にはそれぞれ固有の `actionId` が割り当てられ、承認済みの `revision` が含まれます。直接保存する場合は、利用者、予約、入力に対応するアプリの承認記録から両方の値を読み込みます。
+ツール ID `booking.update` は固定です。スレッド内の提案にはそれぞれ固有の `actionId` が割り当てられ、承認済みの `revision` が含まれます。
 
-コミット時に `change` はアクセス権、人数、承認済みのリビジョンを確認し、アクション ID ごとに最大 1 回だけ保存します。これらはすべてアトミックに行う必要があります。復旧時には `receipt` が一致する処理記録を返します。今後も書き込みがコミットされることがない場合は `not_executed`、結果が不確かな場合は `unknown` を返します。
+このハンドラーには承認済みのリビジョンが必要です。即時実行に対応するハンドラーは、両方のフィールドがない場合も処理できるようにします。
+
+コミット時に `change` はアクセス権、人数、承認済みのリビジョンを確認し、アクション ID ごとに最大 1 回だけ保存します。これらはすべてアトミックに行う必要があります。
 
 ## スレッドのストレージ
 
-エージェントと MCP のアクションにはスレッドの永続ストレージが必要です。[直接呼び出し](#preview-and-save-on-one-endpoint)には不要です。ここで `db` はアプリのデータベースアダプターで、すでに認証済みの所有者と対象の予約に範囲が限定されています。この例のメソッドはスナップショットを JSON テキストとして保存します。
+承認には永続ストレージを使います。ここで `db` はアプリのデータベースアダプターで、すでに認証済みの所有者と対象の予約に範囲が限定されています。この例のメソッドはスナップショットを JSON テキストとして保存します。
 
 ```ts
 import type { ThreadStorage } from '@agent-inside/core'
@@ -67,48 +68,112 @@ const storage: ThreadStorage = {
 
 SDK は `save` に不透明な文字列を渡します。新規スレッドでは `undefined` を `load` から返します。すべてのワーカーにまたがる排他ロックをスレッドごとに保持します。アクションの実行前に保存する処理の引き受け記録も含め、各保存は呼び出し元に戻る前にコミットする必要があります。ロック期間全体を 1 つのトランザクションで囲むと、このコミットが遅れてしまいます。
 
-## 質問から変更の確定まで
-
 保存された契約を識別するために `version` を設定します。保存済みの操作の意味が変わるときは、この値を変更してください。
 
-モデルは `previewInChat` で見積もりを依頼できます。変更を確認する本人だけに提案を表示する場合は `preview` を使います。
+## アクションを関数として呼び出す
 
-設定済みのモデルと認可済みの予約コンテキストを使います。見積もりを表示し、次のメッセージを待ちます。予約は 2 人のままです。
+判断は最新の認証済みコンテキストと同じ利用者に範囲を限定したストレージを添えて、同じ関数に返します。
+
+```ts
+let result = await update({ guests: 4 }, { context, storage })
+while (result.status === 'pending') {
+  const approved = await confirmInApp(result)
+  result = approved
+    ? await update({ approve: result.actionId, context, storage })
+    : await update({ reject: result.actionId, context, storage })
+}
+```
+
+料金が変わったら新しい条件を表示し、改めて判断を求めます。関数は既定でツール ID を契約バージョンとして使います。`version` を指定する場合、確認時、判断時、`update.restore` で同じ値を渡します。
+
+## フォームから承認を求める
+
+**確認**を押したときは編集した業務フィールドだけを渡します。利用者が明示的に選択した後、認証済みのホストで判断を伝えるオプションを組み立てます。リクエスト本文やモデルの出力をオプションとして転送してはいけません。アクション ID は提案を識別するもので、権限を付与するものではありません。
+
+```ts
+let offer = await update({ guests: form.values().guests }, { context, storage })
+if (!offer.threadId) throw new Error('Missing thread')
+```
+
+認可済みのセッションにスレッド ID と表示したアクション ID を保存します。判断の処理には[上記の関数](#call-an-action-as-a-function)を使います。組み込みのチャットハンドラーはチャットのリクエストを受け付けます。フォームはモデルを使わずに専用のルートを利用できます。
+
+### 承認の有効期間を設定する
+
+提案の有効期間は既定で **15 分**です。5 分にするには `update`、`agent.run`、またはホストの `handle` のオプションで `context` と一緒に `approvalTimeoutMs: 5 * 60 * 1000` を渡します。ミリ秒単位の正の整数を指定します。有効期間は提案時に設定し、判断時には変更できません。起点は提案の発行時で、復元しても期限は変わりません。条件が変わると新しい提案にも同じ長さの有効期間が設定され、改めて判断が必要になります。次回の実行では、再度設定しない限り既定値に戻ります。
+
+### 提案を編集する
+
+提案を破棄して編集内容を確認するには、まず表示中のアクション ID を指定して拒否します。チャットでメッセージを送るだけでは提案は保留のままです。操作ごとに最新のコンテキストを使ってください。SDK は処理の開始時に編集済みの引数を取得します。
+
+```ts
+if (offer.status === 'pending') {
+  const discarded = await update({ reject: offer.actionId, context, storage })
+  if (discarded.status !== 'rejected') throw new Error('Restore the original thread')
+  offer = await update({ guests: form.values().guests }, { context, storage })
+  if (!offer.threadId) throw new Error('Missing thread')
+}
+```
+
+拒否に失敗した場合や結果が不明な場合は処理を止め、元のスレッドを復元します。新しい提案を作成したら認可済みのセッションに保存したスレッド ID を置き換え、[改めて判断を求めます](#confirm-or-decline)。
+
+<a id="from-a-question-to-a-confirmed-change"></a>
+
+## チャットから承認を求める
+
+「4 人だといくらですか？」に答えるため、アクションと一緒に[料金の照会](../../test/booking.ts)を登録します。モデルは提案を作らずに料金を問い合わせられます。承認用のプレビューは判断する本人にだけ表示されます。
+
+設定済みのモデルと認可済みの予約コンテキストを使います。
 
 ```ts
 import { createAgent } from '@agent-inside/core'
 
-const agent = createAgent({ model, tools: bookingTools, storage, version: 'booking-v1' })
-const thread = agent.thread()
-const quote = await thread.run('What would four guests cost?', { context })
+const agent = createAgent({ model, tools: bookingTools, version: 'booking-v1' })
+const offer = await agent.run('Change my booking to four.', { context, storage })
 ```
 
-利用者が変更を求めたときだけ、そのメッセージを同じスレッドに渡します。`confirmInApp` はアプリの UI です。毎回プレビュー全体を表示し、明示的な承認または拒否を待ちます。
+## MCP 経由で承認を求める
+
+[認証済みのホストで判断を受け取ります](mcp.md#approve-a-change-in-the-host)。ツール、ストレージ、契約バージョンを再利用します。提案が変わった場合や応答が失われた場合にアプリで復元できるよう、利用者に尋ねる前にスレッド ID とアクション ID を保存します。
+
+## 確定または拒否する
+
+フォームの場合、以下の `agent.run` を `update` に置き換えます。チャットの場合、`confirmInApp` はアプリの UI です。対象、変更内容、警告、有効期限を表示します。提案ごとに明示的な承認または拒否を待ち、リクエストごとに認証済みのコンテキストを再構築します。[復旧](../guides/recovery.md)に備えて、表示した `actionId` をスレッド ID とともに保持します。
 
 ```ts
-let result = await thread.run('Change my booking to four.', { context })
-while (result.interrupt) {
-  const approved = await confirmInApp(result.interrupt)
-  result = await thread.resume({ actionId: result.actionId, approved }, { context })
+let result = offer
+while (result.status === 'pending') {
+  const approved = await confirmInApp(result)
+  result = await agent.run(approved ? { approve: result.actionId, context, storage } : { reject: result.actionId, context, storage })
 }
 ```
 
-料金が変わると、次のプレビューには新しいアクション ID が付きます。前の判断を再利用しないでください。変更が保存されたことを確認できるのは `result.actionStatus === 'completed'` の場合だけです。
+料金が変わると次のプレビューには新しいアクション ID が付きます。前の判断を再利用しないでください。変更が保存されたことを確認できるのは `result.status === 'executed'` の場合だけです。
 
-### 応答が失われた後にスレッドを開き直す
+## 書き込み結果が不明な場合に復旧する
 
-提案を表示する前に、認可済みのセッションに `thread.id` を保存します。切断後は利用者と予約を再確認し、最新のコンテキストを使います。再試行を検討する前に、保存済みのスレッドを復元します。
+切断後は利用者と予約を再確認し、最新のコンテキストを使います。フォームでは `update.restore`、チャットでは `agent.restore` を使います。再試行を検討する前に保存済みのスレッドを復元します。
 
 ```ts
-const reopened = agent.thread({ id: savedThreadId })
-const pending = await reopened.restore({ context })
+const pending = await agent.restore(savedThreadId, { context, storage })
 ```
 
-プレビューがまだ承認待ちの場合は、`reopened` と復元した結果で同じ判断ループを使います。`outcome_unknown` の場合は、別の変更を提案する前に[元の処理記録を確認](../guides/recovery.md#verify-the-receipt)します。
+プレビューがまだ承認待ちの場合は、復元した結果で同じ判断ループを使います。`outcome_unknown` の場合は、別の変更を提案する前に[元の処理記録を確認](../guides/recovery.md#verify-the-receipt)します。
+
+## 操作の通知をチャットと分ける
+
+成功と表示するのは `executed` の場合だけです。レコードの再読み込みに失敗した場合は読み取りだけを再試行してください。
+
+```ts
+if (result.status === 'executed') {
+  showNotice('Reservation updated.')
+  const current = await context.current()
+  renderBooking(current)
+}
+```
 
 ## 既存のフォームで変更案を作成する
 
-利用者はプレビューを依頼する前に提案された値を編集できます。ツールを持たないモデルがフォームを埋め、別のモデルなしのエージェントが編集後のアクションを提案します。
+利用者はプレビューを依頼する前に提案された値を編集できます。ツールを持たないモデルがフォームに値を入力し、フォームが編集後の値で関数を直接呼び出します。
 
 入力スキーマを再利用できるのは、検証で編集可能な値が変わらない場合だけです。それ以外は変換を伴わないフォーム用スキーマを使い、提案時に一度だけ変換します。
 
@@ -118,92 +183,8 @@ import { createAgent } from '@agent-inside/core'
 const draft = await createAgent({ model }).run('Add two guests', {
   ephemeral: { guests: 2 }, output: bookingTools.update.inputSchema,
 })
-if (draft.output) form.fill(draft.output)
-
-// 確認時に編集済みのフォームの値を使う
-const actions = createAgent({ tools: bookingTools, storage, version: 'booking-v1' })
-const offer = await actions.run({ name: 'update', args: form.values() }, { context })
+if (draft.status === 'completed') form.fill(draft.output)
 ```
-
-返されたスレッドを開き直すと、提案を再開または復元できます。プレビュー全体を表示して明示的な判断を待ちます。
-
-## 提案を編集して画面を更新する
-
-提案を破棄して編集内容を確認するには、まず表示中のアクション ID を指定して拒否します。チャットでメッセージを送るだけでは提案は保留のままです。操作ごとに最新のコンテキストを使ってください。SDK は処理の開始時に編集済みの引数を取得します。
-
-```ts
-if (offer.interrupt && offer.threadId) {
-  const thread = actions.thread({ id: offer.threadId })
-  const discarded = await thread.resume({ actionId: offer.actionId, approved: false }, { context })
-  if (discarded.actionStatus === 'declined') {
-    const next = await actions.run({ name: 'update', args: form.values() }, { context })
-    // 新しいプレビューを表示し、改めて判断を待つ
-  }
-}
-```
-
-## 操作の通知をチャットと分ける
-
-ターンには `finishReason`、書き込みには `actionStatus` を使います。レコードの再読み込みに失敗した場合は読み取りだけを再試行してください。
-
-```ts
-if (result.actionStatus === 'completed') {
-  showNotice('Reservation updated.')
-  const current = await context.current()
-  renderBooking(current)
-}
-```
-
-## 1 つのエンドポイントでプレビューと保存を行う
-
-この例では、直接呼び出し用に別のツールを定義します。
-
-1〜4 人の予約で、料金の表示と変更の保存に同じエンドポイントを使います。サーバーでプレビューモードを設定します。クライアントから受け付けるのは人数と任意のハッシュだけです。認証済みの予約はアプリが提供します。
-
-```ts
-import { tool } from '@agent-inside/core'
-import { z } from 'zod'
-
-const update = tool({
-  id: 'booking.update',
-  description: 'Change the guest count',
-  inputSchema: z.object({ guests: z.int().min(1).max(4) }),
-  outputSchema: z.object({ guests: z.int() }),
-  enabled: (booking: Booking) => booking.canChange,
-  preview: ({ guests }, { context }) => context.quote(guests),
-  execute: ({ guests }, { context }) => context.save(guests),
-})
-
-function submit(booking: Booking, guests: number, hash?: string) {
-  return update({ guests }, { context: booking, preview: true, hash })
-}
-```
-
-### プレビュー
-
-`summary` と非公開の `revision` には空白以外の文字を含め、空でない `changes` オブジェクトとともに `quote` から返します。任意の `warnings` は文字列の配列です。シリアライズ後のプレビューは 16 KiB 以内に収めてください。
-
-`await submit(booking, 4)` を呼び出します。`preview` の概要、変更内容、警告を表示します。返された `hash` は確認のために保持します。リビジョンは非公開のままです。
-
-直接呼び出しのプレビューと、エージェントおよび MCP のアクションでは、スキーマによる変換で JSON と互換性のある単純な値を返します。
-
-### 確認
-
-SDK は入力の検証後、`hash` を計算するために JSON 配列 `[toolId, normalizedInput]` に SHA-256 を適用します。両方のリクエストで同じ SDK を使います。
-
-| 利用者の判断 | サーバー側の呼び出し | 結果 |
-| --- | --- | --- |
-| 4 人で確定 | `await submit(booking, 4, hash)` | 再度見積もりを取らずに `save` を実行し、検証済みの結果を返します。 |
-| 3 人に変更 | `await submit(booking, 3, hash)` | 新しいプレビューを表示し、改めて確認を求めます。 |
-| キャンセル | 呼び出しなし | 予約は変わりません。 |
-
-プレビューモードでは両方のコールバックに正規化済み JSON を渡します。キーには文字列を使い、順序が重要な場合は明示的に配列を使います。成功時の出力は `{preview, hash}` と区別できるようにしてください。
-
-### バージョンの競合
-
-リビジョンが変わり、何も書き込まなかった場合は `{"status":"version_conflict"}` を返します。呼び出し元には `{"status":"not_executed"}` が返ります。新しいプレビューを取得し、改めて確認を求めます。
-
-直接呼び出しでは SDK が管理するリビジョンやアクション ID は渡されません。永続化した状態から復旧するには[スレッドでの承認](#define-an-action)を使います。
 
 ## 関連情報
 

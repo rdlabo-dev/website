@@ -1,6 +1,6 @@
 ---
 title: "Servidor MCP · TypeScript"
-sourceRevision: 0814f460ffc6d403d93b7dac2fb6323d514b46e8b6779f6f458f449a75076800
+sourceRevision: ecebbfd26db7382e271c401ce9043bec97ab116b307cd6457d68d4a1725478f1
 ---
 
 Ejecuta un servidor local con una consulta pública. El cliente MCP ejecuta su propio bucle, así que no necesitas modelo ni clave de API.
@@ -96,35 +96,40 @@ Registra las herramientas antes de conectar el transporte. El host gestiona la a
 server.register(existingMcpServer)
 ```
 
-Para las herramientas privadas, pasa `{ context }` como segundo argumento y usa un servidor del SDK por ámbito autorizado. El registro selecciona las herramientas visibles y cada llamada vuelve a comprobar el acceso. Vuelve a crear el servidor si cambia el ámbito. Elige nombres distintos de los de las herramientas nativas del host.
+Para herramientas privadas, pasa `{ context }` como segundo argumento y usa un registro por ámbito autorizado. El registro selecciona las herramientas visibles y cada llamada vuelve a comprobar el acceso. Vuelve a registrar las herramientas si cambia el ámbito. Elige nombres distintos de las herramientas nativas del anfitrión. Para las acciones, la fábrica de almacenamiento recibe ese mismo contexto de confianza.
 
 ## Aprobar un cambio en el host
 
-Usa las mismas [herramientas de reserva](approval.md#define-an-action), el mismo almacenamiento y la misma versión para MCP y la recuperación. Haz que la interfaz de confirmación guarde el ID del hilo antes de esperar al usuario autenticado.
+Usa las mismas [herramientas de reserva](approval.md#define-an-action), el mismo almacenamiento delimitado y la misma versión para MCP y la recuperación. Antes de esperar la decisión del usuario autenticado, la interfaz de confirmación debe guardar el ID de herramienta, la versión, el ID del hilo y el ID de acción mostrado. `storageFor(context)` es el adaptador de la aplicación limitado al propietario autenticado y al recurso.
 
 ```ts
 const tools = bookingTools
 const version = 'booking-v1'
 const server = createMcpServer({
-  name: 'venue', tools, storage, version,
-  // Los campos de la vista previa y expiresAt también siguen disponibles en el nivel superior.
-  async approve({ threadId, actionId, context, interrupt }) {
-    return await confirmInApp(context, threadId, actionId, interrupt)
+  name: 'venue', tools, version,
+  storage: storageFor,
+  async approve({ context, ...offer }) {
+    return await confirmInApp(context, offer.threadId, offer.actionId, offer)
   },
 })
 ```
 
+Si todos los cambios expuestos por un servidor pueden ejecutarse de inmediato, establece `preview: false` al registrarlos y omite `approve`. Conserva la fábrica de almacenamiento delimitada para hacer un seguimiento de las escrituras. Los clientes no pueden establecer esta opción mediante argumentos de las herramientas.
+
+Si las condiciones cambian durante la aprobación, MCP pide al usuario que revise las nuevas condiciones en la aplicación.
+La decisión original no autoriza la nueva oferta. El SDK llama a la función de aprobación solo una vez por solicitud.
+Vuelve a abrir el hilo guardado como se indica a continuación, muestra la última oferta y [pide otra decisión](approval.md)
+con el nuevo ID de acción. No repitas `tools/call`.
+
 ### Recuperar una respuesta perdida
 
-Tras una desconexión, no repitas `tools/call`. Vuelve a abrir el hilo guardado con la misma configuración y el contexto actualizado del titular.
+Limita el almacenamiento del servidor MCP al propietario autenticado y al recurso. Usa el mismo ámbito para la recuperación. Tras una desconexión, no repitas `tools/call`. Vuelve a abrir el hilo guardado con la misma configuración y el contexto actualizado del propietario.
 
 ```ts
-import { createAgent } from '@agent-inside/core'
-
-const actions = createAgent({ tools, storage, version })
-const result = await actions.thread({ id: threadId }).restore({ context })
+const access = { context, storage: storageFor(context), version }
+const result = await tools.update.restore(threadId, access)
 ```
 
-Si la oferta sigue pendiente, vuelve a mostrarla. Si el resultado es incierto, [comprueba la operación original](../guides/recovery.md#restore-the-operation).
+Si la oferta está pendiente, vuelve a mostrarla. Cuando recibas la aprobación explícita, usa `await tools.update({ approve: result.actionId, ...access })`. Si el resultado es incierto, [verifica la operación original](../guides/recovery.md#restore-the-operation).
 
 [Referencia de TypeScript](../reference/@agent-inside.mcp.md#createmcpserver) · [Pruebas de registro](../../test/mcp-read.mjs)

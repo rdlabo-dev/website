@@ -6,7 +6,7 @@
     "role": "maintainer",
     "name": "Masahiko Sakakibara",
     "email": "sakakibara@rdlabo.jp",
-    "description": "I maintain open source mobile libraries in Japan under the GitHub handle rdlabo. I built WebView Native UI Engine to solve a problem I kept running into while maintaining Capacitor plugins. A native payment form or ad needs to scroll with the web page, respond to touches and stay behind a dialog when it opens. A fix in the shared engine can reach both plugins and other developers building their own native components.\n\nThis request covers my maintenance work across three MIT-licensed repositories. The npm figures below cover November 26 through December 25, 2026. They count package downloads, including automated builds and indirect dependencies, and overlap across packages.",
+    "description": "I’m Masahiko Sakakibara, an independent open source maintainer in Japan. I help teams building mobile apps with web technologies use native iOS and Android features without writing a separate integration for each platform.\n\nI built WebView Native UI Engine after running into the same problem with payment forms and ads. Both need to move with the web page and stop receiving taps when a dialog covers them. A fix in the engine reaches both plugins and other developers who embed native views in their apps.\n\nThe npm figures below cover November 26 to December 25, 2026. They include automated builds and indirect dependencies, so the same app can contribute to several counts.",
     "webpageUrl": {
       "url": "https://rdlabo.dev/"
     }
@@ -15,7 +15,7 @@
     {
       "guid": "webview-native-ui-engine",
       "name": "WebView Native UI Engine",
-      "description": "Plugin authors use this engine to place iOS and Android views inside screens built with web technologies. The engine tracks where each component belongs as the page scrolls, resizes or opens an overlay. Both the Stripe and AdMob plugins depend on it. A regression in touch handling can leave a native control responding to taps beneath a web dialog, so the same interaction needs testing in both integrations.\n\nnpm downloads for @webview-native-ui/engine were 445,752.",
+      "description": "The engine lets Capacitor and Cordova plugin authors anchor a native view to an HTML element. It keeps the two aligned as the page scrolls or resizes and coordinates touch handling when web overlays appear. Without that shared implementation, each plugin author would have to maintain this behavior separately on iOS and Android.\n\n@webview-native-ui/engine had 445,752 npm downloads.",
       "webpageUrl": {
         "url": "https://webview-native-ui.com/projects/webview-native-ui-engine/docs/getting-started/initialization"
       },
@@ -41,7 +41,7 @@
     {
       "guid": "capacitor-admob",
       "name": "Capacitor Community AdMob",
-      "description": "This plugin gives Capacitor apps a TypeScript interface to the Google Mobile Ads SDKs on iOS and Android. It handles consent and multiple ad formats. Native ads in scrolling feeds exercise the shared engine differently from payment forms. When a user leaves a screen and returns, the plugin must release old views and attach the right ad to the right place in the feed.\n\nnpm downloads for @capacitor-community/admob were 802,880.",
+      "description": "This plugin connects WebView apps to the Google Mobile Ads SDKs on iOS and Android. It handles consent and ad presentation. When a reader scrolls through a feed, opens another screen and comes back, the plugin needs to release old views and place each native ad back in the right slot.\n\n@capacitor-community/admob had 802,880 npm downloads.",
       "webpageUrl": {
         "url": "https://docs.rdlabo.dev/projects/capacitor-admob"
       },
@@ -50,6 +50,71 @@
       },
       "licenses": ["spdx:MIT"],
       "tags": ["capacitor", "admob", "ios", "android", "typescript"]
+    },
+    {
+      "guid": "capacitor-facebook-login",
+      "name": "Capacitor Community Facebook Login",
+      "description": "This plugin lets a web app start Facebook Login through the native SDK and receive the result in JavaScript. When Meta changes its SDKs, I check what happens when a user signs in, cancels or returns to the app with an existing session.\n\n@capacitor-community/facebook-login had 114,940 npm downloads.",
+      "webpageUrl": {
+        "url": "https://docs.rdlabo.dev/projects/capacitor-facebook-login"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/capacitor-community/facebook-login"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": ["authentication", "capacitor", "ios", "android"]
+    },
+    {
+      "guid": "capacitor-docgen",
+      "name": "Capacitor Docgen",
+      "description": "I maintain a fork of Ionic’s @capacitor/docgen that includes methods and properties inherited through TypeScript interfaces. Plugin authors can share an interface across implementations and still publish a complete API reference from the source. This helps keep the documentation in step with SDK updates.\n\n@rdlabo/capacitor-docgen had 738,805 npm downloads.",
+      "webpageUrl": {
+        "url": "https://docs.rdlabo.dev/projects/capacitor-docgen"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/rdlabo-dev/capacitor-docgen"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": ["documentation", "typescript", "capacitor"]
+    },
+    {
+      "guid": "ionic-theme-utils",
+      "name": "Ionic Theme Utilities",
+      "description": "The iOS and Material Design themes share utilities for transitions, popover placement and tab bars. Maintaining these helpers in one place keeps fixes consistent across screens and themes.\n\n@rdlabo/ionic-theme-utils had 349,585 npm downloads.",
+      "webpageUrl": {
+        "url": "https://www.npmjs.com/package/@rdlabo/ionic-theme-utils"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/webview-native-ui/ionic-theme-utils"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": ["ionic", "webview", "ui"]
+    },
+    {
+      "guid": "ionic-theme-ios27",
+      "name": "Ionic Themes for iOS",
+      "description": "These themes give Ionic components the appearance and motion of iOS controls inside a WebView. I maintain the styles and animations across Ionic releases so apps can keep their existing markup.\n\n@rdlabo/ionic-theme-ios27 had 17,872 npm downloads and @rdlabo/ionic-theme-ios26 had 8,513.",
+      "webpageUrl": {
+        "url": "https://webview-native-ui.com/projects/ionic-theme-ios27/docs/setup"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/webview-native-ui/ionic-theme-ios27"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": ["ionic", "webview", "ui"]
+    },
+    {
+      "guid": "ionic-theme-md3",
+      "name": "Ionic Theme Material Design 3",
+      "description": "This theme applies Material Design 3 styling to the same Ionic markup used by the iOS themes. Teams can share a screen across platforms while adapting it to Android conventions.\n\n@rdlabo/ionic-theme-md3 had 12,503 npm downloads.",
+      "webpageUrl": {
+        "url": "https://webview-native-ui.com/projects/ionic-theme-md3/docs/setup"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/webview-native-ui/ionic-theme-md3"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": ["ionic", "webview", "ui"]
     }
   ],
   "funding": {
@@ -70,8 +135,8 @@
       {
         "guid": "mobile-maintenance",
         "status": "active",
-        "name": "One year of maintenance for shared mobile UI and Capacitor plugins",
-        "description": "I am seeking a single grant of USD 10,000 across all three repositories for twelve months of maintenance. I would allocate USD 4,000 to reproducing WebView layout and touch issues on iOS and Android and adding regression tests, USD 4,000 to updating native SDK bindings and testing payment, reader, identity verification, billing and ad flows, and USD 2,000 to reviewing community fixes, publishing releases and writing migration guides. The work will be visible in public issues, tests, pull requests and release notes. I would use the grant for my own maintenance time.",
+        "name": "Maintaining the open-source infrastructure behind WebView-based mobile apps",
+        "description": "A one-time grant of USD 10,000 would fund part of my maintenance time across these projects for twelve months. I would use that time to reproduce issues on iOS and Android, add regression tests for scrolling and touch handling, and update payment, advertising and login plugins as native SDKs change. I would also maintain the shared themes and documentation generator, review community fixes and publish migration notes so app developers can upgrade safely.",
         "amount": 10000,
         "currency": "USD",
         "frequency": "one-time",

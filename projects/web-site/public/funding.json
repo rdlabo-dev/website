@@ -8,7 +8,8 @@
     "email": "sakakibara@rdlabo.jp",
     "description": "I’m Masahiko Sakakibara, an independent open source maintainer in Japan. I help teams building mobile apps with web technologies use native iOS and Android features without writing a separate integration for each platform.\n\nI built WebView Native UI Engine after running into the same problem with payment forms and ads. Both need to move with the web page and stop receiving taps when a dialog covers them. A fix in the engine reaches both plugins and other developers who embed native views in their apps.\n\nThe npm figures below cover November 26 to December 25, 2026. They include automated builds and indirect dependencies, so the same app can contribute to several counts.",
     "webpageUrl": {
-      "url": "https://rdlabo.dev/"
+      "url": "https://rdlabo.dev/",
+      "wellKnown": "https://rdlabo.dev/.well-known/funding-manifest-urls"
     }
   },
   "projects": [
@@ -17,10 +18,12 @@
       "name": "WebView Native UI Engine",
       "description": "The engine lets Capacitor and Cordova plugin authors anchor a native view to an HTML element. It keeps the two aligned as the page scrolls or resizes and coordinates touch handling when web overlays appear. Without that shared implementation, each plugin author would have to maintain this behavior separately on iOS and Android.\n\n@webview-native-ui/engine had 445,752 npm downloads.",
       "webpageUrl": {
-        "url": "https://webview-native-ui.com/projects/webview-native-ui-engine/docs/getting-started/initialization"
+        "url": "https://webview-native-ui.com/projects/webview-native-ui-engine/docs/getting-started/initialization",
+        "wellKnown": "https://webview-native-ui.com/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
-        "url": "https://github.com/webview-native-ui/engine"
+        "url": "https://github.com/webview-native-ui/engine",
+        "wellKnown": "https://github.com/webview-native-ui/engine/blob/main/.well-known/funding-manifest-urls"
       },
       "licenses": ["spdx:MIT"],
       "tags": ["webview", "capacitor", "cordova", "ios", "android"]
@@ -30,7 +33,8 @@
       "name": "Capacitor Community Stripe",
       "description": "I maintain Capacitor plugins for Stripe Payments, Terminal, Identity and Billing. A shop can embed a payment form in its web checkout and use a card reader at the counter. The app calls TypeScript methods while the plugins handle the different iOS and Android SDKs. I also maintain the handoff to native identity verification and the billing integration. SDK upgrades require testing how the app resumes after a cancelled verification or a disconnected reader.\n\nDownloads under the @capacitor-community npm scope were 131,882 for stripe, 245,764 for stripe-terminal, 4,791 for stripe-identity and 2,322 for stripe-billing.",
       "webpageUrl": {
-        "url": "https://docs.rdlabo.dev/projects/capacitor-stripe"
+        "url": "https://docs.rdlabo.dev/projects/capacitor-stripe",
+        "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
         "url": "https://github.com/capacitor-community/stripe"
@@ -43,7 +47,8 @@
       "name": "Capacitor Community AdMob",
       "description": "This plugin connects WebView apps to the Google Mobile Ads SDKs on iOS and Android. It handles consent and ad presentation. When a reader scrolls through a feed, opens another screen and comes back, the plugin needs to release old views and place each native ad back in the right slot.\n\n@capacitor-community/admob had 802,880 npm downloads.",
       "webpageUrl": {
-        "url": "https://docs.rdlabo.dev/projects/capacitor-admob"
+        "url": "https://docs.rdlabo.dev/projects/capacitor-admob",
+        "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
         "url": "https://github.com/capacitor-community/admob"
@@ -56,7 +61,8 @@
       "name": "Capacitor Community Facebook Login",
       "description": "This plugin lets a web app start Facebook Login through the native SDK and receive the result in JavaScript. When Meta changes its SDKs, I check what happens when a user signs in, cancels or returns to the app with an existing session.\n\n@capacitor-community/facebook-login had 114,940 npm downloads.",
       "webpageUrl": {
-        "url": "https://docs.rdlabo.dev/projects/capacitor-facebook-login"
+        "url": "https://docs.rdlabo.dev/projects/capacitor-facebook-login",
+        "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
         "url": "https://github.com/capacitor-community/facebook-login"
@@ -69,10 +75,12 @@
       "name": "Capacitor Docgen",
       "description": "I maintain a fork of Ionic’s @capacitor/docgen that includes methods and properties inherited through TypeScript interfaces. Plugin authors can share an interface across implementations and still publish a complete API reference from the source. This helps keep the documentation in step with SDK updates.\n\n@rdlabo/capacitor-docgen had 738,805 npm downloads.",
       "webpageUrl": {
-        "url": "https://docs.rdlabo.dev/projects/capacitor-docgen"
+        "url": "https://docs.rdlabo.dev/projects/capacitor-docgen",
+        "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
-        "url": "https://github.com/rdlabo-dev/capacitor-docgen"
+        "url": "https://github.com/rdlabo-dev/capacitor-docgen",
+        "wellKnown": "https://github.com/rdlabo-dev/capacitor-docgen/blob/main/.well-known/funding-manifest-urls"
       },
       "licenses": ["spdx:MIT"],
       "tags": ["documentation", "typescript", "capacitor"]
@@ -82,10 +90,12 @@
       "name": "Ionic Theme Utilities",
       "description": "The iOS and Material Design themes share utilities for transitions, popover placement and tab bars. Maintaining these helpers in one place keeps fixes consistent across screens and themes.\n\n@rdlabo/ionic-theme-utils had 349,585 npm downloads.",
       "webpageUrl": {
-        "url": "https://www.npmjs.com/package/@rdlabo/ionic-theme-utils"
+        "url": "https://github.com/webview-native-ui/ionic-theme-utils",
+        "wellKnown": "https://github.com/webview-native-ui/ionic-theme-utils/blob/main/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
-        "url": "https://github.com/webview-native-ui/ionic-theme-utils"
+        "url": "https://github.com/webview-native-ui/ionic-theme-utils",
+        "wellKnown": "https://github.com/webview-native-ui/ionic-theme-utils/blob/main/.well-known/funding-manifest-urls"
       },
       "licenses": ["spdx:MIT"],
       "tags": ["ionic", "webview", "ui"]
@@ -95,10 +105,12 @@
       "name": "Ionic Themes for iOS",
       "description": "These themes give Ionic components the appearance and motion of iOS controls inside a WebView. I maintain the styles and animations across Ionic releases so apps can keep their existing markup.\n\n@rdlabo/ionic-theme-ios27 had 17,872 npm downloads and @rdlabo/ionic-theme-ios26 had 8,513.",
       "webpageUrl": {
-        "url": "https://webview-native-ui.com/projects/ionic-theme-ios27/docs/setup"
+        "url": "https://webview-native-ui.com/projects/ionic-theme-ios27/docs/setup",
+        "wellKnown": "https://webview-native-ui.com/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
-        "url": "https://github.com/webview-native-ui/ionic-theme-ios27"
+        "url": "https://github.com/webview-native-ui/ionic-theme-ios27",
+        "wellKnown": "https://github.com/webview-native-ui/ionic-theme-ios27/blob/main/.well-known/funding-manifest-urls"
       },
       "licenses": ["spdx:MIT"],
       "tags": ["ionic", "webview", "ui"]
@@ -108,10 +120,12 @@
       "name": "Ionic Theme Material Design 3",
       "description": "This theme applies Material Design 3 styling to the same Ionic markup used by the iOS themes. Teams can share a screen across platforms while adapting it to Android conventions.\n\n@rdlabo/ionic-theme-md3 had 12,503 npm downloads.",
       "webpageUrl": {
-        "url": "https://webview-native-ui.com/projects/ionic-theme-md3/docs/setup"
+        "url": "https://webview-native-ui.com/projects/ionic-theme-md3/docs/setup",
+        "wellKnown": "https://webview-native-ui.com/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
-        "url": "https://github.com/webview-native-ui/ionic-theme-md3"
+        "url": "https://github.com/webview-native-ui/ionic-theme-md3",
+        "wellKnown": "https://github.com/webview-native-ui/ionic-theme-md3/blob/main/.well-known/funding-manifest-urls"
       },
       "licenses": ["spdx:MIT"],
       "tags": ["ionic", "webview", "ui"]

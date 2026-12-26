@@ -1,72 +1,126 @@
 ---
 title: "Documentation Agent Inside"
-sourceRevision: b22e1e4cfdf98ff50bce5888fea40911a61fad5c7297d7d73ecc9cf6948e49d5
+sourceRevision: 0b0fdfbea9a62196e9578c9322d69204d2f98d8ed285033c42c29360bf25a021
 ---
 
-<a id="guides-by-language"></a>
-<a id="sdk-guides"></a>
-<a id="api"></a>
-<a id="typescript"></a>
-<a id="python"></a>
-<a id="models-and-structured-output"></a>
+## Démarrage rapide
 
-## Partir de votre application
+Définissez `tables` une fois pour répondre à « Avez-vous une table pour quatre ce soir ? » puis utilisez cet outil dans votre application, le chat et MCP.
 
-| Objectif | Ce que fournit votre application | TypeScript | Python |
-| --- | --- | --- | --- |
-| Modifier une réservation et ajouter une approbation | Ni clé d’API ni base de données | [Démarrage rapide](typescript/README.md) | [Démarrage rapide](python/README.md) |
-| Définir et appeler un outil | Votre fonction, les schémas et le contrôle d’accès | [Outil](typescript/tools.md) | [Outil](python/tools.md) |
-| Poser une question | Un modèle et les outils à sa disposition | [Agent](typescript/agent.md) | [Agent](python/agent.md) |
-| Connecter un fournisseur | Un identifiant de modèle et des identifiants d’accès côté serveur | [Modèles](typescript/models.md) | [Modèles](python/models.md) |
-| Joindre des fichiers ou demander une réponse typée | Des fichiers ou un schéma de sortie pour ce tour | [Entrées et sorties](typescript/inputs.md) | [Entrées et sorties](python/inputs.md) |
-| Poursuivre une conversation | Un stockage limité à l’appelant et l’identifiant du fil renvoyé | [Fil](typescript/agent.md#thread) | [Fil](python/agent.md#thread) |
-| Confirmer une modification | Un aperçu, une écriture, un stockage délimité et la décision du client | [Approbation](typescript/approval.md) | [Approbation](python/approval.md) |
-| Exposer des outils via MCP | L’appelant authentifié et les outils autorisés | [MCP](typescript/mcp.md) | [MCP](python/mcp.md) |
+- [Premiers pas en TypeScript](typescript/README.md)
+- [Premiers pas en Python](python/README.md)
 
-Transmettez les services privés et les permissions via le [contexte](guides/context.md). Si la réponse se perd après une écriture, [vérifiez l’opération enregistrée](guides/recovery.md) avant de réessayer.
+## Guides
+
+- Outils — réutiliser les fonctions existantes et contrôler l’accès
+  - [TypeScript](typescript/tools.md)
+  - [Python](python/tools.md)
+- Agents — ajouter un chat à votre application
+  - [TypeScript](typescript/agent.md)
+  - [Python](python/agent.md)
+- Stockage — enregistrer et reprendre des conversations
+  - [TypeScript](typescript/storage.md)
+  - [Python](python/storage.md)
+- Approbation — permettre aux utilisateurs de vérifier les modifications avant l’enregistrement
+  - [TypeScript](typescript/approval.md)
+  - [Python](python/approval.md)
+- Authentification et autorisation MCP — identifier les utilisateurs et vérifier l’accès aux réservations
+  - [TypeScript](typescript/authorization.md)
+  - [Python](python/authorization.md)
+
+## Référence de l’API
+
+### Core
+
+- Outils
+  - [TypeScript](reference/typescript-tools.md)
+  - [Python](reference/python-tools.md)
+- Agents
+  - [TypeScript](reference/typescript-agent.md)
+  - [Python](reference/python-agent.md)
+- Stockage
+  - [TypeScript](reference/typescript-storage.md)
+  - [Python](reference/python-storage.md)
+- Approbation
+  - [TypeScript](reference/typescript-approval.md)
+  - [Python](reference/python-approval.md)
+- Entrées et sorties
+  - [TypeScript](reference/typescript-inputs.md)
+  - [Python](reference/python-inputs.md)
+- Modèles et vérificateurs
+  - [TypeScript](reference/typescript-models.md)
+  - [Python](reference/python-models.md)
+- [Erreurs](reference/errors.md#when-a-turn-stops)
+- [Contexte et limites](reference/context.md)
+- [Journalisation](reference/logging.md)
+
+### MCP
+
+- Créer un serveur et enregistrer des outils
+  - [TypeScript](reference/typescript-mcp.md)
+  - [Python](reference/python-mcp.md)
+- Configurer OAuth
+  - [TypeScript](typescript/authorization.md#protect-the-mcp-server-with-oauth)
+  - [Python](python/authorization.md#protect-the-mcp-server-with-oauth)
+
+### HTTP
+
+- [Protocole HTTP](reference/http.md)
+
+### Adaptateurs
+
+- Fournisseurs de modèles
+  - [TypeScript](reference/typescript-model-providers.md)
+  - [Python](reference/python-model-providers.md)
+- Adaptateurs de stockage
+  - [TypeScript](reference/typescript-storage-adapters.md)
+  - [Python](reference/python-storage-adapters.md)
+
+### Référence du SDK
+
+- [TypeScript](reference/typescript.md)
+- [Python](reference/python.md)
+
+## Exemples
+
+- [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)
+- Réservations
+  - [TypeScript](../examples/typescript/booking.mts)
+  - [Python](../examples/python/booking.py)
+- Serveur et client MCP
+  - [TypeScript](examples/typescript-mcp.md)
+  - [Python](examples/python-mcp.md)
+- [Chat depuis un navigateur](examples/http.md)
+- Stockage
+  - SQLite
+    - [TypeScript](examples/typescript-storage.md)
+    - [Python](examples/python-storage.md)
+  - [Redis et Valkey](../examples/storage/README.md#redis-and-valkey)
+  - [Cloudflare Durable Objects](../examples/storage/README.md#cloudflare-durable-objects)
+- [NestJS et PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
 
 ## Concepts
 
-- [Motivation](concepts/motivation.md)
+- [Pourquoi j’ai créé Agent Inside](concepts/motivation.md)
 - [Un outil, trois usages](concepts/tools.md)
 - [Agent Harness](concepts/agent-loop.md)
 - [Normes](concepts/standards.md)
 - [Bancs d’essai](concepts/benchmarks.md)
 
-<a id="shared-guides"></a>
+## Guides de migration
 
-## Guides
-
-- [Contexte et historique](guides/context.md)
-  - [Pagination](guides/context.md#paging)
-  - [Suivi des appels](guides/context.md#observing-calls)
-- <a id="approval-and-recovery"></a>[Approbation](guides/approval.md)
-- [Récupération](guides/recovery.md)
-- <a id="http"></a><a id="http-and-mcp"></a><a id="mcp-and-authorization"></a>[Chat via HTTP](guides/http.md)
-- [Autorisation MCP](guides/authorization.md)
-
-## Exemples
-
-- [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)
-- [Réservation en TypeScript](../test/booking.ts)
-- [Réservation en Python](../test/booking.py)
-- [NestJS et PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
-
-## Environnements d’exécution pris en charge
-
-- Les exemples **TypeScript** sont testés avec Node.js 24.
-- Les paquets wheel **Python** prennent en charge CPython standard 3.12+ sous Linux (glibc 2.17+, x86-64 ou arm64), macOS arm64 et Windows x86-64.
-
-<a id="sdk-reference"></a>
-
-## Référence de l’API
-
-- [TypeScript](reference/typescript.md)
-- [Python](reference/python.md)
-
-<a id="upgrade-to-03"></a>
-
-## Migration
-
+- [Migrer les fils enregistrés](migration.md)
 - [TypeScript](typescript/migration.md)
 - [Python](python/migration.md)
+
+## Environnements pris en charge
+
+- TypeScript
+  - Le SDK est distribué sous forme de modules ES (ESM).
+  - L’exécution d’un agent requiert WebAssembly.
+- Python
+  - CPython standard 3.12 ou version ultérieure
+  - Paquets wheel précompilés
+    - Linux avec glibc 2.17 ou version ultérieure (x86-64 ou arm64)
+    - macOS 11 ou version ultérieure (arm64)
+    - Windows (x86-64)

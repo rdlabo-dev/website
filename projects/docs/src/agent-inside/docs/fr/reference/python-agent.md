@@ -1,0 +1,98 @@
+---
+title: "Référence de l’API des agents (Python)"
+sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
+---
+
+## Agent()
+
+| Paramètre | Type | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- |
+| `model` | [Objet avec `generate`](python-models.md#what-model-accepts) ou [trois modèles](../python/agent.md#route-questions-by-difficulty) | Oui | — | Générer une réponse ou proposer des appels. |
+| `tools` | Séquence de fonctions décorées | Non | Vide | N’enregistrer que les opérations utiles à cet agent. |
+| `reviewer` | [Objet avec `review`](../python/agent.md#choose-a-reviewer) | Non | `model` | Avec routage, `routine` fournit le vérificateur par défaut. Vérifier les appels proposés et, si des actions sont disponibles, détecter les réponses annonçant à tort une modification accomplie. |
+| `version` | string | Avec des actions | Aucune | Identifier le contrat enregistré. |
+| `logger` | [Enregistreur](logging.md) | Non | Aucune | Consigner les événements de diagnostic. |
+
+## async agent.run()
+
+Passez la question puis les arguments nommés éventuels. Voir [Contexte et historique](context.md) pour savoir ce que voit le modèle.
+
+| Paramètre | Type | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- |
+| `question` | string | Tour avec question | — | Message de l’utilisateur. |
+| `context` | Défini par l’application | Selon les outils | Aucune | Transmettre aux outils les valeurs fixées par l’application, les droits actuels et les services. |
+| `storage` | [Stockage des fils](../python/storage.md) | Actions ou fils enregistrés | Aucune | Enregistrer les tours pour l’appelant actuel. |
+| `thread_id` | Chaîne UUID | Question de suivi | Nouveau fil avec stockage | [Poursuivre une conversation enregistrée](../python/agent.md#run-the-agent). |
+| `instructions` | string | Non | Aucune | Consignes de confiance de l’application pour ce tour. |
+| `ephemeral` | Objet JSON | Non | Aucune | Informations visibles par le modèle pour ce tour. |
+| `files` | [Pièces jointes](../python/agent.md#attach-images-and-pdfs) | Non | Vide | Envoyer les fichiers dans l’ordre. |
+| `output` | Type Python | Non | Texte | Demander une [réponse typée](../python/agent.md#get-a-typed-response). |
+| `token_budget` | Entier | Non | Aucun budget personnalisé | Limiter les jetons de classification, génération et vérification. |
+| `preview` | Booléen | Non | `True` | Exiger une approbation humaine. Seul l’hôte peut changer ce réglage. |
+| `approval_timeout_ms` | Entier | Non | 900000 | Durée de validité positive en millisecondes par proposition. |
+
+### Approuver ou refuser une proposition
+
+Omettez la question. Fournissez uniquement ces champs, le même `storage` délimité et un `context` à jour. L’agent doit avoir une action enregistrée pour [accepter une décision](../python/approval.md#request-approval-in-chat).
+
+| Paramètre | Type | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- |
+| `action_id` | string | Oui | — | Utiliser l’identifiant de la proposition affichée. |
+| `action` | string | Oui | — | Envoyer `approve` ou `reject` après le choix. |
+
+## agent.stream()
+
+Utilisez la même question et les mêmes options que pour `agent.run()`. Envoyez les décisions via `agent.run()`. L’appel de `agent.stream()` lance immédiatement le tour et renvoie un `StreamResult` à trois membres.
+
+- Parcourez `stream` pour recevoir les [événements de progression, de texte et de réinitialisation](../python/agent.md#track-the-agent-loop). Le texte est provisoire. Pour les appels nécessitant une vérification de la réponse, une sortie structurée ou des pièces jointes, le texte attend le résultat final.
+- Attendez `result` pour obtenir le résultat même si le flux n’émet aucun texte. Une déconnexion du fournisseur avant son signal de fin fait échouer le tour.
+- Si vous arrêtez la lecture en avance, attendez `close()` pour annuler le tour et attendre le nettoyage. L’annulation ne peut défaire une écriture déjà lancée.
+
+## Résultat
+
+Consultez `result.status` pour déterminer la suite dans l’application.
+
+| État | Marche à suivre |
+| --- | --- |
+| `completed` | Lisez la réponse textuelle ou typée dans `result.output`. |
+| `pending` | [Présenter la proposition et demander une décision](../python/approval.md#approve-or-reject). |
+| `executed` | Affichez la confirmation publique de `output` et rechargez l’enregistrement. |
+| `rejected` | La personne a refusé. Laissez l’enregistrement intact. |
+| `not_executed` | Le service confirme l’absence d’écriture. Actualisez les données avant de proposer une modification. |
+| `outcome_unknown` | [Vérifiez le reçu d’origine](errors.md#when-the-outcome-is-unknown) avant de réessayer. |
+
+| Attribut | Type | Disponibilité |
+| --- | --- | --- |
+| `status` | string | Toujours. Voir les six états ci-dessus. |
+| `thread_id` | string | Lorsqu’un identifiant de fil est renvoyé pour le stockage. |
+| `output` | Texte ou réponse typée | `completed` fournit la réponse. `executed`, `rejected` et `not_executed` fournissent le texte du reçu. |
+| `action_id` | string | Proposition en attente ou reçu. |
+| `tool_id` | string | Proposition en attente uniquement. Identifie la définition de l’outil. |
+| `summary` | string | Proposition en attente uniquement. |
+| `changes` | Objet | Proposition en attente uniquement. |
+| `warnings` | Liste de chaînes | Facultatif pour une proposition en attente. |
+| `expires_at` | Entier | Proposition en attente uniquement. Horodatage Unix en millisecondes. |
+
+## Traiter un tour interrompu
+
+Interceptez `AgentError` de `agent_inside` et vérifiez `reason` et `limit_reason`. Les exceptions applicatives se propagent séparément. [Choisissez une mesure de récupération](errors.md#when-a-turn-stops) avant de répéter une écriture.
+
+## async agent.restore()
+
+`await agent.restore(thread_id, context=context, storage=storage)` renvoie la [conversation enregistrée et le dernier résultat](../python/agent.md#retrieve-a-conversation). Fournissez `context` si les outils l’exigent.
+
+## async agent.handle()
+
+Traitez les questions, décisions et demandes de restauration sur un [point de terminaison HTTP authentifié](../examples/http.md) unique.
+
+`await agent.handle(scope, receive, send, context=context, storage=storage)` envoie la réponse et renvoie `None`.
+
+| Argument ASGI obligatoire | Type | Rôle |
+| --- | --- | --- |
+| `scope` | Dictionnaire | Métadonnées de la requête HTTP. |
+| `receive` | Fonction asynchrone | Lire les événements de requête. |
+| `send` | Fonction asynchrone | Envoyer les événements de réponse. |
+
+Les options de l’hôte sont `context`, `storage`, `instructions`, `ephemeral`, `token_budget`, `preview` et `approval_timeout_ms`, avec les [mêmes valeurs par défaut que pour une question](#async-agentrun).
+
+[Référence Python](python.md#agent)

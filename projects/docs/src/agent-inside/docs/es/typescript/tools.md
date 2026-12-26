@@ -1,92 +1,190 @@
 ---
-title: "Herramienta · TypeScript"
-sourceRevision: d07152508b35ef7f9a7de5da089355b3d9b57dff02d2deba056571c28873f1d6
+title: "Herramientas (TypeScript)"
+sourceRevision: 7bbd5df837ea5ed750ed86028c2808c46f3db1f8c9bdb5e679b0bcb23546a5f3
 ---
 
-## tool()
+Una herramienta es una función de la aplicación con una descripción y esquemas de entrada y salida. Tomemos `tables`, que consulta la disponibilidad de mesas.
 
-La clave en `tools: { tables }` da nombre a la herramienta para el chat y MCP.
+```ts id=tools-define-tables
+import { memoryStorage, tool } from '@agent-inside/core'
+import { z } from 'zod'
 
-| Propiedad | Tipo | Obligatoria | Valor predeterminado | Descripción |
-| --- | --- | --- | --- | --- |
-| `id` | string | Acciones | Ninguno | Identificador estable y único dentro del registro. |
-| `enabled` | Booleano o predicado | MCP | [Según el solicitante](#context-and-permissions) | Comprueba el contexto del solicitante actual. |
-| `preview` | Función | Acciones | Solo lectura | Calcula la [oferta](approval.md#define-an-action) sin escribir. |
-| `description` | string | Sí | — | Explica cuándo llamar a la herramienta. |
-| `inputSchema` | Esquema de objeto | Sí | — | Valida los argumentos. |
-| `outputSchema` | Esquema | Sí | — | Valida el resultado público. |
-| `execute` | Función | Sí | — | Ejecuta la operación con argumentos validados. |
+const storage = memoryStorage()
 
-Ambos manejadores reciben la entrada validada y `{ context, signal }` y pueden devolver una promesa. Las escrituras aprobadas también reciben `actionId` y `revision`. La función invocable expone `id`, `description`, `enabled`, `inputSchema` y `outputSchema`.
-
-## Esquemas
-
-Las lecturas directas admiten [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema), incluidos los validadores asíncronos. Para el chat, las salidas estructuradas y MCP, elige un esquema que también implemente Standard JSON Schema V1. `agent.handle` usa los mismos esquemas de herramientas que `agent.run`.
-
-- Las entradas del modelo usan draft-07. Los resultados de las herramientas y MCP usan draft-2020-12.
-- Los objetos de Zod mantienen la comprobación estricta de claves. Configura los demás validadores para rechazar campos adicionales cuando sea necesario.
-- Usa transformaciones deterministas cuya salida pueda representarse con un esquema. Al aprobar se vuelve a validar la entrada original.
-
-## Contexto y permisos
-
-| `enabled` | Lectura directa | Chat | MCP |
-| --- | --- | --- | --- |
-| Omitido | Permitida | Disponible | Falla el registro |
-| `true` | Permitida | Disponible | Disponible |
-| `false` | Denegada | Oculta | Oculta |
-| Predicado | Permitida si es verdadero | Visible si es verdadero | Visible si es verdadero |
-
-Usa `true` para datos públicos. Para reservas privadas deriva [`context`](../guides/context.md) del cliente autenticado y vuelve a verificar el acceso en el servicio.
-
-```ts
-const booking = tool({
-  description: 'Read my booking time',
-  enabled: (ctx: { allowed: boolean; time: string }) => ctx.allowed,
-  inputSchema: z.object({}),
-  outputSchema: z.string(),
-  execute: (_, { context }) => context.time,
+const tables = tool({
+  description: 'Check table availability tonight',
+  enabled: true,
+  inputSchema: z.object({ guests: z.int().positive() }),
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests > 6 ? [] : guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
 })
-
-await booking({}, { context })
 ```
 
-Una llamada directa solo necesita el contexto de esa herramienta. Al registrar varias herramientas, `createAgent` y [`createMcpServer`](mcp.md#share-permissions-across-callers) infieren un contexto que satisface los requisitos de todas. Por ejemplo, si `booking` necesita `allowed` y `time` y otra herramienta necesita `venueId`, proporciona los tres campos para el cliente autenticado. TypeScript comprueba si faltan campos. Usa [`ToolServices<typeof tools>`](../reference/@agent-inside.core.md#toolservices) si necesitas dar nombre al tipo combinado.
+<!-- text=tools-overview -->
+Esta guía explica las propiedades que pasas a `tool()` y cómo ampliar y probar la herramienta resultante.
 
-## Llamadas directas
+## Estructura de una herramienta
 
-Las lecturas aceptan `context`, `logger` y `signal`. Las demás opciones se aplican a las acciones.
+<!-- text=tools-schema -->
+TypeScript infiere los tipos de los argumentos y el retorno de `tables` a partir de los esquemas que pasas a `tool()`. Aquí `guests` es un `number` y la función devuelve un `Promise<string[]>`.
 
-Pasa primero la entrada y después las opciones. Las lecturas devuelven una promesa con la salida validada. Para una decisión, omite los argumentos originales. Para recuperar, pasa el ID del hilo al método `restore` de la acción. Las llamadas que solicitan aprobación devuelven un [Result](agent.md#result). La recuperación también puede devolver `null`.
+<!-- text=tools-definition -->
+| Propiedad | Finalidad | Ejemplo en `tables` |
+| --- | --- | --- |
+| `description` | Explicar la herramienta a los modelos de chat y los clientes MCP | «Consultar las mesas disponibles esta noche» |
+| `enabled` | Definir la disponibilidad con un booleano o función | `true` permite consultar a cualquiera |
+| `inputSchema` | Validar argumentos antes de ejecutar | Exigir un entero positivo para `guests` |
+| `outputSchema` | Validar el valor devuelto | Esperar un array de horarios en texto. Un array vacío `[]` es válido si no hay mesas |
+| `execute` | Ejecutar con argumentos validados | Devolver `19:00` y `20:00` para cuatro o solo `20:00` para seis |
 
-| Propiedad | Tipo | Obligatoria | Valor predeterminado | Descripción |
-| --- | --- | --- | --- | --- |
-| `context` | Definido por la aplicación | Si hace falta | Ninguno | Permisos y servicios actuales. |
-| `storage` | [Almacenamiento de hilos](approval.md#thread-storage) | Propuesta, decisión y recuperación | Ninguno | Limita el ámbito al solicitante y al recurso. |
-| `version` | string | No | `id` de la herramienta | Versión del contrato para acciones guardadas. |
-| `preview` | Boolean | No | `true` | Solicita aprobación para una propuesta nueva. |
-| `approvalTimeoutMs` | Entero | No | 900000 | Vigencia de cada oferta en milisegundos, siempre positiva. |
-| `actionId` | string | Decisión | — | Identifica la oferta pendiente. |
-| `action` | string | Decisión | — | `approve` o `reject`. |
-| `threadId` | string | Recuperación | — | Hilo que se debe volver a abrir. |
-| `logger` | [Registrador](../guides/context.md#observing-calls) | No | Ninguno | Observa las llamadas directas. |
-| `signal` | AbortSignal | No | Ninguno | Cancela la llamada antes de confirmar la escritura. Omítelo en la recuperación. |
+## Ampliar una herramienta
 
-## Acciones
+### 1. Reutilizar una función existente
 
-Por defecto, las acciones solicitan aprobación. Pasa `storage` con el ámbito adecuado a la función o al agente. Establece `preview: false` únicamente en código de confianza del anfitrión cuando la aplicación autorice la ejecución inmediata.
+Supón que la pantalla de búsqueda ya usa `findTables`. Si duplicas las reglas en la herramienta, tendrás que modificar ambos sitios cada vez que cambie el horario o el máximo de comensales.
 
-Para las estimaciones, registra una lectura que devuelva el precio. Cada agente o servidor MCP rechaza los ID duplicados, incluidos los de las lecturas. Consulta la [definición de la acción](approval.md#define-an-action) y la [referencia de TypeScript](../reference/@agent-inside.core.md#tool).
+```ts id=tools-find-tables
+function findTables(guests: number) {
+  if (guests > 6) {
+    return []
+  }
+  return guests <= 4 ? ['19:00', '20:00'] : ['20:00']
+}
+```
 
-## Solicitar aprobación
+Sustituye la lógica de disponibilidad de `tables` por una llamada a `findTables`.
 
-[Envía un formulario sin modelo](approval.md#request-approval-from-a-form) o [usa el chat](approval.md#request-approval-from-chat). Ambos usan el mismo [flujo de confirmación y recuperación](approval.md#confirm-or-decline).
+```diff id=tools-reuse-function
+- execute: ({ guests }) => guests > 6 ? [] : guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
++ execute: ({ guests }) => findTables(guests),
+```
 
-Envía argumentos JSON. Una transformación del esquema puede devolver un `Date` válido o valores JSON simples. El SDK guarda la entrada original y vuelve a validarla al aprobar. Usa transformaciones deterministas y vincula todas las condiciones importantes a la revisión.
+### 2. Pasar datos de la aplicación mediante `context`
 
-Las lecturas y vistas previas reciben la señal del solicitante si está disponible. Una vez iniciada una escritura aprobada, el SDK termina de registrar el resultado aunque el solicitante se desconecte.
+«¿Hay mesa para cuatro esta noche?» indica el tamaño del grupo. La aplicación decide si el usuario puede consultar la disponibilidad. Pasa la cantidad a `tables` y los datos del usuario autenticado aparte mediante `context`.
 
-### Conflictos de versión
+Define un tipo `Context` para el ID y los permisos del usuario autenticado. Anota `context` explícitamente para detectar si falta el ID o se ha escrito mal un permiso al comprobar los tipos.
 
-Si la revisión cambió y no se escribió nada, devuelve `{"status":"version_conflict"}`. Quien llama recibe `{"status":"not_executed"}`. Obtén una nueva vista previa y vuelve a pedir confirmación.
+```ts id=tools-context
+type Context = {
+  userId: string
+  permission: 'none' | 'readonly' | 'readwrite'
+}
 
-Las llamadas inmediatas devuelven la salida validada o `{"status":"not_executed"}`. Omite la versión y el tiempo de espera. No proporcionan revisión aprobada ni ID de acción. Para recuperar operaciones con almacenamiento persistente, usa la [aprobación en el hilo](approval.md).
+const context: Context = {
+  userId: 'U1',
+  permission: 'readonly',
+}
+```
+
+### 3. Controlar el acceso con `enabled`
+
+Si `enabled` vale `true`, incluso los usuarios con permiso `none` pueden consultar la disponibilidad. Proporciona una función que compruebe el acceso de lectura de cada usuario.
+
+El SDK pasa el `context` de tu aplicación a la función que proporcionas como `enabled`.
+
+```diff id=tools-restrict-access
+  const tables = tool({
+    description: 'Check table availability tonight',
+-   enabled: true,
++   enabled: (context: Context) =>
++     context.permission === 'readonly' || context.permission === 'readwrite',
+    inputSchema: z.object({ guests: z.int().positive() }),
+    outputSchema: z.array(z.string()),
+    execute: ({ guests }) => findTables(guests),
+  })
+```
+
+U1 tiene acceso `readonly`, así que la comprobación devuelve `true`. La herramienta llama a `findTables` y devuelve los horarios disponibles para cuatro.
+
+```ts id=tools-call-with-context
+const times = await tables({ guests: 4 }, { context, storage })
+console.log(times) // ['19:00', '20:00']
+```
+
+Con permiso `none`, la comprobación devuelve `false`. Una llamada directa a `tables` genera `Error: Access denied` antes de ejecutar `findTables`. Un resultado vacío `[]` indica que se completó la consulta, pero no había mesas disponibles.
+
+## Probar una herramienta
+
+### 1. Probar sin modelo
+
+Llama a `tables` directamente para probar cada cantidad de personas sin modelo ni clave de API.
+
+```ts id=tools-test-availability
+import assert from 'node:assert/strict'
+
+assert.deepEqual(await tables({ guests: 4 }, { context, storage }), ['19:00', '20:00'])
+assert.deepEqual(await tables({ guests: 6 }, { context, storage }), ['20:00'])
+assert.deepEqual(await tables({ guests: 7 }, { context, storage }), [])
+await assert.rejects(tables({ guests: 0 }, { context, storage }))
+```
+
+Para siete, el resultado está vacío porque no hay mesas lo bastante grandes. Cero no es una cantidad válida, así que la prueba espera una excepción.
+
+### 2. Probar el control de acceso
+
+La prueba anterior usaba el permiso `readonly`. Prueba la misma consulta para cuatro con acceso completo (`readwrite`) y sin acceso (`none`).
+
+```ts id=tools-test-permissions
+const editor: Context = { ...context, permission: 'readwrite' }
+const denied: Context = { ...context, permission: 'none' }
+
+assert.deepEqual(await tables({ guests: 4 }, { context: editor, storage }), ['19:00', '20:00'])
+await assert.rejects(tables({ guests: 4 }, { context: denied, storage }), {
+  name: 'Error',
+  message: 'Access denied',
+})
+```
+
+## Usar varias herramientas
+
+Permite consultar las reservas propias además de la disponibilidad. La herramienta de consulta de reservas `getBooking` usa el mismo tipo `Context` que `tables`.
+
+<!-- text=tools-ownership -->
+Comprueba el permiso de lectura en `enabled` y la titularidad en `execute`. Asigna al segundo parámetro el tipo `ToolContext<Context>` para acceder al ID de usuario proporcionado por la aplicación mediante `context.userId`.
+
+```ts id=tools-get-booking
+import type { ToolContext } from '@agent-inside/core'
+
+const getBooking = tool({
+  description: 'Look up the guest count and total in dollars by booking ID',
+  enabled: (context: Context) =>
+    context.permission === 'readonly' || context.permission === 'readwrite',
+  inputSchema: z.object({ bookingId: z.string() }),
+  outputSchema: z.object({ guests: z.int(), total: z.number() }),
+  execute: ({ bookingId }, { context }: ToolContext<Context>) => {
+    if (context.userId !== 'U1' || bookingId !== 'B42') {
+      throw new Error('Booking not found')
+    }
+    return { guests: 2, total: 100 }
+  },
+})
+```
+
+Agrupa ambas funciones en `tools`. El chat y MCP las exponen como `tables` y `getBooking`.
+
+```ts id=tools-collect-tools
+const tools = { tables, getBooking }
+```
+
+<!-- text=tools-register -->
+Pasa `tools` a `createAgent()` o `createMcpServer()` para registrar ambas herramientas.
+
+```ts id=tools-register-tools
+const agent = createAgent({ model: openai('gpt-4.1'), tools })
+const server = createMcpServer({ name: 'restaurant', version: '1', tools })
+```
+
+Como las herramientas comparten el tipo `Context`, basta con pasar los datos del usuario autenticado una vez por solicitud.
+
+<!-- text=tools-context -->
+- Para el chat, pasa `{ context, storage }` como segundo argumento de `agent.run()`.
+- Para MCP, pasa `{ context }` como segundo argumento de `server.handle()`.
+
+Con permiso `readonly`, U1 ve `tables` y `getBooking` en la respuesta MCP de `tools/list`. Con `none` no aparece ninguna herramienta y el modelo de chat tampoco recibe ninguna.
+
+## Resumen
+
+Has reutilizado `findTables`, añadido validación de entrada y salida y comprobado el acceso de cada usuario. Has probado las tres cosas sin modelo ni clave de API.
+
+Cada herramienta nueva puede definir su comportamiento y reglas de acceso. Una misma implementación y las mismas pruebas cubren las llamadas directas, el chat y MCP.

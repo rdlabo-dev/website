@@ -1,32 +1,32 @@
 ---
-title: "標準規格"
-sourceRevision: d0eb568581e978efb64130757200eb71772cc490c8773194739a5c1a05a7615a
+title: "対応規格"
+sourceRevision: "d8df449d9982066a3fb39092e321b271922f60fdc91efdfe17a0df517570ee3a"
 ---
 
-Agent Inside はアプリがすでに実装している契約を使います。既存の検証処理、HTTP ルート、ID プロバイダーをそのまま利用できます。
+Agent Inside はアプリですでに使っている可能性のある標準規格を採用しています。既存の入力検証、HTTP ルート、ID プロバイダーをそのまま使えます。
 
 ## Standard Schema と JSON Schema
 
-バリデーターは値を検証します。モデルや MCP クライアントには、送信できる値の説明も必要です。TypeScript ではスキーマがその両方を提供できます。
+バリデーターは値を検証します。モデルや MCP クライアントには、送信できる値の説明も必要です。TypeScript では 1 つのスキーマで両方に対応できます。
 
-直接の読み取りには [Standard Schema V1](https://standardschema.dev/) を使います。モデル、構造化応答、MCP には Standard JSON Schema V1 も必要です。[スキーマの選択肢](../typescript/tools.md#schemas)を参照してください。[ArkType の例](../../test/standard.mjs)では Zod をインストールせずに HTTP を試します。
+[Standard Schema V1](https://standardschema.dev/) 対応のバリデーターを使うと、アプリの入力検証をツールで再利用できます。Standard JSON Schema V1 にも対応していれば、SDK は同じ定義からモデルや MCP クライアント向けの説明を生成できます。[スキーマの選択](../reference/typescript-tools.md#schemas)を参照してください。
 
 ## Python の型ヒント
 
-SDK は[関数の型注釈](../python/tools.md#schemas)から入力と出力を導き出します。docstring は関数の役割をモデルに伝えます。レコードの場合は [TypedDict](../../test/tools.py) で公開フィールドを記述します。
+SDK は[関数の型注釈](../reference/python-tools.md#schemas)から入出力を導きます。関数の役割は docstring でモデルに伝え、レコードで公開するフィールドは [TypedDict](../../test/tools.py) で定義します。
 
 ## Web 標準
 
-TypeScript のエージェントは Fetch の `Request` を受け取り、`Response` を `agent.handle(request)` 経由で返します。Python のエージェントは ASGI の HTTP ルートに組み込めます。どちらも[同じチャットプロトコル](../guides/http.md)を使います。
+TypeScript の `agent.handle(request)` は Fetch の `Request` を受け取り、`Response` を返します。Python ではエージェントを ASGI の HTTP ルートにマウントできます。どちらも[同じチャットプロトコル](../examples/http.md)を使います。
 
 ## MCP と認可
 
-[MCP のツールプロトコル](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)により、クライアントは公開されている操作を検出して呼び出せます。クライアントは独自のループを実行します。
+[MCP のツール仕様](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)により、クライアントは公開された操作を見つけて呼び出せます。呼び出す順番はクライアントが決めます。
 
-保護されたリソースに対する [MCP の認可](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)には[既存の発行者](../guides/authorization.md)を使えます。呼び出し元がどのレコードにアクセスできるかはアプリが決めます。トークンだけで特定の変更を確定することはできません。
+保護対象リソースの[既存のトークン発行者](../README.md#mcp)を [MCP の認可](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)に使えます。呼び出し元がアクセスできるレコードはアプリが決めます。トークンだけでは特定の変更を許可できません。
 
-公式 SDK は [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) とネゴシエーションを扱います。両言語のバインディングは、検出対象を絞り、呼び出し時にアクセス権を再確認し、構造化出力を検証して JSON テキストを含めます。不正な結果は汎用のツールエラーになります。アクションには永続ストレージと[ホストでの承認](../guides/approval.md#mcp)が必要です。
+[Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) とプロトコルのネゴシエーションは公式 SDK が処理します。アプリはトランスポートを実装せずに既存のツールを MCP クライアントに公開できます。
 
 ## モデルへの接続
 
-[AI SDK V4](https://ai-sdk.dev/providers/community-providers/custom-providers) と [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) はストリーミングなしでモデルの応答を返します。生成された引数はローカルで検証します。途中で切れたレビューでは呼び出しを許可できません。プロバイダーの認証情報と接続はアプリが管理します。
+[AI SDK プロバイダー仕様](https://ai-sdk.dev/providers/community-providers/custom-providers)または [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) に対応したエンドポイントなら、同じツール定義と予約サービスのロジックを使いながらモデルを切り替えられます。

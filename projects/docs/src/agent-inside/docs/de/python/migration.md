@@ -1,23 +1,78 @@
 ---
-title: "Migration · Python"
-sourceRevision: 5f8cde6ac1978223b1f6545863f80e02a29eada2c9dfd71ba444f66fc0f170d1
+title: "Migrationsleitfaden (Python)"
+sourceRevision: 3f7cfcc1ee9b0d19ac453715d9c485c9809969b8a437fdd60a126723a118c383
 ---
+
+Beginnen Sie bei der installierten Version. Prüfen Sie bei dauerhafter Thread-Speicherung vor dem Umgebungswechsel die Formatänderungen.
+
+## Umstieg von 0.7.x
+
+Benötigen Sie nur das Endergebnis, verwenden Sie weiter `agent.run()`. Das SDK akzeptiert `on_progress` nicht mehr. [Durchlaufen Sie zur Fortschrittsanzeige die Ereignisse von `agent.stream()`](agent.md#track-the-agent-loop) und warten Sie für das Ergebnis derselben Runde auf `streamed.result`.
+
+Verarbeiten Sie bei [HTTP-Ereignisströmen](../reference/http.md#streaming) sowohl Phasennamen als auch Objekte mit `stage` und `description` in `progress`-Ereignissen. Die neuen Phasen `tool` und `preview` melden Toolauswahl und Vorschlagsvorbereitung. Clients für reine Endantworten können `text` und `reset` ignorieren.
+
+## Umstieg von 0.6.x
+
+### Gespräche mit Thread-ID fortsetzen
+
+Entfernen Sie die an `agent.run()` übergebenen Frage-Antwort-Paare. Das SDK liest den Verlauf jetzt ausschließlich aus dem gespeicherten Thread.
+
+- Übergeben Sie zum [Fortsetzen eines Gesprächs](agent.md#run-the-agent) ab der ersten Runde `storage`. Übergeben Sie bei jeder Folgefrage die zurückgegebene `thread_id` mit demselben Speicher.
+- Übergeben Sie für [vorübergehende Informationen](agent.md#give-the-model-information-from-your-app) wie die am Bildschirm gewählte Gästezahl `ephemeral` in den betreffenden Runden.
+
+Das SDK importiert keine Gespräche anderer Chatdienste. Behalten Sie diese Nachrichten in Ihrer App und starten Sie für den weiteren Austausch einen neuen Thread.
+
+### Alte und neue Snapshots trennen
+
+Verwenden Sie für offene Vorschläge und die Prüfung unklarer Schreibvorgänge das alte SDK und den ursprünglichen Speicher. Speichern Sie neue Threads in einem eigenen Namensraum. Das neue SDK kann alte Snapshots auch ohne Zusammenfassung nicht lesen. Siehe [Umgebungswechsel und Rollback](../migration.md#incompatible-storage-formats).
+
+### Eigenen Speicher aktualisieren
+
+Das [Protokoll `ThreadStorage`](../reference/python-storage.md#load-and-save) hat jetzt zwei asynchrone Methoden, `load` und `save`. Integrierte Adapter implementieren bereits beide.
+
+| Verhalten in 0.6.1 | Änderungen |
+| --- | --- |
+| `with_lock` | Das SDK ruft diese Methode nicht mehr auf. Behandeln Sie gleichzeitige Änderungen in `save`. |
+| `load(key)` lieferte einen vorhandenen Thread als Zeichenkette | `load(thread_id)` liefert einen `Thread` oder `None` bei fehlendem Thread. |
+| `save(key, data)` ersetzte eine Zeichenkette | `save(thread_id, thread, added)` prüft die Version und schreibt die nächste atomar fest. |
+| Das SDK versah Schlüssel standardmäßig mit Präfixen | Eigene Speicher erhalten die unveränderte Thread-ID. Begrenzen Sie den Zugriff im Adapter auf den berechtigten Nutzer und die Ressource. |
+
+Ersetzen Sie auch den Zeilen-Kontextmanager aus 0.6.0 durch diese beiden Methoden.
+
+Erstellen Sie bei Version 0 den Thread nur, wenn er fehlt. Verlangen Sie sonst übereinstimmende Versionen. Schreiben Sie bei Erfolg `version + 1` fest und liefern Sie `True`. Geben Sie `False` nur bei Konflikten zurück. Lösen Sie bei Speicherfehlern eine Ausnahme aus.
+
+### Wiederhergestellte Ergebnisse prüfen
+
+Die Chatwiederherstellung liefert `history` und das letzte gespeicherte Ergebnis auch bei reinen Leseagenten. Prüfen Sie bei fehlendem aktuellem Ergebnis, ob `status` gleich `None` ist. Bei einem eigenständigen Tool liefert ein gültiger Thread ohne aktuellen Vorgang weiterhin `None`. Die [HTTP-Wiederherstellung](../reference/http.md#requests) liefert frühere Nachrichten über JSON und SSE. Prüfen Sie vor der Migration Gesprächszugriff, Caching und Protokollierung.
+
+[Lange Gespräche](../reference/context.md#long-conversations) können zusätzliche Modellaufrufe zur Verlaufskomprimierung erfordern.
 
 ## Umstieg von 0.5.0
 
-Fangen Sie [`AgentError`](../guides/recovery.md#stopped-turns) aus `agent_inside` ab. Nutzen Sie `reason` und `limit_reason` bei abgebrochenen Runden. Aktualisieren Sie HTTP- und SSE-Clients, um `max_steps` von `limit` zu unterscheiden, das optionale `limitReason` zu lesen und `error` statt `failed` oder einer leeren 500-Antwort zu verarbeiten. [JSON-Antworten](../guides/http.md#http-status-codes) für `limit` und `max_steps` verwenden jetzt 422 statt 429. Entfernen Sie für diese Abbrüche den automatischen Backoff. Streaming-Clients erhalten weiterhin ein Fehlerereignis.
+### Abgebrochene Runde behandeln
 
-Ersetzen Sie Dateitupel in Aufrufen und eigenen Anbietern durch [Anhangs-Dictionaries](inputs.md#files). Grenzen Sie mit `result.status` den Union-Typ `Result` vor dem Lesen der Angebotsfelder ein. Entfernen Sie direkte Konstruktion und Prüfungen mit `isinstance(value, Result)`. Geben Sie jedem bei einem Agenten oder MCP registrierten Tool einen aussagekräftigen Docstring. Verwenden Sie bei Validierungsaliasen pro Eingabe eine eindeutige Zeichenkette.
+Fangen Sie [`AgentError`](../reference/errors.md#when-a-turn-stops) aus `agent_inside` ab und prüfen Sie `reason` und `limit_reason`. Unterscheiden Sie in HTTP- und SSE-Clients `max_steps` von `limit`, lesen Sie das optionale Feld `limitReason` und verarbeiten Sie `error` statt `failed` oder einer leeren 500-Antwort. Der [JSON-Antwortstatus](../reference/http.md#http-status-codes) für `limit` und `max_steps` wechselt von 429 auf 422. Entfernen Sie für diese Stopps den automatischen Backoff. Streaming-Clients erhalten weiterhin Fehlerereignisse.
 
-Ersetzen Sie `approve=key` und `reject=key` durch `action_id=key, action="approve"` und `action_id=key, action="reject"`. Übergeben Sie das Paar mit eingeschränktem Speicher und Kontext an `agent.run` oder die Aktionsfunktion. Benennen Sie Geschäftsparameter namens `action` in Änderungstools um. Behalten Sie den Übertragungsnamen über einen Pydantic-Alias bei.
+### Anhänge und Toolannotationen aktualisieren
 
-Aktualisieren Sie [HTTP-Clients](../guides/http.md) und Server gemeinsam. Senden Sie `actionId` und `action` im Anfragekörper. Alte Entscheidungsformate ergeben HTTP 400. Bestehende Angebote behalten IDs und Ablaufzeiten. Der MCP-Host-Callback liefert weiterhin einen booleschen Wert.
+Ersetzen Sie Dateitupel in Aufrufen und eigenen Anbietern durch [Anhangs-Dictionaries](agent.md#attach-images-and-pdfs). Grenzen Sie die Union `Result` mit `result.status` vor dem Lesen der Vorschlagsfelder ein. Entfernen Sie direkte Instanziierung und Prüfungen mit `isinstance(value, Result)`. Geben Sie jedem bei Agenten oder MCP registrierten Tool einen nicht leeren Docstring. Nutzen Sie eindeutige Zeichenketten für Validierungsaliase der Eingaben.
+
+### Entscheidung mit Aktions-ID senden
+
+Ersetzen Sie `approve=key` durch `action_id=key, action="approve"` und `reject=key` durch `action_id=key, action="reject"`. Benennen Sie fachliche Parameter namens `action` bei Änderungstools um. Ein Pydantic-Alias kann den Übertragungsnamen erhalten.
+Übergeben Sie eingeschränkten Speicher und Kontext an `agent.run` oder die Aktionsfunktion.
+
+### HTTP-Client und -Server gemeinsam aktualisieren
+
+Aktualisieren Sie beide Seiten des [HTTP-Endpunkts](../examples/http.md) in einem Deployment. Senden Sie `actionId` und `action` im Anfragekörper. Alte Entscheidungen führen zu HTTP 400. MCP-Host-Callbacks liefern weiterhin einen booleschen Wert.
 
 ## Umstieg von 0.4.0
 
-Ersetzen Sie `agent.thread()` durch [Agentenaufrufe](agent.md#thread). Entfernen Sie `storage` aus dem Konstruktor. Beschränken Sie den Speicher bei jedem Aufruf einschließlich `handle` auf den authentifizierten Nutzer und die Ressource. Lassen Sie ihn bei einer einmaligen Abfrage weg. Auch für ein fortlaufendes Gespräch im Arbeitsspeicher müssen Sie Speicher übergeben und die zurückgegebene `thread_id` aufbewahren.
+### Thread-Methoden durch Agentenaufrufe ersetzen
 
-| v0.4.0 | Aktuell |
+Ersetzen Sie `agent.thread()` durch [Agentenaufrufe](agent.md#run-the-agent). Entfernen Sie `storage` aus dem Konstruktor und übergeben Sie bei jedem Aufruf einschließlich `handle` einen auf Nutzer und Ressource beschränkten Speicher. Nur ohne registrierte Aktionen dürfen Sie `storage` bei einer einmaligen Abfrage weglassen. Mit Aktionen erfordert jeder Aufruf Speicher, auch Lesezugriffe. Übergeben Sie auch für fortlaufende Gespräche im Arbeitsspeicher den Speicher und behalten Sie die zurückgegebene `thread_id`.
+
+| v0.4.0 | Aktuelles SDK |
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, context=context, storage=storage)` |
 | `agent.thread(id=id).run(question)` | `agent.run(question, thread_id=id, context=context, storage=storage)` |
@@ -25,98 +80,113 @@ Ersetzen Sie `agent.thread()` durch [Agentenaufrufe](agent.md#thread). Entfernen
 | `thread.resume(action_id=key, approved=False)` | `agent.run(action_id=key, action="reject", context=context, storage=storage)` |
 | `thread.restore()` | `agent.restore(id, context=context, storage=storage)` |
 
-Warten Sie jeden Aufruf ab. Verwenden Sie `token_budget` und `approval_timeout_ms` für Grenzen pro Aufruf.
+Verwenden Sie `await` bei jedem Aufruf. Setzen Sie Grenzen pro Aufruf mit `token_budget` und `approval_timeout_ms`.
 
-Verwenden Sie für Folgefragen die vom SDK erzeugte UUID. Stellen Sie bei eigener ID Belege oder unklare Schreibvorgänge über das SDK wieder her und beginnen Sie dann ein neues Gespräch ohne ID. Verwalten Sie die Zuordnung zur Anwendungs-ID in der App. [Prüfen Sie vor der Verkehrsumstellung bestehende Angebote und Schreibvorgänge](../guides/recovery.md#switch-traffic-safely).
+### Gespeicherte IDs und HTTP-Anfragen prüfen
 
-Prüfen Sie [Speichergrenzen und nachgelagerte ID-Limits](../guides/approval.md#upgrading-existing-integrations). Neue Aktions-IDs sind opake Zeichenketten mit derzeit 76 Zeichen.
+Nutzen Sie SDK-UUIDs für Folgefragen. Prüfen Sie bei eigenen IDs Belege und unklare Schreibvorgänge in der alten Umgebung und starten Sie dann ein Gespräch ohne ID. Die App verwaltet die Zuordnung zu eigenen IDs.
 
-Ersetzen Sie bei [HTTP](../guides/http.md) die Entscheidung mit drei Feldern durch `actionId` und `action`. Lesen Sie `status` und `output` und verarbeiten Sie das SSE-Ereignis `error`. Ersetzen Sie in den Protokollfiltern `resume` durch `approve` und `reject`.
+Behandeln Sie Aktions-IDs als opake Zeichenketten mit derzeit 76 Zeichen. Nutzen Sie Textspalten für Idempotenzschlüssel und Beleg-IDs und prüfen Sie nachgelagerte Längenlimits. Aktualisieren Sie vor Änderungen der Freigabefrist alle Worker, die Threads fortsetzen können. Ältere Laufzeiten können das Dauerfeld ablehnen.
 
-## Ergebnisse und Fehler behandeln
+Ersetzen Sie bei [HTTP](../examples/http.md) die drei Entscheidungsfelder durch `actionId` und `action`. Lesen Sie `status` und `output` und verarbeiten Sie SSE-Ereignisse vom Typ `error`. Ersetzen Sie in den Rundenprotokollfiltern `resume` durch `approve` und `reject`.
 
-Ersetzen Sie `finish_reason` und `action_status` durch [`result.status`](agent.md#async-run). Eine Antwort liefert `completed`, ein abgeschlossener Schreibvorgang `executed` und ein abgelehntes Angebot `rejected`. Lesen Sie Texte, typisierte Antworten und öffentliche Bestätigungen aus `output`. Die Wiederherstellung eines gültigen Threads ohne aktuelles Angebot oder Beleg liefert `None`.
+## App aktualisieren
 
-Lesen Sie die Tokenzahlen im [Rundenprotokoll](../guides/context.md#observing-calls). Behandeln Sie `outcome_unknown` als Ergebnis und prüfen Sie vor einem neuen Schreibversuch den ursprünglichen Dienst.
+Prüfen Sie jede Verwendung älterer APIs in Ihrer App.
 
-## Aktionen direkt aufrufen
+### Ergebnisse und Fehler behandeln
 
-Agenten benötigen jetzt ein Modell. Ersetzen Sie benannte Formularvorschläge durch [Aktionsaufrufe](approval.md#call-an-action-as-a-function). MCP-Freigabe-Callbacks erhalten das offene Ergebnis direkt mit dem vertrauenswürdigen Kontext. Übergeben Sie eine auf diesen Aufrufer beschränkte Speicher-Factory.
+Ersetzen Sie `finish_reason` und `action_status` durch [`result.status`](../reference/python-agent.md#async-agentrun). Eine Antwort liefert `completed`, ein abgeschlossener Schreibvorgang `executed` und ein abgelehnter Vorschlag `rejected`. Lesen Sie Texte, typisierte Antworten und öffentliche Bestätigungen aus `output`.
 
-Funktionen, Formulare und MCP speichern jetzt eine einzelne Aktion unter ihrer stabilen Tool-ID. Schließen Sie offene Angebote dieser Wege vor dem Upgrade im bisherigen Deployment ab oder lassen Sie sie verfallen. Stellen Sie ältere Belege im bisherigen Deployment wieder her. Prüfen Sie unklare Schreibvorgänge anhand des ursprünglichen Belegs, bevor Sie eine weitere Änderung anfordern. Nutzen Sie bei neuen MCP-Angeboten die [Wiederherstellung über die Aktion](mcp.md#recover-a-lost-reply) mit der Serverversion.
+Prüfen Sie die Tokenzahlen in den [Rundenprotokollen](../reference/logging.md). Behandeln Sie `outcome_unknown` als Ergebnis und prüfen Sie vor einem erneuten Schreibversuch den ursprünglichen Dienst.
 
-## Schätzungen von Freigaben trennen
+### Aktionen direkt aufrufen
 
-Ersetzen Sie `preview_in_chat` durch `preview`. Registrieren Sie für Preisfragen einen Lesezugriff, der dieselbe Preisfunktion verwendet und nur öffentliche Felder liefert. Prüfen Sie seine Zugriffsrechte separat. Nehmen Sie ihn nur in MCP auf, wenn diese Clients ihn sehen sollen.
+Agenten benötigen jetzt ein Modell. Ersetzen Sie Formularvorschläge mit Aktionsnamen durch einen [direkten Aktionsaufruf](approval.md#test-what-happens-when-the-price-changes). MCP-Freigabe-Callbacks erhalten das offene Ergebnis und den vertrauenswürdigen Kontext direkt. Übergeben Sie eine auf den Aufrufer beschränkte Speicher-Factory.
 
-Schätzungen folgen dem normalen Leseablauf. Sind Aktionen verfügbar, prüft das SDK nach einer Abfrage auch jede generierte Antwort auf falsche Erfolgsmeldungen. Der Prüfer kann solche Aussagen übersehen. Belegen Sie gespeicherte Änderungen mit dem Beleg der abgeschlossenen Aktion.
+Funktionsaufrufe, Formulare und MCP speichern je eine Aktion unter einer stabilen Tool-ID. Übergeben Sie zum [Wiederherstellen eines neuen MCP-Vorschlags über die Aktion](../examples/python-mcp.md#recover-a-missed-response) die Serverversion.
 
-Gespeicherte Threads prüfen die Namen der autorisierten Tools. Registrieren Sie den Lesezugriff als `preview_<name>` mit denselben Rechten, um den Katalog beizubehalten. Lassen Sie bei gleicher Bedeutung Tool-ID der Aktion und Vertragsversion unverändert.
+### Preisangebote und Freigabe trennen
 
-## Offene Freigaben auslesen
+Ersetzen Sie `preview_in_chat` durch `preview`. Registrieren Sie für Preisfragen eine Abfrage mit derselben Preisberechnung, die nur öffentliche Felder liefert. Prüfen Sie ihre Zugriffsrechte separat und registrieren Sie sie nur bei Bedarf der Clients für MCP.
 
-Prüfen Sie `result.status == "pending"` beim ersten Angebot und bei geänderten Bedingungen. Der bisherige Abschlussgrund `interrupted` und die Eigenschaften `result.interrupt` und `result.preview` entfallen. Lesen Sie `tool_id`, `summary`, `changes`, `warnings` und `expires_at` direkt aus dem Ergebnis. [Zeigen Sie das Angebot und holen Sie eine Entscheidung ein](approval.md#confirm-or-decline).
+Behandeln Sie Preisangebote als normale Abfragen. Bei verfügbaren Aktionen prüft das SDK auch Antworten nach Abfragen auf falsche Erfolgsmeldungen zu Änderungen. Der Prüfer kann Fehler übersehen. Zeigen Sie gespeicherte Änderungen anhand des Belegs der abgeschlossenen Aktion an.
 
-Aktualisieren Sie [JSON- und SSE-Clients](../guides/http.md#waiting-for-approval) und Protokollfilter für `pending`. HTTP verwendet camelCase-Felder auf oberster Ebene.
+Prüfen Sie die autorisierten Toolnamen gespeicherter Threads. Registrieren Sie die Abfrage als `preview_<name>` mit denselben Rechten, um die Liste beizubehalten. Behalten Sie bei unveränderter Bedeutung der Aktion Tool-ID und Vertragsversion bei.
 
-## Fehlerbehandlung in die App verlagern
+### Offene Vorschläge auslesen
 
-Entfernen Sie `reconcile` aus Tooldefinitionen und Protokollfiltern. Fangen Sie beim Lesen, bei Vorschauen, Freigabeprüfungen und Schreibvorgängen Ausnahmen am Aktionsaufruf oder bei `agent.run()` ab. Speichern Sie vor der Freigabe Thread-ID und `action_id`.
+Prüfen Sie `result.status == "pending"` bei der ersten Anfrage und bei geänderten Bedingungen. Der Abschlussgrund `interrupted`, `result.interrupt` und `result.preview` entfallen. Lesen Sie `tool_id`, `summary`, `changes`, `warnings` und `expires_at` direkt aus dem Ergebnis und [zeigen Sie den Vorschlag zur Entscheidung an](approval.md#approve-or-reject).
 
-Chatbelege lassen sich mit der ursprünglichen Registrierung weiterhin wiederherstellen. Bei einem reservierten Schreibvorgang ohne Beleg liefert `restore()` jetzt `outcome_unknown` ohne Dienstabfrage. [Prüfen Sie den ursprünglichen Vorgang](../guides/recovery.md#verify-the-receipt), bevor Sie eine weitere Änderung anbieten. Das SDK wiederholt diesen Schreibvorgang nie.
+Aktualisieren Sie [JSON- und SSE-Clients](../reference/http.md#pending-approval) sowie Protokollfilter für `pending`. HTTP verwendet camelCase-Felder auf oberster Ebene.
 
-## Direkte Vorschauen migrieren
+### Fehler in der App behandeln
 
-Aktionen erfordern standardmäßig eine Freigabe. Übergeben Sie der Funktion oder dem Agenten einen eingeschränkten `storage`. Setzen Sie `preview=False` nur in vertrauenswürdigem Hostcode, wenn die App die sofortige Ausführung erlaubt. Sofortige Funktionsaufrufe liefern das validierte fachliche Ergebnis ohne Thread-Speicherung.
+Entfernen Sie `reconcile` aus Tooldefinitionen und Protokollfiltern. Fangen Sie Ausnahmen bei Abfragen, Vorschauen, Freigabeprüfungen und Schreibzugriffen im Code ab, der die Aktion oder `agent.run()` aufruft. Speichern Sie Thread-ID und `action_id` vor der Freigabe.
 
-Verwerfen Sie offene Hashwerte. [Rufen Sie die Funktion auf](approval.md#call-an-action-as-a-function), um ein neues Angebot zu zeigen. Übermitteln Sie die angezeigte `action_id` auf demselben Weg. Wiederholen Sie die Bestätigung bei geänderten Bedingungen.
+Verwenden Sie bei kompatiblen Snapshots die ursprüngliche Toolregistrierung für Chatbelege. Enthält der Speicher nur eine Schreibreservierung, liefert `restore()` ohne Dienstabfrage `outcome_unknown`. [Prüfen Sie den ursprünglichen Vorgang](../reference/errors.md#when-the-outcome-is-unknown) vor einem weiteren Vorschlag. Das SDK wiederholt den Schreibvorgang nicht.
+
+### Direkte Vorschauen migrieren
+
+Aktionen erfordern standardmäßig eine Freigabe. Übergeben Sie eingeschränkten `storage` an Funktion oder Agent. Nur vertrauenswürdiger Hostcode darf `preview=False` setzen, wenn die App die sofortige Ausführung erlaubt. Ein sofortiger Funktionsaufruf liefert das geprüfte fachliche Ergebnis ohne Thread-Speicherung.
+
+Verwerfen Sie ausstehende Hashwerte. [Rufen Sie die Funktion auf](approval.md#test-what-happens-when-the-price-changes), um einen neuen Vorschlag anzuzeigen. Senden Sie die angezeigte `action_id` über denselben Kanal. Fragen Sie bei geänderten Bedingungen erneut.
 
 ## Änderungen seit 0.3.0
 
-Geben Sie jeder Aktion mit `preview` eine stabile `id`, etwa `@tool(id="booking.update", preview=quote)`. Bei Lesezugriffen ist sie optional. Alle angegebenen IDs müssen innerhalb eines Agenten oder MCP-Servers eindeutig sein. Behalten Sie den bisherigen Toolnamen bei.
+### Aktionen über Deployments hinweg identifizieren
 
-[Prüfen Sie vor dem Deployment offene Freigaben und Schreibvorgänge](../guides/recovery.md#switch-traffic-safely). Fehlt bei einem gespeicherten Angebot oder einem reservierten Schreibvorgang die ursprüngliche Tool-ID, löst das SDK eine Ausnahme aus. Ein konfigurierter Logger meldet `thread_conflict`. Prüfen Sie vor einem weiteren Schreibversuch den ursprünglichen Dienst anhand der Aktions-ID.
+Geben Sie jeder Aktion mit `preview` eine stabile `id`, etwa `@tool(id="booking.update", preview=quote)`. Bei Abfragen ist sie optional. IDs müssen innerhalb des Agenten oder MCP-Servers eindeutig sein. Behalten Sie bisherige Toolnamen bei.
 
-Tooleingaben prüfen jetzt auch Standardwerte. Verwenden Sie etwa `guests: int = 2` anstelle von `guests: int = "2"`.
+### Vor dem Deployment offene Schreibvorgänge prüfen
 
-Prüfen Sie die Einschränkungen, Validatoren und Serialisierer von Pydantic `Annotated`. Direkte Aufrufe verwenden Parameternamen. Agenten und MCP verwenden Eingabealiase und erhalten serialisierte Ergebnisse.
+[Prüfen Sie vor dem Deployment offene Freigaben und Schreibvorgänge](../migration.md#switch-environments-safely). Fehlt bei einem gespeicherten Vorschlag oder reservierten Schreibvorgang die ursprüngliche Tool-ID, löst das SDK eine Ausnahme aus und protokolliert bei konfiguriertem Logger `thread_conflict`. Prüfen Sie vor einem neuen Schreibversuch den ursprünglichen Dienst anhand der Aktions-ID.
 
-## Upgrade von 0.2 auf 0.3
+### Eingabevalidierung prüfen
 
-[Schließen Sie offene Schreibvorgänge ab und stellen Sie den Speicher sicher um](../guides/recovery.md#switch-traffic-safely), bevor Sie Version 0.2 verlassen.
+Das SDK prüft auch Standardwerte der Tooleingaben. Ändern Sie etwa `guests: int = "2"` in `guests: int = 2`.
+Prüfen Sie Pydantic-Vorgaben für `Annotated`, Validatoren und Serialisierer. Direktaufrufe nutzen Parameternamen. Agenten und MCP nutzen Eingabealiase und erhalten serialisierte Ergebnisse.
 
-### App aktualisieren
+## Umstieg von 0.2 auf 0.3
 
-Aktualisieren Sie [agent-inside](README.md) bei Bedarf mit dem [MCP-Extra](mcp.md). Das Wheel enthält die Rust-Laufzeit.
+[Klären Sie vor dem Umstieg von 0.2 ausstehende Schreibvorgänge und wechseln Sie den Speicher sicher](../migration.md#switch-environments-safely).
 
-Dekorieren Sie typisierte Abfragen mit `@tool()`. Behalten Sie Docstring und Rückgabeannotation bei. Übergeben Sie die dekorierten Funktionen an `Agent(model, tools=[...])`.
+### Anwendung aktualisieren
 
-Setzen Sie `enabled` explizit für MCP. Prüfen Sie Rechte im Geschäftsdienst erneut. Nehmen Sie alte Token-Endpunkte außer Betrieb und widerrufen Sie überholte Berechtigungen und Token vor dem Ausstellerwechsel. Verlangen Sie für die neue Ressource eine neue Autorisierung.
+Aktualisieren Sie [agent-inside](README.md) und ergänzen Sie bei Bedarf das [MCP-Extra](../examples/python-mcp.md). Das Wheel enthält die Rust-Laufzeit.
 
-### Einen Chat Completions-Endpunkt beibehalten
+Dekorieren Sie typisierte Abfragen mit `@tool()` und behalten Sie Docstring und Rückgabeannotation bei. Übergeben Sie die dekorierten Funktionen an `Agent(model, tools=[...])`.
 
-Verwenden Sie Ihre bisherige URL, Ihren API-Schlüssel und Ihre Modell-ID weiter. Ändern Sie die Verbindung vor Beginn eines Gesprächs.
+Setzen Sie für MCP `enabled` explizit und prüfen Sie Rechte im Fachdienst erneut. Nehmen Sie vor dem Ausstellerwechsel den alten Token-Endpunkt außer Betrieb und widerrufen Sie ungenutzte Freigaben und Tokens. Holen Sie für die neue Ressource eine neue Autorisierung ein.
 
-Ersetzen Sie das Extra `agent-inside[chat]` durch `agent-inside` und `openai`. Ersetzen Sie `openai_compatible` durch `create_openai` aus `agent_inside.providers`. Konfigurieren Sie einen `AsyncOpenAI`-Client mit `base_url` und `api_key` und übergeben Sie anschließend `create_openai(client)(model_id)` als [Modell](models.md).
+### Modellrouting migrieren
 
-### Einen freigegebenen Schreibvorgang migrieren
+Version 0.3 entfernte das automatische Routing. Übergeben Sie im aktuellen SDK [drei Modelle](agent.md#route-questions-by-difficulty) an `model`, um jede Frage weiterzuleiten.
+Das SDK klassifiziert Fragen mit `routine.generate` und verwendet das gewählte Modell für Aufrufvorschläge oder Antworten. Entfernen Sie das alte Argument `tier` aus eigenen Adaptern.
 
-Registrieren Sie Änderungen neben Lesezugriffen in `tools`. Jede Agentenaktion benötigt eine Vorschau. Legen Sie eine Vertragsversion mit `version` am Agenten fest und übergeben Sie bei jedem Aufruf dauerhaften `storage`. Verlangen Sie eine ausdrückliche [menschliche Freigabe](../guides/approval.md).
+### Chat-Completions-Endpunkt beibehalten
 
-Ersetzen Sie `actions` und `contract_version` durch `tools` und `version`. Ersetzen Sie `operation` und `journal` pro Durchlauf durch einen gespeicherten Thread. Akzeptieren Sie `context`, `revision` (früher `expected_version`) und `action_id` nur als Schlüsselwortargumente. Verwenden Sie `action_id`, um doppelte Schreibzugriffe zu verhindern und den Beleg zu finden.
+Verwenden Sie URL, API-Schlüssel und Modell-ID weiter. Aktualisieren Sie vor Gesprächsbeginn die Verbindungseinstellungen.
 
-[Öffnen Sie den Thread erneut](approval.md#confirm-or-decline), um eine Änderung zu bestätigen oder wiederherzustellen. Wenden Sie eine Entscheidung aus 0.2 nie auf eine Aktion aus 0.3 an.
+Ersetzen Sie `agent-inside[chat]` durch `agent-inside` und `openai`. Ersetzen Sie `openai_compatible` durch `create_openai` aus `agent_inside.providers`. Setzen Sie `base_url` und `api_key` auf `AsyncOpenAI` und übergeben Sie dann `create_openai(client)(model_id)` als [Modell](agent.md#choose-a-model-for-the-task).
+
+### Freigabepflichtige Schreibvorgänge migrieren
+
+Registrieren Sie Änderungen neben Abfragen in `tools`. Jede Agentenaktion braucht eine Vorschau. Setzen Sie am Agenten die Vertragsversion `version` und übergeben Sie bei jedem Aufruf dauerhaften `storage`. Holen Sie eine ausdrückliche [Nutzerfreigabe](approval.md) ein.
+
+Ersetzen Sie `actions` und `contract_version` durch `tools` und `version`. Nutzen Sie einen gespeicherten Thread statt `operation` und `journal` pro Lauf. Akzeptieren Sie `context`, `revision` (früher `expected_version`) und `action_id` als reine Schlüsselwortargumente. Nutzen Sie `action_id` zum Verhindern doppelter Schreibvorgänge und zur Belegsuche.
+
+[Öffnen Sie den Thread erneut](approval.md#approve-or-reject), um die Änderung zu prüfen oder wiederherzustellen. Wenden Sie eine Entscheidung aus 0.2 nie auf eine Aktion aus 0.3 an.
 
 ### Weitere Änderungen
 
-| Bisher | In 0.3 |
+| Früheres Verhalten | Verhalten in 0.3 |
 | --- | --- |
-| Modellauswahl und separate Prüfdienste | Standardmäßig ein Modell. Prüfung mit `reviewer` überschreiben. Für separate Textprüfung `provider.decision_model(id)` verwenden. Siehe [Modelle](models.md#choose-a-separate-reviewer). |
-| HTTP-Handler für Chat und Fortsetzung | [Ein authentifizierter Endpunkt](../guides/http.md) für Fragen, Entscheidungen und Wiederherstellung. |
-| Separate Authentifizierung oder persönliche Tokenspeicher | Verifizierte Hostidentität oder vorhandenen OAuth-Aussteller verwenden. Keine Tokenverwaltung. |
-| Typisierte Antworten und Anhänge | Pro Runde [Dateien und Ausgabeschema](inputs.md#send-an-image) übergeben. Uploadgrenzen in der App festlegen. |
-| Lange Gespräche | [Threads](agent.md#thread) behalten einen begrenzten Ausschnitt des letzten Dialogs ohne automatische Zusammenfassung. |
-| Automatische Ergebnisaufteilung | Eine Seite aus dem Geschäftsdienst zurückgeben und ihren Cursor im Tool deklarieren. |
-| Tracing | `on_progress` und gemeldeten Tokenverbrauch verwenden. Kein integrierter Exporter. |
+| Getrennte HTTP-Handler für Chat und Fortsetzung | [Ein authentifizierter Endpunkt](../examples/http.md) verarbeitet Fragen, Entscheidungen und Wiederherstellung. |
+| Separate Authentifizierung oder Speicherung persönlicher Tokens | Verwenden Sie die vom Host geprüfte Identität oder den vorhandenen OAuth-Aussteller ohne eigene Tokenverwaltung. |
+| Typisierte Antworten und Anhänge | Übergeben Sie [Dateien und Ausgabeschema](agent.md#attach-images-and-pdfs) pro Runde und begrenzen Sie Uploads in der App. |
+| Lange Gespräche | [Threads](agent.md#run-the-agent) speichern einen begrenzten Ausschnitt des letzten Dialogs ohne automatische Zusammenfassung. |
+| Automatische Aufteilung der Ergebnisse in Seiten | Liefern Sie im Fachdienst jeweils eine Seite und deklarieren Sie einen Cursor am Tool. |
+| Tracing | Nutzen Sie die Fortschrittsereignisse von `agent.stream()` und die gemeldeten Tokenzahlen. Es wird kein Exporter mitgeliefert. |
 
-Für frühere Integrationen siehe [Quellcode von 0.2.0](https://github.com/rdlabo-dev/agent-inside/tree/v0.2.0).
+Siehe [Quellcode von 0.2.0](https://github.com/rdlabo-dev/agent-inside/tree/v0.2.0) für ältere Integrationen.

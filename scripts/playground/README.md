@@ -1,49 +1,27 @@
 # Agent Inside Playground
 
-The site verifies the published core and MCP SDK versions against the guide and Playground commit in
-`scripts/project-manifest.ts`. The weekly **Check Agent Inside updates** workflow
-only reads GitHub metadata. Review the comparison before changing the pin.
+The guide sources, SDK reference, Playground, TypeScript SDK and WebAssembly runtime all come from the commit pinned by `agentInsideRef` in `scripts/project-manifest.ts`. The npm version shown in the package catalog tracks the published release separately. The weekly **Check Agent Inside updates** workflow compares the pin with upstream main without executing upstream code.
 
 ## Updating the integration
 
-1. Compare the upstream SDK, Playground and guide changes. Review new or changed
-   npm scripts before running the build. Update the guide translations and UI
-   dictionaries together.
-2. Update the shared guide, reference and Playground commit in the manifest and pin the matching SDK binaries.
-   Check the translated commands and refresh their reviewed source revisions.
-3. Run `npm run build:docs` then `npm run playground:check`. The browser check
-   uses local Chrome by default. Set `PLAYGROUND_CHROME` to an alternative
-   Chromium executable if needed. The check blocks external requests.
+1. Review changes to the README, guides, runtime, SDKs, Playground and build scripts before updating the commit. Check the Rust target and wasm-bindgen version in the site README against the upstream Cargo lockfile.
+2. Stage the English sources with `npm run docs:stage-translations`. Review the five translations, including the index and source revisions. Keep the generated SDK reference in English.
+3. Run `npm run docs:validate-translations`, `npm run build:docs` and `npm run playground:check`. The browser check blocks external requests and uses local Chrome by default. Set `PLAYGROUND_CHROME` to use another Chromium executable.
 
 ## Behavior
 
-The standalone app accepts lang, from, sdk, demo and view. The host supplies
-the allowed guide paths and languages. Opening a guide chooses the following
-demo. Unknown topics use Restaurant.
+The standalone Playground uses English. The `lang` and `from` parameters identify the guide to return to. The host supplies an allowlist of locales and pages. Python pages set `sdk=py`.
 
 | Guide topic | Demo | View |
 | --- | --- | --- |
-| agent | Inventory | Chat |
-| mcp | Shared | MCP |
-| drafts, approval, recovery, agent-loop | Walkthrough | Chat |
-| Other topics and examples | Restaurant | Chat |
+| Agent | Inventory | Chat |
+| MCP and authorization | Shared | MCP |
+| Approval, recovery and agent loop | Walkthrough | Chat |
+| Explicit reapproval links | Restaurant with a price change | Chat |
+| Other topics | Restaurant | Chat |
 
-Keep dictionary keys and the provider placeholder intact. Suggestions use
-translated button labels and the original SDK input. Model replies, raw tool
-schemas and code retain their source language.
-
-The desktop landing page loads a sandboxed lookup only after activation.
-The build records the three Restaurant replies using the upstream Mock model.
-The frame contains the recorded answers and localized labels. It has no key
-input and its content security policy forbids network connections. Mobile
-visitors use the standalone app.
+The desktop landing page loads a sandboxed lookup only after activation. The build records the Restaurant replies with the upstream mock model. The frame has no API key input and its content security policy forbids network connections. Only the surrounding guide controls use the labels in `locales/`. Mobile visitors use the standalone app.
 
 ## SDK references
 
-The 0.3 release removed the old TypeDoc and Python indexes. Existing URLs under
-`/projects/agent-inside/reference/` serve a noindex 0.2 archive with links to the
-current guides and migration instructions. The build checks archived fragments
-and stages the published runtime for Python as well as TypeScript.
-
-The current development API is generated upstream and served under
-`/projects/agent-inside/reference/current/`. It follows the reviewed guide commit.
+The current reference lives under `/projects/agent-inside/reference/current/`. Older URLs under `/projects/agent-inside/reference/` serve a noindex 0.2 archive with links to current guides and migration instructions. The build checks fragment links in both editions.

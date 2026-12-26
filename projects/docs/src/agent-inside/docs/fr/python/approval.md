@@ -1,42 +1,112 @@
 ---
-title: "Python Aperçu et approbation"
-sourceRevision: 10596c57388832de13da9a68587839f12a11d7195b30064df6e743594c96e103
+title: "Approbation (Python)"
+sourceRevision: cd4a585a993f2c2a88a1811a8cf29ed7ec5ba2dcdac97eb565523750655b1d13
 ---
 
-Utilisez un fil pour que le SDK attende l’approbation et revérifie l’offre. Un formulaire peut appeler la même action que celle enregistrée pour le chat et MCP.
+Si l’utilisateur demande « Combien cela coûterait-il pour quatre ? », l’agent ne doit pas passer la réservation à quatre personnes.
 
-Par défaut, les actions demandent une approbation. Passez à la fonction ou à l’agent un `storage` limité au périmètre autorisé. Réservez `preview=False` au code de confiance de l’hôte lorsque l’application autorise l’exécution immédiate.
+Et s’il dit explicitement « Modifiez ma réservation pour quatre personnes » ?
 
-[Exécutez l’exemple complet de réservation](../../examples/python/booking.py) avec `python booking.py` après la [configuration du démarrage rapide](README.md). Saisissez `Approve` ou `Reject` pour voir le nombre d’écritures. Cet exemple garde en mémoire la réservation d’un client pour une seule session séquentielle.
+Si le total double en passant de 100 à 200 $, il voudra peut-être connaître le nouveau prix avant de décider.
 
-## Définir une action
+Agent Inside peut suspendre l’exécution avant l’appel d’un outil et demander l’approbation de l’utilisateur.
 
-Renvoyez ces champs dans l’aperçu. L’offre sérialisée ne doit pas dépasser 16 Kio.
+> Modifier la réservation B42 pour ce soir ?
+> - Convives 2 → 4
+> - Total 100 $ → 200 $
+>
+> Approuver ou refuser
 
-| Propriété | Type | Obligatoire | Valeur par défaut | Description |
-| --- | --- | --- | --- | --- |
-| `revision` | string | Oui | — | Version privée non vide couvrant toutes les conditions essentielles. Revérifier à la validation. |
-| `summary` | string | Oui | — | Description non vide de la modification proposée. |
-| `changes` | Objet | Oui | — | Champs publics non vides montrant les effets. |
-| `warnings` | Liste de chaînes | Non | Aucune | Afficher chaque avertissement avant de demander une décision. |
+Lorsque l’utilisateur approuve la proposition, Agent Inside revérifie le prix. S’il est passé de 200 à 220 $, le SDK renvoie une nouvelle proposition à approuver. La réservation reste pour deux jusqu’à acceptation du nouveau total.
 
-Dans `booking.py`, appliquez le décorateur `@tool` du SDK à votre fonction. Cette réservation accepte une à quatre personnes. Ici, `context` est votre service de réservation authentifié. `context.quote(4)` calcule la modification sans l’enregistrer. Gardez `revision` privé et montrez au client le résumé et les changements.
+Ce guide explique comment demander l’approbation d’un changement du nombre de convives et reprendre l’opération aux conditions approuvées.
 
-```json
+[Tester une modification de prix et une seconde approbation sans clé d’API](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py)
+
+## Demander une approbation avant d’exécuter un outil
+
+Ajoutez un rappel `preview` à l’outil pour demander une approbation avant de modifier la réservation.
+
+L’outil sépare la préparation de la proposition de l’application de la modification approuvée.
+
+| Étape | Rôle | Passer une réservation de deux à quatre personnes |
+| --- | --- | --- |
+| `preview` | Préparer une proposition pour l’utilisateur | Montrer la hausse du total de 100 à 200 $ en gardant la réservation pour deux |
+| corps de la fonction | Appliquer la modification approuvée | Vérifier que les conditions approuvées restent valables puis passer la réservation à quatre |
+
+### Prévisualiser la modification
+
+La réservation B42 est pour deux personnes à 50 $ chacune. L’application identifie la réservation et vérifie les droits de l’utilisateur. Transmettez les deux dans les champs `booking` et `permission` de `Context`.
+
+```python id=approval-booking
+from dataclasses import dataclass
+from typing import Literal
+
+@dataclass
+class Booking:
+    id: str
+    guests: int
+    total: int
+    price: int
+
+@dataclass
+class Context:
+    booking: Booking
+    permission: Literal["none", "readonly", "readwrite"]
+
+booking = Booking(id="B42", guests=2, total=100, price=50)
+```
+
+Définissez d’abord `quote()` pour calculer le nouveau total. La fonction renvoie un dictionnaire à trois clés.
+
+| Clé | Rôle |
+| --- | --- |
+| `summary` | Brève description de la proposition pour la boîte de confirmation |
+| `changes` | Nombre de convives et prix avant et après la modification proposée |
+| `revision` | Chaîne associant l’identifiant de réservation aux anciens et nouveaux effectifs et totaux. L’identifiant distingue les réservations de même effectif et même prix |
+
+```python id=approval-quote
+def quote(booking: Booking, guests: int):
+    total = guests * booking.price
+    return {
+        "revision": f"{booking.id}:{booking.guests}:{booking.total}:{guests}:{total}",
+        "summary": f"Change booking {booking.id} for tonight?",
+        "changes": {
+            "guests": {"before": booking.guests, "after": guests},
+            "total": {"before": booking.total, "after": total},
+        },
+    }
+```
+
+Vérifiez le devis pour quatre personnes.
+
+```python id=approval-inspect-quote
+import json
+
+print(json.dumps(quote(booking, 4), ensure_ascii=False, indent=2))
+```
+
+```json id=approval-quote-result
 {
-  "revision": "1",
-  "summary": "Change tonight's booking?",
+  "revision": "B42:2:100:4:200",
+  "summary": "Change booking B42 for tonight?",
   "changes": {
     "guests": { "before": 2, "after": 4 },
-    "totalJPY": { "before": 10000, "after": 20000 }
+    "total": { "before": 100, "after": 200 }
   }
 }
 ```
 
-```python
-from typing import Annotated, Literal, TypedDict
+La boîte de dialogue initiale tire sa question de la clé `summary` et ses effectifs et totaux de `changes`.
+
+### Appliquer la modification approuvée
+
+Définissez `update_booking` pour modifier le nombre de convives. Si vous fournissez un rappel `preview`, définissez aussi un `id` stable pour identifier l’outil.
+
+```python id=approval-update-booking
+from typing import Annotated, TypedDict
 from pydantic import Field
-from agent_inside import tool
+from agent_inside import VersionConflictError, memory_storage, tool
 
 type Guests = Annotated[int, Field(ge=1, le=4)]
 
@@ -44,196 +114,403 @@ class Receipt(TypedDict):
     status: Literal["completed"]
     text: str
 
-def preview(guests: Guests, *, context):
-    return context.quote(guests)
+def preview(guests: Guests, *, context: Context):
+    return quote(context.booking, guests)
 
-@tool(id="booking.update", enabled=lambda booking: booking.can_change, preview=preview)
-def update_booking(guests: Guests, *, context, revision, action_id) -> Receipt:
-    """Change the number of guests on my booking"""
-    return context.change(guests, revision, action_id)
+@tool(id="booking.update", enabled=lambda context: context.permission == "readwrite", preview=preview)
+def update_booking(guests: Guests, *, context: Context, revision: str, action_id: str) -> Receipt:
+    """Change the guest count on a booking."""
+    if not action_id or context.permission != "readwrite":
+        raise PermissionError("Approval and write access required")
+    booking = context.booking
+    current = quote(booking, guests)
+    if revision != current["revision"]:
+        raise VersionConflictError()
+    booking.guests = guests
+    booking.total = current["changes"]["total"]["after"]
+    return {"status": "completed", "text": f"Guest count updated to {guests}. The total is ${booking.total}."}
 ```
 
-Dans cet exemple, vous définissez `update_booking`. Le SDK ajoute `update_booking.restore()` pour lire une offre ou un reçu enregistré. L’identifiant d’outil `booking.update` reste fixe. Conservez les noms enregistrés à la réouverture des fils. Chaque offre du fil reçoit son propre `action_id` et porte la `revision` approuvée.
+À l’approbation, le SDK rappelle `preview` et compare `revision` à la valeur initiale. Le prix pouvant changer juste après ce contrôle, le corps de la fonction rappelle `quote()` juste avant l’enregistrement.
 
-Si `revision` ou `action_id` n’a pas de valeur par défaut, `preview=False` lève `TypeError` avant l’exécution.
-Pour les actions d’agent et MCP, déclarez `context`, `revision` et `action_id` comme paramètres exclusivement nommés. Associez tout champ métier nommé `action_id` à un argument distinct de l’outil.
+| Moment du contrôle | En cas de changement des conditions |
+| --- | --- |
+| Dans `preview` à l’approbation | Le SDK renvoie une nouvelle proposition à l’état `pending`. Redemandez l’approbation |
+| Dans le corps de la fonction juste avant l’enregistrement | L’application arrête la mise à jour et signale `VersionConflictError`. Le SDK renvoie `not_executed` à l’appelant |
 
-À la validation, `context.change` doit vérifier l’accès, le nombre de convives et la révision approuvée et enregistrer au plus une fois par identifiant d’action, le tout de façon atomique.
+Ne signalez `VersionConflictError` que si vous avez la certitude qu’aucune écriture n’a eu lieu. Un appel immédiat avec `preview=False` transmet l’exception à l’application. Si l’écriture a pu aboutir, vérifiez l’opération initiale avant de réessayer.
 
-## Stockage des fils
+## Tester un changement de prix
 
-| Appel | Valeur de retour | Responsabilité |
+Utilisez des assertions pour vérifier que la réservation reste intacte jusqu’à l’approbation du nouveau prix. Exécutez les exemples avec `await` dans une fonction asynchrone.
+
+### Vérifier le droit d’écriture
+
+Appelez `update_booking` directement avec un compte en lecture seule.
+
+```python id=approval-test-permissions
+storage = memory_storage()
+reader: Context = Context(booking, "readonly")
+try:
+    await update_booking(4, context=reader, storage=storage)
+except PermissionError:
+    pass
+else:
+    raise AssertionError("A read-only user was able to request a change")
+assert (booking.guests, booking.total) == (2, 100)
+```
+
+Avec le droit `readonly`, l’appel lève `PermissionError: Access denied`. Il ne crée aucune proposition et laisse la réservation intacte.
+
+### Redemander l’approbation si le prix change
+
+Appelez maintenant `update_booking` pour quatre avec un compte ayant le droit d’écriture. L’état `pending` signifie que l’outil attend la décision. La réservation est toujours pour deux.
+
+```python id=approval-propose
+context: Context = Context(booking, "readwrite")
+initial = await update_booking(4, context=context, storage=storage)
+assert initial.status == "pending"
+assert (booking.guests, booking.total) == (2, 100)
+print(initial.changes)  # Total $100 → $200
+```
+
+Supposons que le prix par personne passe de 50 à 55 $ pendant l’examen de la proposition à 200 $. Simulez un clic sur Approuver en passant l’`action_id` de la proposition affichée.
+
+```python id=approval-reprice
+booking.price = 55
+revised = await update_booking(
+    action_id=initial.action_id, action="approve", context=context, storage=storage,
+)
+assert revised.status == "pending"
+assert revised.action_id != initial.action_id
+assert (booking.guests, booking.total) == (2, 100)
+print(revised.changes)  # Total $100 → $220
+```
+
+L’état est de nouveau `pending`. La nouvelle proposition a un autre identifiant et la réservation initiale reste intacte.
+
+### Approuver ou refuser
+
+Affichez le nouveau prix. Si l’utilisateur l’approuve, passez cette fois `revised.action_id`.
+
+```python id=approval-approve
+result = await update_booking(
+    action_id=revised.action_id, action="approve", context=context, storage=storage,
+)
+assert result.status == "executed"
+assert (booking.guests, booking.total) == (4, 220)
+```
+
+Pour tester le refus, remplacez la dernière approbation par le code suivant et relancez l’exemple depuis le début.
+
+```python id=approval-reject
+result = await update_booking(
+    action_id=revised.action_id, action="reject", context=context, storage=storage,
+)
+assert result.status == "rejected"
+assert (booking.guests, booking.total) == (2, 100)
+```
+
+Comparez à chaque étape le total proposé au total réel de la réservation. Les deux dernières lignes montrent les deux issues possibles pour la proposition à 220 $.
+
+| Action de l’utilisateur | État | Convives réservés | Total de la réservation | Total proposé |
+| --- | --- | ---: | ---: | ---: |
+| Avant toute modification | — | 2 | $100 | — |
+| Demander à passer à quatre personnes | `pending` | 2 | $100 | $200 |
+| Approuver la proposition à 200 $ après la hausse | `pending` | 2 | $100 | $220 |
+| Approuver la proposition à 220 $ | `executed` | 4 | $220 | — |
+| Refuser la proposition à 220 $ | `rejected` | 2 | $100 | — |
+
+## Demander une approbation dans votre application
+
+Réutilisez le même outil `update_booking` appelé directement dans un [formulaire existant](#request-approval-in-a-form), un [chat IA](#request-approval-in-chat) ou un [serveur MCP](#request-approval-over-mcp).
+
+L’outil calcule déjà le nouveau prix et vérifie les conditions approuvées. Chaque interface doit afficher la proposition et transmettre la décision à l’outil.
+
+Testez chaque exemple séparément à partir de la [définition de `update_booking`](#ask-for-approval-before-running-a-tool). Après le test de changement de prix, rétablissez la réservation pour deux personnes à 50 $ chacune, soit 100 $ au total.
+
+### Créer une boîte de confirmation
+
+Si l’état est `pending`, identifiez la réservation à l’écran et utilisez `summary` et `changes` pour afficher la boîte de dialogue de l’introduction. Affichez les `warnings` éventuels et convertissez `expires_at` en date et heure pour indiquer l’échéance.
+
+La boîte de dialogue et l’outil utilisent des valeurs distinctes pour identifier la proposition et vérifier ses conditions.
+
+| Champ | Où la définir ou la trouver | Ce qu’elle identifie |
 | --- | --- | --- |
-| `storage(thread_id)` | Gestionnaire de contexte asynchrone | Fournir une ligne sous verrou exclusif du fil partagé entre workers. |
-| `await row.load()` | Dictionnaire ou `None` | Lire l’instantané décodé ou signaler un nouveau fil. |
-| `await row.save(snapshot)` | `None` | Valider l’instantané avant le retour. |
+| `id` | Définition de l’outil avec `@tool` | L’outil, ici `booking.update` |
+| `tool_id` | Résultat en attente | L’outil à l’origine de la proposition |
+| `thread_id` | Résultat | La suite d’opérations de la demande initiale à la fin du traitement |
+| `action_id` | Résultat en attente | La proposition précise affichée à l’utilisateur |
+| `revision` | Renvoyée par `preview` et passée au corps de la fonction | La réservation et les conditions à approuver |
 
-Utilisez un stockage persistant pour l’approbation. Ici, `db` est l’adaptateur de base de données de l’application, déjà limité au propriétaire authentifié et à la réservation. Ces méthodes enregistrent les instantanés en texte JSON.
+Une proposition de remplacement reçoit un nouvel `action_id` même dans le même fil. Le résultat en attente transmis à l’interface omet `revision`.
 
-```python
-import json
-from contextlib import asynccontextmanager
-from database import db
+Vérifiez l’accès de l’utilisateur authentifié à la réservation à chaque lecture et écriture. Avant d’ouvrir la boîte de dialogue, conservez dans sa session les identifiants du fil et de la proposition affichée. Fermer sans décider laisse la proposition en attente.
 
-@asynccontextmanager
-async def storage(thread_id):
-    class Row:
-        async def load(self):
-            data = await db.read_snapshot(thread_id)
-            return None if data is None else json.loads(data)
+Si le processus couvre plusieurs requêtes, utilisez un [stockage persistant](storage.md#choose-a-storage-format). Recréez `context` à chaque requête à partir des droits actuels de l’utilisateur authentifié et de la réservation visée.
 
-        async def save(self, snapshot):
-            await db.commit_snapshot(thread_id, json.dumps(snapshot))
+### Demander une approbation dans un formulaire
 
-    async with db.thread_lock(thread_id):
-        yield Row()
+Quand l’utilisateur choisit Vérifier les modifications, lisez le nombre de convives du formulaire dans `guests` et passez-le à `update_booking`. Construisez les arguments d’approbation ou de refus sur le serveur. Ne transmettez jamais directement à `update_booking` une sortie de modèle ou un corps de requête brut.
+
+```python id=approval-form-offer
+storage = memory_storage()
+context: Context = Context(booking, "readwrite")
+guests = 4
+
+offer = await update_booking(guests, context=context, storage=storage)
+if not offer.thread_id:
+    raise ValueError("Missing thread ID")
 ```
 
-Validez la réservation d’écriture avant d’exécuter l’action. Une transaction couvrant toute la durée du verrou retarderait cette validation.
+À l’envoi, récupérez la proposition `offer` enregistrée dans la session. Placez l’identifiant affiché dans `submitted_action_id` et la décision de l’utilisateur dans le booléen `approved`. Si l’outil renvoie une autre proposition en attente, remplacez la proposition et son identifiant dans la session avant d’actualiser la boîte de dialogue.
 
-Définissez `version` pour identifier le contrat enregistré. Modifiez cette valeur lorsque les opérations enregistrées changent de sens.
-
-## Appeler une action comme fonction
-
-Passez les valeurs JSON brutes avec les noms de paramètres Python. Pour un modèle Pydantic imbriqué, passez le dictionnaire d’origine afin que chaque aperçu valide une fois la même entrée. Utilisez des alias de validation uniques de type chaîne. L’enveloppe réserve `action`, `action_id`, `storage`, `version`, `preview` et `approval_timeout_ms` aux options de l’hôte. Elle refuse aussi les anciens paramètres `approve`, `reject`, `hash` et `expected_version`. Si le nom transmis correspond, utilisez un alias de champ. Renvoyez la décision à la même fonction avec un contexte authentifié à jour et un stockage limité au même client.
-
-```python
-from booking import update_booking
-
-result = await update_booking(4, context=context, storage=storage)
-```
-
-Votre application prend le relais. Le module local `booking_ui` affiche l’offre et attend le client. Renvoyez `True` pour **Approuver**, `False` pour **Refuser** ou `None` si le client ferme la boîte de dialogue. Conservez les [identifiants du fil et de l’action](../guides/recovery.md) dans la session autorisée. Cet exemple reste dans une seule session. Entre requêtes, recréez `context` et `storage` pour chaque décision.
-
-```python
-from booking_ui import confirm_booking_change
-
-while result.status == "pending":
-    approved = await confirm_booking_change(result)
-    if not isinstance(approved, bool):
-        break
-    result = await update_booking(
-        action_id=result.action_id, action="approve" if approved else "reject",
+```python id=approval-form-decision
+if offer.status == "pending":
+    if submitted_action_id != offer.action_id or not isinstance(approved, bool):
+        raise ValueError("Review the current proposal")
+    decision = await update_booking(
+        action_id=offer.action_id, action="approve" if approved else "reject",
         context=context, storage=storage,
+    )
+    if decision.status == "pending":
+        offer = decision
+    print(decision.status)
+```
+
+### Demander une approbation dans le chat
+
+Enregistrez `update_booking` auprès de l’agent de chat. Si un outil fournit un rappel `preview`, `Agent` exige une `version`.
+
+Ici, `booking-v1` identifie le contrat de l’outil. À l’approbation, le SDK vérifie que ce contrat correspond à celui de la création. La version du fil augmente à chaque enregistrement, tandis que `revision` reflète les conditions du devis.
+
+```python id=approval-chat-agent
+from openai import AsyncOpenAI
+from agent_inside import Agent
+from agent_inside.providers import create_openai
+
+storage = memory_storage()
+context: Context = Context(booking, "readwrite")
+client = AsyncOpenAI()
+model = create_openai(client)("gpt-4.1")
+agent = Agent(model, tools=[update_booking], version="booking-v1")
+chat_result = await agent.run("Change my booking to four guests.", context=context, storage=storage)
+```
+
+Ne montrez la proposition qu’à la personne habilitée à décider. Pour répondre à « Combien cela coûterait-il pour quatre ? », enregistrez un outil distinct en lecture seule qui reprend la logique tarifaire de `update_booking`.
+
+Tant que l’état est `pending`, `decide()` appelle une fonction de l’application, `confirm_booking_change()`, pour ouvrir la boîte de dialogue. Faites-lui renvoyer `True` pour approuver, `False` pour refuser ou `None` si l’utilisateur ferme sans décider.
+
+```python id=approval-chat-decide
+async def decide(result, confirm_booking_change):
+    while result.status == "pending":
+        approved = await confirm_booking_change(result)
+        if not isinstance(approved, bool):
+            break
+        result = await agent.run(
+            action_id=result.action_id, action="approve" if approved else "reject",
+            context=context, storage=storage,
+        )
+    return result
+```
+
+Passez le résultat de `agent.run()` et votre rappel `confirm_booking_change()` à `decide()`.
+
+```python id=approval-chat-result
+try:
+    chat_decision = await decide(chat_result, confirm_booking_change)
+    if chat_decision.status == "executed":
+        print(chat_decision.output)
+finally:
+    await client.close()
+```
+
+Si l’outil renvoie encore `pending`, l’itération suivante affiche la nouvelle proposition. Fermer la boîte de dialogue quitte la boucle sans envoyer de décision.
+
+Cet exemple attend la décision dans le même processus. Si elle arrive dans une requête distincte, passez à `agent.run()` un nouveau `context` avec les droits actuels de l’utilisateur.
+
+### Demander une approbation via MCP
+
+Un serveur MCP ne demande qu’une décision par appel d’outil. En cas de changement de prix, chaque interface traite la nouvelle proposition différemment.
+
+| Interface | Si le prix change |
+| --- | --- |
+| Formulaire | Actualiser la boîte de dialogue avec la nouvelle proposition de `update_booking` |
+| Chat | `decide()` rouvre la boîte de dialogue avec la nouvelle proposition de `agent.run()` |
+| MCP | Le client reçoit une erreur d’outil. L’hôte retrouve la nouvelle proposition dans le fil initial et l’affiche |
+
+Pour enregistrer `update_booking` sur un serveur MCP, fournissez deux fonctions de l’application.
+
+- `storage_for` renvoie un stockage limité à l’utilisateur authentifié et à la réservation visée.
+- `approve` affiche la proposition à cet utilisateur et renvoie `True` pour l’approbation ou `False` pour le refus. S’il ferme la boîte de dialogue, levez une exception pour interrompre la décision. Le client MCP reçoit une erreur d’outil et la proposition reste en attente.
+
+```python id=approval-mcp-server
+from agent_inside.mcp import create_mcp_server
+
+version = "booking-v1"
+
+def create_booking_server(storage_for, approve, authenticated_guest):
+    return create_mcp_server(
+        "restaurant", version=version, tools=[update_booking],
+        storage=storage_for, approve=approve,
+        context=authenticated_guest, allowed_hosts=["booking.example.com"],
     )
 ```
 
-Si le prix change, présentez les nouvelles conditions et demandez une nouvelle décision. La fonction utilise par défaut son identifiant d’outil comme version du contrat. Si vous définissez `version`, passez la même valeur pour la vérification, la décision et `update_booking.restore`.
+Passez les deux fonctions à `create_booking_server()` avec `authenticated_guest`, une fonction qui renvoie un `Context` par requête authentifiée. Le rappel `approve` reçoit `offer` et `context` comme arguments nommés.
 
-## Demander une approbation depuis un formulaire
+L’hôte doit recueillir la décision dans une interface réservée à l’utilisateur autorisé. Les arguments d’outil ou les déclarations du client MCP seuls ne prouvent pas l’approbation. Avant d’ouvrir la boîte de dialogue, enregistrez pour l’utilisateur et la réservation l’identifiant de l’outil, la version du serveur et les identifiants du fil et de la proposition.
 
-Utilisez l’[action de réservation](#define-an-action) avec le nombre de convives de votre formulaire (`guests`). Lors de la **vérification**, ne passez que les champs métier modifiés. Construisez les options de décision dans l’hôte authentifié après un choix explicite. Ne transmettez jamais comme options le corps d’une requête ou la sortie d’un modèle. L’identifiant d’action désigne une offre sans conférer de droit.
+#### Redemander l’approbation si les conditions changent
 
-```python
-offer = await update_booking(guests, context=context, storage=storage)
-if not offer.thread_id:
-    raise ValueError("Missing thread")
+Si une modification de prix déclenche une erreur d’outil, la nouvelle proposition figure déjà dans le fil initial. L’hôte doit appeler `update_booking.restore()` pour la récupérer. Ne renvoyez pas `tools/call`.
+
+Passez à la fonction ci-dessous l’identifiant du fil enregistré, un nouveau `context` après vérification de l’utilisateur et de la réservation, le sélecteur de stockage `storage_for` et un rappel `confirm_offer`. Faites afficher par `confirm_offer` la dernière proposition et renvoyer `True` pour approuver, `False` pour refuser ou `None` à la fermeture de la boîte de dialogue. Utilisez la `version` du serveur initial pour la restauration et la décision.
+
+```python id=approval-mcp-review
+async def review_booking(thread_id: str, context: Context, storage_for, confirm_offer):
+    access = {"context": context, "storage": storage_for(context), "version": version}
+    result = await update_booking.restore(thread_id, **access)
+    while result.status == "pending":
+        approved = await confirm_offer(result)
+        if not isinstance(approved, bool):
+            break
+        result = await update_booking(
+            action_id=result.action_id, action="approve" if approved else "reject", **access,
+        )
+    return result
 ```
 
-Conservez l’identifiant du fil et l’identifiant d’action affiché dans la session autorisée. Utilisez la [fonction ci-dessus](#call-an-action-as-a-function) pour les décisions. Le gestionnaire de chat intégré accepte les requêtes de chat. Un formulaire peut utiliser sa propre route sans modèle.
+Demandez à `confirm_offer` d’enregistrer le nouvel identifiant de proposition avant affichage. Si l’utilisateur ferme la boîte de dialogue, quittez sans envoyer de décision. Si une décision donne encore `pending`, demandez à l’utilisateur de revoir les dernières conditions. Si le résultat reste incertain, [vérifiez l’opération initiale](#recover-when-no-response-arrives-after-approval).
 
-### Définir le délai d’approbation
+## Gérer les propositions en attente
 
-Les offres expirent par défaut après **15 minutes**. Pour un délai de cinq minutes, passez `approval_timeout_ms=5 * 60 * 1000`
-avec `context` dans `update_booking`, `agent.run` ou les options `handle` de l’hôte. Utilisez un nombre entier positif de millisecondes.
-Fixez le délai lors de la proposition. La décision ne peut pas le modifier.
-Le délai commence à l’émission de l’offre. La restauration conserve l’échéance. Si les conditions changent, la nouvelle offre bénéficie
-du même délai et requiert une nouvelle décision. L’exécution suivante reprend le délai par défaut sauf nouvelle configuration.
+Revenez à l’[exemple de formulaire](#request-approval-in-a-form) juste après l’affichage de la proposition pour quatre.
 
-### Modifier une offre
+### Permettre aux utilisateurs de modifier une proposition
 
-Lorsque le client modifie le nombre de convives, lisez `edited_guests` dans le formulaire. Refusez l’identifiant d’action affiché avant de proposer le nouveau nombre. Un message dans le chat laisse l’offre en attente. Utilisez un contexte à jour à chaque opération. Le SDK capture les arguments modifiés au début du traitement. Attendez la fin de la coroutine ou planifiez-la avant toute autre modification.
+Supposons que l’utilisateur choisisse trois personnes. Lisez le nouveau nombre dans `edited_guests`, refusez la proposition pour quatre puis créez une proposition pour trois.
 
-```python
+```python id=approval-edit
 if offer.status == "pending":
-    discarded = await update_booking(action_id=offer.action_id, action="reject", context=context, storage=storage)
+    discarded = await update_booking(
+        action_id=offer.action_id, action="reject", context=context, storage=storage,
+    )
     if discarded.status != "rejected":
         raise RuntimeError("Restore the original thread")
     offer = await update_booking(edited_guests, context=context, storage=storage)
     if not offer.thread_id:
-        raise ValueError("Missing thread")
+        raise ValueError("Missing thread ID")
 ```
 
-Si le refus échoue ou reste incertain, arrêtez-vous et restaurez le fil initial. Après une nouvelle proposition, remplacez l’identifiant de fil enregistré dans la session autorisée et affichez la nouvelle offre. [Envoyez la nouvelle décision à la même fonction](#call-an-action-as-a-function).
+Dès que la nouvelle proposition est prête, remplacez les identifiants du fil et de la proposition dans la session puis affichez le total pour trois. Si le refus initial reste incertain, vérifiez le fil initial avant d’envoyer une autre requête.
 
-<a id="from-a-question-to-a-confirmed-change"></a>
+### Restaurer une proposition en attente
 
-## Demander une approbation dans le chat
+Si l’utilisateur recharge la page avant de décider, passez l’identifiant du fil de la session à `update_booking.restore()`. Vérifiez qu’il peut toujours modifier la réservation et utilisez le stockage associé.
 
-Pour « Combien pour quatre ? », enregistrez une [consultation de prix](../../test/booking.py) en plus de l’action. Le modèle peut demander le prix sans créer d’offre. Seule la personne qui décide voit l’aperçu d’approbation.
-
-Dans la fonction asynchrone, utilisez le client de modèle ouvert et le contexte de réservation autorisé.
-
-```python
-from agent_inside import Agent
-from booking import update_booking
-
-agent = Agent(model, tools=[update_booking], version="booking-v1")
-initial = await agent.run("Change my booking to four.", context=context, storage=storage)
+```python id=approval-restore
+pending_offer = await update_booking.restore(thread_id, context=context, storage=storage)
+if pending_offer.status == "pending":
+    print(pending_offer.summary, pending_offer.changes)
 ```
 
-## Demander une approbation via MCP
+Si l’état est `pending`, rouvrez la boîte de dialogue avec l’identifiant de la proposition restaurée.
 
-[Recueillez la décision dans l’hôte authentifié](mcp.md#approve-a-change-in-the-host). Réutilisez les outils, le stockage et la version du contrat. Enregistrez les identifiants du fil et de l’action avant d’interroger le client pour que l’application puisse récupérer une offre modifiée ou une réponse perdue.
+### Définir le délai d’approbation
 
-## Confirmer ou refuser
+Pour limiter la validité du devis à cinq minutes, définissez `approval_timeout_ms` à la [création de la proposition](#request-approval-in-a-form).
 
-Poursuivez l’[exemple de chat](#request-approval-from-chat) avec son premier résultat, `initial`. Votre interface fournit `confirm_booking_change`. Elle conserve l’identifiant du fil et l’`action_id` affiché pour la [récupération](../guides/recovery.md), affiche la cible, les modifications, les avertissements et l’échéance puis attend un oui ou un non explicite. Renvoyez `True` pour approuver ou `False` pour refuser. Toute autre valeur, y compris `None` si le client ferme la boîte de dialogue, laisse l’offre en attente.
-
-Cet exemple s’exécute dans une seule session authentifiée. Entre requêtes, recréez le contexte du client et le stockage délimité pour chaque décision.
-
-```python
-from booking_ui import confirm_booking_change
-
-result = initial
-while result.status == "pending":
-    approved = await confirm_booking_change(result)
-    if not isinstance(approved, bool):
-        break
-    result = await agent.run(
-        action_id=result.action_id, action="approve" if approved else "reject",
-        context=context, storage=storage,
-    )
+```diff id=approval-timeout
+- offer = await update_booking(guests, context=context, storage=storage)
++ offer = await update_booking(guests, context=context, storage=storage, approval_timeout_ms=5 * 60 * 1000)
 ```
 
-Si le prix change, l’aperçu suivant reçoit un nouvel identifiant d’action. Ne réutilisez jamais la décision précédente. Seul `result.status == "executed"` confirme l’enregistrement d’une modification.
+Le délai d’approbation par défaut est de 15 minutes.
 
-## Récupérer une écriture au résultat incertain
+## Enregistrer les modifications dans un service de réservation
 
-Après une déconnexion, revérifiez le client et la réservation et utilisez un contexte à jour. Utilisez `update_booking.restore` pour un formulaire ou `agent.restore` pour le chat. Restaurez le fil enregistré avant d’envisager une nouvelle tentative.
+Jusqu’ici, l’outil modifiait directement le nombre de convives et le total dans `booking`. Dans un service réel, un autre client peut réserver la dernière table ou un employé modifier le prix pendant l’examen de la proposition.
 
-```python
-pending = await agent.restore(saved_thread_id, context=context, storage=storage)
+### Vérifier les droits et les conditions
+
+Même après approbation de 220 $ pour quatre, il peut ne rester que deux places au moment de l’enregistrement. Revérifiez les disponibilités et le prix de `preview` juste avant la mise à jour de la base.
+
+Incluez dans la `revision` renvoyée par `quote()` toute condition pouvant influencer l’approbation. Outre l’identifiant de réservation, les effectifs et prix, cela peut inclure les disponibilités et les frais. Dans le corps de la fonction, verrouillez les lignes de réservation, de disponibilité et de prix et vérifiez les droits d’écriture et les conditions actuelles dans la même transaction.
+
+Si vous ne pouvez plus accueillir quatre personnes, laissez la réservation intacte et signalez `VersionConflictError`. L’application reçoit `not_executed` et prévient l’utilisateur que la réservation reste inchangée.
+
+Pour une demande conditionnelle comme « Annulez seulement si je suis intégralement remboursé », vérifiez la condition à la préparation de la proposition puis juste avant l’enregistrement.
+
+### Éviter les écritures en double
+
+Même si l’utilisateur clique deux fois sur Approuver, une proposition ne doit modifier la réservation qu’une fois au plus. Le SDK [vérifie la version du fil](storage.md#prevent-conflicting-updates) pour qu’une seule requête puisse exécuter le corps de la fonction.
+
+Le service de réservation doit lui aussi limiter chaque proposition à une mise à jour. Dans PostgreSQL, ajoutez par exemple une contrainte d’unicité sur la paire de colonnes `scope_id` (périmètre d’autorisation) et `action_id` (identifiant de proposition). Insérez la paire au début de la transaction de mise à jour.
+
+```sql
+INSERT INTO booking_changes (scope_id, action_id, booking_id)
+VALUES ($1, $2, $3)
+ON CONFLICT (scope_id, action_id) DO NOTHING
+RETURNING action_id;
 ```
 
-Si un aperçu reste en attente, reprenez la même boucle de décision avec le résultat restauré. Pour `outcome_unknown`, [vérifiez le reçu d’origine](../guides/recovery.md#verify-the-receipt) avant de proposer une autre modification.
+La première insertion renvoie l’identifiant de proposition. Vous pouvez alors poursuivre la mise à jour. Si la paire existe déjà, aucune ligne n’est renvoyée. Vérifiez le résultat initial et terminez sans modifier à nouveau la réservation.
 
-## Séparer la notification d’opération du chat
+### Enregistrer un reçu
 
-Si `result.status` vaut `executed`, affichez une confirmation dans l’interface et rechargez la réservation depuis votre service. Si l’actualisation échoue, répétez uniquement la lecture.
+Le service de réservation consigne la proposition à l’origine de la modification, la réservation concernée et les changements effectués. Cet enregistrement du résultat constitue un reçu.
 
-## Préparer une modification dans un formulaire existant
+Dans le dictionnaire renvoyé par la fonction, affectez le message de confirmation à `text` et donnez à `status` la valeur `completed`. Incluez les deux clés dans le schéma de sortie. La confirmation reste dans la conversation, donc excluez-en les données privées.
 
-Ici, `form` désigne le formulaire de réservation de l’application. L’utilisateur peut modifier une valeur suggérée avant de demander un aperçu. Un modèle sans outils remplit le formulaire. Le formulaire appelle directement la fonction avec les valeurs modifiées.
+Dans cet exemple, consignez dans la ligne insérée le passage de deux à quatre personnes et le total final de 220 $. Validez ensemble la modification et le reçu. En cas d’échec, la transaction peut annuler les deux écritures, identifiant de proposition compris.
 
-Ne réutilisez le schéma d’entrée que si la validation conserve les valeurs modifiables. Sinon, utilisez un schéma de formulaire sans transformation et appliquez la transformation une seule fois lors de la proposition.
+| Stockage | Contenu |
+| --- | --- |
+| Stockage du SDK via `ThreadStorage` | Historique, propositions en attente, état d’exécution de l’agent et résultats |
+| Base de données du service de réservation | Nombre de convives et prix confirmés, plus un reçu par identifiant de proposition |
 
-```python
-from agent_inside import Agent
-from booking import update_booking
+Le SDK [enregistre le fil](storage.md#save-even-when-there-are-no-new-messages) dans une transaction distincte de celle utilisée par le service pour la réservation et le reçu.
 
-async def fill_draft(model, form):
-    draft = await Agent(model).run(
-        "Add two guests", ephemeral={"guests": 2}, output=update_booking.inputs
-    )
-    if isinstance(draft.output, update_booking.inputs):
-        form.fill(draft.output.model_dump())
+## Récupérer le résultat en l’absence de réponse après approbation
 
-await fill_draft(model, form)
+Supposons que la connexion tombe juste après un clic sur Approuver. Même sans confirmation visible, la réservation peut déjà avoir changé.
+
+Dans un formulaire, vérifiez l’opération initiale avec l’identifiant du fil enregistré avant l’ouverture de la boîte de dialogue. Faites-le avant de renvoyer la moindre modification.
+
+```python id=approval-recover
+saved = await update_booking.restore(thread_id, context=context, storage=storage)
+print(saved.status)
 ```
 
-## Pour en savoir plus
+Dans le chat, utilisez [`agent.restore()`](agent.md#retrieve-a-conversation). Pour MCP, [incluez la version initiale du serveur](#request-approval-again-when-the-terms-change) à l’appel de `update_booking.restore()`.
 
-[Garanties de stockage et de validation des transactions](../guides/approval.md#what-the-host-guarantees) · [Reprise](../guides/recovery.md)
+| État restauré | Signification |
+| --- | --- |
+| `pending` | La dernière proposition attend la décision de l’utilisateur |
+| `executed` | La modification de réservation est confirmée |
+| `rejected` | L’utilisateur a refusé la proposition |
+| `not_executed` | L’absence de modification de la réservation est confirmée |
+| `outcome_unknown` | On ignore si la réservation a changé |
 
-[Tarification](../../test/booking.py) · [Stockage SQLite](../../test/worker.py) · [Approbation du formulaire](../../test/direct.py) · [Tests de redémarrage](../../test/journey.py)
+Après expiration d’une proposition, `update_booking.restore()` peut renvoyer un résultat où `status` vaut `None`. Si l’issue reste incertaine, [vérifiez l’opération initiale](#check-an-operation-with-an-unknown-outcome).
+
+### Afficher une modification confirmée
+
+Vérifiez que l’identifiant de proposition restauré correspond à celui envoyé. Affichez l’effectif et le prix confirmés figurant sur le reçu du service. Si les dernières données de réservation sont inaccessibles, répétez uniquement la lecture.
+
+### Vérifier une opération au résultat inconnu
+
+Si le serveur s’arrête juste après la validation de la modification par le service de réservation, le SDK peut ne jamais enregistrer le résultat. Le fil ne retient alors que le début d’exécution et sa restauration renvoie `outcome_unknown`.
+
+Recherchez le reçu dans le service de réservation avec l’identifiant de proposition enregistré avant l’ouverture de la boîte de dialogue. S’il manque encore, l’opération peut être en cours. Attendez de pouvoir [vérifier le résultat initial](../reference/errors.md#when-the-outcome-is-unknown) avant de renvoyer la modification.
+
+## Résumé
+
+Grâce à la logique d’aperçu et de mise à jour définie sur `update_booking`, les formulaires, le chat IA et MCP partagent les règles de tarification et vérifient les mêmes conditions approuvées.
+
+Le [stockage](storage.md) conserve la proposition et l’état d’exécution. Même après fermeture de l’application, les utilisateurs peuvent revenir consulter les dernières conditions et décider avant l’expiration.
+
+Dans le service de réservation, revérifiez les conditions approuvées juste avant l’enregistrement et n’autorisez qu’une modification par identifiant de proposition. En l’absence de réponse, recherchez d’abord le reçu avec cet identifiant pour décider de la suite.
+
+- [Champs de l’aperçu et paramètres d’approbation](../reference/python-approval.md)

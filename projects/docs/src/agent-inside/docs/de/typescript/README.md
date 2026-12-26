@@ -1,141 +1,111 @@
 ---
-title: "TypeScript · Schnellstart"
-sourceRevision: 8766da47b79e2deb65986acfd7d67f1518c33e31e390700dd95ee0b4f965882e
+title: "Schnellstart (TypeScript)"
+sourceRevision: 7e177a658db71d3dcfed5bdb81b735f3a045506b67c3805275d2f2a247858c27
 ---
 
-Definieren Sie ein Tool einmal und rufen Sie es direkt, über einen Chatagenten oder über einen MCP-Server auf. Alle drei Wege nutzen dieselbe Berechtigungsprüfung und dieselben Freigaberegeln.
+Definieren Sie `tables` einmal für die Frage „Haben Sie heute Abend Platz für vier?“ und verwenden Sie das Tool in Ihrer App, im Chat und über MCP.
 
-## 1. Ein Tool erstellen
+## Installation
 
-`tool()` macht aus einem App-Vorgang eine aufrufbare Funktion. Das SDK prüft die Argumente anhand von `inputSchema`, ruft `execute` auf und prüft das Ergebnis anhand von `outputSchema`.
+<!-- text=readme-dependencies -->
+Installieren Sie Agent Inside und Zod.
 
-Hier berechnet ein Restaurant `$50` pro Gast. Das Beispiel ändert eine Buchung im Arbeitsspeicher ohne Modell oder API-Schlüssel von zwei auf vier Gäste.
-
-```sh
+```sh id=quickstart-install-core
 npm install @agent-inside/core zod
 ```
 
-<!-- quickstart ts -->
+## Tool definieren
 
-```ts
-import { tool } from '@agent-inside/core'
+Definieren Sie mit `tool()` die Funktion `tables`, die für eine bestimmte Gästezahl die heute Abend verfügbaren Zeiten liefert.
+
+```ts id=quickstart-define-tables
+import { memoryStorage, tool } from '@agent-inside/core'
 import { z } from 'zod'
 
-const booking = { guests: 2 }
-const total = (guests: number) => guests * 50
+const storage = memoryStorage()
 
-const updateBooking = tool({
-  id: 'booking.update',
-  description: 'Change the number of guests on my booking',
+const tables = tool({
+  description: 'Check table availability tonight',
+  enabled: true,
   inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.string(),
-  execute({ guests }) {
-    booking.guests = guests
-    return '$' + total(guests)
-  },
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests > 6 ? [] : guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
 })
-
-const result = await updateBooking({ guests: 4 })
-console.log(result) // $200
 ```
 
-Der Aufruf von `updateBooking` ändert die Buchung sofort und liefert `$200`. Die nächsten beiden Schritte ergänzen eine Berechtigungsprüfung und die Möglichkeit zur Preiskontrolle.
+## Tool verwenden
+### 1. Tool direkt aufrufen
 
-## 2. Zugriff mit `enabled` steuern
+Fragen Sie mit `tables` die verfügbaren Zeiten für vier Gäste ab.
 
-Mit `enabled` legen Sie fest, wer ein Tool ausführen darf. Beim Aufruf kann Ihre App die ID oder Rechte des angemeldeten Nutzers in `context` übergeben. Das SDK ruft `enabled` mit diesem Kontext auf.
-
-```diff
-  const updateBooking = tool({
-    id: 'booking.update',
-+   enabled: (guest: { canChange: boolean }) => guest.canChange,
-    description: 'Change the number of guests on my booking',
+```ts id=quickstart-call-tables
+const times = await tables({ guests: 4 }, { storage })
+console.log(times.join(', ')) // 19:00, 20:00
 ```
 
-Geben Sie `true` zum Zulassen oder `false` zum Ablehnen des Aufrufs zurück. Hier hat die App die Berechtigung des Gastes bereits geprüft und in `context.canChange` gespeichert.
+### 2. Tool im Chat verwenden
 
-```diff
-- const result = await updateBooking({ guests: 4 })
-+ const result = await updateBooking({ guests: 4 }, { context })
+Übergeben Sie ein OpenAI-Modell und `tables` an `createAgent()`, um dieselbe Frage im Chat zu stellen. Ihr Anbieter kann Modellaufrufe berechnen.
+
+```sh id=quickstart-install-openai
+npm install @ai-sdk/openai
 ```
 
-Ist `canChange` gleich `false`, löst der direkte Aufruf vor der Buchungsänderung `Error: Access denied` aus.
+[Erstellen Sie einen OpenAI-API-Schlüssel](https://platform.openai.com/api-keys) und setzen Sie die Umgebungsvariable `OPENAI_API_KEY`.
 
-## 3. Änderung in der Vorschau anzeigen
-
-Auch ein zur Änderung berechtigter Gast möchte vielleicht den Preis prüfen. Ergänzen Sie `preview`, damit die Änderung auf seine Freigabe wartet.
-
-```diff
-    enabled: (guest: { canChange: boolean }) => guest.canChange,
-+   preview: ({ guests }) => ({
-+     revision: String(booking.guests),
-+     summary: 'Change my booking?',
-+     changes: { guests, total: total(guests) },
-+   }),
-    description: 'Change the number of guests on my booking',
+```sh
+export OPENAI_API_KEY='your-api-key'
 ```
 
-Geben Sie zur Prüfung durch den Gast eine kurze `summary` und die vorgeschlagenen `changes` zurück. Das SDK erkennt Buchungsänderungen anhand der privaten `revision`. Hier kann sich nur die Gästezahl ändern. Jedes folgende Beispiel beginnt mit der ursprünglichen Buchung für zwei.
+<!-- text=readme-api-key -->
+Die Funktion `openai()` liest den Schlüssel automatisch aus dieser Variablen.
 
-| | Aktuell | Vorgeschlagen |
-| --- | ---: | ---: |
-| Gäste | 2 | 4 |
-| Gesamt | $100 | $200 |
+```ts id=quickstart-chat
+import { createAgent } from '@agent-inside/core'
+import { openai } from '@ai-sdk/openai'
 
-Nehmen Sie bei einer echten Buchung alle angebotsrelevanten Bedingungen in die Revision auf. [Prüfen Sie diese beim Speichern erneut](approval.md#define-an-action) und schreiben Sie höchstens einmal pro Aktions-ID.
-
-## 4. Das Tool direkt aufrufen
-
-Ein Formular kann die Gästezahl direkt an `updateBooking` übergeben. Bei aktiviertem `preview` verwendet das SDK einen [auf diesen Gast beschränkten `storage`](approval.md#thread-storage), um das Angebot bis zur Entscheidung zu speichern.
-
-```ts
-const result = await updateBooking({ guests: 4 }, { context, storage })
-```
-
-Steht `result.status` auf `pending`, gilt die Buchung weiterhin für zwei Personen. Zeigen Sie `result.summary`, `result.changes`, etwaige Warnungen und die Ablaufzeit an. Wählt der Gast „Genehmigen“, übergeben Sie die `actionId` des angezeigten Angebots derselben Funktion.
-
-```ts
-if (result.status === 'pending') {
-  const next = await updateBooking({
-    actionId: result.actionId, action: 'approve', context, storage,
-  })
+const agent = createAgent({ model: openai('gpt-4.1'), tools: { tables } })
+const reply = await agent.run('Can you seat four tonight?', { storage })
+if (reply.status === 'completed') {
+  console.log(reply.output)
 }
 ```
 
-Verwenden Sie bei Ablehnung `reject`. Steht `next.status` wieder auf `pending`, zeigen Sie das neue Angebot und warten Sie auf eine neue Entscheidung mit der neuen `actionId`. Nur `executed` bestätigt die Änderung.
+Beispielantwort
 
-## 5. Das Tool im Chat verwenden
+> Wir haben Tische um 19 und 20 Uhr.
 
-Registrieren Sie `updateBooking` in `tools`, damit das [Chatmodell](agent.md) aus einer Nachricht eine Gästezahl vorschlagen kann. Ihre App liefert weiterhin `context` und `storage`. Verwenden Sie beim erneuten Öffnen gespeicherter Angebote dieselbe `version`.
+### 3. Tool über MCP anbieten
 
-```ts
-import { createAgent } from '@agent-inside/core'
+Übergeben Sie `tables` an `createMcpServer()`, damit externe KI-Apps mit MCP-Unterstützung die Verfügbarkeit abfragen können. Der Server benötigt weder Modell noch API-Schlüssel.
 
-const agent = createAgent({ model, tools: { updateBooking }, version: 'booking-v1' })
-const result = await agent.run('Change my booking to four.', { context, storage })
+```sh id=quickstart-install-mcp
+npm install @agent-inside/mcp
 ```
 
-[Im Playground ausprobieren](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval). Wählen Sie beim Angebot über `$200` „Approve“. Die Demo erhöht den Preis auf `$220`, kurz bevor das SDK das Angebot erneut prüft.
-
-Tool und Argumente bleiben unverändert. Der neue Preis braucht eine Freigabe, da der Gast `$200` zugestimmt hat. Der Zähler **Writes** bleibt bei 0, bis der Gast „Approve $220“ wählt.
-
-## 6. Das Tool über MCP anbieten
-
-Registrieren Sie dasselbe Tool auf einem [MCP-Server](mcp.md#approve-a-change-in-the-host), damit ein Client eine Buchungsänderung anfordern kann. Der Client liefert die Gästezahl. Ihre App behält die Kontrolle über die Freigabe.
-
-```ts
+```ts id=quickstart-mcp-server
 import { createMcpServer } from '@agent-inside/mcp'
 
 const server = createMcpServer({
-  name: 'restaurant', version: 'booking-v1',
-  tools: { updateBooking },
-  storage: storageFor,
-  async approve({ context, ...offer }) {
-    return confirmBookingChange(offer, context)
-  },
+  name: 'restaurant',
+  version: '1',
+  tools: { tables },
 })
 ```
 
-Übergeben Sie den `context` des Aufrufers an `server.handle`. In Ihrer App wählt `storageFor` dessen Speicher und `confirmBookingChange` bittet den Gast um Freigabe oder Ablehnung.
+<!-- text=readme-serve-mcp -->
+Binden Sie den Handler `request => server.handle(request)` unter `/mcp` ein. [Rufen Sie das Tool von einem MCP-Client aus auf](../examples/typescript-mcp.md#call-the-tool) und prüfen Sie, ob Sie für vier Personen `19:00` und `20:00` erhalten.
 
-[Tooloptionen](tools.md) · [Freigabe und Speicher](approval.md) · [Unterstützte Laufzeitumgebungen](../README.md#runtime-support)
+## Zusammenfassung
+
+Ihre App, der Chatagent und der MCP-Server rufen dieselbe Funktion `tables` auf. Änderungen der Verfügbarkeitsregeln nehmen Sie an einer einzigen Stelle vor.
+
+### Weitere Informationen
+
+| Ziel | Leitfaden |
+| --- | --- |
+| Vorhandene Funktionen nutzen und Zugriff je Nutzer steuern | [Tools](tools.md) |
+| KI-Chat in Ihre App integrieren | [Agenten](agent.md) |
+| Gesprächsverlauf und Ausführungszustand in einer Datenbank speichern | [Speicher](storage.md) |
+| Vor der Toolausführung eine Freigabe anfordern | [Freigabe](approval.md) |
+| Zugriff auf Ihren MCP-Server steuern | [MCP-Authentifizierung und -Autorisierung](authorization.md) |

@@ -598,8 +598,10 @@ test('project entry pages link to localized onboarding, references, and support'
           const source = project.repositoryUrl + '/blob/' + project.englishDocsRef + '/';
           if (
             [
-              'test/booking.ts',
-              'test/booking.py',
+              'examples/typescript/booking.mts',
+              'examples/python/booking.py',
+              'examples/storage/README.md#redis-and-valkey',
+              'examples/storage/README.md#cloudflare-durable-objects',
               'examples/typescript/serverless-nestjs/README.md',
             ].some((file) => href === source + file)
           )
@@ -723,21 +725,26 @@ test('Agent Inside lists guides, examples and references in README order in ever
     const index = new JSDOM(await readFile(join(base, 'docs/getting-started/index.html'), 'utf8'));
     try {
       const links = (dom: JSDOM, selector: string) =>
-        Array.from(dom.window.document.querySelectorAll(selector), (a) =>
-          a.getAttribute('href')!,
-        ).filter((href) => !href.includes('#'));
+        Array.from(dom.window.document.querySelectorAll(selector), (a) => a.getAttribute('href')!);
       const toc = links(overview, '#documentation li a[href]').slice(1);
-      assert.equal(toc.length, 32, base);
+      assert.equal(toc.length, 55, base);
+      const revision = projectDefinitions.find((p) => p.id === 'agent-inside')!.englishDocsRef!;
+      assert.equal(
+        overview.window.document.querySelector('.project-version')?.textContent?.trim(),
+        'main · ' + revision.slice(0, 7),
+      );
       const article = index.window.document.querySelector('article [appHeadingLinks]')!;
       assert.ok(article.querySelector('table'));
       assert.ok(article.querySelector('pre code'));
+      assert.ok(article.querySelector('img[src="/agent-inside/getting-started.svg"][alt]'));
+      assert.ok(!article.textContent.includes('flowchart TD'));
       assert.ok(!article.textContent.includes('Shared guides'));
       if (!subPath) {
         assert.equal(
           overview.window.document.querySelector('.project-hero h1')?.textContent,
-          'An AI agent that lives inside your app.',
+          'Your app already has what an AI agent needs.',
         );
-        assert.ok(article.textContent.includes('An AI agent that lives inside your app.'));
+        assert.ok(article.textContent.includes('Your app already has what an AI agent needs.'));
       }
       assert.deepEqual(links(index, '.project-navigation-pages a[href]').slice(2), toc, base);
     } finally {
@@ -766,10 +773,12 @@ test('Agent Inside serves one static playground and preserves the source SDK and
       ['', '.project-actions a'],
       ['/docs/typescript-agent', 'article a[href*="/playground?"]'],
       ['/docs/python-mcp', 'article a[href*="/playground?"]'],
+      ['/docs/python-mcp-example', 'article a[href*="/playground?"]'],
+      ['/docs/typescript-authorization', 'article a[href*="/playground?"]'],
       ['/docs/typescript', 'article a[href*="/playground?"]'],
-      ['/docs/typescript-quickstart', 'article a[href*="scenario=reapproval"]'],
-      ['/docs/python-quickstart', 'article a[href*="scenario=reapproval"]'],
-      ['/docs/typescript-drafts', 'article a[href*="/playground?"]'],
+      ['/docs/typescript-quickstart', 'article a[href*="/playground?"]'],
+      ['/docs/python-quickstart', 'article a[href*="/playground?"]'],
+      ['/docs/typescript-drafts', 'article a[href*="demo=walkthrough"]'],
     ]) {
       const dom = new JSDOM(await readFile(base + route + '/index.html', 'utf8'));
       const link = dom.window.document.querySelector(selector);
@@ -780,14 +789,15 @@ test('Agent Inside serves one static playground and preserves the source SDK and
       assert.equal(url.searchParams.get('from'), route.split('/').pop() || 'getting-started');
       assert.equal(url.searchParams.get('sdk'), route.includes('python') ? 'py' : null);
       const demos: Record<string, string> = {
-        '/docs/typescript-quickstart': 'restaurant',
-        '/docs/python-quickstart': 'restaurant',
         '/docs/typescript-agent': 'inventory',
         '/docs/python-mcp': 'shared',
+        '/docs/python-mcp-example': 'shared',
+        '/docs/typescript-authorization': 'shared',
         '/docs/typescript-drafts': 'walkthrough',
       };
       assert.equal(url.searchParams.get('demo'), demos[route] ?? null);
-      assert.equal(url.searchParams.get('view'), route.endsWith('-mcp') ? 'mcp' : null);
+      if (route.endsWith('-quickstart')) assert.equal(url.searchParams.has('scenario'), false);
+      assert.equal(url.searchParams.get('view'), demos[route] === 'shared' ? 'mcp' : null);
       dom.window.close();
     }
   }
@@ -823,13 +833,14 @@ test('Agent Inside guides link to current SDK references and existing fragment I
     for (const [slug, target] of [
       ['', 'typescript'],
       ['', 'python'],
-      ['typescript', 'typescript/core#tool'],
-      ['typescript', 'typescript/core#toolservices'],
+      ['typescript-tools-reference', 'typescript/core#tool'],
+      ['typescript-tools-reference', 'typescript/core#toolservices'],
       ['python-inputs', 'python#attachment'],
-      ['typescript-agent', 'typescript/core#createagent'],
+      ['typescript-model-providers', 'typescript/core#decisionprovider'],
+      ['typescript-agent-reference', 'typescript/core#createagent'],
       ['typescript-mcp', 'typescript/mcp#createmcpserver'],
-      ['python', 'python#tool'],
-      ['python-agent', 'python#agent'],
+      ['python-tools-reference', 'python#tool'],
+      ['python-agent-reference', 'python#agent'],
       ['python-mcp', 'python#create_mcp_server'],
     ]) {
       const href = base + '/reference/current/' + target;
@@ -838,6 +849,9 @@ test('Agent Inside guides link to current SDK references and existing fragment I
       assert.ok(html.includes('href="' + href + '"'), file + ' -> ' + href);
       const [path, id] = href.split('#');
       const reference = await readFile(join(root, path, 'index.html'), 'utf8');
+      assert.doesNotMatch(reference, /&lt;!-- Generated by npm run prebuild/);
+      const sdk = target.split(/[/#]/)[0];
+      assert.ok(reference.includes(base + '/docs/' + sdk + '-agent-reference'));
       if (id) assert.ok(reference.includes('id="' + id + '"'), href);
     }
   }

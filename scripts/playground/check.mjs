@@ -8,6 +8,7 @@ const root = resolve('dist/docs/browser');
 const types = {
   '.html': 'text/html',
   '.css': 'text/css',
+  '.svg': 'image/svg+xml',
   '.mjs': 'text/javascript',
   '.js': 'text/javascript',
   '.wasm': 'application/wasm',
@@ -52,6 +53,9 @@ try {
       lang === 'en' ? '/projects/' : '/' + lang + '/projects/',
     );
     await page.goto(guide + '/docs/getting-started');
+    await page
+      .locator('article img[src="/agent-inside/getting-started.svg"]')
+      .evaluate((image) => image.decode());
     await page.locator('article a[href*="scenario=reapproval"]').first().click();
     await page.getByRole('combobox', { name: 'Model', exact: true }).waitFor();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en');

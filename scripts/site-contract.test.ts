@@ -1211,7 +1211,7 @@ test('keeps documentation redirects permanent and legacy Stripe hosting isolated
   const slugs = new Set(
     projectDefinitions.find((p) => p.id === 'agent-inside')!.pages.map((p) => p.slug),
   );
-  assert.equal(legacyGuides.length, 32 * PUBLISHED_DOCS_LOCALES.length);
+  assert.equal(legacyGuides.length, 34 * PUBLISHED_DOCS_LOCALES.length);
   for (const { source, destination } of legacyGuides) {
     const prefix = source.slice(0, source.lastIndexOf('/') + 1);
     assert.ok(destination.startsWith('https://docs.rdlabo.dev' + prefix));
@@ -1456,23 +1456,33 @@ test('declares authorized Ionic and Capacitor documentation translations', async
 test('Agent Inside keeps all related guides and their fragments in the selected locale', async () => {
   const project = projectDefinitions.find(({ id }) => id === 'agent-inside');
   assert.ok(project);
+  const pair = (file: string) =>
+    ['typescript', 'python'].map((sdk) => file.replace('{sdk}', sdk) + '.md');
   assert.deepEqual(
     project.pages.map((p) => p.file),
     [
       'introduction.md',
+      ...['README', 'tools', 'agent', 'storage', 'approval', 'authorization'].flatMap((name) =>
+        pair('{sdk}/' + name),
+      ),
+      ...['tools', 'agent', 'storage', 'approval', 'inputs', 'models'].flatMap((name) =>
+        pair('reference/{sdk}-' + name),
+      ),
+      'reference/errors.md',
+      'reference/context.md',
+      'reference/logging.md',
+      ...pair('reference/{sdk}-mcp'),
+      'reference/http.md',
+      ...pair('reference/{sdk}-model-providers'),
+      ...pair('reference/{sdk}-storage-adapters'),
+      ...pair('examples/{sdk}-mcp'),
+      'examples/http.md',
+      ...pair('examples/{sdk}-storage'),
       ...['motivation', 'tools', 'agent-loop', 'standards', 'benchmarks'].map(
         (name) => 'concepts/' + name + '.md',
       ),
-      ...['context', 'approval', 'recovery', 'http', 'authorization'].map(
-        (name) => 'guides/' + name + '.md',
-      ),
-      ...['typescript', 'python'].flatMap((sdk) =>
-        ['README', 'tools', 'agent', 'models', 'inputs', 'approval', 'mcp'].map(
-          (name) => sdk + '/' + name + '.md',
-        ),
-      ),
-      'typescript/migration.md',
-      'python/migration.md',
+      'migration.md',
+      ...pair('{sdk}/migration'),
     ],
   );
   for (const { code, subPath } of PUBLISHED_DOCS_LOCALES) {
@@ -1490,24 +1500,23 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
         [sdk + '-agent', ['async-run', 'thread', 'agentthread', 'async-handle']] as const,
         [sdk + '-migration', ['migrate-direct-previews']] as const,
         [sdk + '-drafts', ['request-approval-from-a-form', 'confirm-or-decline']] as const,
-        [
-          sdk + '-models',
-          [
-            'send-an-image',
-            'send-multiple-files',
-            'request-a-typed-reply',
-            'supply-app-facts-for-one-turn',
-          ],
-        ] as const,
+        [sdk + '-models', ['choose-a-reviewer', 'route-questions-by-difficulty']] as const,
+        [sdk + '-storage', ['prevent-conflicting-updates']] as const,
+        [sdk + '-agent-reference', ['async-agentrun']] as const,
       ]),
     ] as const) {
       for (const id of ids)
         assert.ok(pages.get(prefix + slug)?.includes('id="' + id + '"'), prefix + slug + '#' + id);
     }
     for (const sdk of ['typescript', 'python']) {
-      const tool = pages.get(prefix + sdk)!;
-      assert.ok(tool.includes(prefix + sdk + '-drafts#request-approval-from-a-form'));
-      assert.ok(tool.includes(prefix + sdk + '-drafts#confirm-or-decline'));
+      assert.ok(
+        pages
+          .get(prefix + sdk + '-migration')!
+          .includes(prefix + 'migration#report-a-stale-revision-before-writing'),
+      );
+      const start = pages.get(prefix + sdk + '-quickstart')!;
+      for (const suffix of ['', '-agent', '-storage', '-drafts', '-authorization'])
+        assert.ok(start.includes('href="' + prefix + sdk + suffix + '"'), prefix + sdk + suffix);
     }
     const linked = new Set<string>();
     for (const [path, html] of pages) {
@@ -1554,14 +1563,11 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
       [
         prefix + 'typescript-quickstart',
         prefix + 'python-quickstart',
-        prefix + 'approval',
-        ...['', '-agent', '-models', '-inputs', '-drafts', '-mcp'].flatMap((suffix) =>
-          ['typescript', 'python'].map((sdk) => prefix + sdk + suffix),
-        ),
-        prefix + 'context',
+        prefix + 'typescript-drafts',
+        prefix + 'agent-loop',
         prefix + 'recovery',
       ],
-      code + ' introduction links to both quickstarts and the guide for each goal',
+      code + ' introduction links to both quickstarts, approval, the agent loop and recovery',
     );
   }
 });

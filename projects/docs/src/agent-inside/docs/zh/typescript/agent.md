@@ -1,150 +1,511 @@
 ---
-title: "智能体 · TypeScript"
-sourceRevision: 021fc13b80b83b558003188936b3b63b5cda0cdaaa88c811b9ab1b514c1e16f5
+title: "智能体（TypeScript）"
+sourceRevision: 5d4401de1dc56bdc25c7dc392d04c2a3d37367894023385ac13c6c7b1e3d8270
 ---
 
-智能体让模型能够调用你的工具。在这里，模型从问题中提取用餐人数，`tables` 则提供可用时段。
+Agent Inside 内置 [Agent Harness](../concepts/agent-loop.md)。
 
-## createAgent()
+Agent Harness 协调模型和工具处理请求。以“今晚有四人桌吗？”为例。
 
-在服务器上设置 `OPENAI_API_KEY`。运行此示例会发出付费请求。
+1. 智能体将用户消息和可用工具的定义发送给模型。
+2. 模型选择余位查询工具 `tables`，并提出参数 `{ guests: 4 }`。
+3. 智能体验证参数并检查拟议调用是否符合请求。它执行 `tables`，将结果 `['19:00', '20:00']` 发回模型。
+4. 模型根据结果回答“19:00 和 20:00 有空桌。”
 
-```sh
-npm install @agent-inside/core @ai-sdk/openai zod
-```
+如果模型需要其他工具，智能体会重复此过程。询问模型下一步做什么，再执行它选中的工具，这就是智能体循环。
 
-```ts
+Agent Inside 负责执行循环。将模型和 [`tables` 工具](README.md#define-a-tool)传给 `createAgent()`。
+
+```ts id=agent-create-agent
+import { createAgent } from '@agent-inside/core'
 import { openai } from '@ai-sdk/openai'
-import { createAgent, tool } from '@agent-inside/core'
-import { z } from 'zod'
 
-const tables = tool({
-  enabled: true,
-  description: 'Find tables tonight',
-  inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.array(z.string()),
-  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
+const agent = createAgent({
+  model: openai('gpt-4.1'),
+  tools: { tables },
 })
-
-const model = openai('gpt-4.1')
-const agent = createAgent({ model, tools: { tables } })
-const result = await agent.run('Which times are available for four tonight?')
-if (result.status === 'completed') console.log(result.output)
 ```
 
-答复应包含 19:00 和 20:00。
+<!-- text=agent-async -->
+本指南介绍如何配置 `createAgent()`、运行智能体并继续对话。
 
-| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| `model` | [聊天模型](models.md) | 是 | — | 生成答复或提出调用建议。 |
-| `tools` | 按名称索引的工具映射 | 否 | 空 | 仅注册该智能体需要的操作。 |
-| `reviewer` | [审核器](models.md#choose-a-separate-reviewer) | 否 | 模型的审核器或模型本身 | 审核拟议的调用。 |
-| `version` | string | 有变更操作时 | 无 | 标识已保存的契约。 |
-| `logger` | [日志记录器](../guides/context.md#observing-calls) | 否 | 无 | 记录诊断信息。 |
+## 配置智能体
 
-<a id="async-run"></a>
-
-## async agent.run()
-
-传入问题，必要时传入选项对象。参阅[上下文与历史记录](../guides/context.md)了解模型可见的信息。
-
-| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| `question` | string | 提问时 | — | 用户消息。 |
-| `context` | 应用定义 | 工具需要时 | 无 | 提供当前权限和服务。 |
-| `storage` | [线程存储](approval.md#thread-storage) | 变更操作或已保存线程 | 无 | 在当前调用者的范围内保存轮次。 |
-| `threadId` | UUID 字符串 | 追问时 | 有存储时创建新线程 | 继续已保存的对话。 |
-| `prior` | 字符串对 | 否 | 空 | 为首轮提供初始问答。 |
-| `instructions` | string | 否 | 无 | 应用为本轮提供的可信指导。 |
-| `ephemeral` | JSON 对象 | 否 | 无 | 本轮模型可见的事实。 |
-| `files` | [附件](inputs.md#files) | 否 | 空 | 按顺序发送文件。 |
-| `output` | 对象模式 | 否 | 文本 | 请求[带类型的答复](inputs.md#output)。 |
-| `onProgress` | 回调 | 否 | 无 | 接收 `generate`、`review` 或 `read`。 |
-| `tokenBudget` | 整数 | 否 | 无自定义预算 | 限制生成和审核使用的 token 数。 |
-| `preview` | Boolean | 否 | `true` | 要求人工审批。只有宿主可以更改。 |
-| `approvalTimeoutMs` | 整数 | 否 | 900000 | 每份方案的有效期，以毫秒计，必须为正数。 |
-| `signal` | AbortSignal | 否 | 无 | 请求取消。 |
-
-### 决策
-
-省略问题。仅传入这些字段、范围不变的 `storage`、最新的 `context` 和可选的 `signal`。参阅[审批与恢复](#approval-and-recovery)。
-
-| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| `actionId` | string | 是 | — | 使用已显示方案的 ID。 |
-| `action` | string | 是 | — | 做出选择后发送 `approve` 或 `reject`。 |
-
-### 结果
-
-检查 `result.status` 以决定应用的下一步操作。
-
-| 状态 | 处理方式 |
-| --- | --- |
-| `completed` | 读取 `result.output` 获取答复或带类型的答案。 |
-| `pending` | 显示方案并征求决定，条款变化后也要再次询问。 |
-| `executed` | 显示 `output` 中的公开确认信息并重新加载记录。 |
-| `rejected` | 用户已拒绝方案。保持记录不变。 |
-| `not_executed` | 服务已确认没有写入。提出变更前先刷新数据。 |
-| `outcome_unknown` | 重试前请[核实原始回执](../guides/recovery.md#verify-the-receipt)。 |
-
-| 属性 | 类型 | 可用条件 |
+<!-- text=agent-options -->
+| 属性 | 用途 | 本例 |
 | --- | --- | --- |
-| `status` | string | 始终存在。参阅上文的六种状态。 |
-| `threadId` | string | 为存储返回线程 ID 时。 |
-| `output` | 文本或带类型的答复 | `completed` 提供答复。`executed`、`rejected` 和 `not_executed` 提供回执文本。 |
-| `actionId` | string | 待审批方案或回执。 |
-| `toolId` | string | 仅限待审批方案。标识变更操作定义。 |
-| `summary` | string | 仅限待审批方案。 |
-| `changes` | 对象 | 仅限待审批方案。 |
-| `warnings` | 字符串列表 | 待审批方案的可选字段。 |
-| `expiresAt` | 整数 | 仅限待审批方案。以毫秒计的 Unix 时间。 |
+| `model` | 提出工具调用并将结果转为答复 | 使用 `openai()` 返回的模型 |
+| `tools` | 注册智能体可调用的工具 | 注册 `tables` 查询余位 |
+| `reviewer` | 选择对照用户请求审核提案的模型 | 省略，使用同一模型生成和审核提案 |
+| `version` | 恢复已保存的操作时检查工具契约是否仍匹配 | 查询时省略，[修改预订](approval.md#request-approval-in-chat)时设置 |
+| `logger` | 记录模型和工具调用 | 按需[启用日志](#log-calls-and-token-usage) |
 
-捕获 `AgentError`（来自 `@agent-inside/core`）并检查 `reason` 和 `limitReason`。应用异常单独传播。重试写入前，请[选择恢复措施](../guides/recovery.md#stopped-turns)。
+## 运行智能体
 
-<a id="thread"></a>
+用户每次发送消息时调用 `agent.run()`。要继续对话，传入上次结果中的 `threadId`。
 
-## 追问
+假设用户查完四人桌后，又有两位朋友加入。
 
-传入 `storage` 即可保存对话，包括只读轮次。开始对话时省略 `threadId`。追问时，传入 `threadId` 中返回的 UUID。每次调用都要将存储范围限定为已通过身份验证的用户和对应资源。只有工具和上下文也遵守该范围时，共享智能体才是安全的。
+> 用户 — 今晚有四人桌吗？
+>
+> 智能体 — 19:00 和 20:00 有空桌。
+>
+> 用户 — 六个人呢？
+>
+> 智能体 — 20:00 有六人桌。
 
-```ts
-const first = await agent.run('Which times are available for four tonight?', { storage })
-if (first.threadId) {
-  const next = await agent.run('What about six?', { threadId: first.threadId, storage })
-  console.log(next.output)
+用代码表示这段对话如下。
+
+```ts id=agent-conversation
+const messages = ['Can you seat four tonight?', 'What about six?']
+
+let threadId: string | undefined
+
+for (const message of messages) {
+  const reply = await agent.run(message, {
+    storage,
+    threadId,
+  })
+  threadId = reply.threadId
+
+  if (reply.status === 'completed') {
+    console.log(reply.output)
+  }
 }
 ```
 
-如果只有一轮只读操作，请省略 `storage`。如果应用自行管理历史记录，可以将问答对作为 `prior` 传入。这些问答对仅供首轮使用。使用存储时，SDK 会保存新问题和答复，不会将传入的问答对复制到线程中。使用 `threadId` 追问时会读取线程自身的历史记录，不能传入 `prior`。
+一个线程代表一段对话。首次调用时 `threadId` 为 `undefined`，SDK 创建线程。第二次调用使用首次答复的 ID。这样模型就能根据上下文把“六个人呢？”理解为询问今晚的余位。
 
-## 审批与恢复
+`for` 循环模拟用户发送消息。在聊天应用中，每次收到消息时执行循环体。
 
-如果在运行时组装工具且注册表中可能包含变更操作，请设置 `version` 并传入限定范围的存储。同一个智能体可以接收决定并恢复方案。没有变更操作的工作进程会在打开存储前拒绝这两种操作。
+用户发送消息时一轮开始，智能体答复时结束。这段对话有一个线程、两个轮次，每轮都执行上述智能体循环。
 
-使用[已配置预订操作的智能体](approval.md#request-approval-from-chat)。应用负责提供已通过身份验证的客人的 `context` 和限定范围的 `storage`。
+<!-- text=agent-run-options -->
+| 传给 `agent.run()` 的属性 | 值 |
+| --- | --- |
+| `storage` | 两次调用使用同一对话存储 |
+| `threadId` | 首次调用为 `undefined`，之后使用首次答复中的线程 ID |
 
-```ts
-const initial = await agent.run('Change my booking to four.', { context, storage })
+### 跟踪智能体循环
+
+调用 `agent.stream()` 跟踪问题在智能体循环中的处理过程。事件流会报告进度，还能在模型撰写答复时向用户展示草稿。
+
+```diff id=agent-progress
+- const reply = await agent.run(message, {
+-   storage,
+-   threadId,
+- })
++ const streamed = agent.stream(message, { storage, threadId })
++ let draft = ''
++ for await (const event of streamed.stream) {
++   if (event.type === 'progress') {
++     console.log(message, event.stage, event.description ?? '')
++     continue
++   }
++   draft = event.type === 'reset' ? '' : draft + event.text
++   console.log(draft)
++ }
++ const reply = await streamed.result
 ```
 
-当 `initial.status` 为 `pending` 时，应用需要用户做出决定。请显示变更对象、变更内容、警告和到期时间，并保存线程和操作 ID 以便恢复。等待客人选择**批准**或**拒绝**。关闭对话框后方案仍待审批。
+将每个 `text` 片段追加到草稿。如果模型写完开场白后开始调用工具，`reset` 会清空草稿。本轮结束时用最终结果替换草稿，失败时丢弃草稿。
 
-客人做出选择后，重新获取对同一预订的访问权限并[提交决定](approval.md#confirm-or-decline)。请使用 `agent.run({ actionId, action, context, storage })`。如果条款变化，请显示新方案并等待重新决策。只有 `executed` 才能确认写入。
+对于“六个人呢？”，一次 `tables` 调用产生以下序列。
 
-使用 `agent.run(question, { threadId, context, storage })` 追问，使用 `agent.restore(threadId, { context, storage })` 恢复。
+| 阶段 | 智能体的操作 |
+| --- | --- |
+| `generate` | 向模型发送问题和可用工具，询问下一步 |
+| `tool` | 流式传输或构建所选工具调用 |
+| `review` | 检查拟议操作是否符合用户要求 |
+| `read` | 调用 `tables` 查询余位 |
+| `generate` | 将结果发送给模型并请求答复 |
 
-恢复时仅使用线程 ID、`context` 和 `storage`。返回当前方案、回执、未知结果，若无操作则返回 `null`。
+在第一个 `generate` 阶段，模型提议调用 `tables` 并传入 `{ guests: 6 }`。在第二个阶段，它将 `['20:00']` 转为答复。
 
-如果结果不确定，请[核实原始回执](../guides/recovery.md#verify-the-receipt)。
+<!-- text=agent-stream-close -->
+若在流结束前停止消费事件，请调用 `await streamed.close()`。它会取消本轮并等待清理完成。跳出 `for await` 也会关闭 TypeScript 流迭代器。
 
-<a id="async-handle"></a>
+### 获取对话
 
-## async agent.handle()
+用户重新打开聊天时，调用 `agent.restore()` 获取[聊天历史](../reference/typescript-storage.md#what-restore-returns)。
 
-聊天、审批和恢复共用一个 [HTTP 端点](../guides/http.md)。决策和恢复不会调用模型。
+```ts id=agent-restore
+if (threadId) {
+  const { history } = await agent.restore(threadId, { storage })
+  for (const message of history) {
+    const speaker = message.role === 'user' ? 'User' : 'Agent'
+    console.log(speaker, message.content)
+  }
+}
+```
 
-`return agent.handle(request, { context, storage })` 接收 Fetch 的 `request` 并返回 `Promise<Response>`。
+`history` 字段按时间顺序包含问题和答复。用 `role` 决定显示哪一方的聊天气泡，用 `content` 填充文本。
 
-宿主选项为 `context`、`storage`、`instructions`、`ephemeral`、`tokenBudget`、`preview` 和 `approvalTimeoutMs`，[默认值与提问时相同](#async-run)。
+`agent.restore()` 方法不调用模型或工具。显示的时间反映提问时的余位情况。
 
-[TypeScript 参考](../reference/@agent-inside.core.md#createagent) · [上下文与历史记录](../guides/context.md) · [文件与带类型的回复](inputs.md)
+要继续聊天，将相同的存储和线程 ID 传给 `agent.run()`。历史记录会自动加载。
+
+### 让模型选择工具
+
+让同一聊天回答“预订 B42 是几个人？”。定义 `getBooking` 来查询已登录用户自己的预订。本例中用户 U1 预订了两人桌，编号为 B42。
+
+模型从问题中提取预订 ID。应用通过 `context` 将已验证用户的 ID 和权限传给工具。
+
+```ts id=agent-get-booking
+import type { ToolContext } from '@agent-inside/core'
+
+type Context = {
+  userId: string
+  permission: 'none' | 'readonly' | 'readwrite'
+}
+
+const context: Context = { userId: 'U1', permission: 'readonly' }
+
+const getBooking = tool({
+  description: 'Look up the guest count and total in dollars by booking ID',
+  enabled: (context: Context) =>
+    context.permission === 'readonly' || context.permission === 'readwrite',
+  inputSchema: z.object({ bookingId: z.string() }),
+  outputSchema: z.object({ guests: z.int(), total: z.number() }),
+  execute: ({ bookingId }, { context }: ToolContext<Context>) => {
+    if (context.userId !== 'U1' || bookingId !== 'B42') {
+      throw new Error('Booking not found')
+    }
+    return { guests: 2, total: 100 }
+  },
+})
+```
+
+注册 `tables` 和 `getBooking`，然后询问预订人数。
+
+```ts id=agent-booking-agent
+const bookingAgent = createAgent({
+  model: openai('gpt-4.1'),
+  tools: { tables, getBooking },
+})
+
+const bookingReply = await bookingAgent.run('How many guests are on booking B42?', { context, storage })
+if (bookingReply.status === 'completed') {
+  console.log(bookingReply.output)
+}
+```
+
+智能体回答“预订 B42 是两个人。”用同一智能体尝试前面的余位问题，模型会根据问题提出不同的调用。
+
+| 用户问题 | 拟用工具 | 参数 |
+| --- | --- | --- |
+| 今晚有四人桌吗？ | `tables` | `{ guests: 4 }` |
+| 六个人呢？ | `tables` | `{ guests: 6 }` |
+| 预订 B42 是几个人？ | `getBooking` | `{ bookingId: 'B42' }` |
+
+应用无需解析每个问题再将其分派给函数。
+
+## 扩展智能体
+
+假设用户在预订界面选择了四人。工具应始终使用四人，还是由模型根据该选择理解问题？
+
+<!-- text=agent-hints -->
+| 属性 | 用途 | 预订界面示例 |
+| --- | --- | --- |
+| [`context`](tools.md#2-pass-app-data-through-context) | 给工具传入应用确定的值 | 严格按四人查询余位 |
+| `instructions` | 指导模型如何决策 | 以选定人数作为变更基准 |
+| `ephemeral` | 给模型提供本次问题的信息 | 根据已选四人理解“再来两个人呢？” |
+
+### 向模型提供指令
+
+用 `instructions` 指定模型要遵循的规则。例如，告诉它人数不明确时如何处理。
+
+```ts id=agent-instructions
+const instructions = [
+  'Use the party size selected on the booking screen as the starting point for changes.',
+  'If the party size is unclear, ask the user.',
+].join('\n')
+
+const answer = await agent.run('What time can you seat us tonight?', {
+  storage,
+  instructions,
+})
+if (answer.status === 'completed') {
+  console.log(answer.output)
+}
+```
+
+> 一共几位？
+
+问题未说明人数，模型也没看到界面上的选择，因此会追问。
+
+### 向模型提供应用信息
+
+用户选择四人后询问“如果再来两个人，今晚几点有桌？”。通过 `ephemeral` 传入当前选择，让模型算出人数。
+
+```ts id=agent-ephemeral
+const selected = await agent.run('What time can you seat us tonight if two more join us?', {
+  storage,
+  instructions,
+  ephemeral: { guests: 4 },
+})
+if (selected.status === 'completed') {
+  console.log(selected.output)
+}
+```
+
+> 20:00 有六人桌。
+
+模型在选定的四人基础上加两人，提议调用 `tables` 并传入 `{ guests: 6 }`。预订界面仍显示四人。
+
+若必须严格按界面确认的人数查询，请将该人数放入 `context`，在工具内读取。
+
+SDK 不会将 `context` 直接发给模型。应用确定的值用 `context` 传入，本轮需要模型解读的信息用 `ephemeral` 传入。若下个问题仍需要当前选择，请重新发送。
+
+### 附加图片和 PDF
+
+将照片与餐厅菜单比对，找出菜名。将照片和菜单 PDF 一起放入 `files`，调用 `agent.run()` 时传入。
+
+在应用中验证文件类型和大小。确保模型和审核器均[支持这些格式](../reference/typescript-inputs.md#check-file-support-before-sending)。
+
+<!-- text=agent-attachment-data -->
+本例中 `photoBytes` 是包含 JPEG 数据的 `Uint8Array`，`menuPdf` 是包含菜单的 `File`。
+
+```ts id=agent-attachments
+const photo = { mediaType: 'image/jpeg', data: photoBytes }
+const files = [photo, menuPdf]
+const match = await agent.run('Which menu item matches the photo?', {
+  storage,
+  files,
+})
+if (match.status === 'completed') {
+  console.log(match.output)
+}
+```
+
+> 图中的菜与菜单上的玛格丽特披萨相符。
+
+线程不保存附件。要再次询问照片内容，请在下个问题中重新附上照片。
+
+### 获取带类型的答复
+
+要将菜名填入选择字段，请在 `output` 中指定模式。随后可直接从结果中读取菜名。修改上次调用，使 `dishName` 在没有匹配时可为 `null`。
+
+```ts id=agent-structured-output
+const dish = await agent.run('Which menu item matches the photo? Return null for the name if none match.', {
+  storage,
+  files,
+  output: z.strictObject({ dishName: z.string().nullable() }),
+})
+if (dish.status === 'completed') {
+  console.log(dish.output.dishName ?? 'No match')
+}
+```
+
+匹配时可能看到 `Margherita`。没有附件的纯文本问题也能使用 `output`。
+
+## 为任务选择模型
+
+以下设置均可选。从本指南开头的余位查询智能体入手。用 `model` 切换提供商，用 `reviewer` 指定其他模型审核提案。
+
+### 切换提供商
+
+保留 `tables` 的注册并更换模型。要使用 Google，请安装 `@ai-sdk/google` 并设置环境变量 `GOOGLE_GENERATIVE_AI_API_KEY`。
+
+```ts id=agent-provider
+import { google } from '@ai-sdk/google'
+
+const gemini = google('gemini-2.5-flash')
+const alternate = createAgent({ model: gemini, tools: { tables } })
+```
+
+### 按难度路由问题
+
+相比根据日程和预算安排晚餐，查询余位需要的规划更少。在 `model` 中配置三个层级，让智能体为每个问题选择模型，这称为路由。请注册[前例中的两个工具](#let-the-model-choose-between-tools)。
+
+```ts id=agent-routing
+const routed = createAgent({
+  model: {
+    routine: openai('gpt-4.1-nano'),
+    reasoning: openai('gpt-4.1-mini'),
+    advanced: openai('gpt-4.1'),
+  },
+  tools: { tables, getBooking },
+})
+
+await routed.run('When can you seat us tonight if two more join booking B42?', { context, storage })
+```
+
+`routine` 模型（本例为 `gpt-4.1-nano`）负责判断每个问题的难度。分类时它只看到当前问题，看不到对话历史、附件和工具定义。
+
+| 层级 | 典型任务 | 示例问题 |
+| --- | --- | --- |
+| `routine` | 查询单项事实 | 今晚有四人桌吗？ |
+| `reasoning` | 比较结果或用首次结果进行二次查询 | 预订 B42 再加两个人，今晚几点有桌？ |
+| `advanced` | 按多项约束规划 | 在预算内安排三天的晚餐，兼顾每个人的偏好。 |
+
+假设分类器把第二个问题分配给 `reasoning`。
+
+1. `gpt-4.1-mini` 提议 `getBooking`，智能体查询预订 B42 的人数。
+2. 得知 B42 是两人预订后，同一模型提议调用 `tables` 并传入 `{ guests: 4 }`。
+3. 模型根据结果回答“19:00 或 20:00 有四人桌。”
+
+如果提案需要修正，智能体可能在同一轮中升级模型。详细规则见[模型选择](../reference/typescript-models.md#how-the-sdk-selects-a-model)。
+
+即使在同一线程中，智能体也会为每个新问题分类。额外的模型调用计入 [token 预算](#set-a-token-budget)。
+
+### 选择审核器
+
+路由切换答题模型时，审核器不变。此处由 `routine` 模型（`gpt-4.1-nano`）审核提案。可设置 `reviewer`（位于 `createAgent()` 上）覆盖此选择。
+
+<!-- text=agent-review -->
+如果用户要求四人，模型却提议六人，审核器可以在执行前拒绝调用。用上文的 Google 模型 `gemini` 审核 OpenAI 的提案。
+
+```ts id=agent-reviewer
+const reviewed = createAgent({
+  model: openai('gpt-4.1'),
+  reviewer: gemini,
+  tools: { tables },
+})
+```
+
+[提供商、路由和审核](../reference/typescript-models.md)
+
+## 管理智能体运行
+
+即使只查询一次余位，也可能分别调用模型来选择工具、审核提案和生成答复。先测量一个问题消耗的 token 数。
+
+### 记录调用和 token 用量
+
+<!-- text=agent-logging -->
+将 `console` 作为 `logger` 传给 `createAgent()`，记录模型和工具调用。
+
+```ts id=agent-logger
+const traced = createAgent({
+  model: openai('gpt-4.1'),
+  tools: { tables },
+  logger: console,
+})
+await traced.run('Can you seat four tonight?', { storage })
+```
+
+<!-- text=agent-log-record -->
+假设首次生成使用了 320 个 token，整轮（包括审核和第二次生成）共使用 790 个。请在日志中查找这些值。
+
+```json
+[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":790}]
+```
+
+`tokens` 字段统计一次模型调用的 token 数，`totalTokens` 字段涵盖整轮。
+
+### 设置 token 预算
+
+要为一个问题分配 4,000 个 token，请在调用时设置 `tokenBudget`，所用方法为 `agent.run()`。
+
+```ts id=agent-token-budget
+const limited = await agent.run('Can you seat four tonight?', {
+  storage,
+  tokenBudget: 4000,
+})
+```
+
+SDK 在每次调用模型前检查用量。若已用 3,900 个 token，下一次调用消耗 200 个，总数就达到 4,100。若还需要调用，SDK 会停止本轮并引发 `AgentError`，其中 `reason` 为 `limit`，`limitReason` 为 `token_budget`。
+
+### 设置超时时间
+
+若智能体在 15 秒内未答复，停止查询并通知用户。
+
+```ts id=agent-timeout
+const timeout = AbortSignal.timeout(15_000)
+try {
+  const reply = await agent.run('Can you seat four tonight?', { storage, signal: timeout })
+  if (reply.status === 'completed') {
+    console.log(reply.output)
+  }
+} catch (error) {
+  if (error !== timeout.reason) {
+    throw error
+  }
+  console.warn('The request timed out.')
+}
+```
+
+<!-- text=agent-timeout -->
+`AbortSignal.timeout()` 以毫秒为单位。如果工具调用外部 API，请将信号 `signal`（由 `execute` 接收）传给 `fetch()`，以便一并停止请求。
+
+### 取消请求
+
+允许用户在等待答复期间取消余位查询。
+
+```ts id=agent-cancel
+const controller = new AbortController()
+const pending = agent.run('Can you seat four tonight?', {
+  storage,
+  signal: controller.signal,
+})
+
+// 用户取消时
+controller.abort()
+
+try {
+  const reply = await pending
+  if (reply.status === 'completed') {
+    console.log(reply.output)
+  }
+} catch (error) {
+  if (!controller.signal.aborted || error !== controller.signal.reason) {
+    throw error
+  }
+  console.log('Availability check canceled.')
+}
+```
+
+<!-- text=agent-cancel -->
+调用 `controller.abort()` 通过 `signal` 通知智能体。表达式 `await pending` 抛出取消原因。
+
+已开始的写入（如预订变更）仍可能完成。重试前请[核实原操作](approval.md#recover-when-no-response-arrives-after-approval)。
+
+[在浏览器中添加取消按钮](../examples/http.md#add-a-cancel-button)
+
+### 处理停止的轮次
+
+若首次查询失败，模型可能缺少理解“六个人呢？”所需的上下文。修改 `for` 循环（见[运行智能体](#run-the-agent)），先检查本轮停止的原因再发送其他问题。
+
+```ts id=agent-errors
+import { AgentError } from '@agent-inside/core'
+
+for (const message of messages) {
+  try {
+    const reply = await agent.run(message, { storage, threadId })
+    threadId = reply.threadId
+
+    if (reply.status === 'completed') {
+      console.log(reply.output)
+    }
+  } catch (error) {
+    if (!(error instanceof AgentError)) {
+      throw error
+    }
+
+    if (error.reason === 'thread_conflict' && threadId) {
+      const saved = await agent.restore(threadId, { storage })
+      console.log(saved.history)
+    } else if (error.reason === 'limit') {
+      console.warn(error.limitReason)
+    } else {
+      throw error
+    }
+    break
+  }
+}
+```
+
+| `reason`（位于 `AgentError`） | 应用应如何处理 |
+| --- | --- |
+| `thread_conflict` | 显示最新历史记录。若无法获取，请检查用户权限和线程 ID。 |
+| `limit` | 若 `limitReason` 为 `request_size`，缩短输入。对于 `token_budget`，调整预算前先查看用量。 |
+
+两种情况都应避免自动重发相同问题。
+
+## 小结
+
+智能体现在可根据对话历史回答“六个人呢？”。若界面已选四人，“再来两个人呢？”也会触发同样的六人查询。两种情况都无需修改 `tables`。
+
+还可以按难度路由问题并管理运行时间和 token 用量，工具无需改变。
+
+要在服务器重启后继续对话，请参阅[存储](storage.md)。

@@ -87,6 +87,13 @@ npm run build:docs
 npm run deploy:docs
 ```
 
+The Agent Inside Playground builds the TypeScript SDK and shared WebAssembly runtime from the same commit as the guides. Before running `npm run build:docs` or `npm run build:playground`, install Rust with rustup and run:
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.105 --locked --bin wasm-bindgen
+```
+
 Top site (`projects/web-site`):
 
 ```bash

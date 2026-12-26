@@ -49,34 +49,15 @@ export const PROJECTS_EN = [
     "shortName": "Agent Inside",
     "packageName": "@agent-inside/core",
     "repositoryUrl": "https://github.com/rdlabo-dev/agent-inside",
+    "repositoryBrowseUrl": "https://github.com/rdlabo-dev/agent-inside/tree/67ae76f6ce76d59ef2b7f26172b5013608b8e813",
     "category": "developer-tools",
     "icon": "server",
-    "version": "0.6.0",
-    "description": "An AI agent that lives inside your app.",
+    "version": "0.7.1",
+    "docsRevision": "main · 67ae76f",
+    "description": "Turn existing functions into tools for AI agents.",
     "resourceSections": [
       {
-        "name": "Examples",
-        "links": [
-          {
-            "path": "/projects/agent-inside/playground?lang=en&from=getting-started",
-            "navTitle": "Playground"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
-            "navTitle": "Booking in TypeScript"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
-            "navTitle": "Booking in Python"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
-            "navTitle": "NestJS and PostgreSQL"
-          }
-        ]
-      },
-      {
-        "name": "API Reference",
+        "name": "SDK reference",
         "links": [
           {
             "path": "/projects/agent-inside/reference/current/typescript",
@@ -85,6 +66,35 @@ export const PROJECTS_EN = [
           {
             "path": "/projects/agent-inside/reference/current/python",
             "navTitle": "Python"
+          }
+        ]
+      },
+      {
+        "name": "Examples",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=en&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "navTitle": "Bookings · TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "navTitle": "Bookings · Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "navTitle": "Storage · Redis and Valkey"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "navTitle": "Storage · Cloudflare Durable Objects"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS and PostgreSQL"
           }
         ]
       }
@@ -97,6 +107,279 @@ export const PROJECTS_EN = [
         "slug": "getting-started",
         "section": "Quickstart",
         "path": "/projects/agent-inside/docs/getting-started"
+      },
+      {
+        "title": "TypeScript Quick Start",
+        "navTitle": "TypeScript Quick Start",
+        "slug": "typescript-quickstart",
+        "section": "Quickstart",
+        "path": "/projects/agent-inside/docs/typescript-quickstart"
+      },
+      {
+        "title": "Python Quick Start",
+        "navTitle": "Python Quick Start",
+        "slug": "python-quickstart",
+        "section": "Quickstart",
+        "path": "/projects/agent-inside/docs/python-quickstart"
+      },
+      {
+        "title": "TypeScript Tools",
+        "navTitle": "TypeScript Tools",
+        "slug": "typescript",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/typescript"
+      },
+      {
+        "title": "Python Tools",
+        "navTitle": "Python Tools",
+        "slug": "python",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/python"
+      },
+      {
+        "title": "TypeScript Agents",
+        "navTitle": "TypeScript Agents",
+        "slug": "typescript-agent",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/typescript-agent"
+      },
+      {
+        "title": "Python Agents",
+        "navTitle": "Python Agents",
+        "slug": "python-agent",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/python-agent"
+      },
+      {
+        "title": "TypeScript Storage",
+        "navTitle": "TypeScript Storage",
+        "slug": "typescript-storage",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/typescript-storage"
+      },
+      {
+        "title": "Python Storage",
+        "navTitle": "Python Storage",
+        "slug": "python-storage",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/python-storage"
+      },
+      {
+        "title": "TypeScript Preview and approval",
+        "navTitle": "TypeScript Preview and approval",
+        "slug": "typescript-drafts",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/typescript-drafts"
+      },
+      {
+        "title": "Python Preview and approval",
+        "navTitle": "Python Preview and approval",
+        "slug": "python-drafts",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/python-drafts"
+      },
+      {
+        "title": "TypeScript MCP authentication and authorization",
+        "navTitle": "TypeScript MCP authentication and authorization",
+        "slug": "typescript-authorization",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/typescript-authorization"
+      },
+      {
+        "title": "Python MCP authentication and authorization",
+        "navTitle": "Python MCP authentication and authorization",
+        "slug": "python-authorization",
+        "section": "Guides",
+        "path": "/projects/agent-inside/docs/python-authorization"
+      },
+      {
+        "title": "TypeScript Tools API",
+        "navTitle": "TypeScript Tools API",
+        "slug": "typescript-tools-reference",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/typescript-tools-reference"
+      },
+      {
+        "title": "Python Tools API",
+        "navTitle": "Python Tools API",
+        "slug": "python-tools-reference",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/python-tools-reference"
+      },
+      {
+        "title": "TypeScript Agent API",
+        "navTitle": "TypeScript Agent API",
+        "slug": "typescript-agent-reference",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/typescript-agent-reference"
+      },
+      {
+        "title": "Python Agent API",
+        "navTitle": "Python Agent API",
+        "slug": "python-agent-reference",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/python-agent-reference"
+      },
+      {
+        "title": "TypeScript Storage API",
+        "navTitle": "TypeScript Storage API",
+        "slug": "typescript-storage-reference",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/typescript-storage-reference"
+      },
+      {
+        "title": "Python Storage API",
+        "navTitle": "Python Storage API",
+        "slug": "python-storage-reference",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/python-storage-reference"
+      },
+      {
+        "title": "TypeScript Approval API",
+        "navTitle": "TypeScript Approval API",
+        "slug": "typescript-approval-reference",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/typescript-approval-reference"
+      },
+      {
+        "title": "Python Approval API",
+        "navTitle": "Python Approval API",
+        "slug": "python-approval-reference",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/python-approval-reference"
+      },
+      {
+        "title": "TypeScript Inputs and outputs",
+        "navTitle": "TypeScript Inputs and outputs",
+        "slug": "typescript-inputs",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/typescript-inputs"
+      },
+      {
+        "title": "Python Inputs and outputs",
+        "navTitle": "Python Inputs and outputs",
+        "slug": "python-inputs",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/python-inputs"
+      },
+      {
+        "title": "TypeScript Models and reviewers",
+        "navTitle": "TypeScript Models and reviewers",
+        "slug": "typescript-models",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/typescript-models"
+      },
+      {
+        "title": "Python Models and reviewers",
+        "navTitle": "Python Models and reviewers",
+        "slug": "python-models",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/python-models"
+      },
+      {
+        "title": "Errors",
+        "navTitle": "Errors",
+        "slug": "recovery",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/recovery"
+      },
+      {
+        "title": "Context and limits",
+        "navTitle": "Context and limits",
+        "slug": "context",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/context"
+      },
+      {
+        "title": "Logging",
+        "navTitle": "Logging",
+        "slug": "logging",
+        "section": "Core API",
+        "path": "/projects/agent-inside/docs/logging"
+      },
+      {
+        "title": "TypeScript MCP server",
+        "navTitle": "TypeScript MCP server",
+        "slug": "typescript-mcp",
+        "section": "MCP and HTTP",
+        "path": "/projects/agent-inside/docs/typescript-mcp"
+      },
+      {
+        "title": "Python MCP server",
+        "navTitle": "Python MCP server",
+        "slug": "python-mcp",
+        "section": "MCP and HTTP",
+        "path": "/projects/agent-inside/docs/python-mcp"
+      },
+      {
+        "title": "HTTP protocol",
+        "navTitle": "HTTP protocol",
+        "slug": "http",
+        "section": "MCP and HTTP",
+        "path": "/projects/agent-inside/docs/http"
+      },
+      {
+        "title": "TypeScript Model providers",
+        "navTitle": "TypeScript Model providers",
+        "slug": "typescript-model-providers",
+        "section": "Adapters",
+        "path": "/projects/agent-inside/docs/typescript-model-providers"
+      },
+      {
+        "title": "Python Model providers",
+        "navTitle": "Python Model providers",
+        "slug": "python-model-providers",
+        "section": "Adapters",
+        "path": "/projects/agent-inside/docs/python-model-providers"
+      },
+      {
+        "title": "TypeScript Storage adapters",
+        "navTitle": "TypeScript Storage adapters",
+        "slug": "typescript-storage-adapters",
+        "section": "Adapters",
+        "path": "/projects/agent-inside/docs/typescript-storage-adapters"
+      },
+      {
+        "title": "Python Storage adapters",
+        "navTitle": "Python Storage adapters",
+        "slug": "python-storage-adapters",
+        "section": "Adapters",
+        "path": "/projects/agent-inside/docs/python-storage-adapters"
+      },
+      {
+        "title": "TypeScript MCP client and server",
+        "navTitle": "TypeScript MCP client and server",
+        "slug": "typescript-mcp-example",
+        "section": "Examples",
+        "path": "/projects/agent-inside/docs/typescript-mcp-example"
+      },
+      {
+        "title": "Python MCP client and server",
+        "navTitle": "Python MCP client and server",
+        "slug": "python-mcp-example",
+        "section": "Examples",
+        "path": "/projects/agent-inside/docs/python-mcp-example"
+      },
+      {
+        "title": "Chat from a browser",
+        "navTitle": "Chat from a browser",
+        "slug": "http-example",
+        "section": "Examples",
+        "path": "/projects/agent-inside/docs/http-example"
+      },
+      {
+        "title": "TypeScript SQLite example",
+        "navTitle": "TypeScript SQLite example",
+        "slug": "typescript-storage-example",
+        "section": "Examples",
+        "path": "/projects/agent-inside/docs/typescript-storage-example"
+      },
+      {
+        "title": "Python SQLite example",
+        "navTitle": "Python SQLite example",
+        "slug": "python-storage-example",
+        "section": "Examples",
+        "path": "/projects/agent-inside/docs/python-storage-example"
       },
       {
         "title": "Motivation",
@@ -134,137 +417,11 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/benchmarks"
       },
       {
-        "title": "Context and history",
-        "navTitle": "Context and history",
-        "slug": "context",
-        "section": "Guides",
-        "path": "/projects/agent-inside/docs/context"
-      },
-      {
-        "title": "Approval",
-        "navTitle": "Approval",
-        "slug": "approval",
-        "section": "Guides",
-        "path": "/projects/agent-inside/docs/approval"
-      },
-      {
-        "title": "Recovery",
-        "navTitle": "Recovery",
-        "slug": "recovery",
-        "section": "Guides",
-        "path": "/projects/agent-inside/docs/recovery"
-      },
-      {
-        "title": "Chat over HTTP",
-        "navTitle": "Chat over HTTP",
-        "slug": "http",
-        "section": "Guides",
-        "path": "/projects/agent-inside/docs/http"
-      },
-      {
-        "title": "MCP authorization",
-        "navTitle": "MCP authorization",
-        "slug": "authorization",
-        "section": "Guides",
-        "path": "/projects/agent-inside/docs/authorization"
-      },
-      {
-        "title": "TypeScript Quick Start",
-        "navTitle": "TypeScript Quick Start",
-        "slug": "typescript-quickstart",
-        "section": "TypeScript",
-        "path": "/projects/agent-inside/docs/typescript-quickstart"
-      },
-      {
-        "title": "TypeScript Tool",
-        "navTitle": "TypeScript Tool",
-        "slug": "typescript",
-        "section": "TypeScript",
-        "path": "/projects/agent-inside/docs/typescript"
-      },
-      {
-        "title": "TypeScript Agent",
-        "navTitle": "TypeScript Agent",
-        "slug": "typescript-agent",
-        "section": "TypeScript",
-        "path": "/projects/agent-inside/docs/typescript-agent"
-      },
-      {
-        "title": "TypeScript Models",
-        "navTitle": "TypeScript Models",
-        "slug": "typescript-models",
-        "section": "TypeScript",
-        "path": "/projects/agent-inside/docs/typescript-models"
-      },
-      {
-        "title": "TypeScript Inputs and outputs",
-        "navTitle": "TypeScript Inputs and outputs",
-        "slug": "typescript-inputs",
-        "section": "TypeScript",
-        "path": "/projects/agent-inside/docs/typescript-inputs"
-      },
-      {
-        "title": "TypeScript Preview and approval",
-        "navTitle": "TypeScript Preview and approval",
-        "slug": "typescript-drafts",
-        "section": "TypeScript",
-        "path": "/projects/agent-inside/docs/typescript-drafts"
-      },
-      {
-        "title": "TypeScript MCP server",
-        "navTitle": "TypeScript MCP server",
-        "slug": "typescript-mcp",
-        "section": "TypeScript",
-        "path": "/projects/agent-inside/docs/typescript-mcp"
-      },
-      {
-        "title": "Python Quick Start",
-        "navTitle": "Python Quick Start",
-        "slug": "python-quickstart",
-        "section": "Python",
-        "path": "/projects/agent-inside/docs/python-quickstart"
-      },
-      {
-        "title": "Python Tool",
-        "navTitle": "Python Tool",
-        "slug": "python",
-        "section": "Python",
-        "path": "/projects/agent-inside/docs/python"
-      },
-      {
-        "title": "Python Agent",
-        "navTitle": "Python Agent",
-        "slug": "python-agent",
-        "section": "Python",
-        "path": "/projects/agent-inside/docs/python-agent"
-      },
-      {
-        "title": "Python Models",
-        "navTitle": "Python Models",
-        "slug": "python-models",
-        "section": "Python",
-        "path": "/projects/agent-inside/docs/python-models"
-      },
-      {
-        "title": "Python Inputs and outputs",
-        "navTitle": "Python Inputs and outputs",
-        "slug": "python-inputs",
-        "section": "Python",
-        "path": "/projects/agent-inside/docs/python-inputs"
-      },
-      {
-        "title": "Python Preview and approval",
-        "navTitle": "Python Preview and approval",
-        "slug": "python-drafts",
-        "section": "Python",
-        "path": "/projects/agent-inside/docs/python-drafts"
-      },
-      {
-        "title": "Python MCP server",
-        "navTitle": "Python MCP server",
-        "slug": "python-mcp",
-        "section": "Python",
-        "path": "/projects/agent-inside/docs/python-mcp"
+        "title": "Migrate saved threads",
+        "navTitle": "Migrate saved threads",
+        "slug": "migration",
+        "section": "Migration",
+        "path": "/projects/agent-inside/docs/migration"
       },
       {
         "title": "TypeScript Migration",
@@ -1903,31 +2060,10 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "あなたのアプリに組み込める AI エージェント。",
+    "description": "既存の関数を AI エージェントのツールに。",
     "resourceSections": [
       {
-        "name": "使用例",
-        "links": [
-          {
-            "path": "/projects/agent-inside/playground?lang=ja&from=getting-started",
-            "navTitle": "Playground"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
-            "navTitle": "TypeScript での予約"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
-            "navTitle": "Python での予約"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
-            "navTitle": "NestJS と PostgreSQL"
-          }
-        ]
-      },
-      {
-        "name": "API リファレンス",
+        "name": "SDK リファレンス",
         "links": [
           {
             "path": "/projects/agent-inside/reference/current/typescript",
@@ -1938,6 +2074,35 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Python"
           }
         ]
+      },
+      {
+        "name": "使用例",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=ja&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "navTitle": "予約 · TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "navTitle": "予約 · Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "navTitle": "ストレージ · Redis と Valkey"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "navTitle": "ストレージ · Cloudflare Durable Objects"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS と PostgreSQL"
+          }
+        ]
       }
     ],
     "pages": {
@@ -1945,12 +2110,170 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "title": "はじめに",
         "section": "クイックスタート"
       },
+      "typescript-quickstart": {
+        "title": "TypeScript クイックスタート",
+        "section": "クイックスタート"
+      },
+      "python-quickstart": {
+        "title": "Python クイックスタート",
+        "section": "クイックスタート"
+      },
+      "typescript": {
+        "title": "TypeScript ツール",
+        "section": "ガイド"
+      },
+      "python": {
+        "title": "Python ツール",
+        "section": "ガイド"
+      },
+      "typescript-agent": {
+        "title": "TypeScript エージェント",
+        "section": "ガイド"
+      },
+      "python-agent": {
+        "title": "Python エージェント",
+        "section": "ガイド"
+      },
+      "typescript-storage": {
+        "title": "TypeScript ストレージ",
+        "section": "ガイド"
+      },
+      "python-storage": {
+        "title": "Python ストレージ",
+        "section": "ガイド"
+      },
+      "typescript-drafts": {
+        "title": "TypeScript プレビューと承認",
+        "section": "ガイド"
+      },
+      "python-drafts": {
+        "title": "Python プレビューと承認",
+        "section": "ガイド"
+      },
+      "typescript-authorization": {
+        "title": "TypeScript MCP の認証と認可",
+        "section": "ガイド"
+      },
+      "python-authorization": {
+        "title": "Python MCP の認証と認可",
+        "section": "ガイド"
+      },
+      "typescript-tools-reference": {
+        "title": "TypeScript ツール API",
+        "section": "コア API"
+      },
+      "python-tools-reference": {
+        "title": "Python ツール API",
+        "section": "コア API"
+      },
+      "typescript-agent-reference": {
+        "title": "TypeScript エージェント API",
+        "section": "コア API"
+      },
+      "python-agent-reference": {
+        "title": "Python エージェント API",
+        "section": "コア API"
+      },
+      "typescript-storage-reference": {
+        "title": "TypeScript ストレージ API",
+        "section": "コア API"
+      },
+      "python-storage-reference": {
+        "title": "Python ストレージ API",
+        "section": "コア API"
+      },
+      "typescript-approval-reference": {
+        "title": "TypeScript 承認 API",
+        "section": "コア API"
+      },
+      "python-approval-reference": {
+        "title": "Python 承認 API",
+        "section": "コア API"
+      },
+      "typescript-inputs": {
+        "title": "TypeScript 入出力",
+        "section": "コア API"
+      },
+      "python-inputs": {
+        "title": "Python 入出力",
+        "section": "コア API"
+      },
+      "typescript-models": {
+        "title": "TypeScript モデルとレビュアー",
+        "section": "コア API"
+      },
+      "python-models": {
+        "title": "Python モデルとレビュアー",
+        "section": "コア API"
+      },
+      "recovery": {
+        "title": "エラーとキャンセル",
+        "navTitle": "エラー",
+        "section": "コア API"
+      },
+      "context": {
+        "title": "コンテキストと制限",
+        "section": "コア API"
+      },
+      "logging": {
+        "title": "ログ記録",
+        "section": "コア API"
+      },
+      "typescript-mcp": {
+        "title": "TypeScript MCP サーバー",
+        "section": "MCP と HTTP"
+      },
+      "python-mcp": {
+        "title": "Python MCP サーバー",
+        "section": "MCP と HTTP"
+      },
+      "http": {
+        "title": "HTTP プロトコル",
+        "section": "MCP と HTTP"
+      },
+      "typescript-model-providers": {
+        "title": "TypeScript モデルプロバイダー",
+        "section": "アダプター"
+      },
+      "python-model-providers": {
+        "title": "Python モデルプロバイダー",
+        "section": "アダプター"
+      },
+      "typescript-storage-adapters": {
+        "title": "TypeScript ストレージアダプター",
+        "section": "アダプター"
+      },
+      "python-storage-adapters": {
+        "title": "Python ストレージアダプター",
+        "section": "アダプター"
+      },
+      "typescript-mcp-example": {
+        "title": "TypeScript MCP クライアントとサーバー",
+        "section": "使用例"
+      },
+      "python-mcp-example": {
+        "title": "Python MCP クライアントとサーバー",
+        "section": "使用例"
+      },
+      "http-example": {
+        "title": "ブラウザーからのチャット",
+        "section": "使用例"
+      },
+      "typescript-storage-example": {
+        "title": "TypeScript SQLite の使用例",
+        "section": "使用例"
+      },
+      "python-storage-example": {
+        "title": "Python SQLite の使用例",
+        "section": "使用例"
+      },
       "motivation": {
-        "title": "開発の背景",
+        "title": "Agent Inside を開発した理由",
+        "navTitle": "開発の背景",
         "section": "基本概念"
       },
       "tools": {
-        "title": "1 つのツール、3 つの使い方",
+        "title": "1 つのツールを使う 3 つの方法",
         "navTitle": "1つのツール、3つの使い方",
         "section": "基本概念"
       },
@@ -1959,98 +2282,17 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "基本概念"
       },
       "standards": {
-        "title": "標準規格",
+        "title": "対応規格",
+        "navTitle": "標準規格",
         "section": "基本概念"
       },
       "benchmarks": {
         "title": "ベンチマーク",
         "section": "基本概念"
       },
-      "context": {
-        "title": "コンテキストと履歴",
-        "section": "ガイド"
-      },
-      "approval": {
-        "title": "承認",
-        "section": "ガイド"
-      },
-      "recovery": {
-        "title": "復旧",
-        "section": "ガイド"
-      },
-      "http": {
-        "title": "HTTP 経由のチャット",
-        "section": "ガイド"
-      },
-      "authorization": {
-        "title": "MCP の認可",
-        "section": "ガイド"
-      },
-      "typescript-quickstart": {
-        "title": "TypeScript クイックスタート",
-        "section": "TypeScript"
-      },
-      "typescript": {
-        "title": "ツール · TypeScript",
-        "navTitle": "TypeScript Tool",
-        "section": "TypeScript"
-      },
-      "typescript-agent": {
-        "title": "エージェント · TypeScript",
-        "navTitle": "TypeScript Agent",
-        "section": "TypeScript"
-      },
-      "typescript-models": {
-        "title": "モデル · TypeScript",
-        "navTitle": "TypeScript モデル",
-        "section": "TypeScript"
-      },
-      "typescript-inputs": {
-        "title": "入出力 · TypeScript",
-        "navTitle": "TypeScript の入出力",
-        "section": "TypeScript"
-      },
-      "typescript-drafts": {
-        "title": "TypeScript プレビューと承認",
-        "section": "TypeScript"
-      },
-      "typescript-mcp": {
-        "title": "MCP サーバー · TypeScript",
-        "navTitle": "TypeScript MCP サーバー",
-        "section": "TypeScript"
-      },
-      "python-quickstart": {
-        "title": "Python クイックスタート",
-        "section": "Python"
-      },
-      "python": {
-        "title": "ツール · Python",
-        "navTitle": "Python Tool",
-        "section": "Python"
-      },
-      "python-agent": {
-        "title": "エージェント · Python",
-        "navTitle": "Python Agent",
-        "section": "Python"
-      },
-      "python-models": {
-        "title": "モデル · Python",
-        "navTitle": "Python モデル",
-        "section": "Python"
-      },
-      "python-inputs": {
-        "title": "入出力 · Python",
-        "navTitle": "Python の入出力",
-        "section": "Python"
-      },
-      "python-drafts": {
-        "title": "Python プレビューと承認",
-        "section": "Python"
-      },
-      "python-mcp": {
-        "title": "MCP サーバー · Python",
-        "navTitle": "Python MCP サーバー",
-        "section": "Python"
+      "migration": {
+        "title": "保存済みスレッドの移行",
+        "section": "移行ガイド"
       },
       "typescript-migration": {
         "title": "TypeScript 移行ガイド",
@@ -2969,31 +3211,10 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "Un agent IA intégré à votre application.",
+    "description": "Transformez vos fonctions existantes en outils pour les agents IA.",
     "resourceSections": [
       {
-        "name": "Exemples",
-        "links": [
-          {
-            "path": "/projects/agent-inside/playground?lang=fr&from=getting-started",
-            "navTitle": "Playground"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
-            "navTitle": "Réservation en TypeScript"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
-            "navTitle": "Réservation en Python"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
-            "navTitle": "NestJS et PostgreSQL"
-          }
-        ]
-      },
-      {
-        "name": "Référence de l’API",
+        "name": "Référence du SDK",
         "links": [
           {
             "path": "/projects/agent-inside/reference/current/typescript",
@@ -3004,6 +3225,35 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Python"
           }
         ]
+      },
+      {
+        "name": "Exemples",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=fr&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "navTitle": "Réservations · TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "navTitle": "Réservations · Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "navTitle": "Stockage · Redis et Valkey"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "navTitle": "Stockage · Cloudflare Durable Objects"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS et PostgreSQL"
+          }
+        ]
       }
     ],
     "pages": {
@@ -3011,8 +3261,200 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "title": "Introduction",
         "section": "Démarrage rapide"
       },
+      "typescript-quickstart": {
+        "title": "Démarrage rapide (TypeScript)",
+        "navTitle": "TypeScript · Démarrage rapide",
+        "section": "Démarrage rapide"
+      },
+      "python-quickstart": {
+        "title": "Démarrage rapide (Python)",
+        "navTitle": "Python · Démarrage rapide",
+        "section": "Démarrage rapide"
+      },
+      "typescript": {
+        "title": "Outils (TypeScript)",
+        "navTitle": "TypeScript · Outils",
+        "section": "Guides"
+      },
+      "python": {
+        "title": "Outils (Python)",
+        "navTitle": "Python · Outils",
+        "section": "Guides"
+      },
+      "typescript-agent": {
+        "title": "Agents (TypeScript)",
+        "navTitle": "TypeScript · Agents",
+        "section": "Guides"
+      },
+      "python-agent": {
+        "title": "Agents (Python)",
+        "navTitle": "Python · Agents",
+        "section": "Guides"
+      },
+      "typescript-storage": {
+        "title": "Stockage (TypeScript)",
+        "navTitle": "TypeScript · Stockage",
+        "section": "Guides"
+      },
+      "python-storage": {
+        "title": "Stockage (Python)",
+        "navTitle": "Python · Stockage",
+        "section": "Guides"
+      },
+      "typescript-drafts": {
+        "title": "Approbation (TypeScript)",
+        "navTitle": "TypeScript Aperçu et approbation",
+        "section": "Guides"
+      },
+      "python-drafts": {
+        "title": "Approbation (Python)",
+        "navTitle": "Python Aperçu et approbation",
+        "section": "Guides"
+      },
+      "typescript-authorization": {
+        "title": "Authentification et autorisation MCP (TypeScript)",
+        "navTitle": "TypeScript · Authentification et autorisation MCP",
+        "section": "Guides"
+      },
+      "python-authorization": {
+        "title": "Authentification et autorisation MCP (Python)",
+        "navTitle": "Python · Authentification et autorisation MCP",
+        "section": "Guides"
+      },
+      "typescript-tools-reference": {
+        "title": "Référence de l’API des outils (TypeScript)",
+        "navTitle": "TypeScript · API des outils",
+        "section": "API principale"
+      },
+      "python-tools-reference": {
+        "title": "Référence de l’API des outils (Python)",
+        "navTitle": "Python · API des outils",
+        "section": "API principale"
+      },
+      "typescript-agent-reference": {
+        "title": "Référence de l’API des agents (TypeScript)",
+        "navTitle": "TypeScript · API des agents",
+        "section": "API principale"
+      },
+      "python-agent-reference": {
+        "title": "Référence de l’API des agents (Python)",
+        "navTitle": "Python · API des agents",
+        "section": "API principale"
+      },
+      "typescript-storage-reference": {
+        "title": "Référence de l’API de stockage (TypeScript)",
+        "navTitle": "TypeScript · API de stockage",
+        "section": "API principale"
+      },
+      "python-storage-reference": {
+        "title": "Référence de l’API de stockage (Python)",
+        "navTitle": "Python · API de stockage",
+        "section": "API principale"
+      },
+      "typescript-approval-reference": {
+        "title": "Référence de l’API d’approbation (TypeScript)",
+        "navTitle": "TypeScript · API d’approbation",
+        "section": "API principale"
+      },
+      "python-approval-reference": {
+        "title": "Référence de l’API d’approbation (Python)",
+        "navTitle": "Python · API d’approbation",
+        "section": "API principale"
+      },
+      "typescript-inputs": {
+        "title": "Référence de l’API des entrées et sorties (TypeScript)",
+        "navTitle": "TypeScript · Entrées et sorties",
+        "section": "API principale"
+      },
+      "python-inputs": {
+        "title": "Référence de l’API des entrées et sorties (Python)",
+        "navTitle": "Python · Entrées et sorties",
+        "section": "API principale"
+      },
+      "typescript-models": {
+        "title": "Référence de l’API des modèles (TypeScript)",
+        "navTitle": "TypeScript · Modèles et évaluateurs",
+        "section": "API principale"
+      },
+      "python-models": {
+        "title": "Référence de l’API des modèles (Python)",
+        "navTitle": "Python · Modèles et évaluateurs",
+        "section": "API principale"
+      },
+      "recovery": {
+        "title": "Erreurs et annulation",
+        "navTitle": "Erreurs",
+        "section": "API principale"
+      },
+      "context": {
+        "title": "Contexte et limites",
+        "section": "API principale"
+      },
+      "logging": {
+        "title": "Journalisation",
+        "section": "API principale"
+      },
+      "typescript-mcp": {
+        "title": "Référence de l’API MCP (TypeScript)",
+        "navTitle": "TypeScript · Serveur MCP",
+        "section": "MCP et HTTP"
+      },
+      "python-mcp": {
+        "title": "Référence de l’API MCP (Python)",
+        "navTitle": "Python · Serveur MCP",
+        "section": "MCP et HTTP"
+      },
+      "http": {
+        "title": "Protocole HTTP",
+        "section": "MCP et HTTP"
+      },
+      "typescript-model-providers": {
+        "title": "Fournisseurs de modèles (TypeScript)",
+        "navTitle": "TypeScript · Fournisseurs de modèles",
+        "section": "Adaptateurs"
+      },
+      "python-model-providers": {
+        "title": "Fournisseurs de modèles (Python)",
+        "navTitle": "Python · Fournisseurs de modèles",
+        "section": "Adaptateurs"
+      },
+      "typescript-storage-adapters": {
+        "title": "Adaptateurs de stockage (TypeScript)",
+        "navTitle": "TypeScript · Adaptateurs de stockage",
+        "section": "Adaptateurs"
+      },
+      "python-storage-adapters": {
+        "title": "Adaptateurs de stockage (Python)",
+        "navTitle": "Python · Adaptateurs de stockage",
+        "section": "Adaptateurs"
+      },
+      "typescript-mcp-example": {
+        "title": "Serveur et client MCP (TypeScript)",
+        "navTitle": "TypeScript · Client et serveur MCP",
+        "section": "Exemples"
+      },
+      "python-mcp-example": {
+        "title": "Serveur et client MCP (Python)",
+        "navTitle": "Python · Client et serveur MCP",
+        "section": "Exemples"
+      },
+      "http-example": {
+        "title": "Chat depuis le navigateur",
+        "navTitle": "Chat depuis un navigateur",
+        "section": "Exemples"
+      },
+      "typescript-storage-example": {
+        "title": "Stocker les conversations dans SQLite (TypeScript)",
+        "navTitle": "TypeScript · Exemple SQLite",
+        "section": "Exemples"
+      },
+      "python-storage-example": {
+        "title": "Stocker les fils et messages en SQL (Python)",
+        "navTitle": "Python · Exemple SQLite",
+        "section": "Exemples"
+      },
       "motivation": {
-        "title": "Pourquoi Agent Inside ?",
+        "title": "Pourquoi j’ai créé Agent Inside",
         "navTitle": "Motivation",
         "section": "Concepts"
       },
@@ -3033,99 +3475,17 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Benchmarks",
         "section": "Concepts"
       },
-      "context": {
-        "title": "Contexte et historique",
-        "section": "Guides"
-      },
-      "approval": {
-        "title": "Approbation",
-        "section": "Guides"
-      },
-      "recovery": {
-        "title": "Reprise",
-        "section": "Guides"
-      },
-      "http": {
-        "title": "Chat via HTTP",
-        "section": "Guides"
-      },
-      "authorization": {
-        "title": "Autorisation MCP",
-        "section": "Guides"
-      },
-      "typescript-quickstart": {
-        "title": "TypeScript · Démarrage rapide",
-        "section": "TypeScript"
-      },
-      "typescript": {
-        "title": "Outil · TypeScript",
-        "navTitle": "TypeScript Tool",
-        "section": "TypeScript"
-      },
-      "typescript-agent": {
-        "title": "Agent · TypeScript",
-        "navTitle": "TypeScript Agent",
-        "section": "TypeScript"
-      },
-      "typescript-models": {
-        "title": "Modèles · TypeScript",
-        "navTitle": "TypeScript Modèles",
-        "section": "TypeScript"
-      },
-      "typescript-inputs": {
-        "title": "Entrées et sorties · TypeScript",
-        "navTitle": "TypeScript · Entrées et sorties",
-        "section": "TypeScript"
-      },
-      "typescript-drafts": {
-        "title": "TypeScript Aperçu et approbation",
-        "section": "TypeScript"
-      },
-      "typescript-mcp": {
-        "title": "Serveur MCP · TypeScript",
-        "navTitle": "TypeScript · Serveur MCP",
-        "section": "TypeScript"
-      },
-      "python-quickstart": {
-        "title": "Python · Démarrage rapide",
-        "section": "Python"
-      },
-      "python": {
-        "title": "Outil · Python",
-        "navTitle": "Python Tool",
-        "section": "Python"
-      },
-      "python-agent": {
-        "title": "Agent · Python",
-        "navTitle": "Python Agent",
-        "section": "Python"
-      },
-      "python-models": {
-        "title": "Modèles · Python",
-        "navTitle": "Python Modèles",
-        "section": "Python"
-      },
-      "python-inputs": {
-        "title": "Entrées et sorties · Python",
-        "navTitle": "Python · Entrées et sorties",
-        "section": "Python"
-      },
-      "python-drafts": {
-        "title": "Python Aperçu et approbation",
-        "section": "Python"
-      },
-      "python-mcp": {
-        "title": "Serveur MCP · Python",
-        "navTitle": "Python · Serveur MCP",
-        "section": "Python"
+      "migration": {
+        "title": "Migrer les fils enregistrés",
+        "section": "Migration"
       },
       "typescript-migration": {
-        "title": "Migration · TypeScript",
+        "title": "Guide de migration (TypeScript)",
         "navTitle": "TypeScript Migration",
         "section": "Migration"
       },
       "python-migration": {
-        "title": "Migration · Python",
+        "title": "Guide de migration (Python)",
         "navTitle": "Python Migration",
         "section": "Migration"
       }
@@ -4042,31 +4402,10 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "Ein KI-Agent direkt in Ihrer App.",
+    "description": "Machen Sie vorhandene Funktionen zu Werkzeugen für KI-Agenten.",
     "resourceSections": [
       {
-        "name": "Beispiele",
-        "links": [
-          {
-            "path": "/projects/agent-inside/playground?lang=de&from=getting-started",
-            "navTitle": "Playground"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
-            "navTitle": "Buchung in TypeScript"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
-            "navTitle": "Buchung in Python"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
-            "navTitle": "NestJS und PostgreSQL"
-          }
-        ]
-      },
-      {
-        "name": "API-Referenz",
+        "name": "SDK-Referenz",
         "links": [
           {
             "path": "/projects/agent-inside/reference/current/typescript",
@@ -4077,6 +4416,35 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Python"
           }
         ]
+      },
+      {
+        "name": "Beispiele",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=de&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "navTitle": "Buchungen · TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "navTitle": "Buchungen · Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "navTitle": "Speicher · Redis und Valkey"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "navTitle": "Speicher · Cloudflare Durable Objects"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS und PostgreSQL"
+          }
+        ]
       }
     ],
     "pages": {
@@ -4084,8 +4452,200 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "title": "Einführung",
         "section": "Schnellstart"
       },
+      "typescript-quickstart": {
+        "title": "Schnellstart (TypeScript)",
+        "navTitle": "TypeScript · Schnellstart",
+        "section": "Schnellstart"
+      },
+      "python-quickstart": {
+        "title": "Schnellstart (Python)",
+        "navTitle": "Python · Schnellstart",
+        "section": "Schnellstart"
+      },
+      "typescript": {
+        "title": "Tools (TypeScript)",
+        "navTitle": "TypeScript · Tools",
+        "section": "Anleitungen"
+      },
+      "python": {
+        "title": "Tools (Python)",
+        "navTitle": "Python · Tools",
+        "section": "Anleitungen"
+      },
+      "typescript-agent": {
+        "title": "Agenten (TypeScript)",
+        "navTitle": "TypeScript · Agenten",
+        "section": "Anleitungen"
+      },
+      "python-agent": {
+        "title": "Agenten (Python)",
+        "navTitle": "Python · Agenten",
+        "section": "Anleitungen"
+      },
+      "typescript-storage": {
+        "title": "Speicher (TypeScript)",
+        "navTitle": "TypeScript · Speicher",
+        "section": "Anleitungen"
+      },
+      "python-storage": {
+        "title": "Speicher (Python)",
+        "navTitle": "Python · Speicher",
+        "section": "Anleitungen"
+      },
+      "typescript-drafts": {
+        "title": "Freigabe (TypeScript)",
+        "navTitle": "TypeScript Vorschau und Genehmigung",
+        "section": "Anleitungen"
+      },
+      "python-drafts": {
+        "title": "Freigabe (Python)",
+        "navTitle": "Python Vorschau und Genehmigung",
+        "section": "Anleitungen"
+      },
+      "typescript-authorization": {
+        "title": "MCP-Authentifizierung und -Autorisierung (TypeScript)",
+        "navTitle": "TypeScript · MCP-Authentifizierung und -Autorisierung",
+        "section": "Anleitungen"
+      },
+      "python-authorization": {
+        "title": "MCP-Authentifizierung und -Autorisierung (Python)",
+        "navTitle": "Python · MCP-Authentifizierung und -Autorisierung",
+        "section": "Anleitungen"
+      },
+      "typescript-tools-reference": {
+        "title": "Tool-API-Referenz (TypeScript)",
+        "navTitle": "TypeScript · Tool-API",
+        "section": "Kern-API"
+      },
+      "python-tools-reference": {
+        "title": "Tool-API-Referenz (Python)",
+        "navTitle": "Python · Tool-API",
+        "section": "Kern-API"
+      },
+      "typescript-agent-reference": {
+        "title": "API-Referenz für Agenten (TypeScript)",
+        "navTitle": "TypeScript · Agenten-API",
+        "section": "Kern-API"
+      },
+      "python-agent-reference": {
+        "title": "API-Referenz für Agenten (Python)",
+        "navTitle": "Python · Agenten-API",
+        "section": "Kern-API"
+      },
+      "typescript-storage-reference": {
+        "title": "Speicher-API-Referenz (TypeScript)",
+        "navTitle": "TypeScript · Speicher-API",
+        "section": "Kern-API"
+      },
+      "python-storage-reference": {
+        "title": "Speicher-API-Referenz (Python)",
+        "navTitle": "Python · Speicher-API",
+        "section": "Kern-API"
+      },
+      "typescript-approval-reference": {
+        "title": "API-Referenz für Freigaben (TypeScript)",
+        "navTitle": "TypeScript · Genehmigungs-API",
+        "section": "Kern-API"
+      },
+      "python-approval-reference": {
+        "title": "API-Referenz für Freigaben (Python)",
+        "navTitle": "Python · Genehmigungs-API",
+        "section": "Kern-API"
+      },
+      "typescript-inputs": {
+        "title": "API-Referenz für Ein- und Ausgaben (TypeScript)",
+        "navTitle": "TypeScript · Ein- und Ausgaben",
+        "section": "Kern-API"
+      },
+      "python-inputs": {
+        "title": "API-Referenz für Ein- und Ausgaben (Python)",
+        "navTitle": "Python · Ein- und Ausgaben",
+        "section": "Kern-API"
+      },
+      "typescript-models": {
+        "title": "Modell-API-Referenz (TypeScript)",
+        "navTitle": "TypeScript · Modelle und Prüfer",
+        "section": "Kern-API"
+      },
+      "python-models": {
+        "title": "Modell-API-Referenz (Python)",
+        "navTitle": "Python · Modelle und Prüfer",
+        "section": "Kern-API"
+      },
+      "recovery": {
+        "title": "Fehler und Abbruch",
+        "navTitle": "Fehler",
+        "section": "Kern-API"
+      },
+      "context": {
+        "title": "Kontext und Grenzen",
+        "section": "Kern-API"
+      },
+      "logging": {
+        "title": "Protokollierung",
+        "section": "Kern-API"
+      },
+      "typescript-mcp": {
+        "title": "MCP-API-Referenz (TypeScript)",
+        "navTitle": "TypeScript · MCP-Server",
+        "section": "MCP und HTTP"
+      },
+      "python-mcp": {
+        "title": "MCP-API-Referenz (Python)",
+        "navTitle": "Python · MCP-Server",
+        "section": "MCP und HTTP"
+      },
+      "http": {
+        "title": "HTTP-Protokoll",
+        "section": "MCP und HTTP"
+      },
+      "typescript-model-providers": {
+        "title": "Modellanbieter (TypeScript)",
+        "navTitle": "TypeScript · Modellanbieter",
+        "section": "Adapter"
+      },
+      "python-model-providers": {
+        "title": "Modellanbieter (Python)",
+        "navTitle": "Python · Modellanbieter",
+        "section": "Adapter"
+      },
+      "typescript-storage-adapters": {
+        "title": "Speicheradapter (TypeScript)",
+        "navTitle": "TypeScript · Speicheradapter",
+        "section": "Adapter"
+      },
+      "python-storage-adapters": {
+        "title": "Speicheradapter (Python)",
+        "navTitle": "Python · Speicheradapter",
+        "section": "Adapter"
+      },
+      "typescript-mcp-example": {
+        "title": "MCP-Server und -Client (TypeScript)",
+        "navTitle": "TypeScript · MCP-Client und -Server",
+        "section": "Beispiele"
+      },
+      "python-mcp-example": {
+        "title": "MCP-Server und -Client (Python)",
+        "navTitle": "Python · MCP-Client und -Server",
+        "section": "Beispiele"
+      },
+      "http-example": {
+        "title": "Chat im Browser",
+        "section": "Beispiele"
+      },
+      "typescript-storage-example": {
+        "title": "Gespräche in SQLite speichern (TypeScript)",
+        "navTitle": "TypeScript · SQLite-Beispiel",
+        "section": "Beispiele"
+      },
+      "python-storage-example": {
+        "title": "Threads und Nachrichten in SQL speichern (Python)",
+        "navTitle": "Python · SQLite-Beispiel",
+        "section": "Beispiele"
+      },
       "motivation": {
-        "title": "Motivation",
+        "title": "Warum ich Agent Inside entwickelt habe",
+        "navTitle": "Motivation",
         "section": "Konzepte"
       },
       "tools": {
@@ -4104,100 +4664,17 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "title": "Benchmarks",
         "section": "Konzepte"
       },
-      "context": {
-        "title": "Kontext und Verlauf",
-        "section": "Anleitungen"
-      },
-      "approval": {
-        "title": "Freigabe",
-        "navTitle": "Genehmigung",
-        "section": "Anleitungen"
-      },
-      "recovery": {
-        "title": "Wiederherstellung",
-        "section": "Anleitungen"
-      },
-      "http": {
-        "title": "Chat über HTTP",
-        "section": "Anleitungen"
-      },
-      "authorization": {
-        "title": "MCP-Autorisierung",
-        "section": "Anleitungen"
-      },
-      "typescript-quickstart": {
-        "title": "TypeScript · Schnellstart",
-        "section": "TypeScript"
-      },
-      "typescript": {
-        "title": "Tool · TypeScript",
-        "navTitle": "TypeScript Tool",
-        "section": "TypeScript"
-      },
-      "typescript-agent": {
-        "title": "Agent · TypeScript",
-        "navTitle": "TypeScript Agent",
-        "section": "TypeScript"
-      },
-      "typescript-models": {
-        "title": "Modelle · TypeScript",
-        "navTitle": "TypeScript Modelle",
-        "section": "TypeScript"
-      },
-      "typescript-inputs": {
-        "title": "Ein- und Ausgaben · TypeScript",
-        "navTitle": "TypeScript · Ein- und Ausgaben",
-        "section": "TypeScript"
-      },
-      "typescript-drafts": {
-        "title": "TypeScript Vorschau und Genehmigung",
-        "section": "TypeScript"
-      },
-      "typescript-mcp": {
-        "title": "MCP-Server · TypeScript",
-        "navTitle": "TypeScript · MCP-Server",
-        "section": "TypeScript"
-      },
-      "python-quickstart": {
-        "title": "Python · Schnellstart",
-        "section": "Python"
-      },
-      "python": {
-        "title": "Tool · Python",
-        "navTitle": "Python Tool",
-        "section": "Python"
-      },
-      "python-agent": {
-        "title": "Agent · Python",
-        "navTitle": "Python Agent",
-        "section": "Python"
-      },
-      "python-models": {
-        "title": "Modelle · Python",
-        "navTitle": "Python Modelle",
-        "section": "Python"
-      },
-      "python-inputs": {
-        "title": "Ein- und Ausgaben · Python",
-        "navTitle": "Python · Ein- und Ausgaben",
-        "section": "Python"
-      },
-      "python-drafts": {
-        "title": "Python Vorschau und Genehmigung",
-        "section": "Python"
-      },
-      "python-mcp": {
-        "title": "MCP-Server · Python",
-        "navTitle": "Python · MCP-Server",
-        "section": "Python"
+      "migration": {
+        "title": "Gespeicherte Threads migrieren",
+        "section": "Migration"
       },
       "typescript-migration": {
-        "title": "Migration · TypeScript",
+        "title": "Migrationsleitfaden (TypeScript)",
         "navTitle": "TypeScript Migration",
         "section": "Migration"
       },
       "python-migration": {
-        "title": "Migration · Python",
+        "title": "Migrationsleitfaden (Python)",
         "navTitle": "Python Migration",
         "section": "Migration"
       }
@@ -5115,31 +5592,10 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "Un agente de IA dentro de tu aplicación.",
+    "description": "Convierte tus funciones en herramientas para agentes de IA.",
     "resourceSections": [
       {
-        "name": "Ejemplos",
-        "links": [
-          {
-            "path": "/projects/agent-inside/playground?lang=es&from=getting-started",
-            "navTitle": "Playground"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
-            "navTitle": "Reservas en TypeScript"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
-            "navTitle": "Reservas en Python"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
-            "navTitle": "NestJS y PostgreSQL"
-          }
-        ]
-      },
-      {
-        "name": "Referencia de la API",
+        "name": "Referencia del SDK",
         "links": [
           {
             "path": "/projects/agent-inside/reference/current/typescript",
@@ -5150,6 +5606,35 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Python"
           }
         ]
+      },
+      {
+        "name": "Ejemplos",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=es&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "navTitle": "Reservas · TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "navTitle": "Reservas · Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "navTitle": "Almacenamiento · Redis y Valkey"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "navTitle": "Almacenamiento · Cloudflare Durable Objects"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS y PostgreSQL"
+          }
+        ]
       }
     ],
     "pages": {
@@ -5157,13 +5642,205 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "title": "Introducción",
         "section": "Inicio rápido"
       },
+      "typescript-quickstart": {
+        "title": "Inicio rápido (TypeScript)",
+        "navTitle": "TypeScript · Inicio rápido",
+        "section": "Inicio rápido"
+      },
+      "python-quickstart": {
+        "title": "Inicio rápido (Python)",
+        "navTitle": "Python · Inicio rápido",
+        "section": "Inicio rápido"
+      },
+      "typescript": {
+        "title": "Herramientas (TypeScript)",
+        "navTitle": "TypeScript · Herramientas",
+        "section": "Guías"
+      },
+      "python": {
+        "title": "Herramientas (Python)",
+        "navTitle": "Python · Herramientas",
+        "section": "Guías"
+      },
+      "typescript-agent": {
+        "title": "Agentes (TypeScript)",
+        "navTitle": "TypeScript · Agentes",
+        "section": "Guías"
+      },
+      "python-agent": {
+        "title": "Agentes (Python)",
+        "navTitle": "Python · Agentes",
+        "section": "Guías"
+      },
+      "typescript-storage": {
+        "title": "Almacenamiento (TypeScript)",
+        "navTitle": "TypeScript · Almacenamiento",
+        "section": "Guías"
+      },
+      "python-storage": {
+        "title": "Almacenamiento (Python)",
+        "navTitle": "Python · Almacenamiento",
+        "section": "Guías"
+      },
+      "typescript-drafts": {
+        "title": "Aprobación (TypeScript)",
+        "navTitle": "TypeScript Vista previa y aprobación",
+        "section": "Guías"
+      },
+      "python-drafts": {
+        "title": "Aprobación (Python)",
+        "navTitle": "Python Vista previa y aprobación",
+        "section": "Guías"
+      },
+      "typescript-authorization": {
+        "title": "Autenticación y autorización de MCP (TypeScript)",
+        "navTitle": "TypeScript · Autenticación y autorización de MCP",
+        "section": "Guías"
+      },
+      "python-authorization": {
+        "title": "Autenticación y autorización de MCP (Python)",
+        "navTitle": "Python · Autenticación y autorización de MCP",
+        "section": "Guías"
+      },
+      "typescript-tools-reference": {
+        "title": "Referencia de la API de herramientas (TypeScript)",
+        "navTitle": "TypeScript · API de herramientas",
+        "section": "API principal"
+      },
+      "python-tools-reference": {
+        "title": "Referencia de la API de herramientas (Python)",
+        "navTitle": "Python · API de herramientas",
+        "section": "API principal"
+      },
+      "typescript-agent-reference": {
+        "title": "Referencia de la API del agente (TypeScript)",
+        "navTitle": "TypeScript · API de agentes",
+        "section": "API principal"
+      },
+      "python-agent-reference": {
+        "title": "Referencia de la API del agente (Python)",
+        "navTitle": "Python · API de agentes",
+        "section": "API principal"
+      },
+      "typescript-storage-reference": {
+        "title": "Referencia de la API de almacenamiento (TypeScript)",
+        "navTitle": "TypeScript · API de almacenamiento",
+        "section": "API principal"
+      },
+      "python-storage-reference": {
+        "title": "Referencia de la API de almacenamiento (Python)",
+        "navTitle": "Python · API de almacenamiento",
+        "section": "API principal"
+      },
+      "typescript-approval-reference": {
+        "title": "Referencia de la API de aprobación (TypeScript)",
+        "navTitle": "TypeScript · API de aprobación",
+        "section": "API principal"
+      },
+      "python-approval-reference": {
+        "title": "Referencia de la API de aprobación (Python)",
+        "navTitle": "Python · API de aprobación",
+        "section": "API principal"
+      },
+      "typescript-inputs": {
+        "title": "Referencia de la API de entrada y salida (TypeScript)",
+        "navTitle": "TypeScript · Entradas y salidas",
+        "section": "API principal"
+      },
+      "python-inputs": {
+        "title": "Referencia de la API de entrada y salida (Python)",
+        "navTitle": "Python · Entradas y salidas",
+        "section": "API principal"
+      },
+      "typescript-models": {
+        "title": "Referencia de la API de modelos (TypeScript)",
+        "navTitle": "TypeScript · Modelos y revisores",
+        "section": "API principal"
+      },
+      "python-models": {
+        "title": "Referencia de la API de modelos (Python)",
+        "navTitle": "Python · Modelos y revisores",
+        "section": "API principal"
+      },
+      "recovery": {
+        "title": "Errores y cancelación",
+        "navTitle": "Errores",
+        "section": "API principal"
+      },
+      "context": {
+        "title": "Contexto y límites",
+        "section": "API principal"
+      },
+      "logging": {
+        "title": "Registro de eventos",
+        "section": "API principal"
+      },
+      "typescript-mcp": {
+        "title": "Referencia de la API de MCP (TypeScript)",
+        "navTitle": "TypeScript · Servidor MCP",
+        "section": "MCP y HTTP"
+      },
+      "python-mcp": {
+        "title": "Referencia de la API de MCP (Python)",
+        "navTitle": "Python · Servidor MCP",
+        "section": "MCP y HTTP"
+      },
+      "http": {
+        "title": "Protocolo HTTP",
+        "section": "MCP y HTTP"
+      },
+      "typescript-model-providers": {
+        "title": "Proveedores de modelos (TypeScript)",
+        "navTitle": "TypeScript · Proveedores de modelos",
+        "section": "Adaptadores"
+      },
+      "python-model-providers": {
+        "title": "Proveedores de modelos (Python)",
+        "navTitle": "Python · Proveedores de modelos",
+        "section": "Adaptadores"
+      },
+      "typescript-storage-adapters": {
+        "title": "Adaptadores de almacenamiento (TypeScript)",
+        "navTitle": "TypeScript · Adaptadores de almacenamiento",
+        "section": "Adaptadores"
+      },
+      "python-storage-adapters": {
+        "title": "Adaptadores de almacenamiento (Python)",
+        "navTitle": "Python · Adaptadores de almacenamiento",
+        "section": "Adaptadores"
+      },
+      "typescript-mcp-example": {
+        "title": "Servidor y cliente MCP (TypeScript)",
+        "navTitle": "TypeScript · Cliente y servidor MCP",
+        "section": "Ejemplos"
+      },
+      "python-mcp-example": {
+        "title": "Servidor y cliente MCP (Python)",
+        "navTitle": "Python · Cliente y servidor MCP",
+        "section": "Ejemplos"
+      },
+      "http-example": {
+        "title": "Chat desde el navegador",
+        "navTitle": "Chat desde un navegador",
+        "section": "Ejemplos"
+      },
+      "typescript-storage-example": {
+        "title": "Guardar conversaciones en SQLite (TypeScript)",
+        "navTitle": "TypeScript · Ejemplo de SQLite",
+        "section": "Ejemplos"
+      },
+      "python-storage-example": {
+        "title": "Guardar hilos y mensajes en SQL (Python)",
+        "navTitle": "Python · Ejemplo de SQLite",
+        "section": "Ejemplos"
+      },
       "motivation": {
-        "title": "Motivación",
+        "title": "Por qué creé Agent Inside",
+        "navTitle": "Motivación",
         "section": "Conceptos"
       },
       "tools": {
-        "title": "Una herramienta, tres usos",
-        "navTitle": "Una herramienta, tres formas de usarla",
+        "title": "Una herramienta, tres formas de usarla",
         "section": "Conceptos"
       },
       "agent-loop": {
@@ -5178,100 +5855,17 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "title": "Pruebas de rendimiento",
         "section": "Conceptos"
       },
-      "context": {
-        "title": "Contexto e historial",
-        "section": "Guías"
-      },
-      "approval": {
-        "title": "Aprobación",
-        "section": "Guías"
-      },
-      "recovery": {
-        "title": "Recuperación",
-        "section": "Guías"
-      },
-      "http": {
-        "title": "Chat por HTTP",
-        "section": "Guías"
-      },
-      "authorization": {
-        "title": "Autorización MCP",
-        "navTitle": "Autorización de MCP",
-        "section": "Guías"
-      },
-      "typescript-quickstart": {
-        "title": "TypeScript · Inicio rápido",
-        "section": "TypeScript"
-      },
-      "typescript": {
-        "title": "Herramienta · TypeScript",
-        "navTitle": "TypeScript Tool",
-        "section": "TypeScript"
-      },
-      "typescript-agent": {
-        "title": "Agente · TypeScript",
-        "navTitle": "TypeScript Agent",
-        "section": "TypeScript"
-      },
-      "typescript-models": {
-        "title": "Modelos · TypeScript",
-        "navTitle": "TypeScript Modelos",
-        "section": "TypeScript"
-      },
-      "typescript-inputs": {
-        "title": "Entradas y salidas · TypeScript",
-        "navTitle": "TypeScript · Entradas y salidas",
-        "section": "TypeScript"
-      },
-      "typescript-drafts": {
-        "title": "TypeScript Vista previa y aprobación",
-        "section": "TypeScript"
-      },
-      "typescript-mcp": {
-        "title": "Servidor MCP · TypeScript",
-        "navTitle": "TypeScript · Servidor MCP",
-        "section": "TypeScript"
-      },
-      "python-quickstart": {
-        "title": "Python · Inicio rápido",
-        "section": "Python"
-      },
-      "python": {
-        "title": "Herramienta · Python",
-        "navTitle": "Python Tool",
-        "section": "Python"
-      },
-      "python-agent": {
-        "title": "Agente · Python",
-        "navTitle": "Python Agent",
-        "section": "Python"
-      },
-      "python-models": {
-        "title": "Modelos · Python",
-        "navTitle": "Python Modelos",
-        "section": "Python"
-      },
-      "python-inputs": {
-        "title": "Entradas y salidas · Python",
-        "navTitle": "Python · Entradas y salidas",
-        "section": "Python"
-      },
-      "python-drafts": {
-        "title": "Python Vista previa y aprobación",
-        "section": "Python"
-      },
-      "python-mcp": {
-        "title": "Servidor MCP · Python",
-        "navTitle": "Python · Servidor MCP",
-        "section": "Python"
+      "migration": {
+        "title": "Migrar hilos guardados",
+        "section": "Migración"
       },
       "typescript-migration": {
-        "title": "Migración · TypeScript",
+        "title": "Guía de migración (TypeScript)",
         "navTitle": "TypeScript Migración",
         "section": "Migración"
       },
       "python-migration": {
-        "title": "Migración · Python",
+        "title": "Guía de migración (Python)",
         "navTitle": "Python Migración",
         "section": "Migración"
       }
@@ -6196,31 +6790,10 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
   },
   "agent-inside": {
     "shortName": "Agent Inside",
-    "description": "内置于应用中的 AI 智能体。",
+    "description": "将现有函数转化为 AI 智能体的工具。",
     "resourceSections": [
       {
-        "name": "示例",
-        "links": [
-          {
-            "path": "/projects/agent-inside/playground?lang=zh&from=getting-started",
-            "navTitle": "Playground"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.ts",
-            "navTitle": "TypeScript 预订示例"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/test/booking.py",
-            "navTitle": "Python 预订示例"
-          },
-          {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/5929370b7831b1aa70e94b776b5125bb2cb9a119/examples/typescript/serverless-nestjs/README.md",
-            "navTitle": "NestJS 与 PostgreSQL"
-          }
-        ]
-      },
-      {
-        "name": "API 参考",
+        "name": "SDK 参考",
         "links": [
           {
             "path": "/projects/agent-inside/reference/current/typescript",
@@ -6231,6 +6804,35 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Python"
           }
         ]
+      },
+      {
+        "name": "示例",
+        "links": [
+          {
+            "path": "/projects/agent-inside/playground?lang=zh&from=getting-started",
+            "navTitle": "Playground"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "navTitle": "预订 · TypeScript"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "navTitle": "预订 · Python"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "navTitle": "存储 · Redis 和 Valkey"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "navTitle": "存储 · Cloudflare Durable Objects"
+          },
+          {
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "navTitle": "NestJS 与 PostgreSQL"
+          }
+        ]
       }
     ],
     "pages": {
@@ -6238,8 +6840,200 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "title": "简介",
         "section": "快速开始"
       },
+      "typescript-quickstart": {
+        "title": "快速入门（TypeScript）",
+        "navTitle": "TypeScript · 快速入门",
+        "section": "快速开始"
+      },
+      "python-quickstart": {
+        "title": "快速入门（Python）",
+        "navTitle": "Python · 快速入门",
+        "section": "快速开始"
+      },
+      "typescript": {
+        "title": "工具（TypeScript）",
+        "navTitle": "TypeScript · 工具",
+        "section": "指南"
+      },
+      "python": {
+        "title": "工具（Python）",
+        "navTitle": "Python · 工具",
+        "section": "指南"
+      },
+      "typescript-agent": {
+        "title": "智能体（TypeScript）",
+        "navTitle": "TypeScript · 智能体",
+        "section": "指南"
+      },
+      "python-agent": {
+        "title": "智能体（Python）",
+        "navTitle": "Python · 智能体",
+        "section": "指南"
+      },
+      "typescript-storage": {
+        "title": "存储（TypeScript）",
+        "navTitle": "TypeScript · 存储",
+        "section": "指南"
+      },
+      "python-storage": {
+        "title": "存储（Python）",
+        "navTitle": "Python · 存储",
+        "section": "指南"
+      },
+      "typescript-drafts": {
+        "title": "审批（TypeScript）",
+        "navTitle": "TypeScript 预览与审批",
+        "section": "指南"
+      },
+      "python-drafts": {
+        "title": "审批（Python）",
+        "navTitle": "Python 预览与审批",
+        "section": "指南"
+      },
+      "typescript-authorization": {
+        "title": "MCP 身份验证与授权（TypeScript）",
+        "navTitle": "TypeScript · MCP 身份验证与授权",
+        "section": "指南"
+      },
+      "python-authorization": {
+        "title": "MCP 身份验证与授权（Python）",
+        "navTitle": "Python · MCP 身份验证与授权",
+        "section": "指南"
+      },
+      "typescript-tools-reference": {
+        "title": "工具 API 参考（TypeScript）",
+        "navTitle": "TypeScript · 工具 API",
+        "section": "核心 API"
+      },
+      "python-tools-reference": {
+        "title": "工具 API 参考（Python）",
+        "navTitle": "Python · 工具 API",
+        "section": "核心 API"
+      },
+      "typescript-agent-reference": {
+        "title": "智能体 API 参考（TypeScript）",
+        "navTitle": "TypeScript · 智能体 API",
+        "section": "核心 API"
+      },
+      "python-agent-reference": {
+        "title": "智能体 API 参考（Python）",
+        "navTitle": "Python · 智能体 API",
+        "section": "核心 API"
+      },
+      "typescript-storage-reference": {
+        "title": "存储 API 参考（TypeScript）",
+        "navTitle": "TypeScript · 存储 API",
+        "section": "核心 API"
+      },
+      "python-storage-reference": {
+        "title": "存储 API 参考（Python）",
+        "navTitle": "Python · 存储 API",
+        "section": "核心 API"
+      },
+      "typescript-approval-reference": {
+        "title": "审批 API 参考（TypeScript）",
+        "navTitle": "TypeScript · 审批 API",
+        "section": "核心 API"
+      },
+      "python-approval-reference": {
+        "title": "审批 API 参考（Python）",
+        "navTitle": "Python · 审批 API",
+        "section": "核心 API"
+      },
+      "typescript-inputs": {
+        "title": "输入和输出 API 参考（TypeScript）",
+        "navTitle": "TypeScript · 输入和输出",
+        "section": "核心 API"
+      },
+      "python-inputs": {
+        "title": "输入和输出 API 参考（Python）",
+        "navTitle": "Python · 输入和输出",
+        "section": "核心 API"
+      },
+      "typescript-models": {
+        "title": "模型 API 参考（TypeScript）",
+        "navTitle": "TypeScript · 模型与审核器",
+        "section": "核心 API"
+      },
+      "python-models": {
+        "title": "模型 API 参考（Python）",
+        "navTitle": "Python · 模型与审核器",
+        "section": "核心 API"
+      },
+      "recovery": {
+        "title": "错误与取消",
+        "navTitle": "错误",
+        "section": "核心 API"
+      },
+      "context": {
+        "title": "上下文与限制",
+        "section": "核心 API"
+      },
+      "logging": {
+        "title": "日志记录",
+        "section": "核心 API"
+      },
+      "typescript-mcp": {
+        "title": "MCP API 参考（TypeScript）",
+        "navTitle": "TypeScript · MCP 服务器",
+        "section": "MCP 与 HTTP"
+      },
+      "python-mcp": {
+        "title": "MCP API 参考（Python）",
+        "navTitle": "Python · MCP 服务器",
+        "section": "MCP 与 HTTP"
+      },
+      "http": {
+        "title": "HTTP 协议",
+        "section": "MCP 与 HTTP"
+      },
+      "typescript-model-providers": {
+        "title": "模型提供商（TypeScript）",
+        "navTitle": "TypeScript · 模型提供商",
+        "section": "适配器"
+      },
+      "python-model-providers": {
+        "title": "模型提供商（Python）",
+        "navTitle": "Python · 模型提供商",
+        "section": "适配器"
+      },
+      "typescript-storage-adapters": {
+        "title": "存储适配器（TypeScript）",
+        "navTitle": "TypeScript · 存储适配器",
+        "section": "适配器"
+      },
+      "python-storage-adapters": {
+        "title": "存储适配器（Python）",
+        "navTitle": "Python · 存储适配器",
+        "section": "适配器"
+      },
+      "typescript-mcp-example": {
+        "title": "MCP 服务器与客户端（TypeScript）",
+        "navTitle": "TypeScript · MCP 客户端与服务器",
+        "section": "示例"
+      },
+      "python-mcp-example": {
+        "title": "MCP 服务器与客户端（Python）",
+        "navTitle": "Python · MCP 客户端与服务器",
+        "section": "示例"
+      },
+      "http-example": {
+        "title": "从浏览器聊天",
+        "navTitle": "浏览器聊天",
+        "section": "示例"
+      },
+      "typescript-storage-example": {
+        "title": "在 SQLite 中存储对话（TypeScript）",
+        "navTitle": "TypeScript · SQLite 示例",
+        "section": "示例"
+      },
+      "python-storage-example": {
+        "title": "在 SQL 中存储线程和消息（Python）",
+        "navTitle": "Python · SQLite 示例",
+        "section": "示例"
+      },
       "motivation": {
-        "title": "设计初衷",
+        "title": "我为什么开发 Agent Inside",
         "navTitle": "设计动机",
         "section": "基本概念"
       },
@@ -6259,99 +7053,17 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "title": "基准测试",
         "section": "基本概念"
       },
-      "context": {
-        "title": "上下文与历史记录",
-        "section": "指南"
-      },
-      "approval": {
-        "title": "审批",
-        "section": "指南"
-      },
-      "recovery": {
-        "title": "恢复",
-        "section": "指南"
-      },
-      "http": {
-        "title": "通过 HTTP 聊天",
-        "section": "指南"
-      },
-      "authorization": {
-        "title": "MCP 授权",
-        "section": "指南"
-      },
-      "typescript-quickstart": {
-        "title": "TypeScript · 快速入门",
-        "section": "TypeScript"
-      },
-      "typescript": {
-        "title": "工具 · TypeScript",
-        "navTitle": "TypeScript Tool",
-        "section": "TypeScript"
-      },
-      "typescript-agent": {
-        "title": "智能体 · TypeScript",
-        "navTitle": "TypeScript Agent",
-        "section": "TypeScript"
-      },
-      "typescript-models": {
-        "title": "模型 · TypeScript",
-        "navTitle": "TypeScript 模型",
-        "section": "TypeScript"
-      },
-      "typescript-inputs": {
-        "title": "输入与输出 · TypeScript",
-        "navTitle": "TypeScript · 输入和输出",
-        "section": "TypeScript"
-      },
-      "typescript-drafts": {
-        "title": "TypeScript 预览与审批",
-        "section": "TypeScript"
-      },
-      "typescript-mcp": {
-        "title": "MCP 服务器 · TypeScript",
-        "navTitle": "TypeScript · MCP 服务器",
-        "section": "TypeScript"
-      },
-      "python-quickstart": {
-        "title": "Python · 快速入门",
-        "section": "Python"
-      },
-      "python": {
-        "title": "工具 · Python",
-        "navTitle": "Python Tool",
-        "section": "Python"
-      },
-      "python-agent": {
-        "title": "智能体 · Python",
-        "navTitle": "Python Agent",
-        "section": "Python"
-      },
-      "python-models": {
-        "title": "模型 · Python",
-        "navTitle": "Python 模型",
-        "section": "Python"
-      },
-      "python-inputs": {
-        "title": "输入与输出 · Python",
-        "navTitle": "Python · 输入和输出",
-        "section": "Python"
-      },
-      "python-drafts": {
-        "title": "Python 预览与审批",
-        "section": "Python"
-      },
-      "python-mcp": {
-        "title": "MCP 服务器 · Python",
-        "navTitle": "Python · MCP 服务器",
-        "section": "Python"
+      "migration": {
+        "title": "迁移已保存的线程",
+        "section": "迁移"
       },
       "typescript-migration": {
-        "title": "迁移指南 · TypeScript",
+        "title": "迁移指南（TypeScript）",
         "navTitle": "TypeScript 迁移",
         "section": "迁移"
       },
       "python-migration": {
-        "title": "迁移指南 · Python",
+        "title": "迁移指南（Python）",
         "navTitle": "Python 迁移",
         "section": "迁移"
       }

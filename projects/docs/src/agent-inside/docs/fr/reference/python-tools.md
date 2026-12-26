@@ -1,0 +1,118 @@
+---
+title: "Référence de l’API des outils (Python)"
+sourceRevision: a21d87b25f9f4e968534895dc240b1ca8cefdb8e45e3df06d09faec510daa467
+---
+
+## Définition d’un outil
+
+### Identifier un outil avec `id`
+
+Par exemple, `booking.get` désigne la même opération d’une requête à l’autre. L’identifiant est facultatif pour une consultation et obligatoire pour un outil demandant une approbation. Le modèle et le client MCP utilisent le nom de la fonction pour l’appel.
+
+### Expliquer dans la docstring quand appeler l’outil
+
+Précisez « par identifiant » pour aider les modèles et clients MCP à distinguer la consultation d’une réservation d’une recherche de disponibilités. Pour les prix, indiquez la devise ou l’unité.
+
+### Contrôler l’accès avec `enabled` et `context`
+
+Le SDK passe le `context` de l’application à `enabled` avant la consultation. Si la vérification renvoie `False`, l’appel lève `PermissionError`. Déclarez `context` après `*` pour le séparer des arguments du modèle. Déduisez les droits de la requête authentifiée et contrôlez à nouveau l’accès dans votre service.
+
+Omettez `enabled` pour autoriser par défaut les appels directs et le chat. Agent Inside exige une règle d’accès explicite avant d’exposer un outil aux clients MCP externes. Sans elle, la création du serveur échoue même pour une lecture.
+
+| `enabled` | Lecture directe | Chat | MCP |
+| --- | --- | --- | --- |
+| Omis | Autorisée | Disponible | Échec de l’enregistrement |
+| `True` | Autorisée | Disponible | Disponible |
+| `False` | Refusée | Masqué | Masqué |
+| Prédicat | Autorisée si vrai | Visible si vrai | Visible si vrai |
+
+Utilisez `enabled=True` pour les données publiques. Pour les données privées, conservez le contrôle des droits même si l’application masque le bouton correspondant.
+
+### Définir les entrées par les annotations des paramètres
+
+Le SDK vérifie les arguments selon les types annotés avant d’exécuter la fonction. Le modèle voit `booking_id` comme une chaîne obligatoire. Cela l’aide à placer « B42 » dans le bon champ lorsqu’il propose un appel.
+
+### Définir le résultat public par une annotation de retour
+
+Les adaptateurs de chat intégrés incluent le schéma de retour dans la description de l’outil. Les champs `guests` et `total` aident le modèle à choisir cet outil pour une question sur l’effectif ou le prix. Le SDK valide le résultat selon `Booking`. Ne renvoyez que les champs accessibles à l’appelant. Excluez les notes du personnel et autres données privées.
+
+### Exécuter l’opération dans le corps de la fonction
+
+Dans votre application, `find_booking` doit rechercher l’identifiant parmi les réservations accessibles au client. Une lecture synchrone renvoie directement une valeur. Utilisez `await` pour une lecture asynchrone.
+
+### Nom de fonction, `id` et `action_id`
+
+| Identifiant | Exemple | Rôle |
+| --- | --- | --- |
+| Nom de fonction | `update_booking` | Nom appelé par un modèle ou un client MCP. |
+| `id` | `"booking.update"` | Identifiant stable de l’outil. Obligatoire pour les actions, facultatif pour les lectures. |
+| `action_id` | `result.action_id` | Identifie une proposition. Utilisez l’identifiant examiné par l’utilisateur. |
+
+Conservez le nom et l’identifiant lors de la reprise d’une conversation. Les agents et serveurs MCP refusent les identifiants en double, y compris ceux des consultations.
+
+## Options et appels
+
+### Options de `@tool()` et annotations de fonction
+
+| Définition | Type | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- |
+| `id` | string | Actions | Aucune | Identifiant stable, unique dans un registre. |
+| Docstring | str | Chat et MCP | Aucune | Indiquer quand appeler l’outil. |
+| `enabled` | Booléen ou prédicat | MCP | [Selon l’appelant](#check-access-with-enabled-and-context) | Vérifier le contexte de l’appelant actuel. |
+| Annotations des paramètres | Types Python | Entrées | — | Valider les arguments. Définir des valeurs par défaut pour les paramètres facultatifs. |
+| Annotation de retour | Type Python | Oui | — | Valider le résultat public. |
+| `preview` | Fonction | Actions | Aucune étape d’approbation | Calcule une [proposition](../python/approval.md#ask-for-approval-before-running-a-tool) sans écrire. |
+
+Passez `id`, `enabled` et `preview` au décorateur. La docstring et les annotations de la fonction fournissent la description et les schémas. Examinez le modèle d’entrée avec `inputs`. Voir la [référence Python](../reference/python.md#tool).
+
+### Arguments de `preview` et de la fonction de l’outil
+
+L’aperçu reçoit les entrées nommées et `context`. Si vous utilisez les valeurs injectées `context`, `revision` et `action_id`, déclarez-les comme paramètres exclusivement nommés. Seules les écritures approuvées reçoivent les deux dernières valeurs.
+
+### Options des appels directs
+
+Passez les paramètres de contrôle des actions par nom. Activez DEBUG sur le journaliseur `agent_inside.tools` pour suivre les lectures et actions directes. Les gestionnaires asynchrones utilisent l’annulation des tâches Python.
+
+| Argument | Type | Obligatoire | Valeur par défaut | Description |
+| --- | --- | --- | --- | --- |
+| `context` | Défini par l’application | Au besoin | Aucune | Permissions et services actuels. |
+| `storage` | [Stockage des fils](../python/storage.md) | Proposition, décision et restauration | Aucune | Limiter à l’appelant et à la ressource. |
+| `version` | string | Non | `id` de l’outil | Version du contrat des actions enregistrées. |
+| `preview` | Booléen | Non | `True` | Demander l’approbation d’une nouvelle proposition. |
+| `approval_timeout_ms` | Entier | Non | 900000 | Durée de validité positive en millisecondes par proposition. |
+| `action_id` | string | Décision | — | Identifie la proposition en attente. |
+| `action` | string | Décision | — | `approve` ou `reject`. |
+
+### Arguments et valeurs de retour des appels directs
+
+Attendez toujours la fin des actions avec await. Utilisez le `context` authentifié actuel et le même `storage` limité au périmètre pour la proposition enregistrée, la décision et la restauration.
+
+#### Consulter une réservation
+
+`get_booking("B42", context=context, storage=storage)` renvoie la réservation validée. Les lectures acceptent `context` s’il est déclaré et conservent le mode d’appel synchrone ou asynchrone d’origine. Une lecture directe ignore le paramètre facultatif `storage` sauf si la fonction le déclare comme entrée. Avec `storage=`, les vérificateurs de types statiques peuvent manquer des arguments invalides ou l’absence de `context`. La validation à l’exécution reste active.
+
+#### Demander une approbation
+
+`await update_booking(4, context=context, storage=storage)` renvoie un [Result](python-agent.md#result). Affichez la proposition si le statut vaut `pending`. Envoyez des arguments JSON. Les validateurs peuvent produire des modèles Pydantic, des dates, des dates avec heure et des décimaux finis.
+
+#### Approuver ou refuser
+
+`await update_booking(action_id=action_id, action="approve", context=context, storage=storage)` renvoie un [Result](python-agent.md#result). Omettez les arguments d’origine. Utilisez `"reject"` pour refuser. Un nouveau résultat `pending` exige une nouvelle décision. Seul `executed` confirme l’écriture.
+
+#### Restaurer
+
+`await update_booking.restore(thread_id, context=context, storage=storage)` prend l’identifiant du fil en premier argument et renvoie le résultat enregistré ou `None` en l’absence d’opération en cours.
+
+#### Exécuter immédiatement
+
+Le rappel `preview` calcule la proposition. Seul le code de confiance de l’hôte peut passer `preview=False` pour sauter l’approbation si l’application autorise l’exécution immédiate. Donnez des valeurs par défaut à `revision` et `action_id` et gérez leur absence. Omettez `version` et `approval_timeout_ms`. L’appel renvoie la sortie validée. Si le gestionnaire lève `VersionConflictError`, interceptez l’exception dans l’application. Pour une récupération durable, utilisez l’[approbation avec stockage](../python/approval.md).
+
+### Schémas
+
+Pour les enregistrements, un [TypedDict](../../test/tools.py) permet d’exposer les créneaux et les tarifs disponibles tout en excluant les notes privées.
+
+Le SDK conserve les contraintes `Annotated`, validateurs et sérialiseurs Pydantic. Les appels Python directs utilisent les noms des paramètres et renvoient des valeurs Python validées. Les appelants agent et MCP utilisent les alias d’entrée du schéma et reçoivent des résultats sérialisés. Les validateurs et fabriques de valeurs par défaut doivent rester sans effets de bord car le SDK peut répéter la validation pendant l’approbation.
+
+Utilisez pour chaque alias d’entrée une chaîne unique non vide et non composée uniquement d’espaces. Par exemple, `quantity: Annotated[int, Field(validation_alias="units")]` accepte `quantity=2` en Python et `{"units": 2}` via MCP. Le processus d’approbation enregistre le JSON d’origine et le valide à nouveau lors de l’approbation de la proposition. Les chemins et choix d’alias ne sont pas pris en charge.
+
+Gardez le paramètre `context` de l’appelant accessible uniquement par mot-clé. Le SDK le fournit séparément des arguments du modèle.

@@ -1,13 +1,13 @@
 ---
 title: "一个工具，三种用法"
-sourceRevision: 9399149974888e76eeb860a720ce6ab7ee0d09ea06523b242fb566f31bdc8734
+sourceRevision: 01f5f567163a18010a7f12fe48b0a9d1d87a6c5d47e1c4c1cbeb55dc3cc3b780
 ---
 
-你的预订服务已经考虑了营业时间、用餐人数和现有预订。如何让聊天和 MCP 也使用同一套规则？
+预订服务根据营业时间、人数和已有预订查找空桌。聊天和 MCP 如何遵循同样的规则？
 
-## 为操作命名
+## 可共享的内容
 
-`tables` 工具描述查询操作，验证用餐人数，并返回可用时段。查询四人桌时，处理程序在 TypeScript 中调用 `venue.findTables(4)`，在 Python 中调用 `venue.find_tables(4)`。哪些桌位有空仍由你的服务决定。
+定义 `tables` 工具查询什么、接受哪些人数以及返回什么。对于四位客人，无论谁调用工具，预订服务都会按相同规则查找四人位。
 
 ## 谁提供参数？
 
@@ -18,27 +18,24 @@ flowchart TD
     H -->|Reviewed call| T
     Client["MCP client"] -->|Tool call| S["MCP server"]
     S --> T
-    T --> V["Reservation service"]
+    T --> V["Booking service"]
 ```
 
-| 调用方 | 谁提供 `guests`？ | 何时执行查询？ |
+| 调用者 | 如何提供 `guests` | 何时查询 |
 | --- | --- | --- |
-| 应用 | 代码传入表单中的用餐人数。 | 代码调用 `tables` 时。 |
-| 应用内聊天 | 模型从“有四人桌吗？”推断出 `4`。 | [Harness](agent-loop.md) 接受调用提案时。 |
-| MCP | 客户端发送 `{"guests": 4}`。 | 服务器收到已获授权的工具调用时。 |
+| 应用 | 代码传入表单中的人数 | 代码调用 `tables` 时 |
+| 应用内聊天 | 模型从“今晚有四人桌吗？”中提取 `4` | [Agent Harness](agent-loop.md) 接受拟议调用时 |
+| MCP | 客户端发送 `{"guests": 4}` | 服务器收到获授权的工具调用时 |
 
-## 如何处理变更？
+## 工具执行变更时
 
-应用只需定义一次预订操作，即可在表单、聊天和 MCP 中复用。
-示例中的操作名为 [`updateBooking`](../typescript/approval.md#define-an-action)（TypeScript）和 [`update_booking`](../python/approval.md#define-an-action)（Python）。
-带预览的变更操作默认请求审批，作为函数调用时也一样。
+假设预订从两人改为四人后，总价从 100 美元涨到 200 美元。各界面可共用同一套逻辑计算新价格并按获批条件更新预订。
 
-要使用[线程审批](../guides/approval.md)，先用编辑后的值调用同一函数，再传入客人的决定调用一次。表单无需模型。
+表单可在确认页显示提案，聊天可在对话中显示。使用 MCP 时由宿主询问用户。只需在工具上定义一次审批要求，用户做决定前，无论使用哪个界面，预订都保持不变。
 
-## 哪些逻辑仍由应用负责？
+## 应用负责的事项
 
-只需在服务中修改一次座位安排规则，三个调用方就都能获得最新的空桌信息。
+对于个人预订，应用识别调用者并检查其是否有权访问目标预订。工具控制返回的字段。应用还负责托管和[保护](../README.md#mcp) MCP 端点。
 
-对于私有预订，应用负责识别调用者，并提供仅能访问该预订的服务。工具控制返回哪些字段。应用仍需挂载并[保护 MCP 端点](../guides/authorization.md)。
-
-[TypeScript 工具 API](../typescript/tools.md) · [Python 工具 API](../python/tools.md)
+- [TypeScript 工具](../typescript/tools.md)
+- [Python 工具](../python/tools.md)

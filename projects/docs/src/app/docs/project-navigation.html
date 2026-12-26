@@ -18,7 +18,7 @@
   </button>
   <div class="project-navigation-title">
     <p>{{ project().shortName }}</p>
-    <span>v{{ project().version }}</span>
+    <span>{{ project().docsRevision ?? 'v' + project().version }}</span>
   </div>
 </div>
 <nav

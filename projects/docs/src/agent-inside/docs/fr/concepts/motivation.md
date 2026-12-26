@@ -1,18 +1,22 @@
 ---
-title: "Pourquoi Agent Inside ?"
-sourceRevision: 749756a5fd851be71e2fe8bcd7c3be500f60177d1b9d4b184d0f1d92c5ac6780
+title: "Pourquoi j’ai créé Agent Inside"
+sourceRevision: 9ca7d7cd72151eebe843abca10298f69096a1629f4ae1c925e0e1fc86386d4af
 ---
 
-En mars 2024, j’ai commencé à utiliser un grand modèle de langage pour lire les étiquettes de vin dans winecode, une application que je développe et que j’exploite. J’envoyais une photo et je recevais les informations en retour. Quelques ajustements du prompt ont suffi.
+En mars 2024, j’ai commencé à utiliser un grand modèle de langage pour lire les étiquettes de vin dans winecode, une application que je développe et exploite. Envoyez une photo et vous obtenez les détails du vin. Il m’a suffi d’ajuster un peu le prompt.
 
-Puis j’ai ajouté le chat.
+Je voulais aussi que chacun puisse utiliser l’application avec ses propres mots. J’ai donc entrepris d’ajouter un chat.
 
-Il était difficile d’amener le modèle à utiliser le bon outil. Parfois, il n’en utilisait aucun.
+C’est là que j’ai découvert qu’il fallait réexposer comme « outils » pour le modèle des fonctions que je proposais déjà via une API REST.
 
-Mon API REST avait déjà une couche de services. Pourquoi devais-je réimplémenter les mêmes opérations sous forme d’outils pour le chat ? Fallait-il aussi que je construise mon propre harnais pour vérifier les appels du modèle ?
+Et même ainsi, le modèle ne choisissait pas toujours le bon outil. Un meilleur modèle ne résoudrait pas tout. Fallait-il vraiment que je crée aussi mon propre Agent Harness ?
 
-En voyant les gens adopter des assistants comme Muse, je me suis dit qu’ils voudraient sans doute utiliser mes applications depuis leur assistant habituel. J’ai commencé à penser que chacune de mes applications métier aurait aussi besoin d’un serveur MCP.
+Entre-temps, les utilisateurs commençaient à adopter des assistants IA comme Muse et il me fallait soudain prendre en charge MCP.
 
-Allais-je devoir tout reconstruire pour chaque application ?
+Allais-je devoir tout refaire une troisième fois ?
 
-C’est pour cela que j’ai créé Agent Inside. Dans chaque application, je peux [définir un outil une seule fois](tools.md) et l’appeler directement, depuis le chat ou via MCP. D’une application à l’autre, je peux réutiliser le [mécanisme qui vérifie les appels proposés au regard de la demande de l’utilisateur](agent-loop.md).
+Application, chat ou MCP, l’opération sous-jacente reste la même. Je voulais réutiliser le code et les tests dans les trois cas. Et tant qu’à créer un Agent Harness, autant pouvoir le réutiliser dans les autres applications que je développe et exploite.
+
+C’est pourquoi j’ai créé Agent Inside.
+
+Avec Agent Inside, vous pouvez [définir un outil une seule fois](tools.md) et l’appeler directement depuis votre application, dans un chat IA ou via MCP. Un [Agent Harness](agent-loop.md) intégré vérifie si l’opération proposée par le modèle correspond à la demande de l’utilisateur.

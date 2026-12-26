@@ -1,90 +1,189 @@
 ---
-title: "Outil · Python"
-sourceRevision: a034f02fec19861fbab823b4e8e065b86f87c0b7ebcdb26ce252322d2a7e11da
+title: "Outils (Python)"
+sourceRevision: b0e6cf48b033212ef205a88681b9f31765c3698e0f00221d47d0619aad9f6660
 ---
 
-## @tool()
+Un outil est une fonction de l’application avec une description et des schémas d’entrée et de sortie. Prenons `tables`, qui vérifie les disponibilités.
 
-Le nom de la fonction devient le nom de l’outil dans le chat et MCP.
+```python id=tools-define-tables
+from agent_inside import memory_storage, tool
+from pydantic import PositiveInt
 
-| Propriété | Type | Obligatoire | Valeur par défaut | Description |
-| --- | --- | --- | --- | --- |
-| `id` | string | Actions | Aucune | Identifiant stable, unique dans un registre. |
-| `enabled` | Booléen ou prédicat | MCP | [Selon l’appelant](#context-and-permissions) | Vérifier le contexte de l’appelant actuel. |
-| `preview` | Fonction | Actions | Lecture seule | Calculer l’[offre](approval.md#define-an-action) sans écriture. |
-| `Docstring` | str | Chat et MCP | Aucune | Indiquer quand appeler l’outil. |
-| `Parameter annotations` | Types Python | Entrées | — | Valider les arguments. Définir des valeurs par défaut pour les paramètres facultatifs. |
-| `Return annotation` | Type Python | Oui | — | Valider le résultat public. |
+storage = memory_storage()
 
-Passez les trois premiers réglages au décorateur. Examinez le modèle d’entrée avec `inputs`. L’aperçu reçoit les entrées nommées et `context`. Le corps de la fonction exécute l’opération. Déclarez les paramètres injectés `context`, `revision` et `action_id` comme exclusivement nommés si vous les utilisez.
-
-## Schémas
-
-Pour les enregistrements, un [TypedDict](../../test/tools.py) permet d’exposer les créneaux et les tarifs disponibles tout en excluant les notes privées.
-
-Le SDK préserve les contraintes `Annotated`, les validateurs et les sérialiseurs de Pydantic. Les appels directs en Python utilisent les noms des paramètres et renvoient des valeurs Python validées. Les agents et MCP utilisent les alias d’entrée du schéma et reçoivent des résultats sérialisés. Lors de la mise à niveau, vérifiez les annotations existantes, surtout les validateurs ou alias auparavant ignorés. Choisissez des validateurs et des fonctions de création des valeurs par défaut sans effets de bord. La validation peut se répéter à la reprise de l’approbation.
-
-Utilisez une chaîne unique non vide par alias d’entrée. Par exemple, `quantity: Annotated[int, Field(validation_alias="units")]` accepte `quantity=2` en Python et `{"units": 2}` via MCP. L’approbation enregistre le JSON d’origine et le revalide à la restauration de la proposition. Les chemins et choix d’alias ne sont pas pris en charge.
-
-Gardez le paramètre `context` de l’appelant accessible uniquement par mot-clé. Le SDK le fournit séparément des arguments du modèle.
-
-## Contexte et droits d’accès
-
-| `enabled` | Lecture directe | Chat | MCP |
-| --- | --- | --- | --- |
-| Omis | Autorisée | Disponible | Échec de l’enregistrement |
-| `True` | Autorisée | Disponible | Disponible |
-| `False` | Refusée | Masqué | Masqué |
-| Prédicat | Autorisée si vrai | Visible si vrai | Visible si vrai |
-
-Utilisez `True` pour les données publiques. Pour les réservations privées, déduisez [`context`](../guides/context.md) de l’identité du client connecté et revérifiez ses droits dans le service.
-
-```python
-@tool(enabled=lambda ctx: ctx.allowed)
-def booking(*, context) -> str:
-    """Read my booking time"""
-    return context.time
-
-booking(context=context)
+@tool(enabled=True)
+def tables(guests: PositiveInt) -> list[str]:
+    """Check table availability tonight"""
+    if guests > 6:
+        return []
+    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
 ```
 
-## Appels directs
+Ce guide présente le décorateur `@tool`, les annotations de fonction et les méthodes pour étendre et tester un outil.
 
-Les lectures acceptent `context` si déclaré. Les autres réglages concernent les actions.
+## Anatomie d’un outil
 
-Passez les arguments de la fonction et utilisez des arguments nommés pour les réglages ci-dessous. Pour une décision, omettez les arguments initiaux. Pour la récupération, passez l’identifiant du fil à la méthode `restore` de l’action. Les appels demandant une approbation renvoient un [Result](agent.md#result). La restauration peut aussi renvoyer `None`.
+Le SDK génère les schémas d’entrée et de sortie à partir des annotations de types. Le paramètre `guests` utilise le type `PositiveInt` de Pydantic pour imposer un entier positif.
 
-| Propriété | Type | Obligatoire | Valeur par défaut | Description |
-| --- | --- | --- | --- | --- |
-| `context` | Défini par l’application | Au besoin | Aucune | Permissions et services actuels. |
-| `storage` | [Stockage des fils](approval.md#thread-storage) | Proposition, décision et restauration | Aucune | Limiter à l’appelant et à la ressource. |
-| `version` | string | Non | `id` de l’outil | Version du contrat des actions enregistrées. |
-| `preview` | Booléen | Non | `True` | Demander l’approbation d’une nouvelle proposition. |
-| `approval_timeout_ms` | Entier | Non | 900000 | Durée de validité positive en millisecondes par offre. |
-| `action_id` | string | Décision | — | Identifier l’offre en attente. |
-| `action` | string | Décision | — | `approve` ou `reject`. |
-| `thread_id` | string | Restauration | — | Fil à rouvrir. |
+| Définition | Rôle | Exemple dans `tables` |
+| --- | --- | --- |
+| Docstring | Décrire l’outil aux modèles de chat et clients MCP | « Vérifier les disponibilités de ce soir » |
+| `enabled` | Définir la disponibilité avec un booléen ou une fonction | `True` autorise tout le monde à vérifier les disponibilités |
+| Annotation de paramètre | Valider les arguments avant exécution | Exiger un entier positif pour `guests` |
+| Annotation de retour | Valider la valeur de retour | Attendre une liste de chaînes horaires. Une liste vide `[]` est valide si aucune table n’est libre |
+| Corps de la fonction | Exécuter l’opération avec les arguments validés | Renvoyer `19:00` et `20:00` pour quatre, seulement `20:00` pour six |
 
-## Actions
+## Étendre un outil
 
-Par défaut, les actions demandent une approbation. Passez à la fonction ou à l’agent un `storage` limité au périmètre autorisé. Réservez `preview=False` au code de confiance de l’hôte lorsque l’application autorise l’exécution immédiate.
+### 1. Réutiliser une fonction existante
 
-Pour les estimations, enregistrez une lecture qui renvoie le prix. Chaque agent ou serveur MCP refuse les identifiants en double, même pour les lectures. Consultez la [définition de l’action](approval.md#define-an-action) et la [référence Python](../reference/python.md#tool).
+Supposons que l’écran de recherche utilise déjà `find_tables`. Dupliquer les règles dans l’outil obligerait à modifier deux endroits à chaque changement d’horaires ou de capacité maximale.
 
-Utilisez toujours await pour les actions. Les lectures directes conservent le mode d’appel synchrone ou asynchrone de la fonction d’origine.
+```python id=tools-find-tables
+def find_tables(guests: int) -> list[str]:
+    if guests > 6:
+        return []
+    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
+```
 
-Pour autoriser l’exécution immédiate, donnez des valeurs par défaut aux paramètres exclusivement nommés `revision` et `action_id` et gérez leur absence.
+Dans `tables`, remplacez la logique de disponibilité par un appel à `find_tables`.
 
-## Demander une approbation
+```diff id=tools-reuse-function
+-     if guests > 6:
+-         return []
+-     return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
++     return find_tables(guests)
+```
 
-[Soumettez un formulaire sans modèle](approval.md#request-approval-from-a-form) ou [utilisez le chat](approval.md#request-approval-from-chat). Les deux suivent le même [processus de confirmation et de récupération](approval.md#confirm-or-decline).
+### 2. Transmettre les données de l’application via `context`
 
-Envoyez les arguments en JSON. Les validateurs peuvent produire des modèles Pydantic, des dates, des dates avec heure et des décimaux finis. Gardez-les déterministes. L’approbation reconstruit les valeurs à partir des arguments enregistrés et revérifie l’offre.
+« Avez-vous une table pour quatre ce soir ? » indique le nombre de convives. L’application décide si l’utilisateur peut consulter les disponibilités. Passez le nombre à `tables` et les informations de l’utilisateur authentifié séparément via `context`.
 
-Activez DEBUG sur l’enregistreur `agent_inside.tools` pour suivre les lectures et actions directes. Les gestionnaires asynchrones utilisent l’annulation des tâches Python.
+Définissez un type `Context` pour l’identifiant et les droits de l’utilisateur connecté. Annotez explicitement `context` pour détecter à la vérification des types les identifiants manquants ou les permissions mal orthographiées.
 
-### Conflits de version
+```python id=tools-context
+from dataclasses import dataclass
+from typing import Literal
 
-Si la révision a changé sans écriture, renvoyez `{"status":"version_conflict"}`. L’appelant reçoit `{"status":"not_executed"}`. Produisez un nouvel aperçu et redemandez l’approbation.
+@dataclass
+class Context:
+    user_id: str
+    permission: Literal["none", "readonly", "readwrite"]
 
-Les appels immédiats renvoient la sortie validée ou `{"status":"not_executed"}`. Omettez la version et le délai. Ces appels ne fournissent ni révision approuvée ni identifiant d’action. Utilisez l’[approbation dans un fil](approval.md) pour une récupération durable.
+context: Context = Context("U1", "readonly")
+```
+
+### 3. Contrôler l’accès avec `enabled`
+
+Si `enabled` vaut `True`, même les utilisateurs avec la permission `none` peuvent consulter les disponibilités. Fournissez une fonction vérifiant le droit de lecture de chacun.
+
+Le SDK transmet le `context` de l’application à la fonction fournie comme `enabled`.
+
+```diff id=tools-restrict-access
+- @tool(enabled=True)
++ @tool(enabled=lambda context: context.permission in ("readonly", "readwrite"))
+  def tables(guests: PositiveInt) -> list[str]:
+      """Check table availability tonight"""
+      return find_tables(guests)
+```
+
+U1 a le droit `readonly`, donc le contrôle renvoie `True`. L’outil appelle `find_tables` et renvoie les horaires disponibles pour quatre.
+
+```python id=tools-call-with-context
+times = tables(4, context=context, storage=storage)
+print(times)  # ['19:00', '20:00']
+```
+
+Avec le droit `none`, le contrôle renvoie `False`. Un appel direct de `tables` lève `PermissionError: Access denied` avant l’exécution de `find_tables`. Un résultat vide `[]` indique une recherche réussie sans table libre.
+
+## Tester un outil
+
+### 1. Tester sans modèle
+
+Appelez `tables` directement pour tester chaque effectif sans modèle ni clé d’API.
+
+```python id=tools-test-availability
+from pydantic import ValidationError
+
+assert tables(4, context=context, storage=storage) == ["19:00", "20:00"]
+assert tables(6, context=context, storage=storage) == ["20:00"]
+assert tables(7, context=context, storage=storage) == []
+try:
+    tables(0, context=context, storage=storage)
+except ValidationError:
+    pass
+else:
+    raise AssertionError("The tool accepted a party size of zero")
+```
+
+Pour sept personnes, le résultat est vide car aucune table n’est assez grande. Zéro est invalide, donc le test attend une exception.
+
+### 2. Tester le contrôle d’accès
+
+Le test précédent utilisait le droit `readonly`. Essayez la même demande pour quatre avec tous les droits (`readwrite`) puis sans aucun droit (`none`).
+
+```python id=tools-test-permissions
+editor: Context = Context("U1", "readwrite")
+denied: Context = Context("U1", "none")
+
+assert tables(4, context=editor, storage=storage) == ["19:00", "20:00"]
+try:
+    tables(4, context=denied, storage=storage)
+except PermissionError:
+    pass
+else:
+    raise AssertionError("The tool allowed a lookup without read access")
+```
+
+## Utiliser plusieurs outils
+
+Permettez aux utilisateurs de consulter leurs propres réservations en plus des disponibilités. L’outil de recherche de réservations `get_booking` utilise le même type `Context` que `tables`.
+
+Vérifiez le droit de lecture dans `enabled` et le titulaire de la réservation dans le corps de la fonction. Le paramètre exclusivement nommé `context` transporte les informations de l’utilisateur authentifié et reste hors du schéma d’entrée de l’outil.
+
+```python id=tools-get-booking
+from typing import TypedDict
+
+class Booking(TypedDict):
+    guests: int
+    total: int
+
+@tool(enabled=lambda context: context.permission in ("readonly", "readwrite"))
+def get_booking(booking_id: str, *, context: Context) -> Booking:
+    """Look up the guest count and total in dollars by booking ID"""
+    if context.user_id != "U1" or booking_id != "B42":
+        raise ValueError("Booking not found")
+    return {"guests": 2, "total": 100}
+```
+
+Regroupez les deux fonctions dans `tools`. Le chat et MCP les exposent sous les noms `tables` et `get_booking`.
+
+```python id=tools-collect-tools
+tools = [tables, get_booking]
+```
+
+Passez `tools` à `Agent` ou `create_mcp_server()` pour enregistrer les deux outils. Cet exemple suppose un modèle de chat nommé `model` et une fonction `authenticated_guest` qui renvoie un `Context` par requête authentifiée.
+
+```python id=tools-register-tools
+from agent_inside import Agent
+from agent_inside.mcp import create_mcp_server
+
+agent = Agent(model, tools=tools)
+app = create_mcp_server(
+    "restaurant", version="1", tools=tools,
+    context=authenticated_guest, allowed_hosts=["booking.example.com"],
+)
+```
+
+Puisque les outils partagent le même type `Context`, il suffit de fournir les informations de l’utilisateur authentifié une fois par requête.
+
+- Pour le chat, passez `context` et `storage` comme arguments nommés à `agent.run()`.
+- Pour MCP, la fonction `authenticated_guest` passée comme `context` renvoie les informations de l’utilisateur authentifié à chaque requête.
+
+Avec le droit `readonly`, U1 voit `tables` et `get_booking` dans la réponse MCP `tools/list`. Avec `none`, aucun des deux outils n’apparaît et le modèle de chat ne reçoit ni l’un ni l’autre.
+
+## Résumé
+
+Vous avez réutilisé `find_tables`, validé les entrées et sorties et vérifié les droits par utilisateur. Vous avez testé ces trois comportements sans modèle ni clé d’API.
+
+Chaque outil supplémentaire peut définir son comportement et ses règles d’accès. La même implémentation et les mêmes tests couvrent les appels directs, le chat et MCP.

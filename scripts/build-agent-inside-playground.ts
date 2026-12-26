@@ -37,15 +37,52 @@ async function main() {
     await extract('fae175c3bca73418ea6a757f9bd021fcb621dbc8', archiveRoot);
     await buildAgentInsideReference(archiveRoot, 'dist/docs/browser', 'archive');
     await buildAgentInsideReference(root, 'dist/docs/browser', 'current');
-    // Use the release binaries, including the Rust runtime, for the two local file dependencies.
+    // main uses unreleased SDK exports. Build the browser subset of scripts/build.sh
+    // from the same revision as the demos, including the shared Python/TS runtime.
+    npm(root, 'ci', '--ignore-scripts', '--no-audit', '--no-fund');
+    const options = { cwd: root, env, stdio: 'inherit' } as const;
+    execFileSync(
+      'cargo',
+      [
+        'build',
+        '--locked',
+        '--release',
+        '--manifest-path',
+        'runtime/Cargo.toml',
+        '--target',
+        'wasm32-unknown-unknown',
+      ],
+      {
+        ...options,
+        env: {
+          ...env,
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: 'z',
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '1',
+        },
+      },
+    );
+    const out = join(root, 'sdk/typescript/core/dist');
+    execFileSync(
+      'wasm-bindgen',
+      [
+        '--target',
+        'web',
+        '--out-name',
+        'turn',
+        '--out-dir',
+        out,
+        'runtime/target/wasm32-unknown-unknown/release/inside_turn.wasm',
+      ],
+      options,
+    );
+    execFileSync(process.execPath, ['scripts/package-turn.mjs', out], options);
+    const threadScript = await readFile(join(root, 'sdk/python/agent_inside/thread.lua'), 'utf8');
+    await writeFile(
+      join(out, 'thread-script.js'),
+      'export default ' + JSON.stringify(threadScript),
+    );
     for (const name of ['core', 'mcp']) {
-      const installed = join('node_modules/@agent-inside', name);
-      const sdk = join(root, 'sdk/typescript', name);
-      const version = async (path: string) =>
-        JSON.parse(await readFile(join(path, 'package.json'), 'utf8')).version;
-      if ((await version(installed)) !== (await version(sdk)))
-        throw Error('SDK version mismatch: ' + name);
-      await cp(join(installed, 'dist'), join(sdk, 'dist'), { recursive: true });
+      execFileSync(join(root, 'node_modules/.bin/tsc'), ['-p', 'sdk/typescript/' + name], options);
     }
     for (const file of ['turn.js', 'turn_bg.wasm']) {
       await cp(join(root, 'sdk/typescript/core/dist', file), join(app, 'python', file));

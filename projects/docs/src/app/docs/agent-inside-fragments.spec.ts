@@ -9,6 +9,22 @@ describe('Agent Inside published fragments', () => {
     }
   });
 
+  it('keeps the SDK and locale when topics move to the storage and agent guides', () => {
+    expect(movedAgentInsideFragment('ja', 'python-drafts', 'version-conflicts')).toBe(
+      '/ja/projects/agent-inside/docs/python-storage#prevent-conflicting-updates',
+    );
+    for (const sdk of ['typescript', 'python']) {
+      for (const section of ['models', 'inputs']) {
+        expect(movedAgentInsideFragment('fr', sdk + '-' + section, 'send-an-image')).toBe(
+          '/fr/projects/agent-inside/docs/' + sdk + '-agent#attach-images-and-pdfs',
+        );
+      }
+    }
+    expect(movedAgentInsideFragment('en', 'context', 'observing-calls')).toBe(
+      '/projects/agent-inside/docs/logging',
+    );
+  });
+
   it('resolves the previous index without intercepting introduction or approval headings', () => {
     expect(movedAgentInsideFragment('ja', 'getting-started', '共通ガイド')).toBe(
       '/ja/projects/agent-inside/docs/context',

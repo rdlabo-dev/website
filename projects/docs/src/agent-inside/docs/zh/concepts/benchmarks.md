@@ -1,34 +1,34 @@
 ---
 title: "基准测试"
-sourceRevision: db537bdb3f6f48c0746d228ecbad05ffd7e2ef4f26b3f5716f5e4f2acc1c2588
+sourceRevision: 8566fed55f51948f670e7a0add052137a508154984bb1cc34f15bcc791ca6e3c
 ---
 
-顾客把“蓝色”更正为“红色”。助手报出了正确的库存数量。它有没有顺便查错商品？
+用户把“蓝色”改为“红色”，助手正确回答了红色的库存数量。它是否也查询了蓝色的库存？
 
-## 脚本化检查
+## 脚本场景
 
-[Promptfoo 回归测试](../../CONTRIBUTING.md#scripted-regressions)分别检查回答和查询顺序。
+[Promptfoo 回归测试](../../CONTRIBUTING.md#scripted-regressions)分别检查答复和查询顺序。
 
 | 场景 | 预期调用 |
 | --- | --- |
-| 顾客要红色商品 | 查询一次红色商品 |
-| 未指定颜色 | 顾客明确颜色之前不查询 |
-| 顾客更正为红色后，模型提议查询蓝色商品 | 拒绝查询蓝色商品，改查红色商品 |
+| 用户指定红色 | 查询一次红色 |
+| 用户未指定颜色 | 等用户指定颜色后再查库存 |
+| 用户改为红色后模型仍提议蓝色 | 拒绝蓝色，查询红色 |
 
-这些检查使用预先编写的回复和模拟的 token 数量，可以展示 Harness 如何处理已知错误，但无法说明模型犯这种错误的频率。
+脚本提供固定答复和 token 数，展示 Agent Harness 如何处理已知错误，无法反映模型犯这些错误的频率。
 
 ## τ-bench text-v1
 
-实测对比采用官方评估器和自定义编排逻辑，让 Vercel AI SDK、原版 τ-bench 智能体和 Agent Inside 执行同一组任务。要单独评估工具审核的效果，请将 Agent Inside 与在本地接受所有提案的变体进行比较。
+实测时，自定义运行器向 Vercel AI SDK、τ-bench 默认智能体和 Agent Inside 分配相同任务，由官方评估器评分。为单独衡量工具审核的影响，请将 Agent Inside 与在本地接受所有提案的配置比较。
 
 ### 解读结果
 
-在 `comparison.json` 中逐对比较成功和退步的情况。分析任务结果时，一并检查 token 用量、耗时和预估的智能体成本。缺失的测量值应视为未知。模拟器和评判模型的费用另计。
+在 `comparison.json` 中比较相同任务的成功和退化情况。除完成情况外，还要考虑 token 用量、耗时和智能体估算成本。缺失的测量值视为未知。模拟器和评判模型的费用另计。
 
 ### 复现实验
 
-请按照[固定版本的配置说明](../../benchmark/README.md)操作。运行 `npm run benchmark` 可预览测试对象、模型和任务数量。只有[实际调用模型的试验](../../benchmark/README.md#paid-comparison)会产生模型费用。请在同一配置下比较各测试对象，并保留版本信息和试验日志。
+[设置固定版本的环境](../../benchmark/README.md)，然后运行 `npm run benchmark` 查看智能体、模型和任务数。仅[实时比较](../../benchmark/README.md#paid-comparison)会产生模型费用。请在相同配置下比较结果，并保留版本和试验日志。
 
 ### 局限性
 
-只有模拟器会执行操作。适配器将这些操作作为读取操作公开，因此这项对比无法衡量人工审批、恢复、授权或回答审核的效果。这些流程有[单独的测试](../../CONTRIBUTING.md#approval-and-recovery)。
+只有模拟器会执行操作。适配器将所有操作公开为查询，因此该基准无法衡量用户审批、恢复、授权或答复审核。这些行为由[单独的测试](../../CONTRIBUTING.md#approval-and-recovery)覆盖。

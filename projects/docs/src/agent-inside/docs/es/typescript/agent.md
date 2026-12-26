@@ -1,150 +1,511 @@
 ---
-title: "Agente · TypeScript"
-sourceRevision: 021fc13b80b83b558003188936b3b63b5cda0cdaaa88c811b9ab1b514c1e16f5
+title: "Agentes (TypeScript)"
+sourceRevision: 5d4401de1dc56bdc25c7dc392d04c2a3d37367894023385ac13c6c7b1e3d8270
 ---
 
-Un agente permite al modelo invocar tus herramientas. Aquí el modelo obtiene el número de comensales de la pregunta y `tables` aporta los horarios disponibles.
+Agent Inside incorpora un [Agent Harness](../concepts/agent-loop.md).
 
-## createAgent()
+Agent Harness coordina el modelo y las herramientas al procesar una petición. Veamos qué ocurre al preguntar «¿Hay mesa para cuatro esta noche?».
 
-Define `OPENAI_API_KEY` en el servidor. Ejecutar este ejemplo genera solicitudes que conllevan un coste.
+1. El agente envía al modelo el mensaje del usuario y las definiciones de herramientas disponibles.
+2. El modelo elige la herramienta de disponibilidad `tables` y propone los argumentos `{ guests: 4 }`.
+3. El agente valida los argumentos y verifica que la llamada coincida con la petición. Ejecuta `tables` y envía el resultado `['19:00', '20:00']` al modelo.
+4. El modelo usa el resultado para responder «Tenemos mesas a las 19:00 y a las 20:00».
 
-```sh
-npm install @agent-inside/core @ai-sdk/openai zod
-```
+Si el modelo necesita otra herramienta, el agente repite el proceso. Este ciclo de preguntar al modelo qué hacer y ejecutar las herramientas elegidas es el bucle del agente.
 
-```ts
+Agent Inside ejecuta el bucle por ti. Pasa un modelo y [la herramienta `tables`](README.md#define-a-tool) a `createAgent()`.
+
+```ts id=agent-create-agent
+import { createAgent } from '@agent-inside/core'
 import { openai } from '@ai-sdk/openai'
-import { createAgent, tool } from '@agent-inside/core'
-import { z } from 'zod'
 
-const tables = tool({
-  enabled: true,
-  description: 'Find tables tonight',
-  inputSchema: z.object({ guests: z.int().positive() }),
-  outputSchema: z.array(z.string()),
-  execute: ({ guests }) => guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
+const agent = createAgent({
+  model: openai('gpt-4.1'),
+  tools: { tables },
 })
-
-const model = openai('gpt-4.1')
-const agent = createAgent({ model, tools: { tables } })
-const result = await agent.run('Which times are available for four tonight?')
-if (result.status === 'completed') console.log(result.output)
 ```
 
-La respuesta debe incluir las 19:00 y las 20:00.
+<!-- text=agent-async -->
+Esta guía explica cómo configurar `createAgent()`, ejecutar el agente y continuar una conversación.
 
-| Propiedad | Tipo | Obligatoria | Valor predeterminado | Descripción |
-| --- | --- | --- | --- | --- |
-| `model` | [Modelo de chat](models.md) | Sí | — | Genera una respuesta o propone llamadas. |
-| `tools` | Mapa de herramientas por nombre | No | Vacío | Registra solo las operaciones necesarias para este agente. |
-| `reviewer` | [Revisor](models.md#choose-a-separate-reviewer) | No | Revisor del modelo o el modelo | Revisa las llamadas propuestas. |
-| `version` | string | Con acciones | Ninguno | Identifica el contrato guardado. |
-| `logger` | [Registrador](../guides/context.md#observing-calls) | No | Ninguno | Registra diagnósticos. |
+## Configurar un agente
 
-<a id="async-run"></a>
-
-## async agent.run()
-
-Pasa una pregunta y, si hace falta, un objeto de opciones. Consulta [contexto e historial](../guides/context.md) para saber qué ve el modelo.
-
-| Propiedad | Tipo | Obligatoria | Valor predeterminado | Descripción |
-| --- | --- | --- | --- | --- |
-| `question` | string | Al preguntar | — | Mensaje del usuario. |
-| `context` | Definido por la aplicación | Si las herramientas lo necesitan | Ninguno | Proporciona permisos y servicios actuales. |
-| `storage` | [Almacenamiento de hilos](approval.md#thread-storage) | Acciones o hilos guardados | Ninguno | Guarda los turnos para el solicitante actual. |
-| `threadId` | Cadena UUID | Al continuar | Hilo nuevo si hay almacenamiento | Continúa una conversación guardada. |
-| `prior` | Pares de cadenas | No | Vacío | Aporta preguntas y respuestas para el primer turno. |
-| `instructions` | string | No | Ninguno | Directrices de confianza de la aplicación para este turno. |
-| `ephemeral` | Objeto JSON | No | Ninguno | Datos visibles para el modelo en este turno. |
-| `files` | [Adjuntos](inputs.md#files) | No | Vacío | Envía los archivos en orden. |
-| `output` | Esquema de objeto | No | Texto | Solicita una [respuesta tipada](inputs.md#output). |
-| `onProgress` | Función de retorno | No | Ninguno | Recibe `generate`, `review` o `read`. |
-| `tokenBudget` | Entero | No | Sin presupuesto personalizado | Limita los tokens de generación y revisión. |
-| `preview` | Boolean | No | `true` | Exige aprobación humana. Solo el anfitrión puede cambiarlo. |
-| `approvalTimeoutMs` | Entero | No | 900000 | Vigencia de cada oferta en milisegundos, siempre positiva. |
-| `signal` | AbortSignal | No | Ninguno | Solicita la cancelación. |
-
-### Decisiones
-
-Omite la pregunta. Pasa solo estos campos junto con el mismo `storage` delimitado, un `context` actualizado y, opcionalmente, `signal`. Consulta [aprobación y recuperación](#approval-and-recovery).
-
-| Propiedad | Tipo | Obligatoria | Valor predeterminado | Descripción |
-| --- | --- | --- | --- | --- |
-| `actionId` | string | Sí | — | Usa el ID de la oferta mostrada. |
-| `action` | string | Sí | — | Envía `approve` o `reject` tras la elección. |
-
-### Resultado
-
-Consulta `result.status` para decidir el siguiente paso de la aplicación.
-
-| Estado | Qué hacer |
-| --- | --- |
-| `completed` | Lee `result.output` para obtener la respuesta de texto o con tipo. |
-| `pending` | Muestra la oferta y pide una decisión, también si cambian las condiciones. |
-| `executed` | Muestra la confirmación pública de `output` y recarga el registro. |
-| `rejected` | La persona rechazó la oferta. Deja el registro intacto. |
-| `not_executed` | El servicio confirmó que no hubo escritura. Actualiza los datos antes de proponer un cambio. |
-| `outcome_unknown` | [Verifica el comprobante original](../guides/recovery.md#verify-the-receipt) antes de reintentar. |
-
-| Propiedad | Tipo | Cuándo está disponible |
+<!-- text=agent-options -->
+| Propiedad | Finalidad | En este ejemplo |
 | --- | --- | --- |
-| `status` | string | Siempre. Consulta los seis estados anteriores. |
-| `threadId` | string | Cuando se devuelve un ID de hilo para el almacenamiento. |
-| `output` | Texto o respuesta tipada | `completed` proporciona la respuesta. `executed`, `rejected` y `not_executed` proporcionan el texto del comprobante. |
-| `actionId` | string | Oferta pendiente o comprobante. |
-| `toolId` | string | Solo en ofertas pendientes. Identifica la definición de la acción. |
-| `summary` | string | Solo en ofertas pendientes. |
-| `changes` | Objeto | Solo en ofertas pendientes. |
-| `warnings` | Lista de cadenas | Opcional en ofertas pendientes. |
-| `expiresAt` | Entero | Solo en ofertas pendientes. Tiempo Unix en milisegundos. |
+| `model` | Proponer llamadas y convertir sus resultados en respuestas | Usar el modelo que devuelve `openai()` |
+| `tools` | Registrar las herramientas que puede usar el agente | Registrar `tables` para consultar la disponibilidad |
+| `reviewer` | Elegir el modelo que contrasta las propuestas con la petición | Omitirlo para que el mismo modelo genere y revise propuestas |
+| `version` | Verificar que el contrato de la herramienta siga coincidiendo al reanudar una operación guardada | Omitirlo en consultas. Definirlo para [cambios de reserva](approval.md#request-approval-in-chat) |
+| `logger` | Registrar llamadas a modelos y herramientas | [Activar el registro](#log-calls-and-token-usage) según sea necesario |
 
-Captura `AgentError` de `@agent-inside/core` y revisa `reason` y `limitReason`. Las excepciones de la aplicación se propagan por separado. [Elige cómo recuperar la operación](../guides/recovery.md#stopped-turns) antes de reintentar una escritura.
+## Ejecutar el agente
 
-<a id="thread"></a>
+Llama a `agent.run()` cada vez que llegue un mensaje del usuario. Para continuar la conversación, pasa el `threadId` del resultado anterior.
 
-## Preguntas de seguimiento
+Supón que se suman dos amigos después de consultar la disponibilidad para cuatro.
 
-Pasa `storage` para guardar la conversación, incluidos los turnos de solo lectura. Omite `threadId` al iniciar una conversación. Para continuarla, pasa el UUID devuelto en `threadId`. En cada llamada, limita el almacenamiento al usuario autenticado y al recurso. Compartir un agente solo es seguro si sus herramientas y su contexto respetan ese mismo ámbito.
+> Usuario — ¿Hay mesa para cuatro esta noche?
+>
+> Agente — Tenemos mesas a las 19:00 y a las 20:00.
+>
+> Usuario — ¿Y para seis?
+>
+> Agente — Tenemos mesa para seis a las 20:00.
 
-```ts
-const first = await agent.run('Which times are available for four tonight?', { storage })
-if (first.threadId) {
-  const next = await agent.run('What about six?', { threadId: first.threadId, storage })
-  console.log(next.output)
+Así se representa el intercambio en código.
+
+```ts id=agent-conversation
+const messages = ['Can you seat four tonight?', 'What about six?']
+
+let threadId: string | undefined
+
+for (const message of messages) {
+  const reply = await agent.run(message, {
+    storage,
+    threadId,
+  })
+  threadId = reply.threadId
+
+  if (reply.status === 'completed') {
+    console.log(reply.output)
+  }
 }
 ```
 
-Para un único turno de solo lectura, omite `storage`. Si tu aplicación ya gestiona el historial, pasa pares de preguntas y respuestas como `prior`. Solo sirven de contexto para el primer turno. Con almacenamiento, el SDK guarda la nueva pregunta y su respuesta sin copiar esos pares al hilo. Una pregunta de seguimiento con `threadId` lee su propio historial y no admite `prior`.
+Un hilo es una conversación. En la primera llamada, `threadId` vale `undefined` y el SDK crea un hilo. La segunda usa el ID de la primera respuesta. Así el modelo interpreta «¿Y para seis?» como una pregunta sobre la disponibilidad de esta noche.
 
-## Aprobación y recuperación
+El bucle `for` simula el envío de mensajes del usuario. En una aplicación de chat, ejecuta el cuerpo del bucle cada vez que llegue un mensaje.
 
-Si compones herramientas en tiempo de ejecución y el registro puede incluir acciones, establece `version` y pasa almacenamiento delimitado. El mismo agente puede aceptar decisiones y recuperar ofertas. Un proceso sin acciones rechaza ambas operaciones antes de abrir el almacenamiento.
+Un turno empieza con el mensaje del usuario y termina con la respuesta del agente. Esta conversación tiene un hilo y dos turnos. En cada turno se ejecuta el bucle anterior.
 
-Usa el [agente configurado con la acción de reserva](approval.md#request-approval-from-chat). Tu aplicación proporciona el `context` del cliente autenticado y el `storage` delimitado.
+<!-- text=agent-run-options -->
+| Propiedad de `agent.run()` | Valor |
+| --- | --- |
+| `storage` | El mismo almacenamiento de conversaciones en ambas llamadas |
+| `threadId` | `undefined` en la primera llamada y después el ID del hilo de la primera respuesta |
 
-```ts
-const initial = await agent.run('Change my booking to four.', { context, storage })
+### Seguir el bucle del agente
+
+Llama a `agent.stream()` para seguir la pregunta durante el bucle. El flujo informa del progreso y puede mostrar al usuario el borrador mientras el modelo lo escribe.
+
+```diff id=agent-progress
+- const reply = await agent.run(message, {
+-   storage,
+-   threadId,
+- })
++ const streamed = agent.stream(message, { storage, threadId })
++ let draft = ''
++ for await (const event of streamed.stream) {
++   if (event.type === 'progress') {
++     console.log(message, event.stage, event.description ?? '')
++     continue
++   }
++   draft = event.type === 'reset' ? '' : draft + event.text
++   console.log(draft)
++ }
++ const reply = await streamed.result
 ```
 
-Si `initial.status` es `pending`, la aplicación necesita una decisión. Muestra el objeto del cambio, los cambios, las advertencias y la caducidad, y guarda los ID de hilo y acción para la recuperación. Espera a que el cliente elija **Aprobar** o **Rechazar**. Cerrar el diálogo deja la oferta pendiente.
+Añade cada fragmento `text` al borrador. Si el modelo inicia una llamada tras escribir una introducción, `reset` borra ese borrador. Sustitúyelo por el resultado final al terminar el turno. Si falla el turno, descártalo.
 
-Tras la elección del cliente, [envía la decisión](approval.md#confirm-or-decline) con acceso actualizado a la misma reserva. Usa `agent.run({ actionId, action, context, storage })`. Si cambian las condiciones, muestra la nueva oferta y espera otra decisión. Solo `executed` confirma la escritura.
+Para «¿Y para seis?», una sola llamada a `tables` produce esta secuencia.
 
-Usa `agent.run(question, { threadId, context, storage })` para continuar la conversación y `agent.restore(threadId, { context, storage })` para recuperarla.
+| Etapa | Qué hace el agente |
+| --- | --- |
+| `generate` | Envía al modelo la pregunta y herramientas disponibles y pide el siguiente paso |
+| `tool` | Transmite o construye la llamada a la herramienta elegida |
+| `review` | Verifica que la operación propuesta coincida con la petición |
+| `read` | Llama a `tables` para consultar la disponibilidad |
+| `generate` | Envía el resultado al modelo y solicita una respuesta |
 
-La recuperación solo usa el ID del hilo, `context` y `storage`. Devuelve la oferta actual, el comprobante, un resultado desconocido o `null` si no hay operación.
+En la primera etapa `generate`, el modelo propone llamar a `tables` con `{ guests: 6 }`. En la segunda convierte `['20:00']` en una respuesta.
 
-Si el resultado es incierto, [verifica el comprobante original](../guides/recovery.md#verify-the-receipt).
+<!-- text=agent-stream-close -->
+Llama a `await streamed.close()` si dejas de consumir eventos antes de que termine el flujo. Cancela el turno y espera a que finalice la limpieza. Salir de `for await` también cierra el iterador del flujo de TypeScript.
 
-<a id="async-handle"></a>
+### Recuperar una conversación
 
-## async agent.handle()
+Cuando el usuario vuelva a abrir el chat, llama a `agent.restore()` para recuperar el [historial](../reference/typescript-storage.md#what-restore-returns).
 
-Usa un único [endpoint HTTP](../guides/http.md) para el chat, la aprobación y la recuperación. Las decisiones y la recuperación no llaman al modelo.
+```ts id=agent-restore
+if (threadId) {
+  const { history } = await agent.restore(threadId, { storage })
+  for (const message of history) {
+    const speaker = message.role === 'user' ? 'User' : 'Agent'
+    console.log(speaker, message.content)
+  }
+}
+```
 
-`return agent.handle(request, { context, storage })` recibe una `request` de Fetch y devuelve una `Promise<Response>`.
+El campo `history` contiene preguntas y respuestas en orden cronológico. Usa `role` para elegir la burbuja del interlocutor y `content` para el texto.
 
-Las opciones del anfitrión son `context`, `storage`, `instructions`, `ephemeral`, `tokenBudget`, `preview` y `approvalTimeoutMs`, con los [mismos valores predeterminados que para una pregunta](#async-run).
+El método `agent.restore()` no llama al modelo ni a herramientas. Los horarios reflejan la disponibilidad al preguntar.
 
-[Referencia de TypeScript](../reference/@agent-inside.core.md#createagent) · [Contexto e historial](../guides/context.md) · [Archivos y respuestas tipadas](inputs.md)
+Para continuar, pasa el mismo almacenamiento e ID de hilo a `agent.run()`. El historial se carga automáticamente.
+
+### Dejar que el modelo elija la herramienta
+
+Haz que el mismo chat responda «¿Para cuántas personas es la reserva B42?». Define `getBooking` para consultar la reserva del usuario autenticado. En el ejemplo, U1 reservó una mesa para dos con el código B42.
+
+El modelo extrae el ID de reserva de la pregunta. La aplicación pasa el ID y los permisos del usuario autenticado a la herramienta mediante `context`.
+
+```ts id=agent-get-booking
+import type { ToolContext } from '@agent-inside/core'
+
+type Context = {
+  userId: string
+  permission: 'none' | 'readonly' | 'readwrite'
+}
+
+const context: Context = { userId: 'U1', permission: 'readonly' }
+
+const getBooking = tool({
+  description: 'Look up the guest count and total in dollars by booking ID',
+  enabled: (context: Context) =>
+    context.permission === 'readonly' || context.permission === 'readwrite',
+  inputSchema: z.object({ bookingId: z.string() }),
+  outputSchema: z.object({ guests: z.int(), total: z.number() }),
+  execute: ({ bookingId }, { context }: ToolContext<Context>) => {
+    if (context.userId !== 'U1' || bookingId !== 'B42') {
+      throw new Error('Booking not found')
+    }
+    return { guests: 2, total: 100 }
+  },
+})
+```
+
+Registra `tables` y `getBooking` y pregunta para cuántas personas es la reserva.
+
+```ts id=agent-booking-agent
+const bookingAgent = createAgent({
+  model: openai('gpt-4.1'),
+  tools: { tables, getBooking },
+})
+
+const bookingReply = await bookingAgent.run('How many guests are on booking B42?', { context, storage })
+if (bookingReply.status === 'completed') {
+  console.log(bookingReply.output)
+}
+```
+
+El agente responde «La reserva B42 es para dos personas». Prueba las preguntas de disponibilidad anteriores con el mismo agente. El modelo propone llamadas distintas según la pregunta.
+
+| Pregunta del usuario | Herramienta propuesta | Argumentos |
+| --- | --- | --- |
+| ¿Hay mesa para cuatro esta noche? | `tables` | `{ guests: 4 }` |
+| ¿Y para seis? | `tables` | `{ guests: 6 }` |
+| ¿Para cuántas personas es la reserva B42? | `getBooking` | `{ bookingId: 'B42' }` |
+
+Tu aplicación no necesita analizar cada pregunta y dirigirla a una función.
+
+## Ampliar el agente
+
+Supón que el usuario elige cuatro personas en la pantalla de reserva. ¿Debe la herramienta usar siempre cuatro o debe el modelo interpretar la pregunta según esa selección?
+
+<!-- text=agent-hints -->
+| Propiedad | Finalidad | Ejemplo en la pantalla de reserva |
+| --- | --- | --- |
+| [`context`](tools.md#2-pass-app-data-through-context) | Pasar a la herramienta valores decididos por la aplicación | Consultar la disponibilidad para cuatro personas exactamente |
+| `instructions` | Indicar al modelo cómo decidir | Tomar la cantidad seleccionada como punto de partida para los cambios |
+| `ephemeral` | Dar al modelo información para esta pregunta | Usar la selección de cuatro para interpretar «¿Y si vienen dos más?» |
+
+### Dar instrucciones al modelo
+
+Usa `instructions` para fijar reglas para el modelo. Por ejemplo, indica qué hacer si no está claro el número de personas.
+
+```ts id=agent-instructions
+const instructions = [
+  'Use the party size selected on the booking screen as the starting point for changes.',
+  'If the party size is unclear, ask the user.',
+].join('\n')
+
+const answer = await agent.run('What time can you seat us tonight?', {
+  storage,
+  instructions,
+})
+if (answer.status === 'completed') {
+  console.log(answer.output)
+}
+```
+
+> ¿Cuántas personas son?
+
+La pregunta no indica cuántas personas son y el modelo no ha visto la selección de la pantalla, así que pregunta.
+
+### Dar al modelo información de la aplicación
+
+El usuario elige cuatro personas y pregunta «¿A qué hora hay mesa esta noche si vienen dos más?». Pasa la selección actual en `ephemeral` para que el modelo calcule la cantidad.
+
+```ts id=agent-ephemeral
+const selected = await agent.run('What time can you seat us tonight if two more join us?', {
+  storage,
+  instructions,
+  ephemeral: { guests: 4 },
+})
+if (selected.status === 'completed') {
+  console.log(selected.output)
+}
+```
+
+> Tenemos mesa para seis a las 20:00.
+
+El modelo suma dos a los cuatro seleccionados y propone llamar a `tables` con `{ guests: 6 }`. La pantalla de reserva sigue mostrando cuatro.
+
+Si siempre hay que consultar el número exacto confirmado en pantalla, inclúyelo en `context` y léelo dentro de la herramienta.
+
+El SDK no envía `context` directamente al modelo. Usa `context` para valores que decide la aplicación y `ephemeral` para información que el modelo deba interpretar en este turno. Vuelve a enviar la selección si la siguiente pregunta la necesita.
+
+### Adjuntar imágenes y PDF
+
+Averigua el nombre de un plato comparando una foto con el menú. Pasa la foto y el PDF del menú juntos en `files` al llamar a `agent.run()`.
+
+Valida los tipos y tamaños de archivo en tu aplicación. Comprueba que el modelo y el revisor [admitan los formatos](../reference/typescript-inputs.md#check-file-support-before-sending).
+
+<!-- text=agent-attachment-data -->
+Aquí `photoBytes` es un `Uint8Array` con los datos JPEG y `menuPdf` es un `File` que contiene el menú.
+
+```ts id=agent-attachments
+const photo = { mediaType: 'image/jpeg', data: photoBytes }
+const files = [photo, menuPdf]
+const match = await agent.run('Which menu item matches the photo?', {
+  storage,
+  files,
+})
+if (match.status === 'completed') {
+  console.log(match.output)
+}
+```
+
+> El plato de la foto coincide con la pizza Margarita del menú.
+
+El hilo no guarda adjuntos. Para volver a preguntar por la foto, adjúntala a la siguiente pregunta.
+
+### Obtener una respuesta tipada
+
+Para rellenar un campo de selección con el nombre del plato, especifica un esquema en `output`. Así podrás leer el nombre del resultado. Modifica la llamada anterior para que `dishName` pueda valer `null` si no hay coincidencia.
+
+```ts id=agent-structured-output
+const dish = await agent.run('Which menu item matches the photo? Return null for the name if none match.', {
+  storage,
+  files,
+  output: z.strictObject({ dishName: z.string().nullable() }),
+})
+if (dish.status === 'completed') {
+  console.log(dish.output.dishName ?? 'No match')
+}
+```
+
+Si hay coincidencia, podrías ver `Margherita`. También puedes usar `output` en preguntas de texto sin adjuntos.
+
+## Elegir un modelo para la tarea
+
+Estos ajustes son opcionales. Parte del agente de disponibilidad del inicio de la guía. Usa `model` para cambiar de proveedor y `reviewer` para que otro modelo revise las propuestas.
+
+### Cambiar de proveedor
+
+Mantén `tables` registrada y cambia el modelo. Para usar Google, instala `@ai-sdk/google` y configura la variable de entorno `GOOGLE_GENERATIVE_AI_API_KEY`.
+
+```ts id=agent-provider
+import { google } from '@ai-sdk/google'
+
+const gemini = google('gemini-2.5-flash')
+const alternate = createAgent({ model: gemini, tools: { tables } })
+```
+
+### Enrutar preguntas según la dificultad
+
+Consultar la disponibilidad requiere menos planificación que organizar una cena según horarios y presupuestos. Configura tres niveles en `model` para que el agente elija un modelo por pregunta. Esto se llama enrutamiento. Registra [las dos herramientas del ejemplo anterior](#let-the-model-choose-between-tools).
+
+```ts id=agent-routing
+const routed = createAgent({
+  model: {
+    routine: openai('gpt-4.1-nano'),
+    reasoning: openai('gpt-4.1-mini'),
+    advanced: openai('gpt-4.1'),
+  },
+  tools: { tables, getBooking },
+})
+
+await routed.run('When can you seat us tonight if two more join booking B42?', { context, storage })
+```
+
+El modelo `routine`, aquí `gpt-4.1-nano`, clasifica cada pregunta por dificultad. Solo ve la pregunta actual, sin historial, adjuntos ni definiciones de herramientas.
+
+| Nivel | Tarea habitual | Ejemplo de pregunta |
+| --- | --- | --- |
+| `routine` | Consultar un dato | ¿Hay mesa para cuatro esta noche? |
+| `reasoning` | Comparar resultados o usar uno en otra consulta | ¿A qué hora hay mesa esta noche si se suman dos personas a la reserva B42? |
+| `advanced` | Planificar con varias restricciones | Planifica tres cenas sin salirte del presupuesto y respetando las preferencias de todos. |
+
+Supón que el clasificador asigna la segunda pregunta a `reasoning`.
+
+1. `gpt-4.1-mini` propone `getBooking` y el agente consulta el número de personas de la reserva B42.
+2. Al saber que B42 es para dos, el mismo modelo propone llamar a `tables` con `{ guests: 4 }`.
+3. El modelo usa el resultado para contestar «Tenemos mesa para cuatro a las 19:00 o a las 20:00».
+
+Si una propuesta requiere correcciones, el agente puede subir de nivel durante el turno. Consulta las reglas de [selección de modelos](../reference/typescript-models.md#how-the-sdk-selects-a-model).
+
+El agente clasifica cada pregunta nueva, incluso en el mismo hilo. La llamada adicional cuenta para el [presupuesto de tokens](#set-a-token-budget).
+
+### Elegir un revisor
+
+El revisor no cambia al cambiar el modelo que responde. Aquí revisa las propuestas el modelo `routine`, `gpt-4.1-nano`. Configura `reviewer` en `createAgent()` para elegir otro.
+
+<!-- text=agent-review -->
+Si el usuario pide cuatro y el modelo propone seis, el revisor puede rechazar la llamada antes de ejecutarla. Usa el modelo de Google `gemini` anterior para revisar las propuestas de OpenAI.
+
+```ts id=agent-reviewer
+const reviewed = createAgent({
+  model: openai('gpt-4.1'),
+  reviewer: gemini,
+  tools: { tables },
+})
+```
+
+[Proveedores, enrutamiento y revisión](../reference/typescript-models.md)
+
+## Gestionar la ejecución del agente
+
+Incluso una consulta de disponibilidad puede requerir llamadas distintas al modelo para elegir una herramienta, revisar la propuesta y responder. Empieza midiendo los tokens de una pregunta.
+
+### Registrar las llamadas y el consumo de tokens
+
+<!-- text=agent-logging -->
+Pasa `console` como `logger` a `createAgent()` para registrar llamadas al modelo y las herramientas.
+
+```ts id=agent-logger
+const traced = createAgent({
+  model: openai('gpt-4.1'),
+  tools: { tables },
+  logger: console,
+})
+await traced.run('Can you seat four tonight?', { storage })
+```
+
+<!-- text=agent-log-record -->
+Supón que la primera generación consume 320 tokens y el turno entero, con la revisión y la segunda generación, consume 790. Busca esos valores en los registros.
+
+```json
+[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":790}]
+```
+
+El campo `tokens` cuenta los tokens de una llamada al modelo. El campo `totalTokens` abarca todo el turno.
+
+### Fijar un presupuesto de tokens
+
+Para asignar 4000 tokens a una pregunta, configura `tokenBudget` al llamar a `agent.run()`.
+
+```ts id=agent-token-budget
+const limited = await agent.run('Can you seat four tonight?', {
+  storage,
+  tokenBudget: 4000,
+})
+```
+
+El SDK comprueba el consumo antes de cada llamada al modelo. Si llevas 3900 tokens y la próxima llamada consume 200, llegarás a 4100. Si hace falta otra llamada, el SDK detiene el turno y genera `AgentError` con `reason` en `limit` y `limitReason` en `token_budget`.
+
+### Configurar un tiempo de espera
+
+Detén la consulta y avisa al usuario si el agente no responde en 15 segundos.
+
+```ts id=agent-timeout
+const timeout = AbortSignal.timeout(15_000)
+try {
+  const reply = await agent.run('Can you seat four tonight?', { storage, signal: timeout })
+  if (reply.status === 'completed') {
+    console.log(reply.output)
+  }
+} catch (error) {
+  if (error !== timeout.reason) {
+    throw error
+  }
+  console.warn('The request timed out.')
+}
+```
+
+<!-- text=agent-timeout -->
+`AbortSignal.timeout()` usa milisegundos. Si tu herramienta llama a una API externa, pasa la señal `signal` que recibe `execute` a `fetch()` para detener también la solicitud.
+
+### Cancelar una solicitud
+
+Permite cancelar la consulta de disponibilidad mientras el usuario espera la respuesta.
+
+```ts id=agent-cancel
+const controller = new AbortController()
+const pending = agent.run('Can you seat four tonight?', {
+  storage,
+  signal: controller.signal,
+})
+
+// Cuando el usuario cancela
+controller.abort()
+
+try {
+  const reply = await pending
+  if (reply.status === 'completed') {
+    console.log(reply.output)
+  }
+} catch (error) {
+  if (!controller.signal.aborted || error !== controller.signal.reason) {
+    throw error
+  }
+  console.log('Availability check canceled.')
+}
+```
+
+<!-- text=agent-cancel -->
+Llamar a `controller.abort()` avisa al agente mediante `signal`. La expresión `await pending` lanza el motivo de la cancelación.
+
+Una escritura iniciada, como un cambio de reserva, aún puede completarse. [Comprueba la operación original](approval.md#recover-when-no-response-arrives-after-approval) antes de reintentar.
+
+[Añadir un botón de cancelación en el navegador](../examples/http.md#add-a-cancel-button)
+
+### Gestionar un turno interrumpido
+
+Si falla la primera consulta, el modelo puede carecer de contexto para interpretar «¿Y para seis?». Modifica el bucle `for` de [Ejecutar el agente](#run-the-agent) para comprobar por qué se detuvo el turno antes de enviar otra pregunta.
+
+```ts id=agent-errors
+import { AgentError } from '@agent-inside/core'
+
+for (const message of messages) {
+  try {
+    const reply = await agent.run(message, { storage, threadId })
+    threadId = reply.threadId
+
+    if (reply.status === 'completed') {
+      console.log(reply.output)
+    }
+  } catch (error) {
+    if (!(error instanceof AgentError)) {
+      throw error
+    }
+
+    if (error.reason === 'thread_conflict' && threadId) {
+      const saved = await agent.restore(threadId, { storage })
+      console.log(saved.history)
+    } else if (error.reason === 'limit') {
+      console.warn(error.limitReason)
+    } else {
+      throw error
+    }
+    break
+  }
+}
+```
+
+| `reason` en `AgentError` | Qué debe hacer tu aplicación |
+| --- | --- |
+| `thread_conflict` | Muestra el historial actualizado. Si no puedes recuperarlo, verifica el acceso y el ID del hilo. |
+| `limit` | Si `limitReason` es `request_size`, acorta la entrada. Para `token_budget`, revisa el consumo antes de cambiar el presupuesto. |
+
+En ambos casos, evita reenviar la misma pregunta automáticamente.
+
+## Resumen
+
+El agente ya puede responder «¿Y para seis?» con el historial. Si en la pantalla hay cuatro personas seleccionadas, «¿Y si vienen dos más?» genera la misma consulta para seis. En ninguno de los dos casos hay que modificar `tables`.
+
+También puedes enrutar preguntas por dificultad y gestionar el tiempo de ejecución y el consumo de tokens sin cambiar las herramientas.
+
+Para continuar conversaciones tras reiniciar el servidor, consulta [Almacenamiento](storage.md).

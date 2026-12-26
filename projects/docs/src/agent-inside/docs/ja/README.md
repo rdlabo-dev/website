@@ -1,72 +1,126 @@
 ---
 title: "Agent Inside ドキュメント"
-sourceRevision: b22e1e4cfdf98ff50bce5888fea40911a61fad5c7297d7d73ecc9cf6948e49d5
+sourceRevision: "0b0fdfbea9a62196e9578c9322d69204d2f98d8ed285033c42c29360bf25a021"
 ---
 
-<a id="guides-by-language"></a>
-<a id="sdk-guides"></a>
-<a id="api"></a>
-<a id="typescript"></a>
-<a id="python"></a>
-<a id="models-and-structured-output"></a>
+## クイックスタート
 
-## アプリに合わせて始める
+「今夜 4 人で入れますか？」に答える `tables` を一度定義し、アプリ、チャット、MCP で使います。
 
-| 目的 | アプリで用意するもの | TypeScript | Python |
-| --- | --- | --- | --- |
-| 予約を変更し、承認処理を追加する | API キーもデータベースも不要 | [クイックスタート](typescript/README.md) | [クイックスタート](python/README.md) |
-| ツールを定義して呼び出す | 関数、スキーマ、アクセス権の確認処理 | [ツール](typescript/tools.md) | [ツール](python/tools.md) |
-| 質問する | モデルとそのモデルが使えるツール | [エージェント](typescript/agent.md) | [エージェント](python/agent.md) |
-| プロバイダーに接続する | モデル ID とサーバー側の認証情報 | [モデル](typescript/models.md) | [モデル](python/models.md) |
-| ファイルを添付する、または型付きの回答を求める | このターンで使うファイルまたは出力スキーマ | [入出力](typescript/inputs.md) | [入出力](python/inputs.md) |
-| 会話を続ける | 呼び出し元に範囲を限定したストレージと返されたスレッド ID | [スレッド](typescript/agent.md#thread) | [スレッド](python/agent.md#thread) |
-| 変更を確定する | プレビュー、書き込み処理、範囲を限定したストレージ、利用者の判断 | [承認](typescript/approval.md) | [承認](python/approval.md) |
-| MCP でツールを公開する | 認証済みの呼び出し元と許可されたツール | [MCP](typescript/mcp.md) | [MCP](python/mcp.md) |
+- [TypeScript で始める](typescript/README.md)
+- [Python で始める](python/README.md)
 
-非公開のサービスや権限は[コンテキスト](guides/context.md)を通して渡します。書き込み後の応答が失われた場合は、再試行前に[保存済みの操作を確認](guides/recovery.md)してください。
+## ガイド
+
+- ツール — 既存の関数を再利用し、アクセスを制御する
+  - [TypeScript](typescript/tools.md)
+  - [Python](python/tools.md)
+- エージェント — アプリにチャットを追加する
+  - [TypeScript](typescript/agent.md)
+  - [Python](python/agent.md)
+- ストレージ — 会話を保存して再開する
+  - [TypeScript](typescript/storage.md)
+  - [Python](python/storage.md)
+- 承認 — 保存前にユーザーが変更内容を確認できるようにする
+  - [TypeScript](typescript/approval.md)
+  - [Python](python/approval.md)
+- MCP の認証と認可 — ユーザーを識別し、予約へのアクセス権を確認する
+  - [TypeScript](typescript/authorization.md)
+  - [Python](python/authorization.md)
+
+## API リファレンス
+
+### コア
+
+- ツール
+  - [TypeScript](reference/typescript-tools.md)
+  - [Python](reference/python-tools.md)
+- エージェント
+  - [TypeScript](reference/typescript-agent.md)
+  - [Python](reference/python-agent.md)
+- ストレージ
+  - [TypeScript](reference/typescript-storage.md)
+  - [Python](reference/python-storage.md)
+- 承認
+  - [TypeScript](reference/typescript-approval.md)
+  - [Python](reference/python-approval.md)
+- 入出力
+  - [TypeScript](reference/typescript-inputs.md)
+  - [Python](reference/python-inputs.md)
+- モデルとレビュアー
+  - [TypeScript](reference/typescript-models.md)
+  - [Python](reference/python-models.md)
+- [エラー](reference/errors.md#when-a-turn-stops)
+- [コンテキストと制限](reference/context.md)
+- [ログ記録](reference/logging.md)
+
+### MCP
+
+- サーバーの作成とツールの登録
+  - [TypeScript](reference/typescript-mcp.md)
+  - [Python](reference/python-mcp.md)
+- OAuth の設定
+  - [TypeScript](typescript/authorization.md#protect-the-mcp-server-with-oauth)
+  - [Python](python/authorization.md#protect-the-mcp-server-with-oauth)
+
+### HTTP
+
+- [HTTP プロトコル](reference/http.md)
+
+### アダプター
+
+- モデルプロバイダー
+  - [TypeScript](reference/typescript-model-providers.md)
+  - [Python](reference/python-model-providers.md)
+- ストレージアダプター
+  - [TypeScript](reference/typescript-storage-adapters.md)
+  - [Python](reference/python-storage-adapters.md)
+
+### SDK リファレンス
+
+- [TypeScript](reference/typescript.md)
+- [Python](reference/python.md)
+
+## 使用例
+
+- [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)
+- 予約
+  - [TypeScript](../examples/typescript/booking.mts)
+  - [Python](../examples/python/booking.py)
+- MCP サーバーとクライアント
+  - [TypeScript](examples/typescript-mcp.md)
+  - [Python](examples/python-mcp.md)
+- [ブラウザーからのチャット](examples/http.md)
+- ストレージ
+  - SQLite
+    - [TypeScript](examples/typescript-storage.md)
+    - [Python](examples/python-storage.md)
+  - [Redis と Valkey](../examples/storage/README.md#redis-and-valkey)
+  - [Cloudflare Durable Objects](../examples/storage/README.md#cloudflare-durable-objects)
+- [NestJS と PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
 
 ## 基本概念
 
-- [開発の背景](concepts/motivation.md)
+- [Agent Inside を作った理由](concepts/motivation.md)
 - [1 つのツール、3 つの使い方](concepts/tools.md)
 - [Agent Harness](concepts/agent-loop.md)
 - [標準規格](concepts/standards.md)
 - [ベンチマーク](concepts/benchmarks.md)
 
-<a id="shared-guides"></a>
-
-## ガイド
-
-- [コンテキストと履歴](guides/context.md)
-  - [ページ分割](guides/context.md#paging)
-  - [呼び出しの監視](guides/context.md#observing-calls)
-- <a id="approval-and-recovery"></a>[承認](guides/approval.md)
-- [復旧](guides/recovery.md)
-- <a id="http"></a><a id="http-and-mcp"></a><a id="mcp-and-authorization"></a>[HTTP 経由のチャット](guides/http.md)
-- [MCP の認可](guides/authorization.md)
-
-## 使用例
-
-- [Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/)
-- [TypeScript での予約](../test/booking.ts)
-- [Python での予約](../test/booking.py)
-- [NestJS と PostgreSQL](../examples/typescript/serverless-nestjs/README.md)
-
-## 対応する実行環境
-
-- **TypeScript** の例は Node.js 24 でテストしています。
-- **Python** の wheel は Linux（glibc 2.17 以降、x86-64 または arm64）、macOS arm64、Windows x86-64 で標準の CPython 3.12 以降に対応しています。
-
-<a id="sdk-reference"></a>
-
-## API リファレンス
-
-- [TypeScript](reference/typescript.md)
-- [Python](reference/python.md)
-
-<a id="upgrade-to-03"></a>
-
 ## 移行ガイド
 
+- [保存済みのスレッドを移行する](migration.md)
 - [TypeScript](typescript/migration.md)
 - [Python](python/migration.md)
+
+## 対応環境
+
+- TypeScript
+  - SDK は ES モジュール（ESM）形式で配布しています。
+  - エージェントの実行には WebAssembly が必要です。
+- Python
+  - 標準の CPython 3.12 以降
+  - ビルド済みの wheel
+    - glibc 2.17 以降を搭載した Linux（x86-64 または arm64）
+    - macOS 11 以降（arm64）
+    - Windows（x86-64）

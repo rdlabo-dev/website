@@ -37,7 +37,8 @@
         "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
-        "url": "https://github.com/capacitor-community/stripe"
+        "url": "https://github.com/capacitor-community/stripe",
+        "wellKnown": "https://github.com/capacitor-community/stripe/blob/main/.well-known/funding-manifest-urls"
       },
       "licenses": ["spdx:MIT"],
       "tags": ["capacitor", "payments", "stripe", "ios", "android"]
@@ -51,7 +52,8 @@
         "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
-        "url": "https://github.com/capacitor-community/admob"
+        "url": "https://github.com/capacitor-community/admob",
+        "wellKnown": "https://github.com/capacitor-community/admob/blob/main/.well-known/funding-manifest-urls"
       },
       "licenses": ["spdx:MIT"],
       "tags": ["capacitor", "admob", "ios", "android", "typescript"]
@@ -65,7 +67,8 @@
         "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
       },
       "repositoryUrl": {
-        "url": "https://github.com/capacitor-community/facebook-login"
+        "url": "https://github.com/capacitor-community/facebook-login",
+        "wellKnown": "https://github.com/capacitor-community/facebook-login/blob/main/.well-known/funding-manifest-urls"
       },
       "licenses": ["spdx:MIT"],
       "tags": ["authentication", "capacitor", "ios", "android"]

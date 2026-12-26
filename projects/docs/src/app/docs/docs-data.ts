@@ -98,6 +98,7 @@ export interface ProjectSummary {
   category: ProjectCategory;
   icon: ProjectIcon;
   version: string;
+  docsRevision?: string;
   seoTitle?: string;
   description: string;
   relatedArticles?: readonly RelatedArticle[];
@@ -178,9 +179,10 @@ export function sectionsFor(project: Pick<ProjectSummary, 'pages' | 'resourceSec
   }[] = [];
   for (const name of new Set(project.pages.map((page) => page.section))) {
     const pages = project.pages.filter((page) => page.section === name);
-    if (pages[0]?.slug === 'typescript-migration') {
+    if (pages[0]?.slug === 'typescript-mcp-example') {
       for (const section of project.resourceSections ?? [])
-        sections.push({ ...section, pages: [] });
+        sections.push({ ...section, pages: section.name === name ? pages : [] });
+      if (project.resourceSections?.some((section) => section.name === name)) continue;
     }
     sections.push({ name, pages });
   }

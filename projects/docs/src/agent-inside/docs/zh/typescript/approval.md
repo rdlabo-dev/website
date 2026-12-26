@@ -1,229 +1,556 @@
 ---
-title: "TypeScript 预览与审批"
-sourceRevision: 3cb4edf86464c85287868f2c26024ea79f2178613313284af9a01e3513868a9e
+title: "审批（TypeScript）"
+sourceRevision: 86c446bb8cb16626d431978ff0b8bed71473df6b6cad48cd393d9af08e2c4949
 ---
 
-如果希望 SDK 暂停执行以等待审批并重新核对方案，请使用线程。表单可以调用为聊天和 MCP 注册的同一变更操作。
+用户询问“四个人多少钱？”时，智能体不应将预订改成四人。
 
-变更操作默认请求审批。请向函数或智能体传入已限定范围的 `storage`。仅当应用授权立即执行时，才在可信的宿主代码中设置 `preview: false`。
+如果用户明确要求“把预订改为四人”呢？
 
-如需[诊断信息](../guides/context.md#observing-calls)，请在每次直接调用变更操作时传入 `logger`，包括批准、拒绝和 `restore`。SDK 不会将它与方案一起保存。
+如果总价从 100 美元翻倍到 200 美元，用户可能想先看新价格再决定。
 
-[运行完整的预订示例](../../examples/typescript/booking.mts)时，使用命令 `node booking.mts`。请先完成[快速入门中的配置](README.md)。输入 `Approve` 或 `Reject` 查看写入次数。示例在单个顺序执行的会话中将一位客人的预订保存在内存中。
+Agent Inside 可以在运行工具前暂停，请用户审批。
 
-## 定义变更操作
+> 修改今晚的预订 B42 吗？
+> - 人数 2 → 4
+> - 总价 $100 → $200
+>
+> 批准或拒绝
 
-预览应返回以下字段。序列化后的方案不得超过 16 KiB。
+用户批准提案时，Agent Inside 会重新核对价格。若价格从 200 美元涨到 220 美元，SDK 将返回新提案供用户审批。在用户同意新总价前，预订仍为两人。
 
-| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| `revision` | string | 是 | — | 涵盖所有重要条款的非空白私有版本。提交时再次检查。 |
-| `summary` | string | 是 | — | 拟议变更的非空白说明。 |
-| `changes` | 对象 | 是 | — | 显示变更效果的非空公开字段。 |
-| `warnings` | 字符串列表 | 否 | 无 | 征求决定前显示每条警告。 |
+本指南介绍如何为变更用餐人数请求审批，并按用户批准的条件恢复操作。
 
-在 `booking.ts` 中，使用 SDK 提供的包装方式将应用的 `Booking` 服务封装为工具，所用函数为 `tool`。此预订接受一至四位客人。应用将已通过身份验证的服务作为 `context` 传入。`context.quote(4)` 计算变更结果但不保存。请将 `revision` 保密，向客人展示摘要和变更内容。
+[无需 API 密钥即可试用价格变更和二次审批](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval)
 
-```json
-{
-  "revision": "1",
-  "summary": "Change tonight's booking?",
-  "changes": {
-    "guests": { "before": 2, "after": 4 },
-    "totalJPY": { "before": 10000, "after": 20000 }
+## 运行工具前请求审批
+
+给工具添加 `preview` 回调，以便更新预订前请求审批。
+
+工具将准备提案与应用获批变更分开处理。
+
+| 步骤 | 用途 | 将两人预订改为四人 |
+| --- | --- | --- |
+| `preview` | 为用户准备提案 | 显示总价将从 100 美元涨到 200 美元，预订仍为两人 |
+| `execute` | 应用获批变更 | 确认获批条件仍成立，再将预订改为四人 |
+
+### 预览变更
+
+预订 B42 为两人，每人 50 美元。应用识别预订并检查用户权限。通过 `booking` 和 `permission` 这两个字段传入两项信息，它们属于 `Context`。
+
+```ts id=approval-booking
+const booking = { id: 'B42', guests: 2, total: 100, price: 50 }
+
+type Context = {
+  booking: typeof booking
+  permission: 'none' | 'readonly' | 'readwrite'
+}
+```
+
+<!-- text=approval-quote -->
+先定义 `quote()` 计算新总价。它返回含有三个属性的对象。
+
+<!-- text=approval-fields -->
+| 属性 | 用途 |
+| --- | --- |
+| `summary` | 用于确认对话框的简短提案说明 |
+| `changes` | 拟议变更前后的人数和价格 |
+| `revision` | 将预订 ID 与新旧人数和总价组合成字符串。ID 能区分人数和价格相同的预订 |
+
+```ts id=approval-quote
+function quote(booking: Context['booking'], guests: number) {
+  const total = guests * booking.price
+  return {
+    revision: JSON.stringify([booking.id, booking.guests, booking.total, guests, total]),
+    summary: `Change booking ${booking.id} for tonight?`,
+    changes: {
+      guests: { before: booking.guests, after: guests },
+      total: { before: booking.total, after: total },
+    },
   }
 }
 ```
 
-```ts
-import { tool, type ToolContext } from '@agent-inside/core'
+查看四人报价。
+
+```ts id=approval-inspect-quote
+console.log(quote(booking, 4))
+```
+
+```json id=approval-quote-result
+{
+  "revision": "[\"B42\",2,100,4,200]",
+  "summary": "Change booking B42 for tonight?",
+  "changes": {
+    "guests": { "before": 2, "after": 4 },
+    "total": { "before": 100, "after": 200 }
+  }
+}
+```
+
+<!-- text=approval-dialog -->
+开头的对话框从 `summary` 属性获取问题，从 `changes` 获取人数和总价。
+
+### 应用获批变更
+
+定义 `updateBooking` 来更改人数。提供 `preview` 回调时，也要设置稳定的 `id` 来标识工具。
+
+```ts id=approval-update-booking
+import { tool, type ToolContext, VersionConflictError } from '@agent-inside/core'
 import { z } from 'zod'
-import type { Booking } from './booking-service'
 
 export const updateBooking = tool({
   id: 'booking.update',
-  description: 'Change the number of guests on my booking',
-  enabled: (booking: Booking) => booking.canChange,
+  description: 'Change the guest count on a booking',
+  enabled: (context: Context) => context.permission === 'readwrite',
   inputSchema: z.strictObject({ guests: z.int().min(1).max(4) }),
   outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
-  preview({ guests }, { context }: ToolContext<Booking>) {
-    return context.quote(guests)
-  },
+  preview: ({ guests }, { context }: ToolContext<Context>) => quote(context.booking, guests),
   execute({ guests }, { context, revision, actionId }) {
-    if (!actionId) throw new Error('Approval required')
-    return context.change(guests, revision, actionId)
+    if (!actionId || context.permission !== 'readwrite') {
+      throw new Error('Approval and write access required')
+    }
+    const { booking } = context
+    const current = quote(booking, guests)
+    if (revision !== current.revision) {
+      throw new VersionConflictError()
+    }
+    booking.guests = guests
+    booking.total = current.changes.total.after
+    return { status: 'completed' as const, text: `Guest count updated to ${guests}. The total is $${booking.total}.` }
   },
 })
 ```
 
-在本例中，你定义 `updateBooking`。SDK 添加 `updateBooking.restore()` 以读取已保存的方案或回执。工具 ID `booking.update` 保持不变。重新打开已保存的线程时，请保留原注册名称。线程中的每份方案都有自己的 `actionId`，并携带获批的 `revision`。
+用户批准后，SDK 再次调用 `preview`，将 `revision` 与原提案中的值比较。检查后价格仍可能立即变化，因此 `execute` 会在保存前再次调用 `quote()`。
 
-此处理程序需要获批的修订版本。支持立即执行的处理程序必须能处理两个字段均缺失的情况。
+| 检查时机 | 条件变化时的行为 |
+| --- | --- |
+| 审批时在 `preview` 中检查 | SDK 返回状态为 `pending` 的新提案。请重新请求审批 |
+| 保存前在 `execute` 中检查 | 应用停止更新并发出 `VersionConflictError`。SDK 向调用者返回 `not_executed` |
 
-提交时，`context.change` 必须在同一次原子操作中检查访问权限和用餐人数、核对获批的修订版本，并确保每个操作 ID 最多保存一次。
+仅在确定未写入时发出 `VersionConflictError`。带 `preview: false` 的立即调用会将异常传给应用。若写入可能成功，重试前请核实原操作。
 
-## 线程存储
+## 测试价格变化时的行为
 
-| 方法 | 返回值 | 职责 |
+<!-- text=approval-test -->
+用断言验证在用户批准新价格前预订不变。
+
+### 检查写入权限
+
+以只读用户身份直接调用 `updateBooking`。
+
+```ts id=approval-test-permissions
+import assert from 'node:assert/strict'
+import { memoryStorage } from '@agent-inside/core'
+
+const storage = memoryStorage()
+const reader: Context = { booking, permission: 'readonly' }
+await assert.rejects(updateBooking({ guests: 4 }, { context: reader, storage }), /Access denied/)
+assert.equal(booking.guests, 2)
+```
+
+权限为 `readonly` 时，调用引发 `Error: Access denied`。不会创建提案，也不会修改预订。
+
+### 价格变化时再次询问
+
+现在以具有写入权限的用户身份调用 `updateBooking`，指定四人。状态 `pending` 表示工具正在等待用户决定。预订仍是两人。
+
+```ts id=approval-propose
+const context: Context = { booking, permission: 'readwrite' }
+const initial = await updateBooking({ guests: 4 }, { context, storage })
+assert.equal(initial.status, 'pending')
+console.log(initial.changes) // 总价 $100 → $200
+
+assert.equal(booking.guests, 2)
+assert.equal(booking.total, 100)
+```
+
+假设用户查看 200 美元的提案时，单价从 50 美元涨至 55 美元。传入屏幕上提案的 `actionId`，模拟用户选择批准。
+
+```ts id=approval-reprice
+booking.price = 55
+const revised = await updateBooking({
+  actionId: initial.actionId, action: 'approve', context, storage,
+})
+assert.equal(revised.status, 'pending')
+assert.notEqual(revised.actionId, initial.actionId)
+assert.equal(booking.guests, 2)
+assert.equal(booking.total, 100)
+console.log(revised.changes) // 总价 $100 → $220
+```
+
+状态再次变为 `pending`。新提案的 ID 不同，原预订保持不变。
+
+### 批准或拒绝
+
+显示新价格。如果用户批准，这次请传入 `revised.actionId`。
+
+```ts id=approval-approve
+const result = await updateBooking({
+  actionId: revised.actionId, action: 'approve', context, storage,
+})
+assert.equal(result.status, 'executed')
+assert.equal(booking.guests, 4)
+assert.equal(booking.total, 220)
+```
+
+要试验拒绝提案，请用以下代码替换最后的批准步骤，从头再次运行示例。
+
+```ts id=approval-reject
+const result = await updateBooking({
+  actionId: revised.actionId, action: 'reject', context, storage,
+})
+assert.equal(result.status, 'rejected')
+assert.equal(booking.guests, 2)
+assert.equal(booking.total, 100)
+```
+
+每一步都要比较提案总价和实际预订总价。最后两行显示 220 美元提案的两种可能结果。
+
+| 用户操作 | 状态 | 预订人数 | 预订总价 | 提案总价 |
+| --- | --- | ---: | ---: | ---: |
+| 变更前 | — | 2 | $100 | — |
+| 请求改为四人 | `pending` | 2 | $100 | $200 |
+| 涨价后批准 $200 的提案 | `pending` | 2 | $100 | $220 |
+| 批准 $220 的提案 | `executed` | 4 | $220 | — |
+| 拒绝 $220 的提案 | `rejected` | 2 | $100 | — |
+
+## 在应用中请求审批
+
+刚才直接调用的 `updateBooking` 工具也可用于[现有表单](#request-approval-in-a-form)、[AI 聊天](#request-approval-in-chat)或 [MCP 服务器](#request-approval-over-mcp)。
+
+工具已能计算新价格并核对获批条件。每个界面都需要展示提案并将用户决定传回工具。
+
+以 [`updateBooking` 的定义](#ask-for-approval-before-running-a-tool)为起点，分别测试各示例。测试价格变化后，将预订重置为两人，每人 50 美元，共 100 美元。
+
+### 创建确认对话框
+
+状态为 `pending` 时，在屏幕上标明预订，并用 `summary` 和 `changes` 显示开头的对话框。显示所有 `warnings`，将 `expiresAt` 转成日期和时间，让用户知道提案何时过期。
+
+对话框和工具使用不同的值来标识提案和检查条款。
+
+| 字段 | 定义或获取位置 | 标识对象 |
 | --- | --- | --- |
-| `withLock(id, work)` | 任务结果的 Promise | 使各工作进程对此线程的任务串行执行。 |
-| `load(id)` | 解析为字符串或 `undefined` 的 Promise | 读取已保存的快照或表明是新线程。 |
-| `save(id, data)` | `Promise<void>` | 返回前提交快照字符串。 |
+| `id` | 使用 `tool()` 的工具定义 | 工具，本例为 `booking.update` |
+| `toolId` | 待审批结果 | 创建提案的工具 |
+| `threadId` | 结果 | 从初始请求到完成的操作序列 |
+| `actionId` | 待审批结果 | 向用户展示的具体提案 |
+| `revision` | 由 `preview` 返回并传给 `execute` | 请求用户批准的预订和条款 |
 
-审批请使用持久化存储。这里的 `db` 是应用的数据库适配器，访问范围已限定为通过身份验证的所有者和相应预订。以下示例方法将快照存储为 JSON 文本。
+即使在同一线程中，替代提案也会获得新的 `actionId`。发送给界面的待审批结果不含 `revision`。
 
-```ts
-import type { ThreadStorage } from '@agent-inside/core'
-import { db } from './database'
+每次读写都要检查已验证用户能否访问预订。打开对话框前，在用户会话中保存线程 ID 和所显示的提案 ID。关闭对话框而未决定时，提案仍待审批。
 
-const storage: ThreadStorage = {
-  withLock: (id, work) => db.withThreadLock(id, work),
-  load: async id => (await db.readSnapshot(id)) ?? undefined,
-  save: async (id, data) => { await db.commitSnapshot(id, data) },
+流程涉及多个请求时，请使用[持久化存储](storage.md#choose-a-storage-format)。每次请求都根据已验证用户的当前权限和目标预订重建 `context`。
+
+### 在表单中请求审批
+
+用户选择审核变更时，将表单中的人数读入 `guests` 并传给 `updateBooking`。在服务器上构建批准或拒绝的参数。切勿将模型输出或原始请求体直接转发给 `updateBooking`。
+
+```ts id=approval-form-offer
+import { memoryStorage } from '@agent-inside/core'
+
+const storage = memoryStorage()
+const context: Context = { booking, permission: 'readwrite' }
+const guests = 4
+
+let offer = await updateBooking({ guests }, { context, storage })
+if (!offer.threadId) {
+  throw new Error('Missing thread ID')
 }
 ```
 
-执行变更操作前先提交执行权声明。若用一个事务覆盖整个持锁期间，就会延迟这次提交。
+提交时，从用户会话中取回已保存的提案 `offer`。将表单显示的 ID 放入 `submittedActionId`，用户的决定放入布尔值 `approved`。若工具返回新的待审批提案，刷新对话框前先替换会话中的提案及其 ID。
 
-设置 `version` 来标识已存储的契约。已保存操作的含义发生变化时，请更新版本。
-
-## 将变更操作作为函数调用
-
-将决定传回同一函数，并提供最新的已验证上下文以及限定为同一客人的存储。
-
-```ts
-import { updateBooking } from './booking'
-
-let result = await updateBooking({ guests: 4 }, { context, storage })
+```ts id=approval-form-decision
+if (offer.status === 'pending') {
+  if (submittedActionId !== offer.actionId || typeof approved !== 'boolean') {
+    throw new Error('Review the current proposal')
+  }
+  const decision = await updateBooking({
+    actionId: offer.actionId, action: approved ? 'approve' : 'reject', context, storage,
+  })
+  if (decision.status === 'pending') {
+    offer = decision
+  }
+  console.log(decision.status)
+}
 ```
 
-接下来由应用处理。本地模块 `booking-ui` 显示方案并等待客人做出决定。选择**批准**时返回 `true`，选择**拒绝**时返回 `false`，关闭对话框时返回 `undefined`。将[线程和操作 ID](../guides/recovery.md) 保存在已授权的会话中。本例在同一会话内运行。跨请求时，请为每次决策重建 `context` 和 `storage`。
+### 在聊天中请求审批
 
-```ts
-import { confirmBookingChange } from './booking-ui'
+在聊天智能体中注册 `updateBooking`。若工具有 `preview` 回调，`createAgent()` 就需要 `version`。
 
-while (result.status === 'pending') {
-  const approved = await confirmBookingChange(result)
-  if (typeof approved !== 'boolean') break
-  result = await updateBooking({
-    actionId: result.actionId,
-    action: approved ? 'approve' : 'reject',
-    context, storage,
+这里 `booking-v1` 标识工具契约。审批时，SDK 检查契约是否与创建提案时一致。线程版本在每次保存时递增，而 `revision` 反映报价条款。
+
+```ts id=approval-chat-agent
+import { createAgent, memoryStorage } from '@agent-inside/core'
+import { openai } from '@ai-sdk/openai'
+
+const storage = memoryStorage()
+const context: Context = { booking, permission: 'readwrite' }
+const agent = createAgent({
+  model: openai('gpt-4.1'),
+  tools: { updateBooking },
+  version: 'booking-v1',
+})
+const chatResult = await agent.run('Change my booking to four guests.', { context, storage })
+```
+
+只向有权决定的用户展示提案。要回答“四个人多少钱？”等问题，请单独注册一个与 `updateBooking` 共用计价逻辑的只读工具。
+
+状态为 `pending` 时，`decide()` 调用应用函数 `confirmBookingChange()` 打开对话框。实现此函数时，批准返回 `true`，拒绝返回 `false`，用户未做决定就关闭对话框时返回 `undefined`。
+
+```ts id=approval-chat-decide
+import type { Result } from '@agent-inside/core'
+
+type Pending = Extract<Result, { status: 'pending' }>
+
+async function decide(
+  result: Result,
+  confirmBookingChange: (offer: Pending) => Promise<boolean | undefined>,
+) {
+  while (result.status === 'pending') {
+    const approved = await confirmBookingChange(result)
+    if (typeof approved !== 'boolean') {
+      break
+    }
+    result = await agent.run({
+      actionId: result.actionId,
+      action: approved ? 'approve' : 'reject',
+      context,
+      storage,
+    })
+  }
+  return result
+}
+```
+
+将 `agent.run()` 的结果和回调 `confirmBookingChange()` 传给 `decide()`。
+
+```ts id=approval-chat-result
+const chatDecision = await decide(chatResult, confirmBookingChange)
+if (chatDecision.status === 'executed') {
+  console.log('Booking updated.')
+}
+```
+
+若工具再次返回 `pending`，下次循环会显示新提案。关闭对话框则退出循环，不发送决定。
+
+本例在同一进程中等待决定。若决定通过另一个请求到达，请向 `agent.run()` 传入包含用户当前权限的新 `context`。
+
+### 通过 MCP 请求审批
+
+MCP 服务器每次工具调用只征求一次决定。价格变化时，各界面对新提案的处理方式不同。
+
+| 界面 | 价格变化时的行为 |
+| --- | --- |
+| 表单 | 用 `updateBooking` 返回的新提案刷新对话框 |
+| 聊天 | `decide()` 使用 `agent.run()` 返回的新提案重新打开对话框 |
+| MCP | 客户端收到工具错误。宿主从原线程获取新提案并展示给用户 |
+
+要在 MCP 服务器上注册 `updateBooking`，请提供两个应用函数。
+
+- `storageFor` 返回限定为已验证用户和目标预订的存储。
+- `approve` 向该用户显示提案，批准返回 `true`，拒绝返回 `false`。若用户关闭对话框，则引发异常中止决策。MCP 客户端收到工具错误，提案仍待审批。
+
+```ts id=approval-mcp-server
+import { createMcpServer } from '@agent-inside/mcp'
+import type { Result, ThreadStorage } from '@agent-inside/core'
+
+type BookingOffer = Extract<Result, { status: 'pending' }> & {
+  threadId: string
+  context: Context
+}
+
+const version = 'booking-v1'
+
+function createBookingServer(
+  storageFor: (context: Context) => ThreadStorage,
+  approve: (offer: BookingOffer) => Promise<boolean>,
+) {
+  return createMcpServer({
+    name: 'restaurant',
+    version,
+    tools: { updateBooking },
+    storage: storageFor,
+    approve,
   })
 }
 ```
 
-如果价格发生变化，请显示新条款并重新征求决定。函数默认使用工具 ID 作为契约版本。若设置了 `version`，请在审核、决策和调用 `updateBooking.restore` 时传入相同的值。
+<!-- text=approval-server -->
+将两个函数传给 `createBookingServer()`。每次请求都要检查用户权限和预订，再通过 `context` 将它们传给 `server.handle()`。
 
-## 从表单请求审批
+宿主必须在仅授权用户可操作的界面中获取决定。仅凭工具参数或 MCP 客户端的声明无法证明已批准。打开对话框前，为该用户和预订记录工具 ID、服务器版本、线程 ID 和提案 ID。
 
-调用[预订操作](#define-an-action)时，请传入表单中的人数（`guests`）。点击**审核**时，仅传入编辑过的业务字段。待用户明确选择后，在经过身份验证的宿主中构造决策选项。切勿将请求体或模型输出直接转发为选项。操作 ID 只用于标识方案，不授予任何权限。
+#### 条款变化时重新请求审批
 
-```ts
-let offer = await updateBooking({ guests }, { context, storage })
-if (!offer.threadId) throw new Error('Missing thread')
+价格变化导致工具错误时，原线程已保存新提案。宿主应调用 `updateBooking.restore()` 获取它。不要重发 `tools/call`。
+
+向以下函数传入保存的线程 ID、重新核实用户和预订后的最新 `context`、存储选择器 `storageFor` 和回调 `confirmOffer`。让 `confirmOffer` 显示最新提案，批准返回 `true`，拒绝返回 `false`，关闭对话框返回 `undefined`。恢复和决策都使用原服务器的 `version`。
+
+```ts id=approval-mcp-review
+async function reviewBooking(
+  threadId: string,
+  context: Context,
+  storageFor: (context: Context) => ThreadStorage,
+  confirmOffer: (offer: BookingOffer) => Promise<boolean | undefined>,
+) {
+  const access = { context, storage: storageFor(context), version }
+  const result = await updateBooking.restore(threadId, access)
+  if (result?.status !== 'pending') {
+    return result
+  }
+
+  const approved = await confirmOffer({ ...result, threadId, context })
+  if (typeof approved !== 'boolean') {
+    return result
+  }
+  return updateBooking({
+    ...access,
+    actionId: result.actionId,
+    action: approved ? 'approve' : 'reject',
+  })
+}
 ```
 
-将线程 ID 和显示的操作 ID 保存在已授权的会话中。使用[上面的函数](#call-an-action-as-a-function)提交决定。内置聊天处理程序接收聊天请求。表单可以使用自己的路由，无需模型。
+让 `confirmOffer` 在显示新提案前记录其 ID。用户关闭对话框时退出，不发送决定。若提交决定后再次收到 `pending` 响应，请用户审核最新条款。若无法确认结果，请[核实原操作](#recover-when-no-response-arrives-after-approval)。
+
+## 管理待审批提案
+
+回到[表单示例](#request-approval-in-a-form)，从应用刚显示四人提案的地方继续。
+
+### 允许用户编辑提案
+
+假设用户决定改为三人。将新人数读入 `editedGuests`，拒绝四人提案，再创建三人提案。
+
+```ts id=approval-edit
+if (offer.status === 'pending') {
+  const discarded = await updateBooking({ actionId: offer.actionId, action: 'reject', context, storage })
+  if (discarded.status !== 'rejected') {
+    throw new Error('Restore the original thread')
+  }
+  offer = await updateBooking({ guests: editedGuests }, { context, storage })
+  if (!offer.threadId) {
+    throw new Error('Missing thread ID')
+  }
+}
+```
+
+新提案就绪后，替换会话中的线程 ID 和提案 ID，显示三人总价。若不确定原拒绝是否成功，发送其他请求前先检查原线程。
+
+### 恢复待审批提案
+
+若用户在决定前刷新页面，将会话中的线程 ID 传给 `updateBooking.restore()`。确认用户仍有权修改预订，并使用该预订对应的存储。
+
+```ts id=approval-restore
+const pendingOffer = await updateBooking.restore(threadId, { context, storage })
+if (pendingOffer?.status === 'pending') {
+  console.log(pendingOffer.summary, pendingOffer.changes)
+}
+```
+
+若状态为 `pending`，使用恢复的提案 ID 重新打开对话框。
 
 ### 设置审批时限
 
-方案默认在 **15 分钟**后过期。要将时限设为五分钟，请传入 `approvalTimeoutMs: 5 * 60 * 1000`，
-与 `context` 一起用于 `updateBooking`、`agent.run` 或宿主的 `handle` 选项。毫秒数必须是正整数。
-请在提出方案时设置时限。决策时无法更改。
-方案发出时开始计时。恢复方案不会改变截止时间。如果条款发生变化，新方案将沿用
-相同的时限，并需要重新决策。下次运行会使用默认值，除非再次设置。
+若报价仅在五分钟内有效，请设置 `approvalTimeoutMs`，设置时机为[创建提案](#request-approval-in-a-form)时。
 
-### 编辑方案
-
-客人编辑人数时，从表单读取 `editedGuests`。提出新人数前，先拒绝当前显示的操作 ID 对应的方案。仅发送聊天消息不会改变方案的待处理状态。每次操作都请使用最新的上下文。SDK 在开始处理时获取编辑后的参数。
-
-```ts
-if (offer.status === 'pending') {
-  const discarded = await updateBooking({ actionId: offer.actionId, action: 'reject', context, storage })
-  if (discarded.status !== 'rejected') throw new Error('Restore the original thread')
-  offer = await updateBooking({ guests: editedGuests }, { context, storage })
-  if (!offer.threadId) throw new Error('Missing thread')
-}
+```diff id=approval-timeout
+- let offer = await updateBooking({ guests }, { context, storage })
++ let offer = await updateBooking({ guests }, { context, storage, approvalTimeoutMs: 5 * 60 * 1000 })
 ```
 
-如果拒绝失败或结果不明，请停止操作并恢复原线程。提出新方案后，替换已授权会话中保存的线程 ID 并显示新方案。[将新决定发送给同一函数](#call-an-action-as-a-function)。
+默认审批时限为 15 分钟。
 
-<a id="from-a-question-to-a-confirmed-change"></a>
+## 在预订服务中保存变更
 
-## 从聊天请求审批
+到目前为止，工具直接在 `booking` 中更新人数和总价。在实际服务中，用户审核提案时，其他客人可能订走最后一桌，员工也可能调整价格。
 
-要回答“四个人要多少钱？”，请在注册变更操作时一并注册[价格查询](../../test/booking.ts)。模型可以查询价格而不创建方案。只有做决定的人才能看到审批预览。
+### 检查权限和条款
 
-使用已配置的模型和获授权的预订上下文。
+即使用户批准了 220 美元的四人预订，保存时也可能只剩两个座位。更新数据库前，再次核实 `preview` 提供的余位和价格。
 
-```ts
-import { createAgent } from '@agent-inside/core'
-import { updateBooking } from './booking'
+将所有可能影响审批的条件纳入 `revision`，该值由 `quote()` 返回。除预订 ID、人数和价格外，还可能包括余位和费用。在 `execute` 中锁定预订、余位和计价行，在同一事务中检查写入权限和当前条件。
 
-const agent = createAgent({ model, tools: { updateBooking }, version: 'booking-v1' })
-const initial = await agent.run('Change my booking to four.', { context, storage })
+若已无法安排四人，保留原预订并发出 `VersionConflictError`。应用收到 `not_executed`，告知用户预订未变。
+
+对于“只有全额退款才取消”等附条件请求，准备提案和保存前都要核实条件成立。
+
+### 防止重复写入
+
+即使用户点击两次批准，同一提案最多只能更新一次预订。SDK [检查线程版本](storage.md#prevent-conflicting-updates)，确保只有一个请求能运行 `execute`。
+
+预订服务也必须保证每个提案最多更新一次。例如，在 PostgreSQL 中，对 `scope_id`（授权范围）与 `action_id`（提案 ID）两列添加联合唯一约束。更新预订的事务开始时就插入这对值。
+
+```sql
+INSERT INTO booking_changes (scope_id, action_id, booking_id)
+VALUES ($1, $2, $3)
+ON CONFLICT (scope_id, action_id) DO NOTHING
+RETURNING action_id;
 ```
 
-## 通过 MCP 请求审批
+首次插入返回提案 ID，可继续更新。若该组合已存在，插入不返回任何行。检查原操作结果后结束，不再更新预订。
 
-[在已通过身份验证的宿主中获取决定](mcp.md#approve-a-change-in-the-host)。复用工具、存储和契约版本。询问客人前，请保存线程 ID 和操作 ID，以便应用恢复已更改的方案或丢失的答复。
+### 保存回执
 
-## 确认或拒绝
+预订服务会记录哪个提案导致了变更、涉及哪笔预订和具体改动。这份结果记录就是回执。
 
-接着使用[聊天示例](#request-approval-from-chat)中的首个结果 `initial`。界面提供 `confirmBookingChange`，保存线程 ID 和显示的 `actionId` 以便[恢复](../guides/recovery.md)，显示变更对象、变更内容、警告和到期时间，并等待明确的同意或拒绝。批准时返回 `true`，拒绝时返回 `false`。其他任何值（包括客人关闭对话框时的 `undefined`）都会使方案保持待审批状态。
+<!-- text=approval-receipt -->
+在 `execute` 返回的对象中，将 `text` 设为确认消息，将 `status` 设为 `completed`。在输出模式中包含这两个属性。确认消息会保留在对话中，不要加入私密信息。
 
-本例在同一个已通过身份验证的会话中运行。跨请求时，请为每次决策重建客人的上下文和限定范围的存储。
+本例中，在刚插入的行中记录人数从两人改为四人、最终总价 220 美元。预订更新和回执一起提交。如果失败，事务可回滚两次写入，包括提案 ID。
 
-```ts
-import { confirmBookingChange } from './booking-ui'
+| 存储位置 | 内容 |
+| --- | --- |
+| 通过 `ThreadStorage` 使用的 SDK 存储 | 对话历史、待审批提案、智能体执行状态和结果 |
+| 预订服务数据库 | 确认的人数和价格，以及每个提案 ID 的回执 |
 
-let result = initial
-while (result.status === 'pending') {
-  const approved = await confirmBookingChange(result)
-  if (typeof approved !== 'boolean') break
-  result = await agent.run({
-    actionId: result.actionId,
-    action: approved ? 'approve' : 'reject',
-    context, storage,
-  })
-}
+SDK [保存线程](storage.md#save-even-when-there-are-no-new-messages)的事务与预订服务保存预订和回执的事务是分开的。
+
+## 审批后未收到答复时恢复操作
+
+假设用户点击批准后连接立即中断。即使没有显示确认信息，预订也可能已变更。
+
+在表单中，用打开对话框前保存的线程 ID 核实原操作。重发任何变更前都要先检查。
+
+```ts id=approval-recover
+const saved = await updateBooking.restore(threadId, { context, storage })
+console.log(saved?.status)
 ```
 
-如果价格变化，下次预览将使用新的操作 ID。切勿沿用上次的决定。只有 `result.status === 'executed'` 才能确认变更已保存。
+聊天时使用 [`agent.restore()`](agent.md#retrieve-a-conversation)。使用 MCP 时，请[包含原服务器版本](#request-approval-again-when-the-terms-change)，传给 `updateBooking.restore()`。
 
-## 恢复结果不确定的写入
+| 恢复后的状态 | 含义 |
+| --- | --- |
+| `pending` | 最新提案正在等待用户决定 |
+| `executed` | 已确认预订变更 |
+| `rejected` | 用户拒绝了提案 |
+| `not_executed` | 已确认预订未变 |
+| `outcome_unknown` | 不确定预订是否变更 |
 
-断开连接后，重新验证客人和预订并使用最新的上下文。表单使用 `updateBooking.restore`，聊天使用 `agent.restore`。先恢复已保存的线程，再考虑重试。
+<!-- text=approval-expiry -->
+提案过期后，`updateBooking.restore()` 可能返回 `null`。若结果不明，请[核实原操作](#check-an-operation-with-an-unknown-outcome)。
 
-```ts
-const pending = await agent.restore(savedThreadId, { context, storage })
-```
+### 显示已确认的变更
 
-如果仍有待处理的预览，请对恢复的结果使用相同的决策循环。如果返回 `outcome_unknown`，请先[核实原始回执](../guides/recovery.md#verify-the-receipt)再提供其他变更选项。
+核对恢复的提案 ID 是否与提交的一致。显示预订服务回执中确认的人数和价格。若无法读取最新预订详情，只重试读取。
 
-## 将操作通知与聊天内容分开
+### 检查结果未知的操作
 
-当 `result.status` 为 `executed` 时，在界面显示确认信息，并从服务重新加载预订。若刷新失败，只重试读取。
+如果服务器在预订服务提交变更后立即停止，SDK 可能未能保存结果。线程只记录执行已开始，恢复时返回 `outcome_unknown`。
 
-## 在现有表单中起草变更
+用打开对话框前保存的提案 ID 在预订服务中查找回执。若尚无回执，操作可能仍在进行。请等到能[核实原结果](../reference/errors.md#when-the-outcome-is-unknown)后再重发变更。
 
-这里的 `form` 是应用的预订表单。用户可以先编辑建议值，再请求预览。不带工具的模型负责填写表单。表单使用编辑后的值直接调用函数。
+## 小结
 
-只有在验证不会改变可编辑值时，才能复用输入模式。否则，请使用普通的表单模式，仅在提出变更时执行一次转换。
+<!-- text=approval-summary -->
+将 `preview` 和 `execute` 定义在 `updateBooking` 上，表单、AI 聊天和 MCP 即可共用计价逻辑并核对相同的获批条件。
 
-```ts
-import { createAgent } from '@agent-inside/core'
-import { updateBooking } from './booking'
+[存储](storage.md)保留提案和执行状态。即使关闭应用，用户也能在提案过期前返回，查看最新条款并做出决定。
 
-const draft = await createAgent({ model }).run('Add two guests', {
-  ephemeral: { guests: 2 }, output: updateBooking.inputSchema,
-})
-if (draft.status === 'completed') form.fill(draft.output)
-```
+在预订服务中，保存前应再次检查获批条款，每个提案 ID 只允许更新一次。如果答复丢失，请先用该 ID 查找回执，再决定下一步。
 
-## 延伸阅读
-
-[存储与提交保证](../guides/approval.md#what-the-host-guarantees) · [恢复](../guides/recovery.md)
-
-[计价](../../test/booking.ts) · [SQLite 存储](../../test/worker.mjs) · [表单审批](../../test/direct.mjs) · [应用流程](../../test/app-journeys.mjs)
+- [预览字段与审批参数](../reference/typescript-approval.md)

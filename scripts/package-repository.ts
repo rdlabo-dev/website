@@ -351,9 +351,17 @@ export async function fetchEnglishProjectMarkdown(
   if (project.sourceDirectory === 'agent-inside' && file === 'introduction.md') {
     const root = await fetchFirstRepositoryPath(project.repositoryUrl, ref, ['README.md'], cache);
     if (!root) throw new Error('Missing Agent Inside source: README.md');
-    const end = root.content.indexOf('\n<a id="how-the-harness-runs-a-turn"></a>');
-    if (end < 0) throw new Error('Review the Agent Inside introduction boundary');
-    return { ...root, content: root.content.slice(0, end).trimEnd() + '\n' };
+    // Replace the GitHub logo and HTML navigation with the portal's title and links.
+    const tagline = root.content.match(/<strong>([^<]+)<\/strong>/)?.[1];
+    const playground = root.content.match(/<a href="([^"]+)">Playground<\/a>/)?.[1];
+    const start = root.content.indexOf('\nAgent Inside turns');
+    const end = root.content.indexOf('\n## Documentation');
+    if (!tagline || !playground || start < 0 || end <= start)
+      throw new Error('Review the Agent Inside introduction boundary');
+    return {
+      ...root,
+      content: `**${tagline}**\n\n[Playground](${playground})\n${root.content.slice(start, end).trimEnd()}\n`,
+    };
   }
   const shouldFallbackToRepositoryReadme = file === 'readme.md' || file === 'getting-started.md';
   const fromPackage = await fetchFirstRepositoryPath(

@@ -1,13 +1,13 @@
 ---
-title: "Una herramienta, tres usos"
-sourceRevision: 9399149974888e76eeb860a720ce6ab7ee0d09ea06523b242fb566f31bdc8734
+title: "Una herramienta, tres formas de usarla"
+sourceRevision: 01f5f567163a18010a7f12fe48b0a9d1d87a6c5d47e1c4c1cbeb55dc3cc3b780
 ---
 
-Tu servicio de reservas ya tiene en cuenta el horario de apertura, el número de comensales y las reservas existentes. ¿Cómo pueden el chat y MCP usar esas mismas reglas?
+Tu servicio de reservas comprueba el horario, el número de comensales y las reservas existentes para encontrar mesas libres. ¿Cómo pueden el chat y MCP seguir esas mismas reglas?
 
-## Dar nombre a la operación
+## Qué puedes compartir
 
-La herramienta `tables` describe la consulta, valida el número de comensales y devuelve los horarios disponibles. Para un grupo de cuatro, su manejador llama a `venue.findTables(4)` en TypeScript o a `venue.find_tables(4)` en Python. Tu servicio sigue decidiendo qué mesas están libres.
+Define qué consulta la herramienta `tables`, qué número de comensales admite y qué devuelve. Si son cuatro, el servicio de reservas aplica las mismas reglas para buscar cuatro plazas, independientemente de quién llame a la herramienta.
 
 ## ¿Quién aporta los argumentos?
 
@@ -18,27 +18,24 @@ flowchart TD
     H -->|Reviewed call| T
     Client["MCP client"] -->|Tool call| S["MCP server"]
     S --> T
-    T --> V["Reservation service"]
+    T --> V["Booking service"]
 ```
 
-| Solicitante | ¿Quién proporciona `guests`? | ¿Cuándo se ejecuta la consulta? |
+| Solicitante | Cómo proporciona `guests` | Cuándo se realiza la consulta |
 | --- | --- | --- |
-| Aplicación | Tu código pasa el número de comensales de un formulario. | Cuando tu código llama a `tables`. |
-| Chat integrado | El modelo deduce `4` de «¿Una mesa para cuatro?». | Cuando el [Agent Harness](agent-loop.md) acepta la llamada propuesta. |
-| MCP | El cliente envía `{"guests": 4}`. | Cuando el servidor recibe una llamada autorizada a la herramienta. |
+| Aplicación | El código pasa el número de comensales del formulario | Al llamar a `tables` |
+| Chat integrado | El modelo extrae `4` de «¿Hay mesa para cuatro esta noche?» | Cuando el [Agent Harness](agent-loop.md) acepta la llamada propuesta |
+| MCP | El cliente envía `{"guests": 4}` | Cuando el servidor recibe una llamada autorizada a la herramienta |
 
-## ¿Cómo se hacen los cambios?
+## Cuando una herramienta realiza cambios
 
-Tu aplicación define la acción de reserva una vez y la reutiliza en formularios, chat y MCP.
-En los ejemplos se llama [`updateBooking`](../typescript/approval.md#define-an-action) en TypeScript y [`update_booking`](../python/approval.md#define-an-action) en Python.
-Una acción con vista previa solicita aprobación por defecto, incluso si se llama como función.
+Supón que pasar de dos a cuatro personas eleva el total de 100 a 200 dólares. Todas las interfaces pueden usar la misma lógica para calcular el precio y actualizar la reserva según las condiciones aprobadas.
 
-Para la [aprobación en el hilo](../guides/approval.md), llama a la misma función con los valores editados y después con la decisión del cliente. El formulario no necesita un modelo.
+Un formulario puede mostrar la propuesta en una pantalla de confirmación y el chat, en la conversación. Con MCP, el anfitrión pregunta al usuario. Define una vez el requisito de aprobación en la herramienta y la reserva permanecerá intacta hasta que el usuario decida, use la interfaz que use.
 
-## ¿Qué permanece en tu aplicación?
+## Responsabilidades de la aplicación
 
-Modifica una sola vez en el servicio las reglas para asignar mesas. Los tres solicitantes reciben la disponibilidad actualizada.
+Para reservas personales, la aplicación identifica al solicitante y comprueba su acceso a la reserva. La herramienta controla los campos devueltos. La aplicación también aloja y [protege](../README.md#mcp) el endpoint MCP.
 
-Para una reserva privada, tu aplicación identifica al solicitante y proporciona un servicio limitado a esa reserva. La herramienta controla qué campos devuelve. Tu aplicación sigue montando y [protegiendo el endpoint MCP](../guides/authorization.md).
-
-[API de herramientas para TypeScript](../typescript/tools.md) · [API de herramientas para Python](../python/tools.md)
+- [Herramientas de TypeScript](../typescript/tools.md)
+- [Herramientas de Python](../python/tools.md)

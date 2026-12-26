@@ -1,21 +1,111 @@
 ---
-title: "Migración · TypeScript"
-sourceRevision: 8d9c4cad89be9d863fb7979cfd95e3be08d5050b81e07c5ea7525d6a97c8410c
+title: "Guía de migración (TypeScript)"
+sourceRevision: c0ae4172acab93f082c278f40dea61c0c2a6bfec90cd61d0aede76c0d66e28eb
 ---
 
-## Actualizar desde 0.5.0
+Antes de actualizar el SDK o modificar el contrato de una herramienta, revisa los [pasos de migración comunes](../migration.md#switch-environments-safely) para operaciones pendientes y almacenamiento. Esta guía cubre los cambios en el código de TypeScript y en los formatos de datos según la versión de partida.
 
-Captura [`AgentError`](../guides/recovery.md#stopped-turns) de `@agent-inside/core`. Usa `reason` y `limitReason` para los turnos interrumpidos. Actualiza los clientes HTTP y SSE para distinguir `max_steps` de `limit`, leer el campo opcional `limitReason` y gestionar `error` en lugar de `failed` o una respuesta 500 vacía. Las [respuestas JSON](../guides/http.md#http-status-codes) para `limit` y `max_steps` ahora usan 422 en vez de 429. Elimina la espera progresiva automática para estas interrupciones. Los clientes de streaming siguen recibiendo un evento de error.
+Comprueba la versión instalada desde el directorio de tu aplicación.
 
-Sustituye `{ approve: id }` y `{ reject: id }` por `{ actionId: id, action: 'approve' }` y `{ actionId: id, action: 'reject' }`. Pasa el par de campos con almacenamiento delimitado y contexto a `agent.run` o a la función de acción.
+```sh
+npm ls @agent-inside/core @agent-inside/mcp
+```
 
-Actualiza a la vez los [clientes HTTP](../guides/http.md) y los servidores. Envía `actionId` y `action` en el cuerpo de la solicitud. Los cuerpos de decisión antiguos devuelven HTTP 400. Las ofertas existentes conservan sus ID y su caducidad. La función de aprobación del anfitrión MCP sigue devolviendo un booleano.
+Empieza por tu versión en la tabla y sigue hacia abajo. Por ejemplo, si usas 0.5.0, actualiza el envío de decisiones y revisa después los cambios de almacenamiento y recuperación de 0.6.x.
 
-## Actualizar desde 0.4.0
+| Versión instalada | Cambio principal | Qué comprobar |
+| --- | --- | --- |
+| [0.2](#migrate-from-02-to-03) | Registro de herramientas y aprobación | Las aprobaciones antiguas nunca se aplican a propuestas nuevas |
+| [0.3.0](#changes-since-030) | Identidad de la acción | Las operaciones guardadas siguen siendo identificables tras el despliegue |
+| [0.4.0](#migrate-from-040) | Continuar y restaurar conversaciones | Puedes reabrir la conversación original por ID de hilo |
+| [0.5.0](#migrate-from-050) | Envío de decisiones y gestión de errores | Envías el ID de la propuesta que vio el usuario |
+| [0.6.x](#migrate-from-06x) | Almacenamiento e historial | Los almacenes están separados y al restaurar solo se muestra una vez la última respuesta |
+| [0.7.x](#migrate-from-07x) | Progreso en vivo | La interfaz procesa eventos de progreso y espera el resultado final |
 
-Sustituye `agent.thread()` por [llamadas al agente](agent.md#thread). Elimina `storage` de la creación del agente. En cada llamada, incluida `handle`, limita el almacenamiento al usuario autenticado y al recurso. Omítelo para una lectura puntual. Para continuar una conversación, incluso en memoria, proporciona almacenamiento y conserva el `threadId` devuelto.
+Tras revisar los cambios de tu versión, [actualiza tu aplicación](#update-your-app) y [verifica la migración](#verify-the-migration) con una reserva de prueba.
 
-| v0.4.0 | Versión actual |
+## Migrar desde 0.7.x
+
+Si solo necesitas el resultado final, sigue usando `agent.run()`. El SDK ya no acepta `onProgress`. Para mostrar el progreso, [recorre los eventos de `agent.stream()`](agent.md#track-the-agent-loop) y espera a `streamed.result` para obtener el resultado del mismo turno.
+
+Si consumes [flujos de eventos HTTP](../reference/http.md#streaming), admite tanto una cadena de etapa como un objeto con `stage` y `description` en los eventos `progress`. Las nuevas etapas `tool` y `preview` indican la selección de herramientas y la preparación de propuestas. Los clientes que solo muestran respuestas finales pueden ignorar `text` y `reset`.
+
+## Migrar desde 0.6.x
+
+### Continuar conversaciones con un ID de hilo
+
+Elimina los pares de preguntas y respuestas que tu aplicación pase a `agent.run()`. El SDK ahora lee el historial únicamente del hilo guardado.
+
+- Para [continuar una conversación](agent.md#run-the-agent), pasa `storage` desde el primer turno. En cada seguimiento, pasa el `threadId` devuelto con el mismo almacenamiento.
+- Para [información temporal](agent.md#give-the-model-information-from-your-app) como el número de personas seleccionado en pantalla, pasa `ephemeral` en los turnos que la necesiten.
+
+El SDK no importa transcripciones de otros servicios de chat. Guarda esos mensajes en tu aplicación e inicia un hilo para los intercambios nuevos.
+
+### Separar las instantáneas antiguas y nuevas
+
+El SDK actual no puede leer instantáneas de 0.6.x ni siquiera sin resumen. Recrear una propuesta anterior en el entorno nuevo podría modificar dos veces la misma reserva. Comprueba la operación original con el SDK anterior y su almacén original.
+
+### Actualizar el almacenamiento personalizado
+
+La [interfaz `ThreadStorage`](../reference/typescript-storage.md#load-and-save) ahora tiene dos métodos asíncronos, `load` y `save`. Los adaptadores integrados ya implementan ambos.
+
+| Comportamiento en 0.6.1 | Cambios |
+| --- | --- |
+| `withLock` | El SDK ya no llama a este método. Gestiona las actualizaciones simultáneas en `save`. |
+| `load(key)` devolvía un hilo existente como cadena | `load(id)` devuelve un `Thread` o `undefined` si no existe. |
+| `save(key, data)` sustituía una cadena | `save(id, thread, added)` comprueba la versión y confirma la siguiente de forma atómica. |
+| El SDK añadía un prefijo a las claves por defecto | El almacenamiento personalizado recibe el ID del hilo intacto. Limita el acceso al usuario y al recurso autorizados en el adaptador. |
+
+En 0.6.0 el SDK pasaba el ID intacto al mismo adaptador basado en cadenas.
+
+Para la versión 0, crea el hilo solo si no existe. En las demás, exige que la versión coincida. Confirma `version + 1` y devuelve `true` si se guarda correctamente. Devuelve `false` solo en caso de conflicto. Lanza una excepción si falla el almacenamiento.
+
+### Comprobar los resultados recuperados
+
+Reabre la pantalla de reservas y verifica que la última respuesta aparezca solo una vez. La respuesta recuperada más reciente podría ser ya el último mensaje del historial.
+
+| Cómo restauras | Qué mostrar |
+| --- | --- |
+| `agent.restore()` | Muestra la conversación a partir de `history`. Si no hay resultado actual, `status` es `null`. |
+| Método `restore()` de una acción | Un hilo válido sin operación actual devuelve `null`. |
+| [Recuperación HTTP](../reference/http.md#requests) | JSON y SSE incluyen el historial. Verifica permisos y revisa dónde pueden conservarlo la caché y los registros. |
+
+Las [conversaciones largas](../reference/context.md#long-conversations) pueden requerir llamadas adicionales al modelo para comprimir el historial.
+
+## Migrar desde 0.5.0
+
+### Gestionar un turno interrumpido
+
+| Interfaz | Cómo gestionar una interrupción |
+| --- | --- |
+| TypeScript | Captura [`AgentError`](../reference/errors.md#when-a-turn-stops) y revisa `reason` y `limitReason` |
+| HTTP JSON | Lee `error` en vez de esperar `failed` o una respuesta 500 vacía |
+| SSE | Lee el motivo en el evento `error` |
+
+El [código de estado HTTP](../reference/http.md#http-status-codes) de `max_steps` y `limit` pasó de 429 a 422. Elimina los reintentos automáticos con espera progresiva para estos casos. Para `max_steps`, acota la pregunta. Para `limit`, comprueba si existe `limitReason` y revisa el tamaño de entrada o el presupuesto de tokens.
+
+### Enviar la decisión con el ID de acción
+
+Envía el ID de la propuesta vista y la decisión del usuario en campos separados. Si un cambio de precio genera otra propuesta, muéstrala y pide otra decisión para ese ID.
+
+| Decisión | Formato anterior | Formato actual |
+| --- | --- | --- |
+| Aprobar | `{ approve: id }` | `{ actionId: id, action: 'approve' }` |
+| Rechazar | `{ reject: id }` | `{ actionId: id, action: 'reject' }` |
+
+Al llamar a `agent.run()` o a una función de acción, incluye `context` y `storage` en el mismo objeto. Limita el almacenamiento al usuario y la reserva.
+
+### Actualizar juntos el cliente y el servidor HTTP
+
+Actualiza ambos lados del [endpoint HTTP](../examples/http.md) en un solo despliegue. Envía `actionId` y `action` en el cuerpo. Las decisiones antiguas devuelven HTTP 400. Las funciones de retorno del anfitrión MCP siguen devolviendo un booleano.
+
+## Migrar desde 0.4.0
+
+### Sustituir métodos de hilo por llamadas al agente
+
+Sustituye `agent.thread()` por [llamadas al agente](agent.md#run-the-agent). Quita `storage` de la creación del agente y pasa almacenamiento limitado al usuario autenticado y al recurso en cada llamada, incluida `handle`. Solo puedes omitir `storage` en una consulta puntual sin acciones registradas. Con acciones, todas las llamadas necesitan almacenamiento, incluidas las consultas. Para continuar la conversación incluso en memoria, pasa almacenamiento y conserva el `threadId` devuelto.
+
+| v0.4.0 | SDK actual |
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, { context, storage })` |
 | `agent.thread({ id }).run(question)` | `agent.run(question, { threadId: id, context, storage })` |
@@ -23,97 +113,124 @@ Sustituye `agent.thread()` por [llamadas al agente](agent.md#thread). Elimina `s
 | `thread.resume({ actionId, approved: false })` | `agent.run({ actionId, action: 'reject', context, storage })` |
 | `thread.restore()` | `agent.restore(id, { context, storage })` |
 
-Actualiza `@agent-inside/core` y `@agent-inside/mcp` a la vez. Sustituye `invoke` por una llamada directa a la herramienta. Para las comprobaciones de visibilidad que usaban `allowed`, reutiliza la política que pasas a `enabled` sin llamar a la herramienta. El SDK comprueba `enabled` en las llamadas directas, el chat y MCP. Revisa los nombres de las opciones de `run`, `handle` y `restore`. Las claves desconocidas como `token_budget` o `approvalTimeout` ahora generan excepciones. Usa `tokenBudget` y `approvalTimeoutMs`.
+Si usas MCP, actualiza `@agent-inside/core` y `@agent-inside/mcp` juntos.
 
-Usa el UUID generado por el SDK para preguntas de seguimiento. Si usas un ID personalizado, recupera los comprobantes o las escrituras inciertas mediante el SDK y luego inicia una conversación sin ID. Conserva en tu aplicación la correspondencia con su propio ID. [Comprueba las ofertas y escrituras existentes antes de redirigir el tráfico](../guides/recovery.md#switch-traffic-safely).
+- Sustituye `invoke()` por una [llamada directa a la herramienta](README.md#1-call-the-tool-directly).
+- Donde usabas `allowed()` para controlar la visibilidad, reutiliza el predicado que pasas a `enabled`. Puedes decidir qué mostrar sin ejecutar la herramienta.
+- Los métodos `run()`, `handle()` y `restore()` lanzan excepciones ante propiedades desconocidas. Sustituye `token_budget` por `tokenBudget` y `approvalTimeout` por `approvalTimeoutMs`.
 
-Comprueba los [límites de ID del almacenamiento y los sistemas posteriores](../guides/approval.md#upgrading-existing-integrations). Los nuevos ID de acción son cadenas opacas de 76 caracteres en la versión actual.
+### Comprobar ID guardados y solicitudes HTTP
 
-Para [HTTP](../guides/http.md), sustituye la decisión de tres campos por `actionId` y `action`. Lee `status` y `output` y gestiona el evento `error` de SSE. En los filtros del registro de turnos, sustituye `resume` por `approve` y `reject`.
+Usa UUID generados por el SDK al continuar la conversación. No puedes conservar los ID personalizados. Empieza sin ID de hilo y guarda la correspondencia entre el UUID devuelto y el ID de tu aplicación. Recupera los comprobantes de ID anteriores en el entorno antiguo.
 
-## Gestionar resultados y fallos
+Trata los ID de acción como cadenas opacas. Actualmente tienen 76 caracteres. Usa columnas de texto para claves de idempotencia e ID de comprobante y revisa los límites de longitud de los sistemas posteriores. Actualiza todos los procesos capaces de reanudar hilos antes de cambiar los plazos de aprobación. Las versiones anteriores podrían rechazar el campo de duración.
 
-Sustituye `finishReason` y `actionStatus` por [`result.status`](agent.md#async-run). Una respuesta devuelve `completed`, una escritura realizada devuelve `executed` y una oferta rechazada devuelve `rejected`. Lee el texto, las respuestas tipadas y las confirmaciones públicas en `output`. La recuperación de un hilo válido sin oferta ni comprobante actual devuelve `null`.
+Para [HTTP](../examples/http.md), sustituye los tres campos de decisión por `actionId` y `action`. Lee `status` y `output` y gestiona eventos SSE `error`. En los filtros de turnos sustituye `resume` por `approve` y `reject`.
 
-Consulta el [registro del turno](../guides/context.md#observing-calls) para ver los recuentos de tokens. Trata `outcome_unknown` como resultado y comprueba el servicio original antes de reintentar una escritura.
+## Actualizar tu aplicación
 
-## Llamar directamente a las acciones
+Revisa cada uso de una API anterior en tu aplicación.
 
-Los agentes ahora requieren un modelo. Sustituye las propuestas de formulario con nombre por [llamadas a la acción](approval.md#call-an-action-as-a-function). Las funciones de aprobación de MCP reciben directamente el resultado pendiente y el contexto de confianza. Proporciona una fábrica de almacenamiento limitada a ese solicitante.
+### Gestionar resultados y fallos
 
-Las funciones, los formularios y MCP ahora guardan una única acción bajo su ID de herramienta estable. Antes de actualizar, resuelve las ofertas pendientes de estas vías en el despliegue anterior o deja que caduquen. Usa ese despliegue para recuperar comprobantes antiguos. Contrasta las escrituras inciertas con el comprobante original antes de solicitar otro cambio. Para las ofertas nuevas de MCP, [recupera mediante la acción](mcp.md#recover-a-lost-reply) con la versión del servidor.
+Sustituye `finishReason` y `actionStatus` por [`result.status`](../reference/typescript-agent.md#async-agentrun). Una respuesta devuelve `completed`, una escritura completada devuelve `executed` y una propuesta rechazada devuelve `rejected`. Lee el texto, las respuestas tipadas y los mensajes públicos de confirmación en `output`.
 
-## Separar estimaciones y aprobación
+Consulta los recuentos de tokens en los [registros de turnos](../reference/logging.md). Trata `outcome_unknown` como resultado y verifica el servicio original antes de reintentar la escritura.
 
-Sustituye `previewInChat` por `preview`. Para las consultas de precio, registra una lectura que comparta la función de cálculo de precios y devuelva solo campos públicos. Verifica el acceso por separado. Inclúyela en MCP solo si esos clientes deben verla.
+### Llamar directamente a las acciones
 
-Las estimaciones siguen el flujo normal de lectura. Si hay acciones disponibles, tras una consulta el SDK también revisa cada respuesta generada para detectar afirmaciones falsas de que se completó una operación. El revisor puede pasar alguna por alto. Usa el comprobante de la acción completada para mostrar que el cambio se guardó.
+Los agentes ahora necesitan un modelo. Sustituye las propuestas que eligen una acción por nombre por una [llamada directa desde el formulario](approval.md#request-approval-in-a-form). Las funciones de aprobación MCP reciben directamente el resultado pendiente y el contexto de confianza. Proporciona una fábrica de almacenamiento limitada al solicitante.
 
-Los hilos guardados comprueban los nombres de las herramientas autorizadas. Para conservar el catálogo, registra la lectura como `preview_<name>` con los mismos permisos. Si el significado no cambia, mantén el ID de herramienta de la acción y la versión del contrato.
+Las llamadas a funciones, los formularios y MCP guardan una única acción bajo un ID de herramienta estable. Para [recuperar una propuesta nueva de MCP mediante la acción](../examples/typescript-mcp.md#recover-a-missed-response), pasa la versión del servidor.
 
-## Leer las aprobaciones pendientes
+### Separar presupuestos y aprobación
 
-Comprueba `result.status === 'pending'` tanto para la oferta inicial como si cambian las condiciones. Se han eliminado el motivo de finalización `interrupted` y las propiedades `result.interrupt` y `result.preview`. Lee `toolId`, `summary`, `changes`, `warnings` y `expiresAt` directamente del resultado. [Muestra la oferta y pide una decisión](approval.md#confirm-or-decline).
+Sustituye `previewInChat` por `preview`. Para preguntas sobre precios, registra una consulta que reutilice el cálculo y devuelva solo campos públicos. Comprueba el acceso por separado. Regístrala en MCP solo si los clientes la necesitan.
 
-Actualiza los [clientes JSON y SSE](../guides/http.md#waiting-for-approval) y los filtros del registro para admitir `pending`. HTTP usa campos de nivel superior en camelCase.
+Trata el presupuesto como una consulta normal. Si hay acciones disponibles, el SDK también revisa las respuestas tras las consultas para detectar afirmaciones falsas de que un cambio se completó. El revisor puede equivocarse, así que usa el comprobante de la acción completada para mostrar el cambio guardado.
 
-## Trasladar la gestión de errores a la aplicación
+Comprueba los nombres de herramienta autorizados en hilos guardados. Para conservar la lista, registra la consulta como `preview_<name>` con los mismos permisos. Mantén el ID de herramienta y la versión del contrato si el significado de la operación no cambia.
 
-Elimina `reconcile` de las definiciones de herramientas y de los filtros de registro. Captura las excepciones al llamar a la acción o a `agent.run()` para lecturas, vistas previas, comprobaciones de aprobación y escrituras. Guarda el ID del hilo y `actionId` antes de aprobar.
+### Leer propuestas pendientes
 
-Los comprobantes del chat se siguen recuperando con el registro original. Si hay una reserva de ejecución guardada sin comprobante, `restore()` ahora devuelve `outcome_unknown` sin consultar el servicio. [Verifica la operación original](../guides/recovery.md#verify-the-receipt) antes de ofrecer otro cambio. El SDK nunca reintenta esa escritura.
+Comprueba `result.status === 'pending'` en la primera solicitud y cuando cambien las condiciones. El SDK eliminó el motivo de finalización `interrupted`, `result.interrupt` y `result.preview`. Lee `toolId`, `summary`, `changes`, `warnings` y `expiresAt` del resultado y luego [muestra la propuesta y pide una decisión](approval.md#request-approval-in-chat).
 
-## Migrar las vistas previas directas
+Actualiza los [clientes JSON y SSE](../reference/http.md#pending-approval) y filtros de registros para procesar `pending`. HTTP usa campos de nivel superior en camelCase.
 
-Por defecto, las acciones solicitan aprobación. Pasa `storage` con el ámbito adecuado a la función o al agente. Establece `preview: false` únicamente en código de confianza del anfitrión cuando la aplicación autorice la ejecución inmediata. Una llamada inmediata a la función devuelve el resultado de negocio validado sin almacenar el hilo.
+### Gestionar errores en tu aplicación
 
-Descarta los hashes pendientes. [Llama a la función](approval.md#call-an-action-as-a-function) para mostrar una oferta nueva. Envía el `actionId` mostrado por la misma vía. Si cambian las condiciones, vuelve a pedir confirmación.
+Elimina `reconcile` de las definiciones de herramientas y los filtros de registros. Captura excepciones de consultas, vistas previas, comprobaciones de aprobación y escrituras al llamar a la acción o a `agent.run()`. Guarda el ID del hilo y `actionId` antes de aprobar.
+
+Con instantáneas compatibles, usa el registro original de herramientas para recuperar comprobantes del chat. Si solo se guardó la reserva de ejecución de una escritura, `restore()` devuelve `outcome_unknown` sin consultar el servicio. [Verifica la operación original](../reference/errors.md#when-the-outcome-is-unknown) antes de proponer otro cambio. El SDK no reintentará la escritura.
+
+### Migrar vistas previas directas
+
+Las acciones requieren aprobación por defecto. Pasa `storage` con el ámbito adecuado a la función o al agente. Solo el código de confianza del anfitrión puede establecer `preview: false` cuando la aplicación permite la ejecución inmediata. Una llamada inmediata devuelve el resultado de negocio validado sin guardarlo en un hilo.
+
+Descarta los hashes pendientes. [Llama a la función](approval.md#test-what-happens-when-the-price-changes) para mostrar otra propuesta. Envía el `actionId` mostrado por el mismo canal. Si cambian las condiciones, pide otra decisión.
 
 ## Cambios desde 0.3.0
 
-Asigna a cada acción que use `preview` un `id` estable, por ejemplo `tool({ ...options, id: 'booking.update' })`. Las lecturas pueden omitirlo. Todos los ID proporcionados deben ser únicos dentro de cada agente o servidor MCP. Conserva el nombre de herramienta actual.
+### Identificar acciones entre despliegues
 
-Antes de desplegar, [comprueba las aprobaciones y escrituras pendientes](../guides/recovery.md#switch-traffic-safely). Si una oferta guardada o una escritura con ejecución reservada carece del ID de herramienta original, el SDK genera una excepción. Si se ha configurado el registro de turnos, indica `thread_conflict`. Antes de reintentar la escritura, consulta el servicio original con el ID de acción.
+A cada acción con `preview` asígnale un `id` estable como `id: 'booking.update'`. Las consultas pueden omitirlo. Los ID deben ser únicos por agente o servidor MCP. Conserva los nombres de herramientas existentes.
 
-Revisa las transformaciones del esquema en las acciones de los agentes y MCP. Devuelve datos JSON simples, incluso si una transformación antes devolvía una instancia de clase.
+Si una propuesta guardada o una escritura con ejecución reservada carece del ID de herramienta original, el SDK genera una excepción y registra `thread_conflict` si hay un registrador configurado.
 
-## Actualizar de 0.2 a 0.3
+### Comprobar la validación de entradas
 
-[Resuelve las escrituras pendientes y cambia el almacenamiento de forma segura](../guides/recovery.md#switch-traffic-safely) antes de dejar la versión 0.2.
+Verifica las transformaciones de esquema de las acciones de agentes y MCP. Devuelve JSON simple aunque antes devolvieras instancias de clases.
+
+## Migrar de 0.2 a 0.3
+
+Esta sección parte de los cambios de 0.3 y explica cómo adaptar código de 0.2 al SDK actual. La [lista de otros cambios](#other-changes) describe el comportamiento al publicarse 0.3.
 
 ### Actualizar la aplicación
 
-Actualiza el [SDK de Core](README.md) junto con los [paquetes de MCP o autenticación](mcp.md). Los SDK publicados incluyen el entorno de ejecución de Rust.
+Actualiza juntos el [SDK principal](README.md) y los [paquetes de MCP y autenticación](../examples/typescript-mcp.md) que uses. El SDK publicado incluye el entorno de ejecución de Rust.
 
-Elimina `kind: ToolKind.Read` de las lecturas. Proporciona `outputSchema` para el resultado público. Deja que TypeScript infiera el mapa de herramientas para que pueda comprobar los argumentos de las acciones y el almacenamiento necesario. En NestJS, monta el [manejador HTTP](../guides/http.md) en la ruta autenticada existente.
+Elimina `kind: ToolKind.Read` de las consultas y define `outputSchema` para resultados públicos. Deja que TypeScript infiera el mapa de herramientas para comprobar argumentos y requisitos de almacenamiento. En NestJS, monta el [manejador HTTP](../examples/http.md) en una ruta autenticada existente.
 
-Define `enabled` explícitamente para MCP. Vuelve a comprobar permisos en el servicio de negocio. Retira los endpoints antiguos de tokens y revoca permisos y tokens obsoletos antes de cambiar de emisor. Exige una autorización nueva para el recurso nuevo.
+Para MCP, define `enabled` explícitamente y vuelve a comprobar los permisos en el servicio de negocio. Antes de cambiar de emisor, retira el endpoint antiguo y revoca las autorizaciones y tokens que ya no uses. Obtén otra autorización para el recurso nuevo.
 
-### Conservar un endpoint de Chat Completions
+### Migrar el enrutamiento de modelos
 
-Reutiliza la URL, la clave de API y el ID de modelo actuales. Cambia la conexión antes de iniciar una conversación.
+La versión 0.3 eliminó el enrutamiento automático. En el SDK actual, pasa [tres modelos](agent.md#route-questions-by-difficulty) a `model` para enrutar cada pregunta.
+Para fijar un revisor, especifica `reviewer`.
 
-Sustituye `openAICompatible` de `@agent-inside/core/provider`. Instala `@ai-sdk/openai`, importa `createOpenAI` de `@ai-sdk/openai` y pasa `createOpenAI({ baseURL, apiKey }).chat(id)` como [modelo](models.md).
+### Conservar el endpoint de Chat Completions
 
-### Migrar una escritura aprobada
+Reutiliza la URL, la clave de API y el ID de modelo. Actualiza la conexión antes de iniciar una conversación.
 
-Registra los cambios junto con las lecturas en `tools`. Cada acción del agente necesita una vista previa. Configura la `version` del contrato en el agente y pasa almacenamiento persistente mediante `storage` en cada llamada. Mantén explícita la [aprobación humana](../guides/approval.md).
+Sustituye `openAICompatible` de `@agent-inside/core/provider`. Importa `createOpenAI` de `@ai-sdk/openai` y pasa `createOpenAI({ baseURL, apiKey }).chat(id)` como [modelo](agent.md#choose-a-model-for-the-task).
 
-Elimina `kind: ToolKind.Action` y `approval`. Cuando `result.status === 'pending'`, usa `result.actionId` para la decisión. En la ejecución, `actionId` sustituye a `idempotencyKey`. Al confirmar la escritura, usa `revision` en lugar de `expectedVersion`.
+### Migrar escrituras que requieren aprobación
 
-[Vuelve a abrir el hilo](approval.md#confirm-or-decline) para confirmar o recuperar un cambio. Nunca reutilices una decisión de 0.2 para una acción de 0.3.
+Registra los cambios junto con las consultas en `tools`. Cada acción del agente requiere vista previa. Configura la `version` del contrato en el agente y pasa `storage` persistente en cada llamada. Obtén la [aprobación explícita del usuario](approval.md).
+
+Elimina `kind: ToolKind.Action` y `approval`. Cuando `result.status === 'pending'`, usa `result.actionId` para la decisión. Sustituye `idempotencyKey` por `actionId` al ejecutar y `expectedVersion` por `revision` al confirmar la escritura.
+
+[Reabre el hilo](approval.md#recover-when-no-response-arrives-after-approval) para verificar o recuperar el cambio. Nunca apliques una decisión de 0.2 a una acción de 0.3.
 
 ### Otros cambios
 
-| Antes | En 0.3 |
+| Comportamiento anterior | Comportamiento en 0.3 |
 | --- | --- |
-| Selección de modelos y servicios de revisión separados | Un modelo por defecto. Sustituye la revisión con `reviewer`. Para revisión de texto dedicada usa `provider.decisionModel(id)`. Consulta [modelos](models.md#choose-a-separate-reviewer). |
-| Manejadores HTTP de chat y reanudación | [Un único endpoint autenticado](../guides/http.md) para preguntas, decisiones y recuperación. |
-| Autenticación separada o almacenes de tokens personales | Reutiliza la identidad verificada del host o un emisor OAuth existente. Sin administración de tokens. |
-| Respuestas tipadas y adjuntos | Pasa [archivos y un esquema de salida](inputs.md#send-an-image) por turno. Define límites de carga en la aplicación. |
-| Conversaciones largas | Los [hilos](agent.md#thread) conservan una parte limitada del diálogo reciente sin resúmenes automáticos. |
-| División automática de resultados | Devuelve una página del servicio de negocio y declara su cursor en la herramienta. |
-| Paquete de trazas dedicado | Función de progreso y consumo de tokens declarado. Sin exportador integrado. |
-| Ejemplos de frameworks y despliegue | [Serverless NestJS](../../examples/typescript/serverless-nestjs/) y casos ejecutables de servicios, HTTP, SQL y MCP en [test](../../test) y el [Playground](../../playground). |
+| Manejadores HTTP separados para chat y reanudación | [Un endpoint autenticado](../examples/http.md) gestiona preguntas, decisiones y recuperación. |
+| Autenticación o almacenamiento independiente de tokens personales | Reutiliza la identidad verificada o el emisor OAuth del anfitrión sin gestionar tokens aparte. |
+| Respuestas tipadas y adjuntos | Pasa [archivos y un esquema de salida](agent.md#attach-images-and-pdfs) por turno y limita las cargas en la aplicación. |
+| Conversaciones largas | Los [hilos](storage.md#choose-a-storage-format) conservan un número limitado de intercambios recientes sin resumen automático. |
+| Paginación automática de resultados | Devuelve una página cada vez desde el servicio de negocio y declara un cursor en la herramienta. |
+| Paquete específico de trazas | Usa eventos de progreso y recuentos declarados de tokens. No se incluye exportador. |
+| Ejemplos de frameworks y despliegue | Consulta [NestJS sin servidor](../../examples/typescript/serverless-nestjs/) y los ejemplos ejecutables de servicios, HTTP, SQL y MCP en las [pruebas](../../test) y el [Playground](../../playground). |
 
-Para integraciones anteriores consulta el [código fuente de 0.2.0](https://github.com/rdlabo-dev/agent-inside/tree/v0.2.0).
+Para integraciones antiguas, consulta el [código de 0.2.0](https://github.com/rdlabo-dev/agent-inside/tree/v0.2.0).
+
+## Verificar la migración
+
+Antes de redirigir el tráfico de producción, prueba lo siguiente con una reserva de prueba.
+
+1. [Consulta la disponibilidad](tools.md#1-test-without-a-model). Para cuatro, espera las 19:00 y las 20:00. Para seis, solo las 20:00.
+2. [Reabre la conversación](agent.md#retrieve-a-conversation). El mismo usuario debería ver la pregunta y la respuesta en orden. Otro usuario no debería tener acceso.
+3. [Cambia el precio antes de aprobar](approval.md#ask-again-when-the-price-changes). Aprobar la propuesta de $200 debe dejar la reserva intacta. Aprobar la nueva de $220 debe actualizarla una sola vez.
+4. [Simula la pérdida de la respuesta tras confirmar el cambio](approval.md#recover-when-no-response-arrives-after-approval). Verifica el resultado original sin reenviar el cambio.

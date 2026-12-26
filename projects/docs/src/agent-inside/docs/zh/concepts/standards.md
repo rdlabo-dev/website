@@ -1,32 +1,32 @@
 ---
 title: "标准"
-sourceRevision: d0eb568581e978efb64130757200eb71772cc490c8773194739a5c1a05a7615a
+sourceRevision: d8df449d9982066a3fb39092e321b271922f60fdc91efdfe17a0df517570ee3a
 ---
 
-Agent Inside 使用应用已实现的契约。你可以保留现有的验证逻辑、HTTP 路由和身份提供方。
+Agent Inside 基于应用可能已支持的标准。现有输入验证、HTTP 路由和身份提供商都可以保留。
 
 ## Standard Schema 与 JSON Schema
 
-验证器检查值是否有效。模型或 MCP 客户端还需要了解可以发送哪些值。在 TypeScript 中，一个模式就能同时满足这两项需求。
+验证器检查值。模型和 MCP 客户端还需要知道可发送的值。在 TypeScript 中，一个模式即可兼顾两种用途。
 
-直接读取使用 [Standard Schema V1](https://standardschema.dev/)。模型、结构化答复和 MCP 还需要 Standard JSON Schema V1。请参阅[模式选择](../typescript/tools.md#schemas)。[ArkType 示例](../../test/standard.mjs)无需安装 Zod 即可测试 HTTP。
+支持 [Standard Schema V1](https://standardschema.dev/) 的验证器让工具能复用应用的输入验证。如果还支持 Standard JSON Schema V1，SDK 可用同一定义为模型和 MCP 客户端生成说明。参阅[选择模式](../reference/typescript-tools.md#schemas)。
 
 ## Python 类型提示
 
-SDK 根据[函数注解](../python/tools.md#schemas)推导输入和输出。文档字符串向模型说明函数的用途。对于记录，请使用 [TypedDict](../../test/tools.py) 描述其公开字段。
+SDK 根据[函数注解](../reference/python-tools.md#schemas)推导输入和输出。用文档字符串向模型说明函数用途，用 [TypedDict](../../test/tools.py) 定义记录公开的字段。
 
 ## Web 标准
 
-TypeScript 智能体接收 Fetch `Request` 并返回 `Response`，调用方式为 `agent.handle(request)`。Python 智能体接入 ASGI HTTP 路由。两者使用[相同的聊天协议](../guides/http.md)。
+在 TypeScript 中，`agent.handle(request)` 接收 Fetch 的 `Request` 并返回 `Response`。在 Python 中，可以将智能体挂载到 ASGI HTTP 路由。两者使用[相同的聊天协议](../examples/http.md)。
 
 ## MCP 与授权
 
-[MCP 工具协议](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)允许客户端发现并调用你公开的操作。客户端自行运行循环。
+[MCP 工具规范](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)让客户端能发现并调用公开的操作。调用顺序由客户端控制。
 
-对于受保护的资源，[MCP 授权](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)可以使用[现有的签发方](../guides/authorization.md)。应用负责决定调用者可以访问哪些记录。仅凭令牌无法确认某项具体变更。
+可以用[现有令牌签发方](../README.md#mcp)为受保护资源提供 [MCP 授权](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)。应用决定调用者可访问哪些记录。仅凭令牌无法授权具体变更。
 
-官方 SDK 负责处理 [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) 和协议协商。两种语言的绑定都会筛选可发现的工具，在调用时重新检查访问权限，验证结构化输出，并附上 JSON 文本。结果无效时会返回通用工具错误。变更操作需要持久化存储和[宿主审批](../guides/approval.md#mcp)。
+官方 SDK 负责 [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) 和协议协商。应用无需实现传输层即可向 MCP 客户端公开现有工具。
 
-## 模型连接
+## 连接模型
 
-[AI SDK V4](https://ai-sdk.dev/providers/community-providers/custom-providers) 和 [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) 提供非流式模型响应。请在本地验证生成的参数。审核结果若被截断，就不能授权调用。应用负责管理提供方凭据和连接。
+支持 [AI SDK 提供商规范](https://ai-sdk.dev/providers/community-providers/custom-providers)或 [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) 的端点允许切换模型，同时保留原有工具定义和预订服务逻辑。

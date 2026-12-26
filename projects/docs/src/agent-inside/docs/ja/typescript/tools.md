@@ -1,92 +1,190 @@
 ---
-title: "ツール · TypeScript"
-sourceRevision: d07152508b35ef7f9a7de5da089355b3d9b57dff02d2deba056571c28873f1d6
+title: "TypeScript ツール"
+sourceRevision: "7bbd5df837ea5ed750ed86028c2808c46f3db1f8c9bdb5e679b0bcb23546a5f3"
 ---
 
-## tool()
+ツールは説明と入出力スキーマを備えたアプリの関数です。空席照会の `tables` を例にします。
 
-`tools: { tables }` 内のキーがチャットと MCP でのツール名になります。
+```ts id=tools-define-tables
+import { memoryStorage, tool } from '@agent-inside/core'
+import { z } from 'zod'
 
-| プロパティ | 型 | 必須 | 既定値 | 説明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | アクション | なし | レジストリ内で一意の固定識別子。 |
-| `enabled` | 真偽値または述語関数 | MCP | [呼び出し元による](#context-and-permissions) | 現在の呼び出し元のコンテキストを確認します。 |
-| `preview` | 関数 | アクション | 読み取り専用 | 書き込みを行わずに[提案](approval.md#define-an-action)を作成します。 |
-| `description` | string | はい | — | ツールを呼び出すタイミングを説明します。 |
-| `inputSchema` | オブジェクトスキーマ | はい | — | 引数を検証します。 |
-| `outputSchema` | スキーマ | はい | — | 公開結果を検証します。 |
-| `execute` | 関数 | はい | — | 検証済みの引数で操作を実行します。 |
+const storage = memoryStorage()
 
-どちらのハンドラーも検証済みの入力と `{ context, signal }` を受け取り、Promise を返すことができます。承認済みの書き込みには `actionId` と `revision` も渡されます。呼び出し可能な関数は `id`、`description`、`enabled`、`inputSchema`、`outputSchema` を公開します。
-
-## スキーマ
-
-直接の読み取りでは、非同期バリデーターを含めて [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema) を使えます。チャット、構造化出力、MCP には Standard JSON Schema V1 も実装するスキーマを選びます。`agent.handle` は `agent.run` と同じツールスキーマを使います。
-
-- モデルの入力には draft-07、ツールの結果と MCP には draft-2020-12 を使います。
-- Zod オブジェクトでは厳密なキー検査が維持されます。他のバリデーターでは必要に応じて追加フィールドを拒否するように設定してください。
-- 変換は同じ入力に対して常に同じ結果を返し、出力をスキーマで表現できるようにします。承認時には元の入力を再検証します。
-
-## コンテキストと権限
-
-| `enabled` | 直接の読み取り | チャット | MCP |
-| --- | --- | --- | --- |
-| 省略 | 許可 | 利用可能 | 登録失敗 |
-| `true` | 許可 | 利用可能 | 利用可能 |
-| `false` | 拒否 | 非表示 | 非表示 |
-| 述語関数 | 真なら許可 | 真なら表示 | 真なら表示 |
-
-公開データには `true` を使います。非公開の予約では、ログイン中の利用者から [`context`](../guides/context.md) を作成し、サービスでアクセス権を再確認します。
-
-```ts
-const booking = tool({
-  description: 'Read my booking time',
-  enabled: (ctx: { allowed: boolean; time: string }) => ctx.allowed,
-  inputSchema: z.object({}),
-  outputSchema: z.string(),
-  execute: (_, { context }) => context.time,
+const tables = tool({
+  description: 'Check table availability tonight',
+  enabled: true,
+  inputSchema: z.object({ guests: z.int().positive() }),
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests > 6 ? [] : guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
 })
-
-await booking({}, { context })
 ```
 
-直接呼び出す場合に必要なのはそのツール用のコンテキストだけです。複数のツールを登録すると、`createAgent` と [`createMcpServer`](mcp.md#share-permissions-across-callers) はすべてのツールの要件を満たす 1 つのコンテキストを推論します。たとえば `booking` が `allowed` と `time` を、別のツールが `venueId` を必要とする場合、ログイン済みの利用者についてこの 3 フィールドをすべて渡します。TypeScript がフィールドの不足をチェックします。組み合わせた型に名前を付ける場合は [`ToolServices<typeof tools>`](../reference/@agent-inside.core.md#toolservices) を使います。
+<!-- text=tools-overview -->
+このガイドでは、`tool()` に渡すプロパティと作成したツールの拡張およびテスト方法を説明します。
 
-## 直接呼び出し
+## ツールの構成
 
-読み取りには `context`、`logger`、`signal` を渡せます。残りのオプションはアクションに適用されます。
+<!-- text=tools-schema -->
+TypeScript は `tables` の引数と戻り値の型を `tool()` に渡したスキーマから推論します。ここでは `guests` が `number` で、関数が `Promise<string[]>` を返します。
 
-第 1 引数に入力、第 2 引数にオプションを渡します。読み取りは検証済みの出力を返す Promise を返します。判断を送るときは元の引数を省略します。復旧時はアクションの `restore` メソッドにスレッド ID を渡します。承認を求める呼び出しは [Result](agent.md#result) を返します。復元時には `null` が返ることもあります。
+<!-- text=tools-definition -->
+| プロパティ | 用途 | `tables` の例 |
+| --- | --- | --- |
+| `description` | チャットモデルや MCP クライアントにツールの役割を伝える | 「今夜の空席を調べる」 |
+| `enabled` | 真偽値または関数で利用可否を決める | `true` で誰でも空席を照会できる |
+| `inputSchema` | 実行前に引数を検証する | `guests` に正の整数を要求する |
+| `outputSchema` | 戻り値を検証する | 時刻を表す文字列の配列を想定します。空席がなければ空配列 `[]` も有効です |
+| `execute` | 検証済みの引数で操作を実行する | 4 人なら `19:00` と `20:00`、6 人なら `20:00` のみを返す |
 
-| プロパティ | 型 | 必須 | 既定値 | 説明 |
-| --- | --- | --- | --- | --- |
-| `context` | アプリが定義 | 必要な場合 | なし | 現在の権限とサービス。 |
-| `storage` | [スレッドのストレージ](approval.md#thread-storage) | 提案、判断、復元 | なし | 呼び出し元とリソースに範囲を限定します。 |
-| `version` | string | いいえ | ツールの `id` | 保存されたアクションの契約バージョン。 |
-| `preview` | Boolean | いいえ | `true` | 新しい提案に承認を求めます。 |
-| `approvalTimeoutMs` | 整数 | いいえ | 900000 | 提案ごとの有効期間。ミリ秒単位の正の値。 |
-| `actionId` | string | 判断時 | — | 承認待ちの提案を識別します。 |
-| `action` | string | 判断時 | — | `approve` または `reject`。 |
-| `threadId` | string | 復元 | — | 開き直すスレッド。 |
-| `logger` | [ロガー](../guides/context.md#observing-calls) | いいえ | なし | 直接呼び出しを監視します。 |
-| `signal` | AbortSignal | いいえ | なし | コミット前に呼び出しをキャンセルします。復元時は省略します。 |
+## ツールを拡張する
 
-## アクション
+### 1. 既存の関数を再利用する
 
-アクションは既定で承認を求めます。範囲を限定した `storage` を関数またはエージェントに渡します。アプリが即時実行を許可する場合に限り、信頼できるホストのコードで `preview: false` を設定します。
+予約アプリの検索画面ですでに `findTables` を使っているとします。ツールにも同じルールを書くと営業時間や予約人数の上限が変わるたびに 2 箇所を直す必要があります。
 
-見積もりには料金を返す読み取りを登録します。エージェントや MCP サーバーは、読み取りの ID も含めて ID の重複を拒否します。[アクションの定義](approval.md#define-an-action)と [TypeScript リファレンス](../reference/@agent-inside.core.md#tool)を参照してください。
+```ts id=tools-find-tables
+function findTables(guests: number) {
+  if (guests > 6) {
+    return []
+  }
+  return guests <= 4 ? ['19:00', '20:00'] : ['20:00']
+}
+```
 
-## 承認を求める
+`tables` の空席判定を `findTables` の呼び出しに置き換えます。
 
-[モデルを使わずにフォームを送信](approval.md#request-approval-from-a-form)するか、[チャットを使います](approval.md#request-approval-from-chat)。どちらも同じ[確認と復旧の手順](approval.md#confirm-or-decline)を使います。
+```diff id=tools-reuse-function
+- execute: ({ guests }) => guests > 6 ? [] : guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
++ execute: ({ guests }) => findTables(guests),
+```
 
-引数は JSON で送ります。スキーマによる変換では、有効な `Date` または通常の JSON 値を返せます。SDK は元の入力を保存し、承認時に再検証します。同じ入力からは常に同じ変換結果が得られるようにし、重要な条件はすべてリビジョンに紐付けてください。
+### 2. `context` でアプリのデータを渡す
 
-読み取りとプレビューには、利用可能な場合、呼び出し元のシグナルが渡されます。承認済みの書き込みが始まると、呼び出し元が切断しても SDK は結果の記録を完了します。
+「今夜 4 人で入れますか？」から人数がわかります。空席を照会できるかはアプリが決めます。人数を `tables` に渡し、認証済みユーザーの詳細は `context` で別に渡します。
 
-### バージョンの競合
+ログイン済みユーザーの ID と権限を表す `Context` 型を定義します。`context` に明示的に型注釈を付け、ID の欠落や権限の綴り間違いを型チェッカーで検出します。
 
-リビジョンが変わり、何も書き込まなかった場合は `{"status":"version_conflict"}` を返します。呼び出し元には `{"status":"not_executed"}` が返ります。新しいプレビューを取得し、改めて確認を求めます。
+```ts id=tools-context
+type Context = {
+  userId: string
+  permission: 'none' | 'readonly' | 'readwrite'
+}
 
-即時実行では検証済みの出力または `{"status":"not_executed"}` が返ります。バージョンとタイムアウトは省略してください。承認済みのリビジョンやアクション ID は渡されません。永続化した状態から復旧するには[スレッドでの承認](approval.md)を使います。
+const context: Context = {
+  userId: 'U1',
+  permission: 'readonly',
+}
+```
+
+### 3. `enabled` でアクセスを制御する
+
+`enabled` が `true` だと権限が `none` のユーザーも空席を照会できます。各ユーザーの読み取り権限を調べる関数を渡します。
+
+SDK はアプリの `context` を `enabled` に指定した関数に渡します。
+
+```diff id=tools-restrict-access
+  const tables = tool({
+    description: 'Check table availability tonight',
+-   enabled: true,
++   enabled: (context: Context) =>
++     context.permission === 'readonly' || context.permission === 'readwrite',
+    inputSchema: z.object({ guests: z.int().positive() }),
+    outputSchema: z.array(z.string()),
+    execute: ({ guests }) => findTables(guests),
+  })
+```
+
+ユーザー U1 は `readonly` 権限を持つため確認結果は `true` です。ツールは `findTables` で 4 人が予約できる時間を返します。
+
+```ts id=tools-call-with-context
+const times = await tables({ guests: 4 }, { context, storage })
+console.log(times) // ['19:00', '20:00']
+```
+
+権限が `none` なら確認結果は `false` です。`tables` を直接呼ぶと `Error: Access denied` が `findTables` の実行前に発生します。空の結果 `[]` は照会に成功したものの空席がないという意味です。
+
+## ツールをテストする
+
+### 1. モデルなしでテストする
+
+`tables` を直接呼べば、モデルや API キーなしで各人数をテストできます。
+
+```ts id=tools-test-availability
+import assert from 'node:assert/strict'
+
+assert.deepEqual(await tables({ guests: 4 }, { context, storage }), ['19:00', '20:00'])
+assert.deepEqual(await tables({ guests: 6 }, { context, storage }), ['20:00'])
+assert.deepEqual(await tables({ guests: 7 }, { context, storage }), [])
+await assert.rejects(tables({ guests: 0 }, { context, storage }))
+```
+
+7 人では十分な大きさのテーブルがないので空の結果が返ります。0 人は無効なので例外を期待します。
+
+### 2. アクセス制御をテストする
+
+先ほどは `readonly` 権限でテストしました。同じ 4 人の依頼を全権限（`readwrite`）と権限なし（`none`）で試します。
+
+```ts id=tools-test-permissions
+const editor: Context = { ...context, permission: 'readwrite' }
+const denied: Context = { ...context, permission: 'none' }
+
+assert.deepEqual(await tables({ guests: 4 }, { context: editor, storage }), ['19:00', '20:00'])
+await assert.rejects(tables({ guests: 4 }, { context: denied, storage }), {
+  name: 'Error',
+  message: 'Access denied',
+})
+```
+
+## 複数のツールを使う
+
+空席照会に加えて自分の予約も確認できるようにします。予約照会ツール `getBooking` は同じ `Context` 型を `tables` と共有します。
+
+<!-- text=tools-ownership -->
+読み取り権限を `enabled` で、予約の所有者を `execute` で確認します。第 2 引数の型を `ToolContext<Context>` にすると、アプリが渡したユーザー ID に `context.userId` からアクセスできます。
+
+```ts id=tools-get-booking
+import type { ToolContext } from '@agent-inside/core'
+
+const getBooking = tool({
+  description: 'Look up the guest count and total in dollars by booking ID',
+  enabled: (context: Context) =>
+    context.permission === 'readonly' || context.permission === 'readwrite',
+  inputSchema: z.object({ bookingId: z.string() }),
+  outputSchema: z.object({ guests: z.int(), total: z.number() }),
+  execute: ({ bookingId }, { context }: ToolContext<Context>) => {
+    if (context.userId !== 'U1' || bookingId !== 'B42') {
+      throw new Error('Booking not found')
+    }
+    return { guests: 2, total: 100 }
+  },
+})
+```
+
+2 関数を `tools` にまとめます。チャットと MCP では `tables` と `getBooking` という名前で公開されます。
+
+```ts id=tools-collect-tools
+const tools = { tables, getBooking }
+```
+
+<!-- text=tools-register -->
+`tools` を `createAgent()` または `createMcpServer()` に渡して両方のツールを登録します。
+
+```ts id=tools-register-tools
+const agent = createAgent({ model: openai('gpt-4.1'), tools })
+const server = createMcpServer({ name: 'restaurant', version: '1', tools })
+```
+
+両ツールが同じ `Context` 型を使うので、ユーザー情報はリクエストごとに 1 回渡せば十分です。
+
+<!-- text=tools-context -->
+- チャットでは `{ context, storage }` を `agent.run()` の第 2 引数に渡します。
+- MCP では `{ context }` を `server.handle()` の第 2 引数に渡します。
+
+`readonly` 権限の U1 には `tables` と `getBooking` が両方とも MCP の `tools/list` 応答に表示されます。`none` ではどちらも一覧に現れず、チャットモデルにも渡りません。
+
+## まとめ
+
+`findTables` を再利用し、入出力の検証とユーザーごとのアクセス確認を追加しました。どの動作もモデルや API キーなしでテストできました。
+
+ツールを追加するときも個別に動作とアクセス規則を定義できます。同じ実装とテストで直接呼び出し、チャット、MCP に対応します。

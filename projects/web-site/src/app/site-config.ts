@@ -48,7 +48,7 @@ export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
     name: 'Agent Inside',
     packageName: '@agent-inside/core',
     playgroundUrl: 'https://docs.rdlabo.dev/projects/agent-inside/playground',
-    description: 'An AI agent that lives inside your app.',
+    description: 'Turn existing functions into tools for AI agents.',
     repositoryUrl: 'https://github.com/rdlabo-dev/agent-inside',
     docsUrl: 'https://docs.rdlabo.dev/projects/agent-inside',
   },

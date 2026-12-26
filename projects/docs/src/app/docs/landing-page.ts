@@ -24,7 +24,7 @@ import { resolveDocsLocale } from '../../../../../shared/docs-locales';
           <div class="project-mark"><app-project-icon [kind]="p.icon" /></div>
           <div class="project-name">
             <strong>{{ p.shortName }}</strong>
-            @if (p.version) { <span class="project-version">v{{ p.version }}</span> }
+            @if (p.version) { <span class="project-version">{{ p.docsRevision ?? 'v' + p.version }}</span> }
             <div class="project-package">{{ p.packageName }}</div>
           </div>
         </div>
@@ -66,6 +66,7 @@ import { resolveDocsLocale } from '../../../../../shared/docs-locales';
               @if (p.releaseNotesUrl) {
                 <a class="external-link" [href]="p.releaseNotesUrl" target="_blank" rel="noopener noreferrer">
                   <ng-container i18n="@@releaseNotes">Release notes</ng-container>
+                  @if (p.docsRevision) { <span> · v{{ p.version }}</span> }
                 </a>
               }
               <a class="project-stars" [href]="p.repositoryUrl" target="_blank" rel="noopener noreferrer">

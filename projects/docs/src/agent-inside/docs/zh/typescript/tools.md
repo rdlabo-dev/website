@@ -1,92 +1,190 @@
 ---
-title: "工具 · TypeScript"
-sourceRevision: d07152508b35ef7f9a7de5da089355b3d9b57dff02d2deba056571c28873f1d6
+title: "工具（TypeScript）"
+sourceRevision: 7bbd5df837ea5ed750ed86028c2808c46f3db1f8c9bdb5e679b0bcb23546a5f3
 ---
 
-## tool()
+工具是带有说明和输入输出模式的应用函数。以查询余位的 `tables` 为例。
 
-`tools: { tables }` 中的键就是聊天和 MCP 中的工具名。
+```ts id=tools-define-tables
+import { memoryStorage, tool } from '@agent-inside/core'
+import { z } from 'zod'
 
-| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| `id` | string | 变更操作 | 无 | 注册表内唯一且稳定的标识符。 |
-| `enabled` | 布尔值或谓词 | MCP | [取决于调用者](#context-and-permissions) | 检查当前调用者的上下文。 |
-| `preview` | 函数 | 变更操作 | 只读 | 在不写入的情况下计算[方案](approval.md#define-an-action)。 |
-| `description` | string | 是 | — | 说明何时调用工具。 |
-| `inputSchema` | 对象模式 | 是 | — | 验证参数。 |
-| `outputSchema` | 模式 | 是 | — | 验证公开结果。 |
-| `execute` | 函数 | 是 | — | 使用验证后的参数执行操作。 |
+const storage = memoryStorage()
 
-两个处理程序均接收已验证的输入和 `{ context, signal }`，并可返回 Promise。获批的写入还会收到 `actionId` 和 `revision`。可调用函数公开 `id`、`description`、`enabled`、`inputSchema` 和 `outputSchema`。
-
-## 模式
-
-直接读取支持 [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema)，包括异步验证器。对于聊天、结构化输出和 MCP，请选择同时实现 Standard JSON Schema V1 的模式。`agent.handle` 与 `agent.run` 使用相同的工具模式。
-
-- 模型输入采用 draft-07。工具结果和 MCP 采用 draft-2020-12。
-- Zod 对象保留严格的键检查。使用其他验证器时，可按需配置为拒绝额外字段。
-- 请确保转换结果具有确定性且能用模式表示。审批时会再次验证原始输入。
-
-## 上下文与权限
-
-| `enabled` | 直接读取 | 聊天 | MCP |
-| --- | --- | --- | --- |
-| 省略 | 允许 | 可用 | 注册失败 |
-| `true` | 允许 | 可用 | 可用 |
-| `false` | 拒绝 | 隐藏 | 隐藏 |
-| 谓词函数 | 返回真值时允许 | 返回真值时可见 | 返回真值时可见 |
-
-对于公开数据，请使用 `true`。对于私有预订，请根据已登录的客人构建 [`context`](../guides/context.md)，并在服务中重新检查访问权限。
-
-```ts
-const booking = tool({
-  description: 'Read my booking time',
-  enabled: (ctx: { allowed: boolean; time: string }) => ctx.allowed,
-  inputSchema: z.object({}),
-  outputSchema: z.string(),
-  execute: (_, { context }) => context.time,
+const tables = tool({
+  description: 'Check table availability tonight',
+  enabled: true,
+  inputSchema: z.object({ guests: z.int().positive() }),
+  outputSchema: z.array(z.string()),
+  execute: ({ guests }) => guests > 6 ? [] : guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
 })
-
-await booking({}, { context })
 ```
 
-直接调用只需要对应工具的上下文。注册多个工具时，`createAgent` 和 [`createMcpServer`](mcp.md#share-permissions-across-callers) 会推断满足所有工具要求的统一上下文。例如，如果 `booking` 需要 `allowed` 和 `time`，另一个工具需要 `venueId`，就要为已登录的客人提供这三个字段。TypeScript 会检查是否缺少字段。需要为组合类型命名时，请使用 [`ToolServices<typeof tools>`](../reference/@agent-inside.core.md#toolservices)。
+<!-- text=tools-overview -->
+本指南介绍传给 `tool()` 的属性，以及如何扩展和测试生成的工具。
 
-## 直接调用
+## 工具的组成
 
-读取工具接收 `context`、`logger` 和 `signal`。其余选项适用于变更操作。
+<!-- text=tools-schema -->
+TypeScript 推断 `tables` 的参数与返回类型，依据是传给 `tool()` 的模式。这里 `guests` 的类型为 `number`，函数返回 `Promise<string[]>`。
 
-先传入输入，再传入选项。读取返回包含已验证输出的 Promise。提交决定时，省略原始参数。恢复时，将线程 ID 传给变更操作的 `restore` 方法。请求审批的调用返回 [Result](agent.md#result)。恢复也可能返回 `null`。
+<!-- text=tools-definition -->
+| 属性 | 用途 | `tables` 示例 |
+| --- | --- | --- |
+| `description` | 告诉聊天模型和 MCP 客户端工具的用途 | “查询今晚的余位” |
+| `enabled` | 用布尔值或函数设置可用性 | `true` 允许任何人查询余位 |
+| `inputSchema` | 执行前验证参数 | 要求 `guests` 为正整数 |
+| `outputSchema` | 验证返回值 | 应返回时间字符串数组。没有空桌时，空数组 `[]` 有效 |
+| `execute` | 使用已验证的参数执行操作 | 四人返回 `19:00` 和 `20:00`，六人只返回 `20:00` |
 
-| 属性 | 类型 | 是否必需 | 默认值 | 说明 |
-| --- | --- | --- | --- | --- |
-| `context` | 应用定义 | 需要时 | 无 | 当前权限和服务。 |
-| `storage` | [线程存储](approval.md#thread-storage) | 提案、决策和恢复 | 无 | 限定为调用者和对应资源。 |
-| `version` | string | 否 | 工具的 `id` | 已保存变更操作的契约版本。 |
-| `preview` | Boolean | 否 | `true` | 针对新提案请求审批。 |
-| `approvalTimeoutMs` | 整数 | 否 | 900000 | 每份方案的有效期，以毫秒计，必须为正数。 |
-| `actionId` | string | 决策 | — | 标识待审批方案。 |
-| `action` | string | 决策 | — | `approve` 或 `reject`。 |
-| `threadId` | string | 恢复 | — | 要重新打开的线程。 |
-| `logger` | [日志记录器](../guides/context.md#observing-calls) | 否 | 无 | 观察直接调用。 |
-| `signal` | AbortSignal | 否 | 无 | 在提交前取消调用。恢复时省略。 |
+## 扩展工具
 
-## 变更操作
+### 1. 复用现有函数
 
-变更操作默认请求审批。请向函数或智能体传入已限定范围的 `storage`。仅当应用授权立即执行时，才在可信的宿主代码中设置 `preview: false`。
+假设预订应用已在搜索界面使用 `findTables`。若在工具中重复实现规则，每次营业时间或人数上限变化时都要修改两处。
 
-如需估价，请注册返回价格的读取工具。每个智能体或 MCP 服务器都会拒绝重复 ID，包括读取工具的 ID。参阅[变更操作定义](approval.md#define-an-action)和 [TypeScript 参考](../reference/@agent-inside.core.md#tool)。
+```ts id=tools-find-tables
+function findTables(guests: number) {
+  if (guests > 6) {
+    return []
+  }
+  return guests <= 4 ? ['19:00', '20:00'] : ['20:00']
+}
+```
 
-## 请求审批
+将 `tables` 的余位查询逻辑替换为对 `findTables` 的调用。
 
-可以[不用模型提交表单](approval.md#request-approval-from-a-form)，也可以[使用聊天](approval.md#request-approval-from-chat)。两者共用同一套[确认和恢复流程](approval.md#confirm-or-decline)。
+```diff id=tools-reuse-function
+- execute: ({ guests }) => guests > 6 ? [] : guests <= 4 ? ['19:00', '20:00'] : ['20:00'],
++ execute: ({ guests }) => findTables(guests),
+```
 
-提交 JSON 参数。模式转换可以返回有效的 `Date` 或普通 JSON 值。SDK 保存原始输入，并在审批时重新验证。请确保转换具有确定性，将所有重要条款与修订版本绑定。
+### 2. 通过 `context` 传入应用数据
 
-如果调用者提供了信号，读取和预览就会收到该信号。一旦获批的写入开始，即使调用者断开连接，SDK 也会完成结果记录。
+“今晚有四人桌吗？”说明了人数。应用决定用户是否有权查询余位。将人数传给 `tables`，另通过 `context` 传入已验证的用户信息。
 
-### 版本冲突
+定义 `Context` 类型表示登录用户的 ID 和权限。为 `context` 显式添加注解，让类型检查器能发现用户 ID 缺失或权限拼写错误。
 
-如果修订版本已变且没有写入任何内容，请返回 `{"status":"version_conflict"}`。调用者会收到 `{"status":"not_executed"}`。请获取新的预览并再次请求确认。
+```ts id=tools-context
+type Context = {
+  userId: string
+  permission: 'none' | 'readonly' | 'readwrite'
+}
 
-立即调用返回已验证的输出或 `{"status":"not_executed"}`。请省略版本和超时时间。此类调用不提供获批的修订版本或操作 ID。如需通过持久化存储恢复操作，请使用[线程审批](approval.md)。
+const context: Context = {
+  userId: 'U1',
+  permission: 'readonly',
+}
+```
+
+### 3. 用 `enabled` 控制访问
+
+当 `enabled` 设为 `true` 时，即使权限为 `none` 的用户也可以查询余位。请提供一个检查每个用户读取权限的函数。
+
+SDK 将应用的 `context` 传给你作为 `enabled` 提供的函数。
+
+```diff id=tools-restrict-access
+  const tables = tool({
+    description: 'Check table availability tonight',
+-   enabled: true,
++   enabled: (context: Context) =>
++     context.permission === 'readonly' || context.permission === 'readwrite',
+    inputSchema: z.object({ guests: z.int().positive() }),
+    outputSchema: z.array(z.string()),
+    execute: ({ guests }) => findTables(guests),
+  })
+```
+
+U1 具有 `readonly` 权限，因此检查返回 `true`。工具调用 `findTables` 并返回四人可用时段。
+
+```ts id=tools-call-with-context
+const times = await tables({ guests: 4 }, { context, storage })
+console.log(times) // ['19:00', '20:00']
+```
+
+权限为 `none` 时，检查返回 `false`。直接调用 `tables` 会引发 `Error: Access denied`，此时 `findTables` 尚未运行。空结果 `[]` 表示查询成功但没有空桌。
+
+## 测试工具
+
+### 1. 不用模型进行测试
+
+直接调用 `tables` 测试各种人数，无需模型或 API 密钥。
+
+```ts id=tools-test-availability
+import assert from 'node:assert/strict'
+
+assert.deepEqual(await tables({ guests: 4 }, { context, storage }), ['19:00', '20:00'])
+assert.deepEqual(await tables({ guests: 6 }, { context, storage }), ['20:00'])
+assert.deepEqual(await tables({ guests: 7 }, { context, storage }), [])
+await assert.rejects(tables({ guests: 0 }, { context, storage }))
+```
+
+七人查询得到空结果，因为没有足够大的桌子。人数为零无效，测试预期会引发异常。
+
+### 2. 测试访问控制
+
+上个测试使用 `readonly` 权限。请分别用完整权限（`readwrite`）和无权限（`none`）测试同一个四人请求。
+
+```ts id=tools-test-permissions
+const editor: Context = { ...context, permission: 'readwrite' }
+const denied: Context = { ...context, permission: 'none' }
+
+assert.deepEqual(await tables({ guests: 4 }, { context: editor, storage }), ['19:00', '20:00'])
+await assert.rejects(tables({ guests: 4 }, { context: denied, storage }), {
+  name: 'Error',
+  message: 'Access denied',
+})
+```
+
+## 使用多个工具
+
+除余位外，还允许用户查询自己的预订。预订查询工具 `getBooking` 使用的 `Context` 类型与 `tables` 相同。
+
+<!-- text=tools-ownership -->
+在 `enabled` 中检查读取权限，在 `execute` 中核实预订归属。将第二个参数类型设为 `ToolContext<Context>`，以访问应用通过 `context.userId` 提供的用户 ID。
+
+```ts id=tools-get-booking
+import type { ToolContext } from '@agent-inside/core'
+
+const getBooking = tool({
+  description: 'Look up the guest count and total in dollars by booking ID',
+  enabled: (context: Context) =>
+    context.permission === 'readonly' || context.permission === 'readwrite',
+  inputSchema: z.object({ bookingId: z.string() }),
+  outputSchema: z.object({ guests: z.int(), total: z.number() }),
+  execute: ({ bookingId }, { context }: ToolContext<Context>) => {
+    if (context.userId !== 'U1' || bookingId !== 'B42') {
+      throw new Error('Booking not found')
+    }
+    return { guests: 2, total: 100 }
+  },
+})
+```
+
+在 `tools` 中组合这两个函数。聊天和 MCP 以 `tables` 和 `getBooking` 的名称公开它们。
+
+```ts id=tools-collect-tools
+const tools = { tables, getBooking }
+```
+
+<!-- text=tools-register -->
+将 `tools` 传给 `createAgent()` 或 `createMcpServer()` 来注册两个工具。
+
+```ts id=tools-register-tools
+const agent = createAgent({ model: openai('gpt-4.1'), tools })
+const server = createMcpServer({ name: 'restaurant', version: '1', tools })
+```
+
+两个工具共用同一个 `Context` 类型，每次请求只需提供一次已验证用户信息。
+
+<!-- text=tools-context -->
+- 聊天时，将 `{ context, storage }` 作为第二个参数传给 `agent.run()`。
+- 使用 MCP 时，将 `{ context }` 作为第二个参数传给 `server.handle()`。
+
+具有 `readonly` 权限时，U1 能看到 `tables` 和 `getBooking`，它们出现在 MCP 的 `tools/list` 响应中。权限为 `none` 时，列表中没有这两个工具，聊天模型也收不到它们。
+
+## 小结
+
+你复用了 `findTables`，添加了输入输出验证，并检查了各用户的权限。三项行为都已在没有模型或 API 密钥的情况下完成测试。
+
+每个新增工具都能定义自己的行为和访问规则。直接调用、聊天和 MCP 共用同一套实现和测试。

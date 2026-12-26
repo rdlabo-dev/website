@@ -1,0 +1,48 @@
+---
+title: "Speicher-API-Referenz (Python)"
+sourceRevision: 4eb5253a16bea8f9fd127a79da5b0001ae328a9cab990c0eb47f70bf02b93180
+---
+
+## Rückgabewert von `restore`
+
+Übergeben Sie den gespeicherten Wert `thread_id` mit `storage` für denselben Bereich und einem frisch authentifizierten `context`. Behalten Sie Vertragsversion und Namen der autorisierten Tools bei. Ein Chat ohne gespeicherten Vorschlag, reservierten Schreibzugriff oder Beleg lässt sich [mit weiteren Lesezugriffen fortsetzen](../migration.md#add-reads-to-a-saved-chat). Beginnen Sie für eine neue Aktion einen neuen Chat. `agent.restore` liest den gespeicherten Thread ohne Modell- oder Tool-Aufruf.
+
+- `history` enthält die aufbewahrten Nachrichten in ihrer Reihenfolge. Jede hat ein Feld `role` (`user` oder `assistant`) und Text in `content`.
+- `status` und die anderen [Ergebnisfelder](python-agent.md#result) beschreiben die letzte gespeicherte Runde. Ein offener Vorschlag ist von den Nachrichten getrennt. Bis zur Entscheidung über den Vorschlag ist die Frage des Gastes die letzte Nachricht.
+- Ist der Vorschlag abgelaufen oder war die Antwort zu groß zum Speichern, hat `status` den Wert `None`. Die aufbewahrten Nachrichten lassen sich weiterhin anzeigen.
+
+## ThreadStorage
+
+Die [integrierten Speicheradapter](python-storage-adapters.md) speichern eine Momentaufnahme des gesamten Threads. Für eigene Speicherimplementierungen gilt derselbe Lese- und Schreibvertrag.
+
+Die [SDK-Typen](../../sdk/python/agent_inside/_types.py) definieren zwei asynchrone Methoden. Binden Sie jede Speicherinstanz an den [zulässigen Bereich](../python/storage.md#how-storage-works) der Anfrage. Das SDK übergibt beiden Methoden die unveränderte Thread-ID.
+
+### `load` und `save`
+
+```python
+from agent_inside import ThreadStorage, Thread, Message
+```
+
+| Asynchrone Methode | Ergebnis nach dem Warten |
+| --- | --- |
+| `load(thread_id: str, /)` | `Thread \| None` |
+| `save(thread_id: str, thread: Thread, added: list[Message], /)` | `bool` |
+
+- `load` gibt einen fest gespeicherten [Thread](#thread-fields) zurück oder `None`, wenn der Thread fehlt.
+- `save` prüft die Version und schreibt den Thread atomar. Bei Version 0 dürfen Sie ihn nur neu anlegen, wenn er fehlt. Andernfalls muss die gespeicherte Version übereinstimmen. Speichern Sie `version + 1` und geben Sie nach dem Commit `True` zurück.
+- Schreiben Sie bei Versionskonflikten nichts und geben Sie `False` zurück. Lösen Sie bei Speicherfehlern eine Ausnahme aus.
+
+## Thread-Felder
+
+| Feld | Zu speichernde Daten |
+| --- | --- |
+| `state` | Opaker Ausführungszustand. Bewahren Sie die Zeichenkette unverändert auf. |
+| `messages` | Bewahren Sie die aktuellen Nachrichten unverändert und in der richtigen Reihenfolge auf. Jede hat eine numerische `message_id`, ein Feld `role` mit dem Wert `user` oder `assistant` und Text in `content`. Die IDs steigen innerhalb des Threads an und können Lücken haben. |
+| `compression` | Optionales Notizobjekt. Das unterstützte Format v1 enthält die letzte erfasste `message_id` des Assistenten, `version` mit dem Wert 1, ein Feld `summary` und eine Liste von `goals`. Jedes Ziel hat eine Zeichenkette `goal` und eine Liste von `constraints`. Versionslose Notizen früherer SDKs haben dieselben Felder ohne `version`. Geben Sie ein gespeichertes JSON-Objekt zurück, ohne seine Version auszuwerten. Lassen Sie Werte weg, die keine gültigen JSON-Objekte sind. Fehlen Notizen, löschen Sie die bisherigen. |
+| `version` | Anzahl bestätigter Speichervorgänge. Beim Speichern ist dies die vor dem Schreiben erwartete Version, anfangs null. |
+
+Die Laufzeit liest versionslose Notizen als v1. Zusätzliche Felder erfordern eine neue Formatversion. Bei ungültigen Notizen, unbekannten Feldern oder nicht unterstützten Versionen ignoriert die Laufzeit die Notizen und entfernt sie beim nächsten Speichern. Aufbewahrte Nachrichten, offene Freigaben, unklare Schreibreservierungen und Belege bleiben wiederherstellbar. Ein Worker mit älterem SDK kann die Notizen eines neueren Workers verwerfen. Stimmen Sie daher bei Formatänderungen die Updates aufeinander ab.
+
+Das Feld `version` des Threads zählt Speichervorgänge unabhängig vom Feld `version` des Agenten, das den Tool-Vertrag kennzeichnet.
+
+[Einen Thread und seine Nachrichten in SQL speichern](../python/storage.md#sqlite-example)

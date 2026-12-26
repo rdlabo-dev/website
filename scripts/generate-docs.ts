@@ -247,6 +247,9 @@ function localizeProject(project: ProjectDefinition, locale: Locale, version: st
     category: project.category,
     icon: project.icon,
     version,
+    ...(project.id === 'agent-inside' && project.englishDocsRef
+      ? { docsRevision: 'main · ' + project.englishDocsRef.slice(0, 7) }
+      : {}),
     ...(project.seoTitle ? { seoTitle: localize(project.seoTitle, locale) } : {}),
     description: localize(project.description, locale),
     headline: localize(project.headline, locale),
@@ -643,7 +646,7 @@ async function generateProject(
     ? new Map([...apiAnchors].map(([name, fragment]) => [name, `/docs/api#${fragment}`]))
     : new Map<string, string>();
 
-  let agentInsideIndexGuides = '';
+  let agentInsideSupport = '';
   for (const {
     page,
     body,
@@ -684,17 +687,11 @@ async function generateProject(
     // The Playground is a standalone app with no locale-prefixed routes.
     if (project.id === 'agent-inside') {
       if (file === 'README.md') {
-        // The upstream index also contains two sections that readers need in the introduction.
-        const sections = preparedDocgen.markdown.split(/(?=^## )/m);
-        const goals = sections.find((section) =>
-          section.includes('](/docs/typescript-quickstart)'),
-        );
-        const runtime = sections.find((section) => section.includes('CPython'));
-        if (!goals || !runtime)
-          throw new Error(context + ': missing SDK comparison or runtime support');
-        agentInsideIndexGuides = [goals, runtime]
-          .map((section) => section.split('<a id=')[0].trim())
-          .join('\n\n');
+        const runtime = preparedDocgen.markdown
+          .split(/(?=^## )/m)
+          .find((section) => section.includes('CPython'));
+        if (!runtime) throw new Error(context + ': missing runtime support');
+        agentInsideSupport = runtime.trim();
       }
       if (file === 'introduction.md') {
         // Put both runnable quickstarts before the comparison and integration snippets.
@@ -715,40 +712,76 @@ async function generateProject(
             )
             .trimEnd() +
           '\n\n' +
-          agentInsideIndexGuides;
+          agentInsideSupport;
+      }
+      const demo = playgroundUrl(locale, page.slug);
+      const reapproval = playgroundUrl(locale, page.slug, 'reapproval');
+      if (page.slug.endsWith('-migration')) {
+        // Both SDKs now treat the old version_conflict return value as ordinary data.
+        const label = {
+          en: 'Report a stale revision before writing',
+          ja: '書き込み前にリビジョンの競合を報告する',
+          fr: 'Signaler une révision obsolète avant l’écriture',
+          de: 'Eine veraltete Revision vor dem Schreiben melden',
+          es: 'Indicar que una revisión está obsoleta antes de escribir',
+          zh: '写入前报告修订版本已过期',
+        }[locale];
+        preparedDocgen.markdown = preparedDocgen.markdown.replace(
+          /^## .*0\.7\.x.*$/m,
+          (heading) =>
+            `${heading}\n\n[${label}](/docs/migration#report-a-stale-revision-before-writing) · \`VersionConflictError\``,
+        );
       }
       preparedDocgen.markdown = preparedDocgen.markdown
-        .replaceAll(
-          '](https://docs.rdlabo.dev/projects/agent-inside/playground/)',
-          `](${playgroundUrl(locale, page.slug)})`,
-        )
+        .replaceAll('](https://docs.rdlabo.dev/projects/agent-inside/playground/)', `](${demo})`)
         .replace(
           /\]\(https:\/\/docs\.rdlabo\.dev\/projects\/agent-inside\/playground\/\?demo=restaurant&scenario=reapproval(?:&sdk=py)?\)/g,
-          `](${playgroundUrl(locale, page.slug)}&demo=restaurant&scenario=reapproval)`,
+          `](${reapproval})`,
         );
     }
+    let renderedMarkdown = preparedDocgen.markdown;
+    if (project.id === 'agent-inside') {
+      // Keep Mermaid source in agent Markdown. The HTML shares one static SVG across locales.
+      const diagram = /^```mermaid\n([\s\S]*?)^```$/m.exec(renderedMarkdown);
+      if (diagram) {
+        const asset = '/agent-inside/' + page.slug + '.svg';
+        if (locale === 'en') {
+          const { renderMermaidSVG } = await import('beautiful-mermaid');
+          const svg = renderMermaidSVG(diagram[1], {
+            font: 'system-ui',
+            bg: '#ffffff',
+            fg: '#263748',
+            accent: '#c34a18',
+          }).replace(/^\s*@import url\(.*\);$/m, '');
+          await mkdir(join(root, 'projects/docs/public/agent-inside'), { recursive: true });
+          await writeFile(join(root, 'projects/docs/public', asset), svg);
+        }
+        const label =
+          renderedMarkdown
+            .slice(0, diagram.index)
+            .match(/^## .+$/gm)
+            ?.at(-1)
+            ?.slice(3) ?? localize(page.title, locale);
+        renderedMarkdown = renderedMarkdown.replace(diagram[0], `![${label}](${asset})`);
+      }
+    }
     let html = rewriteInternalLinks(
-      await markdownToHtml(preparedDocgen.markdown),
+      await markdownToHtml(renderedMarkdown),
       project,
       locale,
     ).replace('loading="lazy"', 'loading="eager" fetchpriority="high"');
     const htmlDocument = new JSDOM(html).window.document;
     if (project.id === 'agent-inside') restoreFragmentAnchors(htmlDocument, context);
-    // Examples and API references are links, not additional guide pages.
+    // The upstream index orders guides and links out to runnable examples and generated SDK references.
     if (project.id === 'agent-inside' && file === 'README.md') {
       const prefix = docsLocalePrefix(locale) + '/projects/agent-inside/docs/';
-      const guideSlugs = (selector: string) =>
-        Array.from(htmlDocument.querySelectorAll(selector), (a) => a.getAttribute('href')!)
-          .filter((href) => href.startsWith(prefix) && !href.includes('#'))
-          .map((href) => href.slice(prefix.length));
-      // The SDK guides are now columns in the goal table, between shared guides and migration.
-      const shared = guideSlugs('li a[href]');
-      const migration = shared.filter((slug) => slug.endsWith('-migration'));
+      // The index links to OAuth a second time under MCP, and to Errors by fragment.
       const linkedSlugs = [
-        ...shared.filter((slug) => !slug.endsWith('-migration')),
-        ...guideSlugs('td:nth-child(3) a[href]'),
-        ...guideSlugs('td:nth-child(4) a[href]'),
-        ...migration,
+        ...new Set(
+          Array.from(htmlDocument.querySelectorAll('li a[href]'), (a) => a.getAttribute('href')!)
+            .filter((href) => href.startsWith(prefix))
+            .map((href) => href.slice(prefix.length).split('#')[0]),
+        ),
       ];
       if (
         linkedSlugs.join('/') !==
@@ -759,22 +792,18 @@ async function generateProject(
       ) {
         throw new Error(context + ': guide order must match docs/README.md');
       }
-      for (const heading of htmlDocument.querySelectorAll('h2')) {
+      for (const heading of htmlDocument.querySelectorAll('h2,h3')) {
         const list = heading.nextElementSibling;
         if (!list?.matches('ul')) continue;
-        const links = Array.from(list.querySelectorAll('a[href]'), (a) => ({
-          path: a.getAttribute('href')!,
-          navTitle: a.textContent.trim(),
-        }));
-        if (
-          links.some(
-            ({ path }) =>
-              path.startsWith('/projects/agent-inside/playground?') ||
-              path.startsWith('/projects/agent-inside/reference/'),
-          )
-        ) {
-          resourceSections.push({ name: heading.textContent.trim(), links });
-        }
+        const links = Array.from(list.querySelectorAll('a[href]'), (a) => {
+          const group = a.closest('ul')?.parentElement;
+          const label = group?.matches('li') ? group.firstChild?.textContent?.trim() : '';
+          return {
+            path: a.getAttribute('href')!,
+            navTitle: (label ? label + ' · ' : '') + a.textContent.trim(),
+          };
+        }).filter(({ path }) => !path.startsWith(prefix));
+        if (links.length) resourceSections.push({ name: heading.textContent.trim(), links });
       }
       continue;
     }
@@ -804,6 +833,14 @@ async function generateProject(
       file === 'using-ion-item-group.md'
     ) {
       normalizeImportedReadmeHeadings(htmlDocument);
+    }
+    if (project.id === 'agent-inside' && locale === 'en') {
+      // GitHub strips punctuation from numbered steps, method names and versions.
+      for (const heading of htmlDocument.querySelectorAll('h2[id], h3[id], h4[id]')) {
+        const alias = heading.id.replace(/[.()]/g, '');
+        if (alias !== heading.id && !htmlDocument.getElementById(alias))
+          addHeadingAliases(htmlDocument, { [alias]: heading.id }, context);
+      }
     }
     addHeadingAliases(
       htmlDocument,

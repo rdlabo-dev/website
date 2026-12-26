@@ -1,32 +1,32 @@
 ---
 title: "Standards"
-sourceRevision: d0eb568581e978efb64130757200eb71772cc490c8773194739a5c1a05a7615a
+sourceRevision: d8df449d9982066a3fb39092e321b271922f60fdc91efdfe17a0df517570ee3a
 ---
 
-Agent Inside nutzt die Verträge, die Ihre App bereits implementiert. Sie können Validierung, HTTP-Routen und Identitätsanbieter beibehalten.
+Agent Inside baut auf Standards auf, die Ihre App womöglich schon unterstützt. Sie können Eingabeprüfung, HTTP-Routen und Identitätsanbieter beibehalten.
 
 ## Standard Schema und JSON Schema
 
-Ein Validator prüft einen Wert. Ein Modell oder MCP-Client benötigt auch eine Beschreibung der zulässigen Werte. Ein TypeScript-Schema kann beides liefern.
+Ein Validator prüft Werte. Modelle und MCP-Clients brauchen außerdem eine Beschreibung zulässiger Werte. In TypeScript kann ein Schema beide Aufgaben erfüllen.
 
-Direkte Lesezugriffe nutzen [Standard Schema V1](https://standardschema.dev/). Modelle, strukturierte Antworten und MCP benötigen zusätzlich Standard JSON Schema V1. Siehe [Schemaauswahl](../typescript/tools.md#schemas). Das [ArkType-Beispiel](../../test/standard.mjs) testet HTTP ohne Zod-Installation.
+Mit einem Validator für [Standard Schema V1](https://standardschema.dev/) nutzen Sie die Eingabeprüfung Ihrer App auch im Tool. Unterstützt er zusätzlich Standard JSON Schema V1, kann das SDK aus derselben Definition eine Beschreibung für Modelle und MCP-Clients erzeugen. Siehe [Schemaauswahl](../reference/typescript-tools.md#schemas).
 
 ## Python-Typhinweise
 
-Das SDK leitet Ein- und Ausgabe aus Ihren [Funktionsannotationen](../python/tools.md#schemas) ab. Der Docstring erklärt dem Modell die Funktion. Beschreiben Sie öffentliche Felder eines Datensatzes mit einem [TypedDict](../../test/tools.py).
+Das SDK leitet Ein- und Ausgaben aus [Funktionsannotationen](../reference/python-tools.md#schemas) ab. Erklären Sie dem Modell die Funktion im Docstring und definieren Sie die sichtbaren Felder eines Datensatzes mit einem [TypedDict](../../test/tools.py).
 
 ## Webstandards
 
-Ein TypeScript-Agent akzeptiert eine Fetch-Anfrage vom Typ `Request` und gibt über `agent.handle(request)` eine `Response` zurück. Ein Python-Agent lässt sich in eine ASGI-HTTP-Route einbinden. Beide verwenden [dasselbe Chatprotokoll](../guides/http.md).
+In TypeScript akzeptiert `agent.handle(request)` ein Fetch-Objekt vom Typ `Request` und liefert eine `Response`. In Python können Sie den Agenten auf einer ASGI-HTTP-Route einbinden. Beide nutzen [dasselbe Chatprotokoll](../examples/http.md).
 
 ## MCP und Autorisierung
 
-Mit dem [MCP-Tool-Protokoll](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) kann ein Client die bereitgestellten Vorgänge ermitteln und aufrufen. Der Client führt seine eigene Schleife aus.
+Die [MCP-Toolspezifikation](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) lässt Clients angebotene Vorgänge ermitteln und aufrufen. Der Client steuert die Reihenfolge.
 
-Für geschützte Ressourcen kann die [MCP-Autorisierung](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) Ihren [vorhandenen Aussteller](../guides/authorization.md) verwenden. Ihre App bestimmt, auf welche Datensätze der Aufrufer zugreifen darf. Ein Token allein bestätigt keine konkrete Änderung.
+Nutzen Sie Ihren [bestehenden Tokenaussteller](../README.md#mcp) für die [MCP-Autorisierung](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) geschützter Ressourcen. Die App entscheidet, welche Datensätze der Aufrufer nutzen darf. Ein Token allein kann keine konkrete Änderung autorisieren.
 
-Die offiziellen SDKs übernehmen [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) und die Protokollaushandlung. Beide Anbindungen filtern die Toolauflistung, prüfen bei Aufrufen erneut die Berechtigung, validieren strukturierte Ausgaben und liefern auch JSON-Text. Ungültige Ergebnisse führen zu allgemeinen Toolfehlern. Aktionen erfordern persistenten Speicher und eine [Freigabe durch den Host](../guides/approval.md#mcp).
+Das offizielle SDK übernimmt [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) und die Protokollaushandlung. Ihre App kann vorhandene Tools für MCP-Clients anbieten, ohne den Transport zu implementieren.
 
-## Modellanbindungen
+## Modelle anbinden
 
-[AI SDK V4](https://ai-sdk.dev/providers/community-providers/custom-providers) und [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) liefern Modellantworten ohne Streaming. Validieren Sie generierte Argumente lokal. Eine abgeschnittene Prüfung kann keinen Aufruf autorisieren. Die App verwaltet die Zugangsdaten des Anbieters und die Verbindung.
+Endpunkte mit Unterstützung für die [AI SDK Provider Specification](https://ai-sdk.dev/providers/community-providers/custom-providers) oder [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) erlauben Modellwechsel bei unveränderten Tooldefinitionen und unveränderter Buchungslogik.

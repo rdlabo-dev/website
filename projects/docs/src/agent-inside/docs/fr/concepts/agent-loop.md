@@ -1,62 +1,46 @@
 ---
 title: "Agent Harness"
-sourceRevision: a19b796bc872e0ad505659f0a17412e756279a8d1f13fd6e033c374488bc80f5
+sourceRevision: 541dac549d510eb9ed82593611730905b8d561e56681400efd767cb0b0c5b587
 ---
 
-« Combien coûterait le dîner pour quatre ? » et « Passez ma réservation à quatre » peuvent tous deux produire `{ "guests": 4 }`. Le schéma d’entrée accepte les deux. Seule la seconde demande appelle une modification.
+« Combien cela coûterait-il pour quatre ? » et « Modifiez ma réservation pour quatre personnes » peuvent donner la même entrée `{ "guests": 4 }`. Les deux passent la validation du schéma. Seule la seconde demande une modification.
 
-<a id="execution"></a>
+Agent Harness détermine ce que voit le modèle, quand exécuter un appel d’outil proposé et quand s’arrêter. Modifier une réservation dans le chat intégré implique deux décisions.
 
-Agent Harness décide de la suite à donner à une proposition du modèle. Les deux SDK utilisent le même [environnement d’exécution Rust](../../runtime/BOUNDARIES.md) pour prendre les décisions du tour et gèrent les appels au modèle, les outils et le stockage dans le langage hôte. Les clients MCP exécutent leur propre boucle.
+| Qui décide ? | Question |
+| --- | --- |
+| Vérificateur | L’opération proposée par le modèle correspond-elle à la demande de l’utilisateur ? |
+| Utilisateur | Faut-il modifier la réservation pour le nombre de convives et le prix proposés ? |
 
-## Évaluation des appels d’outils
+Si vous ne précisez aucun vérificateur, le modèle qui propose l’appel le compare généralement lui-même à la demande. Les appels directs et MCP évitent le vérificateur du chat d’Agent Inside.
 
-Avant d’exécuter l’outil proposé, le SDK valide les arguments et demande à un évaluateur de comparer l’appel à la demande et à la conversation. Par défaut, le même modèle effectue cette seconde vérification. Pour une recherche sans arguments fournis, l’évaluateur vérifie la source et la portée. Si l’espace le permet, il peut comparer les descriptions d’autres lectures autorisées. Après un refus, le modèle peut corriger les arguments ou recueillir d’autres éléments tant que le budget du tour le permet. L’évaluateur peut réexaminer une lecture identique une fois. Si le modèle répète une modification refusée sans nouvelle lecture, Agent Harness lui demande de clarifier la demande ou d’expliquer ce qu’il ne peut pas vérifier.
+## Vérifier un appel d’outil
 
-```mermaid
-flowchart TD
-    P["Proposed call"] --> R{"Does it fit the request?"}
-    R -->|No| Retry["Retry or stop"]
-    R -->|Yes| A{"Access allowed?"}
-    A -->|No| Stop["Stop"]
-    A -->|Read| Evidence["Return public data to the model"]
-    A -->|Change| Offer["Show a preview and pause"]
-```
+Supposons qu’en réponse à « Combien cela coûterait-il pour quatre ? », le modèle propose de modifier le nombre de convives. Le nombre est bon, mais la question porte sur le prix. Même une personne autorisée à modifier la réservation peut vouloir un simple devis.
 
-Pour « Combien coûterait un dîner pour quatre ? », le vérificateur doit refuser une modification de réservation et accepter une consultation de prix. Les deux opérations suivent les mêmes règles tarifaires.
+Avant d’appeler l’outil, Agent Harness demande au vérificateur de comparer l’opération proposée à la conversation. En cas de refus, le modèle peut choisir un outil de tarification ou demander des précisions si la demande est ambiguë.
 
-## Évaluation des réponses
+## Demander l’approbation de l’utilisateur
 
-Une estimation justifie la réponse « Cela coûterait 20 000 ¥ », mais pas « J’ai modifié votre réservation ».
+Prenons maintenant « Modifiez ma réservation pour quatre personnes ». Le vérificateur peut confirmer l’intention de modifier la réservation, mais l’utilisateur n’a pas encore vu le nouveau prix.
 
-Si des actions sont disponibles, le harnais vérifie que les réponses sans données d’outils ne prétendent pas à tort qu’une modification a eu lieu pendant ce tour. Ce contrôle exclut les instructions de l’application et les données de l’écran utilisées pour la génération et la vérification des outils. Les réponses fondées sur des lectures, estimations comprises, échappent à ce contrôle supplémentaire. N’affichez une modification comme enregistrée que sur la foi du reçu de l’action. La vérification des réponses ne peut imposer un format. Utilisez un schéma pour les [réponses structurées](../README.md#models-and-structured-output).
-
-## Approbation humaine
-
-L’évaluateur peut se tromper. Il ne peut ni accorder un accès ni approuver une écriture. Lorsqu’une modification est proposée, Agent Harness enregistre un aperçu et suspend l’exécution. Votre application transmet la décision du client avec l’identifiant d’action de l’aperçu actuel encore valide. Aucun modèle ne s’exécute pendant la confirmation.
+Si l’outil exige une approbation, Agent Harness enregistre la proposition et attend la décision de l’utilisateur.
 
 ```mermaid
 flowchart TD
-    Offer[Show the saved preview] --> Decision{Guest decision}
-    Decision -->|Decline| Decline[Record the refusal]
-    Decision -->|Approve| Check[Recheck access and expiry, then compare previews]
-    Check -->|Access lost or expired| Stop[Stop without writing]
-    Check -->|Terms changed| New[Save a new preview and action ID]
-    New --> Offer
-    Check -->|Same terms| Claim[Claim the action before writing]
-    Claim -->|Expired after claim| Skip[Record that no change was made]
-    Claim -->|Still valid| Write[App checks access and revision at commit]
-    Write -->|Version conflict| Skip
-    Write -->|Success| Receipt[Save the receipt]
-    Write -->|Outcome unknown| Hold[Keep the claim pending]
+    Offer["Show the current total for four"] --> Choice{"User decision"}
+    Choice -->|Reject| Stop["Keep the original booking"]
+    Choice -->|Approve| Check{"Do the terms still match?"}
+    Check -->|Yes| Save["App checks permissions and terms before updating"]
+    Check -->|Terms changed| Offer
 ```
 
-L’application vérifie la révision approuvée lors de l’enregistrement. Le [reçu du service](../guides/recovery.md#verify-the-receipt) établit ce qui s’est passé.
+Si le total passe de 200 à 220 $ pendant la lecture, Agent Harness redemande l’approbation même si le nombre de convives n’a pas changé. Enregistrer la modification approuvée ne requiert aucun nouvel appel au modèle.
 
-## Limite du nombre d’étapes et nouvelles tentatives
+## Portée de la vérification
 
-À la dernière étape, le modèle peut répondre ou proposer une modification, mais il ne peut plus demander de recherche. Si la validation d’une réponse structurée échoue et qu’il reste une étape, Agent Harness réessaie une seule fois sans outils. Si la réponse révisée échoue à la validation ou à l’évaluation, le tour s’arrête.
+Le vérificateur peut se tromper. L’application vérifie le titulaire de la réservation et les disponibilités, puis contrôle à nouveau les droits et conditions juste avant d’enregistrer la modification.
 
-## Compromis
+Un devis justifie la réponse « Le total est de 200 $ ». Il ne prouve pas que la réservation a changé. Les agents qui gèrent les modifications vérifient aussi les réponses. Pour confirmer la modification, consultez le [reçu du service de réservation](../reference/errors.md#when-the-outcome-is-unknown).
 
-Un second avis coûte du temps et des tokens. Il peut aussi écarter un appel utile. Un tour autorise jusqu’à cinq requêtes de génération. La génération et l’évaluation partagent un [budget de tokens](../guides/http.md#limits). Les [bancs d’essai](benchmarks.md) mettent en regard le résultat de la tâche complète et le coût de son obtention.
+Les vérifications prennent du temps, consomment des jetons et peuvent refuser des propositions valides. Les [bancs d’essai](benchmarks.md) mesurent à la fois la réussite et son coût.

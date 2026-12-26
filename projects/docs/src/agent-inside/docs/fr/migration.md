@@ -1,0 +1,51 @@
+---
+title: "Migrer les fils enregistrés"
+sourceRevision: 26c69d2f568c5994459a162fef5392894c8dd07abedd2f94b29661a70382b1e9
+---
+
+## Ajouter des lectures à un chat enregistré
+
+Conservez l’identifiant du fil, la version du contrat et le périmètre de stockage de l’utilisateur authentifié et de la ressource. Un chat sans proposition enregistrée, écriture réservée ni reçu peut reprendre avec des lectures supplémentaires si tous les noms d’outils auparavant autorisés restent disponibles.
+
+- `restore` se limite à lire le chat. Le prochain enregistrement réussi mémorise l’ensemble élargi. Ensuite, réduire la liste d’outils, en renommer un ou en révoquer l’accès entraîne `thread_conflict`.
+- Ouvrez un nouveau chat pour une action nouvellement autorisée. Ajouter une action à un chat enregistré déclenche `thread_conflict` pour `restore`, `run` et `stream`, même avec aperçu. Cela évite qu’une ancienne demande déclenche la nouvelle action lors d’un tour ultérieur. Vous pouvez poursuivre le chat initial avec les outils initiaux.
+- Une proposition enregistrée, même expirée, une écriture réservée ou un reçu exige exactement les noms autorisés à l’origine. Utilisez la configuration initiale pour traiter ou récupérer ces opérations. Les outils disponibles doivent aussi rester identiques pendant tout le tour enregistré.
+
+Le SDK voit les noms autorisés. Le nom seul ne permet ni de distinguer un nouvel enregistrement d’un octroi de droits ni de détecter un remplacement sous le même nom. Vérifiez l’accès dans l’application à chaque requête. Si une modification des droits compromet la réutilisation du contexte, démarrez un fil distinct. Changez la version du contrat si un outil est remplacé par un autre au comportement incompatible.
+
+## Changer d’environnement en toute sécurité
+
+Comparez les formats de stockage et contrats d’outils des deux environnements. S’ils sont compatibles et que [les mêmes utilisateurs ont toujours accès aux mêmes outils](#compatible-storage-formats), conservez la version du contrat pour reprendre l’historique et les propositions en attente.
+
+Si les formats sont incompatibles, ou si le sens d’une entrée d’outil ou les conditions de mise à jour changent, procédez ainsi.
+
+1. Refusez les nouvelles demandes de modification dans l’ancien environnement. Continuez d’y accepter les décisions sur les propositions déjà affichées.
+2. Attendez les décisions sur les propositions en attente et terminez leur traitement, ou laissez les propositions expirer. Ne réutilisez jamais une approbation avec un contrat d’outil modifié.
+3. Pour chaque résultat inconnu, recherchez le reçu par identifiant de proposition dans le service de réservation. Vérifiez le résultat de toute écriture commencée, même après expiration de l’approbation. Un conflit seul ne prouve pas l’échec de l’écriture.
+4. Affectez une nouvelle version de contrat à la spécification modifiée de l’outil. Si les formats sont incompatibles, séparez les stockages ou les préfixes de clés des deux environnements.
+5. Avant de basculer le trafic, vérifiez les contrôles d’accès, l’approbation, le refus et la récupération sur une réservation test dans le nouvel environnement.
+
+### Formats de stockage compatibles
+
+Conservez le périmètre du propriétaire et la version du contrat. Gardez les noms des outils autorisés, sauf pour [ajouter des lectures à un chat enregistré](#add-reads-to-a-saved-chat). Les propositions en attente et écritures déjà réservées exigent aussi l’identifiant d’outil initial. En cas de divergence, le SDK s’arrête avant aperçu, exécution ou récupération. Il lève une exception et consigne `thread_conflict` si un enregistreur est configuré. Pour une requête valide en conflit, le gestionnaire HTTP renvoie HTTP 409 ou un événement d’erreur SSE.
+
+### Formats de stockage incompatibles
+
+Le SDK actuel ne peut restaurer ni les instantanés sous forme de chaînes de la v0.6.1, ni les fils antérieurs, ni les enregistrements transitoires `{state, version}`. Il n’y a pas de conversion automatique. Récupérez ces données avec l’ancien SDK et le stockage initial, même pour les fils à identifiant personnalisé. Ne devinez jamais un identifiant d’outil manquant à partir de la liste actuelle.
+
+Dans le nouvel environnement, limitez le stockage à l’utilisateur authentifié et à la ressource cible. Utilisez les UUID générés par le SDK pour les nouvelles conversations. Le gestionnaire HTTP renvoie 400 pour les identifiants de fil autres que des UUID et les anciennes requêtes de décision.
+
+Pour revenir en arrière, suspendez d’abord les écritures dans le nouvel environnement et vérifiez les opérations au résultat inconnu. Accédez à l’ancien stockage uniquement avec l’ancien code.
+
+## Changements par SDK
+
+- [TypeScript](typescript/migration.md)
+- [Python](python/migration.md)
+
+## Signaler une révision obsolète avant l’écriture
+
+Modifiez les actions qui renvoient `{ status: 'version_conflict' }` pour bloquer une écriture. Importez `VersionConflictError` de `@agent-inside/core` et utilisez `throw new VersionConflictError()` en TypeScript. En Python, importez-la de `agent_inside` et utilisez `raise VersionConflictError()`. Retirez la variante de conflit du type de retour. Le SDK valide désormais toutes les valeurs renvoyées comme données applicatives, y compris les objets portant cet état.
+
+Avant la mise à niveau, recherchez `version_conflict` et testez une révision obsolète à la validation en vérifiant qu’aucune écriture n’a lieu et que le reçu indique `not_executed`. Si l’ancien résultat satisfait le schéma de sortie, le SDK peut signaler `executed` même sans écriture.
+
+Réservez cette exception aux cas où la révision approuvée est obsolète et l’application n’a rien modifié. Les actions gérées signalent `not_executed`. Pour les appels immédiats avec `preview: false` ou `preview=False`, interceptez l’exception dans l’application. Si l’écriture a pu aboutir, vérifiez l’opération initiale avant de réessayer.

@@ -1,0 +1,48 @@
+---
+title: "Référence de l’API de stockage (Python)"
+sourceRevision: 4eb5253a16bea8f9fd127a79da5b0001ae328a9cab990c0eb47f70bf02b93180
+---
+
+## Valeur renvoyée par `restore`
+
+Passez la valeur `thread_id` enregistrée avec `storage` du même périmètre et un nouveau `context` authentifié. Conservez la version du contrat et les noms des outils autorisés. Une conversation sans proposition enregistrée, écriture réservée ni reçu peut [reprendre avec des lectures supplémentaires](../migration.md#add-reads-to-a-saved-chat). Démarrez une nouvelle conversation pour toute nouvelle action. `agent.restore` lit le fil enregistré sans appeler le modèle ni exécuter d’outil.
+
+- `history` contient les messages conservés dans l’ordre. Chacun a un champ `role` (`user` ou `assistant`) et un texte `content`.
+- `status` et les autres [champs du résultat](python-agent.md#result) décrivent le dernier tour enregistré. Une proposition en attente reste distincte des messages. La question du client reste le dernier message jusqu’au règlement de la proposition.
+- Si la proposition a expiré ou si la réponse était trop volumineuse pour être conservée, `status` vaut `None`. Vous pouvez toujours afficher les messages conservés.
+
+## ThreadStorage
+
+Les [adaptateurs de stockage intégrés](python-storage-adapters.md) enregistrent un instantané du fil entier. Les implémentations personnalisées suivent le même contrat de lecture et d’écriture.
+
+Les [types du SDK](../../sdk/python/agent_inside/_types.py) définissent deux méthodes asynchrones. Liez chaque instance de stockage au [périmètre autorisé](../python/storage.md#how-storage-works) de la requête. Le SDK passe l’identifiant brut du fil aux deux méthodes.
+
+### `load` et `save`
+
+```python
+from agent_inside import ThreadStorage, Thread, Message
+```
+
+| Méthode asynchrone | Résultat après attente |
+| --- | --- |
+| `load(thread_id: str, /)` | `Thread \| None` |
+| `save(thread_id: str, thread: Thread, added: list[Message], /)` | `bool` |
+
+- `load` renvoie un [fil](#thread-fields) enregistré ou `None` si le fil n’existe pas.
+- `save` vérifie la version et écrit le fil de façon atomique. À la version zéro, ne créez le fil que s’il n’existe pas. Sinon, exigez que la version stockée corresponde. Enregistrez `version + 1` et renvoyez `True` après validation de la transaction.
+- En cas de conflit de versions, n’écrivez rien et renvoyez `False`. Levez une exception en cas de défaillance du stockage.
+
+## Champs du fil
+
+| Champ | Données à enregistrer |
+| --- | --- |
+| `state` | État d’exécution opaque. Conservez la chaîne à l’identique. |
+| `messages` | Conservez les messages actuels à l’identique et dans l’ordre. Chaque message comporte un `message_id` numérique, un champ `role` valant `user` ou `assistant` et un texte `content`. Les identifiants augmentent dans le fil et peuvent être discontinus. |
+| `compression` | Objet de notes facultatif. Le format v1 pris en charge contient le dernier `message_id` de l’assistant couvert, `version` à 1, un champ `summary` et une liste de `goals`. Chaque objectif a une chaîne `goal` et une liste de `constraints`. Les notes sans version des anciens SDK ont les mêmes champs sauf `version`. Renvoyez l’objet JSON stocké sans interpréter sa version. Omettez toute valeur qui n’est pas un objet JSON valide. En l’absence de notes, effacez les précédentes. |
+| `version` | Nombre d’enregistrements validés. Lors d’une sauvegarde, il s’agit de la version attendue avant écriture, initialement zéro. |
+
+Le moteur d’exécution lit les notes sans version au format v1. L’ajout de champs exige une nouvelle version du format. Si les notes sont mal formées, contiennent des champs inconnus ou utilisent une version non prise en charge, le moteur les ignore et les supprime à la prochaine sauvegarde. Les messages conservés, approbations en attente, réservations d’écriture incertaines et reçus restent récupérables. Un worker utilisant un ancien SDK peut supprimer les notes d’un worker plus récent. Coordonnez donc les mises à niveau lors d’un changement de format.
+
+Le champ `version` du fil compte les sauvegardes indépendamment de `version` de l’agent, qui identifie le contrat des outils.
+
+[Enregistrer un fil et ses messages en SQL](../python/storage.md#sqlite-example)

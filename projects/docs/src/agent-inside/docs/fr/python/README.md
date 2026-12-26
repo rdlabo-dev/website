@@ -1,141 +1,113 @@
 ---
-title: "Python · Démarrage rapide"
-sourceRevision: ecb61c360ac6310c377f5416f1cdaaab53889c655244348449a889decafd6b79
+title: "Démarrage rapide (Python)"
+sourceRevision: d597c1013a908119ada6bbb2f8af78af5f259febd5a04d1fc330a47f6e322b03
 ---
 
-Définissez un outil une fois, puis appelez-le directement, depuis un agent de chat ou via un serveur MCP. Les trois utilisent le même contrôle d’accès et les mêmes règles d’approbation.
+Définissez `tables` une fois pour répondre à « Avez-vous une table pour quatre ce soir ? » puis utilisez cet outil dans votre application, le chat et MCP.
 
-## 1. Créer un outil
+## Installation
 
-`@tool()` rend une fonction Python accessible aux agents et clients MCP. Le SDK vérifie les arguments et le résultat grâce aux annotations des paramètres et du retour.
+Installez Agent Inside.
 
-Ici, un restaurant facture `$50` par convive. L’exemple fait passer une réservation en mémoire de deux à quatre personnes sans modèle ni clé d’API.
-
-```sh
+```sh id=quickstart-install-core
 python -m pip install agent-inside
 ```
 
-<!-- quickstart python -->
+## Définir un outil
 
-```python
-from agent_inside import tool
+Utilisez `@tool` pour définir `tables`, une fonction qui renvoie les horaires disponibles ce soir pour un nombre de convives donné.
 
-booking = {"guests": 2}
+```python id=quickstart-define-tables
+from agent_inside import memory_storage, tool
+from pydantic import PositiveInt
 
-def total(guests: int) -> int:
-    return guests * 50
+storage = memory_storage()
 
-@tool(
-    id="booking.update",
-)
-def update_booking(guests: int) -> str:
-    """Change the number of guests on my booking."""
-    booking["guests"] = guests
-    return f"${total(guests)}"
-
-result = update_booking(4)
-print(result)  # $200
+@tool(enabled=True)
+def tables(guests: PositiveInt) -> list[str]:
+    """Check table availability tonight"""
+    if guests > 6:
+        return []
+    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
 ```
 
-L’appel à `update_booking` modifie immédiatement la réservation et renvoie `$200`. Les deux étapes suivantes ajoutent un contrôle d’accès et la possibilité de vérifier le prix.
+## Utiliser l’outil
+### 1. Appeler directement l’outil
 
-## 2. Contrôler l’accès avec `enabled`
+Appelez `tables` pour connaître les horaires disponibles pour quatre personnes.
 
-Utilisez `enabled` pour déterminer qui peut exécuter un outil. À l’appel, votre application peut transmettre l’identifiant ou les droits de l’utilisateur connecté dans `context`. Le SDK appelle `enabled` avec ce contexte.
-
-```diff
-  @tool(
-      id="booking.update",
-+     enabled=lambda guest: guest.can_change,
-  )
-- def update_booking(guests: int) -> str:
-+ def update_booking(guests: int, *, context) -> str:
+```python id=quickstart-call-tables
+times = tables(4, storage=storage)
+print(", ".join(times))  # 19:00, 20:00
 ```
 
-Renvoyez `True` pour autoriser l’appel ou `False` pour le refuser. Ici, l’application a déjà vérifié le droit du client et l’a enregistré dans `context.can_change`.
+### 2. Utiliser l’outil dans le chat
 
-```diff
-- result = update_booking(4)
-+ result = update_booking(4, context=context)
+Passez un modèle OpenAI et `tables` à `Agent` pour poser la même question dans le chat. Votre fournisseur peut facturer les appels au modèle.
+
+```sh id=quickstart-install-openai
+python -m pip install openai
 ```
 
-Si `can_change` vaut `False`, l’appel direct lève `PermissionError: Access denied` avant toute modification de la réservation.
+[Créez une clé d’API OpenAI](https://platform.openai.com/api-keys) et définissez la variable d’environnement `OPENAI_API_KEY`.
 
-## 3. Prévisualiser la modification
-
-Un client autorisé à modifier une réservation peut vouloir vérifier le prix. Ajoutez `preview` pour attendre son approbation avant la modification.
-
-```diff
-+ def preview(guests, *, context):
-+     return {
-+         "revision": str(booking["guests"]),
-+         "summary": "Change my booking?",
-+         "changes": {"guests": guests, "total": total(guests)},
-+     }
-
-  @tool(
-      id="booking.update",
-      enabled=lambda guest: guest.can_change,
-+     preview=preview,
-  )
+```sh
+export OPENAI_API_KEY='your-api-key'
 ```
 
-Renvoyez un bref `summary` et les `changes` proposés pour examen par le client. Le SDK détecte les modifications de la réservation avec la `revision` privée. Ici, seul le nombre de convives peut changer. Chaque exemple ci-dessous part de la réservation initiale pour deux.
+Le client `AsyncOpenAI` lit automatiquement la clé dans cette variable.
 
-| | Actuel | Proposé |
-| --- | ---: | ---: |
-| Convives | 2 | 4 |
-| Total | $100 | $200 |
-
-Pour une réservation réelle, incluez dans la révision toutes les conditions qui influent sur l’offre. [Revérifiez-la à l’enregistrement](approval.md#define-an-action) et écrivez au plus une fois par identifiant d’action.
-
-## 4. Appeler l’outil directement
-
-Un formulaire peut passer directement le nombre de convives à `update_booking`. Avec `preview` activé, le SDK utilise un [`storage` limité à ce client](approval.md#thread-storage) pour conserver l’offre jusqu’à la décision du client.
-
-```python
-result = await update_booking(4, context=context, storage=storage)
-```
-
-Si `result.status` vaut `pending`, la réservation reste pour deux. Affichez `result.summary`, `result.changes`, les avertissements éventuels et l’échéance. Si le client choisit Approuver, renvoyez l’`action_id` de l’offre affichée à la même fonction.
-
-```python
-result = await update_booking(
-    action_id=result.action_id, action="approve", context=context, storage=storage
-)
-```
-
-Utilisez `reject` si le client refuse. Si `result.status` vaut à nouveau `pending`, affichez la nouvelle offre et attendez une nouvelle décision avec son nouvel `action_id`. Seul `executed` confirme la modification.
-
-## 5. Utiliser l’outil dans le chat
-
-Enregistrez `update_booking` dans `tools` pour que le [modèle de chat](agent.md) puisse proposer un nombre de convives à partir d’un message. Votre application fournit toujours `context` et `storage`. Gardez la même `version` pour rouvrir les offres enregistrées.
-
-```python
+```python id=quickstart-chat
+import asyncio
+from openai import AsyncOpenAI
 from agent_inside import Agent
+from agent_inside.providers import create_openai
 
-agent = Agent(model, tools=[update_booking], version="booking-v1")
-result = await agent.run("Change my booking to four.", context=context, storage=storage)
+async def main():
+    async with AsyncOpenAI() as client:
+        model = create_openai(client)("gpt-4.1")
+        agent = Agent(model, tools=[tables])
+        reply = await agent.run("Can you seat four tonight?", storage=storage)
+        if reply.status == "completed":
+            print(reply.output)
+
+if __name__ == "__main__":
+    asyncio.run(main())
 ```
 
-[Essayez dans le Playground](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval&sdk=py). Choisissez Approve pour l’offre à `$200`. La démo porte le prix à `$220` juste avant que le SDK revérifie l’offre.
+Exemple de réponse
 
-L’outil et ses arguments restent identiques. Le nouveau prix exige une approbation car le client a accepté `$200`. Le compteur **Writes** reste à 0 jusqu’à ce que le client choisisse Approve $220.
+> Nous avons des tables à 19 h et à 20 h.
 
-## 6. Exposer l’outil via MCP
+### 3. Exposer l’outil via MCP
 
-Enregistrez le même outil sur un [serveur MCP](mcp.md#approve-a-change-in-the-host) pour qu’un client MCP puisse demander une modification de réservation. Le client MCP fournit le nombre de convives. Votre application garde le contrôle de l’approbation.
+Passez `tables` à `create_mcp_server()` pour permettre aux applications d’IA externes compatibles MCP de consulter les disponibilités. Le serveur n’a besoin ni de modèle ni de clé d’API.
 
-```python
+```sh id=quickstart-install-mcp
+python -m pip install "agent-inside[mcp]" uvicorn
+```
+
+```python id=quickstart-mcp-server
 from agent_inside.mcp import create_mcp_server
 
-server = create_mcp_server(
-    "restaurant", version="booking-v1", tools=[update_booking],
-    storage=storage_for, approve=confirm_booking_change,
-    context=authenticated_guest, allowed_hosts=["example.org"],
+app = create_mcp_server(
+    "restaurant", version="1", tools=[tables],
+    allowed_hosts=["127.0.0.1:8000"],
 )
 ```
 
-Votre application fournit les rappels. `authenticated_guest` identifie l’appelant, `storage_for` sélectionne son stockage et `confirm_booking_change` demande au client d’approuver ou de refuser.
+Enregistrez `tables` et `app` dans `restaurant.py` puis exécutez `python -m uvicorn restaurant:app`. [Appelez l’outil depuis un client MCP](../examples/python-mcp.md#call-the-tool) à l’adresse `http://127.0.0.1:8000/mcp` et vérifiez que pour quatre personnes, vous obtenez `19:00` et `20:00`.
 
-[Options des outils](tools.md) · [Approbation et stockage](approval.md) · [Environnements d’exécution pris en charge](../README.md#runtime-support)
+## Résumé
+
+Votre application, l’agent de chat et le serveur MCP appellent la même fonction `tables`. Si les règles de disponibilité changent, il suffit de les modifier à un seul endroit.
+
+### Pour en savoir plus
+
+| Objectif | Guide |
+| --- | --- |
+| Réutiliser les fonctions existantes et gérer l’accès par utilisateur | [Outils](tools.md) |
+| Ajouter un chat IA à votre application | [Agents](agent.md) |
+| Conserver l’historique et l’état d’exécution dans une base de données | [Stockage](storage.md) |
+| Demander une approbation avant d’exécuter un outil | [Approbation](approval.md) |
+| Contrôler l’accès à votre serveur MCP | [Authentification et autorisation MCP](authorization.md) |

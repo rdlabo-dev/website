@@ -1,32 +1,32 @@
 ---
 title: "Normes"
-sourceRevision: d0eb568581e978efb64130757200eb71772cc490c8773194739a5c1a05a7615a
+sourceRevision: d8df449d9982066a3fb39092e321b271922f60fdc91efdfe17a0df517570ee3a
 ---
 
-Agent Inside utilise les contrats que votre application implémente déjà. Vous pouvez conserver vos validations, vos routes HTTP et votre fournisseur d’identité.
+Agent Inside repose sur des normes que votre application prend peut-être déjà en charge. Vous pouvez conserver la validation des entrées, les routes HTTP et le fournisseur d’identité.
 
 ## Standard Schema et JSON Schema
 
-Un validateur contrôle une valeur. Un modèle ou un client MCP a aussi besoin d’une description des valeurs qu’il peut envoyer. En TypeScript, un schéma peut assurer les deux fonctions.
+Un validateur vérifie les valeurs. Les modèles et les clients MCP ont aussi besoin de savoir quelles valeurs envoyer. En TypeScript, un seul schéma peut remplir ces deux rôles.
 
-Les lectures directes utilisent [Standard Schema V1](https://standardschema.dev/). Les modèles, les réponses structurées et MCP nécessitent aussi Standard JSON Schema V1. Consultez les [choix de schémas](../typescript/tools.md#schemas). L’[exemple ArkType](../../test/standard.mjs) teste HTTP sans installer Zod.
+Un validateur compatible avec [Standard Schema V1](https://standardschema.dev/) permet de réutiliser dans un outil la validation des entrées de l’application. S’il prend aussi en charge Standard JSON Schema V1, le SDK peut générer une description pour les modèles et clients MCP à partir de la même définition. Voir [Choisir un schéma](../reference/typescript-tools.md#schemas).
 
 ## Annotations de type Python
 
-Le SDK déduit l’entrée et la sortie des [annotations de fonction](../python/tools.md#schemas). La docstring décrit la fonction au modèle. Pour un enregistrement, décrivez les champs publics avec un [TypedDict](../../test/tools.py).
+Le SDK déduit les entrées et sorties des [annotations de fonction](../reference/python-tools.md#schemas). Décrivez le rôle de la fonction au modèle avec la docstring et définissez les champs exposés avec un [TypedDict](../../test/tools.py).
 
-## Standards du Web
+## Normes du Web
 
-En TypeScript, un agent accepte un objet `Request` de Fetch et renvoie un objet `Response` via `agent.handle(request)`. En Python, il s’intègre à une route HTTP ASGI. Les deux utilisent le [même protocole de chat](../guides/http.md).
+En TypeScript, `agent.handle(request)` accepte une requête Fetch `Request` et renvoie une `Response`. En Python, vous pouvez monter l’agent sur une route HTTP ASGI. Les deux utilisent le [même protocole de chat](../examples/http.md).
 
 ## MCP et autorisation
 
-Le [protocole des outils MCP](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) permet au client de découvrir et d’appeler les opérations exposées. Le client exécute sa propre boucle.
+La [spécification des outils MCP](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) permet aux clients de découvrir et d’appeler les opérations exposées. Le client contrôle l’ordre des appels.
 
-Pour une ressource protégée, l’[autorisation MCP](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) peut utiliser votre [émetteur existant](../guides/authorization.md). L’application décide à quels enregistrements l’appelant peut accéder. Un jeton seul ne peut pas confirmer une modification précise.
+Utilisez votre [émetteur de jetons existant](../README.md#mcp) pour l’[autorisation MCP](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) sur les ressources protégées. L’application détermine les enregistrements accessibles à l’appelant. Un jeton seul ne peut autoriser une modification précise.
 
-Les SDK officiels gèrent [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) et la négociation. Les deux interfaces filtrent les outils à découvrir, revérifient les droits à chaque appel, valident les sorties structurées et incluent le texte JSON. Un résultat invalide produit une erreur d’outil générique. Les actions nécessitent un stockage persistant et [l’approbation de l’hôte](../guides/approval.md#mcp).
+Le SDK officiel gère [Streamable HTTP](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http) et la négociation du protocole. L’application peut exposer ses outils aux clients MCP sans implémenter le transport.
 
-## Connexions aux modèles
+## Connexion aux modèles
 
-[AI SDK V4](https://ai-sdk.dev/providers/community-providers/custom-providers) et [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) fournissent des réponses du modèle sans diffusion en continu. Validez localement les arguments générés. Une évaluation tronquée ne peut pas autoriser un appel. L’application gère les identifiants du fournisseur et la connexion.
+Les points de terminaison compatibles avec la [spécification des fournisseurs AI SDK](https://ai-sdk.dev/providers/community-providers/custom-providers) ou [Chat Completions](https://platform.openai.com/docs/api-reference/chat/create) permettent de changer de modèle en conservant les définitions d’outils et la logique du service de réservation.

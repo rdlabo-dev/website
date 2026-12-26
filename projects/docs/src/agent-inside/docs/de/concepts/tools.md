@@ -1,13 +1,13 @@
 ---
 title: "Ein Tool, drei Einsatzmöglichkeiten"
-sourceRevision: 9399149974888e76eeb860a720ce6ab7ee0d09ea06523b242fb566f31bdc8734
+sourceRevision: 01f5f567163a18010a7f12fe48b0a9d1d87a6c5d47e1c4c1cbeb55dc3cc3b780
 ---
 
-Ihr Buchungsdienst berücksichtigt bereits Öffnungszeiten, Gruppengröße und vorhandene Reservierungen. Wie können Chat und MCP dieselben Regeln nutzen?
+Ihr Buchungsdienst prüft Öffnungszeiten, Gästezahl und vorhandene Buchungen, um freie Tische zu finden. Wie können Chat und MCP dieselben Regeln nutzen?
 
-## Vorgang benennen
+## Was Sie gemeinsam nutzen können
 
-Ein Tool namens `tables` beschreibt die Abfrage, validiert die Gästezahl und gibt verfügbare Uhrzeiten zurück. Für vier Personen ruft sein Handler in TypeScript `venue.findTables(4)` oder in Python `venue.find_tables(4)` auf. Welche Tische frei sind, entscheidet weiterhin Ihr Dienst.
+Legen Sie fest, was das Tool `tables` abfragt, welche Gästezahlen es akzeptiert und was es zurückgibt. Für vier Personen sucht der Buchungsdienst unabhängig vom Aufrufer nach denselben Regeln vier Plätze.
 
 ## Wer übergibt die Argumente?
 
@@ -18,27 +18,24 @@ flowchart TD
     H -->|Reviewed call| T
     Client["MCP client"] -->|Tool call| S["MCP server"]
     S --> T
-    T --> V["Reservation service"]
+    T --> V["Booking service"]
 ```
 
-| Aufrufer | Wer liefert `guests`? | Wann erfolgt die Abfrage? |
+| Aufrufer | Übergabe von `guests` | Zeitpunkt der Abfrage |
 | --- | --- | --- |
-| App | Ihr Code übergibt die Gästezahl aus einem Formular. | Wenn Ihr Code `tables` aufruft. |
-| In-App-Chat | Das Modell leitet `4` aus „Ein Tisch für vier?“ ab. | Wenn der [Agent Harness](agent-loop.md) den Aufrufvorschlag akzeptiert. |
-| MCP | Der Client sendet `{"guests": 4}`. | Wenn der Server einen autorisierten Tool-Aufruf erhält. |
+| App | Der Code übergibt die Gästezahl aus einem Formular | Beim Aufruf von `tables` im Code |
+| In-App-Chat | Das Modell entnimmt „Haben Sie heute Abend Platz für vier?“ den Wert `4` | Wenn [Agent Harness](agent-loop.md) den vorgeschlagenen Aufruf akzeptiert |
+| MCP | Der Client sendet `{"guests": 4}` | Wenn der Server einen autorisierten Toolaufruf erhält |
 
-## Wie funktionieren Änderungen?
+## Wenn ein Tool Änderungen vornimmt
 
-Ihre App definiert die Buchungsaktion einmal und verwendet sie in Formularen, Chat und MCP.
-In den Beispielen heißt sie [`updateBooking`](../typescript/approval.md#define-an-action) in TypeScript und [`update_booking`](../python/approval.md#define-an-action) in Python.
-Eine Aktion mit Vorschau fordert standardmäßig auch beim Funktionsaufruf eine Freigabe an.
+Angenommen, eine Änderung von zwei auf vier Gäste erhöht den Gesamtpreis von 100 auf 200 $. Jede Oberfläche kann mit derselben Logik den neuen Preis berechnen und die Buchung zu den freigegebenen Bedingungen aktualisieren.
 
-Rufen Sie für die [Freigabe im Thread](../guides/approval.md) dieselbe Funktion erst mit den bearbeiteten Werten und dann mit der Entscheidung des Gastes auf. Ein Formular braucht kein Modell.
+Ein Formular kann den Vorschlag auf einem Bestätigungsbildschirm zeigen, der Chat im Gespräch. Bei MCP fragt der Host nach. Legen Sie die Freigabepflicht einmal am Tool fest. Die Buchung bleibt in jeder Oberfläche bis zur Entscheidung des Nutzers unverändert.
 
-## Was bleibt in Ihrer App?
+## Aufgaben der App
 
-Ändern Sie die Sitzplatzregeln einmal im Dienst. Alle drei Aufrufer erhalten die neue Verfügbarkeit.
+Bei persönlichen Buchungen identifiziert die App den Aufrufer und prüft den Zugriff auf die gewünschte Buchung. Das Tool legt die Rückgabefelder fest. Die App betreibt und [schützt](../README.md#mcp) auch den MCP-Endpunkt.
 
-Bei einer privaten Buchung identifiziert Ihre App den Aufrufer und stellt einen auf die Buchung beschränkten Dienst bereit. Das Tool steuert die zurückgegebenen Felder. Ihre App bindet weiterhin den MCP-Endpunkt ein und [schützt ihn](../guides/authorization.md).
-
-[Tool-API für TypeScript](../typescript/tools.md) · [Tool-API für Python](../python/tools.md)
+- [TypeScript-Tools](../typescript/tools.md)
+- [Python-Tools](../python/tools.md)

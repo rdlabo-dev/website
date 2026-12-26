@@ -19,7 +19,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          ref=$(node -e "const s=require('node:fs').readFileSync('scripts/project-manifest.ts','utf8'); console.log(s.match(/id: 'agent-inside',[\s\S]*?englishDocsRef: '([0-9a-f]{40})'/)[1])")
+          ref=$(node -e "const s=require('node:fs').readFileSync('scripts/project-manifest.ts','utf8'); console.log(s.match(/const agentInsideRef = '([0-9a-f]{40})'/)[1])")
           repo=rdlabo-dev/agent-inside
           latest=$(gh api "repos/$repo/commits/main" --jq .sha)
           [[ "$latest" =~ ^[0-9a-f]{40}$ ]]

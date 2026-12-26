@@ -1,23 +1,78 @@
 ---
 title: "Python 移行ガイド"
-sourceRevision: 5f8cde6ac1978223b1f6545863f80e02a29eada2c9dfd71ba444f66fc0f170d1
+sourceRevision: "3f7cfcc1ee9b0d19ac453715d9c485c9809969b8a437fdd60a126723a118c383"
 ---
 
-## 0.5.0 からのアップグレード
+インストール済みのバージョンから読み始めてください。スレッドを永続化している場合は環境を切り替える前に保存形式の変更を確認します。
 
-`agent_inside` の [`AgentError`](../guides/recovery.md#stopped-turns) を捕捉します。ターンの停止時には `reason` と `limit_reason` を使います。HTTP と SSE のクライアントを更新し、`max_steps` と `limit` を区別して、任意の `limitReason` を読み取り、従来の `failed` や空の 500 応答に代わる `error` を処理します。`limit` と `max_steps` の [JSON 応答](../guides/http.md#http-status-codes)は 429 から 422 に変わりました。これらの停止に対する自動バックオフは削除します。ストリーミングクライアントには引き続きエラーイベントが届きます。
+## 0.7.x からの移行
 
-呼び出しとカスタムプロバイダーで、ファイルのタプルを[添付ファイルの辞書](inputs.md#files)に置き換えます。提案のフィールドを読み取る前に `result.status` で `Result` のユニオン型を絞り込みます。直接のインスタンス生成と `isinstance(value, Result)` による確認は削除します。エージェントや MCP に登録する各ツールには、空白以外の文字を含む docstring を付けます。検証用のエイリアスを使う場合は、入力ごとに一意の文字列を指定してください。
+最終結果だけが必要なら引き続き `agent.run()` を使います。SDK は `on_progress` を受け付けなくなりました。進捗を表示するには [`agent.stream()` のイベントを順に処理](agent.md#track-the-agent-loop)し、同じターンの結果は `streamed.result` を await して取得します。
 
-`approve=key` と `reject=key` をそれぞれ `action_id=key, action="approve"` と `action_id=key, action="reject"` に置き換えます。2 つの値を、範囲を限定したストレージとコンテキストとともに `agent.run` またはアクション関数へ渡します。変更用ツールに `action` という業務用の引数があれば改名します。通信時の名前は Pydantic のエイリアスで維持します。
+[HTTP イベントストリーム](../reference/http.md#streaming)を受け取る場合、段階名の文字列と、`stage` と `description` を持つオブジェクトの両方を `progress` イベントで処理します。新しい段階 `tool` と `preview` はツール選択と提案準備を伝えます。最終回答だけを表示するクライアントでは `text` と `reset` を無視できます。
 
-[HTTP クライアント](../guides/http.md)とサーバーを一緒に更新します。リクエスト本文で `actionId` と `action` を送ります。旧形式の判断リクエスト本文には HTTP 400 が返ります。既存の提案の ID と有効期限は変わりません。MCP ホストのコールバックは引き続き真偽値を返します。
+## 0.6.x からの移行
 
-## 0.4.0 からのアップグレード
+### スレッド ID で会話を続ける
 
-`agent.thread()` を[エージェントの呼び出し](agent.md#thread)に置き換えます。エージェント作成時の `storage` は削除し、`handle` を含む各呼び出しで、認証済みのユーザーとリソースに範囲を限定して渡します。単発の読み取りでは省略します。メモリ上だけで会話を続ける場合でもストレージを渡し、返された `thread_id` を保持します。
+アプリが `agent.run()` に渡していた質問と回答の組を削除します。SDK は保存済みのスレッドからだけ会話履歴を読み取るようになりました。
 
-| v0.4.0 | 現在 |
+- [会話を続ける](agent.md#run-the-agent)には最初のターンから `storage` を渡します。追加の質問ごとに返された `thread_id` と同じストレージを渡します。
+- 画面で選択した人数などの[一時的な情報](agent.md#give-the-model-information-from-your-app)は必要なターンで `ephemeral` に渡します。
+
+SDK は他のチャットサービスの会話記録を取り込みません。過去のメッセージはアプリに保持し、新たなやり取りは新しいスレッドで始めます。
+
+### 新旧のスナップショットを分ける
+
+旧 SDK と元のストレージで承認待ちの提案を処理し、結果が不明な書き込みを確認します。新規スレッドは別の名前空間に保存します。新 SDK では要約の有無を問わず古いスナップショットを読み取れません。[環境の切り替えとロールバック](../migration.md#incompatible-storage-formats)を参照してください。
+
+### 独自のストレージを更新する
+
+[`ThreadStorage` プロトコル](../reference/python-storage.md#load-and-save)の非同期メソッドは `load` と `save` の 2 つになりました。組み込みアダプターは両方を実装済みです。
+
+| 0.6.1 での動作 | 変更点 |
+| --- | --- |
+| `with_lock` | SDK はこのメソッドを呼び出さなくなりました。同時更新は `save` で処理します。 |
+| `load(key)` は既存のスレッドを文字列で返していた | `load(thread_id)` は `Thread` を返し、存在しなければ `None` を返します。 |
+| `save(key, data)` は文字列を置き換えていた | `save(thread_id, thread, added)` はバージョンの確認と次のバージョンのコミットをアトミックに行います。 |
+| SDK が既定でキーに接頭辞を付けていた | 独自のストレージには元のスレッド ID が渡ります。アダプターでアクセスを認可済みユーザーとリソースに限定します。 |
+
+0.6.0 の行コンテキストマネージャーもこの 2 メソッドに置き換えます。
+
+バージョン 0 ではスレッドが存在しないときだけ作成し、それ以外ではバージョンの一致を求めます。`version + 1` をコミットし、成功なら `True` を返します。`False` を返すのは競合時だけです。ストレージ障害時は例外を送出します。
+
+### 復元結果を確認する
+
+チャットを復元すると読み取り専用エージェントでも `history` と最新の保存済み結果が返ります。現在の結果がなければ `status` が `None` であることを確認します。単独のツールの復元では、有効なスレッドに現在の操作がなければ従来どおり `None` が返ります。[HTTP での復元](../reference/http.md#requests)は JSON と SSE の両方で過去のメッセージを返します。移行前に会話へのアクセス、キャッシュ、ログ記録を確認してください。
+
+[長い会話](../reference/context.md#long-conversations)では履歴圧縮のためにモデルの追加呼び出しが必要になる場合があります。
+
+## 0.5.0 からの移行
+
+### ターンが停止した場合の処理
+
+[`AgentError`](../reference/errors.md#when-a-turn-stops) を `agent_inside` から捕捉し、`reason` と `limit_reason` を確認します。HTTP と SSE クライアントでは `max_steps` と `limit` を区別し、任意の `limitReason` を読み取り、`error` を処理します。従来の `failed` や空の 500 応答を前提としないでください。[JSON の応答ステータス](../reference/http.md#http-status-codes)は `limit` と `max_steps` で 429 から 422 に変わりました。これらの停止に対する自動バックオフを削除します。ストリーミングクライアントには引き続きエラーイベントが届きます。
+
+### 添付ファイルとツールの型注釈を更新する
+
+呼び出しとカスタムプロバイダーではファイルのタプルを[添付ファイルの辞書](agent.md#attach-images-and-pdfs)に置き換えます。提案のフィールドを読む前に `Result` のユニオン型を `result.status` で絞り込みます。直接のインスタンス化と `isinstance(value, Result)` の確認は削除します。エージェントや MCP に登録する全ツールに空でない docstring を付けます。入力の検証用エイリアスにはそれぞれ一意の文字列を使います。
+
+### アクション ID と一緒に判断を送る
+
+`approve=key` を `action_id=key, action="approve"` に、`reject=key` を `action_id=key, action="reject"` に置き換えます。変更ツールに `action` という業務用引数があれば改名します。通信時の名前は Pydantic のエイリアスで維持できます。
+`agent.run` やアクション関数の呼び出しには範囲を限定したストレージとコンテキストを添えます。
+
+### HTTP クライアントとサーバーを同時に更新する
+
+[HTTP エンドポイント](../examples/http.md)の両側を 1 回のデプロイで更新します。本文に `actionId` と `action` を含めて送ります。旧形式の判断には HTTP 400 が返ります。MCP ホストのコールバックは引き続き真偽値を返します。
+
+## 0.4.0 からの移行
+
+### スレッドのメソッドをエージェントの呼び出しに置き換える
+
+`agent.thread()` を[エージェントの呼び出し](agent.md#run-the-agent)に置き換えます。エージェント作成時の `storage` は削除し、`handle` を含む各呼び出しで認証済みユーザーとリソースに範囲を限定したストレージを渡します。単発の照会で `storage` を省略できるのはアクションの登録がない場合だけです。アクションがあれば照会を含む全呼び出しでストレージが必要です。メモリ上で会話を続ける場合もストレージを渡して返された `thread_id` を保持します。
+
+| v0.4.0 | 現行 SDK |
 | --- | --- |
 | `agent.thread().run(question)` | `agent.run(question, context=context, storage=storage)` |
 | `agent.thread(id=id).run(question)` | `agent.run(question, thread_id=id, context=context, storage=storage)` |
@@ -25,98 +80,113 @@ sourceRevision: 5f8cde6ac1978223b1f6545863f80e02a29eada2c9dfd71ba444f66fc0f170d1
 | `thread.resume(action_id=key, approved=False)` | `agent.run(action_id=key, action="reject", context=context, storage=storage)` |
 | `thread.restore()` | `agent.restore(id, context=context, storage=storage)` |
 
-各呼び出しを await します。呼び出しごとの制限には `token_budget` と `approval_timeout_ms` を使います。
+呼び出しごとに `await` を使い、`token_budget` と `approval_timeout_ms` で呼び出し単位の制限を設定します。
 
-追加の質問には SDK が生成した UUID を使います。独自の ID を使っている場合、まず SDK で処理記録や結果が不確かな書き込みを復元してから、ID を指定せずに新しい会話を始めます。アプリ独自の ID との対応はアプリで管理します。[トラフィックを切り替える前に既存の提案と書き込みを確認します](../guides/recovery.md#switch-traffic-safely)。
+### 保存済み ID と HTTP リクエストを確認する
 
-[ストレージと連携先の ID の制限](../guides/approval.md#upgrading-existing-integrations)を確認します。新しいアクション ID は現在 76 文字の不透明な文字列です。
+追加の質問には SDK が生成した UUID を使います。独自 ID を使っていた場合、旧環境で処理記録と結果が不明な書き込みを確認してから ID なしで新しい会話を始めます。アプリ独自の ID との対応はアプリで管理します。
 
-[HTTP](../guides/http.md) では、判断の送信に使っていた 3 フィールドを `actionId` と `action` に置き換えます。`status` と `output` を読み取り、SSE の `error` イベントを処理します。ターンのログフィルターでは `resume` を `approve` と `reject` に置き換えます。
+アクション ID は不透明な文字列として扱います。現在の長さは 76 文字です。冪等性キーと処理記録 ID にはテキスト型の列を使い、連携先の長さ制限も確認します。承認のタイムアウトを変更する前に、スレッドを再開できる全ワーカーを更新します。古いランタイムは有効期間のフィールドを拒否する場合があります。
 
-## 結果と失敗を処理する
+[HTTP](../examples/http.md) では判断の 3 フィールドを `actionId` と `action` に置き換えます。`status` と `output` を読み、SSE の `error` イベントを処理します。ターンのログフィルターでは `resume` を `approve` と `reject` に置き換えます。
 
-`finish_reason` と `action_status` を [`result.status`](agent.md#async-run) に置き換えます。応答は `completed`、書き込み完了は `executed`、提案の拒否は `rejected` です。テキスト、型付き回答、公開用の確認メッセージは `output` から読み取ります。有効なスレッドに現在の提案も処理記録もなければ、復元時に `None` が返ります。
+## アプリを更新する
 
-トークン数は[ターンのログ](../guides/context.md#observing-calls)で確認します。`outcome_unknown` は結果として扱い、書き込みを再試行する前に元のサービスで確認します。
+古い API を使う箇所を一つずつ確認します。
 
-## アクションを直接呼び出す
+### 結果と失敗を処理する
 
-エージェントにはモデルが必須になりました。フォームで名前を指定して提案する処理を[アクションの呼び出し](approval.md#call-an-action-as-a-function)に置き換えます。MCP の承認コールバックは、信頼できるコンテキストとともに承認待ちの結果を直接受け取ります。呼び出し元に範囲を限定したストレージファクトリーを渡してください。
+`finish_reason` と `action_status` を [`result.status`](../reference/python-agent.md#async-agentrun) に置き換えます。回答は `completed`、書き込み完了は `executed`、提案の拒否は `rejected` です。テキスト、型付き回答、公開用の確認メッセージは `output` から読み取ります。
 
-関数、フォーム、MCP では、固定のツール ID を使って単一のアクションを保存するようになりました。アップグレード前に、これらの経路の承認待ちの提案は旧版で処理を終えるか、期限切れを待ちます。古い処理記録は旧版で復元します。結果が不確かな書き込みは、次の変更を求める前に元の処理記録と照合します。新しい MCP の提案は、サーバーバージョンを指定して[アクションから復元します](mcp.md#recover-a-lost-reply)。
+トークン数は[ターンのログ](../reference/logging.md)で確認します。`outcome_unknown` は結果として扱い、書き込みを再試行する前に元のサービスを確認します。
 
-## 見積もりと承認を分ける
+### アクションを直接呼び出す
 
-`preview_in_chat` を `preview` に置き換えます。料金の質問には、料金計算の関数を共有して公開フィールドだけを返す読み取りを登録します。アクセス権は個別に確認します。MCP に含めるのは、そのクライアントに公開してよい場合だけです。
+エージェントにはモデルが必須になりました。アクションを名前で選ぶフォームの提案は[アクションの直接呼び出し](approval.md#test-what-happens-when-the-price-changes)に置き換えます。MCP の承認コールバックは承認待ちの結果と信頼できるコンテキストを直接受け取ります。呼び出し元に範囲を限定したストレージファクトリーを渡してください。
 
-見積もりは通常の読み取りと同じ手順で処理します。アクションを使える場合、SDK は照会後に生成された回答ごとに、完了したと誤って伝えていないかもレビューします。レビュアーが見落とす可能性があるため、変更を保存したと表示するときは、完了したアクションの処理記録を使います。
+関数呼び出し、フォーム、MCP はそれぞれ固定のツール ID で単一のアクションを保存します。[新しい MCP の提案をアクションから復元する](../examples/python-mcp.md#recover-a-missed-response)にはサーバーバージョンを渡します。
 
-保存済みのスレッドでは許可されたツール名を確認します。同じカタログを維持するには、同じ権限で読み取りを `preview_<name>` として登録します。意味が変わらなければ、アクションのツール ID と契約バージョンは維持します。
+### 見積もりと承認を分ける
 
-## 承認待ちの提案を読み取る
+`preview_in_chat` を `preview` に置き換えます。料金の質問には同じ計算処理を使って公開フィールドだけを返す照会を登録します。アクセス権は個別に確認し、MCP クライアントが必要とする場合だけ MCP に登録します。
 
-最初の提案でも条件の変更時でも `result.status == "pending"` を確認します。従来の終了理由 `interrupted` と、`result.interrupt`、`result.preview` プロパティは削除されました。結果から直接 `tool_id`、`summary`、`changes`、`warnings`、`expires_at` を読み取り、[提案を表示して判断を求めます](approval.md#confirm-or-decline)。
+見積もりは通常の照会として扱います。アクションが使える場合、SDK は照会後の回答で変更に成功したと誤って伝えていないかも確認します。レビュアーが見落とす場合もあるため、変更の保存は完了したアクションの処理記録に基づいて表示します。
 
-[JSON と SSE のクライアント](../guides/http.md#waiting-for-approval)とログフィルターを `pending` に対応させます。HTTP では最上位のフィールドに camelCase を使います。
+保存済みスレッドで許可されたツール名を確認します。一覧を維持するには同じ権限で照会を `preview_<name>` として登録します。操作の意味が同じならツール ID と契約バージョンを維持します。
 
-## エラー処理をアプリに移す
+### 承認待ちの提案を読み取る
 
-ツール定義とログフィルターから `reconcile` を削除します。読み取り、プレビュー、承認の確認、書き込みでは、アクションや `agent.run()` の呼び出し箇所で例外を捕捉します。承認する前にスレッド ID と `action_id` を保存します。
+初回の依頼時も条件変更時も `result.status == "pending"` を確認します。終了理由 `interrupted` と `result.interrupt`、`result.preview` は削除されました。結果から直接 `tool_id`、`summary`、`changes`、`warnings`、`expires_at` を読み取り、[提案を表示して判断を求めます](approval.md#approve-or-reject)。
 
-チャットの処理記録は引き続き元の登録内容で復元できます。引き受け記録だけがあり処理記録がない場合、`restore()` はサービスに問い合わせずに `outcome_unknown` を返すようになりました。次の変更を提案する前に[元の操作を確認](../guides/recovery.md#verify-the-receipt)してください。SDK はこの書き込みを再試行しません。
+[JSON と SSE クライアント](../reference/http.md#pending-approval)とログフィルターを `pending` に対応させます。HTTP の最上位フィールドは camelCase です。
 
-## 直接呼び出しのプレビューを移行する
+### アプリでエラーを処理する
 
-アクションは既定で承認を求めます。範囲を限定した `storage` を関数またはエージェントに渡します。アプリが即時実行を許可する場合に限り、信頼できるホストのコードで `preview=False` を設定します。関数を即時実行すると、スレッドのストレージを使わずに検証済みの業務結果を返します。
+ツール定義とログフィルターから `reconcile` を削除します。照会、プレビュー、承認確認、書き込みの例外はアクションや `agent.run()` の呼び出し箇所で捕捉します。承認前にスレッド ID と `action_id` を保存します。
 
-未使用のハッシュは破棄します。[関数を呼び出して](approval.md#call-an-action-as-a-function)新しい提案を表示します。表示した `action_id` を同じ経路で送信します。条件が変わった場合は改めて確認します。
+互換性のあるスナップショットでは元のツール登録でチャットの処理記録を復元します。書き込みの実行権を取得した記録しかない場合、`restore()` はサービスに問い合わせずに `outcome_unknown` を返します。次の変更を提案する前に[元の操作を確認](../reference/errors.md#when-the-outcome-is-unknown)してください。SDK は書き込みを再試行しません。
+
+### 直接呼び出しのプレビューを移行する
+
+アクションは既定で承認を求めます。範囲を限定した `storage` を関数やエージェントに渡します。`preview=False` を設定できるのは、アプリが即時実行を許可した場合の信頼できるホストコードだけです。関数を即時実行すると結果は検証後に返され、スレッドに保存されません。
+
+未使用のハッシュを破棄します。[関数を呼び出して](approval.md#test-what-happens-when-the-price-changes)新しい提案を表示します。表示した `action_id` を同じ経路で送ります。条件が変わったら改めて判断を求めます。
 
 ## 0.3.0 以降の変更点
 
-`preview` を使うすべてのアクションに `@tool(id="booking.update", preview=quote)` のように固定の `id` を付けます。読み取りでは省略できます。指定する ID はエージェントまたは MCP サーバー内ですべて一意でなければなりません。既存のツール名は維持します。
+### デプロイをまたいでアクションを識別する
 
-デプロイ前に[保留中の承認と書き込みを確認](../guides/recovery.md#switch-traffic-safely)してください。保存した提案や引き受け済みの書き込みに元のツール ID がない場合、SDK は例外を送出し、ターンのロガーを設定していれば `thread_conflict` が記録されます。書き込みを再試行する前に、アクション ID を使って元のサービスで確認します。
+`preview` を使う全アクションに固定の `id` を設定します。例は `@tool(id="booking.update", preview=quote)` です。照会では省略できます。ID はエージェントまたは MCP サーバー内で一意にします。既存のツール名は維持してください。
 
-ツールの入力では既定値も検証するようになりました。たとえば `guests: int = "2"` を `guests: int = 2` に変更します。
+### デプロイ前に保留中の書き込みを確認する
 
-Pydantic の `Annotated` の制約、バリデーター、シリアライザーを確認します。直接呼び出しでは引数名を使います。エージェントと MCP は入力エイリアスを使い、シリアライズ済みの結果を受け取ります。
+デプロイ前に[承認待ちの提案と書き込みを確認](../migration.md#switch-environments-safely)します。保存された提案や実行権を取得済みの書き込みに元のツール ID がない場合、SDK は例外を送出し、ロガーが設定されていれば `thread_conflict` を記録します。書き込みの再試行前にアクション ID で元のサービスを確認します。
 
-## 0.2 から 0.3 へのアップグレード
+### 入力の検証を確認する
 
-0.2 から移行する前に、[保留中の書き込みを解決し、安全にストレージを切り替えてください](../guides/recovery.md#switch-traffic-safely)。
+SDK はツール入力の既定値も検証します。たとえば `guests: int = "2"` を `guests: int = 2` に変更します。
+Pydantic の `Annotated` の制約、バリデーター、シリアライザーを確認します。直接呼び出しは引数名を使います。エージェントと MCP は入力エイリアスを使い、シリアライズ済みの結果を受け取ります。
+
+## 0.2 から 0.3 への移行
+
+0.2 から移行する前に、[保留中の書き込みを解決し、ストレージを安全に切り替えます](../migration.md#switch-environments-safely)。
 
 ### アプリを更新する
 
-[agent-inside](README.md) をアップグレードし、必要に応じて [MCP オプション](mcp.md)も追加します。wheel には Rust ランタイムが含まれます。
+[agent-inside](README.md) を更新し、必要に応じて [MCP の追加依存パッケージ](../examples/python-mcp.md)を入れます。wheel には Rust ランタイムが含まれます。
 
-型付きの照会関数に `@tool()` を付けます。docstring と戻り値の型注釈は残します。デコレーターを適用した関数を `Agent(model, tools=[...])` に渡します。
+型付きの照会関数に `@tool()` を付け、docstring と戻り値の型注釈は残します。デコレーターを適用した関数を `Agent(model, tools=[...])` に渡します。
 
-MCP 用に `enabled` を明示的に設定します。業務サービスで権限を再確認してください。発行者を変更する前に、古いトークンエンドポイントを廃止し、不要な認可とトークンを失効させます。新しいリソースには改めて認可を求めてください。
+MCP では `enabled` を明示的に設定し、業務サービスで権限を再確認します。発行者を切り替える前に古いトークンエンドポイントを廃止し、不要な認可とトークンを失効させます。新しいリソースには改めて認可を求めてください。
+
+### モデルのルーティングを移行する
+
+バージョン 0.3 では自動ルーティングが削除されました。現行 SDK では [3 つのモデル](agent.md#route-questions-by-difficulty)を `model` に渡すと質問ごとに振り分けられます。
+SDK は `routine.generate` で質問を分類し、選択したモデルで呼び出しの提案や回答を生成します。独自のアダプターから古い `tier` 引数を削除します。
 
 ### Chat Completions エンドポイントを引き続き使う
 
-既存の URL、API キー、モデル ID を再利用します。会話を始める前に接続を変更します。
+URL、API キー、モデル ID を再利用します。会話を始める前に接続設定を更新します。
 
-`agent-inside[chat]` オプションを `agent-inside` と `openai` に置き換えます。`openai_compatible` の代わりに `create_openai` を `agent_inside.providers` からインポートします。`AsyncOpenAI` クライアントに `base_url` と `api_key` を設定し、`create_openai(client)(model_id)` を[モデル](models.md)として渡します。
+`agent-inside[chat]` を `agent-inside` と `openai` に置き換えます。`openai_compatible` は `create_openai`（`agent_inside.providers` からインポート）に置き換えます。`base_url` と `api_key` を `AsyncOpenAI` に設定し、`create_openai(client)(model_id)` を[モデル](agent.md#choose-a-model-for-the-task)として渡します。
 
 ### 承認が必要な書き込みを移行する
 
-`tools` に読み取りと変更をまとめて登録します。エージェントの各アクションにはプレビューが必要です。エージェントには契約の `version` を設定し、呼び出しごとに永続ストレージ `storage` を渡します。[人による承認](../guides/approval.md)を明示的に求めます。
+`tools` に照会と変更をまとめて登録します。エージェントの各アクションにはプレビューが必要です。エージェントに契約の `version` を設定し、呼び出しごとに永続ストレージ `storage` を渡します。明示的に[ユーザーの承認](approval.md)を得ます。
 
-`actions` と `contract_version` を `tools` と `version` に置き換えます。実行ごとの `operation` と `journal` は保存済みのスレッドに置き換えます。`context`、`revision`（旧 `expected_version`）、`action_id` をキーワード専用引数として受け取ります。`action_id` で書き込みの重複を防ぎ、処理記録を検索します。
+`actions` と `contract_version` を `tools` と `version` に置き換えます。実行ごとの `operation` と `journal` の代わりに保存済みスレッドを使います。`context`、`revision`（旧 `expected_version`）、`action_id` はキーワード専用引数で受け取ります。`action_id` を書き込みの重複防止と処理記録の照会に使います。
 
-変更を確認または復旧するには[スレッドを開き直します](approval.md#confirm-or-decline)。0.2 の判断を 0.3 のアクションに再適用してはいけません。
+[スレッドを開き直して](approval.md#approve-or-reject)変更を確認または復旧します。0.2 の判断を 0.3 のアクションに適用してはいけません。
 
 ### その他の変更
 
-| 以前の使い方 | 0.3 での使い方 |
+| 以前の動作 | 0.3 の動作 |
 | --- | --- |
-| モデルの選択と独立したレビューサービス | 既定では 1 モデルを使います。`reviewer` でレビュアーを変更できます。テキスト専用のレビューには `provider.decision_model(id)` を使います。[モデル](models.md#choose-a-separate-reviewer)を参照してください。 |
-| チャットと再開の HTTP ハンドラー | 質問、判断、復旧を [1 つの認証済みエンドポイント](../guides/http.md)で扱います。 |
-| 認証用または個人トークン用の専用ストレージ | ホストで検証済みの本人情報または既存の OAuth 発行者を再利用します。トークン管理は不要です。 |
-| 型付き応答と添付ファイル | ターンごとに[ファイルと出力スキーマ](inputs.md#send-an-image)を渡します。アップロード制限はアプリで設定します。 |
-| 長時間の会話 | [スレッド](agent.md#thread)は直近の会話を一定量だけ保持します。自動要約はありません。 |
-| 結果の自動分割 | 業務サービスから 1 ページずつ返し、ツールでカーソルを宣言します。 |
-| トレーシング | `on_progress` と報告されたトークン使用量を使います。エクスポーターは同梱されません。 |
+| チャットと再開で HTTP ハンドラーが別々 | [1 つの認証済みエンドポイント](../examples/http.md)で質問、判断、復旧を扱います。 |
+| 個別の認証や個人トークンの保存 | トークンを別途管理せず、ホストで検証した本人情報や既存の OAuth 発行者を再利用します。 |
+| 型付き回答と添付ファイル | ターンごとに[ファイルと出力スキーマ](agent.md#attach-images-and-pdfs)を渡し、アプリでアップロード制限を適用します。 |
+| 長い会話 | [スレッド](agent.md#run-the-agent)に直近のやり取りを一定量だけ保持します。自動要約はありません。 |
+| 結果の自動ページ分割 | 業務サービスから 1 ページずつ返し、ツールにカーソルを宣言します。 |
+| トレーシング | `agent.stream()` の進捗イベントと報告されたトークン数を使います。エクスポーターは同梱されません。 |
 
-以前の統合については [0.2.0 のソースコード](https://github.com/rdlabo-dev/agent-inside/tree/v0.2.0)を参照してください。
+以前の連携は [0.2.0 のソースコード](https://github.com/rdlabo-dev/agent-inside/tree/v0.2.0)を参照してください。

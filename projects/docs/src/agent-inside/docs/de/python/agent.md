@@ -1,157 +1,457 @@
 ---
-title: "Agent · Python"
-sourceRevision: 8b3241ffdd1375c2d44557e6702cf7989efd95f4ed4400b31d3792ceb6519778
+title: "Agenten (Python)"
+sourceRevision: 913dd0eb08bb2efd1801009a4bd063bed1a81e0f4a55eb330b6cace7e652e759
 ---
 
-Ein Agent ermöglicht einem Modell, Ihre Tools aufzurufen. Hier entnimmt das Modell die Gästezahl der Frage und `tables` liefert die verfügbaren Zeiten.
+Agent Inside verfügt über einen integrierten [Agent Harness](../concepts/agent-loop.md).
 
-## Agent()
+Agent Harness koordiniert Modell und Tools bei der Bearbeitung einer Anfrage. So läuft die Frage „Haben Sie heute Abend Platz für vier?“ ab.
 
-Setzen Sie `OPENAI_API_KEY` auf dem Server. Die Ausführung dieses Beispiels sendet kostenpflichtige Anfragen.
+1. Der Agent sendet Nutzernachricht und verfügbare Tooldefinitionen an das Modell.
+2. Das Modell wählt das Verfügbarkeitstool `tables` und schlägt die Argumente `guests=4` vor.
+3. Der Agent validiert die Argumente und prüft, ob der vorgeschlagene Aufruf zur Anfrage passt. Er führt `tables` aus und sendet das Ergebnis `['19:00', '20:00']` an das Modell zurück.
+4. Anhand des Ergebnisses antwortet das Modell „Wir haben Tische um 19 und 20 Uhr.“
 
-```sh
-python -m pip install agent-inside openai
-```
+Braucht das Modell ein weiteres Tool, wiederholt der Agent den Vorgang. Dieser Zyklus aus Nachfragen beim Modell und Ausführen ausgewählter Tools ist die Agentenschleife.
 
-```python
-import asyncio
+Agent Inside führt diese Schleife für Sie aus. Übergeben Sie ein Modell und [das Tool `tables`](README.md#define-a-tool) an `Agent`.
+
+```python id=agent-create-agent
 from openai import AsyncOpenAI
+from agent_inside import Agent
 from agent_inside.providers import create_openai
-from agent_inside import Agent, tool
 
-@tool(enabled=True)
-def tables(guests: int) -> list[str]:
-    """Find tables tonight"""
-    if guests < 1:
-        raise ValueError("Expected a positive guest count")
-    return ["19:00", "20:00"] if guests <= 4 else ["20:00"]
-
-async def main():
-    async with AsyncOpenAI() as client:
-        model = create_openai(client)("gpt-4.1")
-        agent = Agent(model, tools=[tables])
-        result = await agent.run("Which times are available for four tonight?")
-        if result.status == "completed":
-            print(result.output)
-
-asyncio.run(main())
+client = AsyncOpenAI()
+model = create_openai(client)("gpt-4.1")
+agent = Agent(model, tools=[tables])
 ```
 
-Die Antwort sollte 19:00 und 20:00 enthalten.
+Führen Sie Beispiele mit `await` im asynchronen Handler Ihrer App aus. Schließen Sie den Client anschließend mit `await client.close()`. Hier erfahren Sie, wie Sie `Agent` konfigurieren, den Agenten ausführen und ein Gespräch fortsetzen.
 
-| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
-| --- | --- | --- | --- | --- |
-| `model` | [Chatmodell](models.md) | Ja | — | Antwort erzeugen oder Aufrufe vorschlagen. |
-| `tools` | Sequenz dekorierter Funktionen | Nein | Leer | Nur benötigte Vorgänge registrieren. |
-| `reviewer` | [Prüfer](models.md#choose-a-separate-reviewer) | Nein | Chatmodell | Vorgeschlagene Aufrufe prüfen. |
-| `version` | string | Bei Aktionen | Keine | Gespeicherten Vertrag identifizieren. |
-| `logger` | [Logger](../guides/context.md#observing-calls) | Nein | Keine | Diagnosen protokollieren. |
+## Agent konfigurieren
 
-<a id="async-run"></a>
+| Argument | Zweck | In diesem Beispiel |
+| --- | --- | --- |
+| `model` | Toolaufrufe vorschlagen und Ergebnisse in Antworten umwandeln | Modell aus `create_openai()` verwenden |
+| `tools` | Aufrufbare Tools des Agenten registrieren | `tables` zur Verfügbarkeitsprüfung registrieren |
+| `reviewer` | Modell für den Abgleich der Vorschläge mit der Nutzeranfrage wählen | Hier weglassen, damit dasselbe Modell Vorschläge erstellt und prüft |
+| `version` | Beim Fortsetzen eines gespeicherten Vorgangs den Toolvertrag abgleichen | Bei Abfragen weglassen. Für [Buchungsänderungen](approval.md#request-approval-in-chat) setzen |
+| `logger` | Modell- und Toolaufrufe protokollieren | Bei Bedarf [Protokollierung aktivieren](#log-calls-and-token-usage) |
 
-## async agent.run()
+## Agent ausführen
 
-Übergeben Sie eine Frage und die Optionen als Schlüsselwortargumente. [Kontext und Verlauf](../guides/context.md) zeigt, was das Modell sieht.
+Rufen Sie `agent.run()` bei jeder Nutzernachricht auf. Übergeben Sie zur Fortsetzung die `thread_id` aus dem vorigen Ergebnis.
 
-| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
-| --- | --- | --- | --- | --- |
-| `question` | string | Runde mit Frage | — | Nutzernachricht. |
-| `context` | Von der App festgelegt | Bei Bedarf der Tools | Keine | Aktuelle Rechte und Dienste übergeben. |
-| `storage` | [Thread-Speicher](approval.md#thread-storage) | Aktionen oder gespeicherte Threads | Keine | Runden für den aktuellen Aufrufer speichern. |
-| `thread_id` | UUID als Zeichenkette | Folgefrage | Neuer Thread mit Speicher | Gespeichertes Gespräch fortsetzen. |
-| `prior` | Zeichenkettenpaare | Nein | Leer | Fragen und Antworten für die erste Runde vorgeben. |
-| `instructions` | string | Nein | Keine | Vertrauenswürdige App-Vorgaben für diese Runde. |
-| `ephemeral` | JSON-Objekt | Nein | Keine | Für das Modell sichtbare Fakten dieser Runde. |
-| `files` | [Anhänge](inputs.md#files) | Nein | Leer | Dateien der Reihe nach senden. |
-| `output` | Python-Typ | Nein | Text | Eine [typisierte Antwort](inputs.md#output) anfordern. |
-| `on_progress` | Callback | Nein | Keine | `generate`, `review` oder `read` empfangen. |
-| `token_budget` | Ganzzahl | Nein | Kein eigenes Budget | Tokens für Generierung und Prüfung begrenzen. |
-| `preview` | Boolescher Wert | Nein | `True` | Menschliche Freigabe verlangen. Nur der Host darf dies ändern. |
-| `approval_timeout_ms` | Ganzzahl | Nein | 900000 | Positive Gültigkeitsdauer pro Angebot in Millisekunden. |
+Angenommen, nach der Abfrage für vier Personen kommen zwei Freunde hinzu.
 
-### Entscheidungen
+> Nutzer — Haben Sie heute Abend Platz für vier?
+>
+> Agent — Wir haben Tische um 19 und 20 Uhr.
+>
+> Nutzer — Und für sechs?
+>
+> Agent — Für sechs haben wir um 20 Uhr Platz.
 
-Lassen Sie die Frage weg. Übergeben Sie nur diese Felder, denselben eingeschränkten `storage` und aktuellen `context`. Siehe [Freigabe und Wiederherstellung](#approval-and-recovery).
+So bilden Sie diesen Austausch im Code ab.
 
-| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
-| --- | --- | --- | --- | --- |
-| `action_id` | string | Ja | — | ID des angezeigten Angebots verwenden. |
-| `action` | string | Ja | — | Nach der Auswahl `approve` oder `reject` senden. |
+```python id=agent-conversation
+messages = ["Can you seat four tonight?", "What about six?"]
+thread_id: str | None = None
 
-### Ergebnis
+for message in messages:
+    reply = await agent.run(message, storage=storage, thread_id=thread_id)
+    thread_id = reply.thread_id
+    if reply.status == "completed":
+        print(reply.output)
+```
 
-Bestimmen Sie anhand von `result.status` den nächsten Schritt der App.
+Ein Thread entspricht einem Gespräch. Beim ersten Aufruf ist `thread_id` gleich `None`, daher erstellt das SDK einen Thread. Der zweite Aufruf verwendet die ID der ersten Antwort. So erkennt das Modell, dass „Und für sechs?“ die heutige Verfügbarkeit betrifft.
 
-| Status | Vorgehen |
+Die `for`-Schleife simuliert Nutzernachrichten. Führen Sie in einer Chat-App den Schleifenrumpf bei jeder eingehenden Nachricht aus.
+
+Eine Runde beginnt mit einer Nutzernachricht und endet mit der Agentenantwort. Dieses Gespräch hat einen Thread und zwei Runden. Jede Runde durchläuft die oben beschriebene Agentenschleife.
+
+| Argument für `agent.run()` | Wert |
 | --- | --- |
-| `completed` | Lesen Sie die Textantwort oder typisierte Antwort aus `result.output`. |
-| `pending` | Zeigen Sie das Angebot und bitten Sie auch bei geänderten Bedingungen um eine Entscheidung. |
-| `executed` | Zeigen Sie die öffentliche Bestätigung aus `output` und laden Sie den Datensatz neu. |
-| `rejected` | Die Person hat abgelehnt. Lassen Sie den Datensatz unverändert. |
-| `not_executed` | Der Dienst bestätigt, dass nichts geschrieben wurde. Aktualisieren Sie die Daten vor einem Änderungsvorschlag. |
-| `outcome_unknown` | [Prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt), bevor Sie es erneut versuchen. |
+| `storage` | Derselbe Gesprächsspeicher für beide Aufrufe |
+| `thread_id` | `None` beim ersten Aufruf, danach Thread-ID aus der ersten Antwort |
 
-| Eigenschaft | Typ | Wann verfügbar |
-| --- | --- | --- |
-| `status` | string | Immer. Siehe die sechs Statuswerte oben. |
-| `thread_id` | string | Wenn eine Thread-ID zum Speichern zurückgegeben wird. |
-| `output` | Text oder typisierte Antwort | `completed` liefert die Antwort. `executed`, `rejected` und `not_executed` liefern den Belegtext. |
-| `action_id` | string | Offenes Angebot oder Beleg. |
-| `tool_id` | string | Nur bei offenem Angebot. Kennzeichnet die Aktionsdefinition. |
-| `summary` | string | Nur bei offenem Angebot. |
-| `changes` | Objekt | Nur bei offenem Angebot. |
-| `warnings` | Liste von Zeichenketten | Optional bei offenem Angebot. |
-| `expires_at` | Ganzzahl | Nur bei offenem Angebot. Unix-Zeit in Millisekunden. |
+### Agentenschleife verfolgen
 
-Fangen Sie `AgentError` aus `agent_inside` ab und prüfen Sie `reason` und `limit_reason`. Anwendungsausnahmen werden separat weitergereicht. [Wählen Sie einen Wiederherstellungsschritt](../guides/recovery.md#stopped-turns), bevor Sie einen Schreibvorgang wiederholen.
+Verfolgen Sie mit `agent.stream()` den Weg einer Frage durch die Agentenschleife. Der Stream meldet Fortschritte und kann beim Schreiben einen Entwurf anzeigen.
 
-<a id="thread"></a>
-
-## Folgefragen
-
-Übergeben Sie `storage` zum Speichern des Gesprächs einschließlich reiner Leserunden. Lassen Sie `thread_id` zu Beginn weg. Übergeben Sie bei Folgefragen die in `thread_id` zurückgegebene UUID. Beschränken Sie den Speicher bei jedem Aufruf auf den authentifizierten Nutzer und die Ressource. Ein gemeinsamer Agent ist nur sicher, wenn Tools und Kontext diese Grenzen ebenfalls einhalten.
-
-```python
-first = await agent.run("Which times are available for four tonight?", storage=storage)
-if first.thread_id:
-    next_turn = await agent.run("What about six?", thread_id=first.thread_id, storage=storage)
-    print(next_turn.output)
+```diff id=agent-progress
+-     reply = await agent.run(message, storage=storage, thread_id=thread_id)
++     streamed = agent.stream(message, storage=storage, thread_id=thread_id)
++     draft = ""
++     async for event in streamed.stream:
++         if event["type"] == "progress":
++             print(message, event["stage"], event.get("description", ""))
++             continue
++         draft = "" if event["type"] == "reset" else draft + event["text"]
++         print(draft)
++     reply = await streamed.result
 ```
 
-Lassen Sie `storage` bei einer einzelnen Leserunde weg. Verwaltet die App bereits den Verlauf, übergeben Sie Frage-Antwort-Paare als `prior`. Diese gelten nur für die erste Runde. Mit Speicher sichert das SDK die neue Frage und Antwort, ohne die übergebenen Paare in den Thread zu kopieren. Eine Folgefrage mit `thread_id` liest den eigenen Verlauf und akzeptiert kein `prior`.
+Hängen Sie jeden `text`-Abschnitt an den Entwurf an. Beginnt das Modell nach einer Einleitung einen Toolaufruf, löscht `reset` den Entwurf. Ersetzen Sie ihn am Rundenende durch das Endergebnis. Verwerfen Sie ihn bei einem Fehler.
 
-## Freigabe und Wiederherstellung
+Bei „Und für sechs?“ erzeugt ein Aufruf von `tables` diese Abfolge.
 
-Verwenden Sie den [mit Ihrer Buchungsaktion konfigurierten Agenten](approval.md#request-approval-from-chat). Die App liefert den `context` des authentifizierten Gastes und den eingeschränkten `storage`.
+| Phase | Aufgabe des Agenten |
+| --- | --- |
+| `generate` | Frage und verfügbare Tools an das Modell senden und nächsten Schritt erfragen |
+| `tool` | Ausgewählten Toolaufruf streamen oder erstellen |
+| `review` | Vorgeschlagenen Vorgang mit Nutzerwunsch abgleichen |
+| `read` | `tables` zur Verfügbarkeitsprüfung aufrufen |
+| `generate` | Ergebnis an das Modell senden und Antwort anfordern |
 
-```python
-initial = await agent.run("Change my booking to four.", context=context, storage=storage)
+In der ersten Phase `generate` schlägt das Modell vor, `tables` mit `guests=6` aufzurufen. In der zweiten wandelt es `['20:00']` in eine Antwort um.
+
+Rufen Sie `await streamed.close()` auf, wenn Sie vor Streamende keine Ereignisse mehr lesen. Das bricht die Runde ab und wartet auf die Bereinigung. Anders als in TypeScript schließt ein Abbruch von `async for` einen aufbewahrten Python-Streamiterator nicht. Verwenden Sie daher bei vorzeitigem Ausstieg `close()`.
+
+### Gespräch abrufen
+
+Rufen Sie beim erneuten Öffnen des Chats mit `agent.restore()` den [Chatverlauf](../reference/python-storage.md#what-restore-returns) ab.
+
+```python id=agent-restore
+if thread_id:
+    saved = await agent.restore(thread_id, storage=storage)
+    for message in saved.history:
+        speaker = "User" if message["role"] == "user" else "Agent"
+        print(speaker, message["content"])
 ```
 
-Steht `initial.status` auf `pending`, benötigt die App eine Entscheidung. Zeigen Sie Ziel, Änderungen, Warnungen und Ablaufzeit an und speichern Sie Thread- und Aktions-ID zur Wiederherstellung. Warten Sie, bis der Gast **Genehmigen** oder **Ablehnen** wählt. Beim Schließen des Dialogs bleibt das Angebot offen.
+Das Feld `history` enthält Fragen und Antworten in zeitlicher Reihenfolge. Verwenden Sie `role` für die Auswahl der Sprechblase und `content` für deren Text.
 
-[Senden Sie nach der Auswahl die Entscheidung](approval.md#confirm-or-decline) mit erneuertem Zugriff auf dieselbe Buchung. Verwenden Sie `agent.run(action_id=action_id, action=action, context=context, storage=storage)`. Bei geänderten Bedingungen zeigen Sie das neue Angebot und warten auf eine neue Entscheidung. Nur `executed` bestätigt den Schreibvorgang.
+Die Methode `agent.restore()` ruft weder Modell noch Tools auf. Die Zeiten zeigen die Verfügbarkeit zum Zeitpunkt der Frage.
 
-Verwenden Sie `agent.run(question, thread_id=thread_id, context=context, storage=storage)` für Folgefragen und `await agent.restore(thread_id, context=context, storage=storage)` zur Wiederherstellung.
+Übergeben Sie zur Fortsetzung denselben Speicher und dieselbe Thread-ID an `agent.run()`. Der Verlauf wird automatisch geladen.
 
-Die Wiederherstellung benötigt nur Thread-ID, `context` und `storage`. Sie liefert das aktuelle Angebot, den Beleg, ein unbekanntes Ergebnis oder bei fehlendem Vorgang `None`.
+### Das Modell zwischen Tools wählen lassen
 
-Bei ungewissem Ergebnis [prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt).
+Derselbe Chat soll „Für wie viele Gäste gilt die Buchung B42?“ beantworten. Definieren Sie `get_booking`, um die eigene Buchung des angemeldeten Nutzers abzurufen. Im Beispiel hat U1 unter B42 einen Tisch für zwei gebucht.
 
-<a id="async-handle"></a>
+Das Modell entnimmt der Frage die Buchungs-ID. Die App übergibt dem Tool ID und Rechte des authentifizierten Nutzers über `context`.
 
-## async agent.handle()
+```python id=agent-get-booking
+from dataclasses import dataclass
+from typing import Literal
 
-Verwenden Sie einen [HTTP-Endpunkt](../guides/http.md) für Chat, Freigabe und Wiederherstellung. Entscheidungen und Wiederherstellung erfolgen ohne Modellaufrufe.
+@dataclass
+class Context:
+    user_id: str
+    permission: Literal["none", "readonly", "readwrite"]
 
-`await agent.handle(scope, receive, send, context=context, storage=storage)` sendet die Antwort und gibt `None` zurück.
+context: Context = Context("U1", "readonly")
 
-| Erforderliches ASGI-Argument | Typ | Zweck |
+from typing import TypedDict
+
+class Booking(TypedDict):
+    guests: int
+    total: int
+
+@tool(enabled=lambda context: context.permission in ("readonly", "readwrite"))
+def get_booking(booking_id: str, *, context: Context) -> Booking:
+    """Look up the guest count and total in dollars by booking ID"""
+    if context.user_id != "U1" or booking_id != "B42":
+        raise ValueError("Booking not found")
+    return {"guests": 2, "total": 100}
+```
+
+Registrieren Sie `tables` und `get_booking` und fragen Sie nach der Gästezahl der Buchung.
+
+```python id=agent-booking-agent
+booking_agent = Agent(model, tools=[tables, get_booking])
+booking_reply = await booking_agent.run("How many guests are on booking B42?", context=context, storage=storage)
+if booking_reply.status == "completed":
+    print(booking_reply.output)
+```
+
+Der Agent antwortet „Buchung B42 gilt für zwei Gäste.“ Stellen Sie demselben Agenten die früheren Verfügbarkeitsfragen. Das Modell schlägt je nach Frage einen anderen Aufruf vor.
+
+| Nutzerfrage | Vorgeschlagenes Tool | Argumente |
 | --- | --- | --- |
-| `scope` | Dictionary | Metadaten der HTTP-Anfrage. |
-| `receive` | Asynchrones Aufrufobjekt | Anfrageereignisse lesen. |
-| `send` | Asynchrones Aufrufobjekt | Antwortereignisse senden. |
+| Haben Sie heute Abend Platz für vier? | `tables` | `guests=4` |
+| Und für sechs? | `tables` | `guests=6` |
+| Für wie viele Gäste gilt die Buchung B42? | `get_booking` | `booking_id="B42"` |
 
-Die Hostoptionen sind `context`, `storage`, `instructions`, `ephemeral`, `token_budget`, `preview` und `approval_timeout_ms` mit [denselben Standardwerten wie bei einer Frage](#async-run).
+Ihre App muss die Fragen nicht selbst auswerten und einer Funktion zuordnen.
 
-[Python-Referenz](../reference/python.md#agent) · [Kontext und Verlauf](../guides/context.md) · [Dateien und typisierte Antworten](inputs.md)
+## Agent erweitern
+
+Der Nutzer wählt auf der Buchungsseite vier Gäste. Soll das Tool immer vier verwenden oder soll das Modell die Frage anhand dieser Auswahl deuten?
+
+| Argument | Zweck | Beispiel auf der Buchungsseite |
+| --- | --- | --- |
+| [`context`](tools.md#2-pass-app-data-through-context) | Dem Tool von der App festgelegte Werte übergeben | Verfügbarkeit für genau vier Gäste prüfen |
+| `instructions` | Dem Modell Entscheidungsregeln vorgeben | Gewählte Gästezahl als Ausgangspunkt für Änderungen nutzen |
+| `ephemeral` | Dem Modell Informationen für diese Frage geben | Mit der Auswahl von vier Personen „Was ist, wenn zwei weitere dazukommen?“ deuten |
+
+### Dem Modell Anweisungen geben
+
+Geben Sie dem Modell mit `instructions` Regeln vor. Legen Sie etwa fest, wie es bei unklarer Gästezahl vorgeht.
+
+```python id=agent-instructions
+instructions = (
+    "Use the party size selected on the booking screen as the starting point for changes. "
+    "If the party size is unclear, ask the user."
+)
+answer = await agent.run("What time can you seat us tonight?", storage=storage, instructions=instructions)
+if answer.status == "completed":
+    print(answer.output)
+```
+
+> Wie viele Personen sind Sie?
+
+Die Frage enthält keine Gästezahl und das Modell hat die Bildschirmauswahl nicht gesehen. Daher fragt es nach.
+
+### Dem Modell Informationen aus der App geben
+
+Ein Nutzer wählt vier Gäste und fragt „Wann haben Sie heute Abend Platz für uns, wenn zwei weitere dazukommen?“ Übergeben Sie die aktuelle Auswahl in `ephemeral`, damit das Modell die Gästezahl berechnet.
+
+```python id=agent-ephemeral
+selected = await agent.run(
+    "What time can you seat us tonight if two more join us?",
+    storage=storage, instructions=instructions, ephemeral={"guests": 4},
+)
+if selected.status == "completed":
+    print(selected.output)
+```
+
+> Für sechs haben wir um 20 Uhr Platz.
+
+Das Modell addiert zwei zu den ausgewählten vier und schlägt vor, `tables` mit `guests=6` aufzurufen. Auf der Buchungsseite steht weiterhin vier.
+
+Muss die Abfrage immer die am Bildschirm bestätigte Zahl verwenden, übergeben Sie diese in `context` und lesen Sie sie im Tool.
+
+Das SDK sendet `context` nicht direkt an das Modell. Nutzen Sie `context` für App-Vorgaben und `ephemeral` für Informationen, die das Modell in dieser Runde deuten soll. Senden Sie die Auswahl bei Bedarf mit der nächsten Frage erneut.
+
+### Bilder und PDFs anhängen
+
+Ermitteln Sie den Namen eines Gerichts durch Vergleich eines Fotos mit der Speisekarte. Übergeben Sie Foto und PDF der Karte zusammen in `files` beim Aufruf von `agent.run()`.
+
+Prüfen Sie Dateitypen und Größen in der App. Vergewissern Sie sich, dass Modell und Prüfer [die Formate unterstützen](../reference/python-inputs.md#check-file-support-before-sending).
+
+`photo_bytes` und `menu_pdf` enthalten die rohen Dateidaten als Python-`bytes`.
+
+```python id=agent-attachments
+from agent_inside import Attachment
+
+files: list[Attachment] = [
+    {"media_type": "image/jpeg", "data": photo_bytes},
+    {"media_type": "application/pdf", "data": menu_pdf, "filename": "menu.pdf"},
+]
+match = await agent.run("Which menu item matches the photo?", storage=storage, files=files)
+if match.status == "completed":
+    print(match.output)
+```
+
+> Das Gericht auf dem Foto entspricht der Pizza Margherita auf der Karte.
+
+Der Thread speichert keine Anhänge. Hängen Sie das Foto bei einer weiteren Frage dazu erneut an.
+
+### Typisierte Antwort erhalten
+
+Geben Sie zum Befüllen eines Auswahlfelds mit dem Gerichtsnamen ein Schema in `output` an. Dann lässt sich der Name direkt aus dem Ergebnis lesen. Ändern Sie den letzten Aufruf so, dass `dish_name` bei fehlender Übereinstimmung `None` sein darf.
+
+```python id=agent-structured-output
+from pydantic import BaseModel, ConfigDict
+
+class MenuMatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dish_name: str | None
+
+dish = await agent.run(
+    "Which menu item matches the photo? Return null for the name if none match.",
+    files=files, output=MenuMatch, storage=storage,
+)
+if dish.status == "completed" and isinstance(dish.output, MenuMatch):
+    print(dish.output.dish_name or "No match")
+```
+
+Bei einem Treffer sehen Sie etwa `Margherita`. Sie können `output` auch für reine Textfragen ohne Anhänge nutzen.
+
+## Modell für die Aufgabe auswählen
+
+Die folgenden Einstellungen sind optional. Beginnen Sie mit dem Verfügbarkeitsagenten vom Anfang des Leitfadens. Wechseln Sie mit `model` den Anbieter und lassen Sie mit `reviewer` ein anderes Modell die Vorschläge prüfen.
+
+### Anbieter wechseln
+
+Lassen Sie `tables` registriert und wechseln Sie das Modell. Installieren Sie für Google `google-genai` und setzen Sie die Umgebungsvariable `GEMINI_API_KEY`.
+
+```python id=agent-provider
+from google import genai
+from agent_inside.providers import create_google
+
+google_client = genai.Client().aio
+gemini = create_google(google_client)("gemini-2.5-flash")
+alternate = Agent(gemini, tools=[tables])
+answer = await alternate.run("Can you seat four tonight?", storage=storage)
+```
+
+### Fragen nach Schwierigkeit weiterleiten
+
+Eine Verfügbarkeitsprüfung erfordert weniger Planung als ein Abendessen unter Zeit- und Budgetvorgaben. Konfigurieren Sie in `model` drei Stufen, damit der Agent pro Frage ein Modell auswählt. Das nennt man Routing. Registrieren Sie [beide Tools aus dem vorigen Beispiel](#let-the-model-choose-between-tools).
+
+```python id=agent-routing
+openai = create_openai(client)
+routed = Agent({
+    "routine": openai("gpt-4.1-nano"),
+    "reasoning": openai("gpt-4.1-mini"),
+    "advanced": openai("gpt-4.1"),
+}, tools=[tables, get_booking])
+
+await routed.run(
+    "When can you seat us tonight if two more join booking B42?",
+    context=context, storage=storage,
+)
+```
+
+Das Modell `routine`, hier `gpt-4.1-nano`, stuft jede Frage nach Schwierigkeit ein. Es sieht dabei nur die aktuelle Frage. Verlauf, Anhänge und Tooldefinitionen bleiben außen vor.
+
+| Stufe | Typische Aufgabe | Beispielfrage |
+| --- | --- | --- |
+| `routine` | Eine Information abfragen | Haben Sie heute Abend Platz für vier? |
+| `reasoning` | Ergebnisse vergleichen oder eines für eine zweite Abfrage nutzen | Wann haben Sie heute Abend Platz, wenn zu Buchung B42 zwei weitere Personen kommen? |
+| `advanced` | Unter mehreren Vorgaben planen | Planen Sie drei Abendessen unter Berücksichtigung unseres Budgets und der Vorlieben aller Gäste. |
+
+Angenommen, der Klassifikator ordnet die zweite Frage `reasoning` zu.
+
+1. `gpt-4.1-mini` schlägt `get_booking` vor und der Agent fragt die Gästezahl für B42 ab.
+2. Nachdem feststeht, dass B42 für zwei gilt, schlägt dasselbe Modell vor, `tables` mit `guests=4` aufzurufen.
+3. Das Modell antwortet anhand des Ergebnisses „Für vier haben wir um 19 oder 20 Uhr Platz.“
+
+Muss ein Vorschlag überarbeitet werden, kann der Agent in derselben Runde eine höhere Stufe wählen. Die Regeln stehen unter [Modellauswahl](../reference/python-models.md#how-the-sdk-selects-a-model).
+
+Der Agent klassifiziert jede neue Frage, auch im selben Thread. Der zusätzliche Modellaufruf zählt zum [Tokenbudget](#set-a-token-budget).
+
+### Prüfer wählen
+
+Der Prüfer bleibt bei einem Wechsel des Antwortmodells durch Routing gleich. Hier prüft das Modell `routine`, also `gpt-4.1-nano`, die Vorschläge. Setzen Sie `reviewer` auf `Agent`, um diese Wahl zu überschreiben.
+
+Fragt der Nutzer nach vier Gästen und schlägt das Modell sechs vor, kann der Prüfer den Aufruf vorab ablehnen. Prüfen Sie OpenAI-Vorschläge mit dem obigen Google-Modell `gemini`. Schließen Sie nach der letzten Prüfung den Client mit `await google_client.aclose()`.
+
+```python id=agent-reviewer
+reviewed = Agent(model, reviewer=gemini, tools=[tables])
+```
+
+[Anbieter, Routing und Prüfung](../reference/python-models.md)
+
+## Agentenausführung steuern
+
+Schon eine Verfügbarkeitsabfrage kann getrennte Modellaufrufe für Toolauswahl, Vorschlagsprüfung und Antwort erfordern. Messen Sie zuerst den Tokenverbrauch einer Frage.
+
+### Aufrufe und Tokenverbrauch protokollieren
+
+Übergeben Sie einen Logger an `Agent` über `logger`. Stellen Sie die Stufe auf `DEBUG`, um pro Generierung ein Ereignis `generate` sowie die Zusammenfassung der gesamten Runde zu erfassen.
+
+```python id=agent-logger
+import logging
+
+logging.basicConfig()
+logger = logging.getLogger("agent")
+logger.setLevel(logging.DEBUG)
+traced = Agent(model, tools=[tables], logger=logger)
+await traced.run("Can you seat four tonight?", storage=storage)
+```
+
+Die erste Generierung verbraucht etwa 320 Tokens und die gesamte Runde mit Prüfung und zweiter Generierung 790. Lesen Sie diese Werte aus dem Attribut `agent_inside` jedes Protokolleintrags.
+
+```json
+[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":790}]
+```
+
+Das Feld `tokens` zählt die Tokens eines Modellaufrufs. Das Feld `totalTokens` umfasst die ganze Runde.
+
+### Tokenbudget festlegen
+
+Setzen Sie für ein Budget von 4.000 Tokens pro Frage `token_budget` beim Aufruf von `agent.run()`.
+
+```python id=agent-token-budget
+limited = await agent.run("Can you seat four tonight?", storage=storage, token_budget=4000)
+```
+
+Das SDK prüft vor jedem Modellaufruf den Verbrauch. Nach 3.900 Tokens erhöht ein Aufruf mit 200 die Summe auf 4.100. Braucht der Agent noch einen Aufruf, stoppt das SDK die Runde und löst `AgentError` mit `reason` gleich `limit` und `limit_reason` gleich `token_budget` aus.
+
+### Zeitlimit setzen
+
+Stoppen Sie die Abfrage und benachrichtigen Sie den Nutzer, wenn der Agent nach 15 Sekunden noch nicht geantwortet hat.
+
+```python id=agent-timeout
+import asyncio
+
+try:
+    async with asyncio.timeout(15):
+        reply = await agent.run("Can you seat four tonight?", storage=storage)
+        if reply.status == "completed":
+            print(reply.output)
+except TimeoutError:
+    print("The request timed out.")
+```
+
+`asyncio.timeout()` erwartet Sekunden. Fangen Sie `TimeoutError` außerhalb des Blocks `async with` ab.
+
+### Anfrage abbrechen
+
+Erlauben Sie Nutzern, eine Verfügbarkeitsabfrage während der Wartezeit abzubrechen.
+
+```python id=agent-cancel
+import asyncio
+
+pending = asyncio.create_task(agent.run("Can you seat four tonight?", storage=storage))
+
+# When the user cancels
+pending.cancel()
+try:
+    reply = await pending
+    if reply.status == "completed":
+        print(reply.output)
+except asyncio.CancelledError:
+    print("Availability check canceled.")
+    raise
+```
+
+Fordern Sie mit `pending.cancel()` den Abbruch an. Lösen Sie nach der Bereinigung die Ausnahme `asyncio.CancelledError` aus `await pending` erneut aus.
+
+Ein begonnener Schreibvorgang wie eine Buchungsänderung kann noch abgeschlossen werden. [Prüfen Sie den ursprünglichen Vorgang](approval.md#recover-when-no-response-arrives-after-approval) vor einem neuen Versuch.
+
+[Abbruchschaltfläche im Browser hinzufügen](../examples/http.md#add-a-cancel-button)
+
+### Abgebrochene Runde behandeln
+
+Scheitert die erste Abfrage, fehlt dem Modell möglicherweise der Kontext für „Und für sechs?“. Passen Sie die Schleife `for` unter [Agent ausführen](#run-the-agent) an, um vor der nächsten Frage den Abbruchgrund zu prüfen.
+
+```python id=agent-errors
+from agent_inside import AgentError
+
+for message in messages:
+    try:
+        reply = await agent.run(message, storage=storage, thread_id=thread_id)
+        thread_id = reply.thread_id
+        if reply.status == "completed":
+            print(reply.output)
+    except AgentError as error:
+        if error.reason == "thread_conflict" and thread_id:
+            saved = await agent.restore(thread_id, storage=storage)
+            print(saved.history)
+        elif error.reason == "limit":
+            print(error.limit_reason)
+        else:
+            raise
+        break
+```
+
+| `reason` von `AgentError` | Aufgabe Ihrer App |
+| --- | --- |
+| `thread_conflict` | Zeigen Sie den aktuellen Verlauf. Scheitert der Abruf, prüfen Sie Nutzerzugriff und Thread-ID. |
+| `limit` | Steht `limit_reason` auf `request_size`, kürzen Sie die Eingabe. Prüfen Sie bei `token_budget` vor einer Budgetänderung den Verbrauch. |
+
+Vermeiden Sie in beiden Fällen das automatische erneute Senden derselben Frage.
+
+## Zusammenfassung
+
+Der Agent kann „Und für sechs?“ jetzt anhand des Verlaufs beantworten. Bei vier ausgewählten Gästen löst „Was ist, wenn zwei weitere dazukommen?“ dieselbe Abfrage für sechs aus. In beiden Fällen bleibt `tables` unverändert.
+
+Mit denselben Tools können Sie Fragen nach Schwierigkeit weiterleiten und Laufzeit und Tokenverbrauch steuern.
+
+Zum Fortsetzen von Gesprächen nach Serverneustarts siehe [Speicher](storage.md).

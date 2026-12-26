@@ -1,0 +1,104 @@
+---
+title: "Referencia de la API de herramientas (TypeScript)"
+sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
+---
+
+## Propiedades de `tool()`
+
+| Propiedad | Tipo | Obligatoria | Valor predeterminado | Finalidad |
+| --- | --- | --- | --- | --- |
+| `id` | string | Al definir `preview` | Ninguno | Identificador estable, único en el registro. |
+| `description` | string | Sí | — | Explica cuándo llamar a la herramienta. |
+| `enabled` | Booleano o función | MCP | [Depende del solicitante](#access-control-and-visibility) | Controla el acceso. La función recibe `context`. |
+| `inputSchema` | Esquema de objeto | Sí | — | Valida los argumentos. |
+| `outputSchema` | Esquema | Sí | — | Valida el resultado público. |
+| `preview` | Función | Para la aprobación | Sin aprobación | Calcula una [propuesta](../typescript/approval.md#ask-for-approval-before-running-a-tool) sin escribir. |
+| `execute` | Función | Sí | — | Ejecuta la operación con argumentos validados. |
+
+La función devuelta expone `id`, `description`, `enabled`, `inputSchema` y `outputSchema`. Consulta las [firmas de TypeScript](@agent-inside.core.md#tool).
+
+## Control de acceso y visibilidad
+
+| `enabled` | Lectura directa | Chat | MCP |
+| --- | --- | --- | --- |
+| Omitido | Permitida | Disponible | Falla el registro |
+| `true` | Permitida | Disponible | Disponible |
+| `false` | Denegada | Oculta | Oculta |
+| Función | Permitida si devuelve true | Visible si devuelve true | Visible si devuelve true |
+
+Una llamada directa denegada lanza `Error: Access denied` antes de que se ejecute `execute`. [Comprueba los permisos en la herramienta](../typescript/tools.md#3-control-access-with-enabled) incluso si la aplicación oculta el botón correspondiente.
+
+Al [registrar varias herramientas](../typescript/tools.md#use-multiple-tools), el agente y el servidor MCP infieren un tipo que combina los requisitos de todas ellas. Si una consulta de reserva necesita `userId` y `permission` y una búsqueda de locales requiere `venueId`, pasa las tres propiedades juntas. Puedes anotar `context` con [`ToolServices<typeof tools>`](@agent-inside.core.md#toolservices).
+
+Los adaptadores de chat integrados incluyen el esquema de salida en la descripción de la herramienta. Por ejemplo, en una consulta de reserva, usa `execute` para buscar solo en las reservas del solicitante y devuelve únicamente campos públicos como el número de comensales y el precio.
+
+## Nombre de registro, `id` y `actionId`
+
+| Identificador | Ejemplo | Finalidad |
+| --- | --- | --- |
+| Nombre de registro | `updateBooking` en `tools: { updateBooking }` | Nombre que invoca un modelo o cliente MCP. |
+| `id` | `'booking.update'` | Identifica la herramienta entre solicitudes. Obligatorio al definir `preview`. |
+| `actionId` | `result.actionId` | Identifica una propuesta pendiente. Usa el ID que revisó el usuario. |
+
+Conserva el nombre de registro y el ID de herramienta al reanudar una conversación guardada. Los agentes y servidores MCP rechazan los ID duplicados, incluidos los de consultas.
+
+## Argumentos de `preview` y `execute`
+
+Ambos manejadores reciben la entrada validada como primer argumento y un objeto con las siguientes propiedades como segundo. Ambos pueden devolver una promesa.
+
+| Propiedad | Tipo | Disponibilidad |
+| --- | --- | --- |
+| `context` | Definido por la aplicación | Valor que proporciona la aplicación para esta llamada. |
+| `signal` | AbortSignal | Cuando esté disponible para consultas, vistas previas y escrituras inmediatas. |
+| `revision` | string | Solo para escrituras aprobadas. Identifica las condiciones revisadas. |
+| `actionId` | string | Solo para escrituras aprobadas. Identifica la operación aprobada. |
+
+Cuando se inicia una escritura aprobada, el SDK continúa hasta registrar el resultado aunque el solicitante se desconecte.
+
+## Propiedades para llamadas directas
+
+| Propiedad | Tipo | Obligatoria | Valor predeterminado | Finalidad |
+| --- | --- | --- | --- | --- |
+| `context` | Definido por la aplicación | Si hace falta | Ninguno | Permisos y servicios actuales. |
+| `storage` | [ThreadStorage](../typescript/storage.md) | Propuesta, decisión y restauración | Ninguno | Conserva propuestas y comprobantes para el solicitante autorizado. |
+| `version` | string | No | `id` de la herramienta | Usa la misma versión del contrato para la propuesta, la decisión y la restauración. |
+| `preview` | Boolean | No | `true` | Solicita aprobación para un cambio nuevo. |
+| `approvalTimeoutMs` | Entero | No | 900000 | Duración positiva en milisegundos por propuesta. |
+| `actionId` | string | Decisión | — | Identifica la propuesta mostrada. |
+| `action` | string | Decisión | — | Pasa `approve` o `reject`. |
+| `logger` | [Registrador](logging.md) | No | Ninguno | Observa la llamada actual. |
+| `signal` | AbortSignal | No | Ninguno | Solicita la cancelación antes de confirmar. Omítela al restaurar. |
+
+## Argumentos y valores de retorno de llamadas directas
+
+Cada llamada devuelve una promesa. En los ejemplos siguientes, la aplicación proporciona el `context` actual y, para acciones guardadas, el mismo `storage` con su ámbito.
+
+### Consultar una reserva
+
+`getBooking({ bookingId: 'B42' }, { context, storage })` devuelve la salida validada. Puedes pasar `logger`, `signal` y `storage`. Una lectura directa nunca accede al almacén.
+
+### Solicitar aprobación
+
+`updateBooking({ guests: 4 }, { context, storage })` devuelve un [Result](typescript-agent.md#result). Si su estado es `pending`, muestra la propuesta. Envía argumentos JSON. El SDK guarda la entrada original y la vuelve a validar al aprobar.
+
+### Aprobar o rechazar
+
+`updateBooking({ actionId, action: 'approve', context, storage })` devuelve un [Result](typescript-agent.md#result). Pasa un solo objeto y omite los argumentos originales. Usa `'reject'` si el comensal rechaza la propuesta. Un nuevo resultado `pending` requiere otra decisión. Solo `executed` confirma una escritura.
+
+### Restaurar
+
+`updateBooking.restore(threadId, { context, storage })` recibe el ID del hilo (una cadena) como primer argumento. Devuelve el resultado guardado o `null` si el hilo no tiene una operación actual.
+
+### Ejecutar de inmediato
+
+La función `preview` de la definición de herramienta calcula una propuesta. Pasar `preview: false` al llamar omite este paso. Solo el código de confianza del anfitrión puede establecerlo cuando la aplicación autoriza la ejecución inmediata. El SDK no emite un ID de propuesta, así que usa el ID de solicitud de la aplicación para evitar escrituras duplicadas.
+
+Por ejemplo, `updateBooking({ guests: 4 }, { context, storage, preview: false })` requiere un manejador que acepte escrituras sin revisión ni ID de acción. El [ejemplo de aprobación](../typescript/approval.md#ask-for-approval-before-running-a-tool) rechaza estas llamadas deliberadamente. Omite `version` y `approvalTimeoutMs`. La llamada devuelve la salida validada. Si el manejador lanza `VersionConflictError`, captúrala en la aplicación. Usa la [aprobación con almacenamiento](../typescript/approval.md) cuando necesites una recuperación persistente.
+
+## Esquemas
+
+Las lecturas directas admiten [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema), incluidos los validadores asíncronos. Para el chat, las salidas estructuradas y MCP, elige un esquema que también implemente Standard JSON Schema V1. `agent.handle` usa los mismos esquemas de herramientas que `agent.run`.
+
+- El SDK usa draft-07 para entradas del modelo y draft-2020-12 para resultados de herramientas y MCP.
+- Los objetos de entrada de Zod rechazan claves desconocidas. Configura los demás validadores para que rechacen campos adicionales cuando sea necesario.
+- Usa transformaciones deterministas cuya salida pueda representarse mediante un esquema. Las entradas de una actualización de reserva pueden transformarse en objetos `Date` válidos o valores JSON simples.

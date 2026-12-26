@@ -1,229 +1,556 @@
 ---
-title: "TypeScript Vorschau und Genehmigung"
-sourceRevision: 3cb4edf86464c85287868f2c26024ea79f2178613313284af9a01e3513868a9e
+title: "Freigabe (TypeScript)"
+sourceRevision: 86c446bb8cb16626d431978ff0b8bed71473df6b6cad48cd393d9af08e2c4949
 ---
 
-Verwenden Sie einen Thread, damit das SDK auf die Freigabe wartet und das Angebot erneut prüft. Ein Formular kann dieselbe Aktion aufrufen, die Sie für Chat und MCP registrieren.
+Fragt ein Nutzer „Was würde es für vier kosten?“, sollte der Agent die Buchung nicht auf vier Gäste ändern.
 
-Aktionen erfordern standardmäßig eine Freigabe. Übergeben Sie der Funktion oder dem Agenten einen auf den zulässigen Bereich beschränkten `storage`. Setzen Sie `preview: false` nur in vertrauenswürdigem Hostcode, wenn die App die sofortige Ausführung erlaubt.
+Was aber, wenn er ausdrücklich sagt „Ändern Sie meine Buchung auf vier Gäste“?
 
-Übergeben Sie für die [Diagnose](../guides/context.md#observing-calls) bei jedem direkten Aktionsaufruf `logger`, auch bei Freigabe, Ablehnung und `restore`. Das SDK speichert den Logger nicht mit dem Angebot.
+Verdoppelt sich der Preis von 100 auf 200 $, möchte er vielleicht vor der Entscheidung den neuen Preis sehen.
 
-[Führen Sie das vollständige Buchungsbeispiel](../../examples/typescript/booking.mts) mit `node booking.mts` nach der [Schnellstart-Einrichtung](README.md) aus. Geben Sie `Approve` oder `Reject` ein, um die Zahl der Schreibvorgänge zu sehen. Das Beispiel hält die Buchung eines Gastes für eine einzelne sequenzielle Sitzung im Arbeitsspeicher.
+Agent Inside kann vor dem Toolaufruf pausieren und die Freigabe des Nutzers einholen.
 
-## Eine Aktion definieren
+> Buchung B42 für heute Abend ändern?
+> - Gäste 2 → 4
+> - Gesamtpreis 100 $ → 200 $
+>
+> Genehmigen oder ablehnen
 
-Geben Sie diese Felder in der Vorschau zurück. Das serialisierte Angebot darf höchstens 16 KiB umfassen.
+Bei Freigabe des Vorschlags prüft Agent Inside den Preis erneut. Ist er von 200 auf 220 $ gestiegen, liefert das SDK einen neuen Vorschlag zur Freigabe. Bis zur Zustimmung zum neuen Gesamtpreis bleibt es bei zwei Gästen.
 
-| Eigenschaft | Typ | Erforderlich | Standardwert | Beschreibung |
-| --- | --- | --- | --- | --- |
-| `revision` | string | Ja | — | Nicht leere private Version aller wesentlichen Bedingungen. Beim Commit erneut prüfen. |
-| `summary` | string | Ja | — | Nicht leere Beschreibung der geplanten Änderung. |
-| `changes` | Objekt | Ja | — | Nicht leere öffentliche Felder mit den Auswirkungen. |
-| `warnings` | Liste von Zeichenketten | Nein | Keine | Vor der Entscheidung jede Warnung anzeigen. |
+Hier erfahren Sie, wie Sie die Änderung der Gästezahl freigeben lassen und den Vorgang zu den genehmigten Bedingungen fortsetzen.
 
-Binden Sie in `booking.ts` den Dienst `Booking` Ihrer App mit der SDK-Funktion `tool` ein. Die Buchung ist für eine bis vier Personen möglich. Die App übergibt den authentifizierten Dienst als `context`. `context.quote(4)` berechnet die Änderung ohne Speicherung. Halten Sie `revision` vertraulich und zeigen Sie dem Gast Zusammenfassung und Änderungen.
+[Preisänderung und zweite Freigabe ohne API-Schlüssel testen](https://docs.rdlabo.dev/projects/agent-inside/playground/?demo=restaurant&scenario=reapproval)
 
-```json
-{
-  "revision": "1",
-  "summary": "Change tonight's booking?",
-  "changes": {
-    "guests": { "before": 2, "after": 4 },
-    "totalJPY": { "before": 10000, "after": 20000 }
+## Vor der Toolausführung eine Freigabe anfordern
+
+Ergänzen Sie das Tool um einen Callback `preview`, um vor der Buchungsänderung eine Freigabe anzufordern.
+
+Das Tool trennt die Vorbereitung des Vorschlags von der Umsetzung der freigegebenen Änderung.
+
+| Schritt | Zweck | Buchung von zwei auf vier Gäste ändern |
+| --- | --- | --- |
+| `preview` | Vorschlag für den Nutzer vorbereiten | Preisanstieg von 100 auf 200 $ zeigen und Buchung für zwei beibehalten |
+| `execute` | Freigegebene Änderung umsetzen | Freigegebene Bedingungen erneut prüfen und Buchung auf vier Gäste ändern |
+
+### Änderung in der Vorschau anzeigen
+
+B42 ist für zwei Gäste zu je 50 $ gebucht. Ihre App ermittelt die Buchung und prüft die Nutzerrechte. Übergeben Sie beides in den Feldern `booking` und `permission` von `Context`.
+
+```ts id=approval-booking
+const booking = { id: 'B42', guests: 2, total: 100, price: 50 }
+
+type Context = {
+  booking: typeof booking
+  permission: 'none' | 'readonly' | 'readwrite'
+}
+```
+
+<!-- text=approval-quote -->
+Definieren Sie zuerst `quote()` zur Berechnung des neuen Gesamtpreises. Die Funktion liefert ein Objekt mit drei Eigenschaften.
+
+<!-- text=approval-fields -->
+| Eigenschaft | Zweck |
+| --- | --- |
+| `summary` | Kurze Beschreibung des Vorschlags für den Bestätigungsdialog |
+| `changes` | Gästezahl und Preis vor und nach der vorgeschlagenen Änderung |
+| `revision` | Zeichenkette aus Buchungs-ID sowie alter und neuer Gästezahl und Gesamtsumme. Die ID unterscheidet Buchungen mit gleicher Gästezahl und gleichem Preis |
+
+```ts id=approval-quote
+function quote(booking: Context['booking'], guests: number) {
+  const total = guests * booking.price
+  return {
+    revision: JSON.stringify([booking.id, booking.guests, booking.total, guests, total]),
+    summary: `Change booking ${booking.id} for tonight?`,
+    changes: {
+      guests: { before: booking.guests, after: guests },
+      total: { before: booking.total, after: total },
+    },
   }
 }
 ```
 
-```ts
-import { tool, type ToolContext } from '@agent-inside/core'
+Prüfen Sie das Angebot für vier Gäste.
+
+```ts id=approval-inspect-quote
+console.log(quote(booking, 4))
+```
+
+```json id=approval-quote-result
+{
+  "revision": "[\"B42\",2,100,4,200]",
+  "summary": "Change booking B42 for tonight?",
+  "changes": {
+    "guests": { "before": 2, "after": 4 },
+    "total": { "before": 100, "after": 200 }
+  }
+}
+```
+
+<!-- text=approval-dialog -->
+Der erste Dialog liest die Frage aus der Eigenschaft `summary` und Gästezahlen und Gesamtpreise aus `changes`.
+
+### Freigegebene Änderung umsetzen
+
+Definieren Sie `updateBooking` zum Ändern der Gästezahl. Geben Sie zu einem Callback `preview` auch eine stabile `id` für das Tool an.
+
+```ts id=approval-update-booking
+import { tool, type ToolContext, VersionConflictError } from '@agent-inside/core'
 import { z } from 'zod'
-import type { Booking } from './booking-service'
 
 export const updateBooking = tool({
   id: 'booking.update',
-  description: 'Change the number of guests on my booking',
-  enabled: (booking: Booking) => booking.canChange,
+  description: 'Change the guest count on a booking',
+  enabled: (context: Context) => context.permission === 'readwrite',
   inputSchema: z.strictObject({ guests: z.int().min(1).max(4) }),
   outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
-  preview({ guests }, { context }: ToolContext<Booking>) {
-    return context.quote(guests)
-  },
+  preview: ({ guests }, { context }: ToolContext<Context>) => quote(context.booking, guests),
   execute({ guests }, { context, revision, actionId }) {
-    if (!actionId) throw new Error('Approval required')
-    return context.change(guests, revision, actionId)
+    if (!actionId || context.permission !== 'readwrite') {
+      throw new Error('Approval and write access required')
+    }
+    const { booking } = context
+    const current = quote(booking, guests)
+    if (revision !== current.revision) {
+      throw new VersionConflictError()
+    }
+    booking.guests = guests
+    booking.total = current.changes.total.after
+    return { status: 'completed' as const, text: `Guest count updated to ${guests}. The total is $${booking.total}.` }
   },
 })
 ```
 
-Hier definieren Sie `updateBooking`. Das SDK ergänzt `updateBooking.restore()` zum Abruf eines gespeicherten Angebots oder Belegs. Die Tool-ID `booking.update` bleibt konstant. Behalten Sie beim erneuten Öffnen gespeicherter Threads die registrierten Namen bei. Jedes Angebot im Thread erhält eine eigene `actionId` und enthält die freigegebene `revision`.
+Bei Freigabe ruft das SDK `preview` erneut auf und vergleicht `revision` mit dem ursprünglichen Wert. Da sich der Preis unmittelbar danach noch ändern kann, ruft `execute` vor dem Speichern erneut `quote()` auf.
 
-Dieser Handler erfordert einen freigegebenen Versionsstand. Ein Handler mit sofortiger Ausführung muss auch ohne beide Felder auskommen.
+| Prüfzeitpunkt | Bei geänderten Bedingungen |
+| --- | --- |
+| In `preview` bei Freigabe | Das SDK liefert einen neuen Vorschlag mit Status `pending`. Freigabe erneut anfordern |
+| In `execute` direkt vor dem Speichern | Die App stoppt die Änderung und meldet `VersionConflictError`. Das SDK liefert dem Aufrufer `not_executed` |
 
-Beim Commit muss `context.change` Zugriff, Gästezahl und freigegebenen Versionsstand prüfen und höchstens einmal pro Aktions-ID speichern. All dies muss atomar erfolgen.
+Melden Sie `VersionConflictError` nur, wenn sicher nichts geschrieben wurde. Ein sofortiger Aufruf mit `preview: false` reicht die Ausnahme an Ihre App weiter. Könnte der Schreibvorgang erfolgreich gewesen sein, prüfen Sie ihn vor einem neuen Versuch.
 
-## Thread-Speicher
+## Preisänderung testen
 
-| Methode | Rückgabewert | Aufgabe |
+<!-- text=approval-test -->
+Prüfen Sie mit Assertions, dass die Buchung bis zur Freigabe des neuen Preises unverändert bleibt.
+
+### Schreibzugriff prüfen
+
+Rufen Sie `updateBooking` direkt als Nutzer mit reinem Lesezugriff auf.
+
+```ts id=approval-test-permissions
+import assert from 'node:assert/strict'
+import { memoryStorage } from '@agent-inside/core'
+
+const storage = memoryStorage()
+const reader: Context = { booking, permission: 'readonly' }
+await assert.rejects(updateBooking({ guests: 4 }, { context: reader, storage }), /Access denied/)
+assert.equal(booking.guests, 2)
+```
+
+Mit der Berechtigung `readonly` löst der Aufruf `Error: Access denied` aus. Es entsteht kein Vorschlag und die Buchung bleibt unverändert.
+
+### Bei Preisänderung erneut fragen
+
+Rufen Sie nun `updateBooking` für vier Gäste mit Schreibrechten auf. Der Status `pending` bedeutet, dass das Tool auf die Entscheidung wartet. Die Buchung gilt weiterhin für zwei.
+
+```ts id=approval-propose
+const context: Context = { booking, permission: 'readwrite' }
+const initial = await updateBooking({ guests: 4 }, { context, storage })
+assert.equal(initial.status, 'pending')
+console.log(initial.changes) // Gesamtbetrag $100 → $200
+
+assert.equal(booking.guests, 2)
+assert.equal(booking.total, 100)
+```
+
+Angenommen, der Preis pro Gast steigt beim Lesen des 200-$-Vorschlags von 50 auf 55 $. Simulieren Sie die Auswahl „Genehmigen“ durch Übergabe der `actionId` des sichtbaren Vorschlags.
+
+```ts id=approval-reprice
+booking.price = 55
+const revised = await updateBooking({
+  actionId: initial.actionId, action: 'approve', context, storage,
+})
+assert.equal(revised.status, 'pending')
+assert.notEqual(revised.actionId, initial.actionId)
+assert.equal(booking.guests, 2)
+assert.equal(booking.total, 100)
+console.log(revised.changes) // Gesamtbetrag $100 → $220
+```
+
+Der Status ist erneut `pending`. Der neue Vorschlag hat eine andere ID und die ursprüngliche Buchung bleibt unverändert.
+
+### Genehmigen oder ablehnen
+
+Zeigen Sie den neuen Preis. Bei Zustimmung übergeben Sie diesmal `revised.actionId`.
+
+```ts id=approval-approve
+const result = await updateBooking({
+  actionId: revised.actionId, action: 'approve', context, storage,
+})
+assert.equal(result.status, 'executed')
+assert.equal(booking.guests, 4)
+assert.equal(booking.total, 220)
+```
+
+Ersetzen Sie zum Test der Ablehnung die letzte Freigabe durch den folgenden Code und starten Sie das Beispiel von vorn.
+
+```ts id=approval-reject
+const result = await updateBooking({
+  actionId: revised.actionId, action: 'reject', context, storage,
+})
+assert.equal(result.status, 'rejected')
+assert.equal(booking.guests, 2)
+assert.equal(booking.total, 100)
+```
+
+Vergleichen Sie bei jedem Schritt den Vorschlag mit dem tatsächlichen Buchungspreis. Die letzten beiden Zeilen zeigen die möglichen Ergebnisse für den Vorschlag über 220 $.
+
+| Nutzeraktion | Status | Gebuchte Gäste | Buchungspreis | Vorgeschlagener Gesamtpreis |
+| --- | --- | ---: | ---: | ---: |
+| Vor Änderungen | — | 2 | $100 | — |
+| Änderung auf vier Gäste anfordern | `pending` | 2 | $100 | $200 |
+| Vorschlag über 200 $ nach Preisanstieg genehmigen | `pending` | 2 | $100 | $220 |
+| Vorschlag über 220 $ genehmigen | `executed` | 4 | $220 | — |
+| Vorschlag über 220 $ ablehnen | `rejected` | 2 | $100 | — |
+
+## Freigabe in Ihrer App anfordern
+
+Nutzen Sie das direkt aufgerufene Tool `updateBooking` auch in einem [bestehenden Formular](#request-approval-in-a-form), [KI-Chat](#request-approval-in-chat) oder [MCP-Server](#request-approval-over-mcp).
+
+Das Tool berechnet bereits den neuen Preis und prüft die freigegebenen Bedingungen. Jede Oberfläche muss den Vorschlag anzeigen und die Entscheidung ans Tool zurückgeben können.
+
+Testen Sie jedes Beispiel einzeln ab der [Definition von `updateBooking`](#ask-for-approval-before-running-a-tool). Setzen Sie die Buchung nach dem Preistest auf zwei Gäste zu je 50 $, insgesamt 100 $, zurück.
+
+### Bestätigungsdialog erstellen
+
+Kennzeichnen Sie bei Status `pending` die Buchung auf dem Bildschirm und zeigen Sie mit `summary` und `changes` den Dialog aus der Einführung. Zeigen Sie vorhandene `warnings` an und wandeln Sie `expiresAt` in Datum und Uhrzeit um, damit der Ablaufzeitpunkt erkennbar ist.
+
+Dialog und Tool verwenden unterschiedliche Werte zur Identifizierung des Vorschlags und Prüfung seiner Bedingungen.
+
+| Feld | Definition oder Fundort | Was der Wert kennzeichnet |
 | --- | --- | --- |
-| `withLock(id, work)` | Promise für das Arbeitsergebnis | Arbeit für diesen Thread über Worker hinweg nacheinander ausführen. |
-| `load(id)` | Promise für eine Zeichenkette oder `undefined` | Gespeicherten Snapshot lesen oder neuen Thread signalisieren. |
-| `save(id, data)` | `Promise<void>` | Snapshot-Zeichenkette vor der Rückkehr festschreiben. |
+| `id` | Tooldefinition mit `tool()` | Das Tool, hier `booking.update` |
+| `toolId` | Offenes Ergebnis | Tool, das den Vorschlag erstellt hat |
+| `threadId` | Ergebnis | Vorgangsfolge von der Anfrage bis zum Abschluss |
+| `actionId` | Offenes Ergebnis | Konkreter angezeigter Vorschlag |
+| `revision` | Von `preview` zurückgegeben und an `execute` übergeben | Buchung und freizugebende Bedingungen |
 
-Verwenden Sie für Freigaben dauerhaften Speicher. Hier ist `db` der Datenbankadapter Ihrer App, bereits auf den authentifizierten Eigentümer und die Buchung beschränkt. Die Beispielmethoden speichern Snapshots als JSON-Text.
+Ein Ersatzvorschlag erhält auch im selben Thread eine neue `actionId`. Das an die Oberfläche übergebene offene Ergebnis enthält kein `revision`.
 
-```ts
-import type { ThreadStorage } from '@agent-inside/core'
-import { db } from './database'
+Prüfen Sie bei jedem Lesen und Schreiben den Buchungszugriff des authentifizierten Nutzers. Speichern Sie vor dem Öffnen des Dialogs Thread-ID und ID des angezeigten Vorschlags in seiner Sitzung. Beim Schließen ohne Entscheidung bleibt der Vorschlag offen.
 
-const storage: ThreadStorage = {
-  withLock: (id, work) => db.withThreadLock(id, work),
-  load: async id => (await db.readSnapshot(id)) ?? undefined,
-  save: async (id, data) => { await db.commitSnapshot(id, data) },
+Nutzen Sie bei mehreren Anfragen [dauerhaften Speicher](storage.md#choose-a-storage-format). Erstellen Sie `context` bei jeder Anfrage aus den aktuellen Rechten des authentifizierten Nutzers und der Zielbuchung neu.
+
+### Freigabe im Formular anfordern
+
+Lesen Sie bei „Änderungen prüfen“ die Gästezahl aus dem Formular in `guests` und übergeben Sie sie an `updateBooking`. Erstellen Sie Freigabe- und Ablehnungsargumente auf dem Server. Leiten Sie Modellausgaben oder rohe Anfragekörper nie direkt an `updateBooking` weiter.
+
+```ts id=approval-form-offer
+import { memoryStorage } from '@agent-inside/core'
+
+const storage = memoryStorage()
+const context: Context = { booking, permission: 'readwrite' }
+const guests = 4
+
+let offer = await updateBooking({ guests }, { context, storage })
+if (!offer.threadId) {
+  throw new Error('Missing thread ID')
 }
 ```
 
-Schreiben Sie die Reservierung vor Ausführung der Aktion fest. Eine einzige Transaktion für die gesamte Sperrdauer würde diesen Commit verzögern.
+Rufen Sie beim Absenden den gespeicherten Vorschlag `offer` aus der Sitzung ab. Setzen Sie `submittedActionId` auf die im Formular angezeigte ID und den booleschen Wert `approved` auf die Nutzerentscheidung. Liefert das Tool einen weiteren offenen Vorschlag, ersetzen Sie Vorschlag und ID in der Sitzung, bevor Sie den Dialog aktualisieren.
 
-Setzen Sie `version` zur Kennzeichnung des gespeicherten Vertrags. Ändern Sie den Wert, wenn sich die Bedeutung gespeicherter Vorgänge ändert.
-
-## Eine Aktion als Funktion aufrufen
-
-Übergeben Sie die Entscheidung derselben Funktion mit aktuellem authentifiziertem Kontext und auf denselben Gast beschränktem Speicher.
-
-```ts
-import { updateBooking } from './booking'
-
-let result = await updateBooking({ guests: 4 }, { context, storage })
+```ts id=approval-form-decision
+if (offer.status === 'pending') {
+  if (submittedActionId !== offer.actionId || typeof approved !== 'boolean') {
+    throw new Error('Review the current proposal')
+  }
+  const decision = await updateBooking({
+    actionId: offer.actionId, action: approved ? 'approve' : 'reject', context, storage,
+  })
+  if (decision.status === 'pending') {
+    offer = decision
+  }
+  console.log(decision.status)
+}
 ```
 
-Den nächsten Schritt übernimmt Ihre App. Das lokale Modul `booking-ui` zeigt das Angebot und wartet auf den Gast. Geben Sie `true` für **Genehmigen**, `false` für **Ablehnen** oder `undefined` beim Schließen des Dialogs zurück. Speichern Sie [Thread- und Aktions-ID](../guides/recovery.md) in der autorisierten Sitzung. Das Beispiel bleibt in einer Sitzung. Erstellen Sie bei mehreren Anfragen `context` und `storage` für jede Entscheidung neu.
+### Freigabe im Chat anfordern
 
-```ts
-import { confirmBookingChange } from './booking-ui'
+Registrieren Sie `updateBooking` beim Chatagenten. Hat ein Tool einen Callback `preview`, benötigt `createAgent()` eine `version`.
 
-while (result.status === 'pending') {
-  const approved = await confirmBookingChange(result)
-  if (typeof approved !== 'boolean') break
-  result = await updateBooking({
-    actionId: result.actionId,
-    action: approved ? 'approve' : 'reject',
-    context, storage,
+Hier kennzeichnet `booking-v1` den Toolvertrag. Bei der Freigabe gleicht das SDK den Vertrag mit dem der Vorschlagserstellung ab. Die Thread-Version steigt bei jedem Speichern, während `revision` die Angebotsbedingungen wiedergibt.
+
+```ts id=approval-chat-agent
+import { createAgent, memoryStorage } from '@agent-inside/core'
+import { openai } from '@ai-sdk/openai'
+
+const storage = memoryStorage()
+const context: Context = { booking, permission: 'readwrite' }
+const agent = createAgent({
+  model: openai('gpt-4.1'),
+  tools: { updateBooking },
+  version: 'booking-v1',
+})
+const chatResult = await agent.run('Change my booking to four guests.', { context, storage })
+```
+
+Zeigen Sie den Vorschlag nur der entscheidungsberechtigten Person. Registrieren Sie für Fragen wie „Was würde es für vier kosten?“ ein eigenes Lesetool mit derselben Preislogik wie `updateBooking`.
+
+Solange der Status `pending` lautet, ruft `decide()` die App-Funktion `confirmBookingChange()` zum Öffnen des Dialogs auf. Sie soll bei Freigabe `true`, bei Ablehnung `false` und beim Schließen ohne Entscheidung `undefined` liefern.
+
+```ts id=approval-chat-decide
+import type { Result } from '@agent-inside/core'
+
+type Pending = Extract<Result, { status: 'pending' }>
+
+async function decide(
+  result: Result,
+  confirmBookingChange: (offer: Pending) => Promise<boolean | undefined>,
+) {
+  while (result.status === 'pending') {
+    const approved = await confirmBookingChange(result)
+    if (typeof approved !== 'boolean') {
+      break
+    }
+    result = await agent.run({
+      actionId: result.actionId,
+      action: approved ? 'approve' : 'reject',
+      context,
+      storage,
+    })
+  }
+  return result
+}
+```
+
+Übergeben Sie das Ergebnis von `agent.run()` und Ihren Callback `confirmBookingChange()` an `decide()`.
+
+```ts id=approval-chat-result
+const chatDecision = await decide(chatResult, confirmBookingChange)
+if (chatDecision.status === 'executed') {
+  console.log('Booking updated.')
+}
+```
+
+Liefert das Tool erneut `pending`, zeigt der nächste Schleifendurchlauf den neuen Vorschlag. Das Schließen des Dialogs beendet die Schleife ohne Entscheidung.
+
+Das Beispiel wartet im selben Prozess auf die Entscheidung. Trifft sie in einer separaten Anfrage ein, übergeben Sie `agent.run()` einen neuen `context` mit den aktuellen Nutzerrechten.
+
+### Freigabe über MCP anfordern
+
+Ein MCP-Server fragt nur einmal pro Toolaufruf nach einer Entscheidung. Bei Preisänderungen behandelt jede Oberfläche den neuen Vorschlag anders.
+
+| Oberfläche | Bei einer Preisänderung |
+| --- | --- |
+| Formular | Dialog mit dem neuen Vorschlag von `updateBooking` aktualisieren |
+| Chat | `decide()` öffnet den Dialog erneut mit dem neuen Vorschlag von `agent.run()` |
+| MCP | Der Client erhält einen Toolfehler. Der Host ruft den neuen Vorschlag aus dem ursprünglichen Thread ab und zeigt ihn an |
+
+Übergeben Sie zur Registrierung von `updateBooking` auf einem MCP-Server zwei App-Funktionen.
+
+- `storageFor` liefert einen auf den authentifizierten Nutzer und die Zielbuchung beschränkten Speicher.
+- `approve` zeigt diesem Nutzer den Vorschlag und liefert bei Freigabe `true` oder bei Ablehnung `false`. Lösen Sie beim Schließen des Dialogs eine Ausnahme aus, um die Entscheidung abzubrechen. Der MCP-Client erhält einen Toolfehler und der Vorschlag bleibt offen.
+
+```ts id=approval-mcp-server
+import { createMcpServer } from '@agent-inside/mcp'
+import type { Result, ThreadStorage } from '@agent-inside/core'
+
+type BookingOffer = Extract<Result, { status: 'pending' }> & {
+  threadId: string
+  context: Context
+}
+
+const version = 'booking-v1'
+
+function createBookingServer(
+  storageFor: (context: Context) => ThreadStorage,
+  approve: (offer: BookingOffer) => Promise<boolean>,
+) {
+  return createMcpServer({
+    name: 'restaurant',
+    version,
+    tools: { updateBooking },
+    storage: storageFor,
+    approve,
   })
 }
 ```
 
-Zeigen Sie bei Preisänderungen die neuen Bedingungen und holen Sie eine neue Entscheidung ein. Die Funktion nutzt standardmäßig ihre Tool-ID als Vertragsversion. Wenn Sie `version` setzen, übergeben Sie denselben Wert für Prüfung, Entscheidung und `updateBooking.restore`.
+<!-- text=approval-server -->
+Übergeben Sie beide Funktionen an `createBookingServer()`. Prüfen Sie bei jeder Anfrage Nutzerrechte und Buchung und übergeben Sie diese in `context` an `server.handle()`.
 
-## Freigabe über ein Formular anfordern
+Der Host muss die Entscheidung über eine Oberfläche einholen, die nur der berechtigte Nutzer bedienen kann. Toolargumente oder Angaben des MCP-Clients allein belegen keine Freigabe. Speichern Sie vor dem Öffnen des Dialogs Tool-ID, Serverversion, Thread-ID und Vorschlags-ID für Nutzer und Buchung.
 
-Verwenden Sie die [Buchungsaktion](#define-an-action) mit der Gästezahl aus Ihrem Formular (`guests`). Übergeben Sie bei der **Prüfung** nur bearbeitete Geschäftsfelder. Erstellen Sie Entscheidungsoptionen im authentifizierten Host nach ausdrücklicher Auswahl. Übernehmen Sie nie Anfragekörper oder Modellausgaben als Optionen. Die Aktions-ID bezeichnet ein Angebot und gewährt keine Befugnisse.
+#### Bei geänderten Bedingungen erneut um Freigabe bitten
 
-```ts
-let offer = await updateBooking({ guests }, { context, storage })
-if (!offer.threadId) throw new Error('Missing thread')
+Verursacht eine Preisänderung einen Toolfehler, liegt der neue Vorschlag bereits im ursprünglichen Thread. Der Host sollte ihn mit `updateBooking.restore()` abrufen. Senden Sie `tools/call` nicht erneut.
+
+Übergeben Sie der folgenden Funktion die gespeicherte Thread-ID, nach erneuter Nutzer- und Buchungsprüfung einen neuen `context`, die Speicherauswahl `storageFor` und einen Callback `confirmOffer`. Lassen Sie `confirmOffer` den neuesten Vorschlag zeigen und bei Freigabe `true`, bei Ablehnung `false` oder beim Schließen des Dialogs `undefined` zurückgeben. Nutzen Sie die `version` des ursprünglichen Servers für Wiederherstellung und Entscheidung.
+
+```ts id=approval-mcp-review
+async function reviewBooking(
+  threadId: string,
+  context: Context,
+  storageFor: (context: Context) => ThreadStorage,
+  confirmOffer: (offer: BookingOffer) => Promise<boolean | undefined>,
+) {
+  const access = { context, storage: storageFor(context), version }
+  const result = await updateBooking.restore(threadId, access)
+  if (result?.status !== 'pending') {
+    return result
+  }
+
+  const approved = await confirmOffer({ ...result, threadId, context })
+  if (typeof approved !== 'boolean') {
+    return result
+  }
+  return updateBooking({
+    ...access,
+    actionId: result.actionId,
+    action: approved ? 'approve' : 'reject',
+  })
+}
 ```
 
-Speichern Sie Thread-ID und angezeigte Aktions-ID in der autorisierten Sitzung. Verwenden Sie für Entscheidungen die [obige Funktion](#call-an-action-as-a-function). Der integrierte Chat-Handler akzeptiert Chatanfragen. Ein Formular kann eine eigene Route ohne Modell nutzen.
+Lassen Sie `confirmOffer` die neue Vorschlags-ID vor der Anzeige speichern. Beenden Sie beim Schließen des Dialogs den Ablauf ohne Entscheidung. Ergibt eine Entscheidung erneut `pending`, bitten Sie um Prüfung der neuesten Bedingungen. Bei unklarem Ergebnis [prüfen Sie den ursprünglichen Vorgang](#recover-when-no-response-arrives-after-approval).
+
+## Offene Vorschläge verwalten
+
+Kehren Sie zum [Formularbeispiel](#request-approval-in-a-form) direkt nach Anzeige des Vorschlags für vier Gäste zurück.
+
+### Nutzer einen Vorschlag bearbeiten lassen
+
+Der Nutzer möchte nun drei Gäste. Lesen Sie die neue Zahl in `editedGuests`, lehnen Sie den Vorschlag für vier ab und erstellen Sie einen für drei.
+
+```ts id=approval-edit
+if (offer.status === 'pending') {
+  const discarded = await updateBooking({ actionId: offer.actionId, action: 'reject', context, storage })
+  if (discarded.status !== 'rejected') {
+    throw new Error('Restore the original thread')
+  }
+  offer = await updateBooking({ guests: editedGuests }, { context, storage })
+  if (!offer.threadId) {
+    throw new Error('Missing thread ID')
+  }
+}
+```
+
+Ersetzen Sie nach Erstellung des neuen Vorschlags Thread- und Vorschlags-ID in der Sitzung und zeigen Sie den Gesamtpreis für drei an. Bei unklarer Ablehnung prüfen Sie vor einer neuen Anfrage den ursprünglichen Thread.
+
+### Offenen Vorschlag wiederherstellen
+
+Lädt der Nutzer die Seite vor der Entscheidung neu, übergeben Sie die Thread-ID der Sitzung an `updateBooking.restore()`. Prüfen Sie die Änderungsberechtigung erneut und nutzen Sie den Speicher dieser Buchung.
+
+```ts id=approval-restore
+const pendingOffer = await updateBooking.restore(threadId, { context, storage })
+if (pendingOffer?.status === 'pending') {
+  console.log(pendingOffer.summary, pendingOffer.changes)
+}
+```
+
+Öffnen Sie bei Status `pending` den Dialog mit der ID des wiederhergestellten Vorschlags erneut.
 
 ### Freigabefrist festlegen
 
-Angebote verfallen standardmäßig nach **15 Minuten**. Für fünf Minuten übergeben Sie `approvalTimeoutMs: 5 * 60 * 1000`
-zusammen mit `context` in `updateBooking`, `agent.run` oder den `handle`-Optionen des Hosts. Geben Sie die Millisekunden als positive ganze Zahl an.
-Legen Sie die Frist beim Vorschlag fest. Die Entscheidung kann sie nicht ändern.
-Die Frist beginnt mit der Angebotserstellung. Eine Wiederherstellung behält den Ablaufzeitpunkt bei. Bei geänderten Bedingungen erhält das neue Angebot
-dieselbe Frist und verlangt eine neue Entscheidung. Der nächste Lauf nutzt ohne erneute Angabe den Standardwert.
+Setzen Sie für eine Gültigkeit von nur fünf Minuten `approvalTimeoutMs` beim [Erstellen des Vorschlags](#request-approval-in-a-form).
 
-### Angebot bearbeiten
-
-Ändert der Gast die Gästezahl, lesen Sie `editedGuests` aus dem Formular. Lehnen Sie die angezeigte Aktions-ID ab, bevor Sie die neue Zahl vorschlagen. Bei einer Chatnachricht allein bleibt das Angebot offen. Nutzen Sie für jeden Vorgang aktuellen Kontext. Das SDK erfasst die bearbeiteten Argumente bei Verarbeitungsbeginn.
-
-```ts
-if (offer.status === 'pending') {
-  const discarded = await updateBooking({ actionId: offer.actionId, action: 'reject', context, storage })
-  if (discarded.status !== 'rejected') throw new Error('Restore the original thread')
-  offer = await updateBooking({ guests: editedGuests }, { context, storage })
-  if (!offer.threadId) throw new Error('Missing thread')
-}
+```diff id=approval-timeout
+- let offer = await updateBooking({ guests }, { context, storage })
++ let offer = await updateBooking({ guests }, { context, storage, approvalTimeoutMs: 5 * 60 * 1000 })
 ```
 
-Scheitert die Ablehnung oder bleibt ihr Ergebnis unklar, stoppen Sie und stellen Sie den ursprünglichen Thread wieder her. Ersetzen Sie nach einem neuen Vorschlag die Thread-ID in der autorisierten Sitzung und zeigen Sie das neue Angebot. [Senden Sie die neue Entscheidung an dieselbe Funktion](#call-an-action-as-a-function).
+Die Freigabefrist beträgt standardmäßig 15 Minuten.
 
-<a id="from-a-question-to-a-confirmed-change"></a>
+## Änderungen in einem Buchungsdienst speichern
 
-## Freigabe im Chat anfordern
+Bisher änderte das Tool Gästezahl und Gesamtpreis direkt in `booking`. Im echten Betrieb kann während der Prüfung ein anderer Gast den letzten Tisch buchen oder ein Mitarbeiter den Preis ändern.
 
-Registrieren Sie für „Was kostet es für vier?“ neben der Aktion eine [Preisabfrage](../../test/booking.ts). Das Modell kann den Preis ohne Angebotserstellung abfragen. Nur die entscheidende Person sieht die Freigabevorschau.
+### Rechte und Bedingungen prüfen
 
-Verwenden Sie das konfigurierte Modell und den autorisierten Buchungskontext.
+Trotz Freigabe einer Buchung für vier zu 220 $ können beim Speichern nur zwei Plätze übrig sein. Prüfen Sie Verfügbarkeit und Preis aus `preview` unmittelbar vor der Datenbankänderung erneut.
 
-```ts
-import { createAgent } from '@agent-inside/core'
-import { updateBooking } from './booking'
+Nehmen Sie in die `revision` aus `quote()` alle freigaberelevanten Bedingungen auf. Neben Buchungs-ID, Gästezahlen und Preisen können das Verfügbarkeit und Gebühren sein. Sperren Sie in `execute` die Buchungs-, Verfügbarkeits- und Preiszeilen und prüfen Sie Schreibrechte und aktuelle Bedingungen in derselben Transaktion.
 
-const agent = createAgent({ model, tools: { updateBooking }, version: 'booking-v1' })
-const initial = await agent.run('Change my booking to four.', { context, storage })
+Ist kein Platz mehr für vier, lassen Sie die Buchung unverändert und melden Sie `VersionConflictError`. Die App erhält `not_executed` und informiert den Nutzer, dass sich die Buchung nicht geändert hat.
+
+Prüfen Sie bei Bedingungen wie „Nur bei voller Erstattung stornieren“ die Bedingung sowohl bei der Vorschlagserstellung als auch direkt vor dem Speichern.
+
+### Doppelte Schreibvorgänge verhindern
+
+Auch bei zweimaliger Auswahl von „Genehmigen“ darf derselbe Vorschlag die Buchung höchstens einmal ändern. Das SDK [prüft die Thread-Version](storage.md#prevent-conflicting-updates), damit nur eine Anfrage `execute` ausführen kann.
+
+Auch der Buchungsdienst muss Änderungen auf eine pro Vorschlag begrenzen. Legen Sie etwa in PostgreSQL eine Eindeutigkeitsbedingung für das Spaltenpaar `scope_id` (Berechtigungsbereich) und `action_id` (Vorschlags-ID) an. Fügen Sie das Paar zu Beginn der Buchungstransaktion ein.
+
+```sql
+INSERT INTO booking_changes (scope_id, action_id, booking_id)
+VALUES ($1, $2, $3)
+ON CONFLICT (scope_id, action_id) DO NOTHING
+RETURNING action_id;
 ```
 
-## Freigabe über MCP anfordern
+Die erste Einfügung liefert die Vorschlags-ID, sodass Sie fortfahren können. Bei vorhandenem Paar liefert sie keine Zeile. Prüfen Sie das ursprüngliche Ergebnis und beenden Sie den Vorgang ohne erneute Änderung.
 
-[Holen Sie die Entscheidung im authentifizierten Host ein](mcp.md#approve-a-change-in-the-host). Verwenden Sie dieselben Tools, denselben Speicher und dieselbe Vertragsversion. Speichern Sie vor der Nachfrage Thread- und Aktions-ID, damit die App ein geändertes Angebot oder eine verlorene Antwort wiederherstellen kann.
+### Beleg speichern
 
-## Bestätigen oder ablehnen
+Der Buchungsdienst hält fest, welcher Vorschlag welche Buchung wie geändert hat. Diese Aufzeichnung des Ergebnisses ist ein Beleg.
 
-Setzen Sie das [Chatbeispiel](#request-approval-from-chat) mit dem ersten Ergebnis `initial` fort. Ihre Oberfläche stellt `confirmBookingChange` bereit. Sie speichert Thread-ID und angezeigte `actionId` zur [Wiederherstellung](../guides/recovery.md), zeigt Ziel, Änderungen, Warnungen und Ablaufzeit an und wartet auf ein ausdrückliches Ja oder Nein. Geben Sie `true` zur Freigabe oder `false` zur Ablehnung zurück. Bei jedem anderen Wert, auch `undefined` beim Schließen des Dialogs, bleibt das Angebot offen.
+<!-- text=approval-receipt -->
+Setzen Sie im Rückgabeobjekt von `execute` das Feld `text` auf die Bestätigungsnachricht und `status` auf `completed`. Nehmen Sie beide Eigenschaften ins Ausgabeschema auf. Da die Bestätigung im Gespräch bleibt, lassen Sie private Angaben weg.
 
-Dieses Beispiel läuft in einer authentifizierten Sitzung. Erstellen Sie bei mehreren Anfragen den Gastkontext und den eingeschränkten Speicher für jede Entscheidung neu.
+Speichern Sie hier die Änderung von zwei auf vier Gäste und den Endpreis von 220 $ in der eingefügten Zeile. Schreiben Sie Buchungsänderung und Beleg gemeinsam fest. Bei einem Fehler kann die Transaktion beide Schreibvorgänge einschließlich der Vorschlags-ID zurückrollen.
 
-```ts
-import { confirmBookingChange } from './booking-ui'
+| Speicher | Inhalt |
+| --- | --- |
+| SDK-Speicher über `ThreadStorage` | Verlauf, offene Vorschläge, Ausführungszustand des Agenten und Ergebnisse |
+| Datenbank des Buchungsdienstes | Bestätigte Gästezahl und Preis sowie Beleg je Vorschlags-ID |
 
-let result = initial
-while (result.status === 'pending') {
-  const approved = await confirmBookingChange(result)
-  if (typeof approved !== 'boolean') break
-  result = await agent.run({
-    actionId: result.actionId,
-    action: approved ? 'approve' : 'reject',
-    context, storage,
-  })
-}
+Das SDK [speichert den Thread](storage.md#save-even-when-there-are-no-new-messages) in einer eigenen Transaktion, getrennt von der Speicherung von Buchung und Beleg durch den Buchungsdienst.
+
+## Ergebnis bei fehlender Antwort nach Freigabe wiederherstellen
+
+Bricht die Verbindung direkt nach der Freigabe ab, kann sich die Buchung auch ohne sichtbare Bestätigung bereits geändert haben.
+
+Prüfen Sie im Formular vor dem erneuten Senden einer Änderung den ursprünglichen Vorgang mit der vor dem Öffnen des Dialogs gespeicherten Thread-ID.
+
+```ts id=approval-recover
+const saved = await updateBooking.restore(threadId, { context, storage })
+console.log(saved?.status)
 ```
 
-Bei einer Preisänderung erhält die nächste Vorschau eine neue Aktions-ID. Verwenden Sie die frühere Entscheidung nie erneut. Nur `result.status === 'executed'` bestätigt eine gespeicherte Änderung.
+Nutzen Sie im Chat [`agent.restore()`](agent.md#retrieve-a-conversation). [Geben Sie bei MCP die ursprüngliche Serverversion an](#request-approval-again-when-the-terms-change), wenn Sie `updateBooking.restore()` aufrufen.
 
-## Schreibvorgang mit unklarem Ergebnis wiederherstellen
+| Wiederhergestellter Status | Bedeutung |
+| --- | --- |
+| `pending` | Der letzte Vorschlag wartet auf die Nutzerentscheidung |
+| `executed` | Die Buchungsänderung ist bestätigt |
+| `rejected` | Der Nutzer hat den Vorschlag abgelehnt |
+| `not_executed` | Die Buchung blieb nachweislich unverändert |
+| `outcome_unknown` | Ob die Buchung geändert wurde, ist unklar |
 
-Prüfen Sie nach einem Verbindungsabbruch Gast und Buchung erneut und nutzen Sie aktuellen Kontext. Verwenden Sie `updateBooking.restore` für ein Formular oder `agent.restore` für den Chat. Stellen Sie den gespeicherten Thread vor einem möglichen neuen Versuch wieder her.
+<!-- text=approval-expiry -->
+Nach Ablauf eines Vorschlags kann `updateBooking.restore()` den Wert `null` liefern. Bei unklarem Ausgang [prüfen Sie den ursprünglichen Vorgang](#check-an-operation-with-an-unknown-outcome).
 
-```ts
-const pending = await agent.restore(savedThreadId, { context, storage })
-```
+### Bestätigte Änderung anzeigen
 
-Steht eine Vorschau noch aus, verwenden Sie dieselbe Entscheidungsschleife mit dem wiederhergestellten Ergebnis. Bei `outcome_unknown` [prüfen Sie den ursprünglichen Beleg](../guides/recovery.md#verify-the-receipt), bevor Sie eine weitere Änderung anbieten.
+Gleichen Sie die wiederhergestellte Vorschlags-ID mit der gesendeten ab. Zeigen Sie bestätigte Gästezahl und Preis aus dem Dienstbeleg an. Scheitert der Abruf der aktuellen Buchungsdaten, wiederholen Sie nur den Lesezugriff.
 
-## Vorgangsmeldung vom Chat trennen
+### Vorgang mit unbekanntem Ergebnis prüfen
 
-Steht `result.status` auf `executed`, zeigen Sie eine Bestätigung an und laden Sie die Buchung erneut aus Ihrem Dienst. Wiederholen Sie bei einem Fehler nur den Lesezugriff.
+Stoppt der Server direkt nach dem Commit des Buchungsdienstes, speichert das SDK möglicherweise kein Ergebnis. Der Thread enthält dann nur den Ausführungsbeginn und die Wiederherstellung liefert `outcome_unknown`.
 
-## Änderung in einem vorhandenen Formular entwerfen
+Suchen Sie im Buchungsdienst den Beleg mit der vor dem Öffnen des Dialogs gespeicherten Vorschlags-ID. Fehlt er noch, läuft der Vorgang möglicherweise weiter. Warten Sie mit dem erneuten Senden der Änderung, bis Sie [das ursprüngliche Ergebnis prüfen](../reference/errors.md#when-the-outcome-is-unknown) können.
 
-Hier ist `form` das Buchungsformular Ihrer App. Der Nutzer kann einen vorgeschlagenen Wert vor der Vorschau bearbeiten. Ein Modell ohne Tools füllt das Formular aus. Das Formular ruft die Funktion direkt mit den bearbeiteten Werten auf.
+## Zusammenfassung
 
-Verwenden Sie das Eingabeschema nur dann erneut, wenn die Validierung die bearbeitbaren Werte unverändert lässt. Andernfalls verwenden Sie ein einfaches Formularschema und wenden Sie die Transformation einmalig beim Vorschlagen der Aktion an.
+<!-- text=approval-summary -->
+Mit `preview` und `execute` auf `updateBooking` nutzen Formulare, KI-Chat und MCP dieselben Preisregeln und prüfen dieselben freigegebenen Bedingungen.
 
-```ts
-import { createAgent } from '@agent-inside/core'
-import { updateBooking } from './booking'
+Der [Speicher](storage.md) bewahrt Vorschlag und Ausführungszustand. Auch nach Schließen der App können Nutzer zurückkehren, die aktuellen Bedingungen prüfen und vor Ablauf entscheiden.
 
-const draft = await createAgent({ model }).run('Add two guests', {
-  ephemeral: { guests: 2 }, output: updateBooking.inputSchema,
-})
-if (draft.status === 'completed') form.fill(draft.output)
-```
+Prüfen Sie im Buchungsdienst die freigegebenen Bedingungen direkt vor dem Speichern und erlauben Sie nur eine Änderung pro Vorschlags-ID. Suchen Sie bei fehlender Antwort zuerst den Beleg mit dieser ID und entscheiden Sie dann über das weitere Vorgehen.
 
-## Weiterführende Informationen
-
-[Speicher und Commit-Garantien](../guides/approval.md#what-the-host-guarantees) · [Wiederherstellung](../guides/recovery.md)
-
-[Preisberechnung](../../test/booking.ts) · [SQLite-Speicher](../../test/worker.mjs) · [Freigabe per Formular](../../test/direct.mjs) · [App-Abläufe](../../test/app-journeys.mjs)
+- [Vorschaufelder und Freigabeparameter](../reference/typescript-approval.md)

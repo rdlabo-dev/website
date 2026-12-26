@@ -1,0 +1,82 @@
+{
+  "$schema": "https://fundingjson.org/schema/v1.1.1.json",
+  "version": "v1.1.1",
+  "entity": {
+    "type": "individual",
+    "role": "maintainer",
+    "name": "Masahiko Sakakibara",
+    "email": "sakakibara@rdlabo.jp",
+    "description": "I maintain open source mobile libraries in Japan under the GitHub handle rdlabo. I built WebView Native UI Engine to solve a problem I kept running into while maintaining Capacitor plugins. A native payment form or ad needs to scroll with the web page, respond to touches and stay behind a dialog when it opens. A fix in the shared engine can reach both plugins and other developers building their own native components.\n\nThis request covers my maintenance work across three MIT-licensed repositories. The npm figures below cover November 26 through December 25, 2026. They count package downloads, including automated builds and indirect dependencies, and overlap across packages.",
+    "webpageUrl": {
+      "url": "https://rdlabo.dev/"
+    }
+  },
+  "projects": [
+    {
+      "guid": "webview-native-ui-engine",
+      "name": "WebView Native UI Engine",
+      "description": "Plugin authors use this engine to place iOS and Android views inside screens built with web technologies. The engine tracks where each component belongs as the page scrolls, resizes or opens an overlay. Both the Stripe and AdMob plugins depend on it. A regression in touch handling can leave a native control responding to taps beneath a web dialog, so the same interaction needs testing in both integrations.\n\nnpm downloads for @webview-native-ui/engine were 445,752.",
+      "webpageUrl": {
+        "url": "https://webview-native-ui.com/projects/webview-native-ui-engine/docs/getting-started/initialization"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/webview-native-ui/engine"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": ["webview", "capacitor", "cordova", "ios", "android"]
+    },
+    {
+      "guid": "capacitor-stripe",
+      "name": "Capacitor Community Stripe",
+      "description": "I maintain Capacitor plugins for Stripe Payments, Terminal, Identity and Billing. A shop can embed a payment form in its web checkout and use a card reader at the counter. The app calls TypeScript methods while the plugins handle the different iOS and Android SDKs. I also maintain the handoff to native identity verification and the billing integration. SDK upgrades require testing how the app resumes after a cancelled verification or a disconnected reader.\n\nDownloads under the @capacitor-community npm scope were 131,882 for stripe, 245,764 for stripe-terminal, 4,791 for stripe-identity and 2,322 for stripe-billing.",
+      "webpageUrl": {
+        "url": "https://docs.rdlabo.dev/projects/capacitor-stripe"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/capacitor-community/stripe"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": ["capacitor", "payments", "stripe", "ios", "android"]
+    },
+    {
+      "guid": "capacitor-admob",
+      "name": "Capacitor Community AdMob",
+      "description": "This plugin gives Capacitor apps a TypeScript interface to the Google Mobile Ads SDKs on iOS and Android. It handles consent and multiple ad formats. Native ads in scrolling feeds exercise the shared engine differently from payment forms. When a user leaves a screen and returns, the plugin must release old views and attach the right ad to the right place in the feed.\n\nnpm downloads for @capacitor-community/admob were 802,880.",
+      "webpageUrl": {
+        "url": "https://docs.rdlabo.dev/projects/capacitor-admob"
+      },
+      "repositoryUrl": {
+        "url": "https://github.com/capacitor-community/admob"
+      },
+      "licenses": ["spdx:MIT"],
+      "tags": ["capacitor", "admob", "ios", "android", "typescript"]
+    }
+  ],
+  "funding": {
+    "channels": [
+      {
+        "guid": "bank",
+        "type": "bank",
+        "description": "Please contact me by email to arrange a bank transfer."
+      },
+      {
+        "guid": "github-sponsors",
+        "type": "payment-provider",
+        "address": "https://github.com/sponsors/rdlabo",
+        "description": "Support my work through GitHub Sponsors."
+      }
+    ],
+    "plans": [
+      {
+        "guid": "mobile-maintenance",
+        "status": "active",
+        "name": "One year of maintenance for shared mobile UI and Capacitor plugins",
+        "description": "I am seeking a single grant of USD 10,000 across all three repositories for twelve months of maintenance. I would allocate USD 4,000 to reproducing WebView layout and touch issues on iOS and Android and adding regression tests, USD 4,000 to updating native SDK bindings and testing payment, reader, identity verification, billing and ad flows, and USD 2,000 to reviewing community fixes, publishing releases and writing migration guides. The work will be visible in public issues, tests, pull requests and release notes. I would use the grant for my own maintenance time.",
+        "amount": 10000,
+        "currency": "USD",
+        "frequency": "one-time",
+        "channels": ["bank", "github-sponsors"]
+      }
+    ]
+  }
+}

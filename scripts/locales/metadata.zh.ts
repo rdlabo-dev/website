@@ -1,5 +1,8 @@
 /** Simplified Chinese translations keyed by the exact English manifest text. */
 export const METADATA_ZH: Readonly<Record<string, string>> = {
+  'Test a booking change offline': '离线测试预订变更',
+  'Compatibility in 1.x': '1.x 的兼容性',
+  'Dependency compatibility': '依赖项兼容性',
   'Your app already has what an AI agent needs.': '你的应用已具备 AI 智能体所需的一切。',
   'Turn existing functions into tools for AI agents.': '将现有函数转化为 AI 智能体的工具。',
   'Add AI chat and an MCP server to your app using your existing business logic and permissions.':

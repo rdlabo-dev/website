@@ -1,6 +1,6 @@
 ---
 title: "Erreurs et annulation"
-sourceRevision: "779f1cb8c41969b8a40b3cff9896600cd226d9eebd150375f244affa50fda8ca"
+sourceRevision: "1badf9ce18e7575e173758543562d27bb55accc9e916a8d5d89755efb15c828f"
 ---
 
 Interceptez les exceptions des outils là où votre application appelle le SDK. Une recherche, le premier aperçu, le recalcul de l’aperçu au moment de l’approbation et l’écriture peuvent tous lever une exception. C’est à l’application de décider s’il faut réessayer.
@@ -35,7 +35,7 @@ Un appel direct à une fonction d’action avec `preview: false` ou `preview=Fal
 
 Le SDK renvoie le statut `outcome_unknown` lorsqu’il a enregistré le fil avant de lancer une écriture mais ne peut pas en confirmer le résultat. Traitez ce statut du résultat séparément de `AgentError.reason`.
 
-Demandez au service d’origine de rechercher la proposition approuvée par son ID. Sans reçu, le résultat reste incertain. Même si le nombre de convives correspond à la demande, cela ne prouve pas que l’écriture initiale a réussi.
+Utilisez la valeur restaurée de `actionId` (TypeScript) ou `action_id` (Python) pour rechercher l’écriture dans le service d’origine, dans le périmètre authentifié. Cet identifiant désigne une opération réservée même si l’agent ou MCP a omis l’aperçu. Il ne prouve pas l’approbation. En l’absence de reçu, le résultat reste incertain. Même si le nombre de convives correspond à la demande, cela ne prouve pas que l’écriture initiale a réussi.
 
 - Si le service confirme l’écriture, affichez le reçu et rechargez la réservation.
 - Si le service garantit que l’écriture initiale ne pourra jamais être validée, vous pouvez redemander une approbation.

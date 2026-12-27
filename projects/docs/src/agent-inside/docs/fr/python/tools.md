@@ -1,6 +1,6 @@
 ---
 title: "Outils (Python)"
-sourceRevision: b0e6cf48b033212ef205a88681b9f31765c3698e0f00221d47d0619aad9f6660
+sourceRevision: 673c34ae634c1e549daeaae59c8c13d967a931d6bf1cd5834697127a8e20c09a
 ---
 
 Un outil est une fonction de l’application avec une description et des schémas d’entrée et de sortie. Prenons `tables`, qui vérifie les disponibilités.
@@ -96,6 +96,37 @@ print(times)  # ['19:00', '20:00']
 
 Avec le droit `none`, le contrôle renvoie `False`. Un appel direct de `tables` lève `PermissionError: Access denied` avant l’exécution de `find_tables`. Un résultat vide `[]` indique une recherche réussie sans table libre.
 
+## Ne renvoyer que les champs publics
+
+Supposons que l’application ait besoin de l’identifiant du fournisseur, alors que les personnes qui consultent le prix d’un vin n’ont besoin que de son nom et de son prix. Gardez la fiche complète dans l’application. Sélectionnez les champs autorisés dans l’outil de lecture avant de transmettre le résultat au chat ou à MCP. Un validateur peut accepter des champs supplémentaires et les laisser en place.
+
+```python id=tools-public-fields
+from typing import TypedDict
+
+class Wine(TypedDict):
+    id: int
+    name: str
+    price: int
+    supplier_id: str
+
+def find_wine(id: int) -> Wine:
+    return {"id": id, "name": "Riesling", "price": 3200, "supplier_id": "internal"}
+
+class PublicWine(TypedDict):
+    name: str
+    price: int
+
+@tool(enabled=True)
+def wine(id: int) -> PublicWine:
+    """Look up a wine and its public price in JPY."""
+    record = find_wine(id)
+    return {"name": record["name"], "price": record["price"]}
+
+print(wine(1))  # {'name': 'Riesling', 'price': 3200}
+```
+
+Même lors d’un appel direct, l’outil ne renvoie que ces champs. Appelez la fonction d’origine dans la partie de l’application qui a besoin de la fiche complète et qui est autorisée à la consulter. Excluez les noms, exemples et valeurs par défaut privés du schéma public et de la description. Les clients MCP peuvent lire les résultats structurés même si vous personnalisez le texte affiché.
+
 ## Tester un outil
 
 ### 1. Tester sans modèle
@@ -181,6 +212,8 @@ Puisque les outils partagent le même type `Context`, il suffit de fournir les i
 - Pour MCP, la fonction `authenticated_guest` passée comme `context` renvoie les informations de l’utilisateur authentifié à chaque requête.
 
 Avec le droit `readonly`, U1 voit `tables` et `get_booking` dans la réponse MCP `tools/list`. Avec `none`, aucun des deux outils n’apparaît et le modèle de chat ne reçoit ni l’un ni l’autre.
+
+Pour vérifier le parcours complet du chat jusqu’à l’approbation, [testez votre agent hors ligne](../testing.md).
 
 ## Résumé
 

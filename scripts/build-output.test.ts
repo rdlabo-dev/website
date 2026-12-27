@@ -727,8 +727,16 @@ test('Agent Inside lists guides, examples and references in README order in ever
       const links = (dom: JSDOM, selector: string) =>
         Array.from(dom.window.document.querySelectorAll(selector), (a) => a.getAttribute('href')!);
       const toc = links(overview, '#documentation li a[href]').slice(1);
-      assert.equal(toc.length, 55, base);
-      const revision = projectDefinitions.find((p) => p.id === 'agent-inside')!.englishDocsRef!;
+      const project = projectDefinitions.find((p) => p.id === 'agent-inside')!;
+      const prefix = (subPath ? '/' + subPath : '') + '/projects/agent-inside/docs/';
+      assert.deepEqual(
+        toc.filter((href) => href.startsWith(prefix)),
+        project.pages.slice(1).map(({ slug }) => prefix + slug),
+        base,
+      );
+      // The two SDK references, Playground and five repository examples accompany the guides.
+      assert.equal(toc.filter((href) => !href.startsWith(prefix)).length, 8, base);
+      const revision = project.englishDocsRef!;
       assert.equal(
         overview.window.document.querySelector('.project-version')?.textContent?.trim(),
         'main · ' + revision.slice(0, 7),

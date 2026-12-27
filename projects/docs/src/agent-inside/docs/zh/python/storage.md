@@ -1,6 +1,6 @@
 ---
 title: "存储（Python）"
-sourceRevision: ab36d5a8084877fa0a2fbcd7dcd4b341a23127038ee7d028a6c1ffeac206e0bd
+sourceRevision: 6d3ce1aa3f7f3f2a3d60c3948b51b0223dd1523b26a836b67a8ed001ff2342e5
 ---
 
 调用 `memory_storage()` 创建内存对话存储。
@@ -11,7 +11,7 @@ from agent_inside import memory_storage
 storage = memory_storage()
 ```
 
-Agent Inside 在此保存对话历史和智能体执行状态。
+Agent Inside 在此存储中保存对话历史和智能体的执行状态。助手消息的 `tools` 也可能包含最近查询的输入和输出。请将结果限制为可安全保存并发回模型的数据。参阅[会保留哪些信息](../reference/context.md#conversation-history)。
 
 在同一对话（线程）中问“今晚有四人桌吗？”和“六个人呢？”。在[快速入门](README.md#2-use-the-tool-in-chat)中找到 `main()`，用下例替换从 `reply = await agent.run(...)` 到 `print(reply.output)` 的行。放在 `async with` 块中，与定义 `agent` 的行保持相同缩进。
 
@@ -29,6 +29,22 @@ for message in messages:
 存储中保留了首轮问答，智能体因此知道“六个人呢？”指的是今晚的余位。
 
 每次问答算一轮。下面通过这两轮介绍存储的工作原理，以及如何为应用选择格式和后端。
+
+## 恢复丢失的首次答复
+
+默认由 SDK 生成线程 ID。如果需要恢复首次答复，请在应用中生成新的 UUID，并在发送前将其与请求一起保存。使用限定了访问范围且重启后仍能保留数据的存储。
+
+```python id=storage-first-request
+from uuid import uuid4
+
+new_thread_id = str(uuid4())
+# Persist new_thread_id in the user's session before calling the agent.
+first = await agent.run("Can you seat four tonight?", storage=storage, new_thread_id=new_thread_id)
+```
+
+仅在通过 `run` 或 `stream` 首次提问时使用 `new_thread_id`。继续已有对话时使用 `thread_id`。如果答复丢失，请用保存的 UUID 和相同范围的存储[恢复对话](agent.md#retrieve-a-conversation)。重试前请检查已保存的请求及其结果。
+
+使用已保存的 UUID 重复创建线程会引发 `thread_conflict`。并发请求都可能调用模型或执行只读工具，但只有一个能创建线程。没有记录可能表示首个请求仍在处理。请先检查原操作再发送其他变更。
 
 ## 存储的工作原理
 

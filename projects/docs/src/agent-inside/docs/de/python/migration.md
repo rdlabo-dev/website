@@ -1,11 +1,13 @@
 ---
 title: "Migrationsleitfaden (Python)"
-sourceRevision: 3f7cfcc1ee9b0d19ac453715d9c485c9809969b8a437fdd60a126723a118c383
+sourceRevision: f38aedc519365dceef63457fec4d2236a9dedf6e54318352bc511d5cd2214845
 ---
 
 Beginnen Sie bei der installierten Version. Prüfen Sie bei dauerhafter Thread-Speicherung vor dem Umgebungswechsel die Formatänderungen.
 
 ## Umstieg von 0.7.x
+
+[Prüfen Sie bei Aktionen neben `action_id` auch die freigegebene Revision](../migration.md#check-approval-separately-from-the-operation-id), [lösen Sie bei veralteter Revision vor dem Schreiben `VersionConflictError` aus](../migration.md#report-a-stale-revision-before-writing) und [verwenden Sie für große IDs Zeichenketten](../migration.md#preserve-numeric-action-inputs).
 
 Benötigen Sie nur das Endergebnis, verwenden Sie weiter `agent.run()`. Das SDK akzeptiert `on_progress` nicht mehr. [Durchlaufen Sie zur Fortschrittsanzeige die Ereignisse von `agent.stream()`](agent.md#track-the-agent-loop) und warten Sie für das Ergebnis derselben Runde auf `streamed.result`.
 

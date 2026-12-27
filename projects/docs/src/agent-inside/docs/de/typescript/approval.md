@@ -1,6 +1,6 @@
 ---
 title: "Freigabe (TypeScript)"
-sourceRevision: 86c446bb8cb16626d431978ff0b8bed71473df6b6cad48cd393d9af08e2c4949
+sourceRevision: 1a857b9a8596e07ec76d35729be212c99176349d9bc8edf9866befd972d6c754
 ---
 
 Fragt ein Nutzer „Was würde es für vier kosten?“, sollte der Agent die Buchung nicht auf vier Gäste ändern.
@@ -107,7 +107,7 @@ export const updateBooking = tool({
   outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
   preview: ({ guests }, { context }: ToolContext<Context>) => quote(context.booking, guests),
   execute({ guests }, { context, revision, actionId }) {
-    if (!actionId || context.permission !== 'readwrite') {
+    if (!revision || !actionId || context.permission !== 'readwrite') {
       throw new Error('Approval and write access required')
     }
     const { booking } = context
@@ -129,7 +129,7 @@ Bei Freigabe ruft das SDK `preview` erneut auf und vergleicht `revision` mit dem
 | In `preview` bei Freigabe | Das SDK liefert einen neuen Vorschlag mit Status `pending`. Freigabe erneut anfordern |
 | In `execute` direkt vor dem Speichern | Die App stoppt die Änderung und meldet `VersionConflictError`. Das SDK liefert dem Aufrufer `not_executed` |
 
-Melden Sie `VersionConflictError` nur, wenn sicher nichts geschrieben wurde. Ein sofortiger Aufruf mit `preview: false` reicht die Ausnahme an Ihre App weiter. Könnte der Schreibvorgang erfolgreich gewesen sein, prüfen Sie ihn vor einem neuen Versuch.
+Melden Sie `VersionConflictError` nur, wenn sicher nichts geschrieben wurde. Ein direkter Aufruf mit sofortiger Ausführung (`preview: false`) reicht die Ausnahme an Ihre App weiter. Könnte der Schreibvorgang erfolgreich gewesen sein, prüfen Sie vor einem erneuten Versuch den ursprünglichen Vorgang.
 
 ## Preisänderung testen
 
@@ -297,6 +297,8 @@ const agent = createAgent({
 })
 const chatResult = await agent.run('Change my booking to four guests.', { context, storage })
 ```
+
+Um [eine verlorene erste Antwort wiederherzustellen](storage.md#recover-a-missing-first-reply), speichern Sie vor dem Senden der Frage eine UUID und übergeben Sie sie als `newThreadId`. Stellen Sie den Thread mit derselben ID wieder her, bevor Sie eine weitere Anfrage senden. Bei sofortigen Schreibvorgängen über einen Agenten oder MCP übergibt das SDK eine `actionId` ohne `revision`. Suchen Sie bei ungewissem Ausgang den Beleg anhand dieser ID. Direkte Aufrufe mit sofortiger Ausführung erfordern eine eigene Anfrage-ID Ihrer App. Ein Thread kann mehrere Vorgänge enthalten.
 
 Zeigen Sie den Vorschlag nur der entscheidungsberechtigten Person. Registrieren Sie für Fragen wie „Was würde es für vier kosten?“ ein eigenes Lesetool mit derselben Preislogik wie `updateBooking`.
 
@@ -542,7 +544,7 @@ Gleichen Sie die wiederhergestellte Vorschlags-ID mit der gesendeten ab. Zeigen 
 
 Stoppt der Server direkt nach dem Commit des Buchungsdienstes, speichert das SDK möglicherweise kein Ergebnis. Der Thread enthält dann nur den Ausführungsbeginn und die Wiederherstellung liefert `outcome_unknown`.
 
-Suchen Sie im Buchungsdienst den Beleg mit der vor dem Öffnen des Dialogs gespeicherten Vorschlags-ID. Fehlt er noch, läuft der Vorgang möglicherweise weiter. Warten Sie mit dem erneuten Senden der Änderung, bis Sie [das ursprüngliche Ergebnis prüfen](../reference/errors.md#when-the-outcome-is-unknown) können.
+Vergleichen Sie die wiederhergestellte `actionId` mit der vor dem Öffnen des Dialogs gespeicherten Vorschlags-ID. Suchen Sie im Buchungsdienst anhand dieser ID nach dem Beleg. Fehlt er noch, läuft der Vorgang möglicherweise weiter. Warten Sie, bis Sie [den ursprünglichen Ausgang prüfen](../reference/errors.md#when-the-outcome-is-unknown) können, bevor Sie die Änderung erneut senden.
 
 ## Zusammenfassung
 

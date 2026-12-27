@@ -1,6 +1,6 @@
 ---
 title: "智能体 API 参考（Python）"
-sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
+sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
 ---
 
 ## Agent()
@@ -9,6 +9,7 @@ sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
 | --- | --- | --- | --- | --- |
 | `model` | [含 `generate` 的对象](python-models.md#what-model-accepts)或[三个模型](../python/agent.md#route-questions-by-difficulty) | 是 | — | 生成答复或提议调用工具。 |
 | `tools` | 装饰后的函数序列 | 否 | 空 | 仅注册该智能体需要的操作。 |
+| `limits["max_steps"]` | 1 到 255 的整数 | 否 | 5 | [每个问题的步数](../python/agent.md#limit-steps-per-question)，包括纠正。最后一步完成查询、重复查询或工具调用提案被拒绝时，模型还可不使用工具再回答一次。 |
 | `reviewer` | [含 `review` 的对象](../python/agent.md#choose-a-reviewer) | 否 | `model` | 启用路由后，由 `routine` 提供默认审核器。检查提议的调用，有可用变更操作时还会检查答复是否谎称已完成变更。 |
 | `version` | string | 有变更操作时 | 无 | 标识已保存的契约。 |
 | `logger` | [日志记录器](logging.md) | 否 | 无 | 记录诊断事件。 |
@@ -22,6 +23,7 @@ sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
 | `question` | string | 提问时 | — | 用户消息。 |
 | `context` | 应用定义 | 工具需要时 | 无 | 将应用确定的值、当前权限和服务传给工具。 |
 | `storage` | [线程存储](../python/storage.md) | 变更操作或已保存线程 | 无 | 在当前调用者的范围内保存轮次。 |
+| `new_thread_id` | UUID 字符串 | 否 | 启用存储时生成 | [恢复首次答复](../python/storage.md#recover-a-missing-first-reply)。需要存储。请省略 `thread_id`。 |
 | `thread_id` | UUID 字符串 | 继续对话时 | 有存储时新建线程 | [继续已保存的对话](../python/agent.md#run-the-agent)。 |
 | `instructions` | string | 否 | 无 | 应用为本轮提供的可信指导。 |
 | `ephemeral` | JSON 对象 | 否 | 无 | 本轮模型可见的事实。 |
@@ -64,9 +66,10 @@ sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
 | 属性 | 类型 | 可用条件 |
 | --- | --- | --- |
 | `status` | string | 始终存在。参阅上文的六种状态。 |
+| `usage` | Usage | 仅统计本次调用的[模型请求数和报告的 token 数](../python/agent.md#log-calls-and-token-usage)。 |
 | `thread_id` | string | 为存储返回线程 ID 时。 |
 | `output` | 文本或带类型的答复 | `completed` 提供答复。`executed`、`rejected` 和 `not_executed` 提供回执文本。 |
-| `action_id` | string | 待审批提案或回执。 |
+| `action_id` | string | 待审批的提案、回执或 `outcome_unknown`。 |
 | `tool_id` | string | 仅限待审批提案。标识工具定义。 |
 | `summary` | string | 仅限待审批提案。 |
 | `changes` | 对象 | 仅限待审批提案。 |

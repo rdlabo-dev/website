@@ -1,6 +1,6 @@
 ---
 title: "审批 API 参考（Python）"
-sourceRevision: 33a0ec1f25044485842422d88c8aa664edce673439652527f8ef6ab7db04b8f9
+sourceRevision: 3cfd00bde427cc46fb7b35dcc25794f49de44140d6e5eaa18e324d30bb47b412
 ---
 
 ## 预览字段
@@ -34,7 +34,7 @@ sourceRevision: 33a0ec1f25044485842422d88c8aa664edce673439652527f8ef6ab7db04b8f9
 定义 `update_booking` 后，SDK 会添加 `update_booking.restore()`，用于读取已保存的提案或回执。固定工具 ID `booking.update`，重新打开已保存的线程时保留注册名。线程中的每份提案都有唯一的 `action_id`，并包含已批准的 `revision`。
 
 如果 `revision` 或 `action_id` 没有默认值，`preview=False` 会在执行前引发 `TypeError`。
-对于智能体和 MCP 的变更操作，请将 `context`、`revision` 和 `action_id` 声明为仅限关键字传递的参数。将名为 `action_id` 的业务字段映射到名称不同的工具参数。
+智能体和 MCP 操作应同时声明或同时省略 `revision` 和 `action_id`。使用这两个参数和 `context` 时，仅允许按关键字传入。将名为 `action_id` 的业务字段映射到其他名称的工具参数。
 
 提交时，`context.change` 必须在同一原子操作中检查访问权限、用餐人数和已批准的修订版本，并确保每个变更操作 ID 最多写入一次。如果提交时版本发生变化，且服务确认没有写入任何数据，处理程序可以抛出 `VersionConflictError`。SDK 向调用者报告 `not_executed`。
 

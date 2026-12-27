@@ -1,6 +1,6 @@
 ---
 title: "Speicher (Python)"
-sourceRevision: ab36d5a8084877fa0a2fbcd7dcd4b341a23127038ee7d028a6c1ffeac206e0bd
+sourceRevision: 6d3ce1aa3f7f3f2a3d60c3948b51b0223dd1523b26a836b67a8ed001ff2342e5
 ---
 
 Erstellen Sie mit `memory_storage()` einen Gesprächsspeicher im Arbeitsspeicher.
@@ -11,7 +11,7 @@ from agent_inside import memory_storage
 storage = memory_storage()
 ```
 
-Agent Inside speichert darin Gesprächsverlauf und Ausführungszustand des Agenten.
+Agent Inside speichert darin den Gesprächsverlauf und den Ausführungszustand des Agenten. Assistentennachrichten können in `tools` auch Ein- und Ausgaben der letzten Abfragen enthalten. Beschränken Sie die Ergebnisse auf Daten, die Sie bedenkenlos speichern und an das Modell zurücksenden können. Lesen Sie dazu, [welche Daten erhalten bleiben](../reference/context.md#conversation-history).
 
 Fragen Sie im selben Gespräch oder Thread „Haben Sie heute Abend Platz für vier?“ und dann „Und für sechs?“. Suchen Sie im [Schnellstart](README.md#2-use-the-tool-in-chat) nach `main()` und ersetzen Sie die Zeilen von `reply = await agent.run(...)` bis `print(reply.output)` durch den folgenden Code. Lassen Sie ihn im Block `async with` auf derselben Einrückungsebene wie die Definition von `agent`.
 
@@ -29,6 +29,22 @@ for message in messages:
 Da die erste Frage und Antwort gespeichert sind, versteht der Agent, dass „Und für sechs?“ die Verfügbarkeit für heute Abend meint.
 
 Jeder Austausch von Frage und Antwort ist eine Runde. An diesen beiden Runden sehen wir, wie der Speicher funktioniert und wie Sie Format und Backend für Ihre App wählen.
+
+## Verlorene erste Antwort wiederherstellen
+
+Standardmäßig erzeugt das SDK eine Thread-ID. Damit Sie die erste Antwort bei Bedarf wiederherstellen können, erzeugen Sie in Ihrer App eine neue UUID und speichern Sie diese vor dem Senden zusammen mit der Anfrage in der Nutzersitzung. Verwenden Sie einen auf den Zugriffsbereich beschränkten Speicher, dessen Daten einen Neustart überstehen.
+
+```python id=storage-first-request
+from uuid import uuid4
+
+new_thread_id = str(uuid4())
+# Persist new_thread_id in the user's session before calling the agent.
+first = await agent.run("Can you seat four tonight?", storage=storage, new_thread_id=new_thread_id)
+```
+
+Verwenden Sie `new_thread_id` nur für die erste Frage über `run` oder `stream`. Setzen Sie einen bestehenden Chat mit `thread_id` fort. Geht die Antwort verloren, [stellen Sie das Gespräch wieder her](agent.md#retrieve-a-conversation). Verwenden Sie dafür die gespeicherte UUID und denselben Speicher mit demselben Zugriffsbereich. Prüfen Sie vor einem erneuten Versuch die gespeicherte Anfrage und ihr Ergebnis.
+
+Ein erneuter Erstellungsversuch mit einer bereits gespeicherten UUID löst `thread_conflict` aus. Gleichzeitige Anfragen können beide das Modell oder Lesetools aufrufen, aber nur eine kann den Thread erstellen. Fehlt ein Datensatz, läuft die erste Anfrage möglicherweise noch. Prüfen Sie den ursprünglichen Vorgang, bevor Sie eine weitere Änderung senden.
 
 ## So funktioniert der Speicher
 

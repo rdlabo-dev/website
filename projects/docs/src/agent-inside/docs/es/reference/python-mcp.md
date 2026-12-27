@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de MCP (Python)"
-sourceRevision: efc86f1c637f1e20bde8bf2ec383b6b87ea34628d88f7300cc262ef19847e245
+sourceRevision: c55e8b59e26bba70ad0584ee997b7dbfcf5340e7152da81843d49ae7a5cc56c3
 ---
 
 ## A qué pueden acceder los clientes MCP
@@ -11,7 +11,7 @@ Cuando una consulta devuelve un array, los clientes MCP 2026-07-28 lo reciben di
 
 ### Permitir la ejecución inmediata
 
-La [herramienta que actualiza una reserva](../python/approval.md#ask-for-approval-before-running-a-tool) requiere una revisión aprobada. Desactiva la aprobación solo en manejadores que admitan escrituras sin revisión ni ID de propuesta. Si todos los cambios expuestos pueden ejecutarse de inmediato, establece `preview=False` al registrar el servidor y omite `approve`. Conserva la fábrica de almacenamiento con ámbito para rastrear escrituras. Los clientes no pueden configurar esta opción mediante argumentos de herramientas.
+La [herramienta que actualiza una reserva](../python/approval.md#ask-for-approval-before-running-a-tool) requiere una revisión aprobada. Desactiva la aprobación solo para los manejadores que puedan escribir sin una revisión. El anfitrión puede usar el ID `action_id` que gestiona el SDK para buscar el comprobante. Los clientes MCP no reciben este ID. Si el servidor permite ejecutar de inmediato todos los cambios que expone, configura `preview=False` al registrar las herramientas y omite `approve`. Conserva la fábrica de almacenamiento por ámbito para poder rastrear las escrituras. Los clientes no pueden configurar esta opción mediante los argumentos de la herramienta.
 
 ## create_mcp_server
 

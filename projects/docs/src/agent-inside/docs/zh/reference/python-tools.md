@@ -1,6 +1,6 @@
 ---
 title: "工具 API 参考（Python）"
-sourceRevision: a21d87b25f9f4e968534895dc240b1ca8cefdb8e45e3df06d09faec510daa467
+sourceRevision: 42676a829911bdfce229b7aa31f71bd4e8ce731843b657a1a046373d50144ae2
 ---
 
 ## 工具定义
@@ -34,7 +34,9 @@ sourceRevision: a21d87b25f9f4e968534895dc240b1ca8cefdb8e45e3df06d09faec510daa467
 
 ### 通过返回值注解定义公开结果
 
-内置聊天适配器会在工具描述中包含返回模式。看到 `guests` 和 `total` 有助于模型在遇到人数或价格问题时选择此工具。SDK 根据 `Booking` 验证结果。仅返回调用者有权查看的字段。不要在结果中包含员工备注等私有数据。
+对于读取，模型可以在工具描述中看到返回值架构。`guests` 和 `total` 有助于模型在遇到人数或价格问题时选择此工具。只包含调用方有权查看的字段。
+
+对于操作，模型可见描述和输入架构。SDK 不将返回值架构放入模型请求，而是在函数运行后用它验证结果。
 
 ### 在函数体中执行操作
 
@@ -46,7 +48,7 @@ sourceRevision: a21d87b25f9f4e968534895dc240b1ca8cefdb8e45e3df06d09faec510daa467
 | --- | --- | --- |
 | 函数名 | `update_booking` | 模型或 MCP 客户端调用的名称。 |
 | `id` | `"booking.update"` | 稳定的工具标识符。变更操作必需，读取可选。 |
-| `action_id` | `result.action_id` | 标识单份提案。请使用用户审核过的 ID。 |
+| `action_id` | `result.action_id` | 标识一次操作。做出审批决定时使用用户已核对的 ID。 |
 
 继续对话时保持名称和 ID 不变。智能体和 MCP 服务器会拒绝重复的 ID，包括分配给查询的 ID。
 
@@ -67,7 +69,7 @@ sourceRevision: a21d87b25f9f4e968534895dc240b1ca8cefdb8e45e3df06d09faec510daa467
 
 ### `preview` 和工具函数的参数
 
-预览接收命名输入和 `context`。使用注入的 `context`、`revision` 和 `action_id` 时，将它们声明为仅限关键字的参数。只有已批准的写入才会收到后两个值。
+预览接收具名输入和 `context`。注入的 `context`、`revision` 和 `action_id` 只能声明为仅限关键字的参数。请同时声明或省略 `revision` 和 `action_id`。已获批的写入会收到两者。通过智能体或 MCP 立即写入时，若已声明则仅收到 `action_id`。直接调用并立即执行时两者都不会收到。仅凭 ID 不能证明已获批准。SDK 在运行时检查必填的审批参数是否阻止立即执行。
 
 ### 直接调用选项
 
@@ -85,11 +87,11 @@ sourceRevision: a21d87b25f9f4e968534895dc240b1ca8cefdb8e45e3df06d09faec510daa467
 
 ### 直接调用的参数与返回值
 
-始终等待变更操作完成。保存提案、作出决定和恢复时，使用当前已验证身份的 `context` 和同一作用域的 `storage`。
+始终等待操作完成。类型检查器会验证存储和审批选项，并从 `preview` 推断返回类型。SDK 在运行时检查业务输入和必需的上下文。保存提案、审批和恢复时请使用当前已认证的 `context` 及相同范围的 `storage`。
 
 #### 查询预订
 
-`get_booking("B42", context=context, storage=storage)` 返回已验证的预订。读取接受已声明的 `context` 并保留原来的同步或异步调用约定。除非函数将可选的 `storage` 声明为输入，否则直接读取会忽略它。使用 `storage=` 时，静态类型检查器可能漏报无效参数或缺失的 `context`。运行时仍会验证。
+`get_booking("B42", context=context, storage=storage)` 返回已验证的预订。读取操作接受已声明的 `context` 并保持原有的同步或异步调用方式。直接读取时，除非函数将 `storage` 声明为输入，否则会忽略此可选参数。省略未使用的 `storage` 可让类型检查器检查原参数和必填的 `context`。Python 的 `ParamSpec` 无法为任意签名添加仅限关键字的参数。即使额外传入 `storage=`，SDK 仍会在运行时验证输入并要求提供声明为必填的 `context`。
 
 #### 请求审批
 

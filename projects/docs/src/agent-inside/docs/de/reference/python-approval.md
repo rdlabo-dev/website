@@ -1,6 +1,6 @@
 ---
 title: "API-Referenz für Freigaben (Python)"
-sourceRevision: 33a0ec1f25044485842422d88c8aa664edce673439652527f8ef6ab7db04b8f9
+sourceRevision: 3cfd00bde427cc46fb7b35dcc25794f49de44140d6e5eaa18e324d30bb47b412
 ---
 
 ## Vorschaufelder
@@ -34,7 +34,7 @@ Geben Sie diese Felder in der Vorschau zurück. Der serialisierte Vorschlag darf
 Bei Definition von `update_booking` ergänzt das SDK `update_booking.restore()` zum Abruf eines gespeicherten Vorschlags oder Belegs. Halten Sie die Tool-ID `booking.update` konstant und behalten Sie beim erneuten Öffnen die registrierten Namen bei. Jeder Vorschlag im Thread erhält eine eindeutige `action_id` und enthält die freigegebene `revision`.
 
 Fehlt bei `revision` oder `action_id` ein Standardwert, löst `preview=False` vor der Ausführung einen `TypeError` aus.
-Deklarieren Sie für Agenten- und MCP-Aktionen `context`, `revision` und `action_id` als reine Schlüsselwortparameter. Ordnen Sie ein Geschäftsfeld namens `action_id` einem eigenen Toolargument zu.
+Deklarieren Sie für Aktionen über Agenten und MCP entweder beide Parameter `revision` und `action_id` oder keinen der beiden. Lassen Sie diese Parameter und `context`, sofern verwendet, nur als Schlüsselwortargumente zu. Bilden Sie ein gleichnamiges Geschäftsfeld `action_id` auf ein anders benanntes Toolargument ab.
 
 Beim Commit muss `context.change` Zugriff, Gästezahl und freigegebenen Stand prüfen und höchstens einmal pro Aktions-ID speichern, alles atomar. Ändert sich die Revision und bestätigt der Dienst, dass nichts geschrieben wurde, kann der Handler `VersionConflictError` auslösen. Das SDK meldet dem Aufrufer `not_executed`.
 

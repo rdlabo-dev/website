@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API del agente (TypeScript)"
-sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
+sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
 ---
 
 ## createAgent()
@@ -9,6 +9,7 @@ sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
 | --- | --- | --- | --- | --- |
 | `model` | [Modelo de lenguaje](typescript-models.md#what-model-accepts) o [tres modelos](../typescript/agent.md#route-questions-by-difficulty) | Sí | — | Genera una respuesta o propone llamadas. |
 | `tools` | Mapa de herramientas por nombre | No | Vacío | Registra solo las operaciones necesarias para este agente. |
+| `limits.maxSteps` | Entero de 1 a 255 | No | 5 | [Pasos por pregunta](../typescript/agent.md#limit-steps-per-question), incluidas las correcciones. Si el último paso termina con una consulta completada o repetida, o con una propuesta de herramienta rechazada, el modelo puede dar una respuesta más sin herramientas. |
 | `reviewer` | [Modelo de lenguaje, modelo de decisión o `DecisionProvider`](../typescript/agent.md#choose-a-reviewer) | No | `model.reviewer` o `model` | Con enrutamiento, `routine` aporta el revisor predeterminado. Revisa las llamadas propuestas y, si hay acciones disponibles, detecta respuestas que afirmen falsamente haber realizado cambios. |
 | `version` | string | Con acciones | Ninguno | Identifica el contrato guardado. |
 | `logger` | [Registrador](logging.md) | No | Ninguno | Registra eventos de diagnóstico. |
@@ -21,6 +22,7 @@ Pasa la pregunta como primer argumento y un objeto con cualquiera de las siguien
 | --- | --- | --- | --- | --- |
 | `context` | Definido por la aplicación | Si las herramientas lo necesitan | Ninguno | Pasa a las herramientas los valores establecidos por la aplicación, los permisos actuales y los servicios. |
 | `storage` | [Almacenamiento de hilos](../typescript/storage.md) | Acciones o hilos guardados | Ninguno | Guarda los turnos para el solicitante actual. |
+| `newThreadId` | Cadena UUID | No | Se genera si hay almacenamiento | [Recuperar la primera respuesta](../typescript/storage.md#recover-a-missing-first-reply). Requiere almacenamiento. Omite `threadId`. |
 | `threadId` | Cadena UUID | Al continuar | Nuevo hilo si hay almacenamiento | [Continúa una conversación guardada](../typescript/agent.md#run-the-agent). |
 | `instructions` | string | No | Ninguno | Directrices de confianza de la aplicación para este turno. |
 | `ephemeral` | Objeto JSON | No | Ninguno | Proporciona al modelo [datos que debe considerar](../typescript/agent.md#give-the-model-information-from-your-app) para esta pregunta. |
@@ -64,9 +66,10 @@ Comprueba el `status` del resultado de `agent.run()` para decidir el siguiente p
 | Propiedad | Tipo | Disponibilidad |
 | --- | --- | --- |
 | `status` | string | Siempre. Consulta los seis estados anteriores. |
+| `usage` | Usage | [Solicitudes al modelo y tokens declarados](../typescript/agent.md#log-calls-and-token-usage) solo para esta llamada. |
 | `threadId` | string | Cuando se devuelve un ID de hilo para el almacenamiento. |
 | `output` | Texto o respuesta tipada | `completed` proporciona la respuesta. `executed`, `rejected` y `not_executed` proporcionan el texto del comprobante. |
-| `actionId` | string | Propuesta pendiente o comprobante. |
+| `actionId` | string | Propuesta pendiente, comprobante u `outcome_unknown`. |
 | `toolId` | string | Solo en propuestas pendientes. Identifica la definición de la herramienta. |
 | `summary` | string | Solo en propuestas pendientes. |
 | `changes` | Objeto | Solo en propuestas pendientes. |

@@ -1,6 +1,6 @@
 ---
 title: "API-Referenz für Agenten (TypeScript)"
-sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
+sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
 ---
 
 ## createAgent()
@@ -9,6 +9,7 @@ sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
 | --- | --- | --- | --- | --- |
 | `model` | [Sprachmodell](typescript-models.md#what-model-accepts) oder [drei Modelle](../typescript/agent.md#route-questions-by-difficulty) | Ja | — | Antwort erzeugen oder Aufrufe vorschlagen. |
 | `tools` | Zuordnung benannter Tools | Nein | Leer | Nur benötigte Vorgänge registrieren. |
+| `limits.maxSteps` | Ganze Zahl von 1 bis 255 | Nein | 5 | [Schritte pro Frage](../typescript/agent.md#limit-steps-per-question) einschließlich Korrekturen. Endet der letzte Schritt mit einer abgeschlossenen oder wiederholten Abfrage oder einem abgelehnten Toolvorschlag, kann das Modell noch einmal ohne Tools antworten. |
 | `reviewer` | [Sprachmodell, Entscheidungsmodell oder `DecisionProvider`](../typescript/agent.md#choose-a-reviewer) | Nein | `model.reviewer` oder `model` | Beim Routing stellt `routine` den Standardprüfer. Aufrufvorschläge prüfen und bei verfügbaren Aktionen Antworten auf falsche Erfolgsmeldungen zu Änderungen prüfen. |
 | `version` | string | Bei Aktionen | Keine | Gespeicherten Vertrag identifizieren. |
 | `logger` | [Logger](logging.md) | Nein | Keine | Diagnoseereignisse protokollieren. |
@@ -21,6 +22,7 @@ sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
 | --- | --- | --- | --- | --- |
 | `context` | Von der App festgelegt | Bei Bedarf der Tools | Keine | App-Vorgaben, aktuelle Rechte und Dienste an Tools übergeben. |
 | `storage` | [Thread-Speicher](../typescript/storage.md) | Aktionen oder gespeicherte Threads | Keine | Runden für den aktuellen Aufrufer speichern. |
+| `newThreadId` | UUID als Zeichenkette | Nein | Bei aktiviertem Speicher automatisch erzeugt | [Erste Antwort wiederherstellen](../typescript/storage.md#recover-a-missing-first-reply). Erfordert Speicher. Lassen Sie `threadId` weg. |
 | `threadId` | UUID als Zeichenkette | Folgefrage | Neuer Thread mit Speicher | [Gespeichertes Gespräch fortsetzen](../typescript/agent.md#run-the-agent). |
 | `instructions` | string | Nein | Keine | Vertrauenswürdige App-Vorgaben für diese Runde. |
 | `ephemeral` | JSON-Objekt | Nein | Keine | Dem Modell [relevante Fakten](../typescript/agent.md#give-the-model-information-from-your-app) für diese Frage geben. |
@@ -64,9 +66,10 @@ Bestimmen Sie anhand des Felds `status` im Ergebnis von `agent.run()` den nächs
 | Eigenschaft | Typ | Verfügbarkeit |
 | --- | --- | --- |
 | `status` | string | Immer. Siehe die sechs Statuswerte oben. |
+| `usage` | Usage | [Modellanfragen und gemeldeter Tokenverbrauch](../typescript/agent.md#log-calls-and-token-usage) nur für diesen Aufruf. |
 | `threadId` | string | Wenn eine Thread-ID zum Speichern zurückgegeben wird. |
 | `output` | Text oder typisierte Antwort | `completed` liefert die Antwort. `executed`, `rejected` und `not_executed` liefern den Belegtext. |
-| `actionId` | string | Offener Vorschlag oder Beleg. |
+| `actionId` | string | Offener Vorschlag, Beleg oder `outcome_unknown`. |
 | `toolId` | string | Nur bei offenem Vorschlag. Kennzeichnet die Tooldefinition. |
 | `summary` | string | Nur bei offenem Vorschlag. |
 | `changes` | Objekt | Nur bei offenem Vorschlag. |

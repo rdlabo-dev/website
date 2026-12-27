@@ -1,6 +1,6 @@
 ---
 title: "Agents (Python)"
-sourceRevision: 913dd0eb08bb2efd1801009a4bd063bed1a81e0f4a55eb330b6cace7e652e759
+sourceRevision: c538127dfe62ae44381503f86c8a3a16f08f643721a0c9d32d528e4c178d911b
 ---
 
 Agent Inside intègre un [Agent Harness](../concepts/agent-loop.md).
@@ -34,6 +34,7 @@ Exécutez les exemples utilisant `await` dans le gestionnaire asynchrone de l’
 | --- | --- | --- |
 | `model` | Proposer des appels d’outils et transformer les résultats en réponses | Utiliser le modèle de `create_openai()` |
 | `tools` | Enregistrer les outils accessibles à l’agent | Enregistrer `tables` pour vérifier les disponibilités |
+| `limits` | [Limiter les étapes](#limit-steps-per-question) par question | Conserver la limite par défaut de cinq étapes |
 | `reviewer` | Choisir le modèle qui compare les propositions à la demande | Omettre ici pour laisser le même modèle produire et vérifier les propositions |
 | `version` | Vérifier que le contrat de l’outil correspond toujours à la reprise d’une opération enregistrée | Omettre pour les consultations. Définir pour les [modifications de réservation](approval.md#request-approval-in-chat) |
 | `logger` | Consigner les appels au modèle et aux outils | [Activer la journalisation](#log-calls-and-token-usage) au besoin |
@@ -185,6 +186,7 @@ Supposons que l’utilisateur sélectionne quatre personnes sur l’écran de r�
 | --- | --- | --- |
 | [`context`](tools.md#2-pass-app-data-through-context) | Fournir à l’outil des valeurs fixées par l’application | Vérifier les disponibilités pour exactement quatre personnes |
 | `instructions` | Indiquer au modèle comment décider | Prendre le nombre de convives sélectionné comme point de départ des modifications |
+| [`time_zone`](../reference/context.md#local-time) | Indiquer au modèle la date, l’heure et le jour de la semaine sur place | Interpréter « demain » dans le fuseau horaire de l’établissement |
 | `ephemeral` | Fournir au modèle des informations pour cette question | Partir des quatre personnes sélectionnées pour interpréter « Et si deux autres viennent ? » |
 
 ### Donner des instructions au modèle
@@ -343,6 +345,10 @@ Une simple consultation peut nécessiter des appels distincts au modèle pour ch
 
 ### Consigner les appels et les jetons consommés
 
+Consultez `result.usage` après `agent.run()` ou une fois le résultat du flux obtenu. `requests` compte les appels au modèle pendant ce tour, y compris le routage, la compression, les vérifications et les nouvelles tentatives. Une consultation suivie d’une vérification et d’une nouvelle génération représente trois requêtes. L’exécution de l’outil elle-même n’en ajoute aucune.
+
+Vérifiez séparément `usage.input_tokens`, `usage.output_tokens` et `usage.total_tokens`. Si un décompte manque ou est invalide, le champ correspondant vaut `None` pour ce tour. Certains fournisseurs n’indiquent que le total. Les appels sans requête au modèle, dont `restore`, renvoient des compteurs à zéro. Le SDK exclut les données de consommation des fils enregistrés, des réponses HTTP, des événements envoyés par le serveur et des réponses MCP.
+
 Passez un enregistreur à `Agent` via `logger`. Réglez son niveau sur `DEBUG` pour consigner un événement `generate` par génération ainsi que le résumé du tour entier.
 
 ```python id=agent-logger
@@ -362,6 +368,20 @@ Supposons que la première génération consomme 320 jetons et le tour entier 79
 ```
 
 Le champ `tokens` compte les jetons d’un appel au modèle. Le champ `totalTokens` couvre le tour entier.
+
+### Limiter le nombre d’étapes par question
+
+Par défaut, l’agent dispose de cinq étapes au maximum par question. À chaque étape, le modèle peut répondre ou choisir un outil. Si l’agent doit souvent [lire plusieurs pages](../reference/context.md#pagination), attribuez à `limits["max_steps"]` un entier de 1 à 255 lors de sa création.
+
+```python id=agent-step-limit
+search = Agent(model, tools=[tables], limits={"max_steps": 10})
+```
+
+Le compteur repart de zéro à chaque question posée via `run()`, `stream()` ou `handle()`. Chaque correction consomme une étape supplémentaire. Les vérifications, l’exécution des outils, le routage du modèle, la compression de l’historique et les décisions d’approbation n’en consomment aucune.
+
+Si la dernière étape termine une consultation, répète une consultation déjà effectuée pendant ce tour ou propose un appel d’outil que l’évaluateur refuse, le modèle reçoit une requête supplémentaire pour répondre sans outils. Il peut expliquer ce qui manque ou demander des précisions. Avec une limite de 1, une consultation des disponibilités, sa vérification et la réponse représentent trois requêtes au modèle. Une réponse directe ou une proposition de modification ne nécessite aucune génération supplémentaire.
+
+Si l’agent a besoin d’une étape de plus, le SDK lève `AgentError` avec `reason` égal à `max_steps`. Le budget de jetons continue de s’appliquer à chaque requête, y compris celle qui produit la réponse finale.
 
 ### Définir un budget de jetons
 

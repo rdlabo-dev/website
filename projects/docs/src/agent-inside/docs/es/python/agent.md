@@ -1,6 +1,6 @@
 ---
 title: "Agentes (Python)"
-sourceRevision: 913dd0eb08bb2efd1801009a4bd063bed1a81e0f4a55eb330b6cace7e652e759
+sourceRevision: c538127dfe62ae44381503f86c8a3a16f08f643721a0c9d32d528e4c178d911b
 ---
 
 Agent Inside incorpora un [Agent Harness](../concepts/agent-loop.md).
@@ -34,6 +34,7 @@ Ejecuta los ejemplos que usan `await` en el manejador asíncrono de tu aplicaci�
 | --- | --- | --- |
 | `model` | Proponer llamadas y convertir sus resultados en respuestas | Usar el modelo de `create_openai()` |
 | `tools` | Registrar las herramientas que puede usar el agente | Registrar `tables` para consultar la disponibilidad |
+| `limits` | [Limitar los pasos](#limit-steps-per-question) por pregunta | Mantener el valor predeterminado de cinco |
 | `reviewer` | Elegir el modelo que contrasta las propuestas con la petición | Omitirlo para que el mismo modelo genere y revise propuestas |
 | `version` | Verificar que el contrato de la herramienta siga coincidiendo al reanudar una operación guardada | Omitirlo en consultas. Definirlo para [cambios de reserva](approval.md#request-approval-in-chat) |
 | `logger` | Registrar llamadas a modelos y herramientas | [Activar el registro](#log-calls-and-token-usage) según sea necesario |
@@ -185,6 +186,7 @@ Supón que el usuario elige cuatro personas en la pantalla de reserva. ¿Debe la
 | --- | --- | --- |
 | [`context`](tools.md#2-pass-app-data-through-context) | Pasar a la herramienta valores decididos por la aplicación | Consultar la disponibilidad para cuatro personas exactamente |
 | `instructions` | Indicar al modelo cómo decidir | Tomar la cantidad seleccionada como punto de partida para los cambios |
+| [`time_zone`](../reference/context.md#local-time) | Dar al modelo la fecha, la hora y el día de la semana locales | Interpretar «mañana» en la zona horaria del establecimiento |
 | `ephemeral` | Dar al modelo información para esta pregunta | Usar la selección de cuatro para interpretar «¿Y si vienen dos más?» |
 
 ### Dar instrucciones al modelo
@@ -343,6 +345,10 @@ Incluso una consulta de disponibilidad puede requerir llamadas distintas al mode
 
 ### Registrar las llamadas y el consumo de tokens
 
+Consulta `result.usage` al terminar `agent.run()` o tras esperar el resultado de una transmisión. El campo `requests` cuenta las llamadas al modelo durante el turno, incluidas las de enrutamiento, compresión, revisión y reintento. Una consulta seguida de una revisión y otra generación supone tres solicitudes. Ejecutar la herramienta en sí no añade ninguna.
+
+Comprueba por separado `usage.input_tokens`, `usage.output_tokens` y `usage.total_tokens`. Si falta un recuento o no es válido, el campo correspondiente toma el valor `None` para todo el turno. Algunos proveedores solo indican el total. Las llamadas que no hacen solicitudes al modelo, como `restore`, devuelven recuentos de cero. El SDK excluye los datos de consumo de los hilos guardados, las respuestas HTTP, los eventos enviados por el servidor y las respuestas MCP.
+
 Pasa un registrador a `Agent` mediante `logger`. Usa el nivel `DEBUG` para capturar un evento `generate` por generación además del resumen del turno.
 
 ```python id=agent-logger
@@ -362,6 +368,20 @@ Supón que la primera generación consume 320 tokens y el turno entero, con la r
 ```
 
 El campo `tokens` cuenta los tokens de una llamada al modelo. El campo `totalTokens` abarca todo el turno.
+
+### Limitar los pasos por pregunta
+
+Por defecto, el agente puede dar hasta cinco pasos por pregunta. En cada paso, el modelo puede responder o elegir una herramienta. Si el agente suele necesitar [leer varias páginas](../reference/context.md#pagination), asigna a `limits["max_steps"]` un entero de 1 a 255 al crearlo.
+
+```python id=agent-step-limit
+search = Agent(model, tools=[tables], limits={"max_steps": 10})
+```
+
+El contador se reinicia con cada pregunta recibida mediante `run()`, `stream()` o `handle()`. Cada corrección consume otro paso. Las revisiones, la ejecución de herramientas, el enrutamiento de modelos, la compresión del historial y las decisiones de aprobación no consumen pasos.
+
+Si en el último paso se completa una consulta, se repite otra ya resuelta en el turno o se propone una herramienta que el revisor rechaza, el modelo recibe una solicitud más para responder sin herramientas. Puede explicar qué datos le faltan o pedir una aclaración. Con un límite de 1, una consulta de disponibilidad, su revisión y la respuesta suman tres solicitudes al modelo. Una respuesta directa o una propuesta de cambio no requieren otra generación.
+
+Si el agente necesita otro paso, el SDK genera `AgentError` con `reason` en `max_steps`. El presupuesto de tokens sigue aplicándose a todas las solicitudes, incluida la respuesta final.
 
 ### Fijar un presupuesto de tokens
 

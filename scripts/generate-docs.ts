@@ -787,6 +787,8 @@ async function generateProject(
         linkedSlugs.join('/') !==
         project.pages
           .slice(1)
+          // These guides are linked from Tools and Migration, outside the upstream index.
+          .filter(({ slug }) => !['testing', 'compatibility', 'dependencies'].includes(slug))
           .map(({ slug }) => slug)
           .join('/')
       ) {

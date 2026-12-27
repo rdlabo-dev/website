@@ -1,6 +1,6 @@
 ---
 title: "Protocolo HTTP"
-sourceRevision: 1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b35222
+sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
 ---
 
 [Configurar una ruta](../examples/http.md)
@@ -12,12 +12,17 @@ Establece `Content-Type: application/json`. Envía hasta 64 KiB de JSON en UTF-8
 | Solicitud | Cuerpo JSON |
 | --- | --- |
 | Pregunta | `{ "question": "Do you have a table for four?" }` |
+| Primera pregunta con un UUID generado por el solicitante | `{ "question": "Do you have a table for four?", "newThreadId": "00000000-0000-4000-8000-000000000001" }` |
 | Seguimiento | `{ "threadId": "...", "question": "What about six?" }` |
 | Restaurar | `{ "threadId": "...", "restore": true }` |
 | Aprobar | `{ "actionId": "...", "action": "approve" }` |
 | Rechazar | `{ "actionId": "...", "action": "reject" }` |
 
 Usa el ID de la propuesta mostrada como `actionId`. Tras una elección explícita, establece `action` en `"approve"` o `"reject"`. Los clientes no pueden proporcionar contexto ni límites de gasto.
+
+Para poder recuperar la primera respuesta si se pierde al usar JSON o SSE, guarda un UUID nuevo en almacenamiento persistente antes de enviar la pregunta con `newThreadId`. Necesitas un almacén con un ámbito definido. Solo las preguntas admiten este campo. Si lo combinas con `threadId` o envías un UUID no válido, recibirás HTTP 400 antes de que comience la transmisión.
+
+Si se pierde la respuesta, envía `{ "threadId": "...", "restore": true }` con ese UUID. Comprueba la pregunta guardada y los comprobantes disponibles. Si intentas crear otro hilo con el mismo ID ya guardado, recibirás HTTP 409 o el error SSE `thread_conflict`. Una consulta puede generar un conflicto mientras se procesa la primera solicitud. Antes de reintentarlo, verifica cualquier escritura que haya podido realizarse.
 
 ## Respuestas
 
@@ -27,7 +32,7 @@ Una lectura correcta sin almacenamiento devuelve `status` y la respuesta en `out
 {"status":"completed","output":"19:00"}
 ```
 
-Con almacenamiento, `handle` devuelve `threadId` al guardar el hilo, incluso para lecturas. Envía ese UUID con las preguntas de seguimiento. Si el primer turno se detiene antes de guardarse, omite el ID al reintentar.
+Con almacenamiento, `handle` devuelve `threadId` en cuanto se guarda el hilo, incluso en las lecturas. Envía ese UUID con las preguntas de seguimiento.
 
 Envía `restore: true` con el mismo UUID para reabrir una conversación guardada, incluso con un agente de solo lectura. Autoriza el acceso antes de elegir el almacenamiento. El solicitante recibe los mensajes del usuario y las respuestas del asistente conservados tanto en JSON como en SSE. Si `threadId` no es UUID, se devuelve HTTP 400 antes de iniciar la transmisión.
 
@@ -66,7 +71,7 @@ Si `status` es `pending`, muestra el resumen, los cambios, las posibles adverten
 
 Solo `executed` confirma la escritura. Si el usuario rechaza la propuesta, el estado es `rejected`. Si el SDK confirma que no hubo cambio, el estado es `not_executed`.
 
-Sin resultado actual, la recuperación devuelve el historial conservado con `status: null`. Para `outcome_unknown`, verifica el comprobante original antes de reintentar. JSON y SSE incluyen `actionId` en propuestas pendientes y comprobantes recuperados. Compáralo con el ID enviado al recuperar una respuesta perdida.
+Si no hay un resultado actual, la restauración devuelve el historial conservado con `status: null`. En caso de `outcome_unknown`, usa el método de restauración del SDK del anfitrión para obtener el ID de acción y verifica el comprobante original antes de reintentarlo. HTTP y SSE omiten el ID para este estado. JSON y SSE incluyen `actionId` en las propuestas pendientes y en los comprobantes restaurados. Compáralo con el ID enviado al recuperar una respuesta perdida.
 
 ```json
 {
@@ -121,5 +126,7 @@ Al desconectarse, el cliente deja de esperar. En Fetch y ASGI, cancelar antes de
 ## Límites
 
 El entorno de ejecución limita cada pregunta a 16 KiB y cada solicitud serializada al modelo a 64 KiB antes de añadir adjuntos. El anfitrión limita los adjuntos. Consulta el [registro del turno](context.md#limits) para ver límites y recuentos de tokens.
+
+Cada pregunta se rige por el límite de pasos que fijó el anfitrión al crear el agente ([TypeScript](../typescript/agent.md#limit-steps-per-question), [Python](../python/agent.md#limit-steps-per-question)). El valor predeterminado es cinco. Si el cliente envía `limits` o `maxSteps` en el cuerpo de la solicitud, recibe HTTP 400.
 
 El anfitrión puede fijar `tokenBudget` o `token_budget` por solicitud. Cada generación y revisión cuenta. Si se agota el presupuesto configurado o el proveedor omite el recuento de tokens o informa de un valor negativo, fraccionario o fuera del intervalo seguro, se bloquea la siguiente solicitud al modelo. Una respuesta puede superar el saldo restante.

@@ -1,6 +1,6 @@
 ---
 title: "Tool-API-Referenz (Python)"
-sourceRevision: a21d87b25f9f4e968534895dc240b1ca8cefdb8e45e3df06d09faec510daa467
+sourceRevision: 42676a829911bdfce229b7aa31f71bd4e8ce731843b657a1a046373d50144ae2
 ---
 
 ## Tool-Definition
@@ -34,7 +34,9 @@ Das SDK prüft Argumente vor der Funktionsausführung anhand der annotierten Typ
 
 ### Öffentliches Ergebnis per Rückgabeannotation definieren
 
-Die integrierten Chat-Adapter nehmen das Rückgabeschema in die Tool-Beschreibung auf. `guests` und `total` helfen dem Modell, dieses Tool bei Fragen zu Gästezahl oder Preis zu wählen. Das SDK validiert das Ergebnis anhand von `Booking`. Geben Sie nur Felder zurück, die der Aufrufer sehen darf. Lassen Sie Personalnotizen und andere private Daten weg.
+Bei einem Lesezugriff sieht das Modell das Rückgabeschema in der Toolbeschreibung. Die Felder `guests` und `total` helfen ihm, das Tool für Fragen zur Gästezahl oder zum Preis auszuwählen. Nehmen Sie nur Felder auf, die der Aufrufer sehen darf.
+
+Bei einer Aktion sieht das Modell die Beschreibung und das Eingabeschema. Das SDK lässt das Rückgabeschema in der Modellanfrage weg und prüft damit nach Ausführung der Funktion das Ergebnis.
 
 ### Vorgang im Funktionsrumpf ausführen
 
@@ -46,7 +48,7 @@ In Ihrer App muss `find_booking` die ID unter den für den Gast zugänglichen Bu
 | --- | --- | --- |
 | Funktionsname | `update_booking` | Name, den ein Modell oder MCP-Client aufruft. |
 | `id` | `"booking.update"` | Stabile Tool-ID. Für Aktionen erforderlich, für Lesezugriffe optional. |
-| `action_id` | `result.action_id` | Kennzeichnet einen Vorschlag. Verwenden Sie die vom Nutzer geprüfte ID. |
+| `action_id` | `result.action_id` | Kennzeichnet einen Vorgang. Verwenden Sie für Entscheidungen die ID, die der Nutzer geprüft hat. |
 
 Behalten Sie beim Fortsetzen eines Gesprächs Namen und ID bei. Agenten und MCP-Server lehnen doppelte IDs auch bei Abfragen ab.
 
@@ -67,7 +69,7 @@ Behalten Sie beim Fortsetzen eines Gesprächs Namen und ID bei. Agenten und MCP-
 
 ### Argumente für `preview` und die Tool-Funktion
 
-Die Vorschau erhält die benannten Eingaben und `context`. Deklarieren Sie die injizierten Werte `context`, `revision` und `action_id` bei Verwendung als reine Schlüsselwortparameter. Nur freigegebene Schreibzugriffe erhalten die beiden letzten Werte.
+Die Vorschau erhält die benannten Eingaben und `context`. Deklarieren Sie die injizierten Parameter `context`, `revision` und `action_id`, sofern verwendet, als reine Schlüsselwortparameter. Deklarieren Sie `revision` und `action_id` entweder gemeinsam oder gar nicht. Freigegebene Schreibvorgänge erhalten beide Werte. Sofortige Schreibvorgänge über einen Agenten oder MCP erhalten davon nur `action_id`, sofern deklariert. Direkte Aufrufe mit sofortiger Ausführung erhalten keinen der beiden Werte. Die ID allein belegt keine Freigabe. Das SDK prüft zur Laufzeit, ob obligatorische Freigabeparameter die sofortige Ausführung ausschließen.
 
 ### Optionen für direkte Aufrufe
 
@@ -85,11 +87,11 @@ Die Vorschau erhält die benannten Eingaben und `context`. Deklarieren Sie die i
 
 ### Argumente und Rückgabewerte direkter Aufrufe
 
-Warten Sie bei Aktionen immer mit await auf das Ergebnis. Verwenden Sie für gespeicherten Vorschlag, Entscheidung und Wiederherstellung den aktuell authentifizierten `context` und denselben auf den Bereich beschränkten `storage`.
+Warten Sie bei Aktionen immer mit await auf das Ergebnis. Statische Typprüfer kontrollieren die Speicher- und Entscheidungsoptionen und leiten den Rückgabetyp aus `preview` ab. Das SDK prüft die fachlichen Eingaben der Aktion und den erforderlichen Kontext zur Laufzeit. Verwenden Sie für einen gespeicherten Vorschlag, die Entscheidung und die Wiederherstellung den aktuellen authentifizierten `context` und denselben auf den Zugriffsbereich beschränkten Speicher `storage`.
 
 #### Buchung abfragen
 
-`get_booking("B42", context=context, storage=storage)` gibt die validierte Buchung zurück. Lesezugriffe akzeptieren `context` bei entsprechender Deklaration und behalten die synchrone oder asynchrone Aufrufweise bei. Ein direkter Lesezugriff ignoriert das optionale `storage`, sofern Ihre Funktion es nicht als Eingabe deklariert. Mit `storage=` können statische Typprüfer ungültige Argumente oder ein fehlendes `context` übersehen. Die Laufzeitvalidierung bleibt aktiv.
+`get_booking("B42", context=context, storage=storage)` gibt die validierte Buchung zurück. Lesezugriffe akzeptieren `context`, sofern deklariert, und behalten die ursprüngliche synchrone oder asynchrone Aufrufkonvention bei. Ein direkter Lesezugriff ignoriert das optionale Argument `storage`, sofern Ihre Funktion es nicht als Eingabe deklariert. Lassen Sie ungenutztes `storage` weg, damit Typprüfer die ursprünglichen Argumente und den erforderlichen `context` prüfen können. Pythons `ParamSpec` kann einer beliebigen Signatur kein reines Schlüsselwortargument hinzufügen. Auch mit zusätzlichem `storage=` prüft das SDK die Eingaben zur Laufzeit und verlangt `context`, wenn dieser Parameter als obligatorisch deklariert ist.
 
 #### Freigabe anfordern
 

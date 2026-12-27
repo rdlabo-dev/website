@@ -1,5 +1,8 @@
 /** Spanish translations keyed by the exact English manifest text. */
 export const METADATA_ES: Readonly<Record<string, string>> = {
+  'Test a booking change offline': 'Probar un cambio de reserva sin conexión',
+  'Compatibility in 1.x': 'Compatibilidad en la serie 1.x',
+  'Dependency compatibility': 'Compatibilidad de las dependencias',
   'Your app already has what an AI agent needs.':
     'Tu aplicación ya tiene todo lo que necesita un agente de IA.',
   'Turn existing functions into tools for AI agents.':

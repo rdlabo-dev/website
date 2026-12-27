@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de MCP (TypeScript)"
-sourceRevision: 8ace8e405b08dbb8227711d14fea949585c5b7834afed37c9635ebd53308cece
+sourceRevision: c1c1928c0541787f396f9cbfe5f553d55414d099678def2d694a42b836c5da94
 ---
 
 ## A qué pueden acceder los clientes MCP
@@ -11,7 +11,7 @@ Cuando una consulta devuelve un array, los clientes MCP 2026-07-28 lo reciben di
 
 ### Permitir la ejecución inmediata
 
-La [herramienta que actualiza una reserva](../typescript/approval.md#ask-for-approval-before-running-a-tool) requiere una revisión aprobada. Desactiva la aprobación solo en manejadores que admitan escrituras sin revisión ni ID de propuesta. Si todos los cambios expuestos pueden ejecutarse de inmediato, establece `preview: false` al registrar el servidor y omite `approve`. Conserva la fábrica de almacenamiento con ámbito para rastrear escrituras. Los clientes no pueden configurar esta opción mediante argumentos de herramientas.
+La [herramienta que actualiza una reserva](../typescript/approval.md#ask-for-approval-before-running-a-tool) requiere una revisión aprobada. Desactiva la aprobación solo para los manejadores que puedan escribir sin una revisión. El anfitrión puede usar el ID `actionId` que gestiona el SDK para buscar el comprobante. Los clientes MCP no reciben este ID. Si el servidor permite ejecutar de inmediato todos los cambios que expone, configura `preview: false` al registrar las herramientas y omite `approve`. Conserva la fábrica de almacenamiento por ámbito para poder rastrear las escrituras. Los clientes no pueden configurar esta opción mediante los argumentos de la herramienta.
 
 ## createMcpServer
 
@@ -35,7 +35,7 @@ La [herramienta que actualiza una reserva](../typescript/approval.md#ask-for-app
 | `logger` | [Registrador](logging.md) | No | Ninguno | Registra llamadas y turnos. |
 | `storage` | Función | Cuando una herramienta define `preview` | Ninguno | Obtiene el [almacenamiento del hilo](../typescript/storage.md) para el contexto actual. |
 | `preview` | Boolean | No | `true` | Política de aprobación del anfitrión. |
-| `approve` | Función | Acciones con vista previa | Ninguno | Recibe una propuesta pendiente con `threadId` y `context`. Devuelve una promesa de un valor booleano. Omítela para escrituras inmediatas. |
+| `approve` | Función | Acciones con vista previa | Ninguno | Recibe una propuesta pendiente con `threadId` y `context`. Devuelve un booleano directamente o de forma asíncrona. Omite esta opción para las escrituras inmediatas. |
 
 Los campos de `name` a `websiteUrl` identifican al servidor. Los clientes MCP 2026-07-28 los reciben en `_meta["io.modelcontextprotocol/serverInfo"]`. Los clientes con el protocolo de inicialización anterior reciben `serverInfo` en el resultado de `initialize`.
 

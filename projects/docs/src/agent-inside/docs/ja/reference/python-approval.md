@@ -1,6 +1,6 @@
 ---
 title: "Python 承認 API"
-sourceRevision: "33a0ec1f25044485842422d88c8aa664edce673439652527f8ef6ab7db04b8f9"
+sourceRevision: "3cfd00bde427cc46fb7b35dcc25794f49de44140d6e5eaa18e324d30bb47b412"
 ---
 
 ## プレビューのフィールド
@@ -34,7 +34,7 @@ sourceRevision: "33a0ec1f25044485842422d88c8aa664edce673439652527f8ef6ab7db04b8f
 `update_booking` を定義すると SDK が `update_booking.restore()` を追加し、保存済みの提案や処理記録を読み取れるようになります。ツール ID `booking.update` は固定し、保存済みスレッドを開き直す際も登録名を維持します。提案ごとに固有の `action_id` が付き、承認済みの `revision` が含まれます。
 
 `revision` または `action_id` に既定値がない場合、`preview=False` では実行前に `TypeError` が発生します。
-エージェントと MCP のアクションでは `context`、`revision`、`action_id` をキーワード専用引数として宣言します。`action_id` という業務フィールドは別名のツール引数に対応付けます。
+エージェントと MCP のアクションでは、`revision` と `action_id` を両方宣言するか、両方省略します。これらと `context` は使う場合にキーワード専用引数として宣言します。業務データに `action_id` というフィールドがある場合は、別名のツール引数に対応付けます。
 
 コミット時に `context.change` はアクセス権、人数、承認済みリビジョンを確認し、アクション ID ごとに最大 1 回だけ保存します。すべてアトミックに行います。リビジョンが変わり、何も書き込んでいないと確認できればハンドラーは `VersionConflictError` を送出できます。SDK は呼び出し元に `not_executed` を返します。
 

@@ -1,6 +1,6 @@
 ---
 title: "Approbation (Python)"
-sourceRevision: cd4a585a993f2c2a88a1811a8cf29ed7ec5ba2dcdac97eb565523750655b1d13
+sourceRevision: 94627ff211a28be82a3f30781d79a2c877e8e494722fac84d7c66da7a937e37c
 ---
 
 Si l’utilisateur demande « Combien cela coûterait-il pour quatre ? », l’agent ne doit pas passer la réservation à quatre personnes.
@@ -120,7 +120,7 @@ def preview(guests: Guests, *, context: Context):
 @tool(id="booking.update", enabled=lambda context: context.permission == "readwrite", preview=preview)
 def update_booking(guests: Guests, *, context: Context, revision: str, action_id: str) -> Receipt:
     """Change the guest count on a booking."""
-    if not action_id or context.permission != "readwrite":
+    if not revision or not action_id or context.permission != "readwrite":
         raise PermissionError("Approval and write access required")
     booking = context.booking
     current = quote(booking, guests)
@@ -138,7 +138,7 @@ def update_booking(guests: Guests, *, context: Context, revision: str, action_id
 | Dans `preview` à l’approbation | Le SDK renvoie une nouvelle proposition à l’état `pending`. Redemandez l’approbation |
 | Dans le corps de la fonction juste avant l’enregistrement | L’application arrête la mise à jour et signale `VersionConflictError`. Le SDK renvoie `not_executed` à l’appelant |
 
-Ne signalez `VersionConflictError` que si vous avez la certitude qu’aucune écriture n’a eu lieu. Un appel immédiat avec `preview=False` transmet l’exception à l’application. Si l’écriture a pu aboutir, vérifiez l’opération initiale avant de réessayer.
+Ne signalez `VersionConflictError` que si vous avez la certitude que l’écriture n’a pas eu lieu. Un appel direct à exécution immédiate avec `preview=False` transmet l’exception à l’application. Si l’écriture a pu réussir, vérifiez l’opération initiale avant de réessayer.
 
 ## Tester un changement de prix
 
@@ -296,6 +296,8 @@ model = create_openai(client)("gpt-4.1")
 agent = Agent(model, tools=[update_booking], version="booking-v1")
 chat_result = await agent.run("Change my booking to four guests.", context=context, storage=storage)
 ```
+
+Pour [récupérer la première réponse en cas de perte](storage.md#recover-a-missing-first-reply), enregistrez un UUID avant d’envoyer la question et transmettez-le dans `new_thread_id`. Restaurez le fil avec le même identifiant avant d’envoyer une nouvelle requête. Pour les écritures immédiates via un agent ou MCP, le SDK fournit un `action_id` sans `revision`. Utilisez cet identifiant pour rechercher le reçu si le résultat est incertain. Les appels directs à exécution immédiate nécessitent l’identifiant de requête propre à votre application. Un fil peut contenir plusieurs opérations.
 
 Ne montrez la proposition qu’à la personne habilitée à décider. Pour répondre à « Combien cela coûterait-il pour quatre ? », enregistrez un outil distinct en lecture seule qui reprend la logique tarifaire de `update_booking`.
 
@@ -503,7 +505,7 @@ Vérifiez que l’identifiant de proposition restauré correspond à celui envoy
 
 Si le serveur s’arrête juste après la validation de la modification par le service de réservation, le SDK peut ne jamais enregistrer le résultat. Le fil ne retient alors que le début d’exécution et sa restauration renvoie `outcome_unknown`.
 
-Recherchez le reçu dans le service de réservation avec l’identifiant de proposition enregistré avant l’ouverture de la boîte de dialogue. S’il manque encore, l’opération peut être en cours. Attendez de pouvoir [vérifier le résultat initial](../reference/errors.md#when-the-outcome-is-unknown) avant de renvoyer la modification.
+Comparez la valeur restaurée de `action_id` à l’identifiant de proposition enregistré avant l’ouverture de la boîte de dialogue. Utilisez cet identifiant pour rechercher le reçu dans le service de réservation. S’il n’y figure pas encore, l’opération est peut-être toujours en cours. Attendez de pouvoir [vérifier le résultat initial](../reference/errors.md#when-the-outcome-is-unknown) avant de renvoyer la modification.
 
 ## Résumé
 

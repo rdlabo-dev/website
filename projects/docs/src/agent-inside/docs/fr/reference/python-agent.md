@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API des agents (Python)"
-sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
+sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
 ---
 
 ## Agent()
@@ -9,6 +9,7 @@ sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
 | --- | --- | --- | --- | --- |
 | `model` | [Objet avec `generate`](python-models.md#what-model-accepts) ou [trois modèles](../python/agent.md#route-questions-by-difficulty) | Oui | — | Générer une réponse ou proposer des appels. |
 | `tools` | Séquence de fonctions décorées | Non | Vide | N’enregistrer que les opérations utiles à cet agent. |
+| `limits["max_steps"]` | Entier de 1 à 255 | Non | 5 | [Étapes par question](../python/agent.md#limit-steps-per-question), corrections comprises. Si la dernière étape achève une consultation, répète une consultation ou se solde par le rejet d’un appel d’outil proposé, le modèle peut encore répondre une fois sans outils. |
 | `reviewer` | [Objet avec `review`](../python/agent.md#choose-a-reviewer) | Non | `model` | Avec routage, `routine` fournit le vérificateur par défaut. Vérifier les appels proposés et, si des actions sont disponibles, détecter les réponses annonçant à tort une modification accomplie. |
 | `version` | string | Avec des actions | Aucune | Identifier le contrat enregistré. |
 | `logger` | [Enregistreur](logging.md) | Non | Aucune | Consigner les événements de diagnostic. |
@@ -22,6 +23,7 @@ Passez la question puis les arguments nommés éventuels. Voir [Contexte et hist
 | `question` | string | Tour avec question | — | Message de l’utilisateur. |
 | `context` | Défini par l’application | Selon les outils | Aucune | Transmettre aux outils les valeurs fixées par l’application, les droits actuels et les services. |
 | `storage` | [Stockage des fils](../python/storage.md) | Actions ou fils enregistrés | Aucune | Enregistrer les tours pour l’appelant actuel. |
+| `new_thread_id` | Chaîne UUID | Non | Généré si le stockage est activé | [Récupérer une première réponse](../python/storage.md#recover-a-missing-first-reply). Le stockage est nécessaire. Omettez `thread_id`. |
 | `thread_id` | Chaîne UUID | Question de suivi | Nouveau fil avec stockage | [Poursuivre une conversation enregistrée](../python/agent.md#run-the-agent). |
 | `instructions` | string | Non | Aucune | Consignes de confiance de l’application pour ce tour. |
 | `ephemeral` | Objet JSON | Non | Aucune | Informations visibles par le modèle pour ce tour. |
@@ -64,9 +66,10 @@ Consultez `result.status` pour déterminer la suite dans l’application.
 | Attribut | Type | Disponibilité |
 | --- | --- | --- |
 | `status` | string | Toujours. Voir les six états ci-dessus. |
+| `usage` | Usage | [Requêtes au modèle et jetons déclarés](../python/agent.md#log-calls-and-token-usage) pour cet appel uniquement. |
 | `thread_id` | string | Lorsqu’un identifiant de fil est renvoyé pour le stockage. |
 | `output` | Texte ou réponse typée | `completed` fournit la réponse. `executed`, `rejected` et `not_executed` fournissent le texte du reçu. |
-| `action_id` | string | Proposition en attente ou reçu. |
+| `action_id` | string | Proposition en attente, reçu ou `outcome_unknown`. |
 | `tool_id` | string | Proposition en attente uniquement. Identifie la définition de l’outil. |
 | `summary` | string | Proposition en attente uniquement. |
 | `changes` | Objet | Proposition en attente uniquement. |

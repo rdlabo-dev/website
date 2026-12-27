@@ -1,6 +1,6 @@
 ---
 title: "存储 API 参考（Python）"
-sourceRevision: 4eb5253a16bea8f9fd127a79da5b0001ae328a9cab990c0eb47f70bf02b93180
+sourceRevision: 8af0d3991f38140939ead6ba5a725789f21aad147844394d372c988f312fefc7
 ---
 
 ## `restore` 的返回值
@@ -40,6 +40,8 @@ from agent_inside import ThreadStorage, Thread, Message
 | `messages` | 按顺序原样保留当前消息。每条消息包含数字 `message_id`、`role`（值为 `user` 或 `assistant`）以及文本 `content`。ID 在线程内递增，可以不连续。 |
 | `compression` | 可选的笔记对象。支持的 v1 格式包含所涵盖的最后一个助手 `message_id`、值为 1 的 `version`、一个 `summary` 和一个 `goals` 列表。每个目标有一个 `goal` 字符串和一个 `constraints` 列表。早期 SDK 写入的无版本笔记除缺少 `version` 外字段相同。返回存储的 JSON 对象，无需解释版本。省略不是有效 JSON 对象的值。无笔记时清除旧笔记。 |
 | `version` | 已提交的保存次数。保存时表示写入前的预期版本，初始为零。 |
+
+助手消息可包含可选的 `tools` 数组。每次查询包含 `name`、JSON 对象 `input`、已验证的 JSON `output` 和配置时才有的 `tool_id`。每次保存时替换快照以清除过期条目。`added` 归档与恢复的聊天历史仅包含文本。从归档重建消息的存储（如规范化 SQL 示例）会丢失[查询上下文](context.md#conversation-history)。若只保留文本，请在保存消息时省略 `tools`。
 
 运行时将无版本笔记按 v1 读取。新增字段需要新的格式版本。若笔记格式错误、包含未知字段或使用不支持的版本，运行时会忽略它们，并在下次保存时丢弃。保留的消息、待审批项、结果不确定的写入认领和回执仍可恢复。使用旧 SDK 的工作进程可能丢弃新版工作进程写入的笔记，因此更改格式时请协调升级。
 

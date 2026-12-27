@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API des agents (TypeScript)"
-sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
+sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
 ---
 
 ## createAgent()
@@ -9,6 +9,7 @@ sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
 | --- | --- | --- | --- | --- |
 | `model` | [Modèle de langage](typescript-models.md#what-model-accepts) ou [trois modèles](../typescript/agent.md#route-questions-by-difficulty) | Oui | — | Générer une réponse ou proposer des appels. |
 | `tools` | Table d’outils nommés | Non | Vide | N’enregistrer que les opérations utiles à cet agent. |
+| `limits.maxSteps` | Entier de 1 à 255 | Non | 5 | [Étapes par question](../typescript/agent.md#limit-steps-per-question), corrections comprises. Si la dernière étape achève une consultation, répète une consultation ou se solde par le rejet d’un appel d’outil proposé, le modèle peut encore répondre une fois sans outils. |
 | `reviewer` | [Modèle de langage, modèle de décision ou `DecisionProvider`](../typescript/agent.md#choose-a-reviewer) | Non | `model.reviewer` ou `model` | Avec routage, `routine` fournit le vérificateur par défaut. Vérifier les appels proposés et, si des actions sont disponibles, détecter les réponses annonçant à tort une modification accomplie. |
 | `version` | string | Avec des actions | Aucune | Identifier le contrat enregistré. |
 | `logger` | [Enregistreur](logging.md) | Non | Aucune | Consigner les événements de diagnostic. |
@@ -21,6 +22,7 @@ Passez la question en premier argument et en second un objet contenant les propr
 | --- | --- | --- | --- | --- |
 | `context` | Défini par l’application | Selon les outils | Aucune | Transmettre aux outils les valeurs fixées par l’application, les droits actuels et les services. |
 | `storage` | [Stockage des fils](../typescript/storage.md) | Actions ou fils enregistrés | Aucune | Enregistrer les tours pour l’appelant actuel. |
+| `newThreadId` | Chaîne UUID | Non | Généré si le stockage est activé | [Récupérer une première réponse](../typescript/storage.md#recover-a-missing-first-reply). Le stockage est nécessaire. Omettez `threadId`. |
 | `threadId` | Chaîne UUID | Question de suivi | Nouveau fil avec stockage | [Poursuivre une conversation enregistrée](../typescript/agent.md#run-the-agent). |
 | `instructions` | string | Non | Aucune | Consignes de confiance de l’application pour ce tour. |
 | `ephemeral` | Objet JSON | Non | Aucune | Fournir au modèle les [éléments à prendre en compte](../typescript/agent.md#give-the-model-information-from-your-app) pour cette question. |
@@ -64,9 +66,10 @@ Examinez le `status` du résultat de `agent.run()` pour décider de la suite. En
 | Propriété | Type | Disponibilité |
 | --- | --- | --- |
 | `status` | string | Toujours. Voir les six états ci-dessus. |
+| `usage` | Usage | [Requêtes au modèle et jetons déclarés](../typescript/agent.md#log-calls-and-token-usage) pour cet appel uniquement. |
 | `threadId` | string | Lorsqu’un identifiant de fil est renvoyé pour le stockage. |
 | `output` | Texte ou réponse typée | `completed` fournit la réponse. `executed`, `rejected` et `not_executed` fournissent le texte du reçu. |
-| `actionId` | string | Proposition en attente ou reçu. |
+| `actionId` | string | Proposition en attente, reçu ou `outcome_unknown`. |
 | `toolId` | string | Proposition en attente uniquement. Identifie la définition de l’outil. |
 | `summary` | string | Proposition en attente uniquement. |
 | `changes` | Objet | Proposition en attente uniquement. |

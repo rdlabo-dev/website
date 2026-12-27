@@ -1,6 +1,6 @@
 ---
 title: "智能体 API 参考（TypeScript）"
-sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
+sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
 ---
 
 ## createAgent()
@@ -9,6 +9,7 @@ sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
 | --- | --- | --- | --- | --- |
 | `model` | [语言模型](typescript-models.md#what-model-accepts)或[三个模型](../typescript/agent.md#route-questions-by-difficulty) | 是 | — | 生成答复或提议调用工具。 |
 | `tools` | 按名称索引的工具映射 | 否 | 空 | 仅注册该智能体需要的操作。 |
+| `limits.maxSteps` | 1 到 255 的整数 | 否 | 5 | [每个问题的步数](../typescript/agent.md#limit-steps-per-question)，包括纠正。最后一步完成查询、重复查询或工具调用提案被拒绝时，模型还可不使用工具再回答一次。 |
 | `reviewer` | [语言模型、决策模型或 `DecisionProvider`](../typescript/agent.md#choose-a-reviewer) | 否 | `model.reviewer` 或 `model` | 启用路由后，由 `routine` 提供默认审核器。检查提议的调用，有可用变更操作时还会检查答复是否谎称已完成变更。 |
 | `version` | string | 有变更操作时 | 无 | 标识已保存的契约。 |
 | `logger` | [日志记录器](logging.md) | 否 | 无 | 记录诊断事件。 |
@@ -21,6 +22,7 @@ sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
 | --- | --- | --- | --- | --- |
 | `context` | 应用定义 | 工具需要时 | 无 | 将应用确定的值、当前权限和服务传给工具。 |
 | `storage` | [线程存储](../typescript/storage.md) | 变更操作或已保存线程 | 无 | 在当前调用者的范围内保存轮次。 |
+| `newThreadId` | UUID 字符串 | 否 | 启用存储时生成 | [恢复首次答复](../typescript/storage.md#recover-a-missing-first-reply)。需要存储。请省略 `threadId`。 |
 | `threadId` | UUID 字符串 | 继续对话时 | 有存储时新建线程 | [继续已保存的对话](../typescript/agent.md#run-the-agent)。 |
 | `instructions` | string | 否 | 无 | 应用为本轮提供的可信指导。 |
 | `ephemeral` | JSON 对象 | 否 | 无 | 提供模型回答此问题时[应考虑的事实](../typescript/agent.md#give-the-model-information-from-your-app)。 |
@@ -64,9 +66,10 @@ sourceRevision: 560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600
 | 属性 | 类型 | 可用条件 |
 | --- | --- | --- |
 | `status` | string | 始终存在。参阅上文的六种状态。 |
+| `usage` | Usage | 仅统计本次调用的[模型请求数和报告的 token 数](../typescript/agent.md#log-calls-and-token-usage)。 |
 | `threadId` | string | 为存储返回线程 ID 时。 |
 | `output` | 文本或带类型的答复 | `completed` 提供答复。`executed`、`rejected` 和 `not_executed` 提供回执文本。 |
-| `actionId` | string | 待审批提案或回执。 |
+| `actionId` | string | 待审批的提案、回执或 `outcome_unknown`。 |
 | `toolId` | string | 仅限待审批提案。标识工具定义。 |
 | `summary` | string | 仅限待审批提案。 |
 | `changes` | 对象 | 仅限待审批提案。 |

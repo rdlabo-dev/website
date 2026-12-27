@@ -1,6 +1,6 @@
 ---
 title: "ブラウザーからのチャット"
-sourceRevision: "a751699751a558146b4491a918a16f83b268a92602754d2e2636f4cbd6d14c5c"
+sourceRevision: "9a830b999a996a3c5bb130cc9363a2637b7c1c6fbd434bccfd6f6fe745fa7fad"
 ---
 
 質問、追加の質問、提案の承認・拒否、受け取れなかった応答の復旧を 1 つの認証済み POST ルートで扱います。リクエストをまたいで会話を続けるにはスレッドのストレージを設定します。
@@ -62,7 +62,7 @@ async function send(body, signal) {
 
 ## 質問する
 
-最初の質問ではスレッド ID を省略します。回答を受け取ったら `threadId` を現在の会話とともに保存します。
+通常、最初の質問ではスレッド ID を省略します。[初回の応答が届かなかった場合に復元](../reference/http.md#requests)できるようにするには、UUID を生成して保存し、`newThreadId` として送信します。回答を受け取ったら、現在の会話に `threadId` を保存します。
 
 ```js
 const first = await send({ question: 'Can you seat four tonight?' })

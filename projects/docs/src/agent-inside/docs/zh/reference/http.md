@@ -1,6 +1,6 @@
 ---
 title: "HTTP 协议"
-sourceRevision: 1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b35222
+sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
 ---
 
 [配置路由](../examples/http.md)
@@ -12,12 +12,17 @@ sourceRevision: 1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b35222
 | 请求 | JSON 请求体 |
 | --- | --- |
 | 问题 | `{ "question": "Do you have a table for four?" }` |
+| 使用调用方生成的 UUID 首次提问 | `{ "question": "Do you have a table for four?", "newThreadId": "00000000-0000-4000-8000-000000000001" }` |
 | 追问 | `{ "threadId": "...", "question": "What about six?" }` |
 | 恢复 | `{ "threadId": "...", "restore": true }` |
 | 批准 | `{ "actionId": "...", "action": "approve" }` |
 | 拒绝 | `{ "actionId": "...", "action": "reject" }` |
 
 将显示的提案 ID 作为 `actionId`。用户明确选择后，将 `action` 设为 `"approve"` 或 `"reject"`。客户端不能提供上下文或支出上限。
+
+要恢复丢失的 JSON 或 SSE 首次答复，请先持久化新的 UUID，再通过 `newThreadId` 随问题发送。这需要限定范围的存储。只有提问可包含此字段。与 `threadId` 一起使用或发送无效 UUID 会在流开始前返回 HTTP 400。
+
+答复丢失时，用该 UUID 发送 `{ "threadId": "...", "restore": true }`，检查已保存的问题和回执。用已保存的 ID 重复创建会返回 HTTP 409 或 SSE `thread_conflict` 错误。首个请求仍在处理时，查询可能发生冲突。重试前请核实可能发生的写入。
 
 ## 响应
 
@@ -27,7 +32,7 @@ sourceRevision: 1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b35222
 {"status":"completed","output":"19:00"}
 ```
 
-使用存储时，即使只进行读取，`handle` 也会在线程保存后返回 `threadId`。追问时请发送该 UUID。如果第一轮在保存前停止，重试时请省略 ID。
+启用存储后，即便只执行读取，`handle` 也会在线程保存后返回 `threadId`。后续问题请带上该 UUID。
 
 发送 `restore: true` 和同一 UUID 可重新打开已保存的对话，只读智能体也支持。选择存储前先授权对话访问。无论使用 JSON 还是 SSE，调用者都会收到保留的用户消息和助手答复。若 `threadId` 不是 UUID，在流式传输前返回 HTTP 400。
 
@@ -66,7 +71,7 @@ sourceRevision: 1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b35222
 
 只有 `executed` 才确认写入。用户拒绝提案时状态为 `rejected`。SDK 确认没有发生变更时状态为 `not_executed`。
 
-没有当前结果时，恢复操作返回保留的历史和 `status: null`。若为 `outcome_unknown`，重试前请核实原始回执。JSON 和 SSE 在待审批提案及恢复的回执中都包含 `actionId`。恢复丢失的答复时，请与提交的 ID 比较。
+如果当前没有结果，恢复时会返回保留的历史以及 `status: null`。遇到 `outcome_unknown` 时，请用宿主 SDK 的恢复方法获取操作 ID，核实原回执后再重试。HTTP 和 SSE 在此状态下省略 ID。JSON 和 SSE 的待审批提案及恢复的回执中包含 `actionId`。恢复丢失的答复时，请将其与提交的 ID 比对。
 
 ```json
 {
@@ -121,5 +126,7 @@ data: {"status":"completed","output":"19:00"}
 ## 限制
 
 运行时将问题限制为 16 KiB，添加附件前序列化的模型请求限制为 64 KiB。宿主设置附件限制。在[轮次日志](context.md#limits)中查看限制详情和 token 数。
+
+每个问题都使用宿主创建智能体时设置的步数上限（[TypeScript](../typescript/agent.md#limit-steps-per-question)、[Python](../python/agent.md#limit-steps-per-question)），默认为 5。客户端在请求正文中发送 `limits` 或 `maxSteps` 会收到 HTTP 400。
 
 宿主可以为每个请求设置 `tokenBudget` 或 `token_budget`。每次生成和审核都计入预算。设置预算后，如果预算耗尽，或提供商未报告 token 数量，或报告的数量为负数、小数或超出安全整数范围，下一次模型请求就会被阻止。单次答复可能超出剩余额度。

@@ -1476,11 +1476,14 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
       ...pair('reference/{sdk}-model-providers'),
       ...pair('reference/{sdk}-storage-adapters'),
       ...pair('examples/{sdk}-mcp'),
+      'testing.md',
       'examples/http.md',
       ...pair('examples/{sdk}-storage'),
       ...['motivation', 'tools', 'agent-loop', 'standards', 'benchmarks'].map(
         (name) => 'concepts/' + name + '.md',
       ),
+      'compatibility.md',
+      'dependencies.md',
       'migration.md',
       ...pair('{sdk}/migration'),
     ],
@@ -1514,10 +1517,13 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
           .get(prefix + sdk + '-migration')!
           .includes(prefix + 'migration#report-a-stale-revision-before-writing'),
       );
+      assert.ok(pages.get(prefix + sdk)!.includes('href="' + prefix + 'testing"'));
       const start = pages.get(prefix + sdk + '-quickstart')!;
       for (const suffix of ['', '-agent', '-storage', '-drafts', '-authorization'])
         assert.ok(start.includes('href="' + prefix + sdk + suffix + '"'), prefix + sdk + suffix);
     }
+    assert.ok(pages.get(prefix + 'migration')!.includes('href="' + prefix + 'compatibility"'));
+    assert.ok(pages.get(prefix + 'compatibility')!.includes('href="' + prefix + 'dependencies"'));
     const linked = new Set<string>();
     for (const [path, html] of pages) {
       for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {

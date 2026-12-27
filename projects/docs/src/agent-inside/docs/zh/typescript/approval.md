@@ -1,6 +1,6 @@
 ---
 title: "审批（TypeScript）"
-sourceRevision: 86c446bb8cb16626d431978ff0b8bed71473df6b6cad48cd393d9af08e2c4949
+sourceRevision: 1a857b9a8596e07ec76d35729be212c99176349d9bc8edf9866befd972d6c754
 ---
 
 用户询问“四个人多少钱？”时，智能体不应将预订改成四人。
@@ -107,7 +107,7 @@ export const updateBooking = tool({
   outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
   preview: ({ guests }, { context }: ToolContext<Context>) => quote(context.booking, guests),
   execute({ guests }, { context, revision, actionId }) {
-    if (!actionId || context.permission !== 'readwrite') {
+    if (!revision || !actionId || context.permission !== 'readwrite') {
       throw new Error('Approval and write access required')
     }
     const { booking } = context
@@ -129,7 +129,7 @@ export const updateBooking = tool({
 | 审批时在 `preview` 中检查 | SDK 返回状态为 `pending` 的新提案。请重新请求审批 |
 | 保存前在 `execute` 中检查 | 应用停止更新并发出 `VersionConflictError`。SDK 向调用者返回 `not_executed` |
 
-仅在确定未写入时发出 `VersionConflictError`。带 `preview: false` 的立即调用会将异常传给应用。若写入可能成功，重试前请核实原操作。
+仅在确定未发生写入时才抛出 `VersionConflictError`。使用 `preview: false` 直接调用并立即执行时，异常会传给应用。如果写入可能已成功，请先核实原操作再重试。
 
 ## 测试价格变化时的行为
 
@@ -297,6 +297,8 @@ const agent = createAgent({
 })
 const chatResult = await agent.run('Change my booking to four guests.', { context, storage })
 ```
+
+要[恢复丢失的首次答复](storage.md#recover-a-missing-first-reply)，请在发送问题前保存 UUID，并通过 `newThreadId` 传入。发送下一次请求前，先用同一 ID 恢复。通过智能体或 MCP 立即写入时，SDK 会提供 `actionId`，但不提供 `revision`。如果结果不确定，请用该 ID 查找回执。直接调用并立即执行时，需要使用应用自己的请求 ID。一个线程可以包含多次操作。
 
 只向有权决定的用户展示提案。要回答“四个人多少钱？”等问题，请单独注册一个与 `updateBooking` 共用计价逻辑的只读工具。
 
@@ -542,7 +544,7 @@ console.log(saved?.status)
 
 如果服务器在预订服务提交变更后立即停止，SDK 可能未能保存结果。线程只记录执行已开始，恢复时返回 `outcome_unknown`。
 
-用打开对话框前保存的提案 ID 在预订服务中查找回执。若尚无回执，操作可能仍在进行。请等到能[核实原结果](../reference/errors.md#when-the-outcome-is-unknown)后再重发变更。
+将恢复的 `actionId` 与打开对话框前保存的提案 ID 比对。用该 ID 在预订服务中查找回执。尚未找到回执可能意味着操作仍在进行。请等到[核实原操作结果](../reference/errors.md#when-the-outcome-is-unknown)后再重新发送变更。
 
 ## 小结
 

@@ -49,11 +49,11 @@ export const PROJECTS_EN = [
     "shortName": "Agent Inside",
     "packageName": "@agent-inside/core",
     "repositoryUrl": "https://github.com/rdlabo-dev/agent-inside",
-    "repositoryBrowseUrl": "https://github.com/rdlabo-dev/agent-inside/tree/67ae76f6ce76d59ef2b7f26172b5013608b8e813",
+    "repositoryBrowseUrl": "https://github.com/rdlabo-dev/agent-inside/tree/f1885eaedd8853f784d7c1114988a7a10dd4fd5a",
     "category": "developer-tools",
     "icon": "server",
     "version": "0.7.1",
-    "docsRevision": "main · 67ae76f",
+    "docsRevision": "main · f1885ea",
     "description": "Turn existing functions into tools for AI agents.",
     "resourceSections": [
       {
@@ -77,23 +77,23 @@ export const PROJECTS_EN = [
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
             "navTitle": "Bookings · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
             "navTitle": "Bookings · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
             "navTitle": "Storage · Redis and Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "Storage · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS and PostgreSQL"
           }
         ]
@@ -361,6 +361,13 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/python-mcp-example"
       },
       {
+        "title": "Test a booking change offline",
+        "navTitle": "Test a booking change offline",
+        "slug": "testing",
+        "section": "Examples",
+        "path": "/projects/agent-inside/docs/testing"
+      },
+      {
         "title": "Chat from a browser",
         "navTitle": "Chat from a browser",
         "slug": "http-example",
@@ -415,6 +422,20 @@ export const PROJECTS_EN = [
         "slug": "benchmarks",
         "section": "Concepts",
         "path": "/projects/agent-inside/docs/benchmarks"
+      },
+      {
+        "title": "Compatibility in 1.x",
+        "navTitle": "Compatibility in 1.x",
+        "slug": "compatibility",
+        "section": "Migration",
+        "path": "/projects/agent-inside/docs/compatibility"
+      },
+      {
+        "title": "Dependency compatibility",
+        "navTitle": "Dependency compatibility",
+        "slug": "dependencies",
+        "section": "Migration",
+        "path": "/projects/agent-inside/docs/dependencies"
       },
       {
         "title": "Migrate saved threads",
@@ -2083,23 +2104,23 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
             "navTitle": "予約 · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
             "navTitle": "予約 · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
             "navTitle": "ストレージ · Redis と Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "ストレージ · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS と PostgreSQL"
           }
         ]
@@ -2255,6 +2276,10 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "title": "Python MCP クライアントとサーバー",
         "section": "使用例"
       },
+      "testing": {
+        "title": "予約変更のオフラインテスト",
+        "section": "使用例"
+      },
       "http-example": {
         "title": "ブラウザーからのチャット",
         "section": "使用例"
@@ -2289,6 +2314,14 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
       "benchmarks": {
         "title": "ベンチマーク",
         "section": "基本概念"
+      },
+      "compatibility": {
+        "title": "1.x の互換性",
+        "section": "移行ガイド"
+      },
+      "dependencies": {
+        "title": "依存パッケージの互換性",
+        "section": "移行ガイド"
       },
       "migration": {
         "title": "保存済みスレッドの移行",
@@ -3234,23 +3267,23 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
             "navTitle": "Réservations · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
             "navTitle": "Réservations · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
             "navTitle": "Stockage · Redis et Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "Stockage · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS et PostgreSQL"
           }
         ]
@@ -3438,6 +3471,10 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Python · Client et serveur MCP",
         "section": "Exemples"
       },
+      "testing": {
+        "title": "Tester une modification de réservation hors ligne",
+        "section": "Exemples"
+      },
       "http-example": {
         "title": "Chat depuis le navigateur",
         "navTitle": "Chat depuis un navigateur",
@@ -3474,6 +3511,14 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
         "title": "Bancs d’essai",
         "navTitle": "Benchmarks",
         "section": "Concepts"
+      },
+      "compatibility": {
+        "title": "Compatibilité des versions 1.x",
+        "section": "Migration"
+      },
+      "dependencies": {
+        "title": "Compatibilité des dépendances",
+        "section": "Migration"
       },
       "migration": {
         "title": "Migrer les fils enregistrés",
@@ -4425,23 +4470,23 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
             "navTitle": "Buchungen · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
             "navTitle": "Buchungen · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
             "navTitle": "Speicher · Redis und Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "Speicher · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS und PostgreSQL"
           }
         ]
@@ -4629,6 +4674,10 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Python · MCP-Client und -Server",
         "section": "Beispiele"
       },
+      "testing": {
+        "title": "Eine Buchungsänderung offline testen",
+        "section": "Beispiele"
+      },
       "http-example": {
         "title": "Chat im Browser",
         "section": "Beispiele"
@@ -4663,6 +4712,14 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
       "benchmarks": {
         "title": "Benchmarks",
         "section": "Konzepte"
+      },
+      "compatibility": {
+        "title": "Kompatibilität in 1.x",
+        "section": "Migration"
+      },
+      "dependencies": {
+        "title": "Kompatibilität der Abhängigkeiten",
+        "section": "Migration"
       },
       "migration": {
         "title": "Gespeicherte Threads migrieren",
@@ -5615,23 +5672,23 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
             "navTitle": "Reservas · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
             "navTitle": "Reservas · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
             "navTitle": "Almacenamiento · Redis y Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "Almacenamiento · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS y PostgreSQL"
           }
         ]
@@ -5819,6 +5876,10 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Python · Cliente y servidor MCP",
         "section": "Ejemplos"
       },
+      "testing": {
+        "title": "Probar un cambio de reserva sin conexión",
+        "section": "Ejemplos"
+      },
       "http-example": {
         "title": "Chat desde el navegador",
         "navTitle": "Chat desde un navegador",
@@ -5854,6 +5915,14 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
       "benchmarks": {
         "title": "Pruebas de rendimiento",
         "section": "Conceptos"
+      },
+      "compatibility": {
+        "title": "Compatibilidad en la serie 1.x",
+        "section": "Migración"
+      },
+      "dependencies": {
+        "title": "Compatibilidad de las dependencias",
+        "section": "Migración"
       },
       "migration": {
         "title": "Migrar hilos guardados",
@@ -6813,23 +6882,23 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
             "navTitle": "预订 · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
             "navTitle": "预订 · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
             "navTitle": "存储 · Redis 和 Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "存储 · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/67ae76f6ce76d59ef2b7f26172b5013608b8e813/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS 与 PostgreSQL"
           }
         ]
@@ -7017,6 +7086,10 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
         "navTitle": "Python · MCP 客户端与服务器",
         "section": "示例"
       },
+      "testing": {
+        "title": "离线测试预订变更",
+        "section": "示例"
+      },
       "http-example": {
         "title": "从浏览器聊天",
         "navTitle": "浏览器聊天",
@@ -7052,6 +7125,14 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
       "benchmarks": {
         "title": "基准测试",
         "section": "基本概念"
+      },
+      "compatibility": {
+        "title": "1.x 的兼容性",
+        "section": "迁移"
+      },
+      "dependencies": {
+        "title": "依赖项兼容性",
+        "section": "迁移"
       },
       "migration": {
         "title": "迁移已保存的线程",

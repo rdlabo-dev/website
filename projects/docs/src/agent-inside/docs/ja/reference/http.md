@@ -1,6 +1,6 @@
 ---
 title: "HTTP プロトコル"
-sourceRevision: "1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b35222"
+sourceRevision: "407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe"
 ---
 
 [ルートを設定する](../examples/http.md)
@@ -12,12 +12,17 @@ sourceRevision: "1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b3522
 | リクエスト | JSON ボディ |
 | --- | --- |
 | 確認すること | `{ "question": "Do you have a table for four?" }` |
+| 呼び出し元が生成した UUID での初回の質問 | `{ "question": "Do you have a table for four?", "newThreadId": "00000000-0000-4000-8000-000000000001" }` |
 | 追加の質問 | `{ "threadId": "...", "question": "What about six?" }` |
 | 復元 | `{ "threadId": "...", "restore": true }` |
 | 承認 | `{ "actionId": "...", "action": "approve" }` |
 | 拒否 | `{ "actionId": "...", "action": "reject" }` |
 
 表示中の提案の ID を `actionId` に指定します。明示的な選択を受けて `action` に `"approve"` または `"reject"` を設定します。クライアントからコンテキストや利用額の上限は指定できません。
+
+JSON または SSE で初回応答を復元するには、新しい UUID を永続化し、`newThreadId` として質問と一緒に送信します。範囲を限定したストレージが必要です。このフィールドは質問にだけ使えます。`threadId` との併用や無効な UUID の送信はストリーミング開始前に HTTP 400 を返します。
+
+応答が届かなければその UUID で `{ "threadId": "...", "restore": true }` を送信し、保存した質問と処理記録を確認します。保存済みの ID で再作成すると HTTP 409 または SSE の `thread_conflict` エラーが返ります。初回リクエストの処理中は検索が競合する場合があります。再試行前に書き込みの有無を確認します。
 
 ## 応答
 
@@ -27,7 +32,7 @@ sourceRevision: "1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b3522
 {"status":"completed","output":"19:00"}
 ```
 
-ストレージを使うと、読み取りでもスレッドの保存後に `handle` が `threadId` を返します。追加の質問にはその UUID を添えます。最初のターンが保存前に停止した場合、再試行時は ID を省略します。
+ストレージを使う場合、読み取りだけでもスレッドが保存されると `handle` は `threadId` を返します。続く質問にはその UUID を添えます。
 
 `restore: true` と同じ UUID を送ると、読み取り専用エージェントでも保存した会話を開き直せます。ストレージを選ぶ前に会話へのアクセスを認可します。JSON と SSE のどちらでも、保持したユーザーメッセージとアシスタントの応答を返します。UUID 以外の `threadId` はストリーミング開始前に HTTP 400 を返します。
 
@@ -66,7 +71,7 @@ sourceRevision: "1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b3522
 
 書き込みを確認できるのは `executed` の場合だけです。ユーザーが提案を拒否した場合は `rejected`、SDK が変更なしを確認した場合は `not_executed` です。
 
-現在の結果がなければ復元時に保持した履歴と `status: null` を返します。`outcome_unknown` の場合は再試行前に元の処理記録を確認します。JSON と SSE は承認待ちの提案と復元した処理記録に `actionId` を含めます。失われた応答を復旧する際は送信した ID と比較します。
+現在の結果がない場合、復元時に `status: null` と保持されている履歴が返ります。`outcome_unknown` の場合はホスト側 SDK の復元メソッドでアクション ID を取得し、元の処理記録を確認してから再試行します。このステータスでは HTTP と SSE は ID を省略します。JSON と SSE では承認待ちの提案と復元した処理記録に `actionId` が含まれます。応答が届かず復元したときは、送信した ID と照合します。
 
 ```json
 {
@@ -121,5 +126,7 @@ data: {"status":"completed","output":"19:00"}
 ## 制限
 
 質問は 16 KiB、シリアライズしたモデルリクエストは添付前に 64 KiB までです。添付の制限はホストが設定します。詳細とトークン数は[ターンのログ](context.md#limits)を確認します。
+
+各質問にはホストがエージェント作成時に設定したステップ上限（[TypeScript](../typescript/agent.md#limit-steps-per-question)、[Python](../python/agent.md#limit-steps-per-question)）が適用されます。既定は 5 です。リクエスト本文に `limits` または `maxSteps` を含めると HTTP 400 が返ります。
 
 ホストではリクエストごとに `tokenBudget` または `token_budget` を設定できます。生成とレビューのたびに使用量を計上します。予算を使い切った場合や、プロバイダーが報告するトークン数が欠落しているか、負数、小数、安全な整数の範囲外の場合は、予算を設定していると次のモデルリクエストを停止します。1 回の応答で残りの予算を超えることがあります。

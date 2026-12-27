@@ -1,6 +1,6 @@
 ---
 title: "Fournisseurs de modèles (Python)"
-sourceRevision: 805926f392a0ed1f80f44b50d0011b72cbaa880739c5bc32b5b7e4890a3ae4ba
+sourceRevision: f20a184f75abce16866ee782ff5ded39b24022b5a1af711e48190d146e96c2e4
 ---
 
 Dans `Agent`, passez le modèle renvoyé par votre fournisseur comme `model`. Vous pouvez passer un objet de vérification distinct comme `reviewer`. Consultez la référence Core pour les [exigences des modèles et l’ordre de sélection du vérificateur](python-models.md).
@@ -86,11 +86,13 @@ assert answer.status == "completed" and answer.output == "We close at 8 PM."
 | `system` | Les deux | Instructions pour cet appel. |
 | `history` | Les deux | Conversation et résultats des outils dans l’ordre. |
 | `files` | Les deux, facultatif | [Pièces jointes](../python/agent.md#attach-images-and-pdfs), liste vide par défaut. |
-| `tools` | `generate` | Définitions des outils disponibles. |
+| `tools` | `generate` | Chaque outil disponible possède une `description` et un `inputSchema`. Seules les lectures incluent `outputSchema`. |
 | `output` | `generate`, facultatif | Schéma de réponse demandé, absent pour le texte ordinaire. |
 | `proposal` | `review` | Proposition à évaluer. |
 | `description` | `review` | Description fournie pour la vérification. |
 | `brief`, `verdict_request` | Vérification étendue | Contexte et consignes de décision supplémentaires si pris en charge. |
+
+Les entrées du dialogue peuvent inclure `previousReads`, une liste de paires `call` et `result` antérieures. Gardez-les avec la question d’origine, à part des données recueillies pour la question actuelle.
 
 Avec un fournisseur réel, transmettez les instructions système, la question, l’historique et les [fichiers](../python/agent.md#attach-images-and-pdfs) à chaque appel concerné. Excluez les données privées de l’application des requêtes au modèle.
 
@@ -99,4 +101,4 @@ Avec un fournisseur réel, transmettez les instructions système, la question, l
 | `generate` | `{"text": "..."}` ou `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`. Ne déclarer que les outils fournis. Si `output` est présent, placer le JSON conforme au schéma dans `text`. |
 | `review` | Verdict demandé par `system` sur la proposition et sa description. Renvoyer `None` si la vérification échoue. Même acceptée, une proposition reste soumise aux approbations humaines requises. |
 
-Renvoyez chaque valeur avec le total de jetons de l’appel. Utilisez `None` si la consommation est inconnue. Un tour avec budget s’arrête si la consommation requise manque. Laissez l’annulation de tâche se propager dans le client asynchrone. Voir les [scénarios de fournisseur simulé](../../test/model.py).
+Renvoyez chaque valeur accompagnée du nombre total de jetons consommés pour cet appel. Utilisez `None` si la consommation est inconnue. Les adaptateurs intégrés renvoient toujours un entier ou `None` pour ce décompte. Consultez `result.usage` dans le résultat de l’agent pour obtenir le détail éventuellement fourni. Un tour soumis à un budget s’arrête si les données de consommation nécessaires sont indisponibles. Laissez l’annulation des tâches se propager dans le client asynchrone. Voir les [scénarios simulés de fournisseurs](../../test/model.py).

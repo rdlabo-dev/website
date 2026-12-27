@@ -1,6 +1,6 @@
 ---
 title: "Proveedores de modelos (Python)"
-sourceRevision: 805926f392a0ed1f80f44b50d0011b72cbaa880739c5bc32b5b7e4890a3ae4ba
+sourceRevision: f20a184f75abce16866ee782ff5ded39b24022b5a1af711e48190d146e96c2e4
 ---
 
 En `Agent`, pasa el modelo que devuelve el proveedor como `model`. Puedes pasar un objeto de revisión independiente como `reviewer`. Consulta los [requisitos del modelo y orden de selección del revisor](python-models.md) en la referencia de Core.
@@ -86,11 +86,13 @@ assert answer.status == "completed" and answer.output == "We close at 8 PM."
 | `system` | Ambos | Instrucciones para esta llamada. |
 | `history` | Ambos | Conversación y resultados de herramientas en orden. |
 | `files` | Ambos, opcional | [Adjuntos](../python/agent.md#attach-images-and-pdfs), vacío por defecto. |
-| `tools` | `generate` | Definiciones de las herramientas disponibles. |
+| `tools` | `generate` | Cada herramienta disponible tiene `description` e `inputSchema`. Solo las de lectura incluyen `outputSchema`. |
 | `output` | `generate`, opcional | Esquema de respuesta solicitado. Se omite para texto normal. |
 | `proposal` | `review` | Propuesta que se va a evaluar. |
 | `description` | `review` | Descripción proporcionada para la revisión. |
 | `brief`, `verdict_request` | Revisión ampliada | Contexto adicional e instrucciones para el veredicto, si se admiten. |
+
+Las entradas del diálogo pueden incluir `previousReads`, una lista de pares `call` y `result` de consultas anteriores. Consérvalos junto con la pregunta original, separados de los datos que respaldan la respuesta actual.
 
 Al conectar un proveedor real, reenvía las instrucciones del sistema, la pregunta, el historial y los [archivos](../python/agent.md#attach-images-and-pdfs) en cada llamada pertinente. Excluye los datos privados de la aplicación de las solicitudes al modelo.
 
@@ -99,4 +101,4 @@ Al conectar un proveedor real, reenvía las instrucciones del sistema, la pregun
 | `generate` | `{"text": "..."}` o `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`. Presenta solo las herramientas proporcionadas. Si se incluye `output`, coloca en `text` el JSON que se ajuste a ese esquema. |
 | `review` | El veredicto que solicita `system` para la propuesta y su descripción. Devuelve `None` si falla la revisión. Aunque la propuesta se acepte, sigue siendo necesaria la aprobación humana que corresponda. |
 
-Devuelve cada valor junto con el total de tokens de esa llamada. Usa `None` si desconoces el consumo. Un turno con presupuesto se detiene si faltan datos de consumo necesarios. Deja que la cancelación de tareas se propague por tu cliente asíncrono. Consulta los [casos de proveedor con respuestas predefinidas](../../test/model.py).
+Devuelve cada valor junto con el total de tokens de esa llamada. Usa `None` si se desconoce el consumo. Los adaptadores integrados siguen devolviendo un entero o `None`. Consulta `result.usage` en el resultado del agente para obtener el desglose disponible. Si el turno tiene un presupuesto y falta un dato de consumo necesario, se detiene. Deja que la cancelación de tareas se propague a través del cliente asíncrono. Consulta los [casos de prueba con un proveedor simulado](../../test/model.py).

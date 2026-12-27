@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API MCP (Python)"
-sourceRevision: efc86f1c637f1e20bde8bf2ec383b6b87ea34628d88f7300cc262ef19847e245
+sourceRevision: c55e8b59e26bba70ad0584ee997b7dbfcf5340e7152da81843d49ae7a5cc56c3
 ---
 
 ## Accès des clients MCP
@@ -11,7 +11,7 @@ Si une consultation renvoie un tableau, les clients MCP 2026-07-28 le reçoivent
 
 ### Autoriser l’exécution immédiate
 
-L’[outil de modification d’une réservation](../python/approval.md#ask-for-approval-before-running-a-tool) exige une révision approuvée. Ne désactivez l’approbation que pour les gestionnaires acceptant les écritures sans identifiant de révision ou de proposition. Si toutes les modifications exposées par le serveur peuvent s’exécuter immédiatement, définissez `preview=False` à l’inscription et omettez `approve`. Conservez la fabrique de stockage limitée au périmètre pour suivre les écritures. Les clients ne peuvent pas régler cette option via les arguments des outils.
+L’[outil de modification d’une réservation](../python/approval.md#ask-for-approval-before-running-a-tool) exige une révision approuvée. Ne désactivez l’approbation que pour les gestionnaires qui acceptent les écritures sans révision. L’hôte peut utiliser l’identifiant `action_id` géré par le SDK pour rechercher un reçu. Les clients MCP ne reçoivent pas cet identifiant. Si toutes les modifications exposées par le serveur peuvent s’exécuter immédiatement, définissez `preview=False` lors de l’enregistrement et omettez `approve`. Conservez la fabrique de stockage par périmètre pour suivre les écritures. Les clients ne peuvent pas définir cette option via les arguments des outils.
 
 ## create_mcp_server
 

@@ -1,6 +1,6 @@
 ---
 title: "Registro de eventos"
-sourceRevision: "3fd3750cfd351147cb4fe5d9daab6196501dc1021f9620d9d9e35b14c05e1dd6"
+sourceRevision: 593673f9e2c68c6d61b5a889af300b74e1aff2611dfc087e6a3f1eb3399f4d94
 ---
 
 Pasa un registrador existente para saber qué herramientas se ejecutaron, qué decidió el revisor y cuánto tardó cada paso. El SDK desactiva el registro de diagnóstico de forma predeterminada.
@@ -33,7 +33,7 @@ Activa debug para ver las llamadas individuales. Los turnos completados y pendie
 | `confidence` | number | Valor de confianza sin procesar que indica el clasificador, si es válido. No es una probabilidad calibrada. |
 | `compressionOutcome` | string | Resultado de la compresión: `accepted`, `invalid`, `unavailable`, `skipped_budget`, `skipped_request_size` o `skipped_oversized_pair`. |
 | `tokens` | number | Consumo indicado para una llamada al modelo. |
-| `totalTokens` | number | Consumo del turno, si se conoce. |
+| `totalTokens` | number | Consumo del turno, si se conoce. Si alguna llamada al modelo falla o no informa del consumo, se desconoce el total, aunque las anteriores sí hayan indicado su consumo. |
 | `finishReason` | string | `completed`, `pending`, `outcome_unknown` o un [motivo de interrupción](errors.md#when-a-turn-stops). |
 | `actionStatus` | string | Estado del comprobante guardado: `completed`, `declined` o `not_executed`. |
 | `limitReason` | string | [Límite concreto](context.md#limits), si se conoce. |

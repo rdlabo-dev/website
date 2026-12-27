@@ -1,6 +1,6 @@
 ---
 title: "Almacenamiento (Python)"
-sourceRevision: ab36d5a8084877fa0a2fbcd7dcd4b341a23127038ee7d028a6c1ffeac206e0bd
+sourceRevision: 6d3ce1aa3f7f3f2a3d60c3948b51b0223dd1523b26a836b67a8ed001ff2342e5
 ---
 
 Llama a `memory_storage()` para crear un almacén de conversaciones en memoria.
@@ -11,7 +11,7 @@ from agent_inside import memory_storage
 storage = memory_storage()
 ```
 
-Agent Inside guarda aquí el historial y el estado de ejecución del agente.
+Agent Inside guarda aquí el historial de conversación y el estado de ejecución del agente. Los mensajes del asistente también pueden incluir en `tools` las entradas y salidas de consultas recientes. Limita los resultados a los datos que sea seguro guardar y volver a enviar al modelo. Consulta [qué información se conserva](../reference/context.md#conversation-history).
 
 Pregunta «¿Hay mesa para cuatro esta noche?» y «¿Y para seis?» en la misma conversación o hilo. En el [inicio rápido](README.md#2-use-the-tool-in-chat), busca `main()` y sustituye las líneas de `reply = await agent.run(...)` a `print(reply.output)` por este código. Déjalo dentro del bloque `async with` con la misma sangría que la definición de `agent`.
 
@@ -29,6 +29,22 @@ for message in messages:
 El agente entiende que «¿Y para seis?» se refiere a la disponibilidad de esta noche porque el almacén conserva la primera pregunta y su respuesta.
 
 Cada intercambio de pregunta y respuesta es un turno. Usaremos estos dos turnos para ver cómo funciona el almacenamiento y elegir un formato y un backend para tu aplicación.
+
+## Recuperar la primera respuesta si se pierde
+
+Por defecto, el SDK genera un ID de hilo. Si necesitas recuperar la primera respuesta, genera un UUID nuevo en la aplicación y guárdalo junto con la solicitud antes de enviarla. Usa un almacén con un ámbito definido que conserve los datos tras un reinicio.
+
+```python id=storage-first-request
+from uuid import uuid4
+
+new_thread_id = str(uuid4())
+# Persist new_thread_id in the user's session before calling the agent.
+first = await agent.run("Can you seat four tonight?", storage=storage, new_thread_id=new_thread_id)
+```
+
+Usa `new_thread_id` solo para la primera pregunta con `run` o `stream`. Para continuar un chat existente, usa `thread_id`. Si se pierde la respuesta, [restaura la conversación](agent.md#retrieve-a-conversation) con el UUID guardado y el mismo ámbito de almacenamiento. Comprueba la solicitud guardada y su resultado antes de reintentarlo.
+
+Si intentas crear otro hilo con un UUID ya guardado, se produce `thread_conflict`. Dos solicitudes simultáneas pueden llamar al modelo o ejecutar herramientas de lectura, pero solo una puede crear el hilo. Si falta el registro, es posible que la primera solicitud siga en curso. Comprueba la operación original antes de enviar otro cambio.
 
 ## Cómo funciona el almacenamiento
 

@@ -1,6 +1,6 @@
 ---
 title: "Herramientas (Python)"
-sourceRevision: b0e6cf48b033212ef205a88681b9f31765c3698e0f00221d47d0619aad9f6660
+sourceRevision: 673c34ae634c1e549daeaae59c8c13d967a931d6bf1cd5834697127a8e20c09a
 ---
 
 Una herramienta es una función de la aplicación con una descripción y esquemas de entrada y salida. Tomemos `tables`, que consulta la disponibilidad de mesas.
@@ -96,6 +96,37 @@ print(times)  # ['19:00', '20:00']
 
 Con permiso `none`, la comprobación devuelve `False`. Una llamada directa a `tables` genera `PermissionError: Access denied` antes de ejecutar `find_tables`. Un resultado vacío `[]` indica que se completó la consulta, pero no había mesas disponibles.
 
+## Devolver solo los campos públicos
+
+Supón que la aplicación necesita el ID del proveedor, pero quien consulta el precio de un vino solo necesita su nombre y su precio. Conserva el registro completo en la aplicación. Selecciona los campos permitidos durante la lectura, antes de que el resultado llegue al chat o a MCP. Un validador puede aceptar campos adicionales y dejarlos intactos.
+
+```python id=tools-public-fields
+from typing import TypedDict
+
+class Wine(TypedDict):
+    id: int
+    name: str
+    price: int
+    supplier_id: str
+
+def find_wine(id: int) -> Wine:
+    return {"id": id, "name": "Riesling", "price": 3200, "supplier_id": "internal"}
+
+class PublicWine(TypedDict):
+    name: str
+    price: int
+
+@tool(enabled=True)
+def wine(id: int) -> PublicWine:
+    """Look up a wine and its public price in JPY."""
+    record = find_wine(id)
+    return {"name": record["name"], "price": record["price"]}
+
+print(wine(1))  # {'name': 'Riesling', 'price': 3200}
+```
+
+Una llamada directa a la herramienta también devuelve solo esos campos. Si una parte de la aplicación necesita el registro completo y tiene permiso para acceder a él, llama allí a la función original. Excluye del esquema y de la descripción públicos los nombres, ejemplos y valores predeterminados privados. Los clientes MCP pueden leer los resultados estructurados aunque personalices el texto que se muestra.
+
 ## Probar una herramienta
 
 ### 1. Probar sin modelo
@@ -181,6 +212,8 @@ Como las herramientas comparten el tipo `Context`, basta con pasar los datos del
 - Para MCP, la función `authenticated_guest` suministrada como `context` devuelve los datos del usuario autenticado por solicitud.
 
 Con permiso `readonly`, U1 ve `tables` y `get_booking` en la respuesta MCP de `tools/list`. Con `none` no aparece ninguna herramienta y el modelo de chat tampoco recibe ninguna.
+
+Para comprobar todo el proceso de chat y aprobación, [prueba el agente sin conexión](../testing.md).
 
 ## Resumen
 

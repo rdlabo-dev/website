@@ -1,6 +1,6 @@
 ---
 title: "Tools (TypeScript)"
-sourceRevision: 7bbd5df837ea5ed750ed86028c2808c46f3db1f8c9bdb5e679b0bcb23546a5f3
+sourceRevision: d1541c4dfd61cc8d988aac79928b239065b7cdd8ac29dc40ef607b7e13d381ea
 ---
 
 Ein Tool ist eine App-Funktion mit Beschreibung sowie Ein- und Ausgabeschemas. Betrachten wir `tables` zur Tischabfrage.
@@ -104,6 +104,31 @@ console.log(times) // ['19:00', '20:00']
 
 Beim Recht `none` liefert die Prüfung `false`. Ein direkter Aufruf von `tables` löst `Error: Access denied` vor Ausführung von `findTables` aus. Ein leeres Ergebnis `[]` bedeutet, dass die Abfrage erfolgreich war, aber kein Tisch frei ist.
 
+## Nur öffentliche Felder zurückgeben
+
+Angenommen, Ihre App benötigt eine Lieferanten-ID. Wer den Preis eines Weins abfragt, braucht dagegen nur dessen Namen und Preis. Behalten Sie den vollständigen Datensatz in der App. Wählen Sie die erlaubten Felder bereits beim Lesen aus, bevor das Ergebnis den Chat oder MCP erreicht. Ein Validator kann zusätzliche Felder akzeptieren und unverändert belassen.
+
+```ts id=tools-public-fields
+function findWine(id: number) {
+  return { id, name: 'Riesling', price: 3200, supplierId: 'internal' }
+}
+
+const wine = tool({
+  description: 'Look up a wine and its public price in JPY',
+  enabled: true,
+  inputSchema: z.object({ id: z.int() }),
+  outputSchema: z.object({ name: z.string(), price: z.int() }),
+  execute: ({ id }) => {
+    const { name, price } = findWine(id)
+    return { name, price }
+  },
+})
+
+console.log(await wine({ id: 1 })) // { name: 'Riesling', price: 3200 }
+```
+
+Auch ein direkter Aufruf des Tools gibt nur diese Felder zurück. Rufen Sie die ursprüngliche Funktion in dem Teil der App auf, der den vollständigen Datensatz benötigt und darauf zugreifen darf. Lassen Sie vertrauliche Namen, Beispiele und Standardwerte im öffentlichen Schema und in der Beschreibung weg. MCP-Clients können strukturierte Ergebnisse auch dann lesen, wenn Sie den angezeigten Text anpassen.
+
 ## Tool testen
 
 ### 1. Ohne Modell testen
@@ -182,6 +207,8 @@ Da beide Tools denselben Typ `Context` nutzen, genügen die authentifizierten Nu
 - Übergeben Sie bei MCP `{ context }` als zweites Argument an `server.handle()`.
 
 Mit dem Recht `readonly` sieht U1 sowohl `tables` als auch `getBooking` in der MCP-Antwort `tools/list`. Bei `none` erscheint keines der Tools in der Liste und das Chatmodell erhält keines von beiden.
+
+Um den gesamten Chat- und Freigabeprozess zu prüfen, [testen Sie Ihren Agenten offline](../testing.md).
 
 ## Zusammenfassung
 

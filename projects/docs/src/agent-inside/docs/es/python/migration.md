@@ -1,11 +1,13 @@
 ---
 title: "Guía de migración (Python)"
-sourceRevision: 3f7cfcc1ee9b0d19ac453715d9c485c9809969b8a437fdd60a126723a118c383
+sourceRevision: f38aedc519365dceef63457fec4d2236a9dedf6e54318352bc511d5cd2214845
 ---
 
 Empieza por la versión instalada. Si guardas hilos, revisa los cambios de formato antes de cambiar de entorno.
 
 ## Migrar desde 0.7.x
+
+En las acciones, [comprueba la revisión aprobada junto con `action_id`](../migration.md#check-approval-separately-from-the-operation-id), [lanza `VersionConflictError` antes de escribir con una revisión obsoleta](../migration.md#report-a-stale-revision-before-writing) y [usa cadenas para los ID grandes](../migration.md#preserve-numeric-action-inputs).
 
 Si solo necesitas el resultado final, sigue usando `agent.run()`. El SDK ya no acepta `on_progress`. Para mostrar el progreso, [recorre los eventos de `agent.stream()`](agent.md#track-the-agent-loop) y espera a `streamed.result` para obtener el resultado del mismo turno.
 

@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de herramientas (Python)"
-sourceRevision: a21d87b25f9f4e968534895dc240b1ca8cefdb8e45e3df06d09faec510daa467
+sourceRevision: 42676a829911bdfce229b7aa31f71bd4e8ce731843b657a1a046373d50144ae2
 ---
 
 ## Definición de una herramienta
@@ -34,7 +34,9 @@ El SDK valida los argumentos según los tipos anotados antes de ejecutar la func
 
 ### Definir el resultado público con una anotación de retorno
 
-Los adaptadores de chat integrados incluyen el esquema de retorno en la descripción de la herramienta. Ver `guests` y `total` ayuda al modelo a elegirla para preguntas sobre el número de comensales o el precio. El SDK valida el resultado según `Booking`. Devuelve solo los campos que el solicitante puede ver. Excluye las notas del personal y otros datos privados.
+En una lectura, el modelo ve el esquema de retorno en la descripción de la herramienta. Ver `guests` y `total` le ayuda a elegir esta herramienta para preguntas sobre el número de personas o el precio. Incluye solo los campos que el solicitante tenga permiso para ver.
+
+En una acción, el modelo ve la descripción y el esquema de entrada. El SDK excluye el esquema de retorno de la solicitud al modelo y lo usa para validar el resultado después de ejecutar la función.
 
 ### Ejecutar la operación en el cuerpo de la función
 
@@ -46,7 +48,7 @@ El `find_booking` de la aplicación debe buscar el ID entre las reservas autoriz
 | --- | --- | --- |
 | Nombre de la función | `update_booking` | Nombre que invoca un modelo o cliente MCP. |
 | `id` | `"booking.update"` | Identificador estable de la herramienta. Obligatorio para acciones y opcional para lecturas. |
-| `action_id` | `result.action_id` | Identifica una propuesta. Usa el ID que revisó el usuario. |
+| `action_id` | `result.action_id` | Identifica una operación. Para las decisiones, usa el ID que revisó el usuario. |
 
 Conserva el nombre y el ID al reanudar la conversación. Los agentes y servidores MCP rechazan los ID duplicados, incluidos los de consultas.
 
@@ -67,7 +69,7 @@ Pasa `id`, `enabled` y `preview` al decorador. La cadena de documentación y las
 
 ### Argumentos de `preview` y de la función de la herramienta
 
-La vista previa recibe las entradas por nombre y `context`. Cuando uses `context`, `revision` y `action_id` inyectados, decláralos como parámetros que solo se pasan por nombre. Solo las escrituras aprobadas reciben los dos últimos.
+La vista previa recibe las entradas por nombre y `context`. Si usas los parámetros inyectados `context`, `revision` y `action_id`, decláralos de modo que solo se puedan pasar por nombre. Declara tanto `revision` como `action_id` u omite los dos. Las escrituras aprobadas reciben ambos. Las escrituras inmediatas mediante agentes y MCP solo reciben `action_id` si se ha declarado. Las llamadas directas de ejecución inmediata no reciben ninguno. El ID por sí solo no demuestra que haya aprobación. Durante la ejecución, el SDK comprueba si los parámetros de aprobación obligatorios impiden la ejecución inmediata.
 
 ### Opciones de llamada directa
 
@@ -85,11 +87,11 @@ Pasa los controles de acción por nombre. Activa DEBUG en el registrador `agent_
 
 ### Argumentos y valores de retorno de llamadas directas
 
-Espera siempre a que terminen las acciones. Para guardar una propuesta, decidir y restaurar, usa el `context` autenticado actual y el mismo `storage` con su ámbito.
+Espera siempre a que terminen las acciones. Los comprobadores de tipos verifican las opciones de almacenamiento y decisión e infieren el tipo de retorno a partir de `preview`. El SDK comprueba las entradas de negocio de la acción y el contexto obligatorio en tiempo de ejecución. Usa el `context` autenticado actual y el mismo ámbito de `storage` al guardar una propuesta, tomar una decisión y restaurar el hilo.
 
 #### Consultar una reserva
 
-`get_booking("B42", context=context, storage=storage)` devuelve la reserva validada. Las lecturas aceptan `context` si se declara y conservan la convención de llamada síncrona o asíncrona original. Una lectura directa ignora el parámetro opcional `storage` salvo que la función lo declare como entrada. Con `storage=`, los verificadores estáticos de tipos podrían no detectar argumentos no válidos o la ausencia de `context`. La validación en tiempo de ejecución sigue activa.
+`get_booking("B42", context=context, storage=storage)` devuelve la reserva validada. Las lecturas aceptan `context` si se ha declarado y conservan la forma de llamada original, síncrona o asíncrona. Una lectura directa ignora el argumento opcional `storage` salvo que la función lo declare como entrada. Si no necesitas `storage`, omítelo para que los comprobadores de tipos verifiquen los argumentos originales y el `context` obligatorio. En Python, `ParamSpec` no permite añadir a una firma arbitraria un argumento que solo se pueda pasar por nombre. Aunque añadas `storage=`, el SDK sigue validando las entradas y exigiendo `context` en tiempo de ejecución si se declaró obligatorio.
 
 #### Solicitar aprobación
 

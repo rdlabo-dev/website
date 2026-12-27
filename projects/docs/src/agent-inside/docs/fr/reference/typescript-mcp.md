@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API MCP (TypeScript)"
-sourceRevision: 8ace8e405b08dbb8227711d14fea949585c5b7834afed37c9635ebd53308cece
+sourceRevision: c1c1928c0541787f396f9cbfe5f553d55414d099678def2d694a42b836c5da94
 ---
 
 ## Accès des clients MCP
@@ -11,7 +11,7 @@ Si une consultation renvoie un tableau, les clients MCP 2026-07-28 le reçoivent
 
 ### Autoriser l’exécution immédiate
 
-L’[outil de modification d’une réservation](../typescript/approval.md#ask-for-approval-before-running-a-tool) exige une révision approuvée. Ne désactivez l’approbation que pour les gestionnaires acceptant les écritures sans identifiant de révision ou de proposition. Si toutes les modifications exposées par le serveur peuvent s’exécuter immédiatement, définissez `preview: false` à l’inscription et omettez `approve`. Conservez la fabrique de stockage limitée au périmètre pour suivre les écritures. Les clients ne peuvent pas régler cette option via les arguments des outils.
+L’[outil de modification d’une réservation](../typescript/approval.md#ask-for-approval-before-running-a-tool) exige une révision approuvée. Ne désactivez l’approbation que pour les gestionnaires qui acceptent les écritures sans révision. L’hôte peut utiliser l’identifiant `actionId` géré par le SDK pour rechercher un reçu. Les clients MCP ne reçoivent pas cet identifiant. Si toutes les modifications exposées par le serveur peuvent s’exécuter immédiatement, définissez `preview: false` lors de l’enregistrement et omettez `approve`. Conservez la fabrique de stockage par périmètre pour suivre les écritures. Les clients ne peuvent pas définir cette option via les arguments des outils.
 
 ## createMcpServer
 
@@ -35,7 +35,7 @@ L’[outil de modification d’une réservation](../typescript/approval.md#ask-f
 | `logger` | [Enregistreur](logging.md) | Non | Aucune | Consigner les appels et les tours. |
 | `storage` | Fonction | Quand un outil définit `preview` | Aucune | Associez le contexte actuel au [stockage du fil](../typescript/storage.md). |
 | `preview` | Booléen | Non | `true` | Règle d’approbation de l’hôte. |
-| `approve` | Fonction | Actions avec aperçu | Aucune | Reçoit une proposition en attente incluant `threadId` et `context`. Renvoyez une promesse de booléen. Omettez ce paramètre pour les écritures immédiates. |
+| `approve` | Fonction | Actions avec aperçu | Aucune | Reçoit une proposition en attente incluant `threadId` et `context`. Renvoyez un booléen directement ou de façon asynchrone. Omettez cette option pour les écritures immédiates. |
 
 Les champs de `name` à `websiteUrl` identifient le serveur. Les clients MCP 2026-07-28 les reçoivent dans `_meta["io.modelcontextprotocol/serverInfo"]`. Les clients utilisant l’ancienne procédure d’initialisation reçoivent `serverInfo` dans le résultat de `initialize`.
 

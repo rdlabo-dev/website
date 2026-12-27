@@ -1,6 +1,6 @@
 ---
 title: "Speicher (TypeScript)"
-sourceRevision: 80b8fdb506594500a4cf9d995a50ca5e2d347440efa496ae982a3696f38a1d5c
+sourceRevision: 58da7731391f0157eaf23248316952ea5f33e2f8418e515c58a23694cbacb5d5
 ---
 
 Erstellen Sie mit `memoryStorage()` einen Gesprächsspeicher im Arbeitsspeicher.
@@ -11,7 +11,7 @@ import { memoryStorage } from '@agent-inside/core'
 const storage = memoryStorage()
 ```
 
-Agent Inside speichert darin Gesprächsverlauf und Ausführungszustand des Agenten.
+Agent Inside speichert darin den Gesprächsverlauf und den Ausführungszustand des Agenten. Assistentennachrichten können in `tools` auch Ein- und Ausgaben der letzten Abfragen enthalten. Beschränken Sie die Ergebnisse auf Daten, die Sie bedenkenlos speichern und an das Modell zurücksenden können. Lesen Sie dazu, [welche Daten erhalten bleiben](../reference/context.md#conversation-history).
 
 <!-- text=storage-conversation -->
 Fragen Sie den [Verfügbarkeitsagenten](README.md#2-use-the-tool-in-chat) im selben Gespräch oder Thread „Haben Sie heute Abend Platz für vier?“ und dann „Und für sechs?“.
@@ -37,6 +37,20 @@ for (const message of messages) {
 Da die erste Frage und Antwort gespeichert sind, versteht der Agent, dass „Und für sechs?“ die Verfügbarkeit für heute Abend meint.
 
 Jeder Austausch von Frage und Antwort ist eine Runde. An diesen beiden Runden sehen wir, wie der Speicher funktioniert und wie Sie Format und Backend für Ihre App wählen.
+
+## Verlorene erste Antwort wiederherstellen
+
+Standardmäßig erzeugt das SDK eine Thread-ID. Damit Sie die erste Antwort bei Bedarf wiederherstellen können, erzeugen Sie in Ihrer App eine neue UUID und speichern Sie diese vor dem Senden zusammen mit der Anfrage. Verwenden Sie einen auf den Zugriffsbereich beschränkten Speicher, dessen Daten einen Neustart überstehen.
+
+```ts id=storage-first-request
+const newThreadId = crypto.randomUUID()
+// Speichern Sie newThreadId vor dem Aufruf des Agenten in der Nutzersitzung.
+const first = await agent.run('Can you seat four tonight?', { storage, newThreadId })
+```
+
+Verwenden Sie `newThreadId` nur für die erste Frage über `run` oder `stream`. Setzen Sie einen bestehenden Chat mit `threadId` fort. Geht die Antwort verloren, [stellen Sie das Gespräch wieder her](agent.md#retrieve-a-conversation). Verwenden Sie dafür die gespeicherte UUID und denselben Speicher mit demselben Zugriffsbereich. Prüfen Sie vor einem erneuten Versuch die gespeicherte Anfrage und ihr Ergebnis.
+
+Ein erneuter Erstellungsversuch mit einer bereits gespeicherten UUID löst `thread_conflict` aus. Gleichzeitige Anfragen können beide das Modell oder Lesetools aufrufen, aber nur eine kann den Thread erstellen. Fehlt ein Datensatz, läuft die erste Anfrage möglicherweise noch. Prüfen Sie den ursprünglichen Vorgang, bevor Sie eine weitere Änderung senden.
 
 ## So funktioniert der Speicher
 

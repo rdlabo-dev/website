@@ -1,6 +1,6 @@
 ---
 title: "Tool-API-Referenz (TypeScript)"
-sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
+sourceRevision: 54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f17806
 ---
 
 ## Eigenschaften von `tool()`
@@ -11,7 +11,7 @@ sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
 | `description` | string | Ja | — | Erklären, wann das Tool aufzurufen ist. |
 | `enabled` | Boolescher Wert oder Funktion | MCP | [Abhängig vom Aufrufer](#access-control-and-visibility) | Steuert den Zugriff. Die Funktion erhält `context`. |
 | `inputSchema` | Objektschema | Ja | — | Argumente prüfen. |
-| `outputSchema` | Schema | Ja | — | Öffentliches Ergebnis prüfen. |
+| `outputSchema` | Schema | Ja | — | Ergebnis validieren. |
 | `preview` | Funktion | Für die Freigabe | Kein Freigabeschritt | Berechnet einen [Vorschlag](../typescript/approval.md#ask-for-approval-before-running-a-tool) ohne Schreibzugriff. |
 | `execute` | Funktion | Ja | — | Vorgang mit geprüften Argumenten ausführen. |
 
@@ -30,7 +30,9 @@ Ein abgelehnter direkter Aufruf löst `Error: Access denied` vor der Ausführung
 
 Wenn Sie [mehrere Tools registrieren](../typescript/tools.md#use-multiple-tools), leiten Agent und MCP-Server einen Typ aus den Anforderungen aller Tools ab. Braucht die Buchungsabfrage `userId` und `permission` und die Lokalsuche `venueId`, übergeben Sie alle drei Eigenschaften zusammen. Sie können `context` mit [`ToolServices<typeof tools>`](@agent-inside.core.md#toolservices) annotieren.
 
-Die integrierten Chat-Adapter nehmen das Ausgabeschema in die Tool-Beschreibung auf. Verwenden Sie beispielsweise bei einer Buchungsabfrage `execute`, um nur die Buchungen des Aufrufers zu durchsuchen, und geben Sie nur öffentliche Felder wie Gästezahl und Preis zurück.
+Bei einem Lesezugriff sieht das Modell das Ausgabeschema in der Toolbeschreibung. Nehmen Sie nur Felder auf, die der Aufrufer sehen darf, etwa die Gästezahl und den Preis seiner Buchung.
+
+Bei einer Aktion sieht das Modell die Beschreibung und das Eingabeschema. Das SDK lässt `outputSchema` in der Modellanfrage weg und prüft damit nach `execute` das Ergebnis.
 
 ## Registrierungsname, `id` und `actionId`
 
@@ -38,7 +40,7 @@ Die integrierten Chat-Adapter nehmen das Ausgabeschema in die Tool-Beschreibung 
 | --- | --- | --- |
 | Registrierungsname | `updateBooking` in `tools: { updateBooking }` | Name, den ein Modell oder MCP-Client aufruft. |
 | `id` | `'booking.update'` | Kennzeichnet das Tool über Anfragen hinweg. Beim Definieren von `preview` erforderlich. |
-| `actionId` | `result.actionId` | Kennzeichnet einen offenen Vorschlag. Verwenden Sie die vom Nutzer geprüfte ID. |
+| `actionId` | `result.actionId` | Kennzeichnet einen Vorgang. Verwenden Sie für Entscheidungen die ID, die der Nutzer geprüft hat. |
 
 Behalten Sie beim Fortsetzen eines gespeicherten Gesprächs Registrierungsnamen und Tool-ID bei. Agenten und MCP-Server lehnen doppelte IDs auch bei Abfragen ab.
 
@@ -51,7 +53,7 @@ Beide Handler erhalten die validierte Eingabe als erstes Argument und ein Objekt
 | `context` | Von der App festgelegt | Von der App für diesen Aufruf bereitgestellter Wert. |
 | `signal` | AbortSignal | Falls vorhanden bei Abfragen, Vorschauen und sofortigen Schreibzugriffen. |
 | `revision` | string | Nur für freigegebene Schreibzugriffe. Kennzeichnet die geprüften Bedingungen. |
-| `actionId` | string | Nur für freigegebene Schreibzugriffe. Kennzeichnet den freigegebenen Vorgang. |
+| `actionId` | string | Bei freigegebenen Schreibvorgängen und sofortigen Schreibvorgängen über Agenten oder MCP. Dient zur Belegsuche. Eine ID allein belegt keine Freigabe. |
 
 Nach Beginn eines freigegebenen Schreibvorgangs fährt das SDK bis zum Speichern des Ergebnisses fort, selbst wenn der Aufrufer die Verbindung trennt.
 
@@ -81,6 +83,10 @@ Jeder Aufruf gibt ein Promise zurück. In den folgenden Beispielen stellt die Ap
 
 `updateBooking({ guests: 4 }, { context, storage })` gibt ein [Result](typescript-agent.md#result) zurück. Zeigen Sie den Vorschlag beim Status `pending` an. Übermitteln Sie JSON-Argumente. Das SDK speichert die ursprüngliche Eingabe und validiert sie bei der Freigabe erneut.
 
+Verwenden Sie in den Änderungen der Vorschau nur endliche Zahlen. Das SDK weist `NaN` und unendliche Beträge zurück, bevor es einen Vorschlag speichert.
+
+Bei einem direkten Vorschlag leitet TypeScript die JSON-Felder aus `preview` ab. Gibt die Funktion beispielsweise `changes: { seats }` mit numerischem `seats` zurück, können Sie nach der Prüfung von `result.status === 'pending'` den Ausdruck `result.changes.seats.toFixed()` verwenden. Erfordert eine direkte Freigabe eine neue Entscheidung, wird die aktuelle Vorschau erneut ausgeführt. Der Typ bleibt also gleich. Prüfen Sie vor der Verwendung die Struktur der Änderungen, die Sie durch Wiederherstellung oder im Chat erhalten.
+
 ### Genehmigen oder ablehnen
 
 `updateBooking({ actionId, action: 'approve', context, storage })` gibt ein [Result](typescript-agent.md#result) zurück. Übergeben Sie ein einzelnes Objekt und lassen Sie die ursprünglichen Argumente weg. Verwenden Sie `'reject'`, wenn der Gast ablehnt. Ein neues Ergebnis `pending` erfordert eine erneute Entscheidung. Nur `executed` bestätigt den Schreibvorgang.
@@ -91,7 +97,7 @@ Jeder Aufruf gibt ein Promise zurück. In den folgenden Beispielen stellt die Ap
 
 ### Sofort ausführen
 
-Die Funktion `preview` in der Tool-Definition berechnet einen Vorschlag. Mit `preview: false` beim Aufruf entfällt dieser Schritt. Nur vertrauenswürdiger Hostcode darf diese Option setzen, wenn die App sofortige Ausführung erlaubt. Das SDK vergibt keine Vorschlags-ID. Verwenden Sie daher die Anfrage-ID Ihrer App, um doppelte Schreibzugriffe zu verhindern.
+Die Funktion `preview` in der Tool-Definition berechnet einen Vorschlag. Mit `preview: false` beim Aufruf überspringen Sie diesen Schritt. Nur vertrauenswürdiger Hostcode darf diese Option setzen, wenn die App die sofortige Ausführung erlaubt. Direkte Aufrufe mit sofortiger Ausführung erhalten keine Aktions-ID vom SDK. Verwenden Sie die Anfrage-ID Ihrer App, um doppelte Schreibvorgänge zu verhindern.
 
 Beispielsweise erfordert `updateBooking({ guests: 4 }, { context, storage, preview: false })` einen Handler, der Schreibzugriffe ohne Revision oder Aktions-ID akzeptiert. Das [Freigabebeispiel](../typescript/approval.md#ask-for-approval-before-running-a-tool) lehnt solche Aufrufe bewusst ab. Lassen Sie `version` und `approvalTimeoutMs` weg. Der Aufruf gibt die validierte Ausgabe zurück. Löst der Handler `VersionConflictError` aus, fangen Sie die Ausnahme in der App ab. Nutzen Sie für dauerhafte Wiederherstellbarkeit die [Freigabe mit Speicher](../typescript/approval.md).
 

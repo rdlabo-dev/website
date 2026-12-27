@@ -1,6 +1,6 @@
 ---
 title: "Herramientas (TypeScript)"
-sourceRevision: 7bbd5df837ea5ed750ed86028c2808c46f3db1f8c9bdb5e679b0bcb23546a5f3
+sourceRevision: d1541c4dfd61cc8d988aac79928b239065b7cdd8ac29dc40ef607b7e13d381ea
 ---
 
 Una herramienta es una función de la aplicación con una descripción y esquemas de entrada y salida. Tomemos `tables`, que consulta la disponibilidad de mesas.
@@ -104,6 +104,31 @@ console.log(times) // ['19:00', '20:00']
 
 Con permiso `none`, la comprobación devuelve `false`. Una llamada directa a `tables` genera `Error: Access denied` antes de ejecutar `findTables`. Un resultado vacío `[]` indica que se completó la consulta, pero no había mesas disponibles.
 
+## Devolver solo los campos públicos
+
+Supón que la aplicación necesita el ID del proveedor, pero quien consulta el precio de un vino solo necesita su nombre y su precio. Conserva el registro completo en la aplicación. Selecciona los campos permitidos durante la lectura, antes de que el resultado llegue al chat o a MCP. Un validador puede aceptar campos adicionales y dejarlos intactos.
+
+```ts id=tools-public-fields
+function findWine(id: number) {
+  return { id, name: 'Riesling', price: 3200, supplierId: 'internal' }
+}
+
+const wine = tool({
+  description: 'Look up a wine and its public price in JPY',
+  enabled: true,
+  inputSchema: z.object({ id: z.int() }),
+  outputSchema: z.object({ name: z.string(), price: z.int() }),
+  execute: ({ id }) => {
+    const { name, price } = findWine(id)
+    return { name, price }
+  },
+})
+
+console.log(await wine({ id: 1 })) // { name: 'Riesling', price: 3200 }
+```
+
+Una llamada directa a la herramienta también devuelve solo esos campos. Si una parte de la aplicación necesita el registro completo y tiene permiso para acceder a él, llama allí a la función original. Excluye del esquema y de la descripción públicos los nombres, ejemplos y valores predeterminados privados. Los clientes MCP pueden leer los resultados estructurados aunque personalices el texto que se muestra.
+
 ## Probar una herramienta
 
 ### 1. Probar sin modelo
@@ -182,6 +207,8 @@ Como las herramientas comparten el tipo `Context`, basta con pasar los datos del
 - Para MCP, pasa `{ context }` como segundo argumento de `server.handle()`.
 
 Con permiso `readonly`, U1 ve `tables` y `getBooking` en la respuesta MCP de `tools/list`. Con `none` no aparece ninguna herramienta y el modelo de chat tampoco recibe ninguna.
+
+Para comprobar todo el proceso de chat y aprobación, [prueba el agente sin conexión](../testing.md).
 
 ## Resumen
 

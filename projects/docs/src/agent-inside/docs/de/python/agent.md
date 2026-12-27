@@ -1,6 +1,6 @@
 ---
 title: "Agenten (Python)"
-sourceRevision: 913dd0eb08bb2efd1801009a4bd063bed1a81e0f4a55eb330b6cace7e652e759
+sourceRevision: c538127dfe62ae44381503f86c8a3a16f08f643721a0c9d32d528e4c178d911b
 ---
 
 Agent Inside verfügt über einen integrierten [Agent Harness](../concepts/agent-loop.md).
@@ -34,6 +34,7 @@ Führen Sie Beispiele mit `await` im asynchronen Handler Ihrer App aus. Schließ
 | --- | --- | --- |
 | `model` | Toolaufrufe vorschlagen und Ergebnisse in Antworten umwandeln | Modell aus `create_openai()` verwenden |
 | `tools` | Aufrufbare Tools des Agenten registrieren | `tables` zur Verfügbarkeitsprüfung registrieren |
+| `limits` | [Schritte pro Frage begrenzen](#limit-steps-per-question) | Standardwert von fünf Schritten beibehalten |
 | `reviewer` | Modell für den Abgleich der Vorschläge mit der Nutzeranfrage wählen | Hier weglassen, damit dasselbe Modell Vorschläge erstellt und prüft |
 | `version` | Beim Fortsetzen eines gespeicherten Vorgangs den Toolvertrag abgleichen | Bei Abfragen weglassen. Für [Buchungsänderungen](approval.md#request-approval-in-chat) setzen |
 | `logger` | Modell- und Toolaufrufe protokollieren | Bei Bedarf [Protokollierung aktivieren](#log-calls-and-token-usage) |
@@ -185,6 +186,7 @@ Der Nutzer wählt auf der Buchungsseite vier Gäste. Soll das Tool immer vier ve
 | --- | --- | --- |
 | [`context`](tools.md#2-pass-app-data-through-context) | Dem Tool von der App festgelegte Werte übergeben | Verfügbarkeit für genau vier Gäste prüfen |
 | `instructions` | Dem Modell Entscheidungsregeln vorgeben | Gewählte Gästezahl als Ausgangspunkt für Änderungen nutzen |
+| [`time_zone`](../reference/context.md#local-time) | Dem Modell lokales Datum, Uhrzeit und Wochentag mitteilen | „Morgen“ in der Zeitzone des Restaurants interpretieren |
 | `ephemeral` | Dem Modell Informationen für diese Frage geben | Mit der Auswahl von vier Personen „Was ist, wenn zwei weitere dazukommen?“ deuten |
 
 ### Dem Modell Anweisungen geben
@@ -343,6 +345,10 @@ Schon eine Verfügbarkeitsabfrage kann getrennte Modellaufrufe für Toolauswahl,
 
 ### Aufrufe und Tokenverbrauch protokollieren
 
+Lesen Sie `result.usage` nach `agent.run()` oder nachdem Sie auf das Ergebnis eines Streams gewartet haben. `requests` zählt die Modellaufrufe dieser Runde einschließlich Routing, Komprimierung, Prüfungen und Wiederholungsversuchen. Bei einer Abfrage mit anschließender Prüfung und erneuter Generierung sind drei Anfragen zu erwarten. Die Ausführung des Tools selbst zählt nicht mit.
+
+Prüfen Sie `usage.input_tokens`, `usage.output_tokens` und `usage.total_tokens` unabhängig voneinander. Fehlt eine Angabe oder ist sie ungültig, hat das betreffende Feld für diese Runde den Wert `None`. Manche Anbieter melden nur die Gesamtsumme. Bei Aufrufen ohne Modellanfragen wie `restore` sind alle Zählwerte null. Das SDK lässt Verbrauchsdaten in gespeicherten Threads, HTTP-Antworten, Server-Sent Events und MCP-Antworten weg.
+
 Übergeben Sie einen Logger an `Agent` über `logger`. Stellen Sie die Stufe auf `DEBUG`, um pro Generierung ein Ereignis `generate` sowie die Zusammenfassung der gesamten Runde zu erfassen.
 
 ```python id=agent-logger
@@ -362,6 +368,20 @@ Die erste Generierung verbraucht etwa 320 Tokens und die gesamte Runde mit Prüf
 ```
 
 Das Feld `tokens` zählt die Tokens eines Modellaufrufs. Das Feld `totalTokens` umfasst die ganze Runde.
+
+### Schritte pro Frage begrenzen
+
+Standardmäßig kann der Agent pro Frage bis zu fünf Schritte ausführen. In jedem Schritt kann das Modell antworten oder ein Tool auswählen. Muss Ihr Agent häufig [mehrere Seiten lesen](../reference/context.md#pagination), setzen Sie `limits["max_steps"]` beim Erstellen des Agenten auf eine ganze Zahl von 1 bis 255.
+
+```python id=agent-step-limit
+search = Agent(model, tools=[tables], limits={"max_steps": 10})
+```
+
+Für jede Frage über `run()`, `stream()` oder `handle()` beginnt die Zählung von vorn. Eine Korrektur kostet einen weiteren Schritt. Prüfungen, Toolausführung, Modellrouting, Komprimierung des Verlaufs und Freigabeentscheidungen verbrauchen keine Schritte.
+
+Schließt das Modell im letzten Schritt eine Abfrage ab, wiederholt es eine in dieser Runde bereits beantwortete Abfrage oder schlägt es ein Tool vor, das der Prüfer ablehnt, erhält es eine weitere Anfrage, um ohne Tools zu antworten. Es kann erklären, welche Angaben fehlen, oder nachfragen. Bei einem Limit von 1 benötigen eine Verfügbarkeitsabfrage, ihre Prüfung und die Antwort drei Modellanfragen. Eine direkte Antwort oder ein Änderungsvorschlag erfordert keine zusätzliche Generierung.
+
+Benötigt der Agent einen weiteren Schritt, löst das SDK `AgentError` mit `reason` gleich `max_steps` aus. Das Tokenbudget gilt weiterhin für jede Anfrage einschließlich der abschließenden Antwort.
 
 ### Tokenbudget festlegen
 

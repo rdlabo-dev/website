@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API d’approbation (Python)"
-sourceRevision: 33a0ec1f25044485842422d88c8aa664edce673439652527f8ef6ab7db04b8f9
+sourceRevision: 3cfd00bde427cc46fb7b35dcc25794f49de44140d6e5eaa18e324d30bb47b412
 ---
 
 ## Champs de l’aperçu
@@ -34,7 +34,7 @@ Renvoyez ces champs dans l’aperçu. La proposition sérialisée ne doit pas d�
 Quand vous définissez `update_booking`, le SDK ajoute `update_booking.restore()` pour lire une proposition ou un reçu enregistré. Conservez l’identifiant d’outil `booking.update` et les noms enregistrés à la réouverture des fils. Chaque proposition du fil reçoit un `action_id` unique et porte la `revision` approuvée.
 
 Si `revision` ou `action_id` n’a pas de valeur par défaut, `preview=False` lève `TypeError` avant l’exécution.
-Pour les actions d’agent et MCP, déclarez `context`, `revision` et `action_id` comme paramètres exclusivement nommés. Associez tout champ métier nommé `action_id` à un argument distinct de l’outil.
+Pour les actions via un agent ou MCP, déclarez à la fois `revision` et `action_id` ou omettez les deux. Si vous utilisez ces paramètres ou `context`, exigez qu’ils soient passés par mot-clé. Associez tout champ métier nommé `action_id` à un argument distinct de l’outil.
 
 À la validation, `context.change` doit vérifier l’accès, le nombre de convives et la révision approuvée puis enregistrer au plus une fois par identifiant d’action, le tout de façon atomique. Si la révision change et que le service confirme l’absence d’écriture, le gestionnaire peut lever `VersionConflictError`. Le SDK signale `not_executed` à l’appelant.
 

@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de aprobación (Python)"
-sourceRevision: 33a0ec1f25044485842422d88c8aa664edce673439652527f8ef6ab7db04b8f9
+sourceRevision: 3cfd00bde427cc46fb7b35dcc25794f49de44140d6e5eaa18e324d30bb47b412
 ---
 
 ## Campos de la vista previa
@@ -34,7 +34,7 @@ Devuelve estos campos en la vista previa. La propuesta serializada no debe super
 Al definir `update_booking`, el SDK añade `update_booking.restore()` para leer una propuesta o un comprobante guardados. Mantén fijo el ID de herramienta `booking.update` y conserva los nombres de registro al reabrir hilos guardados. Cada propuesta de un hilo tiene un `action_id` único e incluye la `revision` aprobada.
 
 Si `revision` o `action_id` carece de valor predeterminado, `preview=False` genera `TypeError` antes de la ejecución.
-Para las acciones de agentes y MCP, declara `context`, `revision` y `action_id` como parámetros que solo se pasan por nombre. Asigna cualquier campo de negocio llamado `action_id` a un argumento de herramienta con otro nombre.
+Para las acciones de agentes y MCP, declara tanto `revision` como `action_id` u omite los dos. Si usas estos parámetros o `context`, decláralos de modo que solo se puedan pasar por nombre. Asigna cualquier campo de negocio llamado `action_id` a un argumento de herramienta con otro nombre.
 
 Al confirmar, `context.change` debe verificar el acceso, el número de comensales y la revisión aprobada y guardar como máximo una vez por ID de acción, todo en una operación atómica. Si la revisión cambia al confirmar y el servicio garantiza que no escribió nada, el manejador puede lanzar `VersionConflictError`. El SDK comunica `not_executed` al solicitante.
 

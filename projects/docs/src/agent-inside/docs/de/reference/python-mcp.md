@@ -1,6 +1,6 @@
 ---
 title: "MCP-API-Referenz (Python)"
-sourceRevision: efc86f1c637f1e20bde8bf2ec383b6b87ea34628d88f7300cc262ef19847e245
+sourceRevision: c55e8b59e26bba70ad0584ee997b7dbfcf5340e7152da81843d49ae7a5cc56c3
 ---
 
 ## Zugriffsrechte von MCP-Clients
@@ -11,7 +11,7 @@ Gibt eine Abfrage ein Array zurück, erhalten MCP-Clients ab Version 2026-07-28 
 
 ### Sofortige Ausführung erlauben
 
-Das [Tool zum Ändern einer Buchung](../python/approval.md#ask-for-approval-before-running-a-tool) erfordert eine freigegebene Revision. Deaktivieren Sie die Freigabe nur für Handler, die ohne Revision oder Vorschlags-ID schreiben können. Darf der Server alle angebotenen Änderungen sofort ausführen, setzen Sie bei der Registrierung `preview=False` und lassen Sie `approve` weg. Behalten Sie die auf den jeweiligen Bereich beschränkte Speicher-Factory zur Erfassung der Schreibzugriffe bei. Clients können diese Option nicht über Tool-Argumente setzen.
+Das [Tool zum Ändern einer Buchung](../python/approval.md#ask-for-approval-before-running-a-tool) erfordert eine freigegebene Revision. Deaktivieren Sie die Freigabe nur für Handler, die Schreibvorgänge ohne Revision unterstützen. Der Host kann den Beleg über die vom SDK verwaltete ID `action_id` abrufen. MCP-Clients erhalten diese ID nicht. Darf der Server jede angebotene Änderung sofort ausführen, setzen Sie bei der Registrierung `preview=False` und lassen Sie `approve` weg. Behalten Sie die Factory für den zugriffsbeschränkten Speicher bei, um Schreibvorgänge nachzuverfolgen. Clients können diese Option nicht über Toolargumente setzen.
 
 ## create_mcp_server
 

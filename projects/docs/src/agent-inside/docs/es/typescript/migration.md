@@ -1,6 +1,6 @@
 ---
 title: "Guía de migración (TypeScript)"
-sourceRevision: c0ae4172acab93f082c278f40dea61c0c2a6bfec90cd61d0aede76c0d66e28eb
+sourceRevision: a480d53b47d3b596a517f06a6bf02c49c5a67896f7a43344b022aa1b9b15982f
 ---
 
 Antes de actualizar el SDK o modificar el contrato de una herramienta, revisa los [pasos de migración comunes](../migration.md#switch-environments-safely) para operaciones pendientes y almacenamiento. Esta guía cubre los cambios en el código de TypeScript y en los formatos de datos según la versión de partida.
@@ -20,11 +20,13 @@ Empieza por tu versión en la tabla y sigue hacia abajo. Por ejemplo, si usas 0.
 | [0.4.0](#migrate-from-040) | Continuar y restaurar conversaciones | Puedes reabrir la conversación original por ID de hilo |
 | [0.5.0](#migrate-from-050) | Envío de decisiones y gestión de errores | Envías el ID de la propuesta que vio el usuario |
 | [0.6.x](#migrate-from-06x) | Almacenamiento e historial | Los almacenes están separados y al restaurar solo se muestra una vez la última respuesta |
-| [0.7.x](#migrate-from-07x) | Progreso en vivo | La interfaz procesa eventos de progreso y espera el resultado final |
+| [0.7.x](#migrate-from-07x) | Comprobaciones de acciones y progreso en tiempo real | Verifica las aprobaciones y las revisiones obsoletas y espera el resultado final |
 
 Tras revisar los cambios de tu versión, [actualiza tu aplicación](#update-your-app) y [verifica la migración](#verify-the-migration) con una reserva de prueba.
 
 ## Migrar desde 0.7.x
+
+En las acciones, [comprueba la revisión aprobada junto con `actionId`](../migration.md#check-approval-separately-from-the-operation-id), [lanza `VersionConflictError` antes de escribir con una revisión obsoleta](../migration.md#report-a-stale-revision-before-writing) y [usa cadenas para los ID grandes](../migration.md#preserve-numeric-action-inputs).
 
 Si solo necesitas el resultado final, sigue usando `agent.run()`. El SDK ya no acepta `onProgress`. Para mostrar el progreso, [recorre los eventos de `agent.stream()`](agent.md#track-the-agent-loop) y espera a `streamed.result` para obtener el resultado del mismo turno.
 

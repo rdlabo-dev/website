@@ -1,15 +1,24 @@
 ---
 title: "Contexto y límites"
-sourceRevision: 3458775c6ccb8d0e4069ee5340a24693aa7e6b33545d08fb52f91ffb34c2d12d
+sourceRevision: fd00cc0b44d7e98fe8fde9db1237eea095f61e1139a2f2d8dfdfced2461d2053
 ---
 
 | Campo | Qué pasar | ¿Visible para el modelo y el revisor? |
 | --- | --- | --- |
 | `context` | Servicios y permisos del solicitante actual | No, salvo que los devuelva tu herramienta |
+| `timeZone` / `time_zone` | Zona horaria IANA opcional para la fecha, la hora y el día de la semana locales | Sí, para la generación y la revisión de herramientas |
 | `ephemeral` | Datos públicos de este turno, como el restaurante elegido | Sí |
 | `instructions` | Reglas de confianza como «Indica precios en JPY» | Sí |
 
 Consulta el [ejemplo de TypeScript para compartir el estado de la pantalla](../typescript/agent.md#give-the-model-information-from-your-app) y el [ejemplo de Python para controlar el acceso](../python/tools.md#2-pass-app-data-through-context).
+
+## Hora local
+
+Para responder a «¿Hay mesa para mañana?», configura una sola vez la zona horaria del establecimiento con `createAgent({ model, timeZone: 'Asia/Tokyo' })` o `Agent(model, time_zone="Asia/Tokyo")`. Si omites la opción, no se envía la hora. Si cambia el establecimiento, pasa la misma opción a `run`, a `stream` o al método `handle` del servidor para aplicarla solo a esa pregunta.
+
+El SDK consulta el reloj una vez por pregunta. La generación y la revisión de herramientas usan la misma fecha y hora locales, el mismo desfase respecto a UTC, el mismo día de la semana y la misma zona horaria. El SDK deja intactos los datos de la pantalla y no guarda la hora por separado en el historial. El modelo puede mencionarla en sus respuestas. Comprueba las fechas de reserva y los plazos en la aplicación antes de confirmar los cambios.
+
+Si la zona es desconocida, se produce un error antes de la inferencia. Python usa `zoneinfo`. Instala `tzdata` si el sistema carece de una base de datos de zonas horarias de IANA, como ocurre en muchas instalaciones de Windows.
 
 ## Historial de conversación
 
@@ -19,7 +28,11 @@ Define `context`, `instructions` y `ephemeral` en cada turno que los necesite. P
 
 El SDK guarda los mensajes nuevos completos aunque el último turno supere el límite del historial. Empezando por el último intercambio, `restore()` selecciona tantos pares completos como quepan en 16 KiB y los devuelve en orden cronológico. Mide el array JSON compacto en UTF-8 con los campos `role` y `content` de cada mensaje. Los mensajes breves dejan espacio para más turnos. El límite solo afecta a ese array, no al resto de la respuesta HTTP.
 
-Los resultados de herramientas y cursores no se transfieren automáticamente, salvo el último comprobante de un cambio. El SDK puede conservarlo aunque el historial siga superando los 16 KiB tras quitar la pregunta. Las propuestas pendientes se guardan aparte.
+Con almacenamiento, el SDK guarda automáticamente las consultas que se completan con éxito en el campo `Message.tools` de los mensajes del asistente. Así, una pregunta de seguimiento puede referirse a un ID de reserva que no figuraba en la respuesta anterior. Tanto la generación como la revisión de herramientas tienen acceso a las entradas y salidas anteriores. Estos datos pueden aumentar el consumo de tokens de entrada. No demuestran que un dato siga vigente, que el usuario haya elegido una opción ni que haya permiso para actuar.
+
+La instantánea conserva las consultas de los últimos cuatro turnos como máximo. Los turnos sin consultas también cuentan. De las consultas idénticas solo se conserva la más reciente. Los datos de consulta tienen un límite de almacenamiento independiente de 16 KiB y, al enviarlos, ocupan el espacio que queda para el diálogo. El SDK puede omitirlos para que quepa la solicitud. Los turnos con adjuntos o con `ephemeral` prescinden del historial de consultas. Si el valor absoluto de algún número es igual o superior a 2⁵³, o si la validación modifica los argumentos o añade valores predeterminados omitidos, el SDK no guarda las consultas de ese turno. Una acción pendiente o una escritura también pueden borrar el historial de consultas. Vuelve a comprobar los datos que puedan cambiar y conserva en la aplicación los cursores que necesites.
+
+El último comprobante de un cambio se guarda por separado. El SDK puede conservarlo aunque el historial siga superando los 16 KiB tras quitar la pregunta. Las propuestas pendientes se guardan aparte.
 
 Limita el almacenamiento al usuario y al recurso incluso si varios usuarios acceden a las mismas herramientas. Un modelo puede afirmar por error que se realizó un cambio tras una consulta. Verifica los datos importantes con el servicio.
 
@@ -44,7 +57,9 @@ Calcula recuentos y totales en la aplicación. Para recorrer una lista, define u
 - [TypeScript](../../test/agent.mjs)
 - [Python](../../test/agent.py)
 
-Cada turno admite cinco generaciones. Tras cuatro lecturas de páginas queda una para responder si no hubo correcciones. La última solo ofrece cambios autorizados. Si el modelo insiste en leer, se detiene con `max_steps` antes de la revisión o ejecución. Un cambio propuesto aún puede revisarse y previsualizarse para su aprobación humana. Los datos acumulados pueden alcanzar `limit` antes porque el comando serializado debe caber en 16 KiB antes de adjuntar el historial del hilo.
+Con el límite predeterminado de cinco pasos, el agente puede leer hasta cinco páginas si no necesita correcciones. Tras la quinta lectura, dispone de una generación adicional para responder con todas las herramientas desactivadas. Para permitir más páginas, configura [`limits.maxSteps`](../typescript/agent.md#limit-steps-per-question) o [`limits["max_steps"]`](../python/agent.md#limit-steps-per-question) al crear el agente.
+
+Si el agente propone un cambio autorizado en el quinto paso, se mantienen la revisión y el proceso de aprobación configurado. Los datos acumulados pueden provocar un error `limit` antes de ese paso, ya que el comando serializado del entorno de ejecución debe caber en 16 KiB antes de añadir el historial del hilo.
 
 ## Límites
 

@@ -1,6 +1,6 @@
 ---
 title: "Tools (Python)"
-sourceRevision: b0e6cf48b033212ef205a88681b9f31765c3698e0f00221d47d0619aad9f6660
+sourceRevision: 673c34ae634c1e549daeaae59c8c13d967a931d6bf1cd5834697127a8e20c09a
 ---
 
 Ein Tool ist eine App-Funktion mit Beschreibung sowie Ein- und Ausgabeschemas. Betrachten wir `tables` zur Tischabfrage.
@@ -96,6 +96,37 @@ print(times)  # ['19:00', '20:00']
 
 Beim Recht `none` liefert die Prüfung `False`. Ein direkter Aufruf von `tables` löst `PermissionError: Access denied` vor Ausführung von `find_tables` aus. Ein leeres Ergebnis `[]` bedeutet, dass die Abfrage erfolgreich war, aber kein Tisch frei ist.
 
+## Nur öffentliche Felder zurückgeben
+
+Angenommen, Ihre App benötigt eine Lieferanten-ID. Wer den Preis eines Weins abfragt, braucht dagegen nur dessen Namen und Preis. Behalten Sie den vollständigen Datensatz in der App. Wählen Sie die erlaubten Felder bereits beim Lesen aus, bevor das Ergebnis den Chat oder MCP erreicht. Ein Validator kann zusätzliche Felder akzeptieren und unverändert belassen.
+
+```python id=tools-public-fields
+from typing import TypedDict
+
+class Wine(TypedDict):
+    id: int
+    name: str
+    price: int
+    supplier_id: str
+
+def find_wine(id: int) -> Wine:
+    return {"id": id, "name": "Riesling", "price": 3200, "supplier_id": "internal"}
+
+class PublicWine(TypedDict):
+    name: str
+    price: int
+
+@tool(enabled=True)
+def wine(id: int) -> PublicWine:
+    """Look up a wine and its public price in JPY."""
+    record = find_wine(id)
+    return {"name": record["name"], "price": record["price"]}
+
+print(wine(1))  # {'name': 'Riesling', 'price': 3200}
+```
+
+Auch ein direkter Aufruf des Tools gibt nur diese Felder zurück. Rufen Sie die ursprüngliche Funktion in dem Teil der App auf, der den vollständigen Datensatz benötigt und darauf zugreifen darf. Lassen Sie vertrauliche Namen, Beispiele und Standardwerte im öffentlichen Schema und in der Beschreibung weg. MCP-Clients können strukturierte Ergebnisse auch dann lesen, wenn Sie den angezeigten Text anpassen.
+
 ## Tool testen
 
 ### 1. Ohne Modell testen
@@ -181,6 +212,8 @@ Da beide Tools denselben Typ `Context` nutzen, genügen die authentifizierten Nu
 - Bei MCP liefert die Funktion `authenticated_guest`, übergeben als `context`, für jede Anfrage die authentifizierten Nutzerdaten.
 
 Mit dem Recht `readonly` sieht U1 sowohl `tables` als auch `get_booking` in der MCP-Antwort `tools/list`. Bei `none` erscheint keines der Tools in der Liste und das Chatmodell erhält keines von beiden.
+
+Um den gesamten Chat- und Freigabeprozess zu prüfen, [testen Sie Ihren Agenten offline](../testing.md).
 
 ## Zusammenfassung
 

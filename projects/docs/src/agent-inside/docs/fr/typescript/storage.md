@@ -1,6 +1,6 @@
 ---
 title: "Stockage (TypeScript)"
-sourceRevision: 80b8fdb506594500a4cf9d995a50ca5e2d347440efa496ae982a3696f38a1d5c
+sourceRevision: 58da7731391f0157eaf23248316952ea5f33e2f8418e515c58a23694cbacb5d5
 ---
 
 Appelez `memoryStorage()` pour créer un stockage de conversations en mémoire.
@@ -11,7 +11,7 @@ import { memoryStorage } from '@agent-inside/core'
 const storage = memoryStorage()
 ```
 
-Agent Inside y enregistre l’historique de la conversation et l’état d’exécution de l’agent.
+Agent Inside enregistre dans ce stockage l’historique de la conversation et l’état d’exécution de l’agent. Les messages de l’assistant peuvent aussi contenir dans `tools` les entrées et sorties des consultations récentes. Limitez les résultats aux données que vous pouvez enregistrer et retransmettre au modèle en toute sécurité. Voir [les données conservées](../reference/context.md#conversation-history).
 
 <!-- text=storage-conversation -->
 Demandez à l’[agent de disponibilité](README.md#2-use-the-tool-in-chat) « Avez-vous une table pour quatre ce soir ? » puis « Et pour six ? » dans la même conversation, ou fil.
@@ -37,6 +37,20 @@ for (const message of messages) {
 Grâce à la première question et à sa réponse enregistrées, l’agent comprend que « Et pour six ? » concerne les disponibilités de ce soir.
 
 Chaque échange entre question et réponse constitue un tour. Ces deux tours illustrent le fonctionnement du stockage et le choix du format et du système de stockage pour votre application.
+
+## Récupérer la première réponse en cas de perte
+
+Par défaut, le SDK génère un identifiant de fil. Si vous devez pouvoir récupérer la première réponse, générez un nouvel UUID dans l’application et enregistrez-le avec la requête avant de l’envoyer. Utilisez un stockage limité au périmètre de l’appelant et persistant après redémarrage.
+
+```ts id=storage-first-request
+const newThreadId = crypto.randomUUID()
+// Enregistrez newThreadId dans la session de l’utilisateur avant d’appeler l’agent.
+const first = await agent.run('Can you seat four tonight?', { storage, newThreadId })
+```
+
+Utilisez `newThreadId` uniquement pour la première question avec `run` ou `stream`. Pour poursuivre un chat existant, utilisez `threadId`. Si la réponse se perd, [restaurez la conversation](agent.md#retrieve-a-conversation) avec l’UUID enregistré et le même périmètre de stockage. Vérifiez la requête enregistrée et son résultat avant de réessayer.
+
+Une nouvelle tentative de création avec un UUID déjà enregistré déclenche `thread_conflict`. Deux requêtes concurrentes peuvent toutes deux appeler le modèle ou des outils de lecture, mais une seule peut créer le fil. L’absence d’enregistrement peut indiquer que la première requête est encore en cours. Vérifiez l’opération initiale avant d’envoyer une autre modification.
 
 ## Fonctionnement du stockage
 

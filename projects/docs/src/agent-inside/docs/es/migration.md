@@ -1,6 +1,6 @@
 ---
 title: "Migrar hilos guardados"
-sourceRevision: 26c69d2f568c5994459a162fef5392894c8dd07abedd2f94b29661a70382b1e9
+sourceRevision: e466fdf9979ca65f49f4946c998dc4f2d6aa91b654e7b1beeaac9e26ceef59f1
 ---
 
 ## Añadir lecturas a un chat guardado
@@ -33,9 +33,31 @@ Conserva el ámbito del propietario y la versión del contrato. Mantén los nomb
 
 El SDK actual no restaura instantáneas de texto de v0.6.1, hilos anteriores ni registros transitorios `{state, version}`. No hay conversión automática. Usa el SDK anterior y el almacenamiento original para recuperar esos registros, incluidos los de ID de hilo personalizados. Nunca deduzcas un ID de herramienta ausente de la lista actual.
 
-En el entorno nuevo, limita el almacenamiento al usuario autenticado y al recurso de destino. Usa UUID generados por el SDK para nuevas conversaciones. El manejador HTTP devuelve 400 para ID de hilo que no sean UUID y solicitudes de decisión antiguas.
+En el entorno nuevo, limita el almacenamiento al usuario autenticado y al recurso de destino. Usa los UUID que genera el SDK o [elige un UUID nuevo para la primera pregunta](reference/http.md#requests). El manejador HTTP devuelve 400 si el ID del hilo no es un UUID o si se usa el formato antiguo de las solicitudes de decisión.
 
 Para volver atrás, detén primero las escrituras en el entorno nuevo y comprueba las operaciones de resultado desconocido. Accede al almacenamiento antiguo solo con el código antiguo.
+
+## Migrar de 0.x a 1.x
+
+Antes de actualizar, prueba el nuevo SDK con una copia de varias filas representativas en un entorno aislado con servicios simulados. Incluye una propuesta pendiente, una operación con ejecución reservada y un comprobante de una operación completada. Comprueba que el acceso siga limitado al mismo usuario y recurso, que al reabrir el hilo no se escriba nada y que solo se pueda confirmar una propuesta con una decisión válida. La [garantía de compatibilidad de la serie 1.x](compatibility.md) se aplica a partir de las filas guardadas con la versión 1.0.0. Los datos de prueba previos al lanzamiento solo cubren algunas compilaciones anteriores.
+
+Distingue las siguientes versiones.
+
+| Valor | Quién lo determina y para qué sirve |
+| --- | --- |
+| Versión del SDK | Elige el paquete de npm o la distribución de Python. |
+| Formato de almacenamiento | El SDK lee sus registros de estado opaco y de mensajes. Consérvalos tal como los recibes. |
+| Versión del contrato del agente | El anfitrión indica qué versiones de la lógica de negocio son compatibles. |
+| Versión del hilo | Al guardar, el almacén comprueba e incrementa este contador en una operación atómica. |
+| Versión del protocolo MCP | El cliente y el servidor acuerdan el formato de comunicación. |
+
+Durante un despliegue gradual, dirige las escrituras de cada ámbito de almacenamiento a una sola generación de instancias compatibles. Impide que las instancias antiguas accedan a las filas actualizadas por el SDK nuevo, salvo que hayas verificado que aún son compatibles. Para volver atrás, espera a que terminen las operaciones en curso, concilia las escrituras pendientes con el servicio de negocio y conserva el acceso a las filas nuevas mediante un lector compatible. Nunca restaures una instantánea antigua sobre un comprobante más reciente ni repitas una escritura solo porque el SDK anterior no puede abrir el hilo.
+
+## Conservar los valores numéricos de entrada de las acciones
+
+Usa cadenas para los identificadores grandes. Los argumentos de las acciones gestionadas y los campos `changes` de las vistas previas solo admiten números finitos de valor absoluto inferior a 2⁵³. Así, ambos SDK pueden conservar los enteros con exactitud cuando otro proceso reanuda una acción. Por ejemplo, envía `"9007199254740993"` como cadena desde el origen, antes de que JavaScript pueda redondearlo.
+
+Si una acción pendiente antigua contiene valores fuera de ese intervalo, al restaurarla o aprobarla se obtiene `thread_conflict`. Recházala con el ID original o deja que caduque. Si cambias el esquema de entrada, [actualiza la versión del contrato](#switch-environments-safely) y solicita una nueva decisión. Las reservas de ejecución y los comprobantes existentes siguen disponibles para la recuperación.
 
 ## Cambios por SDK
 
@@ -48,4 +70,16 @@ Modifica las acciones que devuelven `{ status: 'version_conflict' }` para detene
 
 Antes de actualizar, busca `version_conflict` y prueba que una revisión obsoleta al confirmar produzca cero escrituras y un comprobante `not_executed`. Si el valor anterior cumple el esquema de salida, el SDK podría indicar `executed` aunque no se haya escrito nada.
 
-Usa esta excepción solo si la revisión aprobada está obsoleta y la aplicación no hizo ningún cambio. Las acciones gestionadas indican `not_executed`. Para llamadas inmediatas con `preview: false` o `preview=False`, captura la excepción en la aplicación. Si la escritura pudo completarse, verifica la operación original antes de reintentar.
+Usa esta excepción solo si la revisión aprobada está obsoleta y la aplicación no hizo ningún cambio. Las acciones gestionadas indican `not_executed`. En las llamadas directas de ejecución inmediata con `preview: false` o `preview=False`, captura la excepción en la aplicación. Si la escritura pudo completarse, verifica la operación original antes de reintentar.
+
+## Comprobar la aprobación por separado del ID de operación
+
+Antes de actualizar, busca los manejadores que interpretan la mera presencia de `actionId` o `action_id` como una aprobación. Comprueba también la revisión aprobada (`revision`) y vuelve a verificar los permisos y las condiciones antes de escribir. Conserva juntos la revisión y el ID de una misma aprobación. En Python, declara ambos parámetros u omite los dos. En los manejadores que permitan la ejecución inmediata, usa `None` como valor predeterminado de ambos.
+
+| Ejecución | ID de acción del SDK | Revisión del SDK |
+| --- | --- | --- |
+| Propuesta aprobada | ID de la propuesta revisada | Revisión aprobada |
+| Inmediata mediante un agente o MCP | ID de operación guardado | No se proporciona |
+| Llamada directa de ejecución inmediata a la función | No se proporciona | No se proporciona |
+
+Guarda los comprobantes por ámbito del solicitante e ID de operación. Si se pierde una respuesta, restaura el hilo con el SDK del anfitrión. El resultado `outcome_unknown` ahora incluye el ID guardado. Actualiza las simulaciones de este resultado del SDK en TypeScript para que proporcionen `actionId`. HTTP y SSE siguen omitiendo el ID para este estado. [Verifica la escritura original](reference/errors.md#when-the-outcome-is-unknown) antes de reintentarlo. Para escrituras inmediatas anteriores, usa la clave original de la aplicación si el servicio nunca recibió el ID del SDK.

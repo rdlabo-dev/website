@@ -1,6 +1,6 @@
 ---
 title: "TypeScript MCP サーバー"
-sourceRevision: "8ace8e405b08dbb8227711d14fea949585c5b7834afed37c9635ebd53308cece"
+sourceRevision: "c1c1928c0541787f396f9cbfe5f553d55414d099678def2d694a42b836c5da94"
 ---
 
 ## MCP クライアントがアクセスできるもの
@@ -11,7 +11,7 @@ SDK はツール一覧を表示するときと実行前に [`enabled`](typescrip
 
 ### 即時実行を許可する
 
-[予約を更新するツール](../typescript/approval.md#ask-for-approval-before-running-a-tool)には承認済みのリビジョンが必要です。承認を無効にできるのはリビジョンや提案 ID なしで書き込めるハンドラーだけです。公開する全変更を即時実行できるサーバーでは登録時に `preview: false` を設定し `approve` を省略します。書き込み追跡のために範囲を限定したストレージファクトリーは残します。クライアントはツール引数からこのオプションを設定できません。
+[予約を更新するツール](../typescript/approval.md#ask-for-approval-before-running-a-tool)には承認済みリビジョンが必要です。承認を無効にできるのは、リビジョンなしで書き込めるハンドラーだけです。ホストは SDK 管理下の `actionId` で処理記録を検索できます。MCP クライアントにはこの ID は渡りません。公開する変更をすべて即時実行できるサーバーでは、登録時に `preview: false` を設定して `approve` を省略します。書き込みを追跡するため、範囲を限定したストレージファクトリーは残します。クライアントはツールの引数でこのオプションを設定できません。
 
 ## createMcpServer
 
@@ -35,7 +35,7 @@ SDK はツール一覧を表示するときと実行前に [`enabled`](typescrip
 | `logger` | [ロガー](logging.md) | いいえ | なし | 呼び出しとターンを記録します。 |
 | `storage` | 関数 | ツールが `preview` を定義している場合 | なし | 現在のコンテキストから[スレッドのストレージ](../typescript/storage.md)を取得します。 |
 | `preview` | Boolean | いいえ | `true` | 承認に関するホストのポリシー。 |
-| `approve` | 関数 | プレビュー付きのアクション | なし | `threadId` と `context` を含む承認待ちの提案を受け取り、真偽値を返す Promise を返します。即時実行では省略します。 |
+| `approve` | 関数 | プレビューを伴うアクション | なし | `threadId` と `context` を含む承認待ちの提案を受け取り、真偽値を同期または非同期で返します。即時書き込みでは省略します。 |
 
 `name` から `websiteUrl` までのフィールドでサーバーを識別します。MCP 2026-07-28 のクライアントは `_meta["io.modelcontextprotocol/serverInfo"]` で受け取ります。従来の初期化手順を使うクライアントは `serverInfo` を `initialize` の結果で受け取ります。
 

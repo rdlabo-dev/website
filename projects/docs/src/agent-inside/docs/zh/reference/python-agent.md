@@ -1,6 +1,6 @@
 ---
 title: "智能体 API 参考（Python）"
-sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
+sourceRevision: 3e417f4ab01815b2eb68b1ecb8a117b40b23721db1d669d84b0e5bee3aeee441
 ---
 
 ## Agent()
@@ -8,9 +8,9 @@ sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
 | 参数 | 类型 | 必填 | 默认值 | 说明 |
 | --- | --- | --- | --- | --- |
 | `model` | [含 `generate` 的对象](python-models.md#what-model-accepts)或[三个模型](../python/agent.md#route-questions-by-difficulty) | 是 | — | 生成答复或提议调用工具。 |
+| `router` | [含 `generate` 的对象](python-models.md#how-the-sdk-selects-a-model) | 否 | 三级配置下为 `routine` | 选择处理每个问题的层级。仅用一个模型时省略。 |
 | `tools` | 装饰后的函数序列 | 否 | 空 | 仅注册该智能体需要的操作。 |
-| `limits["max_steps"]` | 1 到 255 的整数 | 否 | 5 | [每个问题的步数](../python/agent.md#limit-steps-per-question)，包括纠正。最后一步完成查询、重复查询或工具调用提案被拒绝时，模型还可不使用工具再回答一次。 |
-| `reviewer` | [含 `review` 的对象](../python/agent.md#choose-a-reviewer) | 否 | `model` | 启用路由后，由 `routine` 提供默认审核器。检查提议的调用，有可用变更操作时还会检查答复是否谎称已完成变更。 |
+| `limits["max_steps"]` | 1 到 255 的整数 | 否 | 5 | [每个问题的步数](../python/agent.md#limit-steps-per-question)，包括纠正。最后一步完成查询或重复查询时，模型还可不使用工具再回答一次。 |
 | `version` | string | 有变更操作时 | 无 | 标识已保存的契约。 |
 | `logger` | [日志记录器](logging.md) | 否 | 无 | 记录诊断事件。 |
 
@@ -29,7 +29,7 @@ sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
 | `ephemeral` | JSON 对象 | 否 | 无 | 本轮模型可见的事实。 |
 | `files` | [附件](../python/agent.md#attach-images-and-pdfs) | 否 | 空 | 按顺序发送文件。 |
 | `output` | Python 类型 | 否 | 文本 | 请求[带类型的答复](../python/agent.md#get-a-typed-response)。 |
-| `token_budget` | 整数 | 否 | 无自定义预算 | 限制分类、生成和审核的 token 数。 |
+| `token_budget` | 整数 | 否 | 无自定义预算 | 每次请求分类或生成前检查可用 token 数。 |
 | `preview` | Boolean | 否 | `True` | 要求人工审批。只有宿主可以更改。 |
 | `approval_timeout_ms` | 整数 | 否 | 900000 | 每份提案的有效期，单位为毫秒，必须为正值。 |
 
@@ -46,7 +46,7 @@ sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
 
 使用与 `agent.run()` 相同的问题和选项。通过 `agent.run()` 发送审批决定。调用 `agent.stream()` 会立即开始轮次，并返回包含三个成员的 `StreamResult`。
 
-- 遍历 `stream` 以接收[进度、文本和重置事件](../python/agent.md#track-the-agent-loop)。文本是草稿。需要审核答复、结构化输出或附件的调用会暂存文本，直到得到最终结果。
+- 遍历 `stream` 以接收[进度、文本和重置事件](../python/agent.md#track-the-agent-loop)。文本是临时的。若本轮存在已授权的操作、结构化输出或附件，则直到返回最终结果时才会发送文本。
 - 等待 `result` 获取结果，即使流未输出文本。提供商在发出结束信号前断开连接会导致轮次失败。
 - 如果提前停止读取，等待 `close()` 以取消并等到清理完成。取消无法撤销已开始的写入。
 
@@ -83,6 +83,8 @@ sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
 ## async agent.restore()
 
 `await agent.restore(thread_id, context=context, storage=storage)` 返回[保存的对话和最新结果](../python/agent.md#retrieve-a-conversation)。如果工具需要，请提供 `context`。
+
+要恢复 `run` 或 `stream` 的结构化答复，请通过 `output` 传入对应的对象模式。该模式必须能接受已保存的 JSON，且不改变其值。纯文本答复、未记录结构化输出的旧答复或不兼容的数据会引发 `thread_conflict`。省略 `output` 即可以文本形式读取保存的答复。此选项只影响状态为 `completed` 的答复。
 
 ## async agent.handle()
 

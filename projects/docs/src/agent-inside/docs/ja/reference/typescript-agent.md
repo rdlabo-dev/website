@@ -1,6 +1,6 @@
 ---
 title: "TypeScript エージェント API"
-sourceRevision: "ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6"
+sourceRevision: "06d56e3be2bd566db9f2daed28e5035d35e707302e5a5e8699a5a9ca21f7fad6"
 ---
 
 ## createAgent()
@@ -8,9 +8,9 @@ sourceRevision: "ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d
 | プロパティ | 型 | 必須 | 既定値 | 説明 |
 | --- | --- | --- | --- | --- |
 | `model` | [言語モデル](typescript-models.md#what-model-accepts)または [3 つのモデル](../typescript/agent.md#route-questions-by-difficulty) | はい | — | 応答を生成するか、ツールの呼び出しを提案します。 |
+| `router` | [言語モデル](typescript-models.md#how-the-sdk-selects-a-model) | いいえ | 3 段階構成では `routine` | 各質問を処理する階層を選びます。単一モデルでは省略します。 |
 | `tools` | ツール名をキーとするマップ | いいえ | 空 | このエージェントに必要な操作だけを登録します。 |
-| `limits.maxSteps` | 1〜255 の整数 | いいえ | 5 | 修正を含む[質問ごとのステップ数](../typescript/agent.md#limit-steps-per-question)。最後のステップで検索が完了した場合、検索が重複した場合、ツールの使用提案が却下された場合は、ツールなしでもう一度回答できます。 |
-| `reviewer` | [言語モデル、判定モデルまたは `DecisionProvider`](../typescript/agent.md#choose-a-reviewer) | いいえ | `model.reviewer` または `model` | ルーティング時は `routine` が既定のレビュアーを提供します。呼び出し案を確認し、アクションが使える場合は変更完了を誤って伝えていないか回答も確認します。 |
+| `limits.maxSteps` | 1〜255 の整数 | いいえ | 5 | 修正を含む[質問ごとのステップ数](../typescript/agent.md#limit-steps-per-question)。最後のステップで照会が完了した場合や照会が重複した場合、モデルはツールなしでもう一度回答できます。 |
 | `version` | string | アクションがある場合 | なし | 保存した契約を識別します。 |
 | `logger` | [ロガー](logging.md) | いいえ | なし | 診断イベントを記録します。 |
 
@@ -28,7 +28,7 @@ sourceRevision: "ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d
 | `ephemeral` | JSON オブジェクト | いいえ | なし | この質問で[考慮する事実](../typescript/agent.md#give-the-model-information-from-your-app)をモデルに渡します。 |
 | `files` | [添付ファイル](../typescript/agent.md#attach-images-and-pdfs) | いいえ | 空 | ファイルを順番に送ります。 |
 | `output` | オブジェクトスキーマ | いいえ | テキスト | [型付きの応答](../typescript/agent.md#get-a-typed-response)を求めます。 |
-| `tokenBudget` | 整数 | いいえ | 予算の指定なし | 分類、生成、レビューのトークン数を制限します。 |
+| `tokenBudget` | 整数 | いいえ | 独自の予算なし | 分類や生成のリクエストごとに、事前に残りのトークン数を確認します。 |
 | `preview` | Boolean | いいえ | `true` | 人による承認を求めます。変更できるのはホストだけです。 |
 | `approvalTimeoutMs` | 整数 | いいえ | 900000 | 提案ごとの有効期間。ミリ秒単位の正の値です。 |
 | `signal` | AbortSignal | いいえ | なし | キャンセルを要求します。 |
@@ -46,7 +46,8 @@ sourceRevision: "ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d
 
 `agent.run()` と同じ質問とオプションを使います。承認の判断は `agent.run()` で送ります。`agent.stream()` を呼び出すとすぐにターンが始まり、3 つのメンバーを持つ `StreamResult` が返ります。
 
-- `stream` を反復処理して[進捗、テキスト、リセットのイベント](../typescript/agent.md#track-the-agent-loop)を受け取ります。テキストは暫定版です。回答レビュー、構造化出力、添付ファイルが必要な呼び出しでは最終結果までテキストは届きません。
+- `stream` を反復処理し、[進捗、テキスト、リセットのイベント](../typescript/agent.md#track-the-agent-loop)を受け取ります。テキストは暫定的なものです。アクションが許可されたターンや、構造化出力または添付ファイルを使うターンでは、最終結果までテキストを返しません。
+- OpenAI Responses で `commentary` と指定されたメッセージは除外されます。フェーズが未指定のままメッセージが始まると、後から `commentary` が付いても除外できるよう、項目が閉じるまでテキストの送信を待ちます。
 - ストリームがテキストを出力しなくても `result` を await して結果を取得します。終了通知前にプロバイダーが切断するとターンは失敗します。
 - 途中で受信をやめる場合は `close()` を await してキャンセルし、後処理を待ちます。開始済みの書き込みは取り消せません。
 
@@ -83,6 +84,8 @@ sourceRevision: "ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d
 ## async agent.restore()
 
 `await agent.restore(threadId, { context, storage })` は[保存した会話と最新の結果](../typescript/agent.md#retrieve-a-conversation)を返します。ツールが必要とする場合は `context` を渡します。
+
+`run` または `stream` の構造化された回答を復元するには、そのオブジェクトのスキーマを `output` に渡します。保存済み JSON の値を変えずに受け入れるスキーマが必要です。プレーンテキストの回答、構造化出力の記録がない古い回答、互換性のないデータでは `thread_conflict` が発生します。保存済みの回答をテキストで読む場合は `output` を省略します。このオプションは `completed` の回答にのみ適用されます。
 
 ## async agent.handle()
 

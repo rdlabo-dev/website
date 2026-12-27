@@ -1,7 +1,9 @@
 ---
 title: "Guía de migración (TypeScript)"
-sourceRevision: a480d53b47d3b596a517f06a6bf02c49c5a67896f7a43344b022aa1b9b15982f
+sourceRevision: 9cee3ee919ad0afc51f7d108550ca43ef64d92b59bd4ae7758b5d9a4c209b1e5
 ---
+
+**¿Actualizas desde una versión con revisión por parte del modelo?** [Elimina la configuración del revisor](../reference/typescript-models.md#migrate-from-model-review) y comprueba cómo confirma los cambios tu aplicación. Si configuras tres niveles de modelos, puedes usar un `router` independiente para clasificar las preguntas.
 
 Antes de actualizar el SDK o modificar el contrato de una herramienta, revisa los [pasos de migración comunes](../migration.md#switch-environments-safely) para operaciones pendientes y almacenamiento. Esta guía cubre los cambios en el código de TypeScript y en los formatos de datos según la versión de partida.
 
@@ -30,7 +32,13 @@ En las acciones, [comprueba la revisión aprobada junto con `actionId`](../migra
 
 Si solo necesitas el resultado final, sigue usando `agent.run()`. El SDK ya no acepta `onProgress`. Para mostrar el progreso, [recorre los eventos de `agent.stream()`](agent.md#track-the-agent-loop) y espera a `streamed.result` para obtener el resultado del mismo turno.
 
-Si consumes [flujos de eventos HTTP](../reference/http.md#streaming), admite tanto una cadena de etapa como un objeto con `stage` y `description` en los eventos `progress`. Las nuevas etapas `tool` y `preview` indican la selección de herramientas y la preparación de propuestas. Los clientes que solo muestran respuestas finales pueden ignorar `text` y `reset`.
+En los [flujos de eventos HTTP](../reference/http.md#streaming), lee `stage` y el campo opcional `description` del objeto JSON de cada evento `progress`. Hasta que se actualicen todos los servidores, admite también una cadena simple para indicar la etapa. Las nuevas etapas `tool` y `preview` indican la selección de la herramienta y la preparación de la propuesta. Los clientes que solo muestran respuestas finales pueden ignorar `text` y `reset`.
+
+Al mostrar el historial de `agent.restore()`, lee directamente los campos `role` y `content` de cada mensaje. Los demás campos pueden contener cualquier valor JSON o no estar presentes. Si el código espera `Record<string, string>[]`, usa `history.map(({ role, content }) => ({ role, content }))`. En los datos de prueba, usa `Restored['history'][number]` como tipo de mensaje.
+
+Los modelos sin transmisión deben implementar solo `doGenerate`. Si `doStream` lanza una excepción, el SDK termina el turno sin enviar otra solicitud.
+
+Ahora `restore()` devuelve en `output` la última respuesta completada incluso cuando la pregunta y la respuesta superan el límite del historial. Al guardar una respuesta estructurada, el SDK registra su formato en el estado opaco del hilo. Actualiza todos los componentes que lean ese almacén antes de guardar respuestas estructuradas. Los SDK anteriores pueden rechazar esos hilos.
 
 ## Migrar desde 0.6.x
 
@@ -149,7 +157,7 @@ Las llamadas a funciones, los formularios y MCP guardan una única acción bajo 
 
 Sustituye `previewInChat` por `preview`. Para preguntas sobre precios, registra una consulta que reutilice el cálculo y devuelva solo campos públicos. Comprueba el acceso por separado. Regístrala en MCP solo si los clientes la necesitan.
 
-Trata el presupuesto como una consulta normal. Si hay acciones disponibles, el SDK también revisa las respuestas tras las consultas para detectar afirmaciones falsas de que un cambio se completó. El revisor puede equivocarse, así que usa el comprobante de la acción completada para mostrar el cambio guardado.
+Trata una solicitud de precio como una consulta normal. Muestra un cambio como guardado solo cuando el servicio devuelva un comprobante.
 
 Comprueba los nombres de herramienta autorizados en hilos guardados. Para conservar la lista, registra la consulta como `preview_<name>` con los mismos permisos. Mantén el ID de herramienta y la versión del contrato si el significado de la operación no cambia.
 
@@ -198,7 +206,7 @@ Para MCP, define `enabled` explícitamente y vuelve a comprobar los permisos en 
 ### Migrar el enrutamiento de modelos
 
 La versión 0.3 eliminó el enrutamiento automático. En el SDK actual, pasa [tres modelos](agent.md#route-questions-by-difficulty) a `model` para enrutar cada pregunta.
-Para fijar un revisor, especifica `reviewer`.
+Especifica `router` para elegir un modelo de clasificación independiente.
 
 ### Conservar el endpoint de Chat Completions
 

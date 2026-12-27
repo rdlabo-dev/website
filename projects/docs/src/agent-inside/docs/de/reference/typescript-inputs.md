@@ -1,6 +1,6 @@
 ---
 title: "API-Referenz für Ein- und Ausgaben (TypeScript)"
-sourceRevision: 341440307a0d2094814452c55ab4adab8e3c914c1a2fa25d8efae5ec0bc3d2cf
+sourceRevision: a4075e47da1d34f0ae16ca5b18a43d1b8a4d9db397e75fd5eaf3bdb9db98ae42
 ---
 
 ## Ungültige Antworten und offene Freigabe
@@ -21,8 +21,8 @@ Bei fehlgeschlagener Schemaprüfung fordert das SDK im Restbudget einmal nur ein
 
 ## Dateiunterstützung vor dem Senden prüfen
 
-Begrenzen Sie Anzahl, Größe und Inhalt der Dateien vor dem SDK-Aufruf in der App. Prüfen Sie, ob Modell und Prüfer alle Formate unterstützen. Warnt das AI SDK beim Senden vor einer nicht unterstützten Funktion, endet die Runde wegen eines möglicherweise fehlenden Anhangs.
+Begrenzen Sie Anzahl, Größe und Inhalt der Dateien in Ihrer App vor dem SDK-Aufruf. Prüfen Sie, ob jedes Modell, das die Dateien erhalten kann, deren Formate unterstützt. Bei [Routing](typescript-models.md#route-questions-by-difficulty) gilt das für alle drei Stufen. Warnt das AI SDK beim Senden von Anhängen vor einer nicht unterstützten Funktion, stoppt die Runde, da eine Datei fehlen könnte.
 
 ## Was im Gespräch bleibt
 
-Das SDK sendet die Dateien bei jedem Generierungs- und Prüfaufruf dieser Runde. Der Thread speichert das Gespräch, das aus Dateien abgeleitete Einzelheiten enthalten kann. Senden Sie Dateien bei Bedarf erneut, da das SDK keine Anhänge speichert. Der JSON-Chatendpunkt akzeptiert nur Text.
+Das SDK sendet die Dateien bei jeder Anfrage an das Modell, das Aufrufe vorschlägt oder die Antwort erstellt. Die Klassifizierung und die Komprimierung des Verlaufs erhalten keine Dateien. Im Thread wird das Gespräch gespeichert, das aus den Dateien abgeleitete Informationen enthalten kann. Senden Sie die Dateien bei Bedarf erneut, da das SDK Anhänge nicht speichert. Der JSON-Chatendpunkt akzeptiert nur Text.

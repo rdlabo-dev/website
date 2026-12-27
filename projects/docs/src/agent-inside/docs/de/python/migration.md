@@ -1,7 +1,9 @@
 ---
 title: "Migrationsleitfaden (Python)"
-sourceRevision: f38aedc519365dceef63457fec4d2236a9dedf6e54318352bc511d5cd2214845
+sourceRevision: a5274955a41aacf2024ed85c6f1697a474aea331ed416895009e31e530f1ff4c
 ---
+
+**Wechseln Sie von einer Version mit Prüfung durch ein Modell?** [Entfernen Sie die Konfiguration des Prüfmodells](../reference/python-models.md#migrate-from-model-review) und prüfen Sie, wie Ihre App Änderungen bestätigt. Bei drei Modellstufen kann ein separater `router` die Fragen klassifizieren.
 
 Beginnen Sie bei der installierten Version. Prüfen Sie bei dauerhafter Thread-Speicherung vor dem Umgebungswechsel die Formatänderungen.
 
@@ -9,9 +11,15 @@ Beginnen Sie bei der installierten Version. Prüfen Sie bei dauerhafter Thread-S
 
 [Prüfen Sie bei Aktionen neben `action_id` auch die freigegebene Revision](../migration.md#check-approval-separately-from-the-operation-id), [lösen Sie bei veralteter Revision vor dem Schreiben `VersionConflictError` aus](../migration.md#report-a-stale-revision-before-writing) und [verwenden Sie für große IDs Zeichenketten](../migration.md#preserve-numeric-action-inputs).
 
+Direkte Aktionsvorschläge verwenden jetzt die JSON-Validierung, auch wenn Sie einen gespeicherten Vorschlag freigeben. Beispielsweise kann ein Parameter vom Typ `date | str` bei einer ISO-Datumszeichenkette ein `date` erhalten. Direkte Lesezugriffe und sofortige Aufrufe mit `preview=False` verwenden weiterhin die Python-Validierung. Ändert sich dadurch das Verhalten Ihrer Aktion, schließen Sie offene Vorschläge mit dem alten SDK ab und ändern Sie vor dem Upgrade die Vertragsversion des Tools.
+
 Benötigen Sie nur das Endergebnis, verwenden Sie weiter `agent.run()`. Das SDK akzeptiert `on_progress` nicht mehr. [Durchlaufen Sie zur Fortschrittsanzeige die Ereignisse von `agent.stream()`](agent.md#track-the-agent-loop) und warten Sie für das Ergebnis derselben Runde auf `streamed.result`.
 
-Verarbeiten Sie bei [HTTP-Ereignisströmen](../reference/http.md#streaming) sowohl Phasennamen als auch Objekte mit `stage` und `description` in `progress`-Ereignissen. Die neuen Phasen `tool` und `preview` melden Toolauswahl und Vorschlagsvorbereitung. Clients für reine Endantworten können `text` und `reset` ignorieren.
+Lesen Sie bei [HTTP-Ereignisstreams](../reference/http.md#streaming) das Feld `stage` und die optionale `description` aus dem JSON-Objekt jedes `progress`-Ereignisses. Akzeptieren Sie die Phase auch als einfache Zeichenkette, bis alle Server aktualisiert sind. Die neuen Phasen `tool` und `preview` melden die Toolauswahl und die Vorbereitung eines Vorschlags. Clients, die nur endgültige Antworten anzeigen, können `text` und `reset` ignorieren.
+
+Konfigurieren Sie Tools, Modell und Version beim Erstellen von `Agent`. Passen Sie die Verfügbarkeit mit `enabled` pro Aufruf an. Implementieren Sie bei einem eigenen Modell `generate` sowohl für `run()` als auch für `stream()`. Der Agent verwendet keine eigene Methode `generate_stream` mehr.
+
+`restore()` gibt die letzte abgeschlossene Antwort jetzt auch dann in `output` zurück, wenn Frage und Antwort das Verlaufslimit überschreiten. Beim Speichern einer strukturierten Antwort vermerkt das SDK deren Format im internen Thread-Zustand. Aktualisieren Sie alle Komponenten, die aus diesem Speicher lesen, bevor Sie strukturierte Antworten speichern. Ältere SDKs können solche Threads ablehnen.
 
 ## Umstieg von 0.6.x
 
@@ -112,7 +120,7 @@ Funktionsaufrufe, Formulare und MCP speichern je eine Aktion unter einer stabile
 
 Ersetzen Sie `preview_in_chat` durch `preview`. Registrieren Sie für Preisfragen eine Abfrage mit derselben Preisberechnung, die nur öffentliche Felder liefert. Prüfen Sie ihre Zugriffsrechte separat und registrieren Sie sie nur bei Bedarf der Clients für MCP.
 
-Behandeln Sie Preisangebote als normale Abfragen. Bei verfügbaren Aktionen prüft das SDK auch Antworten nach Abfragen auf falsche Erfolgsmeldungen zu Änderungen. Der Prüfer kann Fehler übersehen. Zeigen Sie gespeicherte Änderungen anhand des Belegs der abgeschlossenen Aktion an.
+Behandeln Sie eine Preisauskunft wie eine gewöhnliche Abfrage. Zeigen Sie eine Änderung erst als gespeichert an, wenn der Dienst einen Beleg zurückgibt.
 
 Prüfen Sie die autorisierten Toolnamen gespeicherter Threads. Registrieren Sie die Abfrage als `preview_<name>` mit denselben Rechten, um die Liste beizubehalten. Behalten Sie bei unveränderter Bedeutung der Aktion Tool-ID und Vertragsversion bei.
 

@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API des entrées et sorties (Python)"
-sourceRevision: 10a00d12625af7c2bce44774a637bf67da73f7be362b3df9ec2531820b27a21f
+sourceRevision: 093b814748a58fa54d57f58f658a2f51f44c72a6ab383e15faf10540b31d9ea0
 ---
 
 ## Réponses invalides et approbation en attente
@@ -19,8 +19,8 @@ Chaque dictionnaire [`Attachment`](../reference/python.md#attachment) accepte ce
 
 ## Vérifier les formats de fichiers avant envoi
 
-Limitez le nombre, la taille et le contenu des fichiers dans l’application avant d’appeler le SDK. Vérifiez que modèle et vérificateur acceptent tous les formats. L’adaptateur Chat Completions intègre les images, WAV, MP3 et PDF à la requête. L’adaptateur Google y intègre les octets. Les limites du fournisseur s’appliquent aussi.
+Limitez le nombre, la taille et le contenu des fichiers dans l’application avant d’appeler le SDK. Vérifiez que tous les modèles susceptibles de recevoir les fichiers prennent en charge leurs formats, y compris les trois niveaux si vous utilisez le [routage](python-models.md#route-questions-by-difficulty). L’adaptateur Chat Completions intègre les images et les fichiers WAV, MP3 et PDF directement à la requête. L’adaptateur Google y intègre les octets. Les limites du fournisseur s’appliquent aussi.
 
 ## Ce qui reste dans la conversation
 
-Le SDK envoie les fichiers à chaque appel de génération ou de vérification du tour. Le fil conserve la conversation, qui peut inclure des éléments déduits des fichiers. Renvoyez les fichiers au besoin, car le SDK ne stocke pas les pièces jointes. Le point de terminaison JSON du chat accepte uniquement du texte.
+Le SDK joint les fichiers à chaque requête adressée au modèle qui propose des appels ou rédige la réponse. La classification et la compression de l’historique ne reçoivent aucun fichier. Le fil conserve la conversation, qui peut contenir des détails déduits des fichiers. Renvoyez les fichiers au besoin, car le SDK ne conserve pas les pièces jointes. Le point de terminaison de chat JSON n’accepte que du texte.

@@ -12,8 +12,70 @@ const oldPreviewIds = new Set([
   '在同一端点预览和保存',
 ]);
 
+// Published headings removed with model review in 0.8.
+const oldReviewIds = new Set([
+  'choose-a-separate-reviewer',
+  'choose-a-reviewer',
+  'reviewer-selection-order',
+  'override-reviewer',
+  'what-the-reviewer-checks',
+  'decision-endpoint-support',
+  'custom-decision-providers',
+  'レビュアーを選ぶ',
+  'レビュアーの選択順',
+  'reviewer-を上書きする',
+  'レビュアーの確認事項',
+  '判定エンドポイントへの対応',
+  '独自の判断プロバイダー',
+  'choisir-un-vérificateur',
+  'ordre-de-sélection-du-vérificateur',
+  'redéfinir-reviewer',
+  'points-contrôlés',
+  'prise-en-charge-des-points-de-terminaison-decisions',
+  'fournisseurs-de-décision-personnalisés',
+  'prüfer-wählen',
+  'prüfer-auswählen',
+  'reihenfolge-bei-der-prüferauswahl',
+  'reviewer-überschreiben',
+  'was-der-prüfer-kontrolliert',
+  'unterstützung-für-decisions-endpunkte',
+  'eigene-entscheidungsanbieter',
+  'elegir-un-revisor',
+  'orden-de-selección-del-revisor',
+  'sustituir-reviewer',
+  'qué-comprueba-el-revisor',
+  'compatibilidad-con-endpoints-de-decisión',
+  'proveedores-de-decisión-personalizados',
+  '选择审核器',
+  '审核器选择顺序',
+  '替换-reviewer',
+  '审核器检查的内容',
+  '决策端点支持',
+  '自定义决策提供商',
+]);
+const oldGenerateIds = new Set([
+  'implement-generate-and-review',
+  'generate-と-review-を実装する',
+  'implémenter-generate-et-review',
+  'generate-und-review-implementieren',
+  'implementar-generate-y-review',
+  '实现-generate-和-review',
+]);
+
 // Published guide links now covered by the split SDK guides and reference.
 const movedSections = new Map([
+  ['agent-loop#reviewing-a-tool-call', 'agent-loop#checking-a-tool-call'],
+  ['agent-loop#what-a-review-can-establish', 'agent-loop#checking-the-outcome'],
+  ['agent-loop#ツール呼び出しのレビュー', 'agent-loop#checking-a-tool-call'],
+  ['agent-loop#レビューで確認できること', 'agent-loop#checking-the-outcome'],
+  ['agent-loop#vérifier-un-appel-d’outil', 'agent-loop#checking-a-tool-call'],
+  ['agent-loop#portée-de-la-vérification', 'agent-loop#checking-the-outcome'],
+  ['agent-loop#einen-toolaufruf-prüfen', 'agent-loop#checking-a-tool-call'],
+  ['agent-loop#aussagekraft-einer-prüfung', 'agent-loop#checking-the-outcome'],
+  ['agent-loop#revisar-una-llamada-a-una-herramienta', 'agent-loop#checking-a-tool-call'],
+  ['agent-loop#qué-puede-determinar-una-revisión', 'agent-loop#checking-the-outcome'],
+  ['agent-loop#审核工具调用', 'agent-loop#checking-a-tool-call'],
+  ['agent-loop#审核能确认什么', 'agent-loop#checking-the-outcome'],
   ['context#observing-calls', 'logging'],
   ['getting-started#runtime-support', 'getting-started#support'],
   ['http#waiting-for-approval', 'http#pending-approval'],
@@ -46,7 +108,6 @@ const movedSdkSections = new Map([
     '-mcp#share-permissions-across-callers',
     '-authorization#pass-authenticated-user-information-to-tools',
   ],
-  ['-models#choose-a-separate-reviewer', '-models#choose-a-reviewer'],
 ]);
 
 const movedModelSections = new Map([
@@ -130,6 +191,15 @@ export function movedAgentInsideFragment(
   const parts = /^(typescript|python)(.*)$/.exec(slug);
   if (parts) {
     const [, language, suffix] = parts;
+    if (['-agent', '-models', '-model-providers'].includes(suffix) && oldReviewIds.has(fragment)) {
+      return localizedPublicPath(
+        locale,
+        base + '/docs/' + language + '-models#migrate-from-model-review',
+      );
+    }
+    if (slug === 'python-model-providers' && oldGenerateIds.has(fragment)) {
+      return localizedPublicPath(locale, base + '/docs/python-model-providers#implement-generate');
+    }
     const target = movedSdkSections.get(suffix + '#' + fragment);
     if (target) return localizedPublicPath(locale, base + '/docs/' + language + target);
     if (suffix === '-models' || suffix === '-inputs') {

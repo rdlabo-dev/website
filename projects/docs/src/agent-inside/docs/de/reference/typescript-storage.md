@@ -1,6 +1,6 @@
 ---
 title: "Speicher-API-Referenz (TypeScript)"
-sourceRevision: b3a0024589da372cd4196382aa54ed0816174a1a04f2fe1d90328788fe63b7ff
+sourceRevision: 8441193669ab78f8d447928b12d89c27b895ab813d4d218f9496bc2e2fcb9aef
 ---
 
 ## Rückgabewert von `restore`
@@ -11,7 +11,8 @@ Die Methode `agent.restore()` liest den gespeicherten Thread ohne Modell- oder T
 
 - `history` enthält die aufbewahrten Nachrichten in ihrer Reihenfolge. Jede hat ein Feld `role` (`user` oder `assistant`) und Text in `content`.
 - `status` und die anderen [Ergebnisfelder](typescript-agent.md#result) beschreiben die letzte gespeicherte Runde. Ein offener Vorschlag ist von den Nachrichten getrennt. Bis zur Entscheidung über den Vorschlag ist die Frage des Gastes die letzte Nachricht.
-- Ist der Vorschlag abgelaufen oder war die Antwort zu groß zum Speichern, hat `status` den Wert `null`. Die aufbewahrten Nachrichten lassen sich weiterhin anzeigen.
+- Ist der Vorschlag abgelaufen, hat `status` den Wert `null`. Die aufbewahrten Nachrichten können Sie weiterhin anzeigen.
+- Eine abgeschlossene Antwort bleibt in `output` verfügbar, selbst wenn Frage und Antwort das Verlaufslimit von 16 KiB überschreiten. In diesem Fall ist `history` leer.
 
 ## ThreadStorage
 
@@ -44,6 +45,8 @@ import type { ThreadStorage, Thread, Message } from '@agent-inside/core'
 | `version` | Anzahl bestätigter Speichervorgänge. Beim Speichern ist dies die vor dem Schreiben erwartete Version, anfangs null. |
 
 Assistentennachrichten können das optionale Array `tools` enthalten. Jede Abfrage enthält `name`, das JSON-Objekt `input`, die validierte JSON-Ausgabe `output` und, falls konfiguriert, `toolId`. Ersetzen Sie bei jedem Speichern den Snapshot, damit abgelaufene Einträge verschwinden. Das Archiv `added` und der wiederhergestellte Chatverlauf enthalten nur Text. Speicher, die Nachrichten aus diesem Archiv rekonstruieren, verlieren den [Abfragekontext](context.md#conversation-history). Das gilt auch für das normalisierte SQL-Beispiel. Wenn Sie nur Text behalten möchten, lassen Sie `tools` beim Speichern der Nachrichten weg.
+
+Wenn Sie `Compression` auf mehrere Tabellen normalisieren, speichern Sie die ID der abgedeckten Nachricht, die Formatversion und die Zusammenfassung gemeinsam. Behalten Sie die Reihenfolge der `CompressionGoal`-Zeilen und der Bedingungen jedes Ziels bei. Stellen Sie die Listen beim Laden in dieser Reihenfolge wieder her, auch leere Listen. Ersetzen Sie die Notizen und die zugehörigen untergeordneten Zeilen in derselben Transaktion wie den Thread. Fehlt `compression` beim Speichern, entfernen Sie die bisherigen Notizen und deren untergeordnete Zeilen.
 
 Die Laufzeit liest versionslose Notizen als v1. Zusätzliche Felder erfordern eine neue Formatversion. Bei ungültigen Notizen, unbekannten Feldern oder nicht unterstützten Versionen ignoriert die Laufzeit die Notizen und entfernt sie beim nächsten Speichern. Aufbewahrte Nachrichten, offene Freigaben, unklare Schreibreservierungen und Belege bleiben wiederherstellbar. Ein Worker mit älterem SDK kann die Notizen eines neueren Workers verwerfen. Stimmen Sie daher bei Formatänderungen die Updates aufeinander ab.
 

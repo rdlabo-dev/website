@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de herramientas (Python)"
-sourceRevision: 42676a829911bdfce229b7aa31f71bd4e8ce731843b657a1a046373d50144ae2
+sourceRevision: 19a24cf3a74dd354035018bc80933aba289cc92a52b87efbc18ce2cd41d5afca
 ---
 
 ## Definición de una herramienta
@@ -34,7 +34,7 @@ El SDK valida los argumentos según los tipos anotados antes de ejecutar la func
 
 ### Definir el resultado público con una anotación de retorno
 
-En una lectura, el modelo ve el esquema de retorno en la descripción de la herramienta. Ver `guests` y `total` le ayuda a elegir esta herramienta para preguntas sobre el número de personas o el precio. Incluye solo los campos que el solicitante tenga permiso para ver.
+En una lectura, la descripción de la herramienta incluye el esquema de retorno. El SDK omite los esquemas genéricos como `Any` que no aportan restricciones ni descripciones. Ver `guests` y `total` ayuda al modelo a elegir esta herramienta para preguntas sobre el número de personas o el precio. Incluye solo los campos que el solicitante tenga permiso para ver.
 
 En una acción, el modelo ve la descripción y el esquema de entrada. El SDK excluye el esquema de retorno de la solicitud al modelo y lo usa para validar el resultado después de ejecutar la función.
 

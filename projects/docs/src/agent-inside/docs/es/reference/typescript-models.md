@@ -1,69 +1,43 @@
 ---
 title: "Referencia de la API de modelos (TypeScript)"
-sourceRevision: 9dc2214d11ac9e21215bb297338143c23e4f77cca831efbe34af701f5c5d9abf
+sourceRevision: 8dfce31d2a931f1f1b81efec050641e297ca2d49eb8f06048fdd01976bace070
 ---
 
 ## Qué acepta `model`
 
-Pasa el modelo devuelto por tu proveedor como `model` a `createAgent()`. Por ejemplo, en `openai('gpt-4.1')` la función `openai()` recibe un nombre de modelo. El agente llama a `doGenerate()` en el objeto devuelto.
+Empieza con un [modelo de lenguaje](typescript-model-providers.md) en `createAgent()`. Cuando hay un solo modelo, procesa todas las solicitudes sin llamadas de clasificación. Omite `router` en esta configuración.
 
-| Propiedad | Tipos aceptados |
+| Propiedad | Valores aceptados |
 | --- | --- |
-| `model` | Un `LanguageModelV4` de `@ai-sdk/provider` o una implementación de `Pick<LanguageModelV4, 'doGenerate'>`. Ambos pueden incluir `reviewer?: DecisionProvider`. Para el [enrutamiento](#route-questions-by-difficulty), asigna un modelo a cada clave de `{ routine, reasoning, advanced }`. |
-| `reviewer` | Un modelo de lenguaje, un `Experimental_DecisionModelV4` de AI SDK o una función [`DecisionProvider`](typescript-model-providers.md#custom-decision-providers) de `@agent-inside/core`. |
+| `model` | Pasa un `LanguageModelV4` de `@ai-sdk/provider` o una implementación de `Pick<LanguageModelV4, 'doGenerate'>`. Para el [enrutamiento](#route-questions-by-difficulty), pasa un objeto con un modelo para cada nivel, `routine`, `reasoning` y `advanced`. |
+| `router` | Opcional y solo disponible con tres niveles. Pasa un modelo de lenguaje para clasificar cada pregunta nueva. Por defecto se usa `routine`. |
 
-- [Proveedores de modelos y funciones compatibles](typescript-model-providers.md)
-- [Archivos y respuestas tipadas](../typescript/agent.md#attach-images-and-pdfs)
-- [Contexto de la solicitud](context.md)
+Al transmitir, el SDK usa `doStream` si el modelo lo implementa. Un modelo que solo admita respuestas completas debe proporcionar únicamente `doGenerate`. Si falla una solicitud de transmisión, el turno termina sin enviar una segunda solicitud.
 
 ## Enrutar preguntas por dificultad
 
-Asigna a `model` un objeto con los tres modelos, `{ routine, reasoning, advanced }`. Cada valor acepta los [mismos tipos que un modelo individual](#what-model-accepts).
-
-| Nivel | Finalidad |
+| Nivel | Solicitud de ejemplo |
 | --- | --- |
-| `routine` | Clasificación y consultas sencillas |
-| `reasoning` | Decisiones basadas en varios resultados |
-| `advanced` | Planificación con varias restricciones |
+| `routine` | «¿A qué hora abre el restaurante?» |
+| `reasoning` | «¿Qué menú sale más barato para seis personas con los cargos por servicio?» |
+| `advanced` | «Planifica tres cenas para seis comensales con un presupuesto de 300 dólares, teniendo en cuenta las alergias y los horarios de apertura». |
+
+Consulta el [ejemplo de enrutamiento](../typescript/agent.md#route-questions-by-difficulty) para ver cómo configurar el proveedor y hacer una consulta con varias herramientas.
 
 ### Cómo selecciona el SDK un modelo
 
-Si configuras los tres niveles, el SDK hace una llamada adicional a `routine` por cada pregunta nueva. Esto consume tiempo y tokens del presupuesto. La clasificación solo usa el texto de la pregunta, así que puede pasar por alto detalles de mensajes anteriores, archivos, herramientas o instrucciones de la aplicación.
+1. El enrutador recibe la pregunta actual y las instrucciones de clasificación. El SDK excluye los mensajes anteriores, las instrucciones de la aplicación, las herramientas, los adjuntos y los datos de la pantalla. Una pregunta de seguimiento como «¿Y mañana?» puede carecer del contexto necesario para clasificarla.
+2. El enrutador devuelve un nivel y una puntuación de confianza. Si la clasificación no es válida o se elige `routine` con una confianza inferior al 80 %, se usa `reasoning`.
+3. El modelo elegido recibe el [contexto autorizado](context.md), propone llamadas a herramientas y redacta la respuesta. Si la consulta se completa con éxito, se mantiene el nivel. Una corrección puede subirlo un nivel, hasta `advanced`.
 
-Si el clasificador devuelve un resultado no válido o elige `routine` con menos del 80 % de confianza, el SDK usa `reasoning`.
+La clasificación añade una solicitud por pregunta, incluidas las de seguimiento en un hilo guardado. Cuenta para el [presupuesto de tokens](../typescript/agent.md#set-a-token-budget). La aprobación, el rechazo y la restauración omiten la clasificación. El modelo `routine` sigue comprimiendo la conversación aunque proporciones un enrutador independiente.
 
-El modelo elegido propone llamadas y redacta la respuesta. Las consultas correctas conservan el modelo. Si una propuesta requiere corrección, el siguiente intento sube un nivel hasta llegar a `advanced`. Cada pregunta inicia una selección nueva incluso en el mismo hilo. Aprobar, rechazar y restaurar omiten la clasificación.
+## Migrar desde la revisión por parte del modelo
 
-## Elegir un revisor
+Elimina `reviewer` de las opciones del agente y del modelo. Si usas enrutamiento, sustituye los adaptadores de decisión por [proveedores de modelos de lenguaje](typescript-model-providers.md). Usa `router` solo para elegir un nivel antes de la generación. El SDK ya no pide a un segundo modelo que compruebe las llamadas propuestas ni las afirmaciones de que una operación se ha completado.
 
-### Orden de selección del revisor
+Se han eliminado las importaciones exclusivas para decisiones `@agent-inside/core/openrouter` y `@agent-inside/core/vercel`, la función auxiliar `workersJev` y el tipo `DecisionProvider`. La función `workersProvider` sigue generando respuestas. Elimina los manejadores de la etapa de progreso `review`, de `tool.review`, de `answer.review` y de `verdict`.
 
-Con tres niveles, `model` en la lista siguiente se refiere a `routine`. También se encarga de comprimir el historial. Cambiar de nivel durante un turno no cambia el revisor.
+Comprueba todas las llamadas que establecen `preview: false`. Estos cambios se ejecutan sin una segunda comprobación del modelo ni confirmación humana. Mantén la ejecución inmediata solo en las acciones que el anfitrión pueda autorizar de forma segura en esas condiciones.
 
-1. Tiene prioridad el `reviewer` que pases explícitamente a `createAgent`.
-2. En caso contrario, el SDK usa `model.reviewer` si el proveedor lo ofrece, como hace `workersProvider`.
-3. En los demás casos, `model` revisa sus propias propuestas.
-
-El SDK elige al revisor al crear el agente. Si el revisor no devuelve un veredicto válido, el SDK detiene el turno sin cambiar de revisor.
-
-### Sustituir `reviewer`
-
-Omite `reviewer` para usar el valor predeterminado. Para sustituirlo, elige una de estas opciones.
-
-| Opción de revisión | Valor de `reviewer` | Cómo evalúa la propuesta |
-| --- | --- | --- |
-| Otro modelo de lenguaje | `google('gemini-2.5-flash')` | El modelo lee las instrucciones de revisión y devuelve un veredicto. |
-| Modelo de decisión | `google.decisionModel('gemini-decision-2')` | El endpoint de Decisions elige una de las opciones que ofrece el SDK. |
-| Servicio de decisión personalizado | Una función `DecisionProvider` | Tu adaptador convierte la respuesta del servicio en una opción de los criterios del SDK. |
-
-Para solicitudes con adjuntos y herramientas disponibles, elige un modelo de lenguaje compatible con los formatos de archivo. Con un modelo de decisión de solo texto, el SDK rechaza la solicitud antes de generar propuestas o respuestas. Si usas tres niveles, es posible que ya se haya cobrado la clasificación.
-
-### Qué comprueba el revisor
-
-- En las llamadas a herramientas, el revisor puede rechazar argumentos como seis comensales cuando el usuario pidió cuatro. El SDK omite la llamada y pide al modelo que corrija la propuesta o solicite una aclaración. El SDK permite una sola revisión adicional de la misma consulta. Si el modelo repite un cambio rechazado sin una consulta nueva, el SDK le pide que solicite una aclaración al usuario o explique qué sigue sin estar claro.
-- Si hay herramientas que pueden realizar cambios, el revisor también comprueba si las respuestas generadas afirman falsamente que un cambio se realizó. Puede pedir una corrección dentro del presupuesto restante del turno. El SDK omite esta comprobación si no hay herramientas de ese tipo.
-
-La revisión cuenta para el presupuesto del turno. El revisor ve las descripciones de los argumentos y, en consultas con varias herramientas, los nombres y campos de otras consultas autorizadas. Un veredicto favorable no sustituye la [aprobación del usuario](../typescript/approval.md) para los cambios.
-
-
-[Endpoints de decisión y configuración de proveedores](typescript-model-providers.md#decision-endpoint-support)
+La validación de entradas puede aceptar seis personas aunque el usuario haya pedido cuatro. Durante la [aprobación](../typescript/approval.md#request-approval-in-chat), muestra con exactitud qué se va a cambiar y en qué condiciones. Vuelve a comprobar los permisos y las reglas de negocio al ejecutar la operación y confirma el cambio con el comprobante del servicio.

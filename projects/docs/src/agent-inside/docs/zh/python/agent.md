@@ -1,6 +1,6 @@
 ---
 title: "智能体（Python）"
-sourceRevision: c538127dfe62ae44381503f86c8a3a16f08f643721a0c9d32d528e4c178d911b
+sourceRevision: 6896cebe047558a612f51f02c8860869488b3f328201f3db2e8ad72570bdecba
 ---
 
 Agent Inside 内置 [Agent Harness](../concepts/agent-loop.md)。
@@ -9,7 +9,7 @@ Agent Harness 协调模型和工具处理请求。以“今晚有四人桌吗？
 
 1. 智能体将用户消息和可用工具的定义发送给模型。
 2. 模型选择余位查询工具 `tables`，并提出参数 `guests=4`。
-3. 智能体验证参数并检查拟议调用是否符合请求。它执行 `tables`，将结果 `['19:00', '20:00']` 发回模型。
+3. 智能体检查访问权限，并根据工具的模式验证参数。随后执行 `tables`，将结果 `['19:00', '20:00']` 发回模型。
 4. 模型根据结果回答“19:00 和 20:00 有空桌。”
 
 如果模型需要其他工具，智能体会重复此过程。询问模型下一步做什么，再执行它选中的工具，这就是智能体循环。
@@ -35,7 +35,7 @@ agent = Agent(model, tools=[tables])
 | `model` | 提出工具调用并将结果转为答复 | 使用 `create_openai()` 提供的模型 |
 | `tools` | 注册智能体可调用的工具 | 注册 `tables` 查询余位 |
 | `limits` | [限制每个问题的步数](#limit-steps-per-question) | 保留默认的 5 步 |
-| `reviewer` | 选择对照用户请求审核提案的模型 | 省略，使用同一模型生成和审核提案 |
+| `router` | 为三级模型配置[选择分类器](#route-questions-by-difficulty) | 仅使用一个模型时省略 |
 | `version` | 恢复已保存的操作时检查工具契约是否仍匹配 | 查询时省略，[修改预订](approval.md#request-approval-in-chat)时设置 |
 | `logger` | 记录模型和工具调用 | 按需[启用日志](#log-calls-and-token-usage) |
 
@@ -102,7 +102,6 @@ for message in messages:
 | --- | --- |
 | `generate` | 向模型发送问题和可用工具，询问下一步 |
 | `tool` | 流式传输或构建所选工具调用 |
-| `review` | 检查拟议操作是否符合用户要求 |
 | `read` | 调用 `tables` 查询余位 |
 | `generate` | 将结果发送给模型并请求答复 |
 
@@ -232,7 +231,7 @@ SDK 不会将 `context` 直接发给模型。应用确定的值用 `context` 传
 
 将照片与餐厅菜单比对，找出菜名。将照片和菜单 PDF 一起放入 `files`，调用 `agent.run()` 时传入。
 
-在应用中验证文件类型和大小。确保模型和审核器均[支持这些格式](../reference/python-inputs.md#check-file-support-before-sending)。
+请在应用中验证文件类型和大小。确保所有负责回答问题的模型都[支持相应格式](../reference/python-inputs.md#check-file-support-before-sending)。
 
 `photo_bytes` 和 `menu_pdf` 都包含原始文件数据，类型是 Python 的 `bytes`。
 
@@ -275,7 +274,7 @@ if dish.status == "completed" and isinstance(dish.output, MenuMatch):
 
 ## 为任务选择模型
 
-以下设置均可选。从本指南开头的余位查询智能体入手。用 `model` 切换提供商，用 `reviewer` 指定其他模型审核提案。
+以下设置均为可选项。从本指南开头的余位查询智能体入手。使用 `model` 更换提供商。采用分档配置时，用 `router` 指定负责为每个问题分类的模型。
 
 ### 切换提供商
 
@@ -301,15 +300,16 @@ routed = Agent({
     "routine": openai("gpt-4.1-nano"),
     "reasoning": openai("gpt-4.1-mini"),
     "advanced": openai("gpt-4.1"),
-}, tools=[tables, get_booking])
+}, router=gemini, tools=[tables, get_booking])
 
 await routed.run(
     "When can you seat us tonight if two more join booking B42?",
     context=context, storage=storage,
 )
+await google_client.aclose()
 ```
 
-`routine` 模型（本例为 `gpt-4.1-nano`）负责判断每个问题的难度。分类时它只看到当前问题，看不到对话历史、附件和工具定义。
+上例中的 `gemini` 模型按难度为每个问题分类。分类时它只能看到当前问题，无法看到对话历史、附件或工具定义。
 
 | 层级 | 典型任务 | 示例问题 |
 | --- | --- | --- |
@@ -327,25 +327,17 @@ await routed.run(
 
 即使在同一线程中，智能体也会为每个新问题分类。额外的模型调用计入 [token 预算](#set-a-token-budget)。
 
-### 选择审核器
+仅使用一个模型时，它会直接处理所有问题。配置三个层级时，可以将单独的轻量模型指定为 `router`，专门用于分类。若省略此项，则由 `routine` 负责分类。`routine` 模型也负责压缩历史。
 
-路由切换答题模型时，审核器不变。此处由 `routine` 模型（`gpt-4.1-nano`）审核提案。可设置 `reviewer`（位于 `Agent` 上）覆盖此选择。
-
-如果用户要求四人，模型却提议六人，审核器可以在执行前拒绝调用。用上文的 Google 模型 `gemini` 审核 OpenAI 的提案。最后一次审核后用 `await google_client.aclose()` 关闭客户端。
-
-```python id=agent-reviewer
-reviewed = Agent(model, reviewer=gemini, tools=[tables])
-```
-
-[提供商、路由和审核](../reference/python-models.md)
+[提供商与路由](../reference/python-models.md)
 
 ## 管理智能体运行
 
-即使只查询一次余位，也可能分别调用模型来选择工具、审核提案和生成答复。先测量一个问题消耗的 token 数。
+即使只查询一次余位，也可能需要分别调用模型来选择工具和生成答复。先测量处理一个问题消耗的 token 数。
 
 ### 记录调用和 token 用量
 
-在 `agent.run()` 执行完毕或等待流返回结果后读取 `result.usage`。`requests` 统计本轮模型调用次数，包括路由、压缩、审核和重试。例如，查询后进行审核并再次生成，共调用三次模型。执行工具本身不会增加调用次数。
+在 `agent.run()` 执行完毕或等待流返回结果后读取 `result.usage`。`requests` 统计本轮模型调用次数，包括路由、压缩和重试。仅使用一个模型时，执行一次查询再作答需要两次模型请求。执行工具本身不会增加请求次数。
 
 分别检查 `usage.input_tokens`、`usage.output_tokens` 和 `usage.total_tokens`。如果某项计数缺失或无效，本轮对应字段为 `None`。部分提供商只报告总数。`restore` 等无需请求模型的调用会返回全零计数。SDK 不会在已保存的线程、HTTP 响应、服务器发送事件或 MCP 响应中包含用量。
 
@@ -361,10 +353,10 @@ traced = Agent(model, tools=[tables], logger=logger)
 await traced.run("Can you seat four tonight?", storage=storage)
 ```
 
-假设首次生成使用了 320 个 token，整轮（包括审核和第二次生成）共使用 790 个。请从每条日志的 `agent_inside` 属性读取这些值。
+假设第一次生成消耗 320 个 token，第二次消耗 270 个，共计 590 个。请从每条日志记录的 `agent_inside` 属性读取这些值。
 
 ```json
-[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":790}]
+[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":590}]
 ```
 
 `tokens` 字段统计一次模型调用的 token 数，`totalTokens` 字段涵盖整轮。
@@ -377,9 +369,9 @@ await traced.run("Can you seat four tonight?", storage=storage)
 search = Agent(model, tools=[tables], limits={"max_steps": 10})
 ```
 
-通过 `run()`、`stream()` 或 `handle()` 提问时，每个问题都重新计步。纠正一次会多用一步。审核、执行工具、模型路由、压缩历史和审批决定均不消耗步数。
+通过 `run()`、`stream()` 或 `handle()` 提问时，每个问题都重新计步。纠正一次会多用一步。执行工具、模型路由、压缩历史和审批决定均不消耗步数。
 
-如果最后一步完成了查询、重复了本轮已有结果的查询，或提出的工具调用被审核器拒绝，模型还有一次不使用工具作答的机会。它可以解释缺少哪些信息，或请用户澄清。即使上限为 1，查询空位、审核和回答也会产生三次模型请求。直接回答或提出变更无需额外生成。
+如果最后一步完成了查询，或重复了本轮已有结果的查询，模型还有一次不使用工具作答的机会。它可以解释缺少哪些信息，或请用户澄清。上限为 1 且只有一个模型时，查询余位和作答共需两次模型请求。直接回答或提出变更无需额外生成。
 
 如果智能体还需要下一步，SDK 会抛出 `reason` 为 `max_steps` 的 `AgentError`。所有请求仍受 token 预算限制，包括最终答复。
 

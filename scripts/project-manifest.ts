@@ -255,7 +255,7 @@ export function documentationSources(project: ProjectDefinition): readonly Proje
   ];
 }
 
-const agentInsideRef = 'f1885eaedd8853f784d7c1114988a7a10dd4fd5a';
+const agentInsideRef = '556ee506c8914618290402527dea8c855f6162bc';
 const agentInsideDec26 = {
   en: '2026-12-26',
   ja: '2026-12-26',
@@ -271,6 +271,15 @@ const agentInsideDec27 = {
   de: '2026-12-27',
   es: '2026-12-27',
   zh: '2026-12-27',
+} as const;
+
+const agentInsideDec28 = {
+  en: '2026-12-28',
+  ja: '2026-12-28',
+  fr: '2026-12-28',
+  de: '2026-12-28',
+  es: '2026-12-28',
+  zh: '2026-12-28',
 } as const;
 
 function agentInsideSdkPages(
@@ -341,8 +350,6 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
     releaseNotesUrl: 'https://github.com/rdlabo-dev/agent-inside/releases',
     sourceLinkAliases: {
       'README.md#mcp': '/docs/typescript-authorization#protect-the-mcp-server-with-oauth',
-      'reference/@agent-inside.core.md#decisionprovider':
-        '/projects/agent-inside/reference/current/typescript/core#decisionprovider',
       'runtime/BOUNDARIES.md': `https://github.com/rdlabo-dev/agent-inside/blob/${agentInsideRef}/runtime/BOUNDARIES.md`,
       'reference/@agent-inside.core.md#toolservices':
         '/projects/agent-inside/reference/current/typescript/core#toolservices',
@@ -355,7 +362,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'docs/concepts/agent-loop.md': '/docs/agent-loop',
       'docs/reference/errors.md#when-the-outcome-is-unknown':
         '/docs/recovery#when-the-outcome-is-unknown',
-      LICENSE: 'https://github.com/rdlabo-dev/agent-inside/blob/v0.7.1/LICENSE',
+      LICENSE: 'https://github.com/rdlabo-dev/agent-inside/blob/v0.8.0/LICENSE',
       'examples/typescript/serverless-nestjs/': `https://github.com/rdlabo-dev/agent-inside/tree/${agentInsideRef}/examples/typescript/serverless-nestjs/`,
       'reference/typescript.md': '/projects/agent-inside/reference/current/typescript',
       'reference/python.md': '/projects/agent-inside/reference/current/python',
@@ -400,7 +407,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'introduction.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: agentInsideDec26 },
+        { updatedAt: agentInsideDec28 },
       ),
       ...agentInsideSdkPages(
         'Quick Start',
@@ -431,7 +438,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/agent.md',
         'Guides',
         'ガイド',
-        agentInsideDec27,
+        agentInsideDec28,
         {
           'follow-up-questions': 'retrieve-a-conversation',
           'approval-and-recovery': 'handle-a-stopped-turn',
@@ -490,7 +497,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-tools.md',
         'Core API',
         'コア API',
-        agentInsideDec27,
+        agentInsideDec28,
       ),
       ...agentInsideSdkPages(
         'Agent API',
@@ -499,7 +506,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-agent.md',
         'Core API',
         'コア API',
-        agentInsideDec27,
+        agentInsideDec28,
       ),
       ...agentInsideSdkPages(
         'Storage API',
@@ -508,7 +515,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-storage.md',
         'Core API',
         'コア API',
-        agentInsideDec27,
+        agentInsideDec28,
       ),
       ...agentInsideSdkPages(
         'Approval API',
@@ -526,16 +533,16 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-inputs.md',
         'Core API',
         'コア API',
-        agentInsideDec26,
+        agentInsideDec28,
       ),
       ...agentInsideSdkPages(
-        'Models and reviewers',
-        'モデルとレビュアー',
+        'Models and routing',
+        'モデルとルーティング',
         '-models',
         'reference/{sdk}-models.md',
         'Core API',
         'コア API',
-        agentInsideDec26,
+        agentInsideDec28,
       ),
       page('Errors', 'エラー', 'recovery', 'reference/errors.md', 'Core API', 'コア API', {
         updatedAt: agentInsideDec27,
@@ -547,10 +554,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/context.md',
         'Core API',
         'コア API',
-        { updatedAt: agentInsideDec27 },
+        { updatedAt: agentInsideDec28 },
       ),
       page('Logging', 'ログ記録', 'logging', 'reference/logging.md', 'Core API', 'コア API', {
-        updatedAt: agentInsideDec27,
+        updatedAt: agentInsideDec28,
       }),
       ...agentInsideSdkPages(
         'MCP server',
@@ -568,7 +575,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/http.md',
         'MCP and HTTP',
         'MCP と HTTP',
-        { updatedAt: agentInsideDec27 },
+        { updatedAt: agentInsideDec28 },
       ),
       ...agentInsideSdkPages(
         'Model providers',
@@ -577,7 +584,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-model-providers.md',
         'Adapters',
         'アダプター',
-        (sdk) => (sdk === 'Python' ? agentInsideDec27 : agentInsideDec26),
+        agentInsideDec28,
       ),
       ...agentInsideSdkPages(
         'Storage adapters',
@@ -604,7 +611,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'testing.md',
         'Examples',
         '使用例',
-        { updatedAt: agentInsideDec27 },
+        { updatedAt: agentInsideDec28 },
       ),
       page(
         'Chat from a browser',
@@ -640,7 +647,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/tools.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideDec26 },
+        { updatedAt: agentInsideDec28 },
       ),
       page(
         'Agent Harness',
@@ -649,7 +656,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/agent-loop.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideDec26 },
+        { updatedAt: agentInsideDec28 },
       ),
       page('Standards', '標準規格', 'standards', 'concepts/standards.md', 'Concepts', '基本概念', {
         updatedAt: agentInsideDec26,
@@ -661,7 +668,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/benchmarks.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideDec26 },
+        { updatedAt: agentInsideDec28 },
       ),
       page(
         'Compatibility in 1.x',
@@ -670,7 +677,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'compatibility.md',
         'Migration',
         '移行ガイド',
-        { updatedAt: agentInsideDec27 },
+        { updatedAt: agentInsideDec28 },
       ),
       page(
         'Dependency compatibility',
@@ -697,7 +704,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/migration.md',
         'Migration',
         '移行ガイド',
-        agentInsideDec27,
+        agentInsideDec28,
       ),
     ],
   },

@@ -1,6 +1,6 @@
 ---
 title: "Python エージェント API"
-sourceRevision: "c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4"
+sourceRevision: "3e417f4ab01815b2eb68b1ecb8a117b40b23721db1d669d84b0e5bee3aeee441"
 ---
 
 ## Agent()
@@ -8,9 +8,9 @@ sourceRevision: "c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c
 | パラメーター | 型 | 必須 | 既定値 | 説明 |
 | --- | --- | --- | --- | --- |
 | `model` | [`generate` を持つオブジェクト](python-models.md#what-model-accepts)または [3 つのモデル](../python/agent.md#route-questions-by-difficulty) | はい | — | 応答を生成するか、ツールの呼び出しを提案します。 |
+| `router` | [`generate` を持つオブジェクト](python-models.md#how-the-sdk-selects-a-model) | いいえ | 3 段階構成では `routine` | 各質問を処理する階層を選びます。単一モデルでは省略します。 |
 | `tools` | デコレーターを適用した関数のシーケンス | いいえ | 空 | このエージェントに必要な操作だけを登録します。 |
-| `limits["max_steps"]` | 1〜255 の整数 | いいえ | 5 | 修正を含む[質問ごとのステップ数](../python/agent.md#limit-steps-per-question)。最後のステップで検索が完了した場合、検索が重複した場合、ツールの使用提案が却下された場合は、ツールなしでもう一度回答できます。 |
-| `reviewer` | [`review` を持つオブジェクト](../python/agent.md#choose-a-reviewer) | いいえ | `model` | ルーティング時は `routine` が既定のレビュアーを提供します。呼び出し案を確認し、アクションが使える場合は変更完了を誤って伝えていないか回答も確認します。 |
+| `limits["max_steps"]` | 1〜255 の整数 | いいえ | 5 | 修正を含む[質問ごとのステップ数](../python/agent.md#limit-steps-per-question)。最後のステップで照会が完了した場合や照会が重複した場合、モデルはツールなしでもう一度回答できます。 |
 | `version` | string | アクションがある場合 | なし | 保存した契約を識別します。 |
 | `logger` | [ロガー](logging.md) | いいえ | なし | 診断イベントを記録します。 |
 
@@ -29,7 +29,7 @@ sourceRevision: "c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c
 | `ephemeral` | JSON オブジェクト | いいえ | なし | このターンでモデルに見せる情報。 |
 | `files` | [添付ファイル](../python/agent.md#attach-images-and-pdfs) | いいえ | 空 | ファイルを順番に送ります。 |
 | `output` | Python の型 | いいえ | テキスト | [型付きの応答](../python/agent.md#get-a-typed-response)を求めます。 |
-| `token_budget` | 整数 | いいえ | 予算の指定なし | 分類、生成、レビューのトークン数を制限します。 |
+| `token_budget` | 整数 | いいえ | 独自の予算なし | 分類や生成のリクエストごとに、事前に残りのトークン数を確認します。 |
 | `preview` | Boolean | いいえ | `True` | 人による承認を求めます。変更できるのはホストだけです。 |
 | `approval_timeout_ms` | 整数 | いいえ | 900000 | 提案ごとの有効期間。ミリ秒単位の正の値です。 |
 
@@ -46,7 +46,7 @@ sourceRevision: "c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c
 
 `agent.run()` と同じ質問とオプションを使います。承認の判断は `agent.run()` で送ります。`agent.stream()` を呼び出すとすぐにターンが始まり、3 つのメンバーを持つ `StreamResult` が返ります。
 
-- `stream` を反復処理して[進捗、テキスト、リセットのイベント](../python/agent.md#track-the-agent-loop)を受け取ります。テキストは暫定版です。回答レビュー、構造化出力、添付ファイルが必要な呼び出しでは最終結果までテキストは届きません。
+- `stream` を反復処理し、[進捗、テキスト、リセットのイベント](../python/agent.md#track-the-agent-loop)を受け取ります。テキストは暫定的なものです。アクションが許可されたターンや、構造化出力または添付ファイルを使うターンでは、最終結果までテキストを返しません。
 - ストリームがテキストを出力しなくても `result` を await して結果を取得します。終了通知前にプロバイダーが切断するとターンは失敗します。
 - 途中で受信をやめる場合は `close()` を await してキャンセルし、後処理を待ちます。開始済みの書き込みは取り消せません。
 
@@ -83,6 +83,8 @@ sourceRevision: "c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c
 ## async agent.restore()
 
 `await agent.restore(thread_id, context=context, storage=storage)` は[保存した会話と最新の結果](../python/agent.md#retrieve-a-conversation)を返します。ツールが必要とする場合は `context` を渡します。
+
+`run` または `stream` の構造化された回答を復元するには、そのオブジェクトのスキーマを `output` に渡します。保存済み JSON の値を変えずに受け入れるスキーマが必要です。プレーンテキストの回答、構造化出力の記録がない古い回答、互換性のないデータでは `thread_conflict` が発生します。保存済みの回答をテキストで読む場合は `output` を省略します。このオプションは `completed` の回答にのみ適用されます。
 
 ## async agent.handle()
 

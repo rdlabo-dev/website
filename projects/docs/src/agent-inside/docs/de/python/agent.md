@@ -1,6 +1,6 @@
 ---
 title: "Agenten (Python)"
-sourceRevision: c538127dfe62ae44381503f86c8a3a16f08f643721a0c9d32d528e4c178d911b
+sourceRevision: 6896cebe047558a612f51f02c8860869488b3f328201f3db2e8ad72570bdecba
 ---
 
 Agent Inside verfügt über einen integrierten [Agent Harness](../concepts/agent-loop.md).
@@ -9,7 +9,7 @@ Agent Harness koordiniert Modell und Tools bei der Bearbeitung einer Anfrage. So
 
 1. Der Agent sendet Nutzernachricht und verfügbare Tooldefinitionen an das Modell.
 2. Das Modell wählt das Verfügbarkeitstool `tables` und schlägt die Argumente `guests=4` vor.
-3. Der Agent validiert die Argumente und prüft, ob der vorgeschlagene Aufruf zur Anfrage passt. Er führt `tables` aus und sendet das Ergebnis `['19:00', '20:00']` an das Modell zurück.
+3. Der Agent prüft die Zugriffsrechte und validiert die Argumente anhand des Toolschemas. Er führt `tables` aus und gibt das Ergebnis `['19:00', '20:00']` an das Modell zurück.
 4. Anhand des Ergebnisses antwortet das Modell „Wir haben Tische um 19 und 20 Uhr.“
 
 Braucht das Modell ein weiteres Tool, wiederholt der Agent den Vorgang. Dieser Zyklus aus Nachfragen beim Modell und Ausführen ausgewählter Tools ist die Agentenschleife.
@@ -35,7 +35,7 @@ Führen Sie Beispiele mit `await` im asynchronen Handler Ihrer App aus. Schließ
 | `model` | Toolaufrufe vorschlagen und Ergebnisse in Antworten umwandeln | Modell aus `create_openai()` verwenden |
 | `tools` | Aufrufbare Tools des Agenten registrieren | `tables` zur Verfügbarkeitsprüfung registrieren |
 | `limits` | [Schritte pro Frage begrenzen](#limit-steps-per-question) | Standardwert von fünf Schritten beibehalten |
-| `reviewer` | Modell für den Abgleich der Vorschläge mit der Nutzeranfrage wählen | Hier weglassen, damit dasselbe Modell Vorschläge erstellt und prüft |
+| `router` | Bei drei Modellstufen [ein Modell zur Klassifizierung auswählen](#route-questions-by-difficulty) | Bei einem einzelnen Modell weglassen |
 | `version` | Beim Fortsetzen eines gespeicherten Vorgangs den Toolvertrag abgleichen | Bei Abfragen weglassen. Für [Buchungsänderungen](approval.md#request-approval-in-chat) setzen |
 | `logger` | Modell- und Toolaufrufe protokollieren | Bei Bedarf [Protokollierung aktivieren](#log-calls-and-token-usage) |
 
@@ -102,7 +102,6 @@ Bei „Und für sechs?“ erzeugt ein Aufruf von `tables` diese Abfolge.
 | --- | --- |
 | `generate` | Frage und verfügbare Tools an das Modell senden und nächsten Schritt erfragen |
 | `tool` | Ausgewählten Toolaufruf streamen oder erstellen |
-| `review` | Vorgeschlagenen Vorgang mit Nutzerwunsch abgleichen |
 | `read` | `tables` zur Verfügbarkeitsprüfung aufrufen |
 | `generate` | Ergebnis an das Modell senden und Antwort anfordern |
 
@@ -232,7 +231,7 @@ Das SDK sendet `context` nicht direkt an das Modell. Nutzen Sie `context` für A
 
 Ermitteln Sie den Namen eines Gerichts durch Vergleich eines Fotos mit der Speisekarte. Übergeben Sie Foto und PDF der Karte zusammen in `files` beim Aufruf von `agent.run()`.
 
-Prüfen Sie Dateitypen und Größen in der App. Vergewissern Sie sich, dass Modell und Prüfer [die Formate unterstützen](../reference/python-inputs.md#check-file-support-before-sending).
+Prüfen Sie Dateitypen und Größen in der App. Vergewissern Sie sich, dass alle Modelle, die Fragen beantworten, [die Formate unterstützen](../reference/python-inputs.md#check-file-support-before-sending).
 
 `photo_bytes` und `menu_pdf` enthalten die rohen Dateidaten als Python-`bytes`.
 
@@ -275,7 +274,7 @@ Bei einem Treffer sehen Sie etwa `Margherita`. Sie können `output` auch für re
 
 ## Modell für die Aufgabe auswählen
 
-Die folgenden Einstellungen sind optional. Beginnen Sie mit dem Verfügbarkeitsagenten vom Anfang des Leitfadens. Wechseln Sie mit `model` den Anbieter und lassen Sie mit `reviewer` ein anderes Modell die Vorschläge prüfen.
+Die folgenden Einstellungen sind optional. Beginnen Sie mit dem Verfügbarkeitsagenten vom Anfang dieses Leitfadens. Wechseln Sie den Anbieter mit `model`. Bei mehreren Stufen wählen Sie mit `router` das Modell aus, das jede Frage klassifiziert.
 
 ### Anbieter wechseln
 
@@ -301,15 +300,16 @@ routed = Agent({
     "routine": openai("gpt-4.1-nano"),
     "reasoning": openai("gpt-4.1-mini"),
     "advanced": openai("gpt-4.1"),
-}, tools=[tables, get_booking])
+}, router=gemini, tools=[tables, get_booking])
 
 await routed.run(
     "When can you seat us tonight if two more join booking B42?",
     context=context, storage=storage,
 )
+await google_client.aclose()
 ```
 
-Das Modell `routine`, hier `gpt-4.1-nano`, stuft jede Frage nach Schwierigkeit ein. Es sieht dabei nur die aktuelle Frage. Verlauf, Anhänge und Tooldefinitionen bleiben außen vor.
+Das Modell `gemini` aus dem vorherigen Beispiel klassifiziert jede Frage nach ihrem Schwierigkeitsgrad. Dabei sieht es nur die aktuelle Frage. Gesprächsverlauf, Anhänge und Tooldefinitionen bleiben bei diesem Schritt außen vor.
 
 | Stufe | Typische Aufgabe | Beispielfrage |
 | --- | --- | --- |
@@ -327,25 +327,17 @@ Muss ein Vorschlag überarbeitet werden, kann der Agent in derselben Runde eine 
 
 Der Agent klassifiziert jede neue Frage, auch im selben Thread. Der zusätzliche Modellaufruf zählt zum [Tokenbudget](#set-a-token-budget).
 
-### Prüfer wählen
+Ein einzelnes Modell bearbeitet jede Frage direkt. Wenn Sie drei Stufen einrichten, können Sie ein separates, leichtgewichtiges Modell als `router` übergeben. Es dient nur der Klassifizierung. Lassen Sie es weg, übernimmt `routine` die Klassifizierung. Das Modell der Stufe `routine` komprimiert auch den Verlauf.
 
-Der Prüfer bleibt bei einem Wechsel des Antwortmodells durch Routing gleich. Hier prüft das Modell `routine`, also `gpt-4.1-nano`, die Vorschläge. Setzen Sie `reviewer` auf `Agent`, um diese Wahl zu überschreiben.
-
-Fragt der Nutzer nach vier Gästen und schlägt das Modell sechs vor, kann der Prüfer den Aufruf vorab ablehnen. Prüfen Sie OpenAI-Vorschläge mit dem obigen Google-Modell `gemini`. Schließen Sie nach der letzten Prüfung den Client mit `await google_client.aclose()`.
-
-```python id=agent-reviewer
-reviewed = Agent(model, reviewer=gemini, tools=[tables])
-```
-
-[Anbieter, Routing und Prüfung](../reference/python-models.md)
+[Anbieter und Routing](../reference/python-models.md)
 
 ## Agentenausführung steuern
 
-Schon eine Verfügbarkeitsabfrage kann getrennte Modellaufrufe für Toolauswahl, Vorschlagsprüfung und Antwort erfordern. Messen Sie zuerst den Tokenverbrauch einer Frage.
+Schon eine einfache Verfügbarkeitsprüfung kann getrennte Modellaufrufe für die Toolauswahl und die Antwort erfordern. Messen Sie zunächst den Tokenverbrauch für eine Frage.
 
 ### Aufrufe und Tokenverbrauch protokollieren
 
-Lesen Sie `result.usage` nach `agent.run()` oder nachdem Sie auf das Ergebnis eines Streams gewartet haben. `requests` zählt die Modellaufrufe dieser Runde einschließlich Routing, Komprimierung, Prüfungen und Wiederholungsversuchen. Bei einer Abfrage mit anschließender Prüfung und erneuter Generierung sind drei Anfragen zu erwarten. Die Ausführung des Tools selbst zählt nicht mit.
+Lesen Sie `result.usage` nach `agent.run()` oder nachdem Sie auf das Ergebnis eines Streams gewartet haben. `requests` zählt die Modellaufrufe dieser Runde einschließlich Routing, Komprimierung und Wiederholungsversuchen. Bei einem einzelnen Modell benötigen eine Abfrage und die anschließende Antwort zwei Anfragen. Die Ausführung des Tools selbst zählt nicht mit.
 
 Prüfen Sie `usage.input_tokens`, `usage.output_tokens` und `usage.total_tokens` unabhängig voneinander. Fehlt eine Angabe oder ist sie ungültig, hat das betreffende Feld für diese Runde den Wert `None`. Manche Anbieter melden nur die Gesamtsumme. Bei Aufrufen ohne Modellanfragen wie `restore` sind alle Zählwerte null. Das SDK lässt Verbrauchsdaten in gespeicherten Threads, HTTP-Antworten, Server-Sent Events und MCP-Antworten weg.
 
@@ -361,10 +353,10 @@ traced = Agent(model, tools=[tables], logger=logger)
 await traced.run("Can you seat four tonight?", storage=storage)
 ```
 
-Die erste Generierung verbraucht etwa 320 Tokens und die gesamte Runde mit Prüfung und zweiter Generierung 790. Lesen Sie diese Werte aus dem Attribut `agent_inside` jedes Protokolleintrags.
+Angenommen, die erste Generierung verbraucht 320 Tokens und die zweite 270, insgesamt also 590. Lesen Sie diese Werte aus dem Attribut `agent_inside` jedes Protokolleintrags.
 
 ```json
-[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":790}]
+[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":590}]
 ```
 
 Das Feld `tokens` zählt die Tokens eines Modellaufrufs. Das Feld `totalTokens` umfasst die ganze Runde.
@@ -377,9 +369,9 @@ Standardmäßig kann der Agent pro Frage bis zu fünf Schritte ausführen. In je
 search = Agent(model, tools=[tables], limits={"max_steps": 10})
 ```
 
-Für jede Frage über `run()`, `stream()` oder `handle()` beginnt die Zählung von vorn. Eine Korrektur kostet einen weiteren Schritt. Prüfungen, Toolausführung, Modellrouting, Komprimierung des Verlaufs und Freigabeentscheidungen verbrauchen keine Schritte.
+Für jede Frage über `run()`, `stream()` oder `handle()` beginnt die Zählung von vorn. Eine Korrektur kostet einen weiteren Schritt. Toolausführung, Modellrouting, Komprimierung des Verlaufs und Freigabeentscheidungen verbrauchen keine Schritte.
 
-Schließt das Modell im letzten Schritt eine Abfrage ab, wiederholt es eine in dieser Runde bereits beantwortete Abfrage oder schlägt es ein Tool vor, das der Prüfer ablehnt, erhält es eine weitere Anfrage, um ohne Tools zu antworten. Es kann erklären, welche Angaben fehlen, oder nachfragen. Bei einem Limit von 1 benötigen eine Verfügbarkeitsabfrage, ihre Prüfung und die Antwort drei Modellanfragen. Eine direkte Antwort oder ein Änderungsvorschlag erfordert keine zusätzliche Generierung.
+Schließt das Modell im letzten Schritt eine Abfrage ab oder wiederholt es eine in dieser Runde bereits beantwortete Abfrage, erhält es eine weitere Anfrage, um ohne Tools zu antworten. Es kann erklären, welche Angaben fehlen, oder nachfragen. Bei einem Limit von 1 benötigt ein einzelnes Modell zwei Anfragen für eine Verfügbarkeitsabfrage und die Antwort. Eine direkte Antwort oder ein Änderungsvorschlag erfordert keine zusätzliche Generierung.
 
 Benötigt der Agent einen weiteren Schritt, löst das SDK `AgentError` mit `reason` gleich `max_steps` aus. Das Tokenbudget gilt weiterhin für jede Anfrage einschließlich der abschließenden Antwort.
 

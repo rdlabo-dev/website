@@ -1,6 +1,6 @@
 ---
 title: "Agent Inside ドキュメント"
-sourceRevision: "0b0fdfbea9a62196e9578c9322d69204d2f98d8ed285033c42c29360bf25a021"
+sourceRevision: "42ef17c8ee77d4cdab3d01a8c37ac0dc29520a74b3ce88f8f964f2ca978b60be"
 ---
 
 ## クイックスタート
@@ -47,7 +47,7 @@ sourceRevision: "0b0fdfbea9a62196e9578c9322d69204d2f98d8ed285033c42c29360bf25a02
 - 入出力
   - [TypeScript](reference/typescript-inputs.md)
   - [Python](reference/python-inputs.md)
-- モデルとレビュアー
+- モデルとルーティング
   - [TypeScript](reference/typescript-models.md)
   - [Python](reference/python-models.md)
 - [エラー](reference/errors.md#when-a-turn-stops)

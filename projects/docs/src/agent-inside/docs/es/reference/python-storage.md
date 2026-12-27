@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de almacenamiento (Python)"
-sourceRevision: 8af0d3991f38140939ead6ba5a725789f21aad147844394d372c988f312fefc7
+sourceRevision: c30c333bdc401ef190697899fbcbf1ae9e062d807cc4f75be58b878d8527a1f7
 ---
 
 ## Qué devuelve `restore`
@@ -9,7 +9,8 @@ Pasa el `thread_id` guardado con el mismo `storage` limitado al ámbito y un `co
 
 - `history` contiene los mensajes conservados en orden. Cada uno tiene un `role` (`user` o `assistant`) y un texto `content`.
 - `status` y los demás [campos del resultado](python-agent.md#result) describen el último turno guardado. La propuesta pendiente se guarda aparte de los mensajes. La pregunta del comensal sigue siendo el último mensaje hasta que se resuelve la propuesta.
-- Si la propuesta caducó o la respuesta era demasiado grande para conservarla, `status` vale `None`. Aún puedes mostrar los mensajes conservados.
+- Si la propuesta ha caducado, `status` vale `None`. Puedes seguir mostrando los mensajes conservados.
+- Una respuesta completada sigue disponible en `output` aunque la pregunta y la respuesta superen el límite de 16 KiB del historial. En ese caso, `history` queda vacío.
 
 ## ThreadStorage
 
@@ -42,6 +43,8 @@ from agent_inside import ThreadStorage, Thread, Message
 | `version` | Número de guardados confirmados. Al guardar, es la versión esperada antes de escribir, inicialmente cero. |
 
 Los mensajes del asistente pueden incluir un array opcional `tools`. Cada consulta contiene `name`, el objeto JSON `input`, el valor JSON validado `output` y, si se ha configurado, `tool_id`. Sustituye la instantánea cada vez que guardes los datos para eliminar las entradas caducadas. El archivo `added` y el historial de chat restaurado solo contienen texto. Los almacenes que reconstruyen los mensajes a partir de ese archivo, como el ejemplo de SQL normalizado, pierden el [contexto de las consultas](context.md#conversation-history). Si solo quieres conservar el texto, omite `tools` al guardar los mensajes.
+
+Si distribuyes `Compression` entre varias tablas normalizadas, guarda juntos el ID del mensaje cubierto, la versión del formato y el resumen. Conserva el orden de las filas de `CompressionGoal` y de las restricciones de cada objetivo. Al cargar, reconstruye las listas en ese orden, incluidas las listas vacías. Sustituye las notas y las filas secundarias en la misma transacción en la que guardes el hilo. Si al guardar falta `compression`, elimina las notas anteriores y sus filas secundarias.
 
 El entorno de ejecución interpreta las notas sin versión como v1. Añadir campos requiere una versión nueva del formato. Si las notas están mal formadas, contienen campos desconocidos o usan una versión no admitida, las ignora y elimina en el siguiente guardado. Los mensajes conservados, aprobaciones pendientes, reservas de escritura inciertas y comprobantes siguen siendo recuperables. Un proceso con un SDK anterior puede descartar notas de otro más reciente. Coordina las actualizaciones al cambiar de formato.
 

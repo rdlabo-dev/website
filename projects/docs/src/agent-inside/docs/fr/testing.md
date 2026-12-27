@@ -1,9 +1,9 @@
 ---
 title: "Tester une modification de réservation hors ligne"
-sourceRevision: 61546999d4e43a8483da0efef16c57e20970f3ac1d5dd1bc815b9b97ce8d38bd
+sourceRevision: d289462a74d17096cba6d8b9638069bdb68e2f537df9f024f767b0ec75549b6f
 ---
 
-Un deuxième clic sur **Approuver** crée-t-il une deuxième réservation ? Vérifiez-le avec l’agent réel, une liste locale de réservations et un modèle qui propose toujours quatre places. Le modèle chargé de la vérification accepte toutes les propositions. Seule l’application peut approuver une écriture.
+Un deuxième clic sur **Approuver** crée-t-il une deuxième réservation ? Vérifiez-le avec l’agent réel, une liste locale de réservations et un modèle qui propose toujours quatre places. Seule l’application peut approuver une écriture.
 
 ## Exécuter l’exemple
 
@@ -18,7 +18,7 @@ Les deux exemples affichent `One booking for four` une fois toutes les assertion
 
 ## Points à vérifier
 
-1. Un budget d’un jeton arrête le modèle avant la vérification. Sans cette limite, la génération et la vérification consomment ensemble les 14 jetons prévus par le scénario. Récupérer l’offre en attente avec l’identifiant attribué au fil à l’avance ne fait aucun appel au modèle. La révocation de l’accès bloque l’approbation. Aucune réservation n’a encore été créée.
+1. Un budget de zéro jeton arrête le tour avant la génération. Avec le budget par défaut, le modèle propose une réservation et déclare les sept jetons prévus par le scénario. Récupérer l’offre en attente avec l’identifiant attribué au fil à l’avance ne fait aucun appel au modèle. La révocation de l’accès bloque l’approbation. Aucune réservation n’a encore été créée.
 2. Le prix par convive passe de 20 à 25. L’approbation de l’offre initiale produit un nouvel identifiant d’action et un total de 100. Il n’y a toujours aucune réservation.
 3. Après le refus de l’offre révisée, la liste reste vide.
 4. Une nouvelle demande est approuvée deux fois avec le même identifiant d’action. Les deux appels renvoient le même résultat et la liste contient exactement une réservation pour quatre personnes.
@@ -27,13 +27,13 @@ Remplacez `reserve` par votre propre outil. Reliez son service à une base de do
 
 ## Adapter le modèle
 
-L’exemple TypeScript utilise `MockLanguageModelV4` de `ai/test`. Sa méthode `doGenerate` renvoie un appel d’outil pour la génération et `accept` pour la vérification. L’exemple Python implémente directement [la génération et la vérification](reference/python-model-providers.md). Une vérification simulée permet de tester le comportement de l’application et du SDK. Elle ne permet pas de savoir si un modèle réel choisirait le bon outil.
+L’exemple TypeScript utilise `MockLanguageModelV4` de `ai/test`. Sa méthode `doGenerate` renvoie un appel d’outil. L’exemple Python implémente directement [`generate`](reference/python-model-providers.md). Un modèle simulé permet de tester le comportement de l’application et du SDK. Il ne permet pas de savoir si un modèle réel choisirait le bon outil.
 
 | Scénario | Modification à apporter | Résultat à vérifier |
 | --- | --- | --- |
 | Consultation des disponibilités | Proposez une lecture, puis répondez à partir des horaires obtenus. | Vérifiez le nombre de convives. Excluez les champs privés de la requête au modèle. |
 | Sortie du modèle invalide | Omettez le nombre de convives, pourtant obligatoire. | Aucune écriture ne parvient au service. |
-| Arrêt pour dépassement du budget | Chaque réponse simulée déclare sept jetons. Fixez `tokenBudget` ou `token_budget` à un. | L’étape suivante du modèle s’arrête avec `token_budget` et aucune réservation n’est créée. |
+| Arrêt pour dépassement du budget | Fixez `tokenBudget` ou `token_budget` à zéro. | L’exécution s’arrête avec `token_budget` avant tout appel au modèle ou toute réservation. |
 | Flux interrompu | Fermez le flux pendant que le modèle attend, avant l’approbation. | Aucune réservation. Si une écriture a déjà été réservée, récupérez son résultat avant de réessayer. |
 
 Le dépôt contient des tests hors ligne exécutés avec les deux SDK installés. Après la [configuration](../CONTRIBUTING.md), lancez `npm run test:packages` pour tester les exemples et les scénarios suivants. L’installation des paquets nécessite un accès au réseau.

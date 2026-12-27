@@ -1,9 +1,9 @@
 ---
 title: "Proveedores de modelos (Python)"
-sourceRevision: f20a184f75abce16866ee782ff5ded39b24022b5a1af711e48190d146e96c2e4
+sourceRevision: c866c48428e067a8c7acc70739c7c1467422f4bdf8a4db932ae3e98c2177dbc4
 ---
 
-En `Agent`, pasa el modelo que devuelve el proveedor como `model`. Puedes pasar un objeto de revisión independiente como `reviewer`. Consulta los [requisitos del modelo y orden de selección del revisor](python-models.md) en la referencia de Core.
+Pasa a `Agent` el modelo que devuelve tu proveedor. Puedes usar las mismas fábricas de proveedores para crear un [enrutador y tres modelos](python-models.md#route-questions-by-difficulty).
 
 ## Crear un proveedor
 
@@ -11,10 +11,9 @@ Las funciones auxiliares para proveedores están en `agent_inside.providers`.
 
 | Llamada | Entrada obligatoria | Valor devuelto |
 | --- | --- | --- |
-| `create_openai(client)` | Cliente asíncrono de OpenAI | Proveedor con chat y `decision_model(model)`. |
-| `create_google(client)` | Cliente asíncrono de Google | Proveedor con chat y `decision_model(model)`. |
+| `create_openai(client)` | Cliente asíncrono de OpenAI | Una fábrica que recibe el ID del modelo y devuelve un adaptador de chat. |
+| `create_google(client)` | Cliente asíncrono de Google | Una fábrica que recibe el ID del modelo y devuelve un adaptador de chat. |
 | `chat(create, model=...)` | Invocable de Chat Completions e ID de modelo | Adaptador de chat. |
-| `decision(resource, model=...)` | Recurso de Decisions e ID de modelo | Revisor de opciones. |
 
 ## Cambiar de proveedor
 
@@ -47,22 +46,19 @@ Cierra el cliente cuando termines de usarlo.
 
 ### Comprobar las capacidades del endpoint
 
-Verifica las llamadas a funciones y las respuestas de revisión en tu endpoint. Las respuestas tipadas también requieren compatibilidad con JSON Schema. Comprueba los formatos de archivo, los informes de uso y la cancelación en cada endpoint. La compatibilidad con chat no garantiza que haya un endpoint de Decisions.
+Verifica las llamadas a funciones, los formatos de archivo, los informes de consumo y la cancelación en cada endpoint. Las respuestas tipadas también requieren compatibilidad con JSON Schema. Un enrutador dedicado solo necesita generar texto para devolver el nivel y la confianza en JSON.
 
 Las [pruebas de transporte](../../test/providers.py) usan SDK oficiales con respuestas locales.
-
-## Compatibilidad con endpoints de decisión
-
-Usa `create_openai(client).decision_model(id)` con endpoints de Decisions compatibles con OpenAI, incluido Vercel AI Gateway. Usa un cliente asíncrono para admitir la cancelación.
 
 ## Proveedores personalizados
 
 ### Probar un proveedor sin clave de API
 
-Este ejemplo sin conexión funciona sin cuenta del proveedor. Responde a una pregunta fija y rechaza todas las propuestas al revisarlas.
+Este ejemplo responde localmente a una pregunta fija.
 
 ```python
-from agent_inside import Agent, memory_storage
+import asyncio
+from agent_inside import Agent
 
 class Hours:
     async def generate(self, question, *, tools, system, history, output=None, files=()):
@@ -70,35 +66,35 @@ class Hours:
             return None, 0
         return {"text": "We close at 8 PM."}, 0
 
-    async def review(self, question, proposal, *, system, history, description, files=()):
-        return None, 0
-
-storage = memory_storage()
-answer = await Agent(Hours()).run("When do you close?", storage=storage)
+answer = asyncio.run(Agent(Hours()).run("When do you close?"))
 assert answer.status == "completed" and answer.output == "We close at 8 PM."
 ```
 
-### Implementar `generate` y `review`
+### Implementar `generate`
 
-| Argumento | Quién lo usa | Significado |
-| --- | --- | --- |
-| `question` | Ambos | Mensaje actual del usuario. |
-| `system` | Ambos | Instrucciones para esta llamada. |
-| `history` | Ambos | Conversación y resultados de herramientas en orden. |
-| `files` | Ambos, opcional | [Adjuntos](../python/agent.md#attach-images-and-pdfs), vacío por defecto. |
-| `tools` | `generate` | Cada herramienta disponible tiene `description` e `inputSchema`. Solo las de lectura incluyen `outputSchema`. |
-| `output` | `generate`, opcional | Esquema de respuesta solicitado. Se omite para texto normal. |
-| `proposal` | `review` | Propuesta que se va a evaluar. |
-| `description` | `review` | Descripción proporcionada para la revisión. |
-| `brief`, `verdict_request` | Revisión ampliada | Contexto adicional e instrucciones para el veredicto, si se admiten. |
+Tanto `Agent.run()` como `Agent.stream()` llaman a `generate` si usas un proveedor personalizado. Con `stream()` puedes seguir el progreso y esperar la respuesta final. El agente ignora el método `generate_stream` de los proveedores personalizados. Para transmitir borradores de texto, usa un adaptador integrado con un endpoint de transmisión.
+
+| Argumento | Significado |
+| --- | --- |
+| `question` | Mensaje actual del usuario o texto que se debe procesar en una solicitud interna. |
+| `system` | Instrucciones para esta llamada. |
+| `history` | Conversación y resultados de herramientas en orden. |
+| `files` | [Adjuntos](../python/agent.md#attach-images-and-pdfs) opcionales. |
+| `tools` | Cada herramienta disponible tiene `description` e `inputSchema`. Solo las de lectura incluyen `outputSchema`. |
+| `output` | Esquema de respuesta opcional. |
 
 Las entradas del diálogo pueden incluir `previousReads`, una lista de pares `call` y `result` de consultas anteriores. Consérvalos junto con la pregunta original, separados de los datos que respaldan la respuesta actual.
 
-Al conectar un proveedor real, reenvía las instrucciones del sistema, la pregunta, el historial y los [archivos](../python/agent.md#attach-images-and-pdfs) en cada llamada pertinente. Excluye los datos privados de la aplicación de las solicitudes al modelo.
+Reenvía las instrucciones, la pregunta, el historial y los archivos recibidos. Ofrece solo las herramientas proporcionadas. Excluye los datos privados de la aplicación de las solicitudes al modelo.
 
-| Método | Valor devuelto |
+Devuelve un par con la respuesta y el total de tokens consumidos en la llamada. Usa `None` si se desconoce el consumo.
+
+| Respuesta | Ejemplo |
 | --- | --- |
-| `generate` | `{"text": "..."}` o `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`. Presenta solo las herramientas proporcionadas. Si se incluye `output`, coloca en `text` el JSON que se ajuste a ese esquema. |
-| `review` | El veredicto que solicita `system` para la propuesta y su descripción. Devuelve `None` si falla la revisión. Aunque la propuesta se acepte, sigue siendo necesaria la aprobación humana que corresponda. |
+| Texto | `{"text": "We close at 8 PM."}` |
+| Propuesta de herramienta | `{"calls": [{"name": "tables", "args": {"guests": 4}}]}` |
+| Clasificación | `{"text": '{"tier":"routine","confidence":0.9}'}` |
 
-Devuelve cada valor junto con el total de tokens de esa llamada. Usa `None` si se desconoce el consumo. Los adaptadores integrados siguen devolviendo un entero o `None`. Consulta `result.usage` en el resultado del agente para obtener el desglose disponible. Si el turno tiene un presupuesto y falta un dato de consumo necesario, se detiene. Deja que la cancelación de tareas se propague a través del cliente asíncrono. Consulta los [casos de prueba con un proveedor simulado](../../test/model.py).
+Para una respuesta tipada, coloca en `text` el JSON que cumpla el esquema de `output`. Para la clasificación, sigue las instrucciones de `system` y devuelve en `text` el nivel y la confianza.
+
+Consulta `result.usage` para obtener el desglose de tokens disponible. Si se desconoce el consumo, un turno con presupuesto no puede volver a llamar al modelo. Deja que la cancelación de tareas se propague a través del cliente asíncrono. Consulta los [casos de prueba con un proveedor simulado](../../test/model.py).

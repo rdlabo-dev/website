@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 451.7525 508.2" width="451.7525" height="508.2" style="--bg:#ffffff;--fg:#263748;--accent:#c34a18;background:var(--bg)">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450.3765 508.2" width="450.3765" height="508.2" style="--bg:#ffffff;--fg:#263748;--accent:#c34a18;background:var(--bg)">
 <style>
 
   text { font-family: 'system-ui', system-ui, sans-serif; }
@@ -26,27 +26,27 @@
     <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
   </marker>
 </defs>
-<polyline class="edge" data-from="UI" data-to="T" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Direct call" points="88.7625,242.10000000000002 88.76249999999999,334.40000000000003 210.469,334.40000000000003 210.469,346.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="UI" data-to="T" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Direct call" points="88.7625,242.10000000000002 88.7625,334.40000000000003 210.469,334.40000000000003 210.469,346.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
 <polyline class="edge" data-from="Chat" data-to="H" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Proposed call" points="229.8485,76.9 229.8485,205.2" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="H" data-to="T" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Reviewed call" points="229.8485,242.10000000000002 229.8485,346.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="Client" data-to="S" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Tool call" points="352.0285,145.2 352.0285,285.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="S" data-to="T" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="352.0285,322.40000000000003 352.0285,334.40000000000003 249.22799999999998,334.40000000000003 249.22799999999998,346.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
-<polyline class="edge" data-from="T" data-to="V" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="229.8485,383.3 229.8485,431.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="H" data-to="T" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Validated call" points="229.8485,242.10000000000002 229.84849999999997,346.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="Client" data-to="S" data-style="solid" data-arrow-start="false" data-arrow-end="true" data-label="Tool call" points="350.65250000000003,145.2 350.65250000000003,285.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="S" data-to="T" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="350.65250000000003,322.40000000000003 350.65250000000003,334.40000000000003 249.22799999999998,334.40000000000003 249.22799999999998,346.40000000000003" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="T" data-to="V" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="229.84849999999997,383.3 229.84849999999997,431.3" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
 <g class="edge-label" data-from="UI" data-to="T" data-label="Direct call">
-  <rect x="56.26249999999999" y="297.1" width="64.57600000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="88.5505" y="312.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Direct call</text>
+  <rect x="56.2625" y="297.1" width="64.57600000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="88.55050000000001" y="312.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Direct call</text>
 </g>
 <g class="edge-label" data-from="Chat" data-to="H" data-label="Proposed call">
-  <rect x="187.8485" y="119.9" width="83.58400000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="229.6405" y="135.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Proposed call</text>
+  <rect x="187.84849999999997" y="119.9" width="83.58400000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="229.64049999999997" y="135.05" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Proposed call</text>
 </g>
-<g class="edge-label" data-from="H" data-to="T" data-label="Reviewed call">
-  <rect x="188.3485" y="273.1" width="82.39600000000002" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="229.5465" y="288.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Reviewed call</text>
+<g class="edge-label" data-from="H" data-to="T" data-label="Validated call">
+  <rect x="189.3485" y="273.1" width="80.02000000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="229.3585" y="288.25" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Validated call</text>
 </g>
 <g class="edge-label" data-from="Client" data-to="S" data-label="Tool call">
-  <rect x="323.0285" y="212.2" width="57.44800000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
-  <text x="351.7525" y="227.35" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Tool call</text>
+  <rect x="321.65250000000003" y="212.2" width="57.44800000000001" height="30.3" rx="2" ry="2" fill="var(--bg)" stroke="var(--_inner-stroke)" stroke-width="1" />
+  <text x="350.3765" y="227.35" text-anchor="middle" font-size="11" font-weight="400" fill="var(--_text-sec)" dy="3.8499999999999996">Tool call</text>
 </g>
 <g class="node" data-id="UI" data-label="App code" data-shape="rectangle">
   <rect x="40" y="205.2" width="97.525" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
@@ -65,15 +65,15 @@
   <text x="229.8485" y="223.64999999999998" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Agent harness</text>
 </g>
 <g class="node" data-id="Client" data-label="MCP client" data-shape="rectangle">
-  <rect x="299.9315" y="108.3" width="104.194" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="352.0285" y="126.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MCP client</text>
+  <rect x="298.55550000000005" y="108.3" width="104.194" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="350.65250000000003" y="126.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MCP client</text>
 </g>
 <g class="node" data-id="S" data-label="MCP server" data-shape="rectangle">
-  <rect x="294.7445" y="285.5" width="114.568" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="352.0285" y="303.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MCP server</text>
+  <rect x="293.36850000000004" y="285.5" width="114.568" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="350.65250000000003" y="303.95" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">MCP server</text>
 </g>
 <g class="node" data-id="V" data-label="Booking service" data-shape="rectangle">
-  <rect x="160.338" y="431.3" width="139.02100000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
-  <text x="229.8485" y="449.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Booking service</text>
+  <rect x="160.33799999999997" y="431.3" width="139.02100000000002" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="229.84849999999997" y="449.75" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Booking service</text>
 </g>
 </svg>

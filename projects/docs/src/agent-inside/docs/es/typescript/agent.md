@@ -1,6 +1,6 @@
 ---
 title: "Agentes (TypeScript)"
-sourceRevision: c63e1af73ad7af83937c9cf552ce41c1e6bbbf1601f358c7b838f384657a6c24
+sourceRevision: adb5188c86260137b7db3c0f1f08dedf620ec9de7a1396a8d56b8cd330131c54
 ---
 
 Agent Inside incorpora un [Agent Harness](../concepts/agent-loop.md).
@@ -9,7 +9,7 @@ Agent Harness coordina el modelo y las herramientas al procesar una petición. V
 
 1. El agente envía al modelo el mensaje del usuario y las definiciones de herramientas disponibles.
 2. El modelo elige la herramienta de disponibilidad `tables` y propone los argumentos `{ guests: 4 }`.
-3. El agente valida los argumentos y verifica que la llamada coincida con la petición. Ejecuta `tables` y envía el resultado `['19:00', '20:00']` al modelo.
+3. El agente comprueba el acceso y valida los argumentos según el esquema de la herramienta. Ejecuta `tables` y envía el resultado `['19:00', '20:00']` al modelo.
 4. El modelo usa el resultado para responder «Tenemos mesas a las 19:00 y a las 20:00».
 
 Si el modelo necesita otra herramienta, el agente repite el proceso. Este ciclo de preguntar al modelo qué hacer y ejecutar las herramientas elegidas es el bucle del agente.
@@ -37,7 +37,7 @@ Esta guía explica cómo configurar `createAgent()`, ejecutar el agente y contin
 | `model` | Proponer llamadas y convertir sus resultados en respuestas | Usar el modelo que devuelve `openai()` |
 | `tools` | Registrar las herramientas que puede usar el agente | Registrar `tables` para consultar la disponibilidad |
 | `limits` | [Limitar los pasos](#limit-steps-per-question) por pregunta | Mantener el valor predeterminado de cinco |
-| `reviewer` | Elegir el modelo que contrasta las propuestas con la petición | Omitirlo para que el mismo modelo genere y revise propuestas |
+| `router` | [Elegir un clasificador](#route-questions-by-difficulty) para una configuración de tres niveles | Omitirlo si se usa un solo modelo |
 | `version` | Verificar que el contrato de la herramienta siga coincidiendo al reanudar una operación guardada | Omitirlo en consultas. Definirlo para [cambios de reserva](approval.md#request-approval-in-chat) |
 | `logger` | Registrar llamadas a modelos y herramientas | [Activar el registro](#log-calls-and-token-usage) según sea necesario |
 
@@ -117,7 +117,6 @@ Para «¿Y para seis?», una sola llamada a `tables` produce esta secuencia.
 | --- | --- |
 | `generate` | Envía al modelo la pregunta y herramientas disponibles y pide el siguiente paso |
 | `tool` | Transmite o construye la llamada a la herramienta elegida |
-| `review` | Verifica que la operación propuesta coincida con la petición |
 | `read` | Llama a `tables` para consultar la disponibilidad |
 | `generate` | Envía el resultado al modelo y solicita una respuesta |
 
@@ -263,7 +262,7 @@ El SDK no envía `context` directamente al modelo. Usa `context` para valores qu
 
 Averigua el nombre de un plato comparando una foto con el menú. Pasa la foto y el PDF del menú juntos en `files` al llamar a `agent.run()`.
 
-Valida los tipos y tamaños de archivo en tu aplicación. Comprueba que el modelo y el revisor [admitan los formatos](../reference/typescript-inputs.md#check-file-support-before-sending).
+Valida los tipos y tamaños de los archivos en la aplicación. Comprueba que todos los modelos que respondan a preguntas [admitan los formatos](../reference/typescript-inputs.md#check-file-support-before-sending).
 
 <!-- text=agent-attachment-data -->
 Aquí `photoBytes` es un `Uint8Array` con los datos JPEG y `menuPdf` es un `File` que contiene el menú.
@@ -303,7 +302,7 @@ Si hay coincidencia, podrías ver `Margherita`. También puedes usar `output` en
 
 ## Elegir un modelo para la tarea
 
-Estos ajustes son opcionales. Parte del agente de disponibilidad del inicio de la guía. Usa `model` para cambiar de proveedor y `reviewer` para que otro modelo revise las propuestas.
+Los ajustes siguientes son opcionales. Parte del agente de disponibilidad del principio de esta guía. Usa `model` para cambiar de proveedor y, si usas varios niveles, `router` para elegir el modelo que clasifica cada pregunta.
 
 ### Cambiar de proveedor
 
@@ -327,13 +326,14 @@ const routed = createAgent({
     reasoning: openai('gpt-4.1-mini'),
     advanced: openai('gpt-4.1'),
   },
+  router: gemini,
   tools: { tables, getBooking },
 })
 
 await routed.run('When can you seat us tonight if two more join booking B42?', { context, storage })
 ```
 
-El modelo `routine`, aquí `gpt-4.1-nano`, clasifica cada pregunta por dificultad. Solo ve la pregunta actual, sin historial, adjuntos ni definiciones de herramientas.
+El modelo `gemini` del ejemplo anterior clasifica cada pregunta por dificultad. Durante la clasificación solo ve la pregunta actual. El historial de conversación, los adjuntos y las definiciones de herramientas quedan fuera de este paso.
 
 | Nivel | Tarea habitual | Ejemplo de pregunta |
 | --- | --- | --- |
@@ -351,30 +351,17 @@ Si una propuesta requiere correcciones, el agente puede subir de nivel durante e
 
 El agente clasifica cada pregunta nueva, incluso en el mismo hilo. La llamada adicional cuenta para el [presupuesto de tokens](#set-a-token-budget).
 
-### Elegir un revisor
+Si usas un solo modelo, este procesa directamente cada pregunta. Si configuras tres niveles, puedes pasar un modelo ligero independiente como `router`. Solo se usa para clasificar las preguntas. Si lo omites, el modelo `routine` se encarga de la clasificación. El modelo `routine` también comprime el historial.
 
-El revisor no cambia al cambiar el modelo que responde. Aquí revisa las propuestas el modelo `routine`, `gpt-4.1-nano`. Configura `reviewer` en `createAgent()` para elegir otro.
-
-<!-- text=agent-review -->
-Si el usuario pide cuatro y el modelo propone seis, el revisor puede rechazar la llamada antes de ejecutarla. Usa el modelo de Google `gemini` anterior para revisar las propuestas de OpenAI.
-
-```ts id=agent-reviewer
-const reviewed = createAgent({
-  model: openai('gpt-4.1'),
-  reviewer: gemini,
-  tools: { tables },
-})
-```
-
-[Proveedores, enrutamiento y revisión](../reference/typescript-models.md)
+[Proveedores y enrutamiento](../reference/typescript-models.md)
 
 ## Gestionar la ejecución del agente
 
-Incluso una consulta de disponibilidad puede requerir llamadas distintas al modelo para elegir una herramienta, revisar la propuesta y responder. Empieza midiendo los tokens de una pregunta.
+Incluso una consulta de disponibilidad puede requerir llamadas distintas al modelo para elegir una herramienta y generar la respuesta. Empieza midiendo los tokens de una pregunta.
 
 ### Registrar las llamadas y el consumo de tokens
 
-Consulta `result.usage` al terminar `agent.run()` o tras esperar el resultado de una transmisión. El campo `requests` cuenta las llamadas al modelo durante el turno, incluidas las de enrutamiento, compresión, revisión y reintento. Una consulta seguida de una revisión y otra generación supone tres solicitudes. Ejecutar la herramienta en sí no añade ninguna.
+Consulta `result.usage` al terminar `agent.run()` o tras esperar el resultado de una transmisión. El campo `requests` cuenta las llamadas al modelo durante el turno, incluidas las de enrutamiento, compresión y reintento. Con un solo modelo, una consulta seguida de una respuesta requiere dos solicitudes. Ejecutar la herramienta en sí no añade ninguna.
 
 Comprueba por separado `usage.inputTokens`, `usage.outputTokens` y `usage.totalTokens`. Si falta un recuento o no es válido, el campo correspondiente toma el valor `undefined` para todo el turno. Algunos proveedores solo indican el total. Las llamadas que no hacen solicitudes al modelo, como `restore`, devuelven recuentos de cero. El SDK excluye los datos de consumo de los hilos guardados, las respuestas HTTP, los eventos enviados por el servidor y las respuestas MCP.
 
@@ -391,10 +378,10 @@ await traced.run('Can you seat four tonight?', { storage })
 ```
 
 <!-- text=agent-log-record -->
-Supón que la primera generación consume 320 tokens y el turno entero, con la revisión y la segunda generación, consume 790. Busca esos valores en los registros.
+Supón que la primera generación consume 320 tokens y la segunda 270, para un total de 590. Busca esos valores en los registros.
 
 ```json
-[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":790}]
+[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":590}]
 ```
 
 El campo `tokens` cuenta los tokens de una llamada al modelo. El campo `totalTokens` abarca todo el turno.
@@ -411,9 +398,9 @@ const search = createAgent({
 })
 ```
 
-El contador se reinicia con cada pregunta recibida mediante `run()`, `stream()` o `handle()`. Cada corrección consume otro paso. Las revisiones, la ejecución de herramientas, el enrutamiento de modelos, la compresión del historial y las decisiones de aprobación no consumen pasos.
+El contador se reinicia con cada pregunta recibida mediante `run()`, `stream()` o `handle()`. Cada corrección consume otro paso. La ejecución de herramientas, el enrutamiento de modelos, la compresión del historial y las decisiones de aprobación no consumen pasos.
 
-Si en el último paso se completa una consulta, se repite otra ya resuelta en el turno o se propone una herramienta que el revisor rechaza, el modelo recibe una solicitud más para responder sin herramientas. Puede explicar qué datos le faltan o pedir una aclaración. Con un límite de 1, una consulta de disponibilidad, su revisión y la respuesta suman tres solicitudes al modelo. Una respuesta directa o una propuesta de cambio no requieren otra generación.
+Si en el último paso se completa una consulta o se repite otra ya resuelta en el turno, el modelo recibe una solicitud más para responder sin herramientas. Puede explicar qué datos le faltan o pedir una aclaración. Con un límite de 1 y un solo modelo, una consulta de disponibilidad y la respuesta suman dos solicitudes. Una respuesta directa o una propuesta de cambio no requieren otra generación.
 
 Si el agente necesita otro paso, el SDK genera `AgentError` con `reason` en `max_steps`. El presupuesto de tokens sigue aplicándose a todas las solicitudes, incluida la respuesta final.
 

@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API des entrées et sorties (TypeScript)"
-sourceRevision: 341440307a0d2094814452c55ab4adab8e3c914c1a2fa25d8efae5ec0bc3d2cf
+sourceRevision: a4075e47da1d34f0ae16ca5b18a43d1b8a4d9db397e75fd5eaf3bdb9db98ae42
 ---
 
 ## Réponses invalides et approbation en attente
@@ -21,8 +21,8 @@ Passez un tableau de valeurs `File` ou d’objets avec les propriétés suivante
 
 ## Vérifier les formats de fichiers avant envoi
 
-Limitez le nombre, la taille et le contenu des fichiers avant d’appeler le SDK. Vérifiez que modèle et vérificateur acceptent tous les formats. Si AI SDK signale une fonctionnalité non prise en charge à l’envoi, le tour s’arrête car une pièce jointe peut manquer.
+Limitez le nombre, la taille et le contenu des fichiers dans l’application avant d’appeler le SDK. Vérifiez que tous les modèles susceptibles de recevoir les fichiers prennent en charge leurs formats, y compris les trois niveaux si vous utilisez le [routage](typescript-models.md#route-questions-by-difficulty). Si AI SDK signale une fonctionnalité non prise en charge à l’envoi des pièces jointes, le tour s’arrête car un fichier pourrait manquer.
 
 ## Ce qui reste dans la conversation
 
-Le SDK envoie les fichiers à chaque appel de génération ou de vérification du tour. Le fil conserve la conversation, qui peut inclure des éléments déduits des fichiers. Renvoyez les fichiers au besoin, car le SDK ne stocke pas les pièces jointes. Le point de terminaison JSON du chat accepte uniquement du texte.
+Le SDK joint les fichiers à chaque requête adressée au modèle qui propose des appels ou rédige la réponse. La classification et la compression de l’historique ne reçoivent aucun fichier. Le fil conserve la conversation, qui peut contenir des détails déduits des fichiers. Renvoyez les fichiers au besoin, car le SDK ne conserve pas les pièces jointes. Le point de terminaison de chat JSON n’accepte que du texte.

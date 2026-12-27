@@ -1,9 +1,9 @@
 ---
 title: "Protokollierung"
-sourceRevision: 593673f9e2c68c6d61b5a889af300b74e1aff2611dfc087e6a3f1eb3399f4d94
+sourceRevision: ed8635d48c0955dffc01162b4996237165d24ab1ef1cb32b37ea13ad29478eba
 ---
 
-Übergeben Sie einen vorhandenen Logger, um zu sehen, welche Tools ausgeführt wurden, wie der Prüfer entschieden hat und wie lange jeder Schritt dauerte. Die Diagnoseprotokollierung ist im SDK standardmäßig deaktiviert.
+Übergeben Sie einen vorhandenen Logger, um zu sehen, welche Tools ausgeführt wurden, welche Modellstufe ausgewählt wurde und wie lange die einzelnen Schritte dauerten. Die Diagnoseprotokollierung ist im SDK standardmäßig deaktiviert.
 
 ```ts
 const agent = createAgent({ model, tools, logger: console })
@@ -22,25 +22,24 @@ Aktivieren Sie debug für einzelne Aufrufe. Für abgeschlossene und ausstehende 
 | Feld | Typ | Was das SDK wann protokolliert |
 | --- | --- | --- |
 | `message` | string | TypeScript-Eintrag. Python protokolliert die lesbare Nachricht separat. |
-| `event` | string | Immer vorhanden. Mögliche Werte sind `generate`, `tool.review`, `answer.review`, `read`, `preview`, `execute`, `routing`, `compression` oder `turn`. |
-| `durationMs` | number | Verstrichene Zeit pro Ereignis. |
+| `event` | string | Immer vorhanden. Mögliche Werte sind `generate`, `read`, `preview`, `execute`, `routing`, `compression` und `turn`. |
+| `durationMs` | number | Verstrichene Zeit in Millisekunden. Bei `routing` und `compression` beginnt die Messung nach der Entscheidung und kann null ergeben. Verwenden Sie das zugehörige `generate`-Ereignis, um die Dauer des Modellaufrufs zu messen. |
 | `operation` | string | Operation des Durchlaufs: `run`, `propose`, `approve`, `reject` oder `restore`. |
 | `tool` | string | Name des Tools, falls verfügbar. |
-| `verdict` | string | Prüfentscheidung, falls verfügbar. |
 | `purpose` | string | Zweck des internen Modellaufrufs, `classify` oder `compress`. Fehlt bei regulärer Generierung. |
-| `tier` | string | Tatsächliche Routing-Stufe bei `routing` und bei `generate` mit Stufenauswahl: `routine`, `reasoning` oder `advanced`. |
+| `tier` | string | Tatsächlich verwendete Modellstufe bei `routing` und bei `generate`-Ereignissen mit Stufen. Mögliche Werte sind `routine`, `reasoning` und `advanced`. Entfällt, wenn ein separater Router die Frage klassifiziert. |
 | `classification` | string | Routing-Ergebnis: `selected`, `below_threshold` oder `invalid`. |
 | `confidence` | number | Unveränderter Konfidenzwert des Klassifikators, sofern gültig. Der Wert ist keine kalibrierte Wahrscheinlichkeit. |
 | `compressionOutcome` | string | Komprimierungsergebnis: `accepted`, `invalid`, `unavailable`, `skipped_budget`, `skipped_request_size` oder `skipped_oversized_pair`. |
 | `tokens` | number | Gemeldeter Verbrauch eines Modellaufrufs. |
-| `totalTokens` | number | Verbrauch der Runde, sofern bekannt. Fehlt bei einem Modellaufruf die Verbrauchsangabe oder schlägt der Aufruf fehl, bleibt die Summe unbekannt, auch wenn frühere Aufrufe den Verbrauch gemeldet haben. |
+| `totalTokens` | number | Verbrauch der Runde, wenn das SDK für jeden Modellaufruf eine gültige Gesamtzahl ermitteln kann. Auch eine Fehlerantwort kann Verbrauchsdaten enthalten. |
 | `finishReason` | string | `completed`, `pending`, `outcome_unknown` oder ein [Abbruchgrund](errors.md#when-a-turn-stops). |
 | `actionStatus` | string | Status des gespeicherten Belegs: `completed`, `declined` oder `not_executed`. |
 | `limitReason` | string | [Konkretes Limit](context.md#limits), sofern bekannt. |
 | `failed` | Boolean | Ein Aufruf hat eine Ausnahme ausgelöst. Der Abschlussgrund kann fehlen. |
 
-Ein `execute`-Ereignis misst die Dauer des Rückrufs. Das fachliche Ergebnis finden Sie im Beleg. Auch ein abgeschlossener Durchlauf kann eine abgelehnte Aktion enthalten. Die Ereignisse `routing` und `compression` erfassen Entscheidungen des Laufzeitkerns. Dauer und Verbrauch des Klassifizierungs- oder Komprimierungsaufrufs finden Sie im Ereignis `generate` mit dem Feld `purpose`.
+Ein `execute`-Ereignis misst die Dauer des Callbacks. Prüfen Sie für das fachliche Ergebnis den Beleg. Auch eine abgeschlossene Runde kann eine abgelehnte Aktion enthalten. Filtern Sie `generate`-Ereignisse nach `purpose`, um Dauer und Verbrauch der Klassifizierung oder Komprimierung zu messen.
 
 Übergeben Sie für MCP-Lesevorgänge und Aktionsdurchläufe dieselbe Option an `createMcpServer`, `create_mcp_server` oder `register_tools`. Direkte Aufrufe nutzen eigene Diagnosen. Übergeben Sie in den TypeScript-Aufrufoptionen einen Logger oder aktivieren Sie DEBUG für den Python-Logger agent_inside.tools. Verwenden Sie stabile Tool-Namen ohne personenbezogene Daten. Die Einträge enthalten keine Prompts, Argumente, Ausgaben, Ausnahmemeldungen oder IDs von Threads und Aktionen. Lassen Sie Thread- und Vorschlags-IDs auch in den Protokollen Ihrer App weg.
 
-Verwenden Sie `agent.stream()`, um die Oberfläche bei Komprimierung (`compress`), Generierung (`generate`), Tool-Auswahl (`tool`), Prüfung (`review`), Abfragen (`read`) und Vorschauen (`preview`) zu aktualisieren. Das SDK isoliert Logger-Fehler, damit sie die Stream-Aktualisierungen nicht beeinträchtigen.
+Verwenden Sie `agent.stream()` für Oberflächenaktualisierungen während der Komprimierung (`compress`), Generierung (`generate`), Toolauswahl (`tool`), Abfragen (`read`) und Vorschauen (`preview`). Das SDK fängt Logger-Fehler ab, sodass sie die Stream-Aktualisierungen nicht beeinträchtigen.

@@ -1,6 +1,6 @@
 ---
 title: "1.x 的兼容性"
-sourceRevision: 6bd89600ff129be322486578a765fb8f3f640e5ca04efa9d9caa729eb896fe39
+sourceRevision: c38defcb569a5ff9014dee617811e2dcba60774ad6928d9d50cb6095c863915a
 ---
 
 从 1.0 开始，补丁版本用于修复缺陷，次要版本可以新增向后兼容的功能。按文档使用 API 的现有调用方在升级后应能继续正常运行。移除导出项、新增必填参数、更改默认审批行为，或为封闭的结果或事件联合类型添加新成员，都需要发布新的主版本并提供迁移指南。对于原本就违反文档所列验证或授权规则的请求，修复缺陷后可能会拒绝处理。
@@ -12,17 +12,15 @@ sourceRevision: 6bd89600ff129be322486578a765fb8f3f640e5ca04efa9d9caa729eb896fe39
 | TypeScript 导入路径 | 运行时导出项 |
 | --- | --- |
 | `@agent-inside/core` | `createAgent`、`tool`、`memoryStorage`、`durableStorage`、`webStorage`、`AgentError`、`VersionConflictError` |
-| `@agent-inside/core/cloudflare` | `workersProvider`、`workersJev` |
-| `@agent-inside/core/openrouter` | `openRouterJev` |
+| `@agent-inside/core/cloudflare` | `workersProvider` |
 | `@agent-inside/core/redis` | `redisStorage` |
-| `@agent-inside/core/vercel` | `vercelDecisions` |
 | `@agent-inside/mcp` | `createMcpServer` |
 | `@agent-inside/auth` | `protectMcp` |
 
 | `agent-inside` 包中的 Python 导入路径 | 公开名称 |
 | --- | --- |
 | `agent_inside` | `agent_inside.__all__` 中的名称，包括 `Agent` 和 `tool` |
-| `agent_inside.providers` | `chat`、`decision`、`create_openai`、`create_google` |
+| `agent_inside.providers` | `chat`、`create_openai`、`create_google` |
 | `agent_inside.redis` | `redis_storage` |
 | `agent_inside.mcp` | `create_mcp_server`、`register_tools` |
 
@@ -31,6 +29,8 @@ sourceRevision: 6bd89600ff129be322486578a765fb8f3f640e5ca04efa9d9caa729eb896fe39
 ## 调用方可以穷举处理的情况
 
 两个 SDK 中的 `Result.status`、`StreamEvent.type`、`ProgressStage`、`AgentError.reason` 和 `AgentError.limitReason`（Python 中为 `limit_reason`）都有固定的取值集合。新增、移除或重命名其中的任何值都需要发布新的主版本。次要版本可以向 `Usage` 或 HTTP 响应添加可选的元数据。继续处理现有字段，忽略不认识的元数据即可。
+
+为保证诊断结果的一致性，1.x 系列会保持 `classification` 和 `compressionOutcome` 已公布的取值不变。内部路由和压缩策略可能会调整。
 
 ## Python 工具参数
 

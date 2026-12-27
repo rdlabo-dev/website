@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API des agents (Python)"
-sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
+sourceRevision: 3e417f4ab01815b2eb68b1ecb8a117b40b23721db1d669d84b0e5bee3aeee441
 ---
 
 ## Agent()
@@ -8,9 +8,9 @@ sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
 | Paramètre | Type | Obligatoire | Valeur par défaut | Description |
 | --- | --- | --- | --- | --- |
 | `model` | [Objet avec `generate`](python-models.md#what-model-accepts) ou [trois modèles](../python/agent.md#route-questions-by-difficulty) | Oui | — | Générer une réponse ou proposer des appels. |
+| `router` | [Objet avec `generate`](python-models.md#how-the-sdk-selects-a-model) | Non | `routine` avec trois niveaux | Sélectionne le niveau qui traite chaque question. Omettez-le avec un seul modèle. |
 | `tools` | Séquence de fonctions décorées | Non | Vide | N’enregistrer que les opérations utiles à cet agent. |
-| `limits["max_steps"]` | Entier de 1 à 255 | Non | 5 | [Étapes par question](../python/agent.md#limit-steps-per-question), corrections comprises. Si la dernière étape achève une consultation, répète une consultation ou se solde par le rejet d’un appel d’outil proposé, le modèle peut encore répondre une fois sans outils. |
-| `reviewer` | [Objet avec `review`](../python/agent.md#choose-a-reviewer) | Non | `model` | Avec routage, `routine` fournit le vérificateur par défaut. Vérifier les appels proposés et, si des actions sont disponibles, détecter les réponses annonçant à tort une modification accomplie. |
+| `limits["max_steps"]` | Entier de 1 à 255 | Non | 5 | [Étapes par question](../python/agent.md#limit-steps-per-question), corrections comprises. Si la dernière étape achève ou répète une consultation, le modèle peut encore répondre une fois sans outils. |
 | `version` | string | Avec des actions | Aucune | Identifier le contrat enregistré. |
 | `logger` | [Enregistreur](logging.md) | Non | Aucune | Consigner les événements de diagnostic. |
 
@@ -29,7 +29,7 @@ Passez la question puis les arguments nommés éventuels. Voir [Contexte et hist
 | `ephemeral` | Objet JSON | Non | Aucune | Informations visibles par le modèle pour ce tour. |
 | `files` | [Pièces jointes](../python/agent.md#attach-images-and-pdfs) | Non | Vide | Envoyer les fichiers dans l’ordre. |
 | `output` | Type Python | Non | Texte | Demander une [réponse typée](../python/agent.md#get-a-typed-response). |
-| `token_budget` | Entier | Non | Aucun budget personnalisé | Limiter les jetons de classification, génération et vérification. |
+| `token_budget` | Entier | Non | Aucun budget personnalisé | Vérifier le nombre de jetons disponibles avant chaque requête de classification ou de génération. |
 | `preview` | Booléen | Non | `True` | Exiger une approbation humaine. Seul l’hôte peut changer ce réglage. |
 | `approval_timeout_ms` | Entier | Non | 900000 | Durée de validité positive en millisecondes par proposition. |
 
@@ -46,7 +46,7 @@ Omettez la question. Fournissez uniquement ces champs, le même `storage` délim
 
 Utilisez la même question et les mêmes options que pour `agent.run()`. Envoyez les décisions via `agent.run()`. L’appel de `agent.stream()` lance immédiatement le tour et renvoie un `StreamResult` à trois membres.
 
-- Parcourez `stream` pour recevoir les [événements de progression, de texte et de réinitialisation](../python/agent.md#track-the-agent-loop). Le texte est provisoire. Pour les appels nécessitant une vérification de la réponse, une sortie structurée ou des pièces jointes, le texte attend le résultat final.
+- Parcourez `stream` pour recevoir les [événements de progression, de texte et de réinitialisation](../python/agent.md#track-the-agent-loop). Le texte est provisoire. Les tours avec actions autorisées, sortie structurée ou pièces jointes ne livrent le texte qu’avec le résultat final.
 - Attendez `result` pour obtenir le résultat même si le flux n’émet aucun texte. Une déconnexion du fournisseur avant son signal de fin fait échouer le tour.
 - Si vous arrêtez la lecture en avance, attendez `close()` pour annuler le tour et attendre le nettoyage. L’annulation ne peut défaire une écriture déjà lancée.
 
@@ -83,6 +83,8 @@ Interceptez `AgentError` de `agent_inside` et vérifiez `reason` et `limit_reaso
 ## async agent.restore()
 
 `await agent.restore(thread_id, context=context, storage=storage)` renvoie la [conversation enregistrée et le dernier résultat](../python/agent.md#retrieve-a-conversation). Fournissez `context` si les outils l’exigent.
+
+Pour restaurer une réponse structurée provenant de `run` ou `stream`, passez son schéma d’objet dans `output`. Le schéma doit accepter le JSON enregistré sans en modifier la valeur. Une réponse en texte brut, une ancienne réponse sans indication de sortie structurée ou des données incompatibles déclenchent `thread_conflict`. Omettez `output` pour lire la réponse enregistrée sous forme de texte. Cette option concerne uniquement les réponses `completed`.
 
 ## async agent.handle()
 

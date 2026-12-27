@@ -1,69 +1,43 @@
 ---
 title: "Référence de l’API des modèles (TypeScript)"
-sourceRevision: 9dc2214d11ac9e21215bb297338143c23e4f77cca831efbe34af701f5c5d9abf
+sourceRevision: 8dfce31d2a931f1f1b81efec050641e297ca2d49eb8f06048fdd01976bace070
 ---
 
 ## Valeurs acceptées par `model`
 
-Passez le modèle renvoyé par votre fournisseur comme `model` à `createAgent()`. Par exemple, dans `openai('gpt-4.1')`, la fonction `openai()` accepte un nom de modèle. L’agent appelle `doGenerate()` sur l’objet renvoyé.
+Commencez avec un seul [modèle de langage](typescript-model-providers.md) dans `createAgent()`. Un modèle unique traite toutes les requêtes sans appel de classification. Omettez `router` dans cette configuration.
 
-| Propriété | Types acceptés |
+| Propriété | Valeurs acceptées |
 | --- | --- |
-| `model` | Un `LanguageModelV4` de `@ai-sdk/provider` ou une implémentation de `Pick<LanguageModelV4, 'doGenerate'>`. Les deux peuvent inclure `reviewer?: DecisionProvider`. Pour le [routage](#route-questions-by-difficulty), affectez un modèle à chaque clé de `{ routine, reasoning, advanced }`. |
-| `reviewer` | Un modèle de langage, un `Experimental_DecisionModelV4` d’AI SDK ou une fonction [`DecisionProvider`](typescript-model-providers.md#custom-decision-providers) de `@agent-inside/core`. |
+| `model` | Passez un `LanguageModelV4` de `@ai-sdk/provider` ou une implémentation de `Pick<LanguageModelV4, 'doGenerate'>`. Pour le [routage](#route-questions-by-difficulty), passez un objet associant un modèle à chacune des clés `routine`, `reasoning` et `advanced`. |
+| `router` | Facultatif, uniquement avec trois niveaux. Passez un modèle de langage qui classera chaque nouvelle question. Par défaut, il s’agit de `routine`. |
 
-- [Fournisseurs de modèles et fonctionnalités prises en charge](typescript-model-providers.md)
-- [Fichiers et réponses typées](../typescript/agent.md#attach-images-and-pdfs)
-- [Contexte de requête](context.md)
+En diffusion continue, le SDK utilise `doStream` si le modèle l’implémente. Un modèle qui ne prend en charge que les réponses mises en mémoire tampon doit fournir uniquement `doGenerate`. Si une requête de diffusion échoue, le tour se termine sans deuxième requête.
 
 ## Acheminer les questions selon leur difficulté
 
-Affectez à `model` un objet contenant les trois modèles `{ routine, reasoning, advanced }`. Chaque valeur accepte les [mêmes types qu’un modèle unique](#what-model-accepts).
-
-| Niveau | Rôle |
+| Niveau | Exemple de requête |
 | --- | --- |
-| `routine` | Classification et consultations simples |
-| `reasoning` | Décisions fondées sur plusieurs résultats |
-| `advanced` | Planification avec plusieurs contraintes |
+| `routine` | « À quelle heure ouvre le restaurant ? » |
+| `reasoning` | « Quel menu coûte le moins cher pour six personnes, service compris ? » |
+| `advanced` | « Planifie trois dîners pour six personnes avec un budget de 300 $ en tenant compte des allergies et des horaires d’ouverture. » |
+
+Consultez [l’exemple de routage](../typescript/agent.md#route-questions-by-difficulty) pour voir comment configurer le fournisseur et effectuer une consultation avec plusieurs outils.
 
 ### Comment le SDK choisit un modèle
 
-Si les trois niveaux sont configurés, le SDK effectue un appel supplémentaire à `routine` par nouvelle question. Cet appel prend du temps et consomme des jetons du budget. La classification se fonde uniquement sur le texte de la question. Elle peut donc manquer des détails dans les messages précédents, fichiers, outils ou instructions de l’application.
+1. Le routeur reçoit la question en cours et les instructions de classification. Le SDK exclut les messages précédents, les instructions de l’application, les outils, les pièces jointes et les données de l’écran. Une relance comme « Et demain ? » peut manquer de contexte pour la classification.
+2. Le routeur renvoie un niveau et un score de confiance. Si la classification est invalide ou si le routeur choisit `routine` avec un score inférieur à 80 %, le SDK se rabat sur `reasoning`.
+3. Le modèle choisi reçoit le [contexte autorisé](context.md), propose des appels d’outils et rédige la réponse. Une consultation réussie conserve le même niveau. Une correction peut faire monter le niveau d’un cran, jusqu’à `advanced`.
 
-Si le classifieur renvoie un résultat invalide ou choisit `routine` avec une confiance inférieure à 80 %, le SDK utilise `reasoning`.
+La classification ajoute une requête par question, y compris pour les relances dans un fil enregistré. Elle compte dans le [budget de jetons](../typescript/agent.md#set-a-token-budget). L’approbation, le refus et la restauration ne passent pas par la classification. Même si vous fournissez un routeur distinct, le modèle `routine` assure la compression de la conversation.
 
-Le modèle choisi propose des appels et rédige la réponse. Une consultation réussie conserve le même modèle. Si une proposition nécessite une correction, la tentative suivante monte d’un niveau, jusqu’à `advanced`. Chaque nouvelle question relance la sélection, même dans le même fil. L’approbation, le refus et la restauration se passent de classification.
+## Migrer depuis une version avec vérification par un modèle
 
-## Choisir un vérificateur
+Retirez `reviewer` des options de l’agent et du modèle. Si vous utilisez le routage, remplacez les adaptateurs de décision par des [fournisseurs de modèles de langage](typescript-model-providers.md). Utilisez `router` uniquement pour choisir un niveau avant la génération. Le SDK ne demande plus à un second modèle de vérifier les appels proposés ni les déclarations de réussite.
 
-### Ordre de sélection du vérificateur
+Les imports réservés aux décisions `@agent-inside/core/openrouter` et `@agent-inside/core/vercel`, la fonction utilitaire `workersJev` et le type `DecisionProvider` ont été supprimés. `workersProvider` génère toujours des réponses. Supprimez les gestionnaires de l’étape de progression `review`, de `tool.review`, de `answer.review` et de `verdict`.
 
-Avec trois niveaux, `model` dans la liste ci-dessous désigne `routine`. Ce modèle compresse aussi l’historique. Un changement de niveau pendant un tour ne modifie pas le vérificateur.
+Examinez chaque appel qui définit `preview: false`. Ces modifications s’exécutent sans vérification par un second modèle ni confirmation humaine. Réservez l’exécution immédiate aux actions que l’hôte peut autoriser en toute sécurité dans ces conditions.
 
-1. Une valeur `reviewer` passée explicitement à `createAgent` est prioritaire.
-2. Sinon, le SDK utilise `model.reviewer` si le fournisseur en propose un, comme `workersProvider`.
-3. Sinon, `model` vérifie ses propres propositions.
-
-Le SDK choisit le vérificateur à la création de l’agent. Si le vérificateur ne renvoie pas de verdict valide, le SDK arrête le tour sans changer de vérificateur.
-
-### Redéfinir `reviewer`
-
-Omettez `reviewer` pour utiliser la valeur par défaut. Pour la remplacer, choisissez l’une des options suivantes.
-
-| Option de vérification | Valeur de `reviewer` | Évaluation d’une proposition |
-| --- | --- | --- |
-| Autre modèle de langage | `google('gemini-2.5-flash')` | Le modèle lit les instructions de vérification et rend un verdict. |
-| Modèle de décision | `google.decisionModel('gemini-decision-2')` | Le point de terminaison Decisions choisit l’une des options fournies par le SDK. |
-| Service de décision personnalisé | Une fonction `DecisionProvider` | Votre adaptateur associe la réponse du service à une option parmi les critères du SDK. |
-
-Pour les requêtes avec pièces jointes et outils disponibles, choisissez un modèle de langage compatible avec les formats des fichiers. Avec un modèle de décision limité au texte, le SDK rejette la requête avant de générer une proposition ou une réponse. Avec trois niveaux, la classification peut déjà avoir entraîné des frais.
-
-### Points contrôlés
-
-- Lors des appels d’outils, le vérificateur peut refuser des arguments comme six convives quand l’utilisateur en a demandé quatre. Le SDK ignore l’appel et demande au modèle de corriger la proposition ou de demander des précisions. Le SDK n’autorise qu’une seule vérification supplémentaire de la même consultation. Si le modèle répète une modification refusée sans nouvelle consultation, le SDK l’invite à demander des précisions à l’utilisateur ou à expliquer ce qui reste incertain.
-- Si des outils de modification sont disponibles, le vérificateur s’assure aussi que les réponses générées ne prétendent pas à tort qu’une modification a réussi. Il peut demander une correction dans la limite du budget restant pour le tour. Le SDK omet cette vérification en l’absence de tels outils.
-
-La vérification compte dans le budget du tour. Le vérificateur voit les descriptions des arguments et, pour les consultations faisant intervenir plusieurs outils, les noms et champs des autres consultations autorisées. Un verdict favorable ne remplace pas l’[approbation de l’utilisateur](../typescript/approval.md) pour les modifications.
-
-
-[Points de terminaison de décision et configuration du fournisseur](typescript-model-providers.md#decision-endpoint-support)
+La validation des entrées peut accepter six convives alors que l’utilisateur en a demandé quatre. Lors de l’[approbation](../typescript/approval.md#request-approval-in-chat), affichez précisément la cible et les conditions de l’opération. Vérifiez de nouveau les autorisations et les règles métier à l’exécution et confirmez la modification à l’aide du reçu du service.

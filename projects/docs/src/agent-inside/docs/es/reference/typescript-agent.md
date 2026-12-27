@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API del agente (TypeScript)"
-sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
+sourceRevision: 06d56e3be2bd566db9f2daed28e5035d35e707302e5a5e8699a5a9ca21f7fad6
 ---
 
 ## createAgent()
@@ -8,9 +8,9 @@ sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
 | Propiedad | Tipo | Obligatoria | Valor predeterminado | Descripción |
 | --- | --- | --- | --- | --- |
 | `model` | [Modelo de lenguaje](typescript-models.md#what-model-accepts) o [tres modelos](../typescript/agent.md#route-questions-by-difficulty) | Sí | — | Genera una respuesta o propone llamadas. |
+| `router` | [Modelo de lenguaje](typescript-models.md#how-the-sdk-selects-a-model) | No | `routine` con tres niveles | Elige qué nivel procesa cada pregunta. Omítelo con un solo modelo. |
 | `tools` | Mapa de herramientas por nombre | No | Vacío | Registra solo las operaciones necesarias para este agente. |
-| `limits.maxSteps` | Entero de 1 a 255 | No | 5 | [Pasos por pregunta](../typescript/agent.md#limit-steps-per-question), incluidas las correcciones. Si el último paso termina con una consulta completada o repetida, o con una propuesta de herramienta rechazada, el modelo puede dar una respuesta más sin herramientas. |
-| `reviewer` | [Modelo de lenguaje, modelo de decisión o `DecisionProvider`](../typescript/agent.md#choose-a-reviewer) | No | `model.reviewer` o `model` | Con enrutamiento, `routine` aporta el revisor predeterminado. Revisa las llamadas propuestas y, si hay acciones disponibles, detecta respuestas que afirmen falsamente haber realizado cambios. |
+| `limits.maxSteps` | Entero de 1 a 255 | No | 5 | [Pasos por pregunta](../typescript/agent.md#limit-steps-per-question), incluidas las correcciones. Si el último paso termina con una consulta completada o repetida, el modelo puede dar una respuesta más sin herramientas. |
 | `version` | string | Con acciones | Ninguno | Identifica el contrato guardado. |
 | `logger` | [Registrador](logging.md) | No | Ninguno | Registra eventos de diagnóstico. |
 
@@ -28,7 +28,7 @@ Pasa la pregunta como primer argumento y un objeto con cualquiera de las siguien
 | `ephemeral` | Objeto JSON | No | Ninguno | Proporciona al modelo [datos que debe considerar](../typescript/agent.md#give-the-model-information-from-your-app) para esta pregunta. |
 | `files` | [Adjuntos](../typescript/agent.md#attach-images-and-pdfs) | No | Vacío | Envía los archivos en orden. |
 | `output` | Esquema de objeto | No | Texto | Solicita una [respuesta tipada](../typescript/agent.md#get-a-typed-response). |
-| `tokenBudget` | Entero | No | Sin presupuesto personalizado | Limita los tokens de clasificación, generación y revisión. |
+| `tokenBudget` | Entero | No | Sin presupuesto personalizado | Comprobar los tokens disponibles antes de cada solicitud de clasificación o generación. |
 | `preview` | Boolean | No | `true` | Exige aprobación humana. Solo el anfitrión puede cambiarlo. |
 | `approvalTimeoutMs` | Entero | No | 900000 | Duración positiva en milisegundos por propuesta. |
 | `signal` | AbortSignal | No | Ninguno | Solicita la cancelación. |
@@ -46,7 +46,8 @@ Omite la pregunta. Proporciona solo estos campos junto con el mismo `storage` co
 
 Usa la misma pregunta y opciones que en `agent.run()`. Envía las decisiones de aprobación mediante `agent.run()`. Al llamar a `agent.stream()`, el turno comienza de inmediato y obtienes un `StreamResult` con tres miembros.
 
-- Recorre `stream` para recibir [eventos de progreso, texto y reinicio](../typescript/agent.md#track-the-agent-loop). El texto es provisional. Las llamadas que requieren revisión de la respuesta, salida estructurada o adjuntos retienen el texto hasta el resultado final.
+- Recorre `stream` para recibir [eventos de progreso, texto y reinicio](../typescript/agent.md#track-the-agent-loop). El texto es provisional. En turnos con acciones autorizadas, salida estructurada o adjuntos se retiene el texto hasta el resultado final.
+- Se excluyen los mensajes de OpenAI Responses marcados como `commentary`. Si un mensaje empieza sin fase, se retiene el texto hasta que se cierre el elemento para poder excluirlo si la etiqueta `commentary` llega más tarde.
 - Espera a `result` para obtener el resultado aunque el flujo no emita texto. Si el proveedor se desconecta antes de indicar que ha terminado, el turno falla.
 - Si dejas de leer antes de tiempo, espera a `close()` para cancelar y aguardar la limpieza. La cancelación no deshace escrituras ya iniciadas.
 
@@ -83,6 +84,8 @@ Captura `AgentError` de `@agent-inside/core` y revisa `reason` y `limitReason`. 
 ## async agent.restore()
 
 `await agent.restore(threadId, { context, storage })` devuelve la [conversación guardada y el último resultado](../typescript/agent.md#retrieve-a-conversation). Proporciona `context` si las herramientas lo requieren.
+
+Para restaurar una respuesta estructurada de `run` o `stream`, pasa su esquema de objeto en `output`. El esquema debe aceptar el JSON guardado sin modificar su valor. Una respuesta de texto sin formato, una respuesta anterior sin registro de salida estructurada o datos incompatibles provocan `thread_conflict`. Omite `output` para leer la respuesta guardada como texto. Esta opción solo afecta a las respuestas con estado `completed`.
 
 ## async agent.handle()
 

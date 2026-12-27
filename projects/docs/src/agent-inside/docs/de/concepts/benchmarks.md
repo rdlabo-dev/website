@@ -1,9 +1,9 @@
 ---
 title: "Benchmarks"
-sourceRevision: 8566fed55f51948f670e7a0add052137a508154984bb1cc34f15bcc791ca6e3c
+sourceRevision: 3f3e2ff9d5f8eb376528070b56e258eabc8444485977e90c3bab7695709565d5
 ---
 
-Ein Nutzer korrigiert „blau“ zu „rot“ und der Assistent nennt den richtigen Bestand für Rot. Hat er dabei auch Blau abgefragt?
+Der Assistent nennt den richtigen Lagerbestand für Rot. Wie oft hat er den Bestandsdienst abgefragt?
 
 ## Skriptgesteuerte Szenarien
 
@@ -13,13 +13,17 @@ Die [Promptfoo-Regressionstests](../../CONTRIBUTING.md#scripted-regressions) pr�
 | --- | --- |
 | Der Nutzer nennt Rot | Rot einmal abfragen |
 | Der Nutzer nennt keine Farbe | Mit der Bestandsabfrage warten, bis der Nutzer eine Farbe nennt |
-| Das Modell schlägt nach der Korrektur zu Rot Blau vor | Blau ablehnen und Rot abfragen |
+| Das Modell schlägt erst eine nicht unterstützte Farbe vor, dann Rot | Ungültige Eingabe ablehnen und den Bestand für Rot einmal abfragen |
 
-Die Skripte liefern feste Antworten und Tokenzahlen. Sie zeigen, wie Agent Harness bekannte Fehler behandelt. Wie oft ein Modell diese Fehler macht, bleibt offen.
+Die Skripte geben Antworten und Tokenzahlen vor. Sie testen die Schemavalidierung und die Wiederholungsversuche. Sowohl Rot als auch Blau sind gültige Eingaben. Die Validierung allein erkennt daher nicht, wenn das Modell Blau abfragt, obwohl der Nutzer nach Rot gefragt hat. Die Skripte geben keinen Aufschluss darüber, wie oft einem Modell dieser Fehler unterläuft.
+
+## Toolbeschreibungen
+
+Die [Studie zu Toolbeschreibungen](../../benchmark/tool-descriptions/README.md) vergleicht den Aufgabenerfolg, die Latenz und den Tokenverbrauch je nachdem, welche Details des Schemas das SDK dem Modell vor einer Abfrage zeigt.
 
 ## τ-bench text-v1
 
-Für Live-Messungen stellt ein eigener Testlauf dem Vercel AI SDK, dem Standardagenten von τ-bench und Agent Inside dieselben Aufgaben. Der offizielle Evaluator bewertet die Ergebnisse. Vergleichen Sie Agent Inside zur isolierten Betrachtung der Toolprüfung mit einer Konfiguration, die jeden Vorschlag lokal akzeptiert.
+Für Live-Messungen stellt ein eigener Testläufer dem Vercel AI SDK, dem Standardagenten von τ-bench und Agent Inside dieselben Aufgaben. Das offizielle Auswertungsprogramm vergibt die Punkte. Das optionale Testziel `router-agent` misst den Zusatzaufwand für die Klassifizierung mit demselben Modell auf allen drei Stufen.
 
 ### Ergebnisse lesen
 
@@ -31,4 +35,4 @@ Vergleichen Sie in `comparison.json` Erfolge und Rückschritte bei denselben Auf
 
 ### Einschränkungen
 
-Nur der Simulator führt Vorgänge aus. Der Adapter stellt jeden Vorgang als Abfrage bereit. Daher misst dieser Benchmark weder Nutzerfreigabe noch Wiederherstellung, Autorisierung oder Antwortprüfung. Dafür gibt es [separate Tests](../../CONTRIBUTING.md#approval-and-recovery).
+Nur der Simulator führt Vorgänge aus. Der Adapter stellt jeden Vorgang als Abfrage bereit. Deshalb kann dieser Benchmark weder Nutzerfreigaben noch Wiederherstellung oder Autorisierung messen. [Separate Tests](../../CONTRIBUTING.md#approval-and-recovery) decken diese Fälle ab.

@@ -1,7 +1,9 @@
 ---
 title: "Guide de migration (Python)"
-sourceRevision: f38aedc519365dceef63457fec4d2236a9dedf6e54318352bc511d5cd2214845
+sourceRevision: a5274955a41aacf2024ed85c6f1697a474aea331ed416895009e31e530f1ff4c
 ---
+
+**Vous utilisez encore une version où un modèle vérifie les propositions ?** [Supprimez la configuration du vérificateur](../reference/python-models.md#migrate-from-model-review) et examinez la façon dont l’application confirme les modifications. Si vous configurez trois niveaux de modèles, un `router` distinct peut classer les questions.
 
 Commencez par la version installée. Si vous conservez les fils, vérifiez les changements de format de stockage avant de changer d’environnement.
 
@@ -9,9 +11,15 @@ Commencez par la version installée. Si vous conservez les fils, vérifiez les c
 
 Pour les actions, [vérifiez la révision approuvée en même temps que `action_id`](../migration.md#check-approval-separately-from-the-operation-id), [levez `VersionConflictError` avant toute écriture fondée sur une révision obsolète](../migration.md#report-a-stale-revision-before-writing) et [utilisez des chaînes pour les grands identifiants](../migration.md#preserve-numeric-action-inputs).
 
+Les propositions d’action directes utilisent désormais la validation JSON, y compris lors de l’approbation d’une proposition enregistrée. Par exemple, un paramètre `date | str` peut recevoir une `date` pour une chaîne de date ISO. Les lectures directes et les appels immédiats avec `preview=False` utilisent toujours la validation Python. Si ce changement modifie le comportement d’une action, traitez les propositions en attente avec l’ancien SDK et changez la version du contrat de l’outil avant la mise à niveau.
+
 Si seul le résultat final vous intéresse, continuez d’utiliser `agent.run()`. Le SDK n’accepte plus `on_progress`. Pour afficher la progression, [parcourez les événements de `agent.stream()`](agent.md#track-the-agent-loop) et attendez `streamed.result` pour obtenir le résultat du même tour.
 
-Pour les [flux d’événements HTTP](../reference/http.md#streaming), gérez une chaîne d’étape ou un objet avec `stage` et `description` dans les événements `progress`. Les nouvelles étapes `tool` et `preview` indiquent le choix de l’outil et la préparation de la proposition. Les clients limités aux réponses finales peuvent ignorer `text` et `reset`.
+Pour les [flux d’événements HTTP](../reference/http.md#streaming), lisez `stage` et la valeur facultative `description` dans l’objet JSON de chaque événement `progress`. Tant que tous les serveurs ne sont pas à jour, acceptez aussi une simple chaîne pour indiquer l’étape. Les nouvelles étapes `tool` et `preview` signalent la sélection de l’outil et la préparation de la proposition. Les clients qui n’affichent que les réponses finales peuvent ignorer `text` et `reset`.
+
+Configurez les outils, le modèle et la version à la création de l’instance `Agent`. Utilisez `enabled` pour modifier la disponibilité à chaque appel. Pour un modèle personnalisé, implémentez `generate` pour `run()` et `stream()`. L’agent n’utilise plus de méthode `generate_stream` personnalisée.
+
+`restore()` renvoie désormais la dernière réponse complète dans `output`, même si la question et la réponse dépassent la limite de l’historique. Lors de l’enregistrement d’une réponse structurée, le SDK consigne son format dans l’état opaque du fil. Mettez à jour tous les composants qui lisent ce stockage avant d’enregistrer des réponses structurées. Les anciens SDK peuvent refuser ces fils.
 
 ## Migrer depuis la version 0.6.x
 
@@ -112,7 +120,7 @@ Appels de fonction, formulaires et MCP stockent chacun une seule action sous un 
 
 Remplacez `preview_in_chat` par `preview`. Pour les prix, enregistrez une consultation réutilisant le calcul du prix et ne renvoyant que les champs publics. Contrôlez son accès séparément. Ne l’enregistrez auprès de MCP que si les clients en ont besoin.
 
-Traitez le devis comme une consultation ordinaire. Si des actions sont disponibles, le SDK vérifie aussi après consultation que les réponses générées ne prétendent pas à tort qu’une modification a abouti. Le vérificateur peut se tromper. Utilisez le reçu de l’action terminée pour afficher la modification enregistrée.
+Traitez un devis comme une consultation ordinaire. N’affichez une modification comme enregistrée que lorsque le service renvoie un reçu.
 
 Vérifiez les noms des outils autorisés dans les fils enregistrés. Pour garder la liste, enregistrez la consultation sous `preview_<name>` avec les mêmes droits. Si le sens de l’opération reste identique, conservez l’identifiant d’outil et la version du contrat de l’action.
 

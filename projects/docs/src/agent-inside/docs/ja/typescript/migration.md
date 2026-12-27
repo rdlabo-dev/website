@@ -1,7 +1,9 @@
 ---
 title: "TypeScript 移行ガイド"
-sourceRevision: "a480d53b47d3b596a517f06a6bf02c49c5a67896f7a43344b022aa1b9b15982f"
+sourceRevision: "9cee3ee919ad0afc51f7d108550ca43ef64d92b59bd4ae7758b5d9a4c209b1e5"
 ---
+
+**モデルによるレビューがあるバージョンから移行する場合**は、[レビュアーの設定を削除](../reference/typescript-models.md#migrate-from-model-review)し、アプリが変更内容をどう確認するか見直してください。モデルを 3 段階に分ける場合は、別の `router` で質問を分類できます。
 
 SDK のアップグレードやツールの契約変更の前に、保留中の操作とストレージに関する[共通の移行手順](../migration.md#switch-environments-safely)を確認してください。このガイドでは移行元のバージョン別に TypeScript コードとデータ形式の変更を説明します。
 
@@ -30,7 +32,13 @@ npm ls @agent-inside/core @agent-inside/mcp
 
 最終結果だけが必要なら引き続き `agent.run()` を使います。SDK は `onProgress` を受け付けなくなりました。進捗を表示するには [`agent.stream()` のイベントを順に処理](agent.md#track-the-agent-loop)し、同じターンの結果は `streamed.result` を await して取得します。
 
-[HTTP イベントストリーム](../reference/http.md#streaming)を受け取る場合、段階名の文字列と、`stage` と `description` を持つオブジェクトの両方を `progress` イベントで処理します。新しい段階 `tool` と `preview` はツール選択と提案準備を伝えます。最終回答だけを表示するクライアントでは `text` と `reset` を無視できます。
+[HTTP イベントストリーム](../reference/http.md#streaming)では、各 `progress` イベントの JSON オブジェクトから `stage` と任意の `description` を読み取ります。すべてのサーバーの更新が済むまでは、ステージ名だけの文字列にも対応してください。新しい `tool` と `preview` はツールの選択と提案の準備を示します。最終回答だけを表示するクライアントは `text` と `reset` を無視できます。
+
+`agent.restore()` の履歴を表示するには、各メッセージの `role` と `content` を直接読み取ります。ほかのフィールドには任意の JSON 値が入る場合も、フィールド自体がない場合もあります。`Record<string, string>[]` を想定しているコードでは `history.map(({ role, content }) => ({ role, content }))` を使います。テストデータのメッセージ型には `Restored['history'][number]` を使ってください。
+
+ストリーミング非対応のモデルは `doGenerate` だけを実装してください。`doStream` が例外を送出すると、SDK はリクエストを再送せずにターンを終了します。
+
+質問と回答の合計が履歴の上限を超えても、`restore()` は直近の完了済みの回答を `output` に返すようになりました。構造化された回答を保存するとき、SDK は内部のスレッド状態に形式を記録します。保存を始める前に、そのストレージを読み取るすべての SDK を更新してください。旧 SDK ではこのようなスレッドを読み込めない場合があります。
 
 ## 0.6.x からの移行
 
@@ -149,7 +157,7 @@ MCP を使う場合は `@agent-inside/core` と `@agent-inside/mcp` を同時に
 
 `previewInChat` を `preview` に置き換えます。料金の質問には同じ計算処理を使って公開フィールドだけを返す照会を登録します。アクセス権は個別に確認し、MCP クライアントが必要とする場合だけ MCP に登録します。
 
-見積もりは通常の照会として扱います。アクションが使える場合、SDK は照会後の回答で変更に成功したと誤って伝えていないかも確認します。レビュアーが見落とす場合もあるため、変更の保存は完了したアクションの処理記録に基づいて表示します。
+見積もりは通常の照会として扱います。変更を保存済みと表示するのは、サービスが処理記録を返した場合だけです。
 
 保存済みスレッドで許可されたツール名を確認します。一覧を維持するには同じ権限で照会を `preview_<name>` として登録します。操作の意味が同じならツール ID と契約バージョンを維持します。
 
@@ -198,7 +206,7 @@ MCP では `enabled` を明示的に設定し、業務サービスで権限を�
 ### モデルのルーティングを移行する
 
 バージョン 0.3 では自動ルーティングが削除されました。現行 SDK では [3 つのモデル](agent.md#route-questions-by-difficulty)を `model` に渡すと質問ごとに振り分けられます。
-レビュアーを固定するには `reviewer` を指定します。
+分類専用のモデルを使うには `router` を指定します。
 
 ### Chat Completions エンドポイントを引き続き使う
 

@@ -1,30 +1,21 @@
 ---
 title: "Agent Harness"
-sourceRevision: 541dac549d510eb9ed82593611730905b8d561e56681400efd767cb0b0c5b587
+sourceRevision: 2e7bac13220897f6cb9331f7034c01bfbcfad14c34f0bc3b40ae4a838ae6a73d
 ---
 
 Tanto «¿Cuánto costaría para cuatro?» como «Cambia mi reserva a cuatro personas» pueden generar la entrada `{ "guests": 4 }`. Ambas pasan la validación del esquema. Solo la segunda pide un cambio.
 
-Agent Harness controla qué ve el modelo, cuándo se ejecuta una llamada propuesta y cuándo parar. Cambiar una reserva desde el chat de la aplicación implica dos decisiones.
+## Elegir un modelo
 
-| Quién decide | Pregunta |
-| --- | --- |
-| Revisor | ¿Coincide la operación propuesta por el modelo con la petición del usuario? |
-| Usuario | ¿Hay que cambiar la reserva al número de personas propuesto y al precio indicado? |
+Empieza con un modelo. Si las solicitudes varían en dificultad, configura tres niveles y, si quieres, elige un modelo ligero para el enrutamiento. El enrutador recibe la pregunta actual una sola vez. A continuación, el modelo elegido responde a partir de la conversación y las herramientas autorizadas. Consulta los ejemplos de [TypeScript](../typescript/agent.md#route-questions-by-difficulty) y [Python](../python/agent.md#route-questions-by-difficulty).
 
-Si no eliges un revisor, normalmente el modelo que propuso la llamada la contrasta con la petición. Las llamadas directas y por MCP omiten la revisión del chat de Agent Inside.
+## Comprobar una llamada a una herramienta
 
-## Revisar una llamada a una herramienta
-
-Supón que el modelo propone cambiar el número de comensales ante «¿Cuánto costaría para cuatro?». La cantidad es correcta, pero el usuario preguntó el precio. Incluso alguien con permiso para modificar la reserva puede querer solo un presupuesto.
-
-Antes de llamar a la herramienta, Agent Harness pide al revisor que contraste la operación con la conversación. Si la rechaza, el modelo puede elegir una herramienta de precios o pedir aclaraciones al usuario.
+Para responder a una pregunta sobre el precio, ofrece una consulta que calcule el total sin modificar la reserva. El SDK comprueba si la herramienta está disponible y valida los argumentos. Puede devolver una propuesta no válida al modelo para que la corrija. Un número de personas válido puede no ser el solicitado, y un cambio válido puede no ser la operación que pidió el usuario.
 
 ## Solicitar aprobación al usuario
 
-Considera ahora «Cambia mi reserva a cuatro personas». El revisor puede confirmar que el usuario pidió un cambio, pero el usuario aún no conoce el nuevo precio.
-
-Si la herramienta requiere aprobación, Agent Harness guarda la propuesta y espera la decisión del usuario.
+Si el usuario pide «Cambia mi reserva a cuatro personas», muestra la reserva, el número de personas y el nuevo precio. Cuando se requiere aprobación, Agent Harness guarda la propuesta y espera la decisión del usuario.
 
 ```mermaid
 flowchart TD
@@ -37,10 +28,8 @@ flowchart TD
 
 Si el total sube de 200 a 220 dólares mientras el usuario lee la propuesta, Agent Harness vuelve a preguntar aunque el número de personas siga igual. Guardar el cambio aprobado no requiere otra llamada al modelo.
 
-## Qué puede determinar una revisión
+## Comprobar el resultado
 
-El revisor puede equivocarse. La aplicación verifica a quién pertenece la reserva y la disponibilidad, y vuelve a comprobar permisos y condiciones justo antes de guardar.
+Un presupuesto permite responder «El total es de 200 dólares», pero no demuestra que la reserva haya cambiado. El servicio de negocio vuelve a comprobar la titularidad, los permisos y la disponibilidad al confirmar la operación. Muestra el [comprobante del servicio](../reference/errors.md#when-the-outcome-is-unknown) para confirmar la actualización.
 
-Un presupuesto respalda la respuesta «El total es de 200 dólares», pero no demuestra que se haya cambiado la reserva. Los agentes que gestionan cambios también revisan las respuestas. Para verificar el cambio, consulta el [comprobante del servicio de reservas](../reference/errors.md#when-the-outcome-is-unknown).
-
-Las revisiones consumen tiempo y tokens y pueden rechazar propuestas válidas. Las [pruebas de rendimiento](benchmarks.md) miden el éxito de las tareas y su coste.
+Las [pruebas de rendimiento](benchmarks.md) miden el éxito de las tareas, el tiempo y el consumo de tokens.

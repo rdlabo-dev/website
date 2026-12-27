@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de entrada y salida (Python)"
-sourceRevision: 10a00d12625af7c2bce44774a637bf67da73f7be362b3df9ec2531820b27a21f
+sourceRevision: 093b814748a58fa54d57f58f658a2f51f44c72a6ab383e15faf10540b31d9ea0
 ---
 
 ## Respuestas no válidas y aprobación pendiente
@@ -19,8 +19,8 @@ Cada diccionario [`Attachment`](../reference/python.md#attachment) admite estos 
 
 ## Comprobar los formatos admitidos antes del envío
 
-Limita el número, tamaño y contenido de los archivos en la aplicación antes de llamar al SDK. Comprueba que tanto el modelo como el revisor admitan todos los formatos. El adaptador de Chat Completions envía imágenes y archivos WAV, MP3 y PDF en línea. El adaptador de Google incluye los bytes en la solicitud. También se aplican los límites del proveedor.
+Limita la cantidad, el tamaño y el contenido de los archivos en la aplicación antes de llamar al SDK. Comprueba que todos los modelos que puedan recibir los archivos admitan sus formatos, incluidos los tres niveles si usas [enrutamiento](python-models.md#route-questions-by-difficulty). El adaptador de Chat Completions incluye imágenes y archivos WAV, MP3 y PDF en la propia solicitud. El adaptador de Google envía los bytes en la solicitud. También se aplican los límites del proveedor.
 
 ## Qué se conserva en la conversación
 
-El SDK envía los archivos en cada llamada de generación y revisión del turno. El hilo guarda la conversación, que puede incluir detalles deducidos de los archivos. Reenvía los archivos cuando hagan falta, ya que el SDK no guarda los adjuntos. El endpoint de chat JSON solo acepta texto.
+El SDK envía los archivos con cada solicitud al modelo que propone llamadas o redacta la respuesta. La clasificación y la compresión del historial no reciben archivos. El hilo almacena la conversación, que puede incluir detalles deducidos de los archivos. Vuelve a enviarlos cuando sean necesarios, ya que el SDK no guarda los adjuntos. El endpoint JSON de chat solo acepta texto.

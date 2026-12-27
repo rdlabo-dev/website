@@ -1,9 +1,9 @@
 ---
 title: "Bancs d’essai"
-sourceRevision: 8566fed55f51948f670e7a0add052137a508154984bb1cc34f15bcc791ca6e3c
+sourceRevision: 3f3e2ff9d5f8eb376528070b56e258eabc8444485977e90c3bab7695709565d5
 ---
 
-L’utilisateur corrige « bleu » en « rouge » et l’assistant donne le bon stock de rouge. A-t-il aussi vérifié le stock de bleu en chemin ?
+L’assistant indique la bonne quantité en stock pour le rouge. Combien de fois a-t-il interrogé le service de gestion des stocks ?
 
 ## Scénarios prédéfinis
 
@@ -13,13 +13,17 @@ Les [tests de régression Promptfoo](../../CONTRIBUTING.md#scripted-regressions)
 | --- | --- |
 | L’utilisateur précise rouge | Vérifier le stock de rouge une fois |
 | L’utilisateur omet la couleur | Attendre que l’utilisateur précise la couleur avant de vérifier le stock |
-| Le modèle propose bleu après la correction en rouge | Refuser le bleu et rechercher le rouge |
+| Le modèle propose une couleur non prise en charge, puis le rouge | Rejeter l’entrée invalide et consulter une seule fois le stock de rouge |
 
-Les scripts fournissent des réponses et des décomptes de jetons fixes. Ils montrent comment Agent Harness gère les erreurs connues, sans indiquer leur fréquence pour un modèle donné.
+Les scripts fournissent des réponses et des décomptes de jetons prédéfinis. Ils testent la validation du schéma et les nouvelles tentatives. Le rouge et le bleu étant tous deux valides, la validation seule ne peut pas détecter que le modèle demande du bleu alors que l’utilisateur voulait du rouge. Ces scripts ne permettent pas de mesurer la fréquence de cette erreur.
+
+## Descriptions des outils
+
+L’[étude sur les descriptions des outils](../../benchmark/tool-descriptions/README.md) compare le taux de réussite des tâches, la latence et la consommation de jetons selon les détails du schéma que le SDK montre au modèle avant une consultation.
 
 ## τ-bench text-v1
 
-Pour les mesures réelles, un programme soumet les mêmes tâches au Vercel AI SDK, à l’agent par défaut de τ-bench et à Agent Inside. L’évaluateur officiel note les résultats. Pour isoler l’effet de la vérification des outils, comparez Agent Inside à une configuration acceptant localement toutes les propositions.
+Pour les mesures en conditions réelles, un programme de test personnalisé soumet les mêmes tâches à Vercel AI SDK, à l’agent par défaut de τ-bench et à Agent Inside. L’évaluateur officiel note les résultats. La cible facultative `router-agent` mesure le surcoût de la classification avec le même modèle aux trois niveaux.
 
 ### Lire les résultats
 
@@ -31,4 +35,4 @@ Comparez les réussites et régressions sur les mêmes tâches dans `comparison.
 
 ### Limites
 
-Seul le simulateur exécute des opérations. L’adaptateur expose chaque opération comme une consultation. Ce banc d’essai ne peut donc mesurer ni l’approbation, ni la récupération, ni l’autorisation, ni la vérification des réponses. Des [tests distincts](../../CONTRIBUTING.md#approval-and-recovery) couvrent ces comportements.
+Seul le simulateur effectue les opérations. L’adaptateur expose chaque opération comme une consultation. Ce test ne permet donc pas de mesurer l’approbation par l’utilisateur, la récupération ou l’autorisation. Des [tests distincts](../../CONTRIBUTING.md#approval-and-recovery) couvrent ces comportements.

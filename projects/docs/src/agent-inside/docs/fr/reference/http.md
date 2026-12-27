@@ -1,6 +1,6 @@
 ---
 title: "Protocole HTTP"
-sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
+sourceRevision: 520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038
 ---
 
 [Configurer une route](../examples/http.md)
@@ -48,7 +48,7 @@ Envoyez `restore: true` avec le même UUID pour rouvrir une conversation enregis
 }
 ```
 
-Seule la restauration inclut `history`. Consultez [les données conservées](context.md#conversation-history) avant d’afficher les messages. Une sortie restaurée peut déjà figurer comme dernier message de l’assistant.
+Seule la restauration inclut `history`. Consultez [les données conservées](context.md#conversation-history) avant d’afficher les messages. La sortie restaurée peut déjà figurer dans le dernier message de l’assistant. Si la dernière paire dépasse la limite de l’historique, `history` est vide et `output` contient toujours la réponse complète. HTTP renvoie les réponses structurées sous forme de texte JSON.
 
 ### Approbation en attente
 
@@ -106,7 +106,7 @@ Envoyez `Accept: text/event-stream` pour recevoir la progression, des fragments 
 
 ```text
 event: progress
-data: "generate"
+data: {"stage":"generate"}
 
 event: text
 data: "19:00"
@@ -115,9 +115,9 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-Les étapes sont `compress` (quand le SDK [résume les tours précédents](context.md#long-conversations)), `generate`, `tool` (pendant que le modèle choisit ou construit un appel d’outil), `review`, `read` et `preview`. Pour `tool`, `read` et `preview`, si l’outil autorisé possède une description, `event: progress` envoie `{"stage":"tool","description":"..."}` au lieu d’une simple chaîne.
+Chaque événement `progress` contient un objet JSON. Lisez son champ `stage` pour identifier l’étape en cours. Les étapes possibles sont `compress` (quand le SDK [résume les tours précédents](context.md#long-conversations)), `generate`, `tool` (pendant que le modèle sélectionne un outil ou prépare son appel), `read` et `preview`. Pour `tool`, `read` et `preview`, l’objet peut aussi inclure la description de l’outil autorisé, par exemple `{"stage":"tool","description":"List open tables"}`.
 
-Les fragments `text` ne sont diffusés en direct que pour les étapes sans vérification de réponse (tours en lecture seule ou sans outils, sans schéma `output` structuré). Les requêtes HTTP refusent les champs de pièces jointes. Dans l’API de diffusion directe du SDK, les réponses avec pièces jointes sont mises en mémoire tampon car un fournisseur peut attendre la fin pour refuser des fichiers non pris en charge. Si le modèle produit un préambule avant un appel d’outil ou s’arrête prématurément, le gestionnaire envoie `event: reset` (`data: null`) pour que le client efface le brouillon avant `progress: "tool"` ou l’événement terminal. Les tours avec actions autorisées gardent la réponse en mémoire tampon jusqu’à la réussite de `answer.review` et livrent la réponse vérifiée dans `event: result`.
+Les fragments `text` ne sont diffusés en temps réel que pour les tours en lecture seule ou sans outils, sans schéma de sortie structuré `output`. Les requêtes HTTP refusent les champs de pièces jointes. Dans l’API de diffusion directe du SDK, les réponses avec pièces jointes sont mises en mémoire tampon, car le fournisseur peut attendre la fin du traitement pour rejeter les fichiers non pris en charge. Si le modèle émet un préambule avant d’appeler un outil ou s’arrête prématurément, le gestionnaire envoie `event: reset` (`data: null`) pour que le client efface le brouillon avant l’étape `tool` ou l’événement final. Les tours autorisant des actions gardent le texte en mémoire tampon et livrent la réponse dans `event: result`.
 
 Une fois le flux démarré, le statut HTTP reste 200. Gérez les deux événements terminaux. En cas de succès, `result` contient le même JSON que ci-dessus et prime toujours sur les fragments `text` antérieurs. Un événement `error` contient le même objet d’erreur que la réponse JSON, avec le motif de la limite si disponible.
 
@@ -129,4 +129,4 @@ Le moteur d’exécution limite les questions à 16 Kio et les requêtes sérial
 
 Chaque question respecte la limite d’étapes fixée par l’hôte à la création de l’agent ([TypeScript](../typescript/agent.md#limit-steps-per-question), [Python](../python/agent.md#limit-steps-per-question)). La limite par défaut est de cinq étapes. Un client qui envoie `limits` ou `maxSteps` dans le corps de la requête reçoit une réponse HTTP 400.
 
-L’hôte peut fixer `tokenBudget` ou `token_budget` par requête. Chaque génération et vérification compte. Si un budget est fixé, la prochaine requête au modèle est bloquée quand il est épuisé ou si le fournisseur omet le décompte de jetons ou renvoie une valeur négative, fractionnaire ou hors de la plage des entiers sûrs. Une réponse peut dépasser le budget restant.
+L’hôte peut définir `tokenBudget` ou `token_budget` par requête. Chaque requête au modèle compte. Si le budget configuré est épuisé ou si un fournisseur omet un décompte de jetons ou indique une valeur négative, fractionnaire ou hors de la plage des entiers sûrs, la requête suivante au modèle est bloquée. Une seule réponse peut dépasser le solde disponible.

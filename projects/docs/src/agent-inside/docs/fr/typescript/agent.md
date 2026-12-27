@@ -1,6 +1,6 @@
 ---
 title: "Agents (TypeScript)"
-sourceRevision: c63e1af73ad7af83937c9cf552ce41c1e6bbbf1601f358c7b838f384657a6c24
+sourceRevision: adb5188c86260137b7db3c0f1f08dedf620ec9de7a1396a8d56b8cd330131c54
 ---
 
 Agent Inside intègre un [Agent Harness](../concepts/agent-loop.md).
@@ -9,7 +9,7 @@ Agent Harness coordonne le modèle et les outils pendant le traitement d’une d
 
 1. L’agent envoie au modèle le message de l’utilisateur et les définitions des outils disponibles.
 2. Le modèle choisit l’outil de disponibilité `tables` et propose les arguments `{ guests: 4 }`.
-3. L’agent valide les arguments et vérifie que l’appel proposé correspond à la demande. Il exécute `tables` et renvoie le résultat `['19:00', '20:00']` au modèle.
+3. L’agent vérifie les droits d’accès et valide les arguments à l’aide du schéma de l’outil. Il exécute `tables` et renvoie le résultat `['19:00', '20:00']` au modèle.
 4. Le modèle utilise le résultat pour répondre « Nous avons des tables à 19 h et à 20 h. »
 
 Si le modèle a besoin d’un autre outil, l’agent recommence. Ce cycle dans lequel l’agent demande au modèle quoi faire et exécute les outils choisis constitue la boucle de l’agent.
@@ -37,7 +37,7 @@ Ce guide explique comment configurer `createAgent()`, exécuter l’agent et pou
 | `model` | Proposer des appels d’outils et transformer les résultats en réponses | Utiliser le modèle renvoyé par `openai()` |
 | `tools` | Enregistrer les outils accessibles à l’agent | Enregistrer `tables` pour vérifier les disponibilités |
 | `limits` | [Limiter les étapes](#limit-steps-per-question) par question | Conserver la limite par défaut de cinq étapes |
-| `reviewer` | Choisir le modèle qui compare les propositions à la demande | Omettre ici pour laisser le même modèle produire et vérifier les propositions |
+| `router` | [Choisir un classificateur](#route-questions-by-difficulty) pour une configuration à trois niveaux | Omettre avec un seul modèle |
 | `version` | Vérifier que le contrat de l’outil correspond toujours à la reprise d’une opération enregistrée | Omettre pour les consultations. Définir pour les [modifications de réservation](approval.md#request-approval-in-chat) |
 | `logger` | Consigner les appels au modèle et aux outils | [Activer la journalisation](#log-calls-and-token-usage) au besoin |
 
@@ -117,7 +117,6 @@ Pour « Et pour six ? », un seul appel à `tables` produit la séquence suivant
 | --- | --- |
 | `generate` | Envoyer la question et les outils disponibles au modèle et demander la prochaine étape |
 | `tool` | Transmettre en flux ou construire l’appel d’outil choisi |
-| `review` | Vérifier que l’opération proposée correspond à la demande de l’utilisateur |
 | `read` | Appeler `tables` pour vérifier les disponibilités |
 | `generate` | Envoyer le résultat au modèle et demander une réponse |
 
@@ -263,7 +262,7 @@ Le SDK n’envoie pas `context` directement au modèle. Utilisez `context` pour 
 
 Identifiez un plat en comparant une photo à la carte du restaurant. Passez la photo et le PDF de la carte ensemble dans `files` à l’appel de `agent.run()`.
 
-Validez les types et tailles de fichiers dans l’application. Vérifiez que le modèle et le vérificateur [prennent en charge les formats](../reference/typescript-inputs.md#check-file-support-before-sending).
+Validez les types et les tailles de fichiers dans l’application. Vérifiez que tous les modèles qui répondent aux questions [prennent en charge les formats](../reference/typescript-inputs.md#check-file-support-before-sending).
 
 <!-- text=agent-attachment-data -->
 Ici, `photoBytes` est un `Uint8Array` contenant les données JPEG et `menuPdf` un `File` contenant la carte.
@@ -303,7 +302,7 @@ En cas de correspondance, vous pourriez voir `Margherita`. Vous pouvez aussi uti
 
 ## Choisir un modèle adapté à la tâche
 
-Les réglages suivants sont facultatifs. Reprenez l’agent de disponibilité du début de ce guide. Utilisez `model` pour changer de fournisseur et `reviewer` pour confier la vérification à un autre modèle.
+Les réglages suivants sont facultatifs. Reprenez l’agent de consultation des disponibilités du début de ce guide. Utilisez `model` pour changer de fournisseur et, si vous configurez plusieurs niveaux, `router` pour choisir le modèle qui classe chaque question.
 
 ### Changer de fournisseur
 
@@ -327,13 +326,14 @@ const routed = createAgent({
     reasoning: openai('gpt-4.1-mini'),
     advanced: openai('gpt-4.1'),
   },
+  router: gemini,
   tools: { tables, getBooking },
 })
 
 await routed.run('When can you seat us tonight if two more join booking B42?', { context, storage })
 ```
 
-Le modèle `routine`, ici `gpt-4.1-nano`, classe chaque question par difficulté. Il ne voit que la question actuelle. L’historique, les pièces jointes et les définitions d’outils sont exclus de cette étape.
+Le modèle `gemini` de l’exemple précédent classe chaque question selon sa difficulté. Pendant la classification, il ne voit que la question en cours. L’historique de la conversation, les pièces jointes et les définitions d’outils sont exclus de cette étape.
 
 | Niveau | Tâche courante | Exemple de question |
 | --- | --- | --- |
@@ -351,30 +351,17 @@ Si une proposition doit être révisée, l’agent peut passer au niveau supéri
 
 L’agent classe chaque nouvelle question, même dans un même fil. L’appel supplémentaire au modèle compte dans le [budget de jetons](#set-a-token-budget).
 
-### Choisir un vérificateur
+Avec un seul modèle, toutes les questions sont traitées directement. Si vous configurez trois niveaux, vous pouvez fournir un modèle léger distinct dans `router`. Il sert uniquement à la classification. Si vous l’omettez, `routine` se charge de la classification. Le modèle `routine` assure aussi la compression de l’historique.
 
-Le vérificateur reste le même lorsque le routage change le modèle de réponse. Ici, le modèle `routine`, soit `gpt-4.1-nano`, vérifie les propositions. Définissez `reviewer` sur `createAgent()` pour modifier ce choix.
-
-<!-- text=agent-review -->
-Si l’utilisateur demande quatre personnes et le modèle en propose six, le vérificateur peut refuser l’appel avant exécution. Utilisez le modèle Google `gemini` ci-dessus pour vérifier les propositions d’OpenAI.
-
-```ts id=agent-reviewer
-const reviewed = createAgent({
-  model: openai('gpt-4.1'),
-  reviewer: gemini,
-  tools: { tables },
-})
-```
-
-[Fournisseurs, routage et vérification](../reference/typescript-models.md)
+[Fournisseurs et routage](../reference/typescript-models.md)
 
 ## Gérer l’exécution de l’agent
 
-Une simple consultation peut nécessiter des appels distincts au modèle pour choisir l’outil, vérifier la proposition et produire la réponse. Commencez par mesurer les jetons d’une question.
+Même une simple consultation des disponibilités peut nécessiter des appels distincts au modèle pour choisir un outil et générer la réponse. Commencez par mesurer la consommation de jetons pour une question.
 
 ### Consigner les appels et les jetons consommés
 
-Consultez `result.usage` après `agent.run()` ou une fois le résultat du flux obtenu. `requests` compte les appels au modèle pendant ce tour, y compris le routage, la compression, les vérifications et les nouvelles tentatives. Une consultation suivie d’une vérification et d’une nouvelle génération représente trois requêtes. L’exécution de l’outil elle-même n’en ajoute aucune.
+Consultez `result.usage` après `agent.run()` ou une fois le résultat du flux obtenu. `requests` compte les appels au modèle pendant ce tour, y compris le routage, la compression et les nouvelles tentatives. Avec un seul modèle, une consultation suivie d’une réponse nécessite deux requêtes. L’exécution de l’outil elle-même n’en ajoute aucune.
 
 Vérifiez séparément `usage.inputTokens`, `usage.outputTokens` et `usage.totalTokens`. Si un décompte manque ou est invalide, le champ correspondant vaut `undefined` pour ce tour. Certains fournisseurs n’indiquent que le total. Les appels sans requête au modèle, dont `restore`, renvoient des compteurs à zéro. Le SDK exclut les données de consommation des fils enregistrés, des réponses HTTP, des événements envoyés par le serveur et des réponses MCP.
 
@@ -391,10 +378,10 @@ await traced.run('Can you seat four tonight?', { storage })
 ```
 
 <!-- text=agent-log-record -->
-Supposons que la première génération consomme 320 jetons et le tour entier 790, vérification et seconde génération comprises. Recherchez ces valeurs dans les journaux.
+Supposons que la première génération consomme 320 jetons et la seconde 270, soit 590 en tout. Recherchez ces valeurs dans les journaux.
 
 ```json
-[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":790}]
+[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":590}]
 ```
 
 Le champ `tokens` compte les jetons d’un appel au modèle. Le champ `totalTokens` couvre le tour entier.
@@ -411,9 +398,9 @@ const search = createAgent({
 })
 ```
 
-Le compteur repart de zéro à chaque question posée via `run()`, `stream()` ou `handle()`. Chaque correction consomme une étape supplémentaire. Les vérifications, l’exécution des outils, le routage du modèle, la compression de l’historique et les décisions d’approbation n’en consomment aucune.
+Le compteur repart de zéro à chaque question posée via `run()`, `stream()` ou `handle()`. Chaque correction consomme une étape supplémentaire. L’exécution des outils, le routage du modèle, la compression de l’historique et les décisions d’approbation n’en consomment aucune.
 
-Si la dernière étape termine une consultation, répète une consultation déjà effectuée pendant ce tour ou propose un appel d’outil que l’évaluateur refuse, le modèle reçoit une requête supplémentaire pour répondre sans outils. Il peut expliquer ce qui manque ou demander des précisions. Avec une limite de 1, une consultation des disponibilités, sa vérification et la réponse représentent trois requêtes au modèle. Une réponse directe ou une proposition de modification ne nécessite aucune génération supplémentaire.
+Si la dernière étape achève une consultation ou répète une consultation qui a déjà donné un résultat pendant ce tour, le modèle reçoit une requête supplémentaire pour répondre sans outils. Il peut expliquer ce qui manque ou demander des précisions. Avec une limite de 1 et un seul modèle, la consultation des disponibilités et la réponse nécessitent deux requêtes. Une réponse directe ou une proposition de modification ne nécessite aucune génération supplémentaire.
 
 Si l’agent a besoin d’une étape de plus, le SDK lève `AgentError` avec `reason` égal à `max_steps`. Le budget de jetons continue de s’appliquer à chaque requête, y compris celle qui produit la réponse finale.
 

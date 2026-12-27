@@ -1,6 +1,6 @@
 ---
 title: "Kompatibilität in 1.x"
-sourceRevision: 6bd89600ff129be322486578a765fb8f3f640e5ca04efa9d9caa729eb896fe39
+sourceRevision: c38defcb569a5ff9014dee617811e2dcba60774ad6928d9d50cb6095c863915a
 ---
 
 Ab Version 1.0 beheben Patch-Releases Fehler und Minor-Releases können abwärtskompatible Funktionen hinzufügen. Bestehende Aufrufer, die die dokumentierte API verwenden, sollten nach einem Upgrade weiterhin funktionieren. Ein Major-Release mit Migrationsanleitung ist erforderlich, um einen Export zu entfernen, ein neues Argument verpflichtend zu machen, eine Standardeinstellung für Freigaben zu ändern oder einen geschlossenen Union-Typ für Ergebnisse oder Ereignisse um einen Fall zu erweitern. Nach einer Fehlerbehebung kann das SDK Anfragen ablehnen, die bereits gegen dokumentierte Validierungs- oder Berechtigungsregeln verstoßen haben.
@@ -12,17 +12,15 @@ Die Referenzen für [TypeScript](reference/typescript.md) und [Python](reference
 | TypeScript-Import | Exporte zur Laufzeit |
 | --- | --- |
 | `@agent-inside/core` | `createAgent`, `tool`, `memoryStorage`, `durableStorage`, `webStorage`, `AgentError`, `VersionConflictError` |
-| `@agent-inside/core/cloudflare` | `workersProvider`, `workersJev` |
-| `@agent-inside/core/openrouter` | `openRouterJev` |
+| `@agent-inside/core/cloudflare` | `workersProvider` |
 | `@agent-inside/core/redis` | `redisStorage` |
-| `@agent-inside/core/vercel` | `vercelDecisions` |
 | `@agent-inside/mcp` | `createMcpServer` |
 | `@agent-inside/auth` | `protectMcp` |
 
 | Python-Import aus `agent-inside` | Öffentliche Namen |
 | --- | --- |
 | `agent_inside` | Namen in `agent_inside.__all__`, darunter `Agent` und `tool` |
-| `agent_inside.providers` | `chat`, `decision`, `create_openai`, `create_google` |
+| `agent_inside.providers` | `chat`, `create_openai`, `create_google` |
 | `agent_inside.redis` | `redis_storage` |
 | `agent_inside.mcp` | `create_mcp_server`, `register_tools` |
 
@@ -31,6 +29,8 @@ Interne Module, generierte Dateipfade und native Bindings können sich von Versi
 ## Welche Fälle Aufrufer vollständig abdecken können
 
 In beiden SDKs ist die Menge der möglichen Werte für `Result.status`, `StreamEvent.type`, `ProgressStage`, `AgentError.reason` und `AgentError.limitReason` (in Python `limit_reason`) abgeschlossen. Das Hinzufügen, Entfernen oder Umbenennen eines Falls erfordert ein Major-Release. Ein Minor-Release kann `Usage` oder eine HTTP-Antwort um optionale Metadaten erweitern. Verarbeiten Sie die vorhandenen Felder wie bisher und ignorieren Sie unbekannte Metadaten.
+
+Für die Diagnose bleiben in 1.x die veröffentlichten Werte von `classification` und `compressionOutcome` stabil. Die internen Strategien für Routing und Komprimierung können sich ändern.
 
 ## Toolparameter in Python
 

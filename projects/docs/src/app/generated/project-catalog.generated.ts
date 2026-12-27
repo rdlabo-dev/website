@@ -49,11 +49,11 @@ export const PROJECTS_EN = [
     "shortName": "Agent Inside",
     "packageName": "@agent-inside/core",
     "repositoryUrl": "https://github.com/rdlabo-dev/agent-inside",
-    "repositoryBrowseUrl": "https://github.com/rdlabo-dev/agent-inside/tree/f1885eaedd8853f784d7c1114988a7a10dd4fd5a",
+    "repositoryBrowseUrl": "https://github.com/rdlabo-dev/agent-inside/tree/556ee506c8914618290402527dea8c855f6162bc",
     "category": "developer-tools",
     "icon": "server",
-    "version": "0.7.1",
-    "docsRevision": "main · f1885ea",
+    "version": "0.8.0",
+    "docsRevision": "main · 556ee50",
     "description": "Turn existing functions into tools for AI agents.",
     "resourceSections": [
       {
@@ -77,23 +77,23 @@ export const PROJECTS_EN = [
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/booking.mts",
             "navTitle": "Bookings · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/python/booking.py",
             "navTitle": "Bookings · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#redis-and-valkey",
             "navTitle": "Storage · Redis and Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "Storage · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS and PostgreSQL"
           }
         ]
@@ -263,15 +263,15 @@ export const PROJECTS_EN = [
         "path": "/projects/agent-inside/docs/python-inputs"
       },
       {
-        "title": "TypeScript Models and reviewers",
-        "navTitle": "TypeScript Models and reviewers",
+        "title": "TypeScript Models and routing",
+        "navTitle": "TypeScript Models and routing",
         "slug": "typescript-models",
         "section": "Core API",
         "path": "/projects/agent-inside/docs/typescript-models"
       },
       {
-        "title": "Python Models and reviewers",
-        "navTitle": "Python Models and reviewers",
+        "title": "Python Models and routing",
+        "navTitle": "Python Models and routing",
         "slug": "python-models",
         "section": "Core API",
         "path": "/projects/agent-inside/docs/python-models"
@@ -2104,23 +2104,23 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/booking.mts",
             "navTitle": "予約 · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/python/booking.py",
             "navTitle": "予約 · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#redis-and-valkey",
             "navTitle": "ストレージ · Redis と Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "ストレージ · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS と PostgreSQL"
           }
         ]
@@ -2220,11 +2220,11 @@ export const PROJECTS_JA = localizeCatalog(PROJECTS_EN, {
         "section": "コア API"
       },
       "typescript-models": {
-        "title": "TypeScript モデルとレビュアー",
+        "title": "TypeScript モデルとルーティング",
         "section": "コア API"
       },
       "python-models": {
-        "title": "Python モデルとレビュアー",
+        "title": "Python モデルとルーティング",
         "section": "コア API"
       },
       "recovery": {
@@ -3267,23 +3267,23 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/booking.mts",
             "navTitle": "Réservations · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/python/booking.py",
             "navTitle": "Réservations · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#redis-and-valkey",
             "navTitle": "Stockage · Redis et Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "Stockage · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS et PostgreSQL"
           }
         ]
@@ -3406,12 +3406,12 @@ export const PROJECTS_FR = localizeCatalog(PROJECTS_EN, {
       },
       "typescript-models": {
         "title": "Référence de l’API des modèles (TypeScript)",
-        "navTitle": "TypeScript · Modèles et évaluateurs",
+        "navTitle": "TypeScript · Modèles et routage",
         "section": "API principale"
       },
       "python-models": {
         "title": "Référence de l’API des modèles (Python)",
-        "navTitle": "Python · Modèles et évaluateurs",
+        "navTitle": "Python · Modèles et routage",
         "section": "API principale"
       },
       "recovery": {
@@ -4470,23 +4470,23 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/booking.mts",
             "navTitle": "Buchungen · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/python/booking.py",
             "navTitle": "Buchungen · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#redis-and-valkey",
             "navTitle": "Speicher · Redis und Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "Speicher · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS und PostgreSQL"
           }
         ]
@@ -4609,12 +4609,12 @@ export const PROJECTS_DE = localizeCatalog(PROJECTS_EN, {
       },
       "typescript-models": {
         "title": "Modell-API-Referenz (TypeScript)",
-        "navTitle": "TypeScript · Modelle und Prüfer",
+        "navTitle": "TypeScript · Modelle und Routing",
         "section": "Kern-API"
       },
       "python-models": {
         "title": "Modell-API-Referenz (Python)",
-        "navTitle": "Python · Modelle und Prüfer",
+        "navTitle": "Python · Modelle und Routing",
         "section": "Kern-API"
       },
       "recovery": {
@@ -5672,23 +5672,23 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/booking.mts",
             "navTitle": "Reservas · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/python/booking.py",
             "navTitle": "Reservas · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#redis-and-valkey",
             "navTitle": "Almacenamiento · Redis y Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "Almacenamiento · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS y PostgreSQL"
           }
         ]
@@ -5811,12 +5811,12 @@ export const PROJECTS_ES = localizeCatalog(PROJECTS_EN, {
       },
       "typescript-models": {
         "title": "Referencia de la API de modelos (TypeScript)",
-        "navTitle": "TypeScript · Modelos y revisores",
+        "navTitle": "TypeScript · Modelos y enrutamiento",
         "section": "API principal"
       },
       "python-models": {
         "title": "Referencia de la API de modelos (Python)",
-        "navTitle": "Python · Modelos y revisores",
+        "navTitle": "Python · Modelos y enrutamiento",
         "section": "API principal"
       },
       "recovery": {
@@ -6882,23 +6882,23 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
             "navTitle": "Playground"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/booking.mts",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/booking.mts",
             "navTitle": "预订 · TypeScript"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/python/booking.py",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/python/booking.py",
             "navTitle": "预订 · Python"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#redis-and-valkey",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#redis-and-valkey",
             "navTitle": "存储 · Redis 和 Valkey"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/storage/README.md#cloudflare-durable-objects",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/storage/README.md#cloudflare-durable-objects",
             "navTitle": "存储 · Cloudflare Durable Objects"
           },
           {
-            "path": "https://github.com/rdlabo-dev/agent-inside/blob/f1885eaedd8853f784d7c1114988a7a10dd4fd5a/examples/typescript/serverless-nestjs/README.md",
+            "path": "https://github.com/rdlabo-dev/agent-inside/blob/556ee506c8914618290402527dea8c855f6162bc/examples/typescript/serverless-nestjs/README.md",
             "navTitle": "NestJS 与 PostgreSQL"
           }
         ]
@@ -7021,12 +7021,12 @@ export const PROJECTS_ZH = localizeCatalog(PROJECTS_EN, {
       },
       "typescript-models": {
         "title": "模型 API 参考（TypeScript）",
-        "navTitle": "TypeScript · 模型与审核器",
+        "navTitle": "TypeScript · 模型与路由",
         "section": "核心 API"
       },
       "python-models": {
         "title": "模型 API 参考（Python）",
-        "navTitle": "Python · 模型与审核器",
+        "navTitle": "Python · 模型与路由",
         "section": "核心 API"
       },
       "recovery": {

@@ -1,9 +1,9 @@
 ---
 title: "Pruebas de rendimiento"
-sourceRevision: 8566fed55f51948f670e7a0add052137a508154984bb1cc34f15bcc791ca6e3c
+sourceRevision: 3f3e2ff9d5f8eb376528070b56e258eabc8444485977e90c3bab7695709565d5
 ---
 
-Un usuario corrige «azul» por «rojo» y el asistente indica correctamente las existencias en rojo. ¿Consultó también las de azul?
+El asistente indica correctamente las existencias en rojo. ¿Cuántas veces consultó el servicio de inventario?
 
 ## Escenarios con guion
 
@@ -13,13 +13,17 @@ Las [pruebas de regresión de Promptfoo](../../CONTRIBUTING.md#scripted-regressi
 | --- | --- |
 | El usuario especifica rojo | Consultar rojo una vez |
 | El usuario omite el color | Esperar a que indique un color antes de consultar existencias |
-| El modelo propone azul tras la corrección a rojo | Rechazar azul y consultar rojo |
+| El modelo propone un color no admitido y luego rojo | Rechazar la entrada no válida y consultar rojo una sola vez |
 
-Los scripts proporcionan respuestas y recuentos de tokens fijos. Muestran cómo responde Agent Harness a errores conocidos, pero no con qué frecuencia los comete un modelo.
+Los scripts proporcionan respuestas y recuentos de tokens fijos para probar la validación del esquema y los reintentos. Tanto rojo como azul son entradas válidas. La validación por sí sola no detecta que el modelo consulte azul cuando el usuario pidió rojo. Los scripts tampoco indican con qué frecuencia se equivoca así un modelo.
+
+## Descripciones de las herramientas
+
+El [estudio sobre las descripciones de las herramientas](../../benchmark/tool-descriptions/README.md) compara el éxito de las tareas, la latencia y el consumo de tokens al variar los detalles del esquema que el SDK muestra al modelo antes de una consulta.
 
 ## τ-bench text-v1
 
-Para las mediciones en vivo, un ejecutor personalizado asigna las mismas tareas al Vercel AI SDK, al agente predeterminado de τ-bench y a Agent Inside. El evaluador oficial puntúa los resultados. Para aislar el efecto de la revisión, compara Agent Inside con una configuración que acepta localmente todas las propuestas.
+Para las mediciones en vivo, un ejecutor personalizado asigna las mismas tareas al Vercel AI SDK, al agente predeterminado de τ-bench y a Agent Inside. El evaluador oficial puntúa los resultados. La opción `router-agent` permite medir el coste adicional de la clasificación con el mismo modelo en los tres niveles.
 
 ### Interpretar los resultados
 
@@ -31,4 +35,4 @@ Compara aciertos y regresiones en las mismas tareas de `comparison.json`. Ademá
 
 ### Limitaciones
 
-Solo el simulador ejecuta operaciones. El adaptador expone todas como consultas, por lo que esta prueba no mide la aprobación del usuario, la recuperación, la autorización ni la revisión de respuestas. Hay [pruebas independientes](../../CONTRIBUTING.md#approval-and-recovery) para esos comportamientos.
+Solo el simulador ejecuta operaciones. El adaptador las expone todas como consultas, por lo que esta prueba no mide la aprobación del usuario, la recuperación ni la autorización. Hay [pruebas independientes](../../CONTRIBUTING.md#approval-and-recovery) para esos comportamientos.

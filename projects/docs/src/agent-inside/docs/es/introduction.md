@@ -1,6 +1,6 @@
 ---
 title: "Introducción"
-sourceRevision: "e75d2e9ab002356126e174d5663328f111078e20485d15743902861ce3f6fc1b"
+sourceRevision: "79c8c1f4634f34d7ba5d405abd9c81a9ac094a20a5a4e0b5a2139612d2674e9e"
 ---
 
 **Tu aplicación ya tiene todo lo que necesita un agente de IA.**
@@ -115,7 +115,6 @@ Para hacer cambios, [define una acción](docs/typescript/approval.md). Si las co
 | Transmisión de texto en tiempo real | ✅ | — | ✅ | ✅ |
 | Compatibilidad con MCP | Cliente | Cliente y servidor | Cliente y servidor | Servidor |
 | Autorización de herramientas en chat y MCP | — | — | [FGA](https://mastra.ai/docs/auth/fga) (EE) | ✅ |
-| Revisión de la intención por el modelo antes de llamar a herramientas en el chat | — | — | — | ✅ |
 | Aprobación de herramientas integrada | [Chat](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#tool-execution-approval) | — | Chat | Formulario, chat y MCP |
 | Nueva aprobación si cambia la vista previa | — | — | — | ✅ |
 | Licencia | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
@@ -124,19 +123,19 @@ Para hacer cambios, [define una acción](docs/typescript/approval.md). Si las co
 
 ## Cómo funciona un turno
 
-En el chat, el modelo propone un paso a la vez. El [entorno de ejecución compartido de Rust](runtime/BOUNDARIES.md) decide cuándo revisar, reintentar o hacer una pausa hasta recibir la aprobación. Tu SDK comprueba los permisos y ejecuta las herramientas. Los clientes MCP ejecutan su propio bucle.
+En el chat, el modelo propone un paso a la vez. El [entorno de ejecución compartido de Rust](runtime/BOUNDARIES.md) elige un modelo si has configurado el enrutamiento y decide cuándo reintentar o hacer una pausa hasta recibir la aprobación. Tu SDK comprueba los permisos y ejecuta las herramientas. Los clientes MCP ejecutan su propio bucle.
 
 ```mermaid
 flowchart TD
     Start[User request and authorized tools] --> Model[Generate next step]
     Model -->|Reply| Reply[Validate and reply]
-    Model -->|Tool call| Review[Validate arguments and review]
-    Review -->|Rejected| Model
-    Review -->|Read| Read[Run tool and add evidence] --> Model
-    Review -->|Change| Offer[Show a new preview for approval]
+    Model -->|Tool call| Validate[Check access and validate inputs]
+    Validate -->|Invalid input| Model
+    Validate -->|Read| Read[Run tool and add evidence] --> Model
+    Validate -->|Change| Offer[Show a new preview for approval]
     Offer -->|Approved| Check{Terms unchanged?}
     Check -->|No| Offer
     Check -->|Yes| Commit[Commit and save receipt]
 ```
 
-Consulta cómo [Agent Harness revisa un turno](docs/concepts/agent-loop.md), cómo [obtener la aprobación](docs/typescript/approval.md) y cómo [recuperar una respuesta perdida](docs/reference/errors.md#when-the-outcome-is-unknown).
+Consulta cómo [Agent Harness procesa un turno](docs/concepts/agent-loop.md), cómo [obtener la aprobación](docs/typescript/approval.md) y cómo [recuperar una respuesta perdida](docs/reference/errors.md#when-the-outcome-is-unknown).

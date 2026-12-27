@@ -1,6 +1,6 @@
 ---
 title: "存储 API 参考（Python）"
-sourceRevision: 8af0d3991f38140939ead6ba5a725789f21aad147844394d372c988f312fefc7
+sourceRevision: c30c333bdc401ef190697899fbcbf1ae9e062d807cc4f75be58b878d8527a1f7
 ---
 
 ## `restore` 的返回值
@@ -9,7 +9,8 @@ sourceRevision: 8af0d3991f38140939ead6ba5a725789f21aad147844394d372c988f312fefc7
 
 - `history` 按顺序包含保留的消息。每条消息都含 `role`（`user` 或 `assistant`）和文本 `content`。
 - `status` 和其他[结果字段](python-agent.md#result)描述最近保存的轮次。待审批提案与消息分开存放。提案处理完毕前，顾客的问题仍是最后一条消息。
-- 若提案已过期或答复过大而无法保留，`status` 为 `None`。仍可显示保留的消息。
+- 如果提案已过期，`status` 为 `None`。仍可显示保留的消息。
+- 即使问题和答复超过 16 KiB 的历史上限，`output` 中仍会保留已完成的答复。此时 `history` 为空。
 
 ## ThreadStorage
 
@@ -42,6 +43,8 @@ from agent_inside import ThreadStorage, Thread, Message
 | `version` | 已提交的保存次数。保存时表示写入前的预期版本，初始为零。 |
 
 助手消息可包含可选的 `tools` 数组。每次查询包含 `name`、JSON 对象 `input`、已验证的 JSON `output` 和配置时才有的 `tool_id`。每次保存时替换快照以清除过期条目。`added` 归档与恢复的聊天历史仅包含文本。从归档重建消息的存储（如规范化 SQL 示例）会丢失[查询上下文](context.md#conversation-history)。若只保留文本，请在保存消息时省略 `tools`。
+
+如果将 `Compression` 规范化存入多张表，请将摘要涵盖的消息 ID、格式版本和摘要一起保存。保留 `CompressionGoal` 行的顺序以及每个目标下约束的顺序。加载时按原顺序重建列表，空列表也要保留。请在保存线程的同一事务中替换笔记和子表记录。保存时如果没有 `compression`，请删除先前的笔记及其子表记录。
 
 运行时将无版本笔记按 v1 读取。新增字段需要新的格式版本。若笔记格式错误、包含未知字段或使用不支持的版本，运行时会忽略它们，并在下次保存时丢弃。保留的消息、待审批项、结果不确定的写入认领和回执仍可恢复。使用旧 SDK 的工作进程可能丢弃新版工作进程写入的笔记，因此更改格式时请协调升级。
 

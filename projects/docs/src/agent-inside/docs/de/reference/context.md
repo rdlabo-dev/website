@@ -1,15 +1,24 @@
 ---
 title: "Kontext und Grenzen"
-sourceRevision: 3458775c6ccb8d0e4069ee5340a24693aa7e6b33545d08fb52f91ffb34c2d12d
+sourceRevision: fd00cc0b44d7e98fe8fde9db1237eea095f61e1139a2f2d8dfdfced2461d2053
 ---
 
 | Feld | Übergabe | Für Modell und Prüfer sichtbar? |
 | --- | --- | --- |
 | `context` | Dienste und Rechte des aktuellen Aufrufers | Nein, außer Ihr Tool gibt sie zurück |
+| `timeZone` / `time_zone` | Optionale IANA-Zeitzone für lokales Datum, Uhrzeit und Wochentag | Ja, bei der Generierung und der Prüfung von Toolaufrufen |
 | `ephemeral` | Öffentliche Fakten dieser Runde, etwa das gewählte Restaurant | Ja |
 | `instructions` | Vertrauenswürdige Regeln wie „Preise in JPY angeben“ | Ja |
 
 Siehe [TypeScript-Beispiel zum Teilen des Bildschirmzustands](../typescript/agent.md#give-the-model-information-from-your-app) und [Python-Beispiel zur Zugriffskontrolle](../python/tools.md#2-pass-app-data-through-context).
+
+## Ortszeit
+
+Damit der Agent Fragen wie „Haben Sie morgen einen Tisch frei?“ beantworten kann, legen Sie die Zeitzone des Restaurants einmal mit `createAgent({ model, timeZone: 'Asia/Tokyo' })` oder `Agent(model, time_zone="Asia/Tokyo")` fest. Lassen Sie die Option weg, wenn Sie keine Zeitangabe übermitteln möchten. Wechselt der Veranstaltungsort, übergeben Sie dieselbe Option nur für diese Frage an `run`, `stream` oder die Servermethode `handle`.
+
+Das SDK liest die Uhr einmal pro Frage aus. Für die Generierung und die Prüfung von Toolaufrufen stehen derselbe lokale Zeitstempel, UTC-Versatz, Wochentag und dieselbe Zeitzone zur Verfügung. Das SDK lässt Ihre Bildschirmdaten unverändert und speichert die Zeitangabe nicht separat im Verlauf. Das Modell kann sie in Antworten erwähnen. Prüfen Sie Buchungsdaten und Fristen in der App, bevor Sie Änderungen verbindlich übernehmen.
+
+Eine unbekannte Zeitzone führt bereits vor der Inferenz zu einem Fehler. Python verwendet `zoneinfo`. Installieren Sie `tzdata`, falls auf dem Host wie bei vielen Windows-Installationen die IANA-Datenbank fehlt.
 
 ## Gesprächsverlauf
 
@@ -19,7 +28,11 @@ Setzen Sie `context`, `instructions` und `ephemeral` für jede Runde, die sie be
 
 Das SDK speichert neue Nachrichten vollständig, selbst wenn die letzte Runde das Verlaufslimit überschreitet. Beginnend mit der letzten Frage und Antwort wählt `restore()` so viele vollständige Paare aus, wie in 16 KiB passen, und gibt sie chronologisch zurück. Das SDK misst das kompakte UTF-8-JSON-Array mit `role` und `content` jeder Nachricht. Kürzere Nachrichten lassen Platz für mehr Runden. Das Limit gilt nur für das Array und schließt die übrige HTTP-Antwort aus.
 
-Tool-Ergebnisse und Cursor werden nicht automatisch übernommen. Eine Ausnahme ist der letzte Änderungsbeleg. Das SDK kann ihn aufbewahren, selbst wenn nach Entfernen der Frage mehr als 16 KiB Verlauf verbleiben. Offene Vorschläge speichert es separat.
+Bei aktiviertem Speicher legt das SDK erfolgreiche Abfragen automatisch in `Message.tools` der Assistentennachrichten ab. So kann sich eine Folgefrage etwa auf eine Buchungs-ID beziehen, die in der vorherigen Antwort fehlte. Die früheren Ein- und Ausgaben stehen bei der Generierung und der Prüfung von Toolaufrufen zur Verfügung. Dadurch kann die Zahl der Eingabetokens steigen. Diese Daten belegen weder den aktuellen Sachstand noch eine Entscheidung des Nutzers oder eine Berechtigung zum Handeln.
+
+Der Snapshot enthält Abfragen aus höchstens vier zurückliegenden Runden. Auch Runden ohne Abfrage zählen mit. Bei identischen Abfragen bleibt nur das jüngste Vorkommen erhalten. Für Abfragedaten gilt ein eigenes Speicherlimit von 16 KiB. Beim Senden nutzen sie den verbleibenden Platz im Dialog. Das SDK kann sie weglassen, damit die Anfrage ins Limit passt. Bei Runden mit Anhängen oder `ephemeral` entfällt der Abfrageverlauf. Das SDK speichert die Abfragen einer Runde auch dann nicht, wenn eine Zahl einen Betrag von mindestens 2⁵³ hat oder die Validierung Argumente ändert oder fehlende Standardwerte ergänzt. Auch eine offene Aktion oder ein Schreibvorgang kann den Abfrageverlauf löschen. Prüfen Sie veränderliche Daten erneut und bewahren Sie benötigte Cursor in der App auf.
+
+Den jüngsten Änderungsbeleg speichert das SDK separat. Es kann ihn auch dann behalten, wenn nach dem Entfernen der Frage noch mehr als 16 KiB Verlauf übrig sind. Offene Vorschläge speichert es ebenfalls separat.
 
 Beschränken Sie den Speicher auf Nutzer und Ressource, auch wenn verschiedene Nutzer dieselben Tools verwenden dürfen. Nach einer Abfrage kann ein Modell irrtümlich eine erfolgreiche Änderung melden. Prüfen Sie wichtige Fakten beim Dienst.
 
@@ -44,7 +57,9 @@ Berechnen Sie Anzahlen und Summen in der App. Definieren Sie zum Durchblättern 
 - [TypeScript](../../test/agent.mjs)
 - [Python](../../test/agent.py)
 
-Eine Runde erlaubt fünf Generierungen. Nach vier Seitenabrufen bleibt eine Generierung für die Antwort, sofern keine Korrekturen nötig waren. Die letzte Generierung bietet nur autorisierte Änderungen an. Fordert das Modell dennoch einen Lesezugriff an, endet die Runde vor Prüfung oder Ausführung mit `max_steps`. Eine vorgeschlagene Änderung kann weiterhin geprüft und zur menschlichen Freigabe als Vorschau angezeigt werden. Gesammelte Nachweise können `limit` früher erreichen, weil der serialisierte Laufzeitbefehl vor dem Anhängen des Thread-Verlaufs in 16 KiB passen muss.
+Mit dem Standardlimit von fünf Schritten kann der Agent bis zu fünf Seiten lesen, wenn keine Korrekturen nötig sind. Nach dem fünften Lesezugriff erhält er eine weitere Generierung für die Antwort, bei der alle Tools deaktiviert sind. Um mehr Seiten zuzulassen, legen Sie beim Erstellen des Agenten [`limits.maxSteps`](../typescript/agent.md#limit-steps-per-question) oder [`limits["max_steps"]`](../python/agent.md#limit-steps-per-question) fest.
+
+Auch im fünften Schritt durchläuft eine autorisierte Änderung die Prüfung und den konfigurierten Freigabeprozess. Gesammelte Nachweise können schon früher zu `limit` führen, weil der serialisierte Laufzeitbefehl vor dem Anhängen des Thread-Verlaufs in 16 KiB passen muss.
 
 ## Grenzen
 

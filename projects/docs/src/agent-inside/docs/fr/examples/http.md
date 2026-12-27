@@ -1,6 +1,6 @@
 ---
 title: "Chat depuis le navigateur"
-sourceRevision: a751699751a558146b4491a918a16f83b268a92602754d2e2636f4cbd6d14c5c
+sourceRevision: 9a830b999a996a3c5bb130cc9363a2637b7c1c6fbd434bccfd6f6fe745fa7fad
 ---
 
 Utilisez une seule route POST authentifiée pour poser une question, la compléter, approuver ou refuser une proposition et récupérer une réponse perdue. Configurez le stockage des fils pour conserver la conversation entre requêtes.
@@ -62,7 +62,7 @@ async function send(body, signal) {
 
 ## Poser une question
 
-Omettez l’identifiant du fil à la première question. À réception de la réponse, conservez `threadId` avec la conversation en cours.
+Par défaut, omettez l’identifiant du fil à la première question. Pour [récupérer la première réponse en cas de perte](../reference/http.md#requests), générez et enregistrez un UUID avant de l’envoyer dans `newThreadId`. À réception de la réponse, enregistrez `threadId` avec la conversation en cours.
 
 ```js
 const first = await send({ question: 'Can you seat four tonight?' })

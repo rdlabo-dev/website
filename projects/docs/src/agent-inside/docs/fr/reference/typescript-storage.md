@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API de stockage (TypeScript)"
-sourceRevision: 8ba042752b70e173344ba9071d1feadfa4cc306afdcdc99b58d546aa335518bb
+sourceRevision: b3a0024589da372cd4196382aa54ed0816174a1a04f2fe1d90328788fe63b7ff
 ---
 
 ## Valeur renvoyée par `restore`
@@ -42,6 +42,8 @@ import type { ThreadStorage, Thread, Message } from '@agent-inside/core'
 | `messages` | Conservez les messages actuels à l’identique et dans l’ordre. Chaque message comporte un `messageId` numérique, un champ `role` valant `user` ou `assistant` et un texte `content`. Les identifiants augmentent dans le fil et peuvent être discontinus. |
 | `compression` | Objet de notes facultatif. Le format v1 pris en charge contient le dernier `messageId` de l’assistant couvert, `version` à 1, un champ `summary` et une liste de `goals`. Chaque objectif a une chaîne `goal` et une liste de `constraints`. Les notes sans version des anciens SDK ont les mêmes champs sauf `version`. Renvoyez l’objet JSON stocké sans interpréter sa version. Omettez toute valeur qui n’est pas un objet JSON valide. En l’absence de notes, effacez les précédentes. |
 | `version` | Nombre d’enregistrements validés. Lors d’une sauvegarde, il s’agit de la version attendue avant écriture, initialement zéro. |
+
+Les messages de l’assistant peuvent inclure un tableau facultatif `tools`. Chaque consultation contient `name`, un objet JSON `input`, une sortie JSON validée `output` et, s’il est configuré, `toolId`. Remplacez l’instantané à chaque enregistrement pour supprimer les entrées expirées. L’archive `added` et l’historique restauré du chat ne contiennent que du texte. Les stockages qui reconstituent les messages à partir de cette archive, comme dans l’exemple SQL normalisé, perdent le [contexte des consultations](context.md#conversation-history). Pour ne conserver que le texte, omettez `tools` à l’enregistrement des messages.
 
 Le moteur d’exécution lit les notes sans version au format v1. L’ajout de champs exige une nouvelle version du format. Si les notes sont mal formées, contiennent des champs inconnus ou utilisent une version non prise en charge, le moteur les ignore et les supprime à la prochaine sauvegarde. Les messages conservés, approbations en attente, réservations d’écriture incertaines et reçus restent récupérables. Un worker utilisant un ancien SDK peut supprimer les notes d’un worker plus récent. Coordonnez donc les mises à niveau lors d’un changement de format.
 

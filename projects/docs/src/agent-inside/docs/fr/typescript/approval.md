@@ -1,6 +1,6 @@
 ---
 title: "Approbation (TypeScript)"
-sourceRevision: 86c446bb8cb16626d431978ff0b8bed71473df6b6cad48cd393d9af08e2c4949
+sourceRevision: 1a857b9a8596e07ec76d35729be212c99176349d9bc8edf9866befd972d6c754
 ---
 
 Si l’utilisateur demande « Combien cela coûterait-il pour quatre ? », l’agent ne doit pas passer la réservation à quatre personnes.
@@ -107,7 +107,7 @@ export const updateBooking = tool({
   outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
   preview: ({ guests }, { context }: ToolContext<Context>) => quote(context.booking, guests),
   execute({ guests }, { context, revision, actionId }) {
-    if (!actionId || context.permission !== 'readwrite') {
+    if (!revision || !actionId || context.permission !== 'readwrite') {
       throw new Error('Approval and write access required')
     }
     const { booking } = context
@@ -129,7 +129,7 @@ export const updateBooking = tool({
 | Dans `preview` à l’approbation | Le SDK renvoie une nouvelle proposition à l’état `pending`. Redemandez l’approbation |
 | Dans `execute` juste avant l’enregistrement | L’application arrête la mise à jour et signale `VersionConflictError`. Le SDK renvoie `not_executed` à l’appelant |
 
-Ne signalez `VersionConflictError` que si vous avez la certitude qu’aucune écriture n’a eu lieu. Un appel immédiat avec `preview: false` transmet l’exception à l’application. Si l’écriture a pu aboutir, vérifiez l’opération initiale avant de réessayer.
+Ne signalez `VersionConflictError` que si vous avez la certitude que l’écriture n’a pas eu lieu. Un appel direct à exécution immédiate avec `preview: false` transmet l’exception à l’application. Si l’écriture a pu réussir, vérifiez l’opération initiale avant de réessayer.
 
 ## Tester un changement de prix
 
@@ -297,6 +297,8 @@ const agent = createAgent({
 })
 const chatResult = await agent.run('Change my booking to four guests.', { context, storage })
 ```
+
+Pour [récupérer la première réponse en cas de perte](storage.md#recover-a-missing-first-reply), enregistrez un UUID avant d’envoyer la question et transmettez-le dans `newThreadId`. Restaurez le fil avec le même identifiant avant d’envoyer une nouvelle requête. Pour les écritures immédiates via un agent ou MCP, le SDK fournit un `actionId` sans `revision`. Utilisez cet identifiant pour rechercher le reçu si le résultat est incertain. Les appels directs à exécution immédiate nécessitent l’identifiant de requête propre à votre application. Un fil peut contenir plusieurs opérations.
 
 Ne montrez la proposition qu’à la personne habilitée à décider. Pour répondre à « Combien cela coûterait-il pour quatre ? », enregistrez un outil distinct en lecture seule qui reprend la logique tarifaire de `updateBooking`.
 
@@ -542,7 +544,7 @@ Vérifiez que l’identifiant de proposition restauré correspond à celui envoy
 
 Si le serveur s’arrête juste après la validation de la modification par le service de réservation, le SDK peut ne jamais enregistrer le résultat. Le fil ne retient alors que le début d’exécution et sa restauration renvoie `outcome_unknown`.
 
-Recherchez le reçu dans le service de réservation avec l’identifiant de proposition enregistré avant l’ouverture de la boîte de dialogue. S’il manque encore, l’opération peut être en cours. Attendez de pouvoir [vérifier le résultat initial](../reference/errors.md#when-the-outcome-is-unknown) avant de renvoyer la modification.
+Comparez la valeur restaurée de `actionId` à l’identifiant de proposition enregistré avant l’ouverture de la boîte de dialogue. Utilisez cet identifiant pour rechercher le reçu dans le service de réservation. S’il n’y figure pas encore, l’opération est peut-être toujours en cours. Attendez de pouvoir [vérifier le résultat initial](../reference/errors.md#when-the-outcome-is-unknown) avant de renvoyer la modification.
 
 ## Résumé
 

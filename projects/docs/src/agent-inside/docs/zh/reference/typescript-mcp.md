@@ -1,6 +1,6 @@
 ---
 title: "MCP API 参考（TypeScript）"
-sourceRevision: 8ace8e405b08dbb8227711d14fea949585c5b7834afed37c9635ebd53308cece
+sourceRevision: c1c1928c0541787f396f9cbfe5f553d55414d099678def2d694a42b836c5da94
 ---
 
 ## MCP 客户端的访问范围
@@ -11,7 +11,7 @@ SDK 列出工具时检查 [`enabled`](typescript-tools.md#access-control-and-vis
 
 ### 允许立即执行
 
-[更新预订的工具](../typescript/approval.md#ask-for-approval-before-running-a-tool)要求提供已批准的修订版本。仅当处理程序支持在没有版本或提案 ID 的情况下写入时才禁用审批。若服务器公开的所有变更均可立即执行，在注册时设置 `preview: false` 并省略 `approve`。保留限定作用域的存储工厂以跟踪写入。客户端无法通过工具参数设置此选项。
+[更新预订的工具](../typescript/approval.md#ask-for-approval-before-running-a-tool)需要获批的修订版本。仅对无需修订版本即可写入的处理程序禁用审批。宿主可用托管的 `actionId` 查找回执。MCP 客户端不会收到此 ID。如果服务器公开的所有变更都能立即执行，请在注册时设置 `preview: false` 并省略 `approve`。保留限定范围的存储工厂以跟踪写入。客户端无法通过工具参数设置此选项。
 
 ## createMcpServer
 
@@ -35,7 +35,7 @@ SDK 列出工具时检查 [`enabled`](typescript-tools.md#access-control-and-vis
 | `logger` | [日志记录器](logging.md) | 否 | 无 | 记录调用和轮次。 |
 | `storage` | 函数 | 工具定义 `preview` 时 | 无 | 根据当前上下文确定[线程存储](../typescript/storage.md)。 |
 | `preview` | Boolean | 否 | `true` | 宿主的审批策略。 |
-| `approve` | 函数 | 带预览的变更操作 | 无 | 接收包含 `threadId` 和 `context` 的待审批提案。返回解析为布尔值的 Promise。立即写入时省略。 |
+| `approve` | 函数 | 带预览的操作 | 无 | 接收包含 `threadId` 和 `context` 的待审批提案，同步或异步返回布尔值。立即写入时省略。 |
 
 从 `name` 到 `websiteUrl` 的字段标识服务器。MCP 2026-07-28 客户端通过 `_meta["io.modelcontextprotocol/serverInfo"]` 接收它们。使用旧版初始化握手的客户端会收到 `serverInfo`，位于 `initialize` 的结果中。
 

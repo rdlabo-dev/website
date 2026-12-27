@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API des outils (TypeScript)"
-sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
+sourceRevision: 54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f17806
 ---
 
 ## Propriétés de `tool()`
@@ -11,7 +11,7 @@ sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
 | `description` | string | Oui | — | Indiquer quand appeler l’outil. |
 | `enabled` | Booléen ou fonction | MCP | [Selon l’appelant](#access-control-and-visibility) | Contrôle l’accès. La fonction reçoit `context`. |
 | `inputSchema` | Schéma d’objet | Oui | — | Valider les arguments. |
-| `outputSchema` | Schéma | Oui | — | Valider le résultat public. |
+| `outputSchema` | Schéma | Oui | — | Valider le résultat. |
 | `preview` | Fonction | Pour l’approbation | Aucune étape d’approbation | Calcule une [proposition](../typescript/approval.md#ask-for-approval-before-running-a-tool) sans écrire. |
 | `execute` | Fonction | Oui | — | Exécuter l’opération avec les arguments validés. |
 
@@ -30,7 +30,9 @@ Un appel direct refusé lève `Error: Access denied` avant l’exécution de `ex
 
 Quand vous [enregistrez plusieurs outils](../typescript/tools.md#use-multiple-tools), l’agent et le serveur MCP déduisent un type combinant les exigences de tous les outils. Si une consultation de réservation exige `userId` et `permission` et une recherche d’établissement `venueId`, passez les trois propriétés ensemble. Vous pouvez annoter `context` avec [`ToolServices<typeof tools>`](@agent-inside.core.md#toolservices).
 
-Les adaptateurs de chat intégrés incluent le schéma de sortie dans la description de l’outil. Lors d’une consultation de réservation par exemple, utilisez `execute` pour ne rechercher que les réservations de l’appelant et ne renvoyez que des champs publics comme le nombre de convives et le prix.
+Pour une lecture, le modèle voit le schéma de sortie dans la description de l’outil. Incluez uniquement les champs que l’appelant peut consulter, comme le nombre de convives et le prix de sa réservation.
+
+Pour une action, le modèle voit la description et le schéma d’entrée. Le SDK exclut `outputSchema` de la requête au modèle et l’utilise pour valider le résultat après `execute`.
 
 ## Nom d’enregistrement, `id` et `actionId`
 
@@ -38,7 +40,7 @@ Les adaptateurs de chat intégrés incluent le schéma de sortie dans la descrip
 | --- | --- | --- |
 | Nom d’enregistrement | `updateBooking` dans `tools: { updateBooking }` | Nom appelé par un modèle ou un client MCP. |
 | `id` | `'booking.update'` | Identifie l’outil d’une requête à l’autre. Obligatoire si vous définissez `preview`. |
-| `actionId` | `result.actionId` | Identifie une proposition en attente. Utilisez l’identifiant examiné par l’utilisateur. |
+| `actionId` | `result.actionId` | Identifie une opération. Pour les décisions, utilisez l’identifiant que l’utilisateur a examiné. |
 
 Conservez le nom d’enregistrement et l’identifiant de l’outil lors de la reprise d’une conversation enregistrée. Les agents et serveurs MCP refusent les identifiants en double, y compris ceux des consultations.
 
@@ -51,7 +53,7 @@ Les deux gestionnaires reçoivent l’entrée validée en premier argument et un
 | `context` | Défini par l’application | Valeur fournie par l’application pour cet appel. |
 | `signal` | AbortSignal | Selon disponibilité pour les consultations, aperçus et écritures immédiates. |
 | `revision` | string | Écritures approuvées uniquement. Identifie les conditions examinées. |
-| `actionId` | string | Écritures approuvées uniquement. Identifie l’opération approuvée. |
+| `actionId` | string | Écritures approuvées et écritures immédiates via un agent ou MCP. Utilisez cet identifiant pour rechercher le reçu. À lui seul, il ne prouve pas l’approbation. |
 
 Une fois l’écriture approuvée démarrée, le SDK poursuit le traitement jusqu’à l’enregistrement du résultat, même si l’appelant se déconnecte.
 
@@ -81,6 +83,10 @@ Chaque appel renvoie une promesse. Les exemples suivants supposent que l’appli
 
 `updateBooking({ guests: 4 }, { context, storage })` renvoie un [Result](typescript-agent.md#result). Si son statut vaut `pending`, affichez la proposition. Envoyez des arguments JSON. Le SDK enregistre l’entrée d’origine et la valide à nouveau lors de l’approbation.
 
+Utilisez des nombres finis dans les modifications de l’aperçu. Le SDK rejette `NaN` et les montants infinis avant d’enregistrer une proposition.
+
+Pour une proposition directe, TypeScript déduit les champs JSON de `preview`. Par exemple, si vous renvoyez `changes: { seats }` avec un champ `seats` numérique, vous pouvez utiliser `result.changes.seats.toFixed()` après avoir vérifié `result.status === 'pending'`. Si une approbation directe nécessite une nouvelle décision, elle relance l’aperçu actuel et conserve donc le même type. Vérifiez la structure des modifications issues d’une restauration ou d’un chat avant de les utiliser.
+
 ### Approuver ou refuser
 
 `updateBooking({ actionId, action: 'approve', context, storage })` renvoie un [Result](typescript-agent.md#result). Passez un seul objet et omettez les arguments d’origine. Utilisez `'reject'` en cas de refus du client. Un nouveau résultat `pending` exige une nouvelle décision. Seul `executed` confirme l’écriture.
@@ -91,7 +97,7 @@ Chaque appel renvoie une promesse. Les exemples suivants supposent que l’appli
 
 ### Exécuter immédiatement
 
-La fonction `preview` définie dans l’outil calcule une proposition. Passer `preview: false` lors de l’appel saute cette étape. Seul le code de confiance de l’hôte peut le faire si l’application autorise l’exécution immédiate. Le SDK ne fournit aucun identifiant de proposition. Utilisez donc l’identifiant de requête de l’application pour éviter les écritures en double.
+La fonction `preview` de la définition d’un outil calcule une proposition. Passer `preview: false` à l’appel permet de sauter cette étape. Seul le code de confiance de l’hôte peut définir cette option quand l’application autorise l’exécution immédiate. Les appels directs à exécution immédiate ne reçoivent aucun identifiant d’action du SDK. Utilisez l’identifiant de requête de l’application pour éviter les écritures en double.
 
 Par exemple, `updateBooking({ guests: 4 }, { context, storage, preview: false })` exige un gestionnaire acceptant les écritures sans révision ni identifiant d’action. L’[exemple d’approbation](../typescript/approval.md#ask-for-approval-before-running-a-tool) refuse ces appels délibérément. Omettez `version` et `approvalTimeoutMs`. L’appel renvoie la sortie validée. Si le gestionnaire lève `VersionConflictError`, interceptez l’exception dans l’application. Pour une récupération durable, utilisez l’[approbation avec stockage](../typescript/approval.md).
 

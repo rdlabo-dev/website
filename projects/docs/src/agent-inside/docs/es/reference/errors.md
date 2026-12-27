@@ -1,6 +1,6 @@
 ---
 title: "Errores y cancelación"
-sourceRevision: "779f1cb8c41969b8a40b3cff9896600cd226d9eebd150375f244affa50fda8ca"
+sourceRevision: 1badf9ce18e7575e173758543562d27bb55accc9e916a8d5d89755efb15c828f
 ---
 
 Captura las excepciones de las herramientas donde tu aplicación llama al SDK. Las consultas, la vista previa inicial, su recálculo en el momento de la aprobación y las escrituras pueden lanzar excepciones. La aplicación decide si vuelve a intentarlo.
@@ -35,7 +35,7 @@ Al llamar directamente a una función de acción con `preview: false` o `preview
 
 El SDK devuelve el estado `outcome_unknown` cuando ha guardado el hilo antes de iniciar una escritura pero no puede confirmar su resultado. Trata este estado del resultado por separado de `AgentError.reason`.
 
-Pide al servicio original que busque la propuesta aprobada por su ID. Sin comprobante, el resultado sigue siendo incierto. Ni siquiera un número de comensales que coincida con la solicitud demuestra que la escritura original se completara correctamente.
+Usa el ID recuperado, `actionId` (TypeScript) o `action_id` (Python), para buscar la escritura en el servicio original dentro del ámbito autenticado. El ID identifica una operación con ejecución reservada incluso si el agente o MCP omitió la vista previa. No demuestra que la operación se haya aprobado. Si falta el comprobante, el resultado sigue siendo incierto. Aunque el número de personas coincida con el solicitado, eso no demuestra que la escritura original se completara con éxito.
 
 - Si el servicio confirma la escritura, muestra el comprobante y vuelve a cargar la reserva.
 - Si el servicio garantiza que la escritura original nunca podrá hacerse efectiva, puedes volver a pedir la aprobación.

@@ -1,6 +1,6 @@
 ---
 title: "Almacenamiento (TypeScript)"
-sourceRevision: 80b8fdb506594500a4cf9d995a50ca5e2d347440efa496ae982a3696f38a1d5c
+sourceRevision: 58da7731391f0157eaf23248316952ea5f33e2f8418e515c58a23694cbacb5d5
 ---
 
 Llama a `memoryStorage()` para crear un almacén de conversaciones en memoria.
@@ -11,7 +11,7 @@ import { memoryStorage } from '@agent-inside/core'
 const storage = memoryStorage()
 ```
 
-Agent Inside guarda aquí el historial y el estado de ejecución del agente.
+Agent Inside guarda aquí el historial de conversación y el estado de ejecución del agente. Los mensajes del asistente también pueden incluir en `tools` las entradas y salidas de consultas recientes. Limita los resultados a los datos que sea seguro guardar y volver a enviar al modelo. Consulta [qué información se conserva](../reference/context.md#conversation-history).
 
 <!-- text=storage-conversation -->
 Pregunta al [agente de disponibilidad](README.md#2-use-the-tool-in-chat) «¿Hay mesa para cuatro esta noche?» y después «¿Y para seis?» en la misma conversación o hilo.
@@ -37,6 +37,20 @@ for (const message of messages) {
 El agente entiende que «¿Y para seis?» se refiere a la disponibilidad de esta noche porque el almacén conserva la primera pregunta y su respuesta.
 
 Cada intercambio de pregunta y respuesta es un turno. Usaremos estos dos turnos para ver cómo funciona el almacenamiento y elegir un formato y un backend para tu aplicación.
+
+## Recuperar la primera respuesta si se pierde
+
+Por defecto, el SDK genera un ID de hilo. Si necesitas recuperar la primera respuesta, genera un UUID nuevo en la aplicación y guárdalo junto con la solicitud antes de enviarla. Usa un almacén con un ámbito definido que conserve los datos tras un reinicio.
+
+```ts id=storage-first-request
+const newThreadId = crypto.randomUUID()
+// Guarda newThreadId en la sesión del usuario antes de llamar al agente.
+const first = await agent.run('Can you seat four tonight?', { storage, newThreadId })
+```
+
+Usa `newThreadId` solo para la primera pregunta con `run` o `stream`. Para continuar un chat existente, usa `threadId`. Si se pierde la respuesta, [restaura la conversación](agent.md#retrieve-a-conversation) con el UUID guardado y el mismo ámbito de almacenamiento. Comprueba la solicitud guardada y su resultado antes de reintentarlo.
+
+Si intentas crear otro hilo con un UUID ya guardado, se produce `thread_conflict`. Dos solicitudes simultáneas pueden llamar al modelo o ejecutar herramientas de lectura, pero solo una puede crear el hilo. Si falta el registro, es posible que la primera solicitud siga en curso. Comprueba la operación original antes de enviar otro cambio.
 
 ## Cómo funciona el almacenamiento
 

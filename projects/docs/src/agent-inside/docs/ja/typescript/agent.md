@@ -1,6 +1,6 @@
 ---
 title: "TypeScript エージェント"
-sourceRevision: "5d4401de1dc56bdc25c7dc392d04c2a3d37367894023385ac13c6c7b1e3d8270"
+sourceRevision: "c63e1af73ad7af83937c9cf552ce41c1e6bbbf1601f358c7b838f384657a6c24"
 ---
 
 Agent Inside には [Agent Harness](../concepts/agent-loop.md) が組み込まれています。
@@ -36,6 +36,7 @@ const agent = createAgent({
 | --- | --- | --- |
 | `model` | ツールの呼び出しを提案し、結果から回答を作る | `openai()` が返すモデルを使う |
 | `tools` | エージェントが呼び出せるツールを登録する | 空席照会のために `tables` を登録する |
+| `limits` | 質問ごとの[ステップ数を制限](#limit-steps-per-question)する | 既定の 5 ステップを使う |
 | `reviewer` | ユーザーの依頼と提案を照合するモデルを選ぶ | ここでは省略し、同じモデルで提案の生成とレビューを行う |
 | `version` | 保存済みの操作を再開する際にツール契約が一致するかを確認する | 照会では省略し、[予約変更](approval.md#request-approval-in-chat)では指定する |
 | `logger` | モデルとツールの呼び出しを記録する | 必要に応じて[ログを有効にする](#log-calls-and-token-usage) |
@@ -209,6 +210,7 @@ if (bookingReply.status === 'completed') {
 | --- | --- | --- |
 | [`context`](tools.md#2-pass-app-data-through-context) | アプリが決めた値をツールに渡す | 必ず 4 人で空席を確認する |
 | `instructions` | 判断方法をモデルに指示する | 人数を変更するときは選択中の人数を基準にする |
+| [`timeZone`](../reference/context.md#local-time) | 現地の日付、時刻、曜日をモデルに伝える | 店舗のタイムゾーンで「明日」を解釈する |
 | `ephemeral` | この質問に必要な情報をモデルに渡す | 「あと 2 人加わったら？」を現在選択中の 4 人を基準に解釈する |
 
 ### モデルに指示する
@@ -372,6 +374,10 @@ const reviewed = createAgent({
 
 ### 呼び出しとトークン使用量を記録する
 
+`agent.run()` の実行後、またはストリームの結果を待ってから `result.usage` を読み取ります。`requests` はルーティング、圧縮、レビュー、再試行を含む、このターンのモデル呼び出し回数です。たとえば、検索の後にレビューと再生成が続く場合は 3 回です。ツールの実行自体は回数に含みません。
+
+`usage.inputTokens`、`usage.outputTokens`、`usage.totalTokens` は個別に確認します。値が欠けているか無効な場合、そのターンの該当フィールドは `undefined` になります。合計だけを返すプロバイダーもあります。`restore` などモデルにリクエストしない呼び出しでは、各値は 0 です。保存済みスレッド、HTTP 応答、Server-Sent Events、MCP 応答に使用量は含まれません。
+
 <!-- text=agent-logging -->
 `console` を `logger` として `createAgent()` に渡すとモデルとツールの呼び出しをログに記録できます。
 
@@ -392,6 +398,24 @@ await traced.run('Can you seat four tonight?', { storage })
 ```
 
 `tokens` フィールドはモデル呼び出し 1 回分、`totalTokens` フィールドはターン全体のトークン数です。
+
+### 質問ごとのステップ数を制限する
+
+既定では、エージェントは質問ごとに最大 5 ステップを使えます。各ステップでモデルは回答するか、ツールを 1 つ選びます。[複数ページの読み取り](../reference/context.md#pagination)が頻繁に必要なら、エージェントの作成時に `limits.maxSteps` を 1 から 255 までの整数に設定します。
+
+```ts id=agent-step-limit
+const search = createAgent({
+  model: openai('gpt-4.1'),
+  tools: { tables },
+  limits: { maxSteps: 10 },
+})
+```
+
+`run()`、`stream()`、`handle()` のいずれでも、質問ごとにステップ数はリセットされます。修正には追加で 1 ステップを使います。レビュー、ツールの実行、モデルのルーティング、履歴の圧縮、承認の判断ではステップを消費しません。
+
+最後のステップで検索が完了した場合、同じターンですでに結果が出た検索を繰り返した場合、またはツールの使用提案をレビュアーが却下した場合、モデルはツールなしで回答するためにもう一度呼び出されます。情報が足りない理由を説明したり、ユーザーに確認したりできます。上限が 1 でも、空席検索とそのレビュー、回答でモデルを 3 回呼び出します。直接回答する場合や変更を提案する場合、追加の生成は不要です。
+
+さらにステップが必要な場合、SDK は `reason` が `max_steps` の `AgentError` を送出します。最終回答も含め、すべてのリクエストにトークン予算が適用されます。
 
 ### トークン予算を設定する
 

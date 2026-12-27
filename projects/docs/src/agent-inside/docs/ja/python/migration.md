@@ -1,11 +1,13 @@
 ---
 title: "Python 移行ガイド"
-sourceRevision: "3f7cfcc1ee9b0d19ac453715d9c485c9809969b8a437fdd60a126723a118c383"
+sourceRevision: "f38aedc519365dceef63457fec4d2236a9dedf6e54318352bc511d5cd2214845"
 ---
 
 インストール済みのバージョンから読み始めてください。スレッドを永続化している場合は環境を切り替える前に保存形式の変更を確認します。
 
 ## 0.7.x からの移行
+
+アクションでは、[`action_id` と承認済みリビジョンを併せて確認](../migration.md#check-approval-separately-from-the-operation-id)し、[古いリビジョンで書き込む前に `VersionConflictError` を送出](../migration.md#report-a-stale-revision-before-writing)します。[大きな ID には文字列を使います](../migration.md#preserve-numeric-action-inputs)。
 
 最終結果だけが必要なら引き続き `agent.run()` を使います。SDK は `on_progress` を受け付けなくなりました。進捗を表示するには [`agent.stream()` のイベントを順に処理](agent.md#track-the-agent-loop)し、同じターンの結果は `streamed.result` を await して取得します。
 

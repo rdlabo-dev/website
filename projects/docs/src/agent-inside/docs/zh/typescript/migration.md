@@ -1,6 +1,6 @@
 ---
 title: "迁移指南（TypeScript）"
-sourceRevision: c0ae4172acab93f082c278f40dea61c0c2a6bfec90cd61d0aede76c0d66e28eb
+sourceRevision: a480d53b47d3b596a517f06a6bf02c49c5a67896f7a43344b022aa1b9b15982f
 ---
 
 升级 SDK 或更改工具契约前，请查看待处理操作和存储的[通用迁移步骤](../migration.md#switch-environments-safely)。本指南按起始版本介绍 TypeScript 代码和数据格式的变化。
@@ -20,11 +20,13 @@ npm ls @agent-inside/core @agent-inside/mcp
 | [0.4.0](#migrate-from-040) | 继续和恢复对话 | 可通过线程 ID 重新打开原对话 |
 | [0.5.0](#migrate-from-050) | 发送决定和错误处理 | 发送用户看到的提案 ID |
 | [0.6.x](#migrate-from-06x) | 存储与历史记录 | 新旧存储分开，恢复对话时最后一条答复只显示一次 |
-| [0.7.x](#migrate-from-07x) | 实时进度 | 界面处理进度事件并等待最终结果 |
+| [0.7.x](#migrate-from-07x) | 操作检查和实时进度 | 验证审批和过期修订版本的处理方式，然后等待最终结果 |
 
 查看所用版本的变更后，[更新应用](#update-your-app)并用测试预订[验证迁移](#verify-the-migration)。
 
 ## 从 0.7.x 迁移
+
+对于操作，请[同时检查 `actionId` 和获批修订版本](../migration.md#check-approval-separately-from-the-operation-id)，[在基于过期版本写入前抛出 `VersionConflictError`](../migration.md#report-a-stale-revision-before-writing)，并[用字符串表示大整数 ID](../migration.md#preserve-numeric-action-inputs)。
 
 如果只需最终结果，请继续使用 `agent.run()`。SDK 不再接受 `onProgress`。要显示进度，请[遍历 `agent.stream()` 的事件](agent.md#track-the-agent-loop)并等待 `streamed.result` 以获取同一轮的结果。
 

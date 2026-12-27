@@ -1,6 +1,6 @@
 ---
 title: "TypeScript プレビューと承認"
-sourceRevision: "86c446bb8cb16626d431978ff0b8bed71473df6b6cad48cd393d9af08e2c4949"
+sourceRevision: "1a857b9a8596e07ec76d35729be212c99176349d9bc8edf9866befd972d6c754"
 ---
 
 ユーザーが「4 人だといくらですか？」と質問しただけで、エージェントが予約を 4 人に変更してはいけません。
@@ -107,7 +107,7 @@ export const updateBooking = tool({
   outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
   preview: ({ guests }, { context }: ToolContext<Context>) => quote(context.booking, guests),
   execute({ guests }, { context, revision, actionId }) {
-    if (!actionId || context.permission !== 'readwrite') {
+    if (!revision || !actionId || context.permission !== 'readwrite') {
       throw new Error('Approval and write access required')
     }
     const { booking } = context
@@ -129,7 +129,7 @@ export const updateBooking = tool({
 | 承認時の `preview` | SDK がステータス `pending` の新しい提案を返す。改めて承認を求める |
 | `execute` で保存する直前 | アプリが更新を止めて `VersionConflictError` を送出する。SDK は呼び出し元に `not_executed` を返す |
 
-`VersionConflictError` を送出するのは書き込まなかったことが確実な場合だけです。`preview: false` による即時実行では例外がアプリに伝わります。書き込みが成功した可能性があれば、再試行前に元の操作を確認します。
+書き込みが行われなかったと断言できる場合に限り、`VersionConflictError` を送出します。`preview: false` で直接即時実行すると、例外はアプリに渡されます。書き込みが成功した可能性がある場合は、元の操作を確認してから再試行します。
 
 ## 料金変更時の動作をテストする
 
@@ -297,6 +297,8 @@ const agent = createAgent({
 })
 const chatResult = await agent.run('Change my booking to four guests.', { context, storage })
 ```
+
+[初回の応答が届かなかった場合に復元](storage.md#recover-a-missing-first-reply)できるよう、質問を送る前に UUID を保存し、`newThreadId` として渡します。次のリクエストを送る前に同じ ID で復元します。エージェントまたは MCP 経由で即時に書き込む場合、SDK は `revision` を渡さず `actionId` を渡します。結果が不明なときはこの ID で処理記録を検索します。直接即時実行する場合は、アプリ独自のリクエスト ID が必要です。1 つのスレッドに複数の操作が含まれることがあります。
 
 提案は判断する権限があるユーザーだけに表示します。「4 人だといくらですか？」などの質問には、`updateBooking` と同じ料金計算ロジックを使う読み取り専用ツールを別に登録します。
 
@@ -542,7 +544,7 @@ console.log(saved?.status)
 
 予約サービスが変更をコミットした直後にサーバーが停止すると、SDK が結果を保存できないことがあります。スレッドには実行開始だけが記録され、復元すると `outcome_unknown` が返ります。
 
-ダイアログを開く前に保存した提案 ID で予約サービスの処理記録を検索します。見つからなくても処理中かもしれません。[元の結果を確認](../reference/errors.md#when-the-outcome-is-unknown)できるまで変更の再送を待ちます。
+復元した `actionId` とダイアログを開く前に保存した提案 ID を照合します。その ID で予約サービスの処理記録を検索します。見つからない場合は処理中の可能性があります。[元の操作の結果を確認](../reference/errors.md#when-the-outcome-is-unknown)できるまで、変更の再送は待ってください。
 
 ## まとめ
 

@@ -1,6 +1,6 @@
 ---
 title: "ログ記録"
-sourceRevision: "3fd3750cfd351147cb4fe5d9daab6196501dc1021f9620d9d9e35b14c05e1dd6"
+sourceRevision: "593673f9e2c68c6d61b5a889af300b74e1aff2611dfc087e6a3f1eb3399f4d94"
 ---
 
 既存のロガーを渡すと実行したツール、レビュアーの判断、各段階の所要時間を確認できます。SDK の診断ログは既定で無効です。
@@ -33,7 +33,7 @@ TypeScript では `debug`、`info`（NestJS では `log` も可）、`warn`、`e
 | `confidence` | number | 分類器が報告した有効な信頼度の生の値。確率として補正されていません。 |
 | `compressionOutcome` | string | 圧縮の結果。`accepted`、`invalid`、`unavailable`、`skipped_budget`、`skipped_request_size`、`skipped_oversized_pair` のいずれか。 |
 | `tokens` | number | モデルの呼び出しで報告された使用量。 |
-| `totalTokens` | number | 判明している場合のターン全体の使用量。 |
+| `totalTokens` | number | 判明している場合はターンの使用量。モデル呼び出しが 1 回でも使用量を返さなかったり失敗したりすると、それ以前の使用量が分かっていても合計は不明になります。 |
 | `finishReason` | string | `completed`、`pending`、`outcome_unknown`、または[停止理由](errors.md#when-a-turn-stops)。 |
 | `actionStatus` | string | 保存された処理記録の状態。`completed`、`declined`、`not_executed` のいずれか。 |
 | `limitReason` | string | 判明している場合の[具体的な制限](context.md#limits)。 |

@@ -1,6 +1,6 @@
 ---
 title: "Gespeicherte Threads migrieren"
-sourceRevision: 26c69d2f568c5994459a162fef5392894c8dd07abedd2f94b29661a70382b1e9
+sourceRevision: e466fdf9979ca65f49f4946c998dc4f2d6aa91b654e7b1beeaac9e26ceef59f1
 ---
 
 ## Lesezugriffe zu einem gespeicherten Chat hinzufügen
@@ -33,9 +33,43 @@ Behalten Sie Eigentümerbereich und Vertragsversion bei. Ändern Sie die autoris
 
 Das aktuelle SDK kann weder String-Snapshots aus v0.6.1 noch ältere Chat-Threads oder Übergangsdatensätze im Format `{state, version}` wiederherstellen. Es gibt keine automatische Umwandlung. Stellen Sie diese Daten einschließlich eigener Thread-IDs mit dem alten SDK und ursprünglichen Speicher wieder her. Erraten Sie fehlende Tool-IDs nie anhand der aktuellen Toolliste.
 
-Beschränken Sie den Speicher in der neuen Umgebung auf den authentifizierten Nutzer und die Zielressource. Nutzen Sie vom SDK erzeugte UUIDs für neue Gespräche. Der HTTP-Handler liefert bei Thread-IDs außerhalb des UUID-Formats und alten Entscheidungsanfragen 400.
+Beschränken Sie den Speicher in der neuen Umgebung auf den authentifizierten Nutzer und die Zielressource. Verwenden Sie vom SDK erzeugte UUIDs oder [wählen Sie für die erste Frage eine neue UUID](reference/http.md#requests). Bei Thread-IDs außerhalb des UUID-Formats und bei Entscheidungsanfragen im alten Format liefert der HTTP-Handler den Status 400.
 
 Stoppen Sie für ein Rollback zuerst Schreibvorgänge in der neuen Umgebung und prüfen Sie Vorgänge mit unbekanntem Ergebnis. Greifen Sie nur mit dem alten Code auf den alten Speicher zu.
+
+## Umstieg von 0.x auf 1.x
+
+Testen Sie das neue SDK vor dem Upgrade mit Kopien repräsentativer Datensätze
+in einer isolierten Umgebung mit simulierten Diensten. Berücksichtigen Sie einen offenen
+Vorschlag, einen reservierten Vorgang und einen Beleg für einen abgeschlossenen Vorgang.
+Prüfen Sie, ob der Zugriff weiterhin auf denselben Nutzer und dieselbe Ressource beschränkt ist,
+ob beim erneuten Öffnen nichts geschrieben wird und ob nur eine gültige Entscheidung
+einen Vorschlag verbindlich umsetzen kann. Die [Kompatibilitätsgarantie für 1.x](compatibility.md)
+gilt ab den mit 1.0.0 gespeicherten Datensätzen. Die Testdaten für Vorabversionen decken nur bestimmte frühere Builds ab.
+
+Unterscheiden Sie die folgenden Versionen.
+
+| Wert | Zuständigkeit und Zweck |
+| --- | --- |
+| SDK-Version | Sie wählen das npm-Paket oder die Python-Distribution aus. |
+| Speicherformat | Das SDK liest seine internen Zustands- und Nachrichtendaten. Speichern Sie diese unverändert. |
+| Vertragsversion des Agenten | Der Host kennzeichnet damit, welche Geschäftsregeln miteinander kompatibel sind. |
+| Thread-Version | Der Speicher prüft und erhöht diesen Zähler beim Speichern in einem atomaren Schritt. |
+| MCP-Protokollversion | Client und Server einigen sich auf das Übertragungsprotokoll. |
+
+Leiten Sie bei einer schrittweisen Bereitstellung alle Schreibzugriffe je Speicherbereich an
+eine einzige kompatible SDK-Generation. Lassen Sie ältere Instanzen erst nach einer Prüfung
+der Kompatibilität in umgekehrter Richtung auf Datensätze zugreifen, die das neuere SDK
+bereits aktualisiert hat. Lassen Sie vor einem Rollback laufende Vorgänge auslaufen, gleichen Sie
+offene Schreibvorgänge mit dem Fachdienst ab und halten Sie neuere Datensätze für ein kompatibles SDK lesbar.
+Überschreiben Sie nie einen neueren Beleg mit einem alten Snapshot. Wiederholen Sie einen Schreibvorgang
+auch dann nicht allein deshalb, weil das bisherige SDK den Thread nicht öffnen kann.
+
+## Numerische Aktionseingaben unverändert erhalten
+
+Verwenden Sie für große IDs Zeichenketten. In Argumenten verwalteter Aktionen und im Vorschaufeld `changes` sind nur endliche Zahlen mit einem Betrag unter 2⁵³ zulässig. So können beide SDKs ganze Zahlen exakt beibehalten, wenn ein anderer Worker die Aktion fortsetzt. Senden Sie etwa `"9007199254740993"` schon an der Quelle als Zeichenkette, bevor JavaScript den Wert runden kann.
+
+Bei einer älteren offenen Aktion mit Werten außerhalb dieses Bereichs liefert das SDK beim Wiederherstellen oder Freigeben `thread_conflict`. Lehnen Sie die Aktion mit der ursprünglichen ID ab oder lassen Sie sie ablaufen. Wenn Sie das Eingabeschema ändern, [aktualisieren Sie die Vertragsversion](#switch-environments-safely) und fordern Sie eine neue Entscheidung an. Bestehende Reservierungen für Schreibvorgänge und Belege bleiben für die Wiederherstellung verfügbar.
 
 ## Änderungen je SDK
 
@@ -48,4 +82,16 @@ Stoppen Sie für ein Rollback zuerst Schreibvorgänge in der neuen Umgebung und 
 
 Suchen Sie vor dem Upgrade nach `version_conflict` und testen Sie beim Commit eine veraltete Revision mit null Schreibvorgängen und einem Beleg mit Status `not_executed`. Erfüllt der frühere Rückgabewert das Ausgabeschema, kann das SDK auch ohne Schreibvorgang `executed` melden.
 
-Verwenden Sie diese Ausnahme nur bei veralteter freigegebener Revision, wenn die App nichts geändert hat. Verwaltete Aktionen melden `not_executed`. Fangen Sie die Ausnahme bei sofortigen Aufrufen mit `preview: false` oder `preview=False` in der App ab. Könnte der Schreibvorgang erfolgreich gewesen sein, prüfen Sie vor einem neuen Versuch den ursprünglichen Vorgang.
+Verwenden Sie diese Ausnahme nur bei veralteter freigegebener Revision, wenn die App nichts geändert hat. Verwaltete Aktionen melden `not_executed`. Fangen Sie die Ausnahme bei direkten Aufrufen mit sofortiger Ausführung (`preview: false` oder `preview=False`) in der App ab. Könnte der Schreibvorgang erfolgreich gewesen sein, prüfen Sie vor einem neuen Versuch den ursprünglichen Vorgang.
+
+## Freigabe unabhängig von der Vorgangs-ID prüfen
+
+Suchen Sie vor dem Upgrade nach Handlern, die allein `actionId` oder `action_id` als Freigabe werten. Prüfen Sie auch die freigegebene `revision` und kontrollieren Sie vor dem Schreiben erneut Berechtigungen und Bedingungen. Revision und ID müssen aus derselben Freigabe stammen. Deklarieren Sie in Python beide Parameter oder lassen Sie beide weg. Verwenden Sie für Handler, die eine sofortige Ausführung erlauben, jeweils `None` als Standardwert.
+
+| Ausführung | Aktions-ID des SDK | Revision des SDK |
+| --- | --- | --- |
+| Freigegebener Vorschlag | ID des geprüften Vorschlags | Freigegebene Revision |
+| Sofort über einen Agenten oder MCP | Gespeicherte Vorgangs-ID | Keine |
+| Sofort per direktem Funktionsaufruf | Keine | Keine |
+
+Speichern Sie Belege nach Zugriffsbereich des Aufrufers und Vorgangs-ID. Stellen Sie bei einer verlorenen Antwort den Thread mit dem SDK auf dem Host wieder her. Das Ergebnis `outcome_unknown` enthält jetzt die gespeicherte ID. Ergänzen Sie `actionId` in TypeScript-Mocks dieses SDK-Ergebnisses. HTTP und SSE lassen die ID bei diesem Status weiterhin weg. [Prüfen Sie den ursprünglichen Schreibvorgang](reference/errors.md#when-the-outcome-is-unknown), bevor Sie ihn wiederholen. Verwenden Sie bei älteren sofortigen Schreibvorgängen den ursprünglichen Schlüssel der App, falls der Dienst die SDK-ID nie erhalten hat.

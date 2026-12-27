@@ -1,6 +1,6 @@
 ---
 title: "TypeScript 移行ガイド"
-sourceRevision: "c0ae4172acab93f082c278f40dea61c0c2a6bfec90cd61d0aede76c0d66e28eb"
+sourceRevision: "a480d53b47d3b596a517f06a6bf02c49c5a67896f7a43344b022aa1b9b15982f"
 ---
 
 SDK のアップグレードやツールの契約変更の前に、保留中の操作とストレージに関する[共通の移行手順](../migration.md#switch-environments-safely)を確認してください。このガイドでは移行元のバージョン別に TypeScript コードとデータ形式の変更を説明します。
@@ -20,11 +20,13 @@ npm ls @agent-inside/core @agent-inside/mcp
 | [0.4.0](#migrate-from-040) | 会話の継続と復元 | スレッド ID で元の会話を再び開けること |
 | [0.5.0](#migrate-from-050) | 判断の送信とエラー処理 | ユーザーに表示した提案の ID を送っていること |
 | [0.6.x](#migrate-from-06x) | ストレージと履歴 | 新旧のストアが分かれており、会話を復元したときに最後の回答が 1 回だけ表示されること |
-| [0.7.x](#migrate-from-07x) | 進捗のリアルタイム表示 | UI が進捗イベントを処理し、最終結果を待つこと |
+| [0.7.x](#migrate-from-07x) | アクションの確認とリアルタイムの進捗 | 承認と古いリビジョンの扱いを確認し、最終結果を待つ |
 
 該当バージョンの変更を確認したら[アプリを更新](#update-your-app)し、テスト用の予約で[移行結果を検証](#verify-the-migration)します。
 
 ## 0.7.x からの移行
+
+アクションでは、[`actionId` と承認済みリビジョンを併せて確認](../migration.md#check-approval-separately-from-the-operation-id)し、[古いリビジョンで書き込む前に `VersionConflictError` を送出](../migration.md#report-a-stale-revision-before-writing)します。[大きな ID には文字列を使います](../migration.md#preserve-numeric-action-inputs)。
 
 最終結果だけが必要なら引き続き `agent.run()` を使います。SDK は `onProgress` を受け付けなくなりました。進捗を表示するには [`agent.stream()` のイベントを順に処理](agent.md#track-the-agent-loop)し、同じターンの結果は `streamed.result` を await して取得します。
 

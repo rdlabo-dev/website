@@ -1,6 +1,6 @@
 ---
 title: "Aprobación (TypeScript)"
-sourceRevision: 86c446bb8cb16626d431978ff0b8bed71473df6b6cad48cd393d9af08e2c4949
+sourceRevision: 1a857b9a8596e07ec76d35729be212c99176349d9bc8edf9866befd972d6c754
 ---
 
 Si alguien pregunta «¿Cuánto costaría para cuatro?», el agente no debería cambiar la reserva a cuatro personas.
@@ -107,7 +107,7 @@ export const updateBooking = tool({
   outputSchema: z.object({ status: z.literal('completed'), text: z.string() }),
   preview: ({ guests }, { context }: ToolContext<Context>) => quote(context.booking, guests),
   execute({ guests }, { context, revision, actionId }) {
-    if (!actionId || context.permission !== 'readwrite') {
+    if (!revision || !actionId || context.permission !== 'readwrite') {
       throw new Error('Approval and write access required')
     }
     const { booking } = context
@@ -129,7 +129,7 @@ Al aprobar el usuario, el SDK vuelve a llamar a `preview` y compara `revision` c
 | En `preview` al aprobar | El SDK devuelve otra propuesta con estado `pending`. Vuelve a pedir aprobación |
 | En `execute` justo antes de guardar | La aplicación detiene la actualización y señala `VersionConflictError`. El SDK devuelve `not_executed` al solicitante |
 
-Señala `VersionConflictError` únicamente si sabes que no se escribió nada. Una llamada inmediata con `preview: false` transmite la excepción a tu aplicación. Si la escritura pudo completarse, verifica la operación original antes de reintentar.
+Señala `VersionConflictError` solo si sabes que no se realizó la escritura. Una llamada directa de ejecución inmediata con `preview: false` propaga la excepción a la aplicación. Si la escritura pudo completarse, comprueba la operación original antes de reintentarlo.
 
 ## Probar qué ocurre cuando cambia el precio
 
@@ -297,6 +297,8 @@ const agent = createAgent({
 })
 const chatResult = await agent.run('Change my booking to four guests.', { context, storage })
 ```
+
+Para [recuperar la primera respuesta si se pierde](storage.md#recover-a-missing-first-reply), guarda un UUID antes de enviar la pregunta y pásalo como `newThreadId`. Restaura el hilo con el mismo ID antes de enviar otra solicitud. Para las escrituras inmediatas mediante un agente o MCP, el SDK proporciona `actionId` sin `revision`. Usa ese ID para buscar el comprobante si el resultado es incierto. Las llamadas directas de ejecución inmediata requieren un ID de solicitud propio de la aplicación. Un hilo puede contener varias operaciones.
 
 Muestra la propuesta solo al usuario que puede decidir. Para preguntas como «¿Cuánto costaría para cuatro?», registra una herramienta de solo lectura independiente que comparta la lógica de precios de `updateBooking`.
 
@@ -542,7 +544,7 @@ Verifica que el ID recuperado coincida con el enviado. Muestra la cantidad y el 
 
 Si el servidor se detiene justo después de que el servicio confirme el cambio, el SDK podría no guardar el resultado. El hilo solo registra el inicio de la ejecución y al restaurarlo se obtiene `outcome_unknown`.
 
-Busca el comprobante en el servicio con el ID de propuesta guardado antes de abrir el diálogo. Si aún no está, la operación podría seguir en curso. Espera a poder [verificar el resultado original](../reference/errors.md#when-the-outcome-is-unknown) antes de reenviar el cambio.
+Compara el valor de `actionId` recuperado con el ID de la propuesta que guardaste antes de abrir el cuadro de diálogo. Usa ese ID para buscar el comprobante en el servicio de reservas. Si todavía no aparece, es posible que la operación siga en curso. Espera a poder [verificar el resultado original](../reference/errors.md#when-the-outcome-is-unknown) antes de volver a enviar el cambio.
 
 ## Resumen
 

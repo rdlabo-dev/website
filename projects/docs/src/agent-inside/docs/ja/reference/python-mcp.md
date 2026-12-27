@@ -1,6 +1,6 @@
 ---
 title: "Python MCP サーバー"
-sourceRevision: "efc86f1c637f1e20bde8bf2ec383b6b87ea34628d88f7300cc262ef19847e245"
+sourceRevision: "c55e8b59e26bba70ad0584ee997b7dbfcf5340e7152da81843d49ae7a5cc56c3"
 ---
 
 ## MCP クライアントがアクセスできるもの
@@ -11,7 +11,7 @@ SDK はツール一覧を表示するときと実行前に [`enabled`](python-to
 
 ### 即時実行を許可する
 
-[予約を更新するツール](../python/approval.md#ask-for-approval-before-running-a-tool)には承認済みのリビジョンが必要です。承認を無効にできるのはリビジョンや提案 ID なしで書き込めるハンドラーだけです。公開する全変更を即時実行できるサーバーでは登録時に `preview=False` を設定し `approve` を省略します。書き込み追跡のために範囲を限定したストレージファクトリーは残します。クライアントはツール引数からこのオプションを設定できません。
+[予約を更新するツール](../python/approval.md#ask-for-approval-before-running-a-tool)には承認済みリビジョンが必要です。承認を無効にできるのは、リビジョンなしで書き込めるハンドラーだけです。ホストは SDK 管理下の `action_id` で処理記録を検索できます。MCP クライアントにはこの ID は渡りません。公開する変更をすべて即時実行できるサーバーでは、登録時に `preview=False` を設定して `approve` を省略します。書き込みを追跡するため、範囲を限定したストレージファクトリーは残します。クライアントはツールの引数でこのオプションを設定できません。
 
 ## create_mcp_server
 

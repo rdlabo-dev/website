@@ -1,6 +1,6 @@
 ---
 title: "Protokollierung"
-sourceRevision: "3fd3750cfd351147cb4fe5d9daab6196501dc1021f9620d9d9e35b14c05e1dd6"
+sourceRevision: 593673f9e2c68c6d61b5a889af300b74e1aff2611dfc087e6a3f1eb3399f4d94
 ---
 
 Übergeben Sie einen vorhandenen Logger, um zu sehen, welche Tools ausgeführt wurden, wie der Prüfer entschieden hat und wie lange jeder Schritt dauerte. Die Diagnoseprotokollierung ist im SDK standardmäßig deaktiviert.
@@ -33,7 +33,7 @@ Aktivieren Sie debug für einzelne Aufrufe. Für abgeschlossene und ausstehende 
 | `confidence` | number | Unveränderter Konfidenzwert des Klassifikators, sofern gültig. Der Wert ist keine kalibrierte Wahrscheinlichkeit. |
 | `compressionOutcome` | string | Komprimierungsergebnis: `accepted`, `invalid`, `unavailable`, `skipped_budget`, `skipped_request_size` oder `skipped_oversized_pair`. |
 | `tokens` | number | Gemeldeter Verbrauch eines Modellaufrufs. |
-| `totalTokens` | number | Verbrauch des Durchlaufs, sofern bekannt. |
+| `totalTokens` | number | Verbrauch der Runde, sofern bekannt. Fehlt bei einem Modellaufruf die Verbrauchsangabe oder schlägt der Aufruf fehl, bleibt die Summe unbekannt, auch wenn frühere Aufrufe den Verbrauch gemeldet haben. |
 | `finishReason` | string | `completed`, `pending`, `outcome_unknown` oder ein [Abbruchgrund](errors.md#when-a-turn-stops). |
 | `actionStatus` | string | Status des gespeicherten Belegs: `completed`, `declined` oder `not_executed`. |
 | `limitReason` | string | [Konkretes Limit](context.md#limits), sofern bekannt. |

@@ -1,6 +1,6 @@
 ---
 title: "智能体（Python）"
-sourceRevision: 913dd0eb08bb2efd1801009a4bd063bed1a81e0f4a55eb330b6cace7e652e759
+sourceRevision: c538127dfe62ae44381503f86c8a3a16f08f643721a0c9d32d528e4c178d911b
 ---
 
 Agent Inside 内置 [Agent Harness](../concepts/agent-loop.md)。
@@ -34,6 +34,7 @@ agent = Agent(model, tools=[tables])
 | --- | --- | --- |
 | `model` | 提出工具调用并将结果转为答复 | 使用 `create_openai()` 提供的模型 |
 | `tools` | 注册智能体可调用的工具 | 注册 `tables` 查询余位 |
+| `limits` | [限制每个问题的步数](#limit-steps-per-question) | 保留默认的 5 步 |
 | `reviewer` | 选择对照用户请求审核提案的模型 | 省略，使用同一模型生成和审核提案 |
 | `version` | 恢复已保存的操作时检查工具契约是否仍匹配 | 查询时省略，[修改预订](approval.md#request-approval-in-chat)时设置 |
 | `logger` | 记录模型和工具调用 | 按需[启用日志](#log-calls-and-token-usage) |
@@ -185,6 +186,7 @@ if booking_reply.status == "completed":
 | --- | --- | --- |
 | [`context`](tools.md#2-pass-app-data-through-context) | 给工具传入应用确定的值 | 严格按四人查询余位 |
 | `instructions` | 指导模型如何决策 | 以选定人数作为变更基准 |
+| [`time_zone`](../reference/context.md#local-time) | 向模型提供当地日期、时间和星期 | 按门店所在时区理解“明天” |
 | `ephemeral` | 给模型提供本次问题的信息 | 根据已选四人理解“再来两个人呢？” |
 
 ### 向模型提供指令
@@ -343,6 +345,10 @@ reviewed = Agent(model, reviewer=gemini, tools=[tables])
 
 ### 记录调用和 token 用量
 
+在 `agent.run()` 执行完毕或等待流返回结果后读取 `result.usage`。`requests` 统计本轮模型调用次数，包括路由、压缩、审核和重试。例如，查询后进行审核并再次生成，共调用三次模型。执行工具本身不会增加调用次数。
+
+分别检查 `usage.input_tokens`、`usage.output_tokens` 和 `usage.total_tokens`。如果某项计数缺失或无效，本轮对应字段为 `None`。部分提供商只报告总数。`restore` 等无需请求模型的调用会返回全零计数。SDK 不会在已保存的线程、HTTP 响应、服务器发送事件或 MCP 响应中包含用量。
+
 将日志记录器传给 `Agent`，使用参数 `logger`。将日志级别设为 `DEBUG`，除整轮摘要外，还会捕获每次生成的 `generate` 事件。
 
 ```python id=agent-logger
@@ -362,6 +368,20 @@ await traced.run("Can you seat four tonight?", storage=storage)
 ```
 
 `tokens` 字段统计一次模型调用的 token 数，`totalTokens` 字段涵盖整轮。
+
+### 限制每个问题的步数
+
+默认情况下，智能体处理每个问题最多可用 5 步。每一步中，模型可以回答或选择一个工具。如果经常需要[读取多页数据](../reference/context.md#pagination)，请在创建智能体时将 `limits["max_steps"]` 设为 1 到 255 之间的整数。
+
+```python id=agent-step-limit
+search = Agent(model, tools=[tables], limits={"max_steps": 10})
+```
+
+通过 `run()`、`stream()` 或 `handle()` 提问时，每个问题都重新计步。纠正一次会多用一步。审核、执行工具、模型路由、压缩历史和审批决定均不消耗步数。
+
+如果最后一步完成了查询、重复了本轮已有结果的查询，或提出的工具调用被审核器拒绝，模型还有一次不使用工具作答的机会。它可以解释缺少哪些信息，或请用户澄清。即使上限为 1，查询空位、审核和回答也会产生三次模型请求。直接回答或提出变更无需额外生成。
+
+如果智能体还需要下一步，SDK 会抛出 `reason` 为 `max_steps` 的 `AgentError`。所有请求仍受 token 预算限制，包括最终答复。
 
 ### 设置 token 预算
 

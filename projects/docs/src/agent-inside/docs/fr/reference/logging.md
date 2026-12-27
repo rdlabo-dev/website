@@ -1,6 +1,6 @@
 ---
 title: "Journalisation"
-sourceRevision: "3fd3750cfd351147cb4fe5d9daab6196501dc1021f9620d9d9e35b14c05e1dd6"
+sourceRevision: "593673f9e2c68c6d61b5a889af300b74e1aff2611dfc087e6a3f1eb3399f4d94"
 ---
 
 Passez un enregistreur de journaux existant pour savoir quels outils ont été exécutés, quelle décision a prise l’évaluateur et combien de temps chaque étape a duré. Par défaut, le SDK désactive les journaux de diagnostic.
@@ -33,7 +33,7 @@ Activez le niveau debug pour suivre chaque appel. Les tours terminés ou en atte
 | `confidence` | number | Confiance brute indiquée par le classifieur, si elle est valide. Ce n’est pas une probabilité calibrée. |
 | `compressionOutcome` | string | Résultat de la compression : `accepted`, `invalid`, `unavailable`, `skipped_budget`, `skipped_request_size` ou `skipped_oversized_pair`. |
 | `tokens` | number | Consommation indiquée pour un appel au modèle. |
-| `totalTokens` | number | Consommation du tour, si elle est connue. |
+| `totalTokens` | number | Consommation du tour lorsqu’elle est connue. Si un appel au modèle échoue ou ne communique pas sa consommation, le total est inconnu même si les appels précédents ont indiqué la leur. |
 | `finishReason` | string | `completed`, `pending`, `outcome_unknown` ou un [motif d’arrêt](errors.md#when-a-turn-stops). |
 | `actionStatus` | string | Statut du reçu enregistré : `completed`, `declined` ou `not_executed`. |
 | `limitReason` | string | [Limite précise](context.md#limits), si elle est connue. |

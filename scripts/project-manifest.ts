@@ -255,14 +255,22 @@ export function documentationSources(project: ProjectDefinition): readonly Proje
   ];
 }
 
-const agentInsideRef = '67ae76f6ce76d59ef2b7f26172b5013608b8e813';
-const agentInsideUpdatedAt = {
+const agentInsideRef = 'f1885eaedd8853f784d7c1114988a7a10dd4fd5a';
+const agentInsideDec26 = {
   en: '2026-12-26',
   ja: '2026-12-26',
   fr: '2026-12-26',
   de: '2026-12-26',
   es: '2026-12-26',
   zh: '2026-12-26',
+} as const;
+const agentInsideDec27 = {
+  en: '2026-12-27',
+  ja: '2026-12-27',
+  fr: '2026-12-27',
+  de: '2026-12-27',
+  es: '2026-12-27',
+  zh: '2026-12-27',
 } as const;
 
 function agentInsideSdkPages(
@@ -272,6 +280,7 @@ function agentInsideSdkPages(
   file: string,
   section: string,
   jaSection: string,
+  updatedAt: Record<Locale, string> | ((sdk: string) => Record<Locale, string>),
   headingAliases?: Record<string, string>,
 ) {
   return ['TypeScript', 'Python'].map((sdk) =>
@@ -282,7 +291,7 @@ function agentInsideSdkPages(
       file.replace('{sdk}', sdk.toLowerCase()),
       section,
       jaSection,
-      { updatedAt: agentInsideUpdatedAt, headingAliases },
+      { updatedAt: typeof updatedAt === 'function' ? updatedAt(sdk) : updatedAt, headingAliases },
     ),
   );
 }
@@ -391,7 +400,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'introduction.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideDec26 },
       ),
       ...agentInsideSdkPages(
         'Quick Start',
@@ -400,11 +409,21 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/README.md',
         'Quickstart',
         'クイックスタート',
+        agentInsideDec26,
       ),
-      ...agentInsideSdkPages('Tools', 'ツール', '', '{sdk}/tools.md', 'Guides', 'ガイド', {
-        read: 'anatomy-of-a-tool',
-        'direct-calls': 'anatomy-of-a-tool',
-      }),
+      ...agentInsideSdkPages(
+        'Tools',
+        'ツール',
+        '',
+        '{sdk}/tools.md',
+        'Guides',
+        'ガイド',
+        agentInsideDec27,
+        {
+          read: 'anatomy-of-a-tool',
+          'direct-calls': 'anatomy-of-a-tool',
+        },
+      ),
       ...agentInsideSdkPages(
         'Agents',
         'エージェント',
@@ -412,6 +431,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/agent.md',
         'Guides',
         'ガイド',
+        agentInsideDec27,
         {
           'follow-up-questions': 'retrieve-a-conversation',
           'approval-and-recovery': 'handle-a-stopped-turn',
@@ -433,6 +453,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/storage.md',
         'Guides',
         'ガイド',
+        agentInsideDec27,
       ),
       ...agentInsideSdkPages(
         'Preview and approval',
@@ -441,6 +462,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/approval.md',
         'Guides',
         'ガイド',
+        agentInsideDec27,
         {
           'recover-an-uncertain-write': 'recover-when-no-response-arrives-after-approval',
           'edit-an-offer': 'let-users-edit-a-proposal',
@@ -459,6 +481,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/authorization.md',
         'Guides',
         'ガイド',
+        agentInsideDec26,
       ),
       ...agentInsideSdkPages(
         'Tools API',
@@ -467,6 +490,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-tools.md',
         'Core API',
         'コア API',
+        agentInsideDec27,
       ),
       ...agentInsideSdkPages(
         'Agent API',
@@ -475,6 +499,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-agent.md',
         'Core API',
         'コア API',
+        agentInsideDec27,
       ),
       ...agentInsideSdkPages(
         'Storage API',
@@ -483,6 +508,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-storage.md',
         'Core API',
         'コア API',
+        agentInsideDec27,
       ),
       ...agentInsideSdkPages(
         'Approval API',
@@ -491,6 +517,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-approval.md',
         'Core API',
         'コア API',
+        (sdk) => (sdk === 'Python' ? agentInsideDec27 : agentInsideDec26),
       ),
       ...agentInsideSdkPages(
         'Inputs and outputs',
@@ -499,6 +526,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-inputs.md',
         'Core API',
         'コア API',
+        agentInsideDec26,
       ),
       ...agentInsideSdkPages(
         'Models and reviewers',
@@ -507,9 +535,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-models.md',
         'Core API',
         'コア API',
+        agentInsideDec26,
       ),
       page('Errors', 'エラー', 'recovery', 'reference/errors.md', 'Core API', 'コア API', {
-        updatedAt: agentInsideUpdatedAt,
+        updatedAt: agentInsideDec27,
       }),
       page(
         'Context and limits',
@@ -518,10 +547,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/context.md',
         'Core API',
         'コア API',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideDec27 },
       ),
       page('Logging', 'ログ記録', 'logging', 'reference/logging.md', 'Core API', 'コア API', {
-        updatedAt: agentInsideUpdatedAt,
+        updatedAt: agentInsideDec27,
       }),
       ...agentInsideSdkPages(
         'MCP server',
@@ -530,6 +559,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-mcp.md',
         'MCP and HTTP',
         'MCP と HTTP',
+        agentInsideDec27,
       ),
       page(
         'HTTP protocol',
@@ -538,7 +568,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/http.md',
         'MCP and HTTP',
         'MCP と HTTP',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideDec27 },
       ),
       ...agentInsideSdkPages(
         'Model providers',
@@ -547,6 +577,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-model-providers.md',
         'Adapters',
         'アダプター',
+        (sdk) => (sdk === 'Python' ? agentInsideDec27 : agentInsideDec26),
       ),
       ...agentInsideSdkPages(
         'Storage adapters',
@@ -555,6 +586,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-storage-adapters.md',
         'Adapters',
         'アダプター',
+        agentInsideDec26,
       ),
       ...agentInsideSdkPages(
         'MCP client and server',
@@ -563,6 +595,16 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'examples/{sdk}-mcp.md',
         'Examples',
         '使用例',
+        agentInsideDec26,
+      ),
+      page(
+        'Test a booking change offline',
+        '予約変更のオフラインテスト',
+        'testing',
+        'testing.md',
+        'Examples',
+        '使用例',
+        { updatedAt: agentInsideDec27 },
       ),
       page(
         'Chat from a browser',
@@ -571,7 +613,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'examples/http.md',
         'Examples',
         '使用例',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideDec27 },
       ),
       ...agentInsideSdkPages(
         'SQLite example',
@@ -580,6 +622,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'examples/{sdk}-storage.md',
         'Examples',
         '使用例',
+        agentInsideDec26,
       ),
       page(
         'Motivation',
@@ -588,7 +631,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/motivation.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideDec26 },
       ),
       page(
         'One Tool, Three Ways',
@@ -597,7 +640,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/tools.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideDec26 },
       ),
       page(
         'Agent Harness',
@@ -606,10 +649,10 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/agent-loop.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideDec26 },
       ),
       page('Standards', '標準規格', 'standards', 'concepts/standards.md', 'Concepts', '基本概念', {
-        updatedAt: agentInsideUpdatedAt,
+        updatedAt: agentInsideDec26,
       }),
       page(
         'Benchmarks',
@@ -618,7 +661,25 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/benchmarks.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideDec26 },
+      ),
+      page(
+        'Compatibility in 1.x',
+        '1.x の互換性',
+        'compatibility',
+        'compatibility.md',
+        'Migration',
+        '移行ガイド',
+        { updatedAt: agentInsideDec27 },
+      ),
+      page(
+        'Dependency compatibility',
+        '依存パッケージの互換性',
+        'dependencies',
+        'dependencies.md',
+        'Migration',
+        '移行ガイド',
+        { updatedAt: agentInsideDec27 },
       ),
       page(
         'Migrate saved threads',
@@ -627,7 +688,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'migration.md',
         'Migration',
         '移行ガイド',
-        { updatedAt: agentInsideUpdatedAt },
+        { updatedAt: agentInsideDec27 },
       ),
       ...agentInsideSdkPages(
         'Migration',
@@ -636,6 +697,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/migration.md',
         'Migration',
         '移行ガイド',
+        agentInsideDec27,
       ),
     ],
   },

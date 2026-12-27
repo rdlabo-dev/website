@@ -1,6 +1,6 @@
 ---
 title: "Outils (TypeScript)"
-sourceRevision: 7bbd5df837ea5ed750ed86028c2808c46f3db1f8c9bdb5e679b0bcb23546a5f3
+sourceRevision: d1541c4dfd61cc8d988aac79928b239065b7cdd8ac29dc40ef607b7e13d381ea
 ---
 
 Un outil est une fonction de l’application avec une description et des schémas d’entrée et de sortie. Prenons `tables`, qui vérifie les disponibilités.
@@ -104,6 +104,31 @@ console.log(times) // ['19:00', '20:00']
 
 Avec le droit `none`, le contrôle renvoie `false`. Un appel direct de `tables` lève `Error: Access denied` avant l’exécution de `findTables`. Un résultat vide `[]` indique une recherche réussie sans table libre.
 
+## Ne renvoyer que les champs publics
+
+Supposons que l’application ait besoin de l’identifiant du fournisseur, alors que les personnes qui consultent le prix d’un vin n’ont besoin que de son nom et de son prix. Gardez la fiche complète dans l’application. Sélectionnez les champs autorisés dans l’outil de lecture avant de transmettre le résultat au chat ou à MCP. Un validateur peut accepter des champs supplémentaires et les laisser en place.
+
+```ts id=tools-public-fields
+function findWine(id: number) {
+  return { id, name: 'Riesling', price: 3200, supplierId: 'internal' }
+}
+
+const wine = tool({
+  description: 'Look up a wine and its public price in JPY',
+  enabled: true,
+  inputSchema: z.object({ id: z.int() }),
+  outputSchema: z.object({ name: z.string(), price: z.int() }),
+  execute: ({ id }) => {
+    const { name, price } = findWine(id)
+    return { name, price }
+  },
+})
+
+console.log(await wine({ id: 1 })) // { name: 'Riesling', price: 3200 }
+```
+
+Même lors d’un appel direct, l’outil ne renvoie que ces champs. Appelez la fonction d’origine dans la partie de l’application qui a besoin de la fiche complète et qui est autorisée à la consulter. Excluez les noms, exemples et valeurs par défaut privés du schéma public et de la description. Les clients MCP peuvent lire les résultats structurés même si vous personnalisez le texte affiché.
+
 ## Tester un outil
 
 ### 1. Tester sans modèle
@@ -182,6 +207,8 @@ Puisque les outils partagent le même type `Context`, il suffit de fournir les i
 - Pour MCP, passez `{ context }` comme deuxième argument à `server.handle()`.
 
 Avec le droit `readonly`, U1 voit `tables` et `getBooking` dans la réponse MCP `tools/list`. Avec `none`, aucun des deux outils n’apparaît et le modèle de chat ne reçoit ni l’un ni l’autre.
+
+Pour vérifier le parcours complet du chat jusqu’à l’approbation, [testez votre agent hors ligne](../testing.md).
 
 ## Résumé
 

@@ -1,6 +1,6 @@
 ---
 title: "API-Referenz für Agenten (Python)"
-sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
+sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
 ---
 
 ## Agent()
@@ -9,6 +9,7 @@ sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
 | --- | --- | --- | --- | --- |
 | `model` | [Objekt mit `generate`](python-models.md#what-model-accepts) oder [drei Modelle](../python/agent.md#route-questions-by-difficulty) | Ja | — | Antwort erzeugen oder Aufrufe vorschlagen. |
 | `tools` | Sequenz dekorierter Funktionen | Nein | Leer | Nur benötigte Vorgänge registrieren. |
+| `limits["max_steps"]` | Ganze Zahl von 1 bis 255 | Nein | 5 | [Schritte pro Frage](../python/agent.md#limit-steps-per-question) einschließlich Korrekturen. Endet der letzte Schritt mit einer abgeschlossenen oder wiederholten Abfrage oder einem abgelehnten Toolvorschlag, kann das Modell noch einmal ohne Tools antworten. |
 | `reviewer` | [Objekt mit `review`](../python/agent.md#choose-a-reviewer) | Nein | `model` | Beim Routing stellt `routine` den Standardprüfer. Aufrufvorschläge prüfen und bei verfügbaren Aktionen Antworten auf falsche Erfolgsmeldungen zu Änderungen prüfen. |
 | `version` | string | Bei Aktionen | Keine | Gespeicherten Vertrag identifizieren. |
 | `logger` | [Logger](logging.md) | Nein | Keine | Diagnoseereignisse protokollieren. |
@@ -22,6 +23,7 @@ sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
 | `question` | string | Runde mit Frage | — | Nutzernachricht. |
 | `context` | Von der App festgelegt | Bei Bedarf der Tools | Keine | App-Vorgaben, aktuelle Rechte und Dienste an Tools übergeben. |
 | `storage` | [Thread-Speicher](../python/storage.md) | Aktionen oder gespeicherte Threads | Keine | Runden für den aktuellen Aufrufer speichern. |
+| `new_thread_id` | UUID als Zeichenkette | Nein | Bei aktiviertem Speicher automatisch erzeugt | [Erste Antwort wiederherstellen](../python/storage.md#recover-a-missing-first-reply). Erfordert Speicher. Lassen Sie `thread_id` weg. |
 | `thread_id` | UUID als Zeichenkette | Folgefrage | Neuer Thread mit Speicher | [Gespeichertes Gespräch fortsetzen](../python/agent.md#run-the-agent). |
 | `instructions` | string | Nein | Keine | Vertrauenswürdige App-Vorgaben für diese Runde. |
 | `ephemeral` | JSON-Objekt | Nein | Keine | Für das Modell sichtbare Fakten dieser Runde. |
@@ -64,9 +66,10 @@ Bestimmen Sie anhand von `result.status` den nächsten Schritt der App.
 | Attribut | Typ | Verfügbarkeit |
 | --- | --- | --- |
 | `status` | string | Immer. Siehe die sechs Statuswerte oben. |
+| `usage` | Usage | [Modellanfragen und gemeldeter Tokenverbrauch](../python/agent.md#log-calls-and-token-usage) nur für diesen Aufruf. |
 | `thread_id` | string | Wenn eine Thread-ID zum Speichern zurückgegeben wird. |
 | `output` | Text oder typisierte Antwort | `completed` liefert die Antwort. `executed`, `rejected` und `not_executed` liefern den Belegtext. |
-| `action_id` | string | Offener Vorschlag oder Beleg. |
+| `action_id` | string | Offener Vorschlag, Beleg oder `outcome_unknown`. |
 | `tool_id` | string | Nur bei offenem Vorschlag. Kennzeichnet die Tooldefinition. |
 | `summary` | string | Nur bei offenem Vorschlag. |
 | `changes` | Objekt | Nur bei offenem Vorschlag. |

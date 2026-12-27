@@ -1,6 +1,6 @@
 ---
 title: "从浏览器聊天"
-sourceRevision: a751699751a558146b4491a918a16f83b268a92602754d2e2636f4cbd6d14c5c
+sourceRevision: 9a830b999a996a3c5bb130cc9363a2637b7c1c6fbd434bccfd6f6fe745fa7fad
 ---
 
 用一条经过身份验证的 POST 路由提问、追问、批准或拒绝提案，以及恢复丢失的答复。配置线程存储以在请求间保留对话。
@@ -62,7 +62,7 @@ async function send(body, signal) {
 
 ## 提问
 
-首次提问时省略线程 ID。收到答复后，将 `threadId` 与当前对话一起保存。
+默认情况下，首次提问时省略线程 ID。要[恢复丢失的首次答复](../reference/http.md#requests)，请先生成并保存 UUID，再通过 `newThreadId` 发送。收到答复后，将 `threadId` 与当前对话一起保存。
 
 ```js
 const first = await send({ question: 'Can you seat four tonight?' })

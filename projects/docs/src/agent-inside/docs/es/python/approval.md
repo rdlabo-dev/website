@@ -1,6 +1,6 @@
 ---
 title: "Aprobación (Python)"
-sourceRevision: cd4a585a993f2c2a88a1811a8cf29ed7ec5ba2dcdac97eb565523750655b1d13
+sourceRevision: 94627ff211a28be82a3f30781d79a2c877e8e494722fac84d7c66da7a937e37c
 ---
 
 Si alguien pregunta «¿Cuánto costaría para cuatro?», el agente no debería cambiar la reserva a cuatro personas.
@@ -120,7 +120,7 @@ def preview(guests: Guests, *, context: Context):
 @tool(id="booking.update", enabled=lambda context: context.permission == "readwrite", preview=preview)
 def update_booking(guests: Guests, *, context: Context, revision: str, action_id: str) -> Receipt:
     """Change the guest count on a booking."""
-    if not action_id or context.permission != "readwrite":
+    if not revision or not action_id or context.permission != "readwrite":
         raise PermissionError("Approval and write access required")
     booking = context.booking
     current = quote(booking, guests)
@@ -138,7 +138,7 @@ Al aprobar el usuario, el SDK vuelve a llamar a `preview` y compara `revision` c
 | En `preview` al aprobar | El SDK devuelve otra propuesta con estado `pending`. Vuelve a pedir aprobación |
 | En el cuerpo de la función, justo antes de guardar | La aplicación detiene la actualización y señala `VersionConflictError`. El SDK devuelve `not_executed` al solicitante |
 
-Señala `VersionConflictError` únicamente si sabes que no se escribió nada. Una llamada inmediata con `preview=False` transmite la excepción a tu aplicación. Si la escritura pudo completarse, verifica la operación original antes de reintentar.
+Señala `VersionConflictError` solo si sabes que no se realizó la escritura. Una llamada directa de ejecución inmediata con `preview=False` propaga la excepción a la aplicación. Si la escritura pudo completarse, comprueba la operación original antes de reintentarlo.
 
 ## Probar qué ocurre cuando cambia el precio
 
@@ -296,6 +296,8 @@ model = create_openai(client)("gpt-4.1")
 agent = Agent(model, tools=[update_booking], version="booking-v1")
 chat_result = await agent.run("Change my booking to four guests.", context=context, storage=storage)
 ```
+
+Para [recuperar la primera respuesta si se pierde](storage.md#recover-a-missing-first-reply), guarda un UUID antes de enviar la pregunta y pásalo como `new_thread_id`. Restaura el hilo con el mismo ID antes de enviar otra solicitud. Para las escrituras inmediatas mediante un agente o MCP, el SDK proporciona `action_id` sin `revision`. Usa ese ID para buscar el comprobante si el resultado es incierto. Las llamadas directas de ejecución inmediata requieren un ID de solicitud propio de la aplicación. Un hilo puede contener varias operaciones.
 
 Muestra la propuesta solo al usuario que puede decidir. Para preguntas como «¿Cuánto costaría para cuatro?», registra una herramienta de solo lectura independiente que comparta la lógica de precios de `update_booking`.
 
@@ -503,7 +505,7 @@ Verifica que el ID recuperado coincida con el enviado. Muestra la cantidad y el 
 
 Si el servidor se detiene justo después de que el servicio confirme el cambio, el SDK podría no guardar el resultado. El hilo solo registra el inicio de la ejecución y al restaurarlo se obtiene `outcome_unknown`.
 
-Busca el comprobante en el servicio con el ID de propuesta guardado antes de abrir el diálogo. Si aún no está, la operación podría seguir en curso. Espera a poder [verificar el resultado original](../reference/errors.md#when-the-outcome-is-unknown) antes de reenviar el cambio.
+Compara el valor de `action_id` recuperado con el ID de la propuesta que guardaste antes de abrir el cuadro de diálogo. Usa ese ID para buscar el comprobante en el servicio de reservas. Si todavía no aparece, es posible que la operación siga en curso. Espera a poder [verificar el resultado original](../reference/errors.md#when-the-outcome-is-unknown) antes de volver a enviar el cambio.
 
 ## Resumen
 

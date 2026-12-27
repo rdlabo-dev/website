@@ -1,6 +1,6 @@
 ---
 title: "Fehler und Abbruch"
-sourceRevision: "779f1cb8c41969b8a40b3cff9896600cd226d9eebd150375f244affa50fda8ca"
+sourceRevision: 1badf9ce18e7575e173758543562d27bb55accc9e916a8d5d89755efb15c828f
 ---
 
 Fangen Sie Ausnahmen der Tools dort ab, wo Ihre App das SDK aufruft. Abfragen, die erste Vorschau, die Neuberechnung der Vorschau bei der Freigabe und Schreibvorgänge können Ausnahmen auslösen. Die App entscheidet, ob sie den Vorgang wiederholt.
@@ -35,7 +35,7 @@ Wenn Sie eine Aktionsfunktion direkt mit `preview: false` oder `preview=False` a
 
 Das SDK gibt den Status `outcome_unknown` zurück, wenn es den Thread vor Beginn des Schreibvorgangs gespeichert hat, das Ergebnis aber nicht bestätigen kann. Behandeln Sie diesen Ergebnisstatus getrennt von `AgentError.reason`.
 
-Lassen Sie den ursprünglichen Dienst den freigegebenen Vorschlag anhand der ID suchen. Fehlt der Beleg, bleibt das Ergebnis ungewiss. Selbst wenn die Gästezahl der Anfrage entspricht, belegt das keinen erfolgreichen Schreibvorgang.
+Suchen Sie den Schreibvorgang anhand der wiederhergestellten `actionId` (TypeScript) oder `action_id` (Python) im ursprünglichen Dienst innerhalb des authentifizierten Zugriffsbereichs. Diese ID kennzeichnet einen reservierten Vorgang auch dann, wenn der Agent oder MCP die Vorschau übersprungen hat. Sie belegt keine Freigabe. Fehlt ein Beleg, bleibt der Ausgang ungewiss. Selbst wenn die Gästezahl mit der Anfrage übereinstimmt, beweist das nicht, dass der ursprüngliche Schreibvorgang erfolgreich war.
 
 - Bestätigt der Dienst den Schreibvorgang, zeigen Sie den Beleg an und laden Sie die Buchung neu.
 - Wenn der Dienst garantiert, dass der ursprüngliche Schreibvorgang niemals wirksam werden kann, können Sie erneut um Freigabe bitten.

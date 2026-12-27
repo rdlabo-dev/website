@@ -1,6 +1,6 @@
 ---
 title: "Chat desde el navegador"
-sourceRevision: a751699751a558146b4491a918a16f83b268a92602754d2e2636f4cbd6d14c5c
+sourceRevision: 9a830b999a996a3c5bb130cc9363a2637b7c1c6fbd434bccfd6f6fe745fa7fad
 ---
 
 Usa una ruta POST autenticada para preguntar, continuar la conversación, aprobar o rechazar una propuesta y recuperar una respuesta perdida. Configura el almacenamiento de hilos para conservar la conversación entre solicitudes.
@@ -62,7 +62,7 @@ async function send(body, signal) {
 
 ## Hacer una pregunta
 
-Omite el ID del hilo en la primera pregunta. Al recibir la respuesta, guarda `threadId` con la conversación actual.
+Por defecto, omite el ID del hilo en la primera pregunta. Para [recuperar la primera respuesta si se pierde](../reference/http.md#requests), genera y guarda un UUID antes de enviarlo como `newThreadId`. Cuando recibas la respuesta, guarda `threadId` junto con la conversación actual.
 
 ```js
 const first = await send({ question: 'Can you seat four tonight?' })

@@ -1,6 +1,6 @@
 ---
 title: "TypeScript ツール"
-sourceRevision: "7bbd5df837ea5ed750ed86028c2808c46f3db1f8c9bdb5e679b0bcb23546a5f3"
+sourceRevision: "d1541c4dfd61cc8d988aac79928b239065b7cdd8ac29dc40ef607b7e13d381ea"
 ---
 
 ツールは説明と入出力スキーマを備えたアプリの関数です。空席照会の `tables` を例にします。
@@ -104,6 +104,31 @@ console.log(times) // ['19:00', '20:00']
 
 権限が `none` なら確認結果は `false` です。`tables` を直接呼ぶと `Error: Access denied` が `findTables` の実行前に発生します。空の結果 `[]` は照会に成功したものの空席がないという意味です。
 
+## 公開できるフィールドだけを返す
+
+たとえばアプリには仕入先 ID が必要でも、ワインの価格を調べる人には名前と価格だけで十分です。完全なレコードはアプリに保持します。チャットや MCP に結果が届く前に、読み取り処理の中で公開を許可したフィールドだけを選びます。バリデーターによっては余分なフィールドも受け入れ、そのまま残すためです。
+
+```ts id=tools-public-fields
+function findWine(id: number) {
+  return { id, name: 'Riesling', price: 3200, supplierId: 'internal' }
+}
+
+const wine = tool({
+  description: 'Look up a wine and its public price in JPY',
+  enabled: true,
+  inputSchema: z.object({ id: z.int() }),
+  outputSchema: z.object({ name: z.string(), price: z.int() }),
+  execute: ({ id }) => {
+    const { name, price } = findWine(id)
+    return { name, price }
+  },
+})
+
+console.log(await wine({ id: 1 })) // { name: 'Riesling', price: 3200 }
+```
+
+ツールを直接呼び出した場合も、返るのは選んだフィールドだけです。完全なレコードが必要な場合は、アプリ内でアクセス権限のある箇所から元の関数を呼び出します。公開スキーマや説明に非公開の名前、例、既定値を含めないでください。表示テキストをカスタマイズしても、MCP クライアントは構造化された結果を読めます。
+
 ## ツールをテストする
 
 ### 1. モデルなしでテストする
@@ -182,6 +207,8 @@ const server = createMcpServer({ name: 'restaurant', version: '1', tools })
 - MCP では `{ context }` を `server.handle()` の第 2 引数に渡します。
 
 `readonly` 権限の U1 には `tables` と `getBooking` が両方とも MCP の `tools/list` 応答に表示されます。`none` ではどちらも一覧に現れず、チャットモデルにも渡りません。
+
+チャットから承認までの流れ全体を確認するには、[エージェントをオフラインでテスト](../testing.md)します。
 
 ## まとめ
 

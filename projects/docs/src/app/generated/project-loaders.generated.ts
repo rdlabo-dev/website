@@ -6,7 +6,7 @@ export const PROJECT_LOADERS = {
     fr: () => Promise.all([import('./projects/agent-inside.fr.generated'), import('./projects/agent-inside.fr.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
     de: () => Promise.all([import('./projects/agent-inside.de.generated'), import('./projects/agent-inside.de.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
     es: () => Promise.all([import('./projects/agent-inside.es.generated'), import('./projects/agent-inside.es.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
-    zh: () => Promise.all([import('./projects/agent-inside.zh.generated'), import('./projects/agent-inside.zh.part1.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages] })),
+    zh: () => Promise.all([import('./projects/agent-inside.zh.generated'), import('./projects/agent-inside.zh.part1.generated'), import('./projects/agent-inside.zh.part2.generated')]).then((parts) => ({ ...parts[0].PROJECT, pages: [...parts[0].PROJECT.pages, ...parts[1].PROJECT.pages, ...parts[2].PROJECT.pages] })),
   },
   "cf-workers-native": {
     en: () => import('./projects/cf-workers-native.en.generated').then((module) => module.PROJECT),

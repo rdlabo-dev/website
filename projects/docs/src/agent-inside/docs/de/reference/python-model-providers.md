@@ -1,6 +1,6 @@
 ---
 title: "Modellanbieter (Python)"
-sourceRevision: 805926f392a0ed1f80f44b50d0011b72cbaa880739c5bc32b5b7e4890a3ae4ba
+sourceRevision: f20a184f75abce16866ee782ff5ded39b24022b5a1af711e48190d146e96c2e4
 ---
 
 Übergeben Sie in `Agent` das vom Anbieter zurückgegebene Modell als `model`. Optional können Sie ein separates Prüfobjekt als `reviewer` übergeben. Die Core-Referenz erläutert [Modellanforderungen und Auswahlreihenfolge der Prüfer](python-models.md).
@@ -86,11 +86,13 @@ assert answer.status == "completed" and answer.output == "We close at 8 PM."
 | `system` | Beide | Anweisungen für diesen Aufruf. |
 | `history` | Beide | Gespräch und Toolergebnisse in Reihenfolge. |
 | `files` | Beide, optional | [Anhänge](../python/agent.md#attach-images-and-pdfs), standardmäßig leer. |
-| `tools` | `generate` | Verfügbare Tooldefinitionen. |
+| `tools` | `generate` | Jedes verfügbare Tool hat eine `description` und ein `inputSchema`. Nur Lesetools enthalten ein `outputSchema`. |
 | `output` | `generate`, optional | Gewünschtes Antwortschema, fehlt bei einfachem Text. |
 | `proposal` | `review` | Zu prüfender Vorschlag. |
 | `description` | `review` | Beschreibung zur Prüfung. |
 | `brief`, `verdict_request` | Erweiterte Prüfung | Zusätzlicher Kontext und Urteilsvorgaben, sofern unterstützt. |
+
+Dialogeinträge können in `previousReads` eine Liste früherer Paare aus `call` und `result` enthalten. Ordnen Sie diese der ursprünglichen Frage zu und trennen Sie sie von aktuellen Nachweisen.
 
 Leiten Sie bei einem echten Anbieter Systemanweisungen, Frage, Verlauf und [Dateien](../python/agent.md#attach-images-and-pdfs) bei jedem entsprechenden Aufruf weiter. Schließen Sie private App-Daten aus Modellanfragen aus.
 
@@ -99,4 +101,4 @@ Leiten Sie bei einem echten Anbieter Systemanweisungen, Frage, Verlauf und [Date
 | `generate` | `{"text": "..."}` oder `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`. Nur bereitgestellte Tools anbieten. Bei vorhandenem `output` das schemakonforme JSON in `text` ablegen. |
 | `review` | Das von `system` angeforderte Urteil zu Vorschlag und Beschreibung. Bei fehlgeschlagener Prüfung `None` zurückgeben. Auch angenommene Vorschläge benötigen weiterhin vorgeschriebene menschliche Freigaben. |
 
-Geben Sie jeden Wert zusammen mit der Tokenzahl des Aufrufs zurück. Verwenden Sie `None` bei unbekanntem Verbrauch. Fehlen erforderliche Verbrauchswerte, stoppt eine Runde mit Budget. Lassen Sie den Aufgabenabbruch durch den asynchronen Client durchlaufen. Siehe [Szenarien mit simuliertem Anbieter](../../test/model.py).
+Geben Sie jeden Wert zusammen mit der Gesamtzahl der Tokens für diesen Aufruf zurück. Verwenden Sie `None` bei unbekanntem Verbrauch. Auch die integrierten Adapter geben weiterhin eine ganze Zahl oder `None` zurück. Eine gemeldete Aufschlüsselung finden Sie im Agentenergebnis unter `result.usage`. Fehlen die erforderlichen Verbrauchsangaben, stoppt eine Runde mit Tokenbudget. Lassen Sie Ihren asynchronen Client den Abbruch eines Tasks weiterreichen. Siehe die [Testfälle mit vorgegebenen Anbieterantworten](../../test/model.py).

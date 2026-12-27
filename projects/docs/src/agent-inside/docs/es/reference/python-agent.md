@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API del agente (Python)"
-sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
+sourceRevision: c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4
 ---
 
 ## Agent()
@@ -9,6 +9,7 @@ sourceRevision: 9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700
 | --- | --- | --- | --- | --- |
 | `model` | [Objeto con `generate`](python-models.md#what-model-accepts) o [tres modelos](../python/agent.md#route-questions-by-difficulty) | Sí | — | Genera una respuesta o propone llamadas. |
 | `tools` | Secuencia de funciones decoradas | No | Vacía | Registra solo las operaciones necesarias para este agente. |
+| `limits["max_steps"]` | Entero de 1 a 255 | No | 5 | [Pasos por pregunta](../python/agent.md#limit-steps-per-question), incluidas las correcciones. Si el último paso termina con una consulta completada o repetida, o con una propuesta de herramienta rechazada, el modelo puede dar una respuesta más sin herramientas. |
 | `reviewer` | [Objeto con `review`](../python/agent.md#choose-a-reviewer) | No | `model` | Con enrutamiento, `routine` aporta el revisor predeterminado. Revisa las llamadas propuestas y, si hay acciones disponibles, detecta respuestas que afirmen falsamente haber realizado cambios. |
 | `version` | string | Con acciones | Ninguno | Identifica el contrato guardado. |
 | `logger` | [Registrador](logging.md) | No | Ninguno | Registra eventos de diagnóstico. |
@@ -22,6 +23,7 @@ Pasa la pregunta seguida de los argumentos con nombre. Consulta [contexto e hist
 | `question` | string | Al preguntar | — | Mensaje del usuario. |
 | `context` | Definido por la aplicación | Si las herramientas lo necesitan | Ninguno | Pasa a las herramientas los valores establecidos por la aplicación, los permisos actuales y los servicios. |
 | `storage` | [Almacenamiento de hilos](../python/storage.md) | Acciones o hilos guardados | Ninguno | Guarda los turnos para el solicitante actual. |
+| `new_thread_id` | Cadena UUID | No | Se genera si hay almacenamiento | [Recuperar la primera respuesta](../python/storage.md#recover-a-missing-first-reply). Requiere almacenamiento. Omite `thread_id`. |
 | `thread_id` | Cadena UUID | Al continuar | Nuevo hilo si hay almacenamiento | [Continúa una conversación guardada](../python/agent.md#run-the-agent). |
 | `instructions` | string | No | Ninguno | Directrices de confianza de la aplicación para este turno. |
 | `ephemeral` | Objeto JSON | No | Ninguno | Datos visibles para el modelo en este turno. |
@@ -64,9 +66,10 @@ Consulta `result.status` para decidir el siguiente paso de la aplicación.
 | Atributo | Tipo | Disponibilidad |
 | --- | --- | --- |
 | `status` | string | Siempre. Consulta los seis estados anteriores. |
+| `usage` | Usage | [Solicitudes al modelo y tokens declarados](../python/agent.md#log-calls-and-token-usage) solo para esta llamada. |
 | `thread_id` | string | Cuando se devuelve un ID de hilo para el almacenamiento. |
 | `output` | Texto o respuesta tipada | `completed` proporciona la respuesta. `executed`, `rejected` y `not_executed` proporcionan el texto del comprobante. |
-| `action_id` | string | Propuesta pendiente o comprobante. |
+| `action_id` | string | Propuesta pendiente, comprobante u `outcome_unknown`. |
 | `tool_id` | string | Solo en propuestas pendientes. Identifica la definición de la herramienta. |
 | `summary` | string | Solo en propuestas pendientes. |
 | `changes` | Objeto | Solo en propuestas pendientes. |

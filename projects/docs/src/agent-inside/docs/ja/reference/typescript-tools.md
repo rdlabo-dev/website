@@ -1,6 +1,6 @@
 ---
 title: "TypeScript ツール API"
-sourceRevision: "e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1"
+sourceRevision: "54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f17806"
 ---
 
 ## `tool()` のプロパティ
@@ -11,7 +11,7 @@ sourceRevision: "e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f
 | `description` | string | はい | — | ツールを呼び出すタイミングを説明します。 |
 | `enabled` | 真偽値または関数 | MCP | [呼び出し元による](#access-control-and-visibility) | アクセスを制御します。関数は `context` を受け取ります。 |
 | `inputSchema` | オブジェクトスキーマ | はい | — | 引数を検証します。 |
-| `outputSchema` | スキーマ | はい | — | 公開結果を検証します。 |
+| `outputSchema` | スキーマ | はい | — | 結果を検証します。 |
 | `preview` | 関数 | 承認時 | 承認手順なし | 書き込みを行わずに[提案](../typescript/approval.md#ask-for-approval-before-running-a-tool)を作成します。 |
 | `execute` | 関数 | はい | — | 検証済みの引数で操作を実行します。 |
 
@@ -30,7 +30,9 @@ sourceRevision: "e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f
 
 [複数のツールを登録](../typescript/tools.md#use-multiple-tools)すると、エージェントと MCP サーバーは各ツールの要件を組み合わせた型を推論します。予約の照会に `userId` と `permission`、会場の検索に `venueId` が必要なら、3 つのプロパティをまとめて渡します。`context` に [`ToolServices<typeof tools>`](@agent-inside.core.md#toolservices) の型注釈を付けられます。
 
-組み込みのチャットアダプターはツールの説明に出力スキーマを含めます。たとえば予約の照会では、`execute` で呼び出し元の予約のみを検索し、人数や料金などの公開フィールドだけを返します。
+読み取りでは、モデルはツールの説明で出力スキーマを参照できます。自分の予約の人数や料金など、呼び出し元が閲覧できるフィールドだけを含めます。
+
+アクションではモデルに説明と入力スキーマを渡します。SDK はモデルへのリクエストに `outputSchema` を含めず、`execute` の後で結果の検証に使います。
 
 ## 登録名、`id`、`actionId`
 
@@ -38,7 +40,7 @@ sourceRevision: "e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f
 | --- | --- | --- |
 | 登録名 | `updateBooking`（`tools: { updateBooking }` の場合） | モデルや MCP クライアントが呼び出す名前。 |
 | `id` | `'booking.update'` | リクエストをまたいでツールを識別します。`preview` を定義する場合は必須です。 |
-| `actionId` | `result.actionId` | 承認待ちの提案 1 件を識別します。ユーザーが確認した提案の ID を使います。 |
+| `actionId` | `result.actionId` | 1 件の操作を識別します。承認や拒否にはユーザーが確認した ID を使います。 |
 
 保存済みの会話を再開するときは登録名とツール ID を変えないでください。エージェントも MCP サーバーも、照会に割り当てた ID を含めて重複する ID を拒否します。
 
@@ -51,7 +53,7 @@ sourceRevision: "e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f
 | `context` | アプリが定義 | 今回の呼び出しに対してアプリが渡した値。 |
 | `signal` | AbortSignal | 照会、プレビュー、即時書き込みで利用できる場合。 |
 | `revision` | string | 承認済みの書き込みのみ。確認された条件を識別します。 |
-| `actionId` | string | 承認済みの書き込みのみ。承認された操作を識別します。 |
+| `actionId` | string | 承認済みの書き込みとエージェントまたは MCP 経由の即時書き込みで処理記録を検索するために使います。ID だけでは承認の証明になりません。 |
 
 承認後の書き込みが始まると、呼び出し元が切断しても SDK は結果を記録するまで処理を続けます。
 
@@ -81,6 +83,10 @@ sourceRevision: "e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f
 
 `updateBooking({ guests: 4 }, { context, storage })` は [Result](typescript-agent.md#result) を返します。ステータスが `pending` なら提案を表示します。引数は JSON で送ります。SDK は元の入力を保存し、承認時に再検証します。
 
+プレビューの変更内容には有限の数値を使います。SDK は提案を保存する前に `NaN` や無限大の金額を拒否します。
+
+直接提案する場合、TypeScript は `preview` から JSON フィールドの型を推論します。たとえば数値の `seats` を含む `changes: { seats }` を返すと、`result.status === 'pending'` を確認した後で `result.changes.seats.toFixed()` を使えます。直接承認で再度の判断が必要になると、現在のプレビューを再実行するので型は同じです。復元やチャットで受け取った変更は、使う前に構造を確認します。
+
 ### 承認または拒否
 
 `updateBooking({ actionId, action: 'approve', context, storage })` は [Result](typescript-agent.md#result) を返します。オブジェクトを 1 つだけ渡し、元の引数は省略します。利用者が断った場合は `'reject'` を使います。再度 `pending` が返ったら新たな判断が必要です。書き込みが確定するのは `executed` のときだけです。
@@ -91,7 +97,7 @@ sourceRevision: "e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f
 
 ### 即時実行する
 
-ツール定義の `preview` 関数は提案を作成します。呼び出し時に `preview: false` を渡すとこの手順を省略します。即時実行をアプリが許可した場合に、信頼できるホストコードからのみ指定できます。SDK は提案 ID を発行しないため、アプリのリクエスト ID で二重書き込みを防ぎます。
+ツール定義の `preview` 関数は提案を作成します。呼び出し時に `preview: false` を渡すとこの処理を省略できます。アプリが即時実行を許可した場合に限り、信頼できるホストコードで設定します。直接即時実行する場合、SDK のアクション ID は渡されません。書き込みの重複防止にはアプリのリクエスト ID を使います。
 
 たとえば `updateBooking({ guests: 4 }, { context, storage, preview: false })` にはリビジョンや操作 ID がなくても書き込めるハンドラーが必要です。[承認の例](../typescript/approval.md#ask-for-approval-before-running-a-tool)では意図的にこうした呼び出しを拒否しています。`version` と `approvalTimeoutMs` は省略します。呼び出しは検証済みの出力を返します。ハンドラーが `VersionConflictError` をスローした場合はアプリで捕捉します。永続ストレージからの復旧が必要な場合は[ストレージを使う承認](../typescript/approval.md)を利用します。
 

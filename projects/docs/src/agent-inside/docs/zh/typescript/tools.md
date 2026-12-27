@@ -1,6 +1,6 @@
 ---
 title: "工具（TypeScript）"
-sourceRevision: 7bbd5df837ea5ed750ed86028c2808c46f3db1f8c9bdb5e679b0bcb23546a5f3
+sourceRevision: d1541c4dfd61cc8d988aac79928b239065b7cdd8ac29dc40ef607b7e13d381ea
 ---
 
 工具是带有说明和输入输出模式的应用函数。以查询余位的 `tables` 为例。
@@ -104,6 +104,31 @@ console.log(times) // ['19:00', '20:00']
 
 权限为 `none` 时，检查返回 `false`。直接调用 `tables` 会引发 `Error: Access denied`，此时 `findTables` 尚未运行。空结果 `[]` 表示查询成功但没有空桌。
 
+## 仅返回公开字段
+
+假设应用需要供应商 ID，而查葡萄酒价格的人只需要酒名和价格。请在应用中保留完整记录，在读取操作内部选出允许公开的字段，再将结果传给聊天或 MCP。验证器可能会接受并保留额外字段。
+
+```ts id=tools-public-fields
+function findWine(id: number) {
+  return { id, name: 'Riesling', price: 3200, supplierId: 'internal' }
+}
+
+const wine = tool({
+  description: 'Look up a wine and its public price in JPY',
+  enabled: true,
+  inputSchema: z.object({ id: z.int() }),
+  outputSchema: z.object({ name: z.string(), price: z.int() }),
+  execute: ({ id }) => {
+    const { name, price } = findWine(id)
+    return { name, price }
+  },
+})
+
+console.log(await wine({ id: 1 })) // { name: 'Riesling', price: 3200 }
+```
+
+直接调用工具也只会返回这些字段。需要完整记录时，请在应用中有权限的部分调用原函数。公开架构和描述中不要包含私有名称、示例或默认值。即使自定义了显示文本，MCP 客户端仍能读取结构化结果。
+
 ## 测试工具
 
 ### 1. 不用模型进行测试
@@ -182,6 +207,8 @@ const server = createMcpServer({ name: 'restaurant', version: '1', tools })
 - 使用 MCP 时，将 `{ context }` 作为第二个参数传给 `server.handle()`。
 
 具有 `readonly` 权限时，U1 能看到 `tables` 和 `getBooking`，它们出现在 MCP 的 `tools/list` 响应中。权限为 `none` 时，列表中没有这两个工具，聊天模型也收不到它们。
+
+要验证从聊天到审批的完整流程，请[离线测试智能体](../testing.md)。
 
 ## 小结
 

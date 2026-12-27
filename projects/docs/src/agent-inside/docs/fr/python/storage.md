@@ -1,6 +1,6 @@
 ---
 title: "Stockage (Python)"
-sourceRevision: ab36d5a8084877fa0a2fbcd7dcd4b341a23127038ee7d028a6c1ffeac206e0bd
+sourceRevision: 6d3ce1aa3f7f3f2a3d60c3948b51b0223dd1523b26a836b67a8ed001ff2342e5
 ---
 
 Appelez `memory_storage()` pour créer un stockage de conversations en mémoire.
@@ -11,7 +11,7 @@ from agent_inside import memory_storage
 storage = memory_storage()
 ```
 
-Agent Inside y enregistre l’historique de la conversation et l’état d’exécution de l’agent.
+Agent Inside enregistre dans ce stockage l’historique de la conversation et l’état d’exécution de l’agent. Les messages de l’assistant peuvent aussi contenir dans `tools` les entrées et sorties des consultations récentes. Limitez les résultats aux données que vous pouvez enregistrer et retransmettre au modèle en toute sécurité. Voir [les données conservées](../reference/context.md#conversation-history).
 
 Demandez « Avez-vous une table pour quatre ce soir ? » puis « Et pour six ? » dans la même conversation, ou fil. Dans le [démarrage rapide](README.md#2-use-the-tool-in-chat), trouvez `main()` et remplacez les lignes de `reply = await agent.run(...)` à `print(reply.output)` par le code ci-dessous. Gardez-le dans le bloc `async with` au même niveau d’indentation que la définition de `agent`.
 
@@ -29,6 +29,22 @@ for message in messages:
 Grâce à la première question et à sa réponse enregistrées, l’agent comprend que « Et pour six ? » concerne les disponibilités de ce soir.
 
 Chaque échange entre question et réponse constitue un tour. Ces deux tours illustrent le fonctionnement du stockage et le choix du format et du système de stockage pour votre application.
+
+## Récupérer la première réponse en cas de perte
+
+Par défaut, le SDK génère un identifiant de fil. Si vous devez pouvoir récupérer la première réponse, générez un nouvel UUID dans l’application et enregistrez-le avec la requête avant de l’envoyer. Utilisez un stockage limité au périmètre de l’appelant et persistant après redémarrage.
+
+```python id=storage-first-request
+from uuid import uuid4
+
+new_thread_id = str(uuid4())
+# Persist new_thread_id in the user's session before calling the agent.
+first = await agent.run("Can you seat four tonight?", storage=storage, new_thread_id=new_thread_id)
+```
+
+Utilisez `new_thread_id` uniquement pour la première question avec `run` ou `stream`. Pour poursuivre un chat existant, utilisez `thread_id`. Si la réponse se perd, [restaurez la conversation](agent.md#retrieve-a-conversation) avec l’UUID enregistré et le même périmètre de stockage. Vérifiez la requête enregistrée et son résultat avant de réessayer.
+
+Une nouvelle tentative de création avec un UUID déjà enregistré déclenche `thread_conflict`. Deux requêtes concurrentes peuvent toutes deux appeler le modèle ou des outils de lecture, mais une seule peut créer le fil. L’absence d’enregistrement peut indiquer que la première requête est encore en cours. Vérifiez l’opération initiale avant d’envoyer une autre modification.
 
 ## Fonctionnement du stockage
 

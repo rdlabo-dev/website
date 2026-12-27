@@ -1,6 +1,6 @@
 ---
 title: "Python モデルプロバイダー"
-sourceRevision: "805926f392a0ed1f80f44b50d0011b72cbaa880739c5bc32b5b7e4890a3ae4ba"
+sourceRevision: "f20a184f75abce16866ee782ff5ded39b24022b5a1af711e48190d146e96c2e4"
 ---
 
 `Agent` にはプロバイダーから返されたモデルを `model` として渡します。別のレビュー用オブジェクトを `reviewer` として指定することもできます。[モデルの要件とレビュアーの選択順](python-models.md)はコアのリファレンスを参照してください。
@@ -86,11 +86,13 @@ assert answer.status == "completed" and answer.output == "We close at 8 PM."
 | `system` | 両方 | この呼び出しに対する指示。 |
 | `history` | 両方 | 会話とツールの結果を順に並べたもの。 |
 | `files` | 両方、任意 | [添付ファイル](../python/agent.md#attach-images-and-pdfs)。既定では空です。 |
-| `tools` | `generate` | 利用できるツールの定義。 |
+| `tools` | `generate` | 利用可能なツールにはそれぞれ `description` と `inputSchema` があります。`outputSchema` を含むのは読み取りツールだけです。 |
 | `output` | `generate`、任意 | 要求する応答のスキーマ。通常のテキストでは省略します。 |
 | `proposal` | `review` | 評価する候補。 |
 | `description` | `review` | レビュー用の説明。 |
 | `brief`, `verdict_request` | 拡張レビュー | 対応している場合の追加コンテキストと判定の指示。 |
+
+対話の各項目には、過去の `call` と `result` の組を並べた `previousReads` が含まれる場合があります。元の質問と一緒に保持し、現在の根拠とは分けて扱います。
 
 実際のプロバイダーに接続するときは該当する呼び出しごとにシステム指示、質問、履歴、[ファイル](../python/agent.md#attach-images-and-pdfs)を転送します。モデルへのリクエストにアプリの非公開データを含めないでください。
 
@@ -99,4 +101,4 @@ assert answer.status == "completed" and answer.output == "We close at 8 PM."
 | `generate` | `{"text": "..."}` または `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`。渡されたツールだけを提示します。`output` があれば、そのスキーマに合う JSON を `text` に入れます。 |
 | `review` | 提案とその説明について `system` が求める判定。レビューに失敗した場合は `None` を返します。提案が受け入れられても、人の承認が必要な場合は引き続き承認を求めます。 |
 
-各値と、その呼び出しの合計トークン数をペアで返します。使用量が不明なら `None` を使います。予算を設定したターンでは、必要な使用量を取得できないと処理が停止します。非同期クライアントを介してタスクのキャンセルが伝わるようにしてください。[スクリプトで動作を定義したプロバイダーの例](../../test/model.py)を参照してください。
+各値をその呼び出しの合計トークン数と組にして返します。使用量が不明なら `None` を使います。組み込みアダプターも従来どおり整数または `None` を返します。報告された内訳はエージェントの結果の `result.usage` で確認できます。予算を設定したターンでは必要な使用量を取得できないと処理が停止します。タスクのキャンセルは非同期クライアントを通じて伝播させてください。[プロバイダーのテスト例](../../test/model.py)を参照してください。

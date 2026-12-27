@@ -1,6 +1,6 @@
 ---
 title: "工具 API 参考（TypeScript）"
-sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
+sourceRevision: 54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f17806
 ---
 
 ## `tool()` 的属性
@@ -11,7 +11,7 @@ sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
 | `description` | string | 是 | — | 说明何时调用工具。 |
 | `enabled` | 布尔值或函数 | MCP | [取决于调用者](#access-control-and-visibility) | 控制访问。函数接收 `context`。 |
 | `inputSchema` | 对象模式 | 是 | — | 验证参数。 |
-| `outputSchema` | 模式 | 是 | — | 验证公开结果。 |
+| `outputSchema` | 架构 | 是 | — | 验证结果。 |
 | `preview` | 函数 | 审批时 | 无审批步骤 | 计算[提案](../typescript/approval.md#ask-for-approval-before-running-a-tool)，不写入。 |
 | `execute` | 函数 | 是 | — | 使用验证后的参数执行操作。 |
 
@@ -30,7 +30,9 @@ sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
 
 [注册多个工具](../typescript/tools.md#use-multiple-tools)时，智能体和 MCP 服务器会推断一个合并所有工具要求的类型。若预订查询需要 `userId` 和 `permission`，场所搜索需要 `venueId`，请同时传入三个属性。可为 `context` 添加 [`ToolServices<typeof tools>`](@agent-inside.core.md#toolservices) 注解。
 
-内置聊天适配器会在工具描述中包含输出模式。例如，查询预订时，用 `execute` 仅搜索调用者的预订，并仅返回人数和价格等公开字段。
+读取时，模型可以在工具描述中看到输出架构。仅包含调用方有权查看的字段，如本人预订的人数和价格。
+
+对于操作，模型可见描述和输入架构。SDK 会从模型请求中排除 `outputSchema`，在 `execute` 后用它验证结果。
 
 ## 注册名、`id` 和 `actionId`
 
@@ -38,7 +40,7 @@ sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
 | --- | --- | --- |
 | 注册名 | `updateBooking`（在 `tools: { updateBooking }` 中） | 模型或 MCP 客户端调用的名称。 |
 | `id` | `'booking.update'` | 跨请求标识工具。定义 `preview` 时必填。 |
-| `actionId` | `result.actionId` | 标识一份待审批提案。请使用用户审核过的 ID。 |
+| `actionId` | `result.actionId` | 标识一次操作。做出审批决定时使用用户已核对的 ID。 |
 
 继续已保存的对话时保持注册名和工具 ID 不变。智能体和 MCP 服务器会拒绝重复的 ID，包括分配给查询的 ID。
 
@@ -51,7 +53,7 @@ sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
 | `context` | 应用定义 | 应用为本次调用提供的值。 |
 | `signal` | AbortSignal | 查询、预览及立即写入时可用则提供。 |
 | `revision` | string | 仅限已批准的写入。标识已审核的条件。 |
-| `actionId` | string | 仅限已批准的写入。标识已批准的操作。 |
+| `actionId` | string | 适用于已获批的写入及通过智能体或 MCP 执行的即时写入。用于查询回执。仅凭 ID 不能证明已获批准。 |
 
 已批准的写入一旦启动，SDK 会继续执行直至记录结果，即使调用者断开连接也如此。
 
@@ -81,6 +83,10 @@ sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
 
 `updateBooking({ guests: 4 }, { context, storage })` 返回 [Result](typescript-agent.md#result)。状态为 `pending` 时显示提案。提交 JSON 参数。SDK 保存原始输入并在批准时再次验证。
 
+预览变更中的数字必须有限。SDK 会在保存提案前拒绝 `NaN` 和无穷大的金额。
+
+直接提出变更时，TypeScript 从 `preview` 推断 JSON 字段。例如，若返回的 `changes: { seats }` 中 `seats` 为数字，检查 `result.status === 'pending'` 后即可使用 `result.changes.seats.toFixed()`。直接审批需要重新决定时会重新运行当前预览，因此类型相同。使用恢复或聊天返回的变更前，请检查其结构。
+
 ### 批准或拒绝
 
 `updateBooking({ actionId, action: 'approve', context, storage })` 返回 [Result](typescript-agent.md#result)。仅传入一个对象，省略原始参数。若顾客拒绝，使用 `'reject'`。新的 `pending` 结果需要再次决定。只有 `executed` 能确认已写入。
@@ -91,7 +97,7 @@ sourceRevision: e71ae8d1ccf1a03d5ed0c7c22086c614d8413495db1e710bd4f0c3ff2e4998f1
 
 ### 立即执行
 
-工具定义中的 `preview` 函数计算提案。调用时传入 `preview: false` 可跳过此步骤。仅当应用授权立即执行时，受信任的宿主代码才可设置此项。SDK 不会发出提案 ID，请使用应用的请求 ID 防止重复写入。
+工具定义中的 `preview` 函数用于生成提案。调用时传入 `preview: false` 会跳过此步骤。只有在应用授权立即执行时，可信的宿主代码才能设置此选项。直接调用并立即执行时不会收到 SDK 操作 ID。请使用应用的请求 ID 防止重复写入。
 
 例如，`updateBooking({ guests: 4 }, { context, storage, preview: false })` 要求处理程序允许在没有修订版本或变更操作 ID 的情况下写入。[审批示例](../typescript/approval.md#ask-for-approval-before-running-a-tool)特意拒绝此类调用。省略 `version` 和 `approvalTimeoutMs`。调用返回已验证的输出。若处理程序抛出 `VersionConflictError`，请在应用中捕获。需要从持久化数据恢复时，使用[带存储的审批](../typescript/approval.md)。
 

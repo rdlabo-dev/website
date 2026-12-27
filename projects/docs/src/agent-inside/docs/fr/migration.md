@@ -1,6 +1,6 @@
 ---
 title: "Migrer les fils enregistrés"
-sourceRevision: 26c69d2f568c5994459a162fef5392894c8dd07abedd2f94b29661a70382b1e9
+sourceRevision: e466fdf9979ca65f49f4946c998dc4f2d6aa91b654e7b1beeaac9e26ceef59f1
 ---
 
 ## Ajouter des lectures à un chat enregistré
@@ -33,9 +33,43 @@ Conservez le périmètre du propriétaire et la version du contrat. Gardez les n
 
 Le SDK actuel ne peut restaurer ni les instantanés sous forme de chaînes de la v0.6.1, ni les fils antérieurs, ni les enregistrements transitoires `{state, version}`. Il n’y a pas de conversion automatique. Récupérez ces données avec l’ancien SDK et le stockage initial, même pour les fils à identifiant personnalisé. Ne devinez jamais un identifiant d’outil manquant à partir de la liste actuelle.
 
-Dans le nouvel environnement, limitez le stockage à l’utilisateur authentifié et à la ressource cible. Utilisez les UUID générés par le SDK pour les nouvelles conversations. Le gestionnaire HTTP renvoie 400 pour les identifiants de fil autres que des UUID et les anciennes requêtes de décision.
+Dans le nouvel environnement, limitez le stockage à l’utilisateur authentifié et à la ressource cible. Utilisez les UUID générés par le SDK ou [choisissez un nouvel UUID pour la première question](reference/http.md#requests). Le gestionnaire HTTP renvoie 400 pour les identifiants de fil autres que des UUID et les anciennes requêtes de décision.
 
 Pour revenir en arrière, suspendez d’abord les écritures dans le nouvel environnement et vérifiez les opérations au résultat inconnu. Accédez à l’ancien stockage uniquement avec l’ancien code.
+
+## Passer de la version 0.x à la version 1.x
+
+Avant la mise à niveau, testez le nouveau SDK sur une copie de lignes représentatives
+dans un environnement isolé avec des services simulés. Incluez une proposition en attente,
+une opération réservée et un reçu définitif. Vérifiez que l’accès reste limité au même
+utilisateur et à la même ressource, que la réouverture ne déclenche aucune écriture
+et que seule une décision valide permet de concrétiser une proposition. La
+[garantie de compatibilité des versions 1.x](compatibility.md) s’applique aux lignes écrites
+à partir de la version 1.0.0. Les jeux de données de test des préversions ne couvrent que certaines versions antérieures.
+
+Distinguez les versions suivantes.
+
+| Valeur | Responsable et rôle |
+| --- | --- |
+| Version du SDK | Choisissez le paquet npm ou la distribution Python. |
+| Format de stockage | Le SDK lit son état opaque et les enregistrements des messages. Conservez-les tels quels. |
+| Version du contrat de l’agent | L’hôte indique les versions compatibles des règles métier. |
+| Version du fil | À chaque enregistrement, le stockage vérifie et incrémente ce compteur de façon atomique. |
+| Version du protocole MCP | Le client et le serveur s’accordent sur le format des échanges. |
+
+Lors d’un déploiement progressif, confiez les écritures de chaque périmètre de stockage
+à une seule génération d’instances compatibles. Empêchez les anciennes instances d’accéder
+aux lignes mises à jour par le nouveau SDK, sauf si vous avez vérifié qu’elles peuvent encore les traiter.
+Pour revenir en arrière, attendez la fin des opérations en cours, vérifiez les écritures en suspens
+auprès du service métier et gardez les lignes récentes accessibles à un lecteur compatible.
+N’écrasez jamais un reçu récent avec un ancien instantané et ne répétez pas une écriture
+au seul motif que l’ancien SDK ne peut pas ouvrir le fil.
+
+## Préserver les valeurs numériques fournies aux actions
+
+Représentez les grands identifiants par des chaînes. Dans les arguments d’une action gérée par le SDK et dans les `changes` de l’aperçu, les nombres doivent être finis et avoir une valeur absolue strictement inférieure à 2⁵³. Les deux SDK peuvent ainsi préserver les entiers à l’identique quand un autre processus reprend une action. Par exemple, transmettez `"9007199254740993"` sous forme de chaîne dès la source, avant que JavaScript ne puisse l’arrondir.
+
+Si une ancienne action en attente contient une valeur hors de cette plage, sa restauration ou son approbation renvoie `thread_conflict`. Refusez-la avec son identifiant d’origine ou laissez-la expirer. Si vous modifiez le schéma d’entrée, [mettez à jour la version du contrat](#switch-environments-safely) et demandez une nouvelle décision. Les réservations d’opérations et les reçus existants restent disponibles pour la récupération.
 
 ## Changements par SDK
 
@@ -48,4 +82,16 @@ Modifiez les actions qui renvoient `{ status: 'version_conflict' }` pour bloquer
 
 Avant la mise à niveau, recherchez `version_conflict` et testez une révision obsolète à la validation en vérifiant qu’aucune écriture n’a lieu et que le reçu indique `not_executed`. Si l’ancien résultat satisfait le schéma de sortie, le SDK peut signaler `executed` même sans écriture.
 
-Réservez cette exception aux cas où la révision approuvée est obsolète et l’application n’a rien modifié. Les actions gérées signalent `not_executed`. Pour les appels immédiats avec `preview: false` ou `preview=False`, interceptez l’exception dans l’application. Si l’écriture a pu aboutir, vérifiez l’opération initiale avant de réessayer.
+N’utilisez cette exception que si la révision approuvée est obsolète et que l’application n’a rien modifié. Les actions gérées par le SDK signalent `not_executed`. Pour les appels directs à exécution immédiate avec `preview: false` ou `preview=False`, interceptez l’exception dans l’application. Si l’écriture a pu réussir, vérifiez l’opération initiale avant de réessayer.
+
+## Vérifier l’approbation indépendamment de l’identifiant de l’opération
+
+Avant la mise à niveau, repérez les gestionnaires qui considèrent que `actionId` ou `action_id` suffit à prouver l’approbation. Vérifiez aussi la `revision` approuvée, puis contrôlez de nouveau les droits et les conditions avant d’écrire. Conservez ensemble la révision et l’identifiant issus d’une même approbation. En Python, déclarez les deux paramètres ou omettez-les tous les deux. Pour les gestionnaires qui autorisent l’exécution immédiate, donnez-leur la valeur par défaut `None`.
+
+| Exécution | Identifiant d’action fourni par le SDK | Révision fournie par le SDK |
+| --- | --- | --- |
+| Proposition approuvée | Identifiant de la proposition examinée | Révision approuvée |
+| Immédiate via un agent ou MCP | Identifiant de l’opération enregistrée | Absente |
+| Appel direct de la fonction avec exécution immédiate | Absent | Absente |
+
+Stockez les reçus par périmètre de l’appelant et identifiant d’opération. Si une réponse se perd, restaurez le fil avec le SDK côté hôte. Un résultat `outcome_unknown` contient désormais l’identifiant enregistré. Ajoutez `actionId` aux simulations TypeScript de ce résultat du SDK. HTTP et SSE omettent toujours l’identifiant pour cet état. [Vérifiez l’écriture initiale](reference/errors.md#when-the-outcome-is-unknown) avant de réessayer. Pour les anciennes écritures immédiates, utilisez la clé initiale de l’application si le service n’a jamais reçu l’identifiant du SDK.

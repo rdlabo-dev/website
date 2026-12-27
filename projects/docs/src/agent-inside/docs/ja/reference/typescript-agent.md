@@ -1,6 +1,6 @@
 ---
 title: "TypeScript エージェント API"
-sourceRevision: "560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b0762600"
+sourceRevision: "ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6"
 ---
 
 ## createAgent()
@@ -9,6 +9,7 @@ sourceRevision: "560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b076260
 | --- | --- | --- | --- | --- |
 | `model` | [言語モデル](typescript-models.md#what-model-accepts)または [3 つのモデル](../typescript/agent.md#route-questions-by-difficulty) | はい | — | 応答を生成するか、ツールの呼び出しを提案します。 |
 | `tools` | ツール名をキーとするマップ | いいえ | 空 | このエージェントに必要な操作だけを登録します。 |
+| `limits.maxSteps` | 1〜255 の整数 | いいえ | 5 | 修正を含む[質問ごとのステップ数](../typescript/agent.md#limit-steps-per-question)。最後のステップで検索が完了した場合、検索が重複した場合、ツールの使用提案が却下された場合は、ツールなしでもう一度回答できます。 |
 | `reviewer` | [言語モデル、判定モデルまたは `DecisionProvider`](../typescript/agent.md#choose-a-reviewer) | いいえ | `model.reviewer` または `model` | ルーティング時は `routine` が既定のレビュアーを提供します。呼び出し案を確認し、アクションが使える場合は変更完了を誤って伝えていないか回答も確認します。 |
 | `version` | string | アクションがある場合 | なし | 保存した契約を識別します。 |
 | `logger` | [ロガー](logging.md) | いいえ | なし | 診断イベントを記録します。 |
@@ -21,6 +22,7 @@ sourceRevision: "560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b076260
 | --- | --- | --- | --- | --- |
 | `context` | アプリが定義 | ツールが必要とする場合 | なし | アプリが確定した値、現在の権限、サービスをツールに渡します。 |
 | `storage` | [スレッドのストレージ](../typescript/storage.md) | アクションまたは保存するスレッド | なし | 現在の呼び出し元に紐付けてターンを保存します。 |
+| `newThreadId` | UUID 文字列 | いいえ | ストレージ使用時に生成 | [初回応答を復元](../typescript/storage.md#recover-a-missing-first-reply)します。ストレージが必要です。`threadId` は省略します。 |
 | `threadId` | UUID 文字列 | 追加の質問 | ストレージがあれば新規スレッド | [保存済みの会話を続けます](../typescript/agent.md#run-the-agent)。 |
 | `instructions` | string | いいえ | なし | このターンで使う、信頼できるアプリからの指示。 |
 | `ephemeral` | JSON オブジェクト | いいえ | なし | この質問で[考慮する事実](../typescript/agent.md#give-the-model-information-from-your-app)をモデルに渡します。 |
@@ -64,9 +66,10 @@ sourceRevision: "560ff3730042ad4ef9527d4092cc07879f3ddebefea29b16bcec2aa4b076260
 | プロパティ | 型 | 取得できる条件 |
 | --- | --- | --- |
 | `status` | string | 常に取得できます。上記の 6 つのステータスを参照してください。 |
+| `usage` | Usage | 今回の呼び出しに限った[モデルへのリクエスト数と報告されたトークン数](../typescript/agent.md#log-calls-and-token-usage)。 |
 | `threadId` | string | 保存用のスレッド ID が返された場合。 |
 | `output` | テキストまたは型付きの回答 | `completed` では回答、`executed`、`rejected`、`not_executed` では処理記録のテキストが返ります。 |
-| `actionId` | string | 承認待ちの提案または処理記録。 |
+| `actionId` | string | 承認待ちの提案、処理記録、または `outcome_unknown`。 |
 | `toolId` | string | 承認待ちの提案のみ。ツール定義を識別します。 |
 | `summary` | string | 承認待ちの提案のみ。 |
 | `changes` | オブジェクト | 承認待ちの提案のみ。 |

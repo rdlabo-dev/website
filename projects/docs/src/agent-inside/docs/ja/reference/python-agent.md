@@ -1,6 +1,6 @@
 ---
 title: "Python エージェント API"
-sourceRevision: "9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f700"
+sourceRevision: "c5dce5f80f37360895c54ba168d46e203191a81e61fcdb8bf15cbdd1cdf417c4"
 ---
 
 ## Agent()
@@ -9,6 +9,7 @@ sourceRevision: "9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f70
 | --- | --- | --- | --- | --- |
 | `model` | [`generate` を持つオブジェクト](python-models.md#what-model-accepts)または [3 つのモデル](../python/agent.md#route-questions-by-difficulty) | はい | — | 応答を生成するか、ツールの呼び出しを提案します。 |
 | `tools` | デコレーターを適用した関数のシーケンス | いいえ | 空 | このエージェントに必要な操作だけを登録します。 |
+| `limits["max_steps"]` | 1〜255 の整数 | いいえ | 5 | 修正を含む[質問ごとのステップ数](../python/agent.md#limit-steps-per-question)。最後のステップで検索が完了した場合、検索が重複した場合、ツールの使用提案が却下された場合は、ツールなしでもう一度回答できます。 |
 | `reviewer` | [`review` を持つオブジェクト](../python/agent.md#choose-a-reviewer) | いいえ | `model` | ルーティング時は `routine` が既定のレビュアーを提供します。呼び出し案を確認し、アクションが使える場合は変更完了を誤って伝えていないか回答も確認します。 |
 | `version` | string | アクションがある場合 | なし | 保存した契約を識別します。 |
 | `logger` | [ロガー](logging.md) | いいえ | なし | 診断イベントを記録します。 |
@@ -22,6 +23,7 @@ sourceRevision: "9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f70
 | `question` | string | 質問のターン | — | ユーザーのメッセージ。 |
 | `context` | アプリが定義 | ツールが必要とする場合 | なし | アプリが確定した値、現在の権限、サービスをツールに渡します。 |
 | `storage` | [スレッドのストレージ](../python/storage.md) | アクションまたは保存するスレッド | なし | 現在の呼び出し元に紐付けてターンを保存します。 |
+| `new_thread_id` | UUID 文字列 | いいえ | ストレージ使用時に生成 | [初回応答を復元](../python/storage.md#recover-a-missing-first-reply)します。ストレージが必要です。`thread_id` は省略します。 |
 | `thread_id` | UUID 文字列 | 追加の質問 | ストレージがあれば新規スレッド | [保存済みの会話を続けます](../python/agent.md#run-the-agent)。 |
 | `instructions` | string | いいえ | なし | このターンで使う、信頼できるアプリからの指示。 |
 | `ephemeral` | JSON オブジェクト | いいえ | なし | このターンでモデルに見せる情報。 |
@@ -64,9 +66,10 @@ sourceRevision: "9c8279dc2e43a34b0a59ebbb602ba73bc930e7eebffe604ba0348f1cd671f70
 | 属性 | 型 | 取得できる条件 |
 | --- | --- | --- |
 | `status` | string | 常に取得できます。上記の 6 つのステータスを参照してください。 |
+| `usage` | Usage | 今回の呼び出しに限った[モデルへのリクエスト数と報告されたトークン数](../python/agent.md#log-calls-and-token-usage)。 |
 | `thread_id` | string | 保存用のスレッド ID が返された場合。 |
 | `output` | テキストまたは型付きの回答 | `completed` では回答、`executed`、`rejected`、`not_executed` では処理記録のテキストが返ります。 |
-| `action_id` | string | 承認待ちの提案または処理記録。 |
+| `action_id` | string | 承認待ちの提案、処理記録、または `outcome_unknown`。 |
 | `tool_id` | string | 承認待ちの提案のみ。ツール定義を識別します。 |
 | `summary` | string | 承認待ちの提案のみ。 |
 | `changes` | オブジェクト | 承認待ちの提案のみ。 |

@@ -1,6 +1,6 @@
 ---
 title: "Speicher-API-Referenz (Python)"
-sourceRevision: 4eb5253a16bea8f9fd127a79da5b0001ae328a9cab990c0eb47f70bf02b93180
+sourceRevision: 8af0d3991f38140939ead6ba5a725789f21aad147844394d372c988f312fefc7
 ---
 
 ## Rückgabewert von `restore`
@@ -40,6 +40,8 @@ from agent_inside import ThreadStorage, Thread, Message
 | `messages` | Bewahren Sie die aktuellen Nachrichten unverändert und in der richtigen Reihenfolge auf. Jede hat eine numerische `message_id`, ein Feld `role` mit dem Wert `user` oder `assistant` und Text in `content`. Die IDs steigen innerhalb des Threads an und können Lücken haben. |
 | `compression` | Optionales Notizobjekt. Das unterstützte Format v1 enthält die letzte erfasste `message_id` des Assistenten, `version` mit dem Wert 1, ein Feld `summary` und eine Liste von `goals`. Jedes Ziel hat eine Zeichenkette `goal` und eine Liste von `constraints`. Versionslose Notizen früherer SDKs haben dieselben Felder ohne `version`. Geben Sie ein gespeichertes JSON-Objekt zurück, ohne seine Version auszuwerten. Lassen Sie Werte weg, die keine gültigen JSON-Objekte sind. Fehlen Notizen, löschen Sie die bisherigen. |
 | `version` | Anzahl bestätigter Speichervorgänge. Beim Speichern ist dies die vor dem Schreiben erwartete Version, anfangs null. |
+
+Assistentennachrichten können das optionale Array `tools` enthalten. Jede Abfrage enthält `name`, das JSON-Objekt `input`, die validierte JSON-Ausgabe `output` und, falls konfiguriert, `tool_id`. Ersetzen Sie bei jedem Speichern den Snapshot, damit abgelaufene Einträge verschwinden. Das Archiv `added` und der wiederhergestellte Chatverlauf enthalten nur Text. Speicher, die Nachrichten aus diesem Archiv rekonstruieren, verlieren den [Abfragekontext](context.md#conversation-history). Das gilt auch für das normalisierte SQL-Beispiel. Wenn Sie nur Text behalten möchten, lassen Sie `tools` beim Speichern der Nachrichten weg.
 
 Die Laufzeit liest versionslose Notizen als v1. Zusätzliche Felder erfordern eine neue Formatversion. Bei ungültigen Notizen, unbekannten Feldern oder nicht unterstützten Versionen ignoriert die Laufzeit die Notizen und entfernt sie beim nächsten Speichern. Aufbewahrte Nachrichten, offene Freigaben, unklare Schreibreservierungen und Belege bleiben wiederherstellbar. Ein Worker mit älterem SDK kann die Notizen eines neueren Workers verwerfen. Stimmen Sie daher bei Formatänderungen die Updates aufeinander ab.
 

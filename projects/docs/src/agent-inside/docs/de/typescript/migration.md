@@ -1,6 +1,6 @@
 ---
 title: "Migrationsleitfaden (TypeScript)"
-sourceRevision: c0ae4172acab93f082c278f40dea61c0c2a6bfec90cd61d0aede76c0d66e28eb
+sourceRevision: a480d53b47d3b596a517f06a6bf02c49c5a67896f7a43344b022aa1b9b15982f
 ---
 
 Lesen Sie vor SDK-Upgrades oder Änderungen eines Toolvertrags die [gemeinsamen Migrationsschritte](../migration.md#switch-environments-safely) für offene Vorgänge und Speicher. Dieser Leitfaden beschreibt Änderungen an TypeScript-Code und Datenformaten je Ausgangsversion.
@@ -20,11 +20,13 @@ Beginnen Sie in der Tabelle bei Ihrer Version und gehen Sie nach unten. Aktualis
 | [0.4.0](#migrate-from-040) | Gespräche fortsetzen und wiederherstellen | Die Thread-ID öffnet das ursprüngliche Gespräch erneut |
 | [0.5.0](#migrate-from-050) | Entscheidungen senden und Fehler behandeln | Sie senden die ID des angezeigten Vorschlags |
 | [0.6.x](#migrate-from-06x) | Speicher und Verlauf | Alter und neuer Speicher sind getrennt und die Wiederherstellung zeigt die letzte Antwort nur einmal |
-| [0.7.x](#migrate-from-07x) | Fortschritt in Echtzeit | Die Oberfläche verarbeitet Fortschrittsereignisse und wartet auf das Endergebnis |
+| [0.7.x](#migrate-from-07x) | Prüfung von Aktionen und Fortschrittsanzeige in Echtzeit | Freigaben und veraltete Revisionen prüfen, dann das Endergebnis abwarten |
 
 Prüfen Sie die Änderungen für Ihre Version, [aktualisieren Sie die App](#update-your-app) und [prüfen Sie die Migration](#verify-the-migration) mit einer Testbuchung.
 
 ## Umstieg von 0.7.x
+
+[Prüfen Sie bei Aktionen neben `actionId` auch die freigegebene Revision](../migration.md#check-approval-separately-from-the-operation-id), [lösen Sie bei veralteter Revision vor dem Schreiben `VersionConflictError` aus](../migration.md#report-a-stale-revision-before-writing) und [verwenden Sie für große IDs Zeichenketten](../migration.md#preserve-numeric-action-inputs).
 
 Benötigen Sie nur das Endergebnis, verwenden Sie weiter `agent.run()`. Das SDK akzeptiert `onProgress` nicht mehr. [Durchlaufen Sie zur Fortschrittsanzeige die Ereignisse von `agent.stream()`](agent.md#track-the-agent-loop) und warten Sie für das Ergebnis derselben Runde auf `streamed.result`.
 

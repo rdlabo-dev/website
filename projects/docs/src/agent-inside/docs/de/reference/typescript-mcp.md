@@ -1,6 +1,6 @@
 ---
 title: "MCP-API-Referenz (TypeScript)"
-sourceRevision: 8ace8e405b08dbb8227711d14fea949585c5b7834afed37c9635ebd53308cece
+sourceRevision: c1c1928c0541787f396f9cbfe5f553d55414d099678def2d694a42b836c5da94
 ---
 
 ## Zugriffsrechte von MCP-Clients
@@ -11,7 +11,7 @@ Gibt eine Abfrage ein Array zurück, erhalten MCP-Clients ab Version 2026-07-28 
 
 ### Sofortige Ausführung erlauben
 
-Das [Tool zum Ändern einer Buchung](../typescript/approval.md#ask-for-approval-before-running-a-tool) erfordert eine freigegebene Revision. Deaktivieren Sie die Freigabe nur für Handler, die ohne Revision oder Vorschlags-ID schreiben können. Darf der Server alle angebotenen Änderungen sofort ausführen, setzen Sie bei der Registrierung `preview: false` und lassen Sie `approve` weg. Behalten Sie die auf den jeweiligen Bereich beschränkte Speicher-Factory zur Erfassung der Schreibzugriffe bei. Clients können diese Option nicht über Tool-Argumente setzen.
+Das [Tool zum Ändern einer Buchung](../typescript/approval.md#ask-for-approval-before-running-a-tool) erfordert eine freigegebene Revision. Deaktivieren Sie die Freigabe nur für Handler, die Schreibvorgänge ohne Revision unterstützen. Der Host kann den Beleg über die vom SDK verwaltete ID `actionId` abrufen. MCP-Clients erhalten diese ID nicht. Darf der Server jede angebotene Änderung sofort ausführen, setzen Sie bei der Registrierung `preview: false` und lassen Sie `approve` weg. Behalten Sie die Factory für den zugriffsbeschränkten Speicher bei, um Schreibvorgänge nachzuverfolgen. Clients können diese Option nicht über Toolargumente setzen.
 
 ## createMcpServer
 
@@ -35,7 +35,7 @@ Das [Tool zum Ändern einer Buchung](../typescript/approval.md#ask-for-approval-
 | `logger` | [Logger](logging.md) | Nein | Keine | Aufrufe und Runden protokollieren. |
 | `storage` | Funktion | Wenn ein Tool `preview` definiert | Keine | Ordnen Sie den aktuellen Kontext einem [Thread-Speicher](../typescript/storage.md) zu. |
 | `preview` | Boolescher Wert | Nein | `true` | Freigaberichtlinie des Hosts. |
-| `approve` | Funktion | Aktionen mit Vorschau | Keine | Erhält einen offenen Vorschlag mit `threadId` und `context`. Geben Sie ein Promise für einen booleschen Wert zurück. Bei sofortigen Schreibzugriffen weglassen. |
+| `approve` | Funktion | Aktionen mit Vorschau | Keine | Erhält einen offenen Vorschlag einschließlich `threadId` und `context`. Geben Sie direkt oder asynchron einen booleschen Wert zurück. Bei sofortigen Schreibvorgängen weglassen. |
 
 Die Felder von `name` bis `websiteUrl` identifizieren den Server. MCP-Clients der Version 2026-07-28 erhalten sie in `_meta["io.modelcontextprotocol/serverInfo"]`. Clients mit dem früheren Initialisierungshandshake erhalten `serverInfo` im Ergebnis von `initialize`.
 

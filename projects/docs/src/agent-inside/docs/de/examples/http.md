@@ -1,6 +1,6 @@
 ---
 title: "Chat im Browser"
-sourceRevision: a751699751a558146b4491a918a16f83b268a92602754d2e2636f4cbd6d14c5c
+sourceRevision: 9a830b999a996a3c5bb130cc9363a2637b7c1c6fbd434bccfd6f6fe745fa7fad
 ---
 
 Nutzen Sie eine authentifizierte POST-Route für Fragen, Folgefragen, Freigaben, Ablehnungen und die Wiederherstellung verlorener Antworten. Konfigurieren Sie den Thread-Speicher, damit das Gespräch über Anfragen hinweg erhalten bleibt.
@@ -62,7 +62,7 @@ async function send(body, signal) {
 
 ## Eine Frage stellen
 
-Lassen Sie bei der ersten Frage die Thread-ID weg. Speichern Sie beim Empfang der Antwort `threadId` zusammen mit dem aktuellen Gespräch.
+Lassen Sie die Thread-ID bei der ersten Frage normalerweise weg. Wenn Sie [eine verlorene erste Antwort wiederherstellen](../reference/http.md#requests) möchten, erzeugen und speichern Sie vor dem Senden eine UUID und übergeben Sie sie als `newThreadId`. Speichern Sie nach Erhalt der Antwort `threadId` zusammen mit dem aktuellen Gespräch.
 
 ```js
 const first = await send({ question: 'Can you seat four tonight?' })

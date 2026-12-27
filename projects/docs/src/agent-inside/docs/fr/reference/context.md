@@ -1,15 +1,24 @@
 ---
 title: "Contexte et limites"
-sourceRevision: 3458775c6ccb8d0e4069ee5340a24693aa7e6b33545d08fb52f91ffb34c2d12d
+sourceRevision: fd00cc0b44d7e98fe8fde9db1237eea095f61e1139a2f2d8dfdfced2461d2053
 ---
 
 | Champ | Valeur à fournir | Visible par le modèle et l’évaluateur ? |
 | --- | --- | --- |
 | `context` | Services et droits de l’appelant actuel | Non, sauf si l’outil les renvoie |
+| `timeZone` / `time_zone` | Fuseau IANA facultatif pour la date, l’heure et le jour de la semaine sur place | Oui, pour la génération et la vérification des appels d’outils |
 | `ephemeral` | Informations publiques du tour, comme l’établissement sélectionné | Oui |
 | `instructions` | Règles fiables comme « Indiquer les prix en JPY » | Oui |
 
 Voir l’[exemple TypeScript de partage de l’état de l’écran](../typescript/agent.md#give-the-model-information-from-your-app) et l’[exemple Python de contrôle d’accès](../python/tools.md#2-pass-app-data-through-context).
+
+## Heure locale
+
+Pour répondre à « Avez-vous une table pour demain ? », définissez une fois le fuseau horaire de l’établissement avec `createAgent({ model, timeZone: 'Asia/Tokyo' })` ou `Agent(model, time_zone="Asia/Tokyo")`. Omettez cette option pour ne transmettre aucune indication d’heure. En cas de changement d’établissement, passez la même option à `run`, à `stream` ou à la méthode `handle` du serveur pour cette seule question.
+
+Le SDK consulte l’horloge une fois par question. La génération et la vérification des appels d’outils reçoivent les mêmes informations sur l’heure locale, le décalage UTC, le jour de la semaine et le fuseau. Le SDK préserve les données de l’écran et n’enregistre pas l’heure séparément dans l’historique. Le modèle peut la mentionner dans ses réponses. Vérifiez les dates de réservation et les échéances dans l’application avant de valider les modifications.
+
+Un fuseau inconnu provoque une erreur avant l’inférence. Python utilise `zoneinfo`. Installez `tzdata` si l’hôte ne dispose pas de base de données IANA, comme c’est souvent le cas sous Windows.
 
 ## Historique des conversations
 
@@ -19,7 +28,11 @@ Définissez `context`, `instructions` et `ephemeral` à chaque tour qui en a bes
 
 Le SDK enregistre les nouveaux messages en entier même si le dernier tour dépasse la limite de l’historique. En commençant par la dernière question et sa réponse, `restore()` sélectionne autant de paires complètes que possible dans 16 Kio et les renvoie dans l’ordre chronologique. Le SDK mesure le tableau JSON compact en UTF-8 contenant `role` et `content` de chaque message. Des messages plus courts laissent de la place à davantage de tours. La limite concerne uniquement ce tableau et exclut le reste de la réponse HTTP.
 
-Les résultats d’outils et les curseurs ne sont pas repris automatiquement. Le dernier reçu de modification fait exception. Le SDK peut le conserver même si l’historique dépasse toujours 16 Kio après suppression de la question. Il stocke les propositions en attente séparément.
+Si le stockage est activé, le SDK enregistre automatiquement les consultations réussies dans `Message.tools` des messages de l’assistant. Une question de suivi peut ainsi faire référence à un identifiant de réservation omis dans la réponse précédente. Les entrées et sorties antérieures sont accessibles pour la génération et la vérification des appels d’outils. Elles peuvent augmenter le nombre de jetons d’entrée. Elles ne prouvent ni un fait actuel, ni un choix de l’utilisateur, ni une autorisation d’agir.
+
+L’instantané conserve les consultations des quatre derniers tours au maximum, en comptant aussi les tours sans consultation. En cas de doublons exacts, seule l’occurrence la plus récente est conservée. Ces données disposent d’une limite de stockage distincte de 16 Kio et utilisent à l’envoi l’espace restant pour le dialogue. Le SDK peut les omettre pour respecter la taille maximale d’une requête. Les tours avec pièces jointes ou `ephemeral` ne conservent pas les consultations. Le SDK n’enregistre pas non plus celles du tour si la valeur absolue d’un nombre atteint ou dépasse 2⁵³, ou si la validation modifie les arguments ou attribue des valeurs par défaut aux arguments omis. Une action en attente ou une écriture peut aussi effacer l’historique des consultations. Vérifiez de nouveau les données susceptibles de changer et conservez dans l’application tout curseur nécessaire.
+
+Le dernier reçu de modification est stocké séparément. Le SDK peut le conserver même si l’historique dépasse toujours 16 Kio après suppression de la question. Il stocke les propositions en attente séparément.
 
 Limitez le stockage à l’utilisateur et à la ressource même si plusieurs utilisateurs ont accès aux mêmes outils. Après une consultation, un modèle peut annoncer à tort une modification réussie. Vérifiez les faits importants auprès du service.
 
@@ -44,7 +57,9 @@ Calculez les nombres d’éléments et les totaux dans l’application. Pour par
 - [TypeScript](../../test/agent.mjs)
 - [Python](../../test/agent.py)
 
-Un tour permet cinq générations. Après quatre lectures de pages, il reste une génération pour répondre si aucune correction n’a été nécessaire. La dernière génération ne propose que les modifications autorisées. Si le modèle demande encore une lecture, le traitement s’arrête avec `max_steps` avant vérification ou exécution. Une modification proposée peut encore passer par la vérification et l’aperçu pour approbation humaine. Les données accumulées peuvent atteindre `limit` plus tôt car la commande d’exécution sérialisée doit tenir dans 16 Kio avant ajout de l’historique du fil.
+Avec la limite par défaut de cinq étapes, l’agent peut lire jusqu’à cinq pages si aucune correction n’est nécessaire. Après la cinquième lecture, il dispose d’une génération supplémentaire pour répondre avec tous les outils désactivés. Pour autoriser davantage de pages, définissez [`limits.maxSteps`](../typescript/agent.md#limit-steps-per-question) ou [`limits["max_steps"]`](../python/agent.md#limit-steps-per-question) à la création de l’agent.
+
+Une modification autorisée à la cinquième étape reste soumise à la vérification et au processus d’approbation configuré. Les données accumulées peuvent déclencher `limit` plus tôt car la commande d’exécution sérialisée doit tenir dans 16 Kio avant l’ajout de l’historique du fil.
 
 ## Limites
 

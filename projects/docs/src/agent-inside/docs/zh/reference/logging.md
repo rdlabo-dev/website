@@ -1,6 +1,6 @@
 ---
 title: "日志记录"
-sourceRevision: "3fd3750cfd351147cb4fe5d9daab6196501dc1021f9620d9d9e35b14c05e1dd6"
+sourceRevision: "593673f9e2c68c6d61b5a889af300b74e1aff2611dfc087e6a3f1eb3399f4d94"
 ---
 
 传入现有的日志记录器，即可查看执行了哪些工具、审核器做出了什么决定，以及每个步骤耗时多久。SDK 默认关闭诊断日志。
@@ -33,7 +33,7 @@ TypeScript 将一个对象发送到 `debug`、`info`（在 NestJS 中也可使�
 | `confidence` | number | 分类器报告的原始置信度（值有效时）。该值未经概率校准。 |
 | `compressionOutcome` | string | 压缩结果，取值为 `accepted`、`invalid`、`unavailable`、`skipped_budget`、`skipped_request_size` 或 `skipped_oversized_pair`。 |
 | `tokens` | number | 模型调用报告的用量。 |
-| `totalTokens` | number | 本轮用量（如已知）。 |
+| `totalTokens` | number | 已知时为本轮用量。只要有一次模型调用未报告用量或失败，即使之前的调用报告了用量，总数也未知。 |
 | `finishReason` | string | `completed`、`pending`、`outcome_unknown` 或[停止原因](errors.md#when-a-turn-stops)。 |
 | `actionStatus` | string | 已保存的回执状态，取值为 `completed`、`declined` 或 `not_executed`。 |
 | `limitReason` | string | [具体限制](context.md#limits)（如已知）。 |

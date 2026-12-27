@@ -1,6 +1,6 @@
 ---
 title: "Guide de migration (TypeScript)"
-sourceRevision: c0ae4172acab93f082c278f40dea61c0c2a6bfec90cd61d0aede76c0d66e28eb
+sourceRevision: a480d53b47d3b596a517f06a6bf02c49c5a67896f7a43344b022aa1b9b15982f
 ---
 
 Avant toute mise à niveau du SDK ou modification d’un contrat d’outil, consultez les [étapes de migration communes](../migration.md#switch-environments-safely) pour le stockage et les opérations en attente. Ce guide détaille les changements de code TypeScript et de formats selon la version de départ.
@@ -20,11 +20,13 @@ Commencez à la ligne de votre version et descendez dans le tableau. Avec la 0.5
 | [0.4.0](#migrate-from-040) | Poursuite et restauration des conversations | L’identifiant du fil permet de rouvrir la conversation initiale |
 | [0.5.0](#migrate-from-050) | Envoi des décisions et gestion des erreurs | Vous envoyez l’identifiant de la proposition affichée |
 | [0.6.x](#migrate-from-06x) | Stockage et historique | Les stockages sont séparés et la restauration n’affiche la dernière réponse qu’une fois |
-| [0.7.x](#migrate-from-07x) | Progression en direct | L’interface traite les événements de progression et attend le résultat final |
+| [0.7.x](#migrate-from-07x) | Contrôle des actions et suivi en temps réel | Vérifiez les approbations et les révisions obsolètes, puis attendez le résultat final |
 
 Après examen des changements, [mettez à jour votre application](#update-your-app) puis [vérifiez la migration](#verify-the-migration) avec une réservation test.
 
 ## Migrer depuis la version 0.7.x
+
+Pour les actions, [vérifiez la révision approuvée en même temps que `actionId`](../migration.md#check-approval-separately-from-the-operation-id), [levez `VersionConflictError` avant toute écriture fondée sur une révision obsolète](../migration.md#report-a-stale-revision-before-writing) et [utilisez des chaînes pour les grands identifiants](../migration.md#preserve-numeric-action-inputs).
 
 Si seul le résultat final vous intéresse, continuez d’utiliser `agent.run()`. Le SDK n’accepte plus `onProgress`. Pour afficher la progression, [parcourez les événements de `agent.stream()`](agent.md#track-the-agent-loop) et attendez `streamed.result` pour obtenir le résultat du même tour.
 

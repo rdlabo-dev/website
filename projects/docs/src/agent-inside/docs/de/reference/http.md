@@ -1,6 +1,6 @@
 ---
 title: "HTTP-Protokoll"
-sourceRevision: 1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b35222
+sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
 ---
 
 [Route einrichten](../examples/http.md)
@@ -12,12 +12,17 @@ Setzen Sie `Content-Type: application/json`. Senden Sie höchstens 64 KiB JSON i
 | Anfrage | JSON-Anfragekörper |
 | --- | --- |
 | Frage | `{ "question": "Do you have a table for four?" }` |
+| Erste Frage mit einer vom Aufrufer erzeugten UUID | `{ "question": "Do you have a table for four?", "newThreadId": "00000000-0000-4000-8000-000000000001" }` |
 | Folgefrage | `{ "threadId": "...", "question": "What about six?" }` |
 | Wiederherstellung | `{ "threadId": "...", "restore": true }` |
 | Genehmigen | `{ "actionId": "...", "action": "approve" }` |
 | Ablehnen | `{ "actionId": "...", "action": "reject" }` |
 
 Verwenden Sie die ID des angezeigten Vorschlags als `actionId`. Setzen Sie `action` nach einer ausdrücklichen Entscheidung auf `"approve"` oder `"reject"`. Clients können weder Kontext noch Ausgabenlimits vorgeben.
+
+Um eine verlorene erste Antwort über JSON oder SSE wiederherstellen zu können, speichern Sie eine neue UUID dauerhaft, bevor Sie die Frage mit `newThreadId` senden. Dafür muss der Speicher auf den jeweiligen Zugriffsbereich beschränkt sein. Nur eine Frage darf dieses Feld enthalten. Wenn Sie es mit `threadId` kombinieren oder eine ungültige UUID senden, erhalten Sie vor Beginn des Streams HTTP 400.
+
+Geht die Antwort verloren, senden Sie `{ "threadId": "...", "restore": true }` mit dieser UUID. Prüfen Sie die gespeicherte Frage und alle zugehörigen Belege. Ein erneuter Erstellungsversuch mit derselben gespeicherten ID führt zu HTTP 409 oder zum SSE-Fehler `thread_conflict`. Solange die erste Anfrage noch läuft, kann auch eine Abfrage einen Konflikt auslösen. Prüfen Sie vor einem erneuten Versuch, ob bereits Daten geschrieben wurden.
 
 ## Antworten
 
@@ -27,7 +32,7 @@ Ein erfolgreicher Lesezugriff ohne Speicher liefert `status` und die Antwort in 
 {"status":"completed","output":"19:00"}
 ```
 
-Mit Speicher liefert `handle` nach dem Speichern des Threads auch bei Lesezugriffen `threadId` zurück. Senden Sie diese UUID bei Folgefragen mit. Endet der erste Durchgang vor dem Speichern, lassen Sie die ID beim nächsten Versuch weg.
+Bei aktiviertem Speicher gibt `handle` auch bei Lesezugriffen `threadId` zurück, sobald der Thread gespeichert ist. Senden Sie diese UUID bei Folgefragen mit.
 
 Senden Sie `restore: true` mit derselben UUID, um ein gespeichertes Gespräch auch bei einem Agenten mit reinem Lesezugriff erneut zu öffnen. Autorisieren Sie den Gesprächszugriff vor der Speicherwahl. Der Aufrufer erhält die aufbewahrten Nutzernachrichten und Assistentenantworten sowohl in JSON als auch über SSE. Ist `threadId` keine UUID, folgt HTTP 400 vor Streamingbeginn.
 
@@ -66,7 +71,7 @@ Steht `status` auf `pending`, zeigen Sie Zusammenfassung, Änderungen, etwaige W
 
 Nur `executed` bestätigt den Schreibzugriff. Lehnt der Nutzer den Vorschlag ab, lautet der Status `rejected`. Bestätigt das SDK, dass keine Änderung vorgenommen wurde, lautet der Status `not_executed`.
 
-Ohne aktuelles Ergebnis liefert die Wiederherstellung den aufbewahrten Verlauf mit `status: null`. Prüfen Sie bei `outcome_unknown` vor einem neuen Versuch den ursprünglichen Beleg. JSON und SSE enthalten `actionId` bei offenen Vorschlägen und wiederhergestellten Belegen. Vergleichen Sie diesen Wert bei der Wiederherstellung einer verlorenen Antwort mit der übermittelten ID.
+Ohne aktuelles Ergebnis liefert die Wiederherstellung den gespeicherten Verlauf mit `status: null`. Rufen Sie bei `outcome_unknown` die Aktions-ID über die Wiederherstellungsmethode des SDK auf dem Host ab und prüfen Sie vor einem erneuten Versuch den ursprünglichen Beleg. HTTP und SSE lassen die ID bei diesem Status weg. Bei offenen Vorschlägen und wiederhergestellten Belegen enthalten JSON und SSE die `actionId`. Vergleichen Sie diese bei der Wiederherstellung einer verlorenen Antwort mit der übermittelten ID.
 
 ```json
 {
@@ -121,5 +126,7 @@ Bei einem Verbindungsabbruch wartet der Client nicht mehr. In Fetch und ASGI kan
 ## Grenzen
 
 Die Laufzeit begrenzt Fragen auf 16 KiB und serialisierte Modellanfragen vor Anhängen auf 64 KiB. Der Host setzt die Grenzen für Anhänge. Details zu Grenzen und Tokenzahlen finden Sie im [Rundenprotokoll](context.md#limits).
+
+Für jede Frage gilt die vom Host beim Erstellen des Agenten festgelegte Schrittgrenze ([TypeScript](../typescript/agent.md#limit-steps-per-question), [Python](../python/agent.md#limit-steps-per-question)). Der Standardwert beträgt fünf Schritte. Sendet ein Client `limits` oder `maxSteps` im Anfragetext, erhält er HTTP 400.
 
 Der Host kann `tokenBudget` oder `token_budget` pro Anfrage setzen. Jede Generierung und Prüfung zählt. Bei festgelegtem Budget entfällt die nächste Modellanfrage, wenn das Budget erschöpft ist oder der Anbieter keine, negative, gebrochene oder nicht sicher darstellbare Tokenzahlen meldet. Eine einzelne Antwort kann das Restbudget überschreiten.

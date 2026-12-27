@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de almacenamiento (Python)"
-sourceRevision: 4eb5253a16bea8f9fd127a79da5b0001ae328a9cab990c0eb47f70bf02b93180
+sourceRevision: 8af0d3991f38140939ead6ba5a725789f21aad147844394d372c988f312fefc7
 ---
 
 ## Qué devuelve `restore`
@@ -40,6 +40,8 @@ from agent_inside import ThreadStorage, Thread, Message
 | `messages` | Conserva los mensajes actuales intactos y en orden. Cada mensaje tiene un `message_id` numérico, un `role` de valor `user` o `assistant` y texto `content`. Los ID aumentan dentro del hilo y pueden no ser consecutivos. |
 | `compression` | Objeto de notas opcional. El formato admitido v1 incluye el último `message_id` del asistente cubierto, `version` con valor 1, un `summary` y una lista de `goals`. Cada objetivo contiene una cadena `goal` y una lista de `constraints`. Las notas sin versión de SDK anteriores tienen los mismos campos salvo `version`. Devuelve el objeto JSON almacenado sin interpretar su versión. Omite los valores que no sean objetos JSON válidos. Si no hay notas, borra las anteriores. |
 | `version` | Número de guardados confirmados. Al guardar, es la versión esperada antes de escribir, inicialmente cero. |
+
+Los mensajes del asistente pueden incluir un array opcional `tools`. Cada consulta contiene `name`, el objeto JSON `input`, el valor JSON validado `output` y, si se ha configurado, `tool_id`. Sustituye la instantánea cada vez que guardes los datos para eliminar las entradas caducadas. El archivo `added` y el historial de chat restaurado solo contienen texto. Los almacenes que reconstruyen los mensajes a partir de ese archivo, como el ejemplo de SQL normalizado, pierden el [contexto de las consultas](context.md#conversation-history). Si solo quieres conservar el texto, omite `tools` al guardar los mensajes.
 
 El entorno de ejecución interpreta las notas sin versión como v1. Añadir campos requiere una versión nueva del formato. Si las notas están mal formadas, contienen campos desconocidos o usan una versión no admitida, las ignora y elimina en el siguiente guardado. Los mensajes conservados, aprobaciones pendientes, reservas de escritura inciertas y comprobantes siguen siendo recuperables. Un proceso con un SDK anterior puede descartar notas de otro más reciente. Coordina las actualizaciones al cambiar de formato.
 

@@ -1,6 +1,6 @@
 ---
 title: "MCP API 参考（Python）"
-sourceRevision: efc86f1c637f1e20bde8bf2ec383b6b87ea34628d88f7300cc262ef19847e245
+sourceRevision: c55e8b59e26bba70ad0584ee997b7dbfcf5340e7152da81843d49ae7a5cc56c3
 ---
 
 ## MCP 客户端的访问范围
@@ -11,7 +11,7 @@ SDK 列出工具时检查 [`enabled`](python-tools.md#check-access-with-enabled-
 
 ### 允许立即执行
 
-[更新预订的工具](../python/approval.md#ask-for-approval-before-running-a-tool)要求提供已批准的修订版本。仅当处理程序支持在没有版本或提案 ID 的情况下写入时才禁用审批。若服务器公开的所有变更均可立即执行，在注册时设置 `preview=False` 并省略 `approve`。保留限定作用域的存储工厂以跟踪写入。客户端无法通过工具参数设置此选项。
+[更新预订的工具](../python/approval.md#ask-for-approval-before-running-a-tool)需要获批的修订版本。仅对无需修订版本即可写入的处理程序禁用审批。宿主可用托管的 `action_id` 查找回执。MCP 客户端不会收到此 ID。如果服务器公开的所有变更都能立即执行，请在注册时设置 `preview=False` 并省略 `approve`。保留限定范围的存储工厂以跟踪写入。客户端无法通过工具参数设置此选项。
 
 ## create_mcp_server
 

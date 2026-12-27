@@ -1,11 +1,13 @@
 ---
 title: "迁移指南（Python）"
-sourceRevision: 3f7cfcc1ee9b0d19ac453715d9c485c9809969b8a437fdd60a126723a118c383
+sourceRevision: f38aedc519365dceef63457fec4d2236a9dedf6e54318352bc511d5cd2214845
 ---
 
 从已安装的版本开始。若持久化线程，切换环境前请检查存储格式变更。
 
 ## 从 0.7.x 迁移
+
+对于操作，请[同时检查 `action_id` 和获批修订版本](../migration.md#check-approval-separately-from-the-operation-id)，[在基于过期版本写入前抛出 `VersionConflictError`](../migration.md#report-a-stale-revision-before-writing)，并[用字符串表示大整数 ID](../migration.md#preserve-numeric-action-inputs)。
 
 如果只需最终结果，请继续使用 `agent.run()`。SDK 不再接受 `on_progress`。要显示进度，请[遍历 `agent.stream()` 的事件](agent.md#track-the-agent-loop)并等待 `streamed.result` 以获取同一轮的结果。
 

@@ -1,6 +1,6 @@
 ---
 title: "TypeScript ストレージ"
-sourceRevision: "80b8fdb506594500a4cf9d995a50ca5e2d347440efa496ae982a3696f38a1d5c"
+sourceRevision: "58da7731391f0157eaf23248316952ea5f33e2f8418e515c58a23694cbacb5d5"
 ---
 
 `memoryStorage()` で会話用のインメモリストレージを作成します。
@@ -11,7 +11,7 @@ import { memoryStorage } from '@agent-inside/core'
 const storage = memoryStorage()
 ```
 
-Agent Inside は会話履歴とエージェントの実行状態をここに保存します。
+Agent Inside はこのストレージに会話履歴とエージェントの実行状態を保存します。アシスタントのメッセージには、最近の検索の入出力が `tools` に含まれることもあります。保存してモデルに送り返してもよいデータだけを返してください。[引き継がれる情報](../reference/context.md#conversation-history)を参照してください。
 
 <!-- text=storage-conversation -->
 [空席確認エージェント](README.md#2-use-the-tool-in-chat)に「今夜 4 人で入れますか？」と尋ね、同じ会話（スレッド）で続けて「6 人ならどうですか？」と質問します。
@@ -37,6 +37,20 @@ for (const message of messages) {
 最初の質問と回答が保存されているので、エージェントは「6 人ならどうですか？」が今夜の空席についての質問だと理解できます。
 
 質問から回答までのやり取り 1 回がターンです。この 2 ターンを例に、ストレージの仕組みと、アプリに合う保存形式とバックエンドの選び方を説明します。
+
+## 届かなかった初回応答を復元する
+
+既定では SDK がスレッド ID を生成します。初回応答の復元が必要な場合は、アプリで新しい UUID を生成し、送信前にリクエストと一緒に保存します。再起動後もデータが残り、アクセス範囲を限定したストレージを使ってください。
+
+```ts id=storage-first-request
+const newThreadId = crypto.randomUUID()
+// エージェントを呼び出す前にユーザーのセッションに newThreadId を保存します。
+const first = await agent.run('Can you seat four tonight?', { storage, newThreadId })
+```
+
+`newThreadId` は `run` または `stream` での最初の質問にだけ使います。既存のチャットを続けるには `threadId` を使います。応答が届かなければ、保存した UUID を使い、初回と同じアクセス範囲のストレージから[会話を復元](agent.md#retrieve-a-conversation)します。再試行の前に保存済みのリクエストと結果を確認してください。
+
+保存済みの UUID で再び作成を試みると `thread_conflict` が発生します。同時に複数のリクエストがあると、どちらもモデルの呼び出しやツールによる読み取りを実行し得ますが、スレッドを作成できるのは 1 件だけです。記録がない場合でも最初のリクエストは処理中かもしれません。別の変更を送る前に元の操作を確認してください。
 
 ## ストレージの仕組み
 

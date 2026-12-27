@@ -1,6 +1,6 @@
 ---
 title: "Protocole HTTP"
-sourceRevision: 1b5788fc64213af223ee8d2461b233eae3f64e66a2707ebe61a22208a1b35222
+sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
 ---
 
 [Configurer une route](../examples/http.md)
@@ -12,12 +12,17 @@ Définissez `Content-Type: application/json`. Envoyez au plus 64 Kio de JSON en 
 | Requête | Corps JSON |
 | --- | --- |
 | Question | `{ "question": "Do you have a table for four?" }` |
+| Première question avec un UUID généré par l’appelant | `{ "question": "Do you have a table for four?", "newThreadId": "00000000-0000-4000-8000-000000000001" }` |
 | Question de suivi | `{ "threadId": "...", "question": "What about six?" }` |
 | Restauration | `{ "threadId": "...", "restore": true }` |
 | Approuver | `{ "actionId": "...", "action": "approve" }` |
 | Refuser | `{ "actionId": "...", "action": "reject" }` |
 
 Utilisez l’identifiant de la proposition affichée comme `actionId`. Définissez `action` sur `"approve"` ou `"reject"` après un choix explicite. Les clients ne peuvent fournir ni contexte ni plafonds de dépenses.
+
+Pour pouvoir récupérer une première réponse perdue en JSON ou SSE, enregistrez durablement un nouvel UUID avant d’envoyer la question avec `newThreadId`. Cela nécessite un stockage limité au périmètre de l’appelant. Seule une question peut inclure ce champ. Le combiner avec `threadId` ou envoyer un UUID invalide entraîne une réponse HTTP 400 avant le début du flux.
+
+Si la réponse se perd, envoyez `{ "threadId": "...", "restore": true }` avec cet UUID. Vérifiez la question enregistrée et tout reçu éventuel. Une seconde tentative de création avec le même identifiant enregistré renvoie HTTP 409 ou une erreur SSE `thread_conflict`. Une consultation peut provoquer un conflit si la première requête est encore en cours. Vérifiez toute écriture éventuelle avant de réessayer.
 
 ## Réponses
 
@@ -27,7 +32,7 @@ Sans stockage, une lecture réussie renvoie `status` et la réponse dans `output
 {"status":"completed","output":"19:00"}
 ```
 
-Avec stockage, `handle` renvoie `threadId` dès l’enregistrement du fil, même en lecture. Envoyez cet UUID avec les questions suivantes. Si le premier tour s’arrête avant l’enregistrement, réessayez sans identifiant.
+Si le stockage est activé, `handle` renvoie `threadId` dès l’enregistrement du fil, même pour les lectures. Envoyez cet UUID avec les questions suivantes.
 
 Envoyez `restore: true` avec le même UUID pour rouvrir une conversation enregistrée, même avec un agent en lecture seule. Autorisez l’accès à la conversation avant de sélectionner le stockage. L’appelant reçoit les messages conservés de l’utilisateur et les réponses de l’assistant en JSON comme en SSE. Si `threadId` n’est pas un UUID, le serveur renvoie HTTP 400 avant le début du flux.
 
@@ -66,7 +71,7 @@ Si `status` vaut `pending`, affichez le résumé, les modifications, les avertis
 
 Seul `executed` confirme l’écriture. Si l’utilisateur refuse la proposition, le statut est `rejected`. Si le SDK confirme l’absence de modification, le statut est `not_executed`.
 
-Sans résultat actuel, la restauration renvoie l’historique conservé avec `status: null`. Pour `outcome_unknown`, vérifiez le reçu d’origine avant de réessayer. JSON et SSE incluent `actionId` dans les propositions en attente et les reçus restaurés. Comparez-le à l’identifiant envoyé lorsque vous récupérez une réponse perdue.
+En l’absence de résultat actuel, la restauration renvoie l’historique conservé avec `status: null`. Si l’état est `outcome_unknown`, utilisez la méthode de restauration du SDK côté hôte pour obtenir l’identifiant d’action et vérifiez le reçu initial avant de réessayer. HTTP et SSE omettent l’identifiant pour cet état. JSON et SSE incluent `actionId` dans les propositions en attente et les reçus restaurés. Comparez-le à l’identifiant envoyé lorsque vous récupérez une réponse perdue.
 
 ```json
 {
@@ -121,5 +126,7 @@ La déconnexion met fin à l’attente du client. Avec Fetch et ASGI, une annula
 ## Limites
 
 Le moteur d’exécution limite les questions à 16 Kio et les requêtes sérialisées au modèle à 64 Kio avant les pièces jointes. L’hôte fixe les limites des pièces jointes. Consultez le [journal du tour](context.md#limits) pour les détails des limites et le décompte des jetons.
+
+Chaque question respecte la limite d’étapes fixée par l’hôte à la création de l’agent ([TypeScript](../typescript/agent.md#limit-steps-per-question), [Python](../python/agent.md#limit-steps-per-question)). La limite par défaut est de cinq étapes. Un client qui envoie `limits` ou `maxSteps` dans le corps de la requête reçoit une réponse HTTP 400.
 
 L’hôte peut fixer `tokenBudget` ou `token_budget` par requête. Chaque génération et vérification compte. Si un budget est fixé, la prochaine requête au modèle est bloquée quand il est épuisé ou si le fournisseur omet le décompte de jetons ou renvoie une valeur négative, fractionnaire ou hors de la plage des entiers sûrs. Une réponse peut dépasser le budget restant.

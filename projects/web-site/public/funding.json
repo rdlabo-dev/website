@@ -6,7 +6,7 @@
     "role": "maintainer",
     "name": "Masahiko Sakakibara",
     "email": "sakakibara@rdlabo.jp",
-    "description": "I’m Masahiko Sakakibara, an independent open source maintainer in Japan. I maintain libraries that let web developers use native iOS and Android features in WebView apps, from accepting payments to printing labels. Teams building their own Swift and Kotlin integrations would need to track vendor SDK changes and test both platforms.\n\nI’ve been active in Japan’s web development community since 2015, speaking at conferences, organizing meetups and translating documentation into Japanese. In 2019, I began publishing my forks of Facebook Login and AdMob under @rdlabo. I continued maintaining both after they moved to Capacitor Community in 2020 and started working on the Stripe plugin in 2021.\n\nI ran into the same problem with payment forms and ads in a feed. Both need to scroll with the page and stop receiving taps when a dialog covers them. I built WebView Native UI Engine so plugin authors could share that work. In December 2026, I reduced unnecessary layout measurements in the engine. Stripe and AdMob users got the improvement without changing their app code.\n\nAcross these nine repositories and the two archived predecessors, 513 other GitHub accounts have opened issues. The projects have merged 162 pull requests from 96 contributors, excluding my own work and known bots. From December 27, 2025 through December 26, 2026, I personally merged 29 pull requests from 20 of those contributors.\n\nThe 13 packages listed here recorded 2,934,655 npm downloads from November 26 through December 25, 2026. These figures include automated builds and indirect dependencies, not just direct installs.",
+    "description": "I’m Masahiko Sakakibara, an independent open source maintainer in Japan. I maintain libraries for native iOS and Android features in WebView apps, reducing the work of integrating vendor SDKs and keeping them up to date across both platforms.\n\nI’ve been active in Japan’s web development community since 2015 through talks, meetups and documentation translations. I began maintaining Facebook Login and AdMob forks in 2019 and continued after their 2020 transfer to Capacitor Community. I started working on the Stripe plugin in 2021.\n\nAcross nine repositories and two archived predecessors, 513 other GitHub accounts have opened issues and 96 contributors have authored 162 merged PRs, excluding my work and known bots. I merged 29 PRs from 20 contributors between December 27, 2025 and December 26, 2026. The 13 packages recorded 2,934,655 npm downloads from November 26 through December 25, 2026, including automated builds and indirect dependencies.",
     "webpageUrl": {
       "url": "https://rdlabo.dev/",
       "wellKnown": "https://rdlabo.dev/.well-known/funding-manifest-urls"
@@ -16,7 +16,7 @@
     {
       "guid": "webview-native-ui-engine",
       "name": "WebView Native UI Engine",
-      "description": "The engine lets Capacitor and Cordova plugin authors anchor a native view to an HTML element. It keeps the two aligned as the page scrolls or resizes and coordinates touch handling when web overlays appear. The developers of admob-tauri reused the engine when they ported the AdMob plugin to Tauri 2 (https://github.com/org-408/admob-tauri/blob/2aca956b28f779037744b262e7959b20c5320529/crates/admob-tauri/guest-js/native-ads/native-ad-geometry.ts#L1). I explain how it works in the Ionic Blog’s Community Spotlight (https://ionic.io/blog/community-spotlight-native-ui-for-ionic-and-capacitor-apps).\n\n@webview-native-ui/engine had 445,752 npm downloads.",
+      "description": "This engine aligns native views with HTML elements in Capacitor and Cordova apps. The developers of admob-tauri reused it for Tauri 2 (https://github.com/org-408/admob-tauri/blob/2aca956b28f779037744b262e7959b20c5320529/crates/admob-tauri/guest-js/native-ads/native-ad-geometry.ts#L1); I explain it in Ionic’s Community Spotlight (https://ionic.io/blog/community-spotlight-native-ui-for-ionic-and-capacitor-apps).\n\n@webview-native-ui/engine had 445,752 npm downloads.",
       "webpageUrl": {
         "url": "https://webview-native-ui.com/projects/webview-native-ui-engine/docs/getting-started/initialization",
         "wellKnown": "https://webview-native-ui.com/.well-known/funding-manifest-urls"
@@ -31,7 +31,7 @@
     {
       "guid": "capacitor-stripe",
       "name": "Capacitor Community Stripe",
-      "description": "I maintain Capacitor plugins for Stripe Payments, Terminal, Identity and Billing. A shop can embed a payment form in its web checkout and use a card reader at the counter. The app calls TypeScript methods while the plugins handle the different iOS and Android SDKs. SDK upgrades require testing how the app resumes after a cancelled verification or a disconnected reader.\n\nDownloads under the @capacitor-community npm scope were 131,882 for stripe, 245,764 for stripe-terminal, 4,791 for stripe-identity and 2,322 for stripe-billing.",
+      "description": "Capacitor plugins for Stripe Payments, Terminal, Identity and Billing on iOS and Android.\n\nDownloads under @capacitor-community: stripe (131,882), stripe-terminal (245,764), stripe-identity (4,791) and stripe-billing (2,322).",
       "webpageUrl": {
         "url": "https://docs.rdlabo.dev/projects/capacitor-stripe",
         "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
@@ -46,7 +46,7 @@
     {
       "guid": "capacitor-admob",
       "name": "Capacitor Community AdMob",
-      "description": "This plugin connects WebView apps to the Google Mobile Ads SDKs on iOS and Android. It handles consent and ad presentation. It also manages the lifecycle and placement of native ads as users navigate and scroll.\n\n@capacitor-community/admob had 802,880 npm downloads.",
+      "description": "Connects Capacitor apps to Google Mobile Ads SDKs on iOS and Android, handling consent and ad presentation.\n\n@capacitor-community/admob had 802,880 npm downloads.",
       "webpageUrl": {
         "url": "https://docs.rdlabo.dev/projects/capacitor-admob",
         "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
@@ -61,7 +61,7 @@
     {
       "guid": "capacitor-facebook-login",
       "name": "Capacitor Community Facebook Login",
-      "description": "This plugin lets a web app start Facebook Login through the native SDK and receive the result in JavaScript. When Meta changes its SDKs, I check what happens when a user signs in, cancels or returns to the app with an existing session. The COVIDografia mobile app listed the earlier @rdlabo version of the plugin as a dependency (https://github.com/Tech4covid19/covidografia-mobile/blob/d6870e4d83f36dc6075d08b270fc1720837ca10a/package.json).\n\n@capacitor-community/facebook-login had 114,940 npm downloads.",
+      "description": "Connects Capacitor apps to native Facebook Login. COVIDografia listed the earlier @rdlabo version as a dependency (https://github.com/Tech4covid19/covidografia-mobile/blob/d6870e4d83f36dc6075d08b270fc1720837ca10a/package.json).\n\n@capacitor-community/facebook-login had 114,940 npm downloads.",
       "webpageUrl": {
         "url": "https://docs.rdlabo.dev/projects/capacitor-facebook-login",
         "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
@@ -76,7 +76,7 @@
     {
       "guid": "capacitor-brotherprint",
       "name": "Capacitor Brother Print",
-      "description": "I maintain the iOS and Android integration with Brother’s Print SDK. A kitchen team can print food labels from a WebView app. The plugin handles printer discovery, connections and image printing. A plugin user confirmed that Wi-Fi Direct printing worked on both platforms with a QL-810Wc (https://github.com/rdlabo-dev/capacitor-brotherprint/issues/22).\n\n@rdlabo/capacitor-brotherprint had 59,046 npm downloads.",
+      "description": "Integrates Brother’s Print SDK with Capacitor on iOS and Android. A user confirmed Wi-Fi Direct printing on both platforms with the QL-810Wc (https://github.com/rdlabo-dev/capacitor-brotherprint/issues/22).\n\n@rdlabo/capacitor-brotherprint had 59,046 npm downloads.",
       "webpageUrl": {
         "url": "https://docs.rdlabo.dev/projects/capacitor-brotherprint",
         "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
@@ -91,7 +91,7 @@
     {
       "guid": "capacitor-docgen",
       "name": "Capacitor Docgen",
-      "description": "I maintain a fork of Ionic’s @capacitor/docgen that includes methods and properties inherited through TypeScript interfaces. Plugin authors can share an interface across implementations and still publish a complete API reference from the source. This helps keep the documentation in step with SDK updates.\n\n@rdlabo/capacitor-docgen had 738,805 npm downloads.",
+      "description": "A fork of Ionic’s @capacitor/docgen that generates API documentation including methods and properties inherited through TypeScript interfaces.\n\n@rdlabo/capacitor-docgen had 738,805 npm downloads.",
       "webpageUrl": {
         "url": "https://docs.rdlabo.dev/projects/capacitor-docgen",
         "wellKnown": "https://docs.rdlabo.dev/.well-known/funding-manifest-urls"
@@ -106,7 +106,7 @@
     {
       "guid": "ionic-theme-utils",
       "name": "Ionic Theme Utilities",
-      "description": "The iOS and Material Design themes share utilities for transitions, popover placement and tab bars. Maintaining these helpers in one place keeps fixes consistent across screens and themes.\n\n@rdlabo/ionic-theme-utils had 349,585 npm downloads.",
+      "description": "Shared Ionic theme utilities for transitions, popover placement and tab bars.\n\n@rdlabo/ionic-theme-utils had 349,585 npm downloads.",
       "webpageUrl": {
         "url": "https://github.com/webview-native-ui/ionic-theme-utils",
         "wellKnown": "https://github.com/webview-native-ui/ionic-theme-utils/blob/main/.well-known/funding-manifest-urls"
@@ -121,7 +121,7 @@
     {
       "guid": "ionic-theme-ios27",
       "name": "Ionic Themes for iOS",
-      "description": "These themes give Ionic components the appearance and motion of iOS controls inside a WebView. I maintain the styles and animations across Ionic releases so apps can keep their existing markup. RecipeSage uses the iOS and Material Design themes to choose the page transition for each platform (https://github.com/julianpoy/RecipeSage/blob/76f25ce15cc265c98110987c1ef6f62471fd9d48/packages/frontend/src/main.ts#L24-L49).\n\n@rdlabo/ionic-theme-ios27 had 17,872 npm downloads and @rdlabo/ionic-theme-ios26 had 8,513.",
+      "description": "iOS-style components and animations for Ionic apps. RecipeSage uses the iOS and Material Design themes for platform-specific page transitions (https://github.com/julianpoy/RecipeSage/blob/76f25ce15cc265c98110987c1ef6f62471fd9d48/packages/frontend/src/main.ts#L24-L49).\n\n@rdlabo/ionic-theme-ios27 had 17,872 npm downloads and @rdlabo/ionic-theme-ios26 had 8,513.",
       "webpageUrl": {
         "url": "https://webview-native-ui.com/projects/ionic-theme-ios27/docs/setup",
         "wellKnown": "https://webview-native-ui.com/.well-known/funding-manifest-urls"
@@ -136,7 +136,7 @@
     {
       "guid": "ionic-theme-md3",
       "name": "Ionic Theme Material Design 3",
-      "description": "This theme applies Material Design 3 styling to the same Ionic markup used by the iOS themes. Teams can share a screen across platforms while adapting it to Android conventions.\n\n@rdlabo/ionic-theme-md3 had 12,503 npm downloads.",
+      "description": "Material Design 3 styles for existing Ionic components, enabling shared markup across platforms.\n\n@rdlabo/ionic-theme-md3 had 12,503 npm downloads.",
       "webpageUrl": {
         "url": "https://webview-native-ui.com/projects/ionic-theme-md3/docs/setup",
         "wellKnown": "https://webview-native-ui.com/.well-known/funding-manifest-urls"
@@ -168,7 +168,7 @@
         "guid": "mobile-maintenance",
         "status": "active",
         "name": "Maintaining the open-source infrastructure behind WebView-based mobile apps",
-        "description": "I maintain these projects in my spare time, with the generous support of my sponsors. A one-time grant of USD 10,000 would help me set aside regular time over the next twelve months for testing and maintenance.\n\nWhen Capacitor 9 came out, I updated all four Stripe packages, AdMob, Facebook Login and Brother Print. Thanks to a detailed report from La Tournée, I was able to fix a crash that occurred when Android users returned to checkout (https://github.com/capacitor-community/stripe/issues/445). The fix retains the payment result when the original JavaScript call is lost (https://github.com/capacitor-community/stripe/pull/488).\n\nWith this grant, I’d turn reports like this into repeatable tests on iOS and Android. I’d start with interrupted payments, cancelled logins and reconnecting card readers and label printers. I’d also test community fixes against new SDK versions, review pull requests and publish migration notes. When a shared library changes, I’d check the plugins, themes and generated API documentation together.",
+        "description": "I maintain these projects in my spare time, with the generous support of my sponsors. A one-time grant of USD 10,000 would help me dedicate regular time to maintenance over the next twelve months.\n\nI updated all four Stripe packages, AdMob, Facebook Login and Brother Print for Capacitor 9, and fixed an Android checkout crash (https://github.com/capacitor-community/stripe/pull/488) reported by La Tournée (https://github.com/capacitor-community/stripe/issues/445). With this grant I’d add regression tests for interrupted payments, cancelled logins and reconnecting card readers and printers, test SDK upgrades on iOS and Android, review community PRs and publish migration notes.",
         "amount": 10000,
         "currency": "USD",
         "frequency": "one-time",

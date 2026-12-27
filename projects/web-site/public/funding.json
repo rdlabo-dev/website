@@ -168,7 +168,7 @@
         "guid": "mobile-maintenance",
         "status": "active",
         "name": "Maintaining the open-source infrastructure behind WebView-based mobile apps",
-        "description": "I maintain these projects in my spare time, with the generous support of my sponsors. Annual funding of USD 10,000 would help me dedicate regular time to ongoing maintenance.\n\nI updated all four Stripe packages, AdMob, Facebook Login and Brother Print for Capacitor 9, and fixed an Android checkout crash (https://github.com/capacitor-community/stripe/pull/488) reported by La Tournée (https://github.com/capacitor-community/stripe/issues/445). With this support I’d add regression tests for interrupted payments, cancelled logins and reconnecting card readers and printers, test SDK upgrades on iOS and Android, review community PRs and publish migration notes.",
+        "description": "I maintain these projects in my spare time, with the generous support of my sponsors. Annual funding of USD 10,000 would help me dedicate regular time to ongoing maintenance.\n\nI updated all four Stripe packages, AdMob, Facebook Login and Brother Print for Capacitor 9, and fixed an Android checkout crash (https://github.com/capacitor-community/stripe/pull/488) reported by La Tournée (https://github.com/capacitor-community/stripe/issues/445). Ongoing support would help me maintain and expand regression tests for interrupted payments, cancelled logins and reconnecting card readers and printers, keep the libraries compatible with future iOS and Android SDK releases, review community PRs and keep migration guides up to date.",
         "amount": 10000,
         "currency": "USD",
         "frequency": "yearly",

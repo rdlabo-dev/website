@@ -1499,11 +1499,13 @@ test('Agent Inside keeps all related guides and their fragments in the selected 
       pages.set(prefix + page.slug, page.html);
     }
     for (const [slug, ids] of [
+      ['agent-loop', ['checking-a-tool-call', 'checking-the-outcome']],
+      ['python-model-providers', ['implement-generate']],
       ...['typescript', 'python'].flatMap((sdk) => [
         [sdk + '-agent', ['async-run', 'thread', 'agentthread', 'async-handle']] as const,
         [sdk + '-migration', ['migrate-direct-previews']] as const,
         [sdk + '-drafts', ['request-approval-from-a-form', 'confirm-or-decline']] as const,
-        [sdk + '-models', ['choose-a-reviewer', 'route-questions-by-difficulty']] as const,
+        [sdk + '-models', ['migrate-from-model-review', 'route-questions-by-difficulty']] as const,
         [sdk + '-storage', ['prevent-conflicting-updates']] as const,
         [sdk + '-agent-reference', ['async-agentrun']] as const,
       ]),

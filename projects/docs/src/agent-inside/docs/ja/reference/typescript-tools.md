@@ -1,6 +1,6 @@
 ---
 title: "TypeScript ツール API"
-sourceRevision: "54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f17806"
+sourceRevision: "79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c"
 ---
 
 ## `tool()` のプロパティ
@@ -30,7 +30,7 @@ sourceRevision: "54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f1780
 
 [複数のツールを登録](../typescript/tools.md#use-multiple-tools)すると、エージェントと MCP サーバーは各ツールの要件を組み合わせた型を推論します。予約の照会に `userId` と `permission`、会場の検索に `venueId` が必要なら、3 つのプロパティをまとめて渡します。`context` に [`ToolServices<typeof tools>`](@agent-inside.core.md#toolservices) の型注釈を付けられます。
 
-読み取りでは、モデルはツールの説明で出力スキーマを参照できます。自分の予約の人数や料金など、呼び出し元が閲覧できるフィールドだけを含めます。
+読み取りツールの説明には出力スキーマが含まれます。SDK は `z.json()` のように制約も説明も加えない汎用スキーマを省略します。予約の人数や料金など、呼び出し元が閲覧できるフィールドだけを含めます。
 
 アクションではモデルに説明と入力スキーマを渡します。SDK はモデルへのリクエストに `outputSchema` を含めず、`execute` の後で結果の検証に使います。
 

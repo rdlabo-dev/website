@@ -1,6 +1,6 @@
 ---
 title: "HTTP 协议"
-sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
+sourceRevision: 520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038
 ---
 
 [配置路由](../examples/http.md)
@@ -48,7 +48,7 @@ sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
 }
 ```
 
-只有恢复操作包含 `history`。显示消息前请查看[保留的内容](context.md#conversation-history)。恢复的输出可能已是最后一条助手消息。
+只有恢复操作包含 `history`。显示消息前请查看[保留的内容](context.md#conversation-history)。恢复的答复可能已经是助手的最后一条消息。如果最后一对问答超出历史上限，`history` 为空，`output` 仍包含已完成的答复。HTTP 以 JSON 文本返回结构化答复。
 
 ### 待审批
 
@@ -106,7 +106,7 @@ sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
 
 ```text
 event: progress
-data: "generate"
+data: {"stage":"generate"}
 
 event: text
 data: "19:00"
@@ -115,9 +115,9 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-进度阶段包括 `compress`（SDK [汇总先前轮次](context.md#long-conversations)时）、`generate`、`tool`（模型选择或构建工具调用时）、`review`、`read` 和 `preview`。对于 `tool`、`read` 和 `preview`，若已授权工具有描述，`event: progress` 会发送 `{"stage":"tool","description":"..."}` 来代替单个字符串。
+每个 `progress` 事件都携带 JSON 对象。读取其中的 `stage` 即可识别当前步骤。阶段包括 `compress`（SDK [汇总先前轮次](context.md#long-conversations)时）、`generate`、`tool`（模型选择工具或构造工具调用时）、`read` 和 `preview`。在 `tool`、`read` 和 `preview` 阶段，对象还可包含已授权工具的描述，例如 `{"stage":"tool","description":"List open tables"}`。
 
-实时 `text` 片段仅在无需审核答复的步骤中传输（只读或无工具且未指定结构化 `output` 模式的轮次）。HTTP 请求拒绝附件字段。在 SDK 直接流式 API 中，带附件的答复会先缓冲，因为提供商可能到结束时才拒绝不支持的文件。如果模型在调用工具前输出开场白或提前停止，处理程序会发送 `event: reset`（`data: null`），让客户端在 `progress: "tool"` 或终止事件之前清空草稿。存在已授权变更操作时，答复会缓冲到 `answer.review` 通过，再通过 `event: result` 传递验证后的答复。
+只有未指定结构化 `output` 模式的只读轮次或无工具轮次才会实时传输 `text` 片段。HTTP 请求不接受附件字段。直接使用 SDK 的流式 API 时，带附件的答复会先缓冲，因为提供商可能直到结束时才能拒绝不支持的文件。如果模型在开始调用工具前输出了开场白，或提前停止，处理程序会发送 `event: reset`（`data: null`），让客户端在 `tool` 阶段或终止事件之前清除草稿。已授权变更操作的轮次会先缓冲答复文本，再通过 `event: result` 传递答复。
 
 流式传输开始后 HTTP 状态保持 200。请处理两种终止事件。成功的 `result` 含有与上文相同的 JSON，始终优先于先前的 `text` 片段。`error` 事件携带与 JSON 相同的错误对象，包括可用的限制原因。
 
@@ -129,4 +129,4 @@ data: {"status":"completed","output":"19:00"}
 
 每个问题都使用宿主创建智能体时设置的步数上限（[TypeScript](../typescript/agent.md#limit-steps-per-question)、[Python](../python/agent.md#limit-steps-per-question)），默认为 5。客户端在请求正文中发送 `limits` 或 `maxSteps` 会收到 HTTP 400。
 
-宿主可以为每个请求设置 `tokenBudget` 或 `token_budget`。每次生成和审核都计入预算。设置预算后，如果预算耗尽，或提供商未报告 token 数量，或报告的数量为负数、小数或超出安全整数范围，下一次模型请求就会被阻止。单次答复可能超出剩余额度。
+宿主可以为每个请求设置 `tokenBudget` 或 `token_budget`。每次模型请求都计入预算。设置预算后，如果预算用尽，或提供商未报告 token 数、报告的计数为负数、非整数或超出安全范围，SDK 将阻止下一次模型请求。单次答复可能超出剩余额度。

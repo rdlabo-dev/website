@@ -1,6 +1,6 @@
 ---
 title: "HTTP プロトコル"
-sourceRevision: "407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe"
+sourceRevision: "520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038"
 ---
 
 [ルートを設定する](../examples/http.md)
@@ -48,7 +48,7 @@ JSON または SSE で初回応答を復元するには、新しい UUID を永�
 }
 ```
 
-`history` は復元時だけ含まれます。表示前に[保持される内容](context.md#conversation-history)を確認します。復元結果は最後のアシスタントメッセージとして表示済みの場合があります。
+`history` を含むのは復元時だけです。表示前に[保持される内容](context.md#conversation-history)を確認します。復元した出力がすでにアシスタントの最後のメッセージに含まれる場合があります。直近の質問と回答が履歴の上限を超えると `history` は空になりますが、`output` には完了済みの回答が残ります。HTTP は構造化された回答を JSON テキストで返します。
 
 ### 承認待ち
 
@@ -106,7 +106,7 @@ HTTP 200 では `status` で回答、提案、処理記録を区別します。�
 
 ```text
 event: progress
-data: "generate"
+data: {"stage":"generate"}
 
 event: text
 data: "19:00"
@@ -115,9 +115,9 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-進捗の段階は `compress`（SDK が[以前のターンを要約](context.md#long-conversations)するとき）、`generate`、`tool`（モデルがツールを選択または呼び出しを組み立てるとき）、`review`、`read`、`preview` です。`tool`、`read`、`preview` では許可されたツールに説明があれば、`event: progress` は文字列だけでなく `{"stage":"tool","description":"..."}` を送信します。
+各 `progress` イベントは JSON オブジェクトを含みます。`stage` で現在の処理を確認します。ステージは `compress`（SDK が[過去のターンを要約する](context.md#long-conversations)とき）、`generate`、`tool`（モデルがツールを選択するか呼び出しを組み立てるとき）、`read`、`preview` です。`tool`、`read`、`preview` では、`{"stage":"tool","description":"List open tables"}` のように、利用を許可されたツールの説明も含まれることがあります。
 
-`text` の断片を逐次送るのは回答レビューが不要な場合だけです。構造化された `output` スキーマを使わず、読み取り専用かツールなしのターンが該当します。HTTP は添付フィールドを拒否します。SDK のストリーミング API を直接使うと、プロバイダーが完了時に初めて未対応ファイルを拒否する場合があるため添付付き回答はバッファーに保持されます。モデルがツール呼び出し前に前置きを出力した場合や途中で停止した場合、ハンドラーは `event: reset`（`data: null`）を送り、クライアントが `progress: "tool"` または終了イベントの前に下書きを消せるようにします。許可されたアクションがあるターンでは `answer.review` を通るまで回答を保持し、検証済みの応答を `event: result` で届けます。
+`text` がリアルタイムに届くのは、構造化された `output` スキーマを指定せず、読み取り専用またはツールなしで実行するターンだけです。HTTP リクエストでは添付ファイルのフィールドは拒否されます。SDK のストリーミング API を直接使う場合、未対応のファイルをプロバイダーが処理終了時に初めて拒否することがあるため、添付ファイルを含む質問への回答はバッファーに保持します。モデルがツール呼び出しの前に前置きを出力した場合や途中で停止した場合、ハンドラーは `event: reset`（`data: null`）を送ります。クライアントは `tool` ステージや終了イベントの前に下書きを消去します。アクションが許可されたターンでは回答をバッファーに保持し、`event: result` で返します。
 
 ストリーミング開始後の HTTP ステータスは 200 のままです。両方の終了イベントに対応してください。成功時の `result` は上記と同じ JSON を含み、先に届いた `text` の断片より常に優先します。`error` イベントには JSON 応答と同じエラーオブジェクトが含まれ、制限の理由がわかればそれも含まれます。
 
@@ -129,4 +129,4 @@ data: {"status":"completed","output":"19:00"}
 
 各質問にはホストがエージェント作成時に設定したステップ上限（[TypeScript](../typescript/agent.md#limit-steps-per-question)、[Python](../python/agent.md#limit-steps-per-question)）が適用されます。既定は 5 です。リクエスト本文に `limits` または `maxSteps` を含めると HTTP 400 が返ります。
 
-ホストではリクエストごとに `tokenBudget` または `token_budget` を設定できます。生成とレビューのたびに使用量を計上します。予算を使い切った場合や、プロバイダーが報告するトークン数が欠落しているか、負数、小数、安全な整数の範囲外の場合は、予算を設定していると次のモデルリクエストを停止します。1 回の応答で残りの予算を超えることがあります。
+ホストはリクエストごとに `tokenBudget` または `token_budget` を設定できます。モデルへの全リクエストが対象です。予算を使い切った場合や、プロバイダーがトークン数を返さない場合、負数、小数、安全に扱えない整数を返した場合は、次のモデル呼び出しを停止します。1 回の応答で残りの予算を超える場合はあります。

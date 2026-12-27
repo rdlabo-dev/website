@@ -1,6 +1,6 @@
 ---
 title: "简介"
-sourceRevision: "e75d2e9ab002356126e174d5663328f111078e20485d15743902861ce3f6fc1b"
+sourceRevision: "79c8c1f4634f34d7ba5d405abd9c81a9ac094a20a5a4e0b5a2139612d2674e9e"
 ---
 
 **你的应用已具备 AI 智能体所需的一切。**
@@ -115,7 +115,6 @@ app = create_mcp_server(
 | 实时文本流式传输 | ✅ | — | ✅ | ✅ |
 | MCP 支持 | 客户端 | 客户端和服务器 | 客户端和服务器 | 服务器 |
 | 聊天和 MCP 共用工具授权 | — | — | [FGA](https://mastra.ai/docs/auth/fga) (EE) | ✅ |
-| 在聊天调用工具前由模型审核意图 | — | — | — | ✅ |
 | 内置工具审批 | [聊天](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#tool-execution-approval) | — | 聊天 | 表单、聊天、MCP |
 | 预览变化后重新审批 | — | — | — | ✅ |
 | 许可证 | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
@@ -124,19 +123,19 @@ app = create_mcp_server(
 
 ## 单轮交互的流程
 
-聊天时，模型每次提出一个步骤。[共享的 Rust 运行时](runtime/BOUNDARIES.md)决定何时审核、重试或暂停以等待审批，SDK 则负责检查权限并执行工具。MCP 客户端运行自己的循环。
+聊天时，模型每次提出一个步骤。[共享的 Rust 运行时](runtime/BOUNDARIES.md)会在启用路由时选择模型，并决定何时重试或暂停以等待审批。SDK 则负责检查权限并执行工具。MCP 客户端运行自己的循环。
 
 ```mermaid
 flowchart TD
     Start[User request and authorized tools] --> Model[Generate next step]
     Model -->|Reply| Reply[Validate and reply]
-    Model -->|Tool call| Review[Validate arguments and review]
-    Review -->|Rejected| Model
-    Review -->|Read| Read[Run tool and add evidence] --> Model
-    Review -->|Change| Offer[Show a new preview for approval]
+    Model -->|Tool call| Validate[Check access and validate inputs]
+    Validate -->|Invalid input| Model
+    Validate -->|Read| Read[Run tool and add evidence] --> Model
+    Validate -->|Change| Offer[Show a new preview for approval]
     Offer -->|Approved| Check{Terms unchanged?}
     Check -->|No| Offer
     Check -->|Yes| Commit[Commit and save receipt]
 ```
 
-了解[Agent Harness 如何审核一轮交互](docs/concepts/agent-loop.md)、[如何获取审批](docs/typescript/approval.md)以及[如何在响应丢失后恢复](docs/reference/errors.md#when-the-outcome-is-unknown)。
+了解[Agent Harness 如何处理一轮交互](docs/concepts/agent-loop.md)、[如何获取审批](docs/typescript/approval.md)以及[如何在响应丢失后恢复](docs/reference/errors.md#when-the-outcome-is-unknown)。

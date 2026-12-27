@@ -1,9 +1,9 @@
 ---
 title: "Modellanbieter (Python)"
-sourceRevision: f20a184f75abce16866ee782ff5ded39b24022b5a1af711e48190d146e96c2e4
+sourceRevision: c866c48428e067a8c7acc70739c7c1467422f4bdf8a4db932ae3e98c2177dbc4
 ---
 
-Übergeben Sie in `Agent` das vom Anbieter zurückgegebene Modell als `model`. Optional können Sie ein separates Prüfobjekt als `reviewer` übergeben. Die Core-Referenz erläutert [Modellanforderungen und Auswahlreihenfolge der Prüfer](python-models.md).
+Übergeben Sie das vom Anbieter zurückgegebene Modell an `Agent`. Mit denselben Anbieter-Factories können Sie [einen Router und drei Modelle](python-models.md#route-questions-by-difficulty) erstellen.
 
 ## Anbieter erstellen
 
@@ -11,10 +11,9 @@ Die Hilfsfunktionen für Anbieter stehen in `agent_inside.providers`.
 
 | Aufruf | Erforderliche Eingabe | Rückgabewert |
 | --- | --- | --- |
-| `create_openai(client)` | Asynchroner OpenAI-Client | Anbieter mit Chat und `decision_model(model)`. |
-| `create_google(client)` | Asynchroner Google-Client | Anbieter mit Chat und `decision_model(model)`. |
+| `create_openai(client)` | Asynchroner OpenAI-Client | Eine Factory, die eine Modell-ID entgegennimmt und einen Chatadapter zurückgibt. |
+| `create_google(client)` | Asynchroner Google-Client | Eine Factory, die eine Modell-ID entgegennimmt und einen Chatadapter zurückgibt. |
 | `chat(create, model=...)` | Aufrufobjekt für Chat Completions und Modell-ID | Chatadapter. |
-| `decision(resource, model=...)` | Decisions-Ressource und Modell-ID | Auswahlprüfer. |
 
 ## Anbieter wechseln
 
@@ -47,22 +46,19 @@ Schließen Sie den Client nach Gebrauch.
 
 ### Funktionen des Endpunkts prüfen
 
-Testen Sie Funktionsaufrufe und Prüfantworten an Ihrem Endpunkt. Typisierte Antworten erfordern auch Unterstützung für JSON Schema. Prüfen Sie Dateiformate, Verbrauchsmeldungen und Abbruch für jeden Endpunkt. Chat-Kompatibilität garantiert keinen Decisions-Endpunkt.
+Prüfen Sie für jeden Endpunkt die Unterstützung für Funktionsaufrufe, Dateiformate, Verbrauchsmeldungen und Abbrüche. Typisierte Antworten erfordern außerdem Unterstützung für JSON Schema. Ein separater Router benötigt nur Textgenerierung, um Stufe und Konfidenzwert als JSON zurückzugeben.
 
 Die [Transporttests](../../test/providers.py) nutzen offizielle SDKs mit lokalen Antworten.
-
-## Unterstützung für Decisions-Endpunkte
-
-Nutzen Sie `create_openai(client).decision_model(id)` für OpenAI-kompatible Decisions-Endpunkte einschließlich Vercel AI Gateway. Verwenden Sie für die Abbruchfunktion einen asynchronen Client.
 
 ## Eigene Anbieter
 
 ### Anbieter ohne API-Schlüssel ausprobieren
 
-Dieses Offline-Beispiel kommt ohne Anbieterkonto aus. Es beantwortet eine einzige vorgegebene Frage und lehnt bei der Prüfung alle Vorschläge ab.
+Dieses Beispiel beantwortet lokal eine fest vorgegebene Frage.
 
 ```python
-from agent_inside import Agent, memory_storage
+import asyncio
+from agent_inside import Agent
 
 class Hours:
     async def generate(self, question, *, tools, system, history, output=None, files=()):
@@ -70,35 +66,35 @@ class Hours:
             return None, 0
         return {"text": "We close at 8 PM."}, 0
 
-    async def review(self, question, proposal, *, system, history, description, files=()):
-        return None, 0
-
-storage = memory_storage()
-answer = await Agent(Hours()).run("When do you close?", storage=storage)
+answer = asyncio.run(Agent(Hours()).run("When do you close?"))
 assert answer.status == "completed" and answer.output == "We close at 8 PM."
 ```
 
-### `generate` und `review` implementieren
+### `generate` implementieren
 
-| Argument | Verwendet von | Bedeutung |
-| --- | --- | --- |
-| `question` | Beide | Aktuelle Nutzernachricht. |
-| `system` | Beide | Anweisungen für diesen Aufruf. |
-| `history` | Beide | Gespräch und Toolergebnisse in Reihenfolge. |
-| `files` | Beide, optional | [Anhänge](../python/agent.md#attach-images-and-pdfs), standardmäßig leer. |
-| `tools` | `generate` | Jedes verfügbare Tool hat eine `description` und ein `inputSchema`. Nur Lesetools enthalten ein `outputSchema`. |
-| `output` | `generate`, optional | Gewünschtes Antwortschema, fehlt bei einfachem Text. |
-| `proposal` | `review` | Zu prüfender Vorschlag. |
-| `description` | `review` | Beschreibung zur Prüfung. |
-| `brief`, `verdict_request` | Erweiterte Prüfung | Zusätzlicher Kontext und Urteilsvorgaben, sofern unterstützt. |
+Bei einem eigenen Anbieter rufen sowohl `Agent.run()` als auch `Agent.stream()` die Methode `generate` auf. Mit `stream()` können Sie den Fortschritt verfolgen und auf die endgültige Antwort warten. Eine Methode `generate_stream` eines eigenen Anbieters ignoriert der Agent. Um Textentwürfe zu streamen, verwenden Sie einen der integrierten Adapter mit einem Streaming-Endpunkt.
+
+| Argument | Bedeutung |
+| --- | --- |
+| `question` | Aktuelle Nutzernachricht oder zu verarbeitender Text einer internen Anfrage. |
+| `system` | Anweisungen für diesen Aufruf. |
+| `history` | Gesprächsverlauf und Toolergebnisse in zeitlicher Reihenfolge. |
+| `files` | Optionale [Anhänge](../python/agent.md#attach-images-and-pdfs). |
+| `tools` | Jedes verfügbare Tool hat eine `description` und ein `inputSchema`. Nur Lesetools enthalten ein `outputSchema`. |
+| `output` | Optionales Antwortschema. |
 
 Dialogeinträge können in `previousReads` eine Liste früherer Paare aus `call` und `result` enthalten. Ordnen Sie diese der ursprünglichen Frage zu und trennen Sie sie von aktuellen Nachweisen.
 
-Leiten Sie bei einem echten Anbieter Systemanweisungen, Frage, Verlauf und [Dateien](../python/agent.md#attach-images-and-pdfs) bei jedem entsprechenden Aufruf weiter. Schließen Sie private App-Daten aus Modellanfragen aus.
+Leiten Sie die übergebenen Anweisungen, die Frage, den Verlauf und die Dateien weiter. Bieten Sie nur die übergebenen Tools an. Halten Sie private App-Daten aus Modellanfragen heraus.
 
-| Methode | Rückgabewert |
+Geben Sie die Antwort und die Gesamtzahl der für den Aufruf verbrauchten Tokens als Paar zurück. Verwenden Sie bei unbekanntem Verbrauch `None`.
+
+| Antwort | Beispiel |
 | --- | --- |
-| `generate` | `{"text": "..."}` oder `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`. Nur bereitgestellte Tools anbieten. Bei vorhandenem `output` das schemakonforme JSON in `text` ablegen. |
-| `review` | Das von `system` angeforderte Urteil zu Vorschlag und Beschreibung. Bei fehlgeschlagener Prüfung `None` zurückgeben. Auch angenommene Vorschläge benötigen weiterhin vorgeschriebene menschliche Freigaben. |
+| Text | `{"text": "We close at 8 PM."}` |
+| Vorgeschlagener Toolaufruf | `{"calls": [{"name": "tables", "args": {"guests": 4}}]}` |
+| Klassifizierung | `{"text": '{"tier":"routine","confidence":0.9}'}` |
 
-Geben Sie jeden Wert zusammen mit der Gesamtzahl der Tokens für diesen Aufruf zurück. Verwenden Sie `None` bei unbekanntem Verbrauch. Auch die integrierten Adapter geben weiterhin eine ganze Zahl oder `None` zurück. Eine gemeldete Aufschlüsselung finden Sie im Agentenergebnis unter `result.usage`. Fehlen die erforderlichen Verbrauchsangaben, stoppt eine Runde mit Tokenbudget. Lassen Sie Ihren asynchronen Client den Abbruch eines Tasks weiterreichen. Siehe die [Testfälle mit vorgegebenen Anbieterantworten](../../test/model.py).
+Geben Sie für eine typisierte Antwort in `text` JSON zurück, das dem Schema `output` entspricht. Folgen Sie zur Klassifizierung den Anweisungen in `system` und geben Sie die Stufe und den Konfidenzwert in `text` zurück.
+
+Die gemeldete Aufschlüsselung des Tokenverbrauchs finden Sie unter `result.usage`. Fehlen Verbrauchsangaben, kann eine Runde mit Tokenbudget keinen weiteren Modellaufruf ausführen. Lassen Sie Ihren asynchronen Client den Abbruch eines Tasks weiterreichen. Siehe die [Testfälle mit vorgegebenen Anbieterantworten](../../test/model.py).

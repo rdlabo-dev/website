@@ -1,6 +1,6 @@
 ---
 title: "智能体 API 参考（TypeScript）"
-sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
+sourceRevision: 06d56e3be2bd566db9f2daed28e5035d35e707302e5a5e8699a5a9ca21f7fad6
 ---
 
 ## createAgent()
@@ -8,9 +8,9 @@ sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
 | 属性 | 类型 | 是否必需 | 默认值 | 说明 |
 | --- | --- | --- | --- | --- |
 | `model` | [语言模型](typescript-models.md#what-model-accepts)或[三个模型](../typescript/agent.md#route-questions-by-difficulty) | 是 | — | 生成答复或提议调用工具。 |
+| `router` | [语言模型](typescript-models.md#how-the-sdk-selects-a-model) | 否 | 三级配置下为 `routine` | 选择处理每个问题的层级。仅用一个模型时省略。 |
 | `tools` | 按名称索引的工具映射 | 否 | 空 | 仅注册该智能体需要的操作。 |
-| `limits.maxSteps` | 1 到 255 的整数 | 否 | 5 | [每个问题的步数](../typescript/agent.md#limit-steps-per-question)，包括纠正。最后一步完成查询、重复查询或工具调用提案被拒绝时，模型还可不使用工具再回答一次。 |
-| `reviewer` | [语言模型、决策模型或 `DecisionProvider`](../typescript/agent.md#choose-a-reviewer) | 否 | `model.reviewer` 或 `model` | 启用路由后，由 `routine` 提供默认审核器。检查提议的调用，有可用变更操作时还会检查答复是否谎称已完成变更。 |
+| `limits.maxSteps` | 1 到 255 的整数 | 否 | 5 | [每个问题的步数](../typescript/agent.md#limit-steps-per-question)，包括纠正。最后一步完成查询或重复查询时，模型还可不使用工具再回答一次。 |
 | `version` | string | 有变更操作时 | 无 | 标识已保存的契约。 |
 | `logger` | [日志记录器](logging.md) | 否 | 无 | 记录诊断事件。 |
 
@@ -28,7 +28,7 @@ sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
 | `ephemeral` | JSON 对象 | 否 | 无 | 提供模型回答此问题时[应考虑的事实](../typescript/agent.md#give-the-model-information-from-your-app)。 |
 | `files` | [附件](../typescript/agent.md#attach-images-and-pdfs) | 否 | 空 | 按顺序发送文件。 |
 | `output` | 对象模式 | 否 | 文本 | 请求[带类型的答复](../typescript/agent.md#get-a-typed-response)。 |
-| `tokenBudget` | 整数 | 否 | 无自定义预算 | 限制分类、生成和审核的 token 数。 |
+| `tokenBudget` | 整数 | 否 | 无自定义预算 | 每次请求分类或生成前检查可用 token 数。 |
 | `preview` | Boolean | 否 | `true` | 要求人工审批。只有宿主可以更改。 |
 | `approvalTimeoutMs` | 整数 | 否 | 900000 | 每份提案的有效期，单位为毫秒，必须为正值。 |
 | `signal` | AbortSignal | 否 | 无 | 请求取消。 |
@@ -46,7 +46,8 @@ sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
 
 使用与 `agent.run()` 相同的问题和选项。通过 `agent.run()` 发送审批决定。调用 `agent.stream()` 会立即开始轮次，并返回包含三个成员的 `StreamResult`。
 
-- 遍历 `stream` 以接收[进度、文本和重置事件](../typescript/agent.md#track-the-agent-loop)。文本是草稿。需要审核答复、结构化输出或附件的调用会暂存文本，直到得到最终结果。
+- 遍历 `stream` 以接收[进度、文本和重置事件](../typescript/agent.md#track-the-agent-loop)。文本是临时的。若本轮存在已授权的操作、结构化输出或附件，则直到返回最终结果时才会发送文本。
+- 排除 OpenAI Responses 中标记为 `commentary` 的消息。如果消息开始时未指定阶段，文本会缓冲到该项结束，以便在稍后收到 `commentary` 标签时仍能将其排除。
 - 等待 `result` 获取结果，即使流未输出文本。提供商在发出结束信号前断开连接会导致轮次失败。
 - 如果提前停止读取，等待 `close()` 以取消并等到清理完成。取消无法撤销已开始的写入。
 
@@ -83,6 +84,8 @@ sourceRevision: ce5a9adb3bedd09b093b30b4e766c5a0ead2b197c6ac080a64b3b53d8ac1c2d6
 ## async agent.restore()
 
 `await agent.restore(threadId, { context, storage })` 返回[保存的对话和最新结果](../typescript/agent.md#retrieve-a-conversation)。如果工具需要，请提供 `context`。
+
+要恢复 `run` 或 `stream` 的结构化答复，请通过 `output` 传入对应的对象模式。该模式必须能接受已保存的 JSON，且不改变其值。纯文本答复、未记录结构化输出的旧答复或不兼容的数据会引发 `thread_conflict`。省略 `output` 即可以文本形式读取保存的答复。此选项只影响状态为 `completed` 的答复。
 
 ## async agent.handle()
 

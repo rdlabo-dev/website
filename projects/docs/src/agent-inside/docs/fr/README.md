@@ -1,6 +1,6 @@
 ---
 title: "Documentation Agent Inside"
-sourceRevision: 0b0fdfbea9a62196e9578c9322d69204d2f98d8ed285033c42c29360bf25a021
+sourceRevision: 42ef17c8ee77d4cdab3d01a8c37ac0dc29520a74b3ce88f8f964f2ca978b60be
 ---
 
 ## Démarrage rapide
@@ -47,7 +47,7 @@ Définissez `tables` une fois pour répondre à « Avez-vous une table pour quat
 - Entrées et sorties
   - [TypeScript](reference/typescript-inputs.md)
   - [Python](reference/python-inputs.md)
-- Modèles et vérificateurs
+- Modèles et routage
   - [TypeScript](reference/typescript-models.md)
   - [Python](reference/python-models.md)
 - [Erreurs](reference/errors.md#when-a-turn-stops)

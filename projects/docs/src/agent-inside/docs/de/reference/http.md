@@ -1,6 +1,6 @@
 ---
 title: "HTTP-Protokoll"
-sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
+sourceRevision: 520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038
 ---
 
 [Route einrichten](../examples/http.md)
@@ -48,7 +48,7 @@ Senden Sie `restore: true` mit derselben UUID, um ein gespeichertes Gespräch au
 }
 ```
 
-Nur die Wiederherstellung enthält `history`. Prüfen Sie vor der Nachrichtenanzeige, [was gespeichert bleibt](context.md#conversation-history). Eine wiederhergestellte Ausgabe kann bereits als letzte Assistentennachricht vorliegen.
+Nur bei der Wiederherstellung ist `history` enthalten. Lesen Sie vor dem Anzeigen der Nachrichten, [was erhalten bleibt](context.md#conversation-history). Eine wiederhergestellte Ausgabe kann bereits als letzte Assistentennachricht erscheinen. Überschreitet das letzte Frage-Antwort-Paar das Verlaufslimit, ist `history` leer und `output` enthält weiterhin die vollständige Antwort. HTTP liefert strukturierte Antworten als JSON-Text.
 
 ### Ausstehende Freigabe
 
@@ -106,7 +106,7 @@ Senden Sie `Accept: text/event-stream` für Fortschrittsmeldungen, laufende Text
 
 ```text
 event: progress
-data: "generate"
+data: {"stage":"generate"}
 
 event: text
 data: "19:00"
@@ -115,9 +115,9 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-Die Fortschrittsstufen sind `compress` (wenn das SDK [frühere Runden zusammenfasst](context.md#long-conversations)), `generate`, `tool` (während das Modell einen Tool-Aufruf auswählt oder zusammenstellt), `review`, `read` und `preview`. Bei `tool`, `read` und `preview` sendet `event: progress` für ein autorisiertes Tool mit Beschreibung `{"stage":"tool","description":"..."}` anstelle einer einfachen Zeichenkette.
+Jedes `progress`-Ereignis enthält ein JSON-Objekt. Lesen Sie dessen Feld `stage`, um den aktuellen Schritt zu ermitteln. Mögliche Werte sind `compress` (wenn das SDK [frühere Runden zusammenfasst](context.md#long-conversations)), `generate`, `tool` (während das Modell einen Toolaufruf auswählt oder zusammenstellt), `read` und `preview`. Bei `tool`, `read` und `preview` kann das Objekt auch die Beschreibung des autorisierten Tools enthalten, etwa `{"stage":"tool","description":"List open tables"}`.
 
-Live-Fragmente vom Typ `text` fließen nur in Schritten ohne Antwortprüfung (reine Leserunden oder Runden ohne Tools, jeweils ohne strukturiertes `output`-Schema). HTTP-Anfragen lehnen Anhangsfelder ab. Die direkte Streaming-API des SDK puffert Antworten mit Anhängen, weil Anbieter nicht unterstützte Dateien womöglich erst am Ende ablehnen. Erzeugt das Modell vor einem Tool-Aufruf einleitenden Text oder stoppt vorzeitig, sendet der Handler `event: reset` (`data: null`), damit der Client den Entwurf vor `progress: "tool"` oder dem Abschlussereignis löscht. Runden mit autorisierten Aktionen puffern den Antworttext bis zur erfolgreichen Prüfung durch `answer.review` und liefern die geprüfte Antwort in `event: result`.
+Das SDK streamt `text`-Blöcke nur in Runden mit reinem Lesezugriff oder ohne Tools, sofern kein strukturiertes `output`-Schema vorliegt. HTTP-Anfragen lassen keine Felder für Anhänge zu. Die direkte Streaming-API des SDK puffert Antworten bei Anfragen mit Anhängen, da ein Anbieter nicht unterstützte Dateien unter Umständen erst am Ende ablehnt. Gibt das Modell vor einem Toolaufruf einleitenden Text aus oder stoppt es vorzeitig, sendet der Handler `event: reset` (`data: null`). So kann der Client den Entwurf vor der Phase `tool` oder dem Abschlussereignis löschen. In Runden mit autorisierten Aktionen wird der Antworttext gepuffert und mit `event: result` übermittelt.
 
 Ab Streamingbeginn bleibt der HTTP-Status 200. Behandeln Sie beide Abschlussereignisse. Ein erfolgreiches `result` enthält dasselbe JSON wie oben und hat immer Vorrang vor früheren `text`-Fragmenten. Ein Ereignis vom Typ `error` enthält dasselbe Fehlerobjekt wie die JSON-Antwort, einschließlich des Grundes für die Begrenzung, falls verfügbar.
 
@@ -129,4 +129,4 @@ Die Laufzeit begrenzt Fragen auf 16 KiB und serialisierte Modellanfragen vor Anh
 
 Für jede Frage gilt die vom Host beim Erstellen des Agenten festgelegte Schrittgrenze ([TypeScript](../typescript/agent.md#limit-steps-per-question), [Python](../python/agent.md#limit-steps-per-question)). Der Standardwert beträgt fünf Schritte. Sendet ein Client `limits` oder `maxSteps` im Anfragetext, erhält er HTTP 400.
 
-Der Host kann `tokenBudget` oder `token_budget` pro Anfrage setzen. Jede Generierung und Prüfung zählt. Bei festgelegtem Budget entfällt die nächste Modellanfrage, wenn das Budget erschöpft ist oder der Anbieter keine, negative, gebrochene oder nicht sicher darstellbare Tokenzahlen meldet. Eine einzelne Antwort kann das Restbudget überschreiten.
+Der Host kann `tokenBudget` oder `token_budget` pro Anfrage setzen. Jede Modellanfrage zählt. Ist das Budget erschöpft oder meldet der Anbieter fehlende, negative, nicht ganzzahlige oder nicht sicher darstellbare Tokenzahlen, verhindert das konfigurierte Budget die nächste Modellanfrage. Eine einzelne Antwort kann das verbleibende Budget überschreiten.

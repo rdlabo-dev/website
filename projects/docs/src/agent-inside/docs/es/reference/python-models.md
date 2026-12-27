@@ -1,20 +1,16 @@
 ---
 title: "Referencia de la API de modelos (Python)"
-sourceRevision: b256a45aec48b802c48c9cd8acaee6f53fe22fdff0e1c1007166a113ca934b61
+sourceRevision: 997297cad9ab68166e3967da1a7654dbfe1f17a5f98f67250b987864f9f18b86
 ---
 
 ## Qué acepta `model`
 
-Pasa el objeto que devuelve `create_openai(client)("gpt-4.1")`. La cadena selecciona un modelo del proveedor. El agente llama a los métodos del objeto resultante.
+Empieza con un [modelo de lenguaje](python-model-providers.md) en `Agent()`. Cuando hay un solo modelo, procesa todas las solicitudes sin llamadas de clasificación. Omite `router` en esta configuración.
 
-| Argumento | Anotación de tipo en Python | Comportamiento requerido |
-| --- | --- | --- |
-| `model` | `object` | Proporciona `generate` para propuestas y respuestas, además de `review` si el mismo objeto se encarga de la revisión. Para el [enrutamiento](#route-questions-by-difficulty), pasa un diccionario con un modelo para cada nivel, `routine`, `reasoning` y `advanced`. |
-| `reviewer` | `Any` | Proporciona `review` mediante un adaptador de chat, uno de decisiones o una [implementación personalizada](python-model-providers.md#custom-providers). |
-
-- [Proveedores de modelos y funciones compatibles](python-model-providers.md)
-- [Archivos y respuestas tipadas](../python/agent.md#attach-images-and-pdfs)
-- [Contexto de la solicitud](context.md)
+| Argumento | Valores aceptados |
+| --- | --- |
+| `model` | Pasa un objeto con un método `generate`. Para el [enrutamiento](#route-questions-by-difficulty), pasa un diccionario con un modelo para cada nivel, `routine`, `reasoning` y `advanced`. |
+| `router` | Opcional y solo disponible con tres niveles. Pasa un modelo de lenguaje para clasificar cada pregunta nueva. Por defecto se usa `routine`. |
 
 ## Enrutar preguntas por dificultad
 
@@ -24,42 +20,22 @@ Pasa el objeto que devuelve `create_openai(client)("gpt-4.1")`. La cadena selecc
 | `reasoning` | «¿Qué menú sale más barato para seis personas con los cargos por servicio?» |
 | `advanced` | «Planifica tres cenas para seis comensales con un presupuesto de 300 dólares, teniendo en cuenta las alergias y los horarios de apertura». |
 
+Consulta el [ejemplo de enrutamiento](../python/agent.md#route-questions-by-difficulty) para ver cómo configurar el proveedor y hacer una consulta con varias herramientas.
+
 ### Cómo selecciona el SDK un modelo
 
-Si configuras los tres niveles, el SDK hace una llamada adicional a `routine` por cada pregunta nueva. Esto consume tiempo y tokens del presupuesto. La clasificación solo usa el texto de la pregunta, así que puede pasar por alto detalles de mensajes anteriores, archivos, herramientas o instrucciones de la aplicación.
+1. El enrutador recibe la pregunta actual y las instrucciones de clasificación. El SDK excluye los mensajes anteriores, las instrucciones de la aplicación, las herramientas, los adjuntos y los datos de la pantalla. Una pregunta de seguimiento como «¿Y mañana?» puede carecer del contexto necesario para clasificarla.
+2. El enrutador devuelve un nivel y una puntuación de confianza. Si la clasificación no es válida o se elige `routine` con una confianza inferior al 80 %, se usa `reasoning`.
+3. El modelo elegido recibe el [contexto autorizado](context.md), propone llamadas a herramientas y redacta la respuesta. Si la consulta se completa con éxito, se mantiene el nivel. Una corrección puede subirlo un nivel, hasta `advanced`.
 
-Si el clasificador devuelve un resultado no válido o elige `routine` con menos del 80 % de confianza, el SDK usa `reasoning`.
+La clasificación añade una solicitud por pregunta, incluidas las de seguimiento en un hilo guardado. Cuenta para el [presupuesto de tokens](../python/agent.md#set-a-token-budget). La aprobación, el rechazo y la restauración omiten la clasificación. El modelo `routine` sigue comprimiendo la conversación aunque proporciones un enrutador independiente.
 
-El modelo elegido propone llamadas y redacta la respuesta. Las consultas correctas conservan el modelo. Si una propuesta requiere corrección, el siguiente intento sube un nivel hasta llegar a `advanced`. Cada pregunta inicia una selección nueva incluso en el mismo hilo. Aprobar, rechazar y restaurar omiten la clasificación.
+## Migrar desde la revisión por parte del modelo
 
-## Elegir un revisor
+Elimina el argumento `reviewer` y las llamadas a `decision()` o `decision_model()`. Los modelos personalizados solo necesitan [`generate`](python-model-providers.md#implement-generate). El SDK ya no llama al método `review()` del modelo personalizado, aunque antes lo usara por defecto para comprobar las propuestas y las afirmaciones de que una operación se había completado. Usa `router` solo para elegir un nivel antes de la generación.
 
-### Orden de selección del revisor
+Elimina los manejadores de la etapa de progreso `review`, de `tool.review`, de `answer.review` y de `verdict`.
 
-Con tres niveles, `model` en la lista siguiente se refiere a `routine`. También se encarga de comprimir el historial. Cambiar de nivel durante un turno no cambia el revisor.
+Comprueba todas las llamadas que establecen `preview=False`. Estos cambios se ejecutan sin una segunda comprobación del modelo ni confirmación humana. Mantén la ejecución inmediata solo en las acciones que el anfitrión pueda autorizar de forma segura en esas condiciones.
 
-1. Si pasas `reviewer` a `Agent`, el SDK llama a su método `review`.
-2. En caso contrario, el SDK llama a `model.review`.
-
-El SDK elige al revisor al crear el agente. Si el revisor no devuelve un veredicto válido, el SDK detiene el turno sin cambiar de revisor.
-
-### Sustituir `reviewer`
-
-Omite `reviewer` para usar el valor predeterminado. Para sustituirlo, elige una de estas opciones.
-
-| Opción de revisión | Valor de `reviewer` | Cómo evalúa la propuesta |
-| --- | --- | --- |
-| Otro modelo de lenguaje | `google("gemini-2.5-flash")` | El modelo lee las instrucciones de revisión y devuelve un veredicto. |
-| Modelo de decisión | `google.decision_model("gemini-decision-2")` | El endpoint de Decisions elige una de las opciones que ofrece el SDK. |
-
-Para solicitudes con adjuntos y herramientas disponibles, elige un modelo de lenguaje compatible con los formatos de archivo. Con un modelo de decisión de solo texto, el SDK rechaza la solicitud antes de generar propuestas o respuestas. Si usas tres niveles, es posible que ya se haya cobrado la clasificación.
-
-### Qué comprueba el revisor
-
-- En las llamadas a herramientas, el revisor puede rechazar argumentos como seis comensales cuando el usuario pidió cuatro. El SDK omite la llamada y pide al modelo que corrija la propuesta o solicite una aclaración.
-- Si hay herramientas que pueden realizar cambios, el revisor también comprueba si las respuestas generadas afirman falsamente que un cambio se realizó. Puede pedir una corrección dentro del presupuesto restante del turno. El SDK omite esta comprobación si no hay herramientas de ese tipo.
-
-La revisión cuenta para el presupuesto del turno. El revisor ve las descripciones de los argumentos y, en consultas con varias herramientas, los nombres y campos de otras consultas autorizadas. Un veredicto favorable no sustituye la [aprobación del usuario](../python/approval.md) para los cambios.
-
-
-[Endpoints de decisión y configuración de proveedores](python-model-providers.md#decision-endpoint-support)
+La validación de entradas puede aceptar seis personas aunque el usuario haya pedido cuatro. Durante la [aprobación](../python/approval.md#request-approval-in-chat), muestra con exactitud qué se va a cambiar y en qué condiciones. Vuelve a comprobar los permisos y las reglas de negocio al ejecutar la operación y confirma el cambio con el comprobante del servicio.

@@ -1,7 +1,9 @@
 ---
 title: "Migrationsleitfaden (TypeScript)"
-sourceRevision: a480d53b47d3b596a517f06a6bf02c49c5a67896f7a43344b022aa1b9b15982f
+sourceRevision: 9cee3ee919ad0afc51f7d108550ca43ef64d92b59bd4ae7758b5d9a4c209b1e5
 ---
+
+**Wechseln Sie von einer Version mit Prüfung durch ein Modell?** [Entfernen Sie die Konfiguration des Prüfmodells](../reference/typescript-models.md#migrate-from-model-review) und prüfen Sie, wie Ihre App Änderungen bestätigt. Bei drei Modellstufen kann ein separater `router` die Fragen klassifizieren.
 
 Lesen Sie vor SDK-Upgrades oder Änderungen eines Toolvertrags die [gemeinsamen Migrationsschritte](../migration.md#switch-environments-safely) für offene Vorgänge und Speicher. Dieser Leitfaden beschreibt Änderungen an TypeScript-Code und Datenformaten je Ausgangsversion.
 
@@ -30,7 +32,13 @@ Prüfen Sie die Änderungen für Ihre Version, [aktualisieren Sie die App](#upda
 
 Benötigen Sie nur das Endergebnis, verwenden Sie weiter `agent.run()`. Das SDK akzeptiert `onProgress` nicht mehr. [Durchlaufen Sie zur Fortschrittsanzeige die Ereignisse von `agent.stream()`](agent.md#track-the-agent-loop) und warten Sie für das Ergebnis derselben Runde auf `streamed.result`.
 
-Verarbeiten Sie bei [HTTP-Ereignisströmen](../reference/http.md#streaming) sowohl Phasennamen als auch Objekte mit `stage` und `description` in `progress`-Ereignissen. Die neuen Phasen `tool` und `preview` melden Toolauswahl und Vorschlagsvorbereitung. Clients für reine Endantworten können `text` und `reset` ignorieren.
+Lesen Sie bei [HTTP-Ereignisstreams](../reference/http.md#streaming) das Feld `stage` und die optionale `description` aus dem JSON-Objekt jedes `progress`-Ereignisses. Akzeptieren Sie die Phase auch als einfache Zeichenkette, bis alle Server aktualisiert sind. Die neuen Phasen `tool` und `preview` melden die Toolauswahl und die Vorbereitung eines Vorschlags. Clients, die nur endgültige Antworten anzeigen, können `text` und `reset` ignorieren.
+
+Lesen Sie bei der Anzeige des Verlaufs aus `agent.restore()` die Felder `role` und `content` jeder Nachricht direkt aus. Andere Felder können beliebige JSON-Werte enthalten oder fehlen. Erwartet Ihr Code `Record<string, string>[]`, verwenden Sie `history.map(({ role, content }) => ({ role, content }))`. Verwenden Sie für Testdaten `Restored['history'][number]` als Nachrichtentyp.
+
+Modelle ohne Streaming-Unterstützung sollten nur `doGenerate` implementieren. Löst `doStream` eine Ausnahme aus, beendet das SDK die Runde, ohne eine weitere Anfrage zu senden.
+
+`restore()` gibt die letzte abgeschlossene Antwort jetzt auch dann in `output` zurück, wenn Frage und Antwort das Verlaufslimit überschreiten. Beim Speichern einer strukturierten Antwort vermerkt das SDK deren Format im internen Thread-Zustand. Aktualisieren Sie alle Komponenten, die aus diesem Speicher lesen, bevor Sie strukturierte Antworten speichern. Ältere SDKs können solche Threads ablehnen.
 
 ## Umstieg von 0.6.x
 
@@ -149,7 +157,7 @@ Funktionsaufrufe, Formulare und MCP speichern je eine Aktion unter einer stabile
 
 Ersetzen Sie `previewInChat` durch `preview`. Registrieren Sie für Preisfragen eine Abfrage mit derselben Preisberechnung, die nur öffentliche Felder liefert. Prüfen Sie ihre Zugriffsrechte separat und registrieren Sie sie nur bei Bedarf der Clients für MCP.
 
-Behandeln Sie Preisangebote als normale Abfragen. Bei verfügbaren Aktionen prüft das SDK auch Antworten nach Abfragen auf falsche Erfolgsmeldungen zu Änderungen. Der Prüfer kann Fehler übersehen. Zeigen Sie gespeicherte Änderungen anhand des Belegs der abgeschlossenen Aktion an.
+Behandeln Sie eine Preisauskunft wie eine gewöhnliche Abfrage. Zeigen Sie eine Änderung erst als gespeichert an, wenn der Dienst einen Beleg zurückgibt.
 
 Prüfen Sie die autorisierten Toolnamen gespeicherter Threads. Registrieren Sie die Abfrage als `preview_<name>` mit denselben Rechten, um die Liste beizubehalten. Behalten Sie bei unveränderter Bedeutung der Aktion Tool-ID und Vertragsversion bei.
 
@@ -198,7 +206,7 @@ Setzen Sie für MCP `enabled` explizit und prüfen Sie Rechte im Fachdienst erne
 ### Modellrouting migrieren
 
 Version 0.3 entfernte das automatische Routing. Übergeben Sie im aktuellen SDK [drei Modelle](agent.md#route-questions-by-difficulty) an `model`, um jede Frage weiterzuleiten.
-Geben Sie für einen festen Prüfer `reviewer` an.
+Geben Sie `router` an, um ein separates Modell für die Klassifizierung auszuwählen.
 
 ### Chat-Completions-Endpunkt beibehalten
 

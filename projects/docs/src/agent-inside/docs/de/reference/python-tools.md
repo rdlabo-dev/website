@@ -1,6 +1,6 @@
 ---
 title: "Tool-API-Referenz (Python)"
-sourceRevision: 42676a829911bdfce229b7aa31f71bd4e8ce731843b657a1a046373d50144ae2
+sourceRevision: 19a24cf3a74dd354035018bc80933aba289cc92a52b87efbc18ce2cd41d5afca
 ---
 
 ## Tool-Definition
@@ -34,7 +34,7 @@ Das SDK prüft Argumente vor der Funktionsausführung anhand der annotierten Typ
 
 ### Öffentliches Ergebnis per Rückgabeannotation definieren
 
-Bei einem Lesezugriff sieht das Modell das Rückgabeschema in der Toolbeschreibung. Die Felder `guests` und `total` helfen ihm, das Tool für Fragen zur Gästezahl oder zum Preis auszuwählen. Nehmen Sie nur Felder auf, die der Aufrufer sehen darf.
+Bei einem Lesezugriff enthält die Toolbeschreibung das Rückgabeschema. Das SDK lässt allgemeine Schemata wie `Any` weg, die keine Einschränkungen oder Beschreibungen hinzufügen. Die Felder `guests` und `total` helfen dem Modell, das Tool für Fragen zur Gästezahl oder zum Preis auszuwählen. Nehmen Sie nur Felder auf, die der Aufrufer sehen darf.
 
 Bei einer Aktion sieht das Modell die Beschreibung und das Eingabeschema. Das SDK lässt das Rückgabeschema in der Modellanfrage weg und prüft damit nach Ausführung der Funktion das Ergebnis.
 

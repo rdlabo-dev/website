@@ -1,6 +1,6 @@
 ---
 title: "API-Referenz für Ein- und Ausgaben (Python)"
-sourceRevision: 10a00d12625af7c2bce44774a637bf67da73f7be362b3df9ec2531820b27a21f
+sourceRevision: 093b814748a58fa54d57f58f658a2f51f44c72a6ab383e15faf10540b31d9ea0
 ---
 
 ## Ungültige Antworten und offene Freigabe
@@ -19,8 +19,8 @@ Jedes [`Attachment`-Objekt](../reference/python.md#attachment) im Dictionary-For
 
 ## Dateiunterstützung vor dem Senden prüfen
 
-Begrenzen Sie vor dem SDK-Aufruf Anzahl, Größe und Inhalt der Dateien in Ihrer App. Prüfen Sie, ob Modell und Prüfer alle Formate unterstützen. Der Chat-Completions-Adapter sendet Bilder, WAV-, MP3- und PDF-Dateien inline. Der Google-Adapter sendet Inline-Bytes. Es gelten auch die Anbieterlimits.
+Begrenzen Sie Anzahl, Größe und Inhalt der Dateien in Ihrer App vor dem SDK-Aufruf. Prüfen Sie, ob jedes Modell, das die Dateien erhalten kann, deren Formate unterstützt. Bei [Routing](python-models.md#route-questions-by-difficulty) gilt das für alle drei Stufen. Der Chat Completions-Adapter sendet Bilder, WAV-, MP3- und PDF-Dateien direkt in der Anfrage. Der Google-Adapter bettet die Bytes direkt ein. Auch die Grenzen des Anbieters gelten.
 
 ## Was im Gespräch bleibt
 
-Das SDK sendet die Dateien bei jedem Generierungs- und Prüfaufruf dieser Runde. Der Thread speichert das Gespräch, das aus Dateien abgeleitete Einzelheiten enthalten kann. Senden Sie Dateien bei Bedarf erneut, da das SDK keine Anhänge speichert. Der JSON-Chatendpunkt akzeptiert nur Text.
+Das SDK sendet die Dateien bei jeder Anfrage an das Modell, das Aufrufe vorschlägt oder die Antwort erstellt. Die Klassifizierung und die Komprimierung des Verlaufs erhalten keine Dateien. Im Thread wird das Gespräch gespeichert, das aus den Dateien abgeleitete Informationen enthalten kann. Senden Sie die Dateien bei Bedarf erneut, da das SDK Anhänge nicht speichert. Der JSON-Chatendpunkt akzeptiert nur Text.

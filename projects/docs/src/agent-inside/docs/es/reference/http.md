@@ -1,6 +1,6 @@
 ---
 title: "Protocolo HTTP"
-sourceRevision: 407488e2ee750555dc60153985d789765970e6a07628767997d6bfe452d293fe
+sourceRevision: 520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038
 ---
 
 [Configurar una ruta](../examples/http.md)
@@ -48,7 +48,7 @@ Envía `restore: true` con el mismo UUID para reabrir una conversación guardada
 }
 ```
 
-Solo la recuperación incluye `history`. Consulta [qué se conserva](context.md#conversation-history) antes de mostrar mensajes. La salida recuperada puede ser ya el último mensaje del asistente.
+Solo la restauración incluye `history`. Consulta [qué se conserva](context.md#conversation-history) antes de mostrar los mensajes. Es posible que la respuesta restaurada ya aparezca como último mensaje del asistente. Si el último par supera el límite del historial, `history` queda vacío y `output` sigue conteniendo la respuesta completada. HTTP devuelve las respuestas estructuradas como texto JSON.
 
 ### Aprobación pendiente
 
@@ -106,7 +106,7 @@ Envía `Accept: text/event-stream` para recibir progreso, fragmentos de texto en
 
 ```text
 event: progress
-data: "generate"
+data: {"stage":"generate"}
 
 event: text
 data: "19:00"
@@ -115,9 +115,9 @@ event: result
 data: {"status":"completed","output":"19:00"}
 ```
 
-Las etapas son `compress` (cuando el SDK [resume turnos anteriores](context.md#long-conversations)), `generate`, `tool` (al elegir o construir una llamada), `review`, `read` y `preview`. Para `tool`, `read` y `preview`, si la herramienta autorizada tiene descripción, `event: progress` envía `{"stage":"tool","description":"..."}` en lugar de una cadena simple.
+Cada evento `progress` contiene un objeto JSON. Lee `stage` para identificar el paso actual. Las etapas son `compress` (cuando el SDK [resume turnos anteriores](context.md#long-conversations)), `generate`, `tool` (mientras el modelo selecciona una herramienta o prepara la llamada), `read` y `preview`. Para `tool`, `read` y `preview`, el objeto también puede incluir la descripción de la herramienta autorizada, por ejemplo `{"stage":"tool","description":"List open tables"}`.
 
-Solo se transmiten fragmentos `text` en vivo cuando no hace falta revisar la respuesta (turnos de solo lectura o sin herramientas y sin esquema `output` estructurado). HTTP rechaza campos de adjuntos. En la API directa de streaming del SDK, las respuestas con adjuntos se almacenan en búfer porque el proveedor podría rechazar formatos solo al finalizar. Si el modelo escribe un preámbulo antes de llamar a una herramienta o se detiene pronto, el manejador envía `event: reset` (`data: null`) para que el cliente borre el borrador antes de `progress: "tool"` o del evento final. Con acciones autorizadas, el texto permanece en búfer hasta superar `answer.review` y se entrega la respuesta verificada en `event: result`.
+Solo se transmiten fragmentos `text` en tiempo real en turnos de solo lectura o sin herramientas que no tengan un esquema de `output` estructurado. Las solicitudes HTTP rechazan los campos de adjuntos. En la API de transmisión directa del SDK se retienen las respuestas con adjuntos porque algunos proveedores solo pueden rechazar archivos no compatibles al terminar. Si el modelo emite texto introductorio antes de iniciar una llamada a una herramienta o se detiene antes de tiempo, el manejador envía `event: reset` (`data: null`) para que el cliente borre el borrador antes de la etapa `tool` o del evento final. Los turnos con acciones autorizadas retienen el texto y entregan la respuesta en `event: result`.
 
 Una vez iniciada la transmisión, el estado HTTP sigue siendo 200. Gestiona ambos eventos finales. Un `result` correcto contiene el mismo JSON anterior y siempre prevalece sobre fragmentos `text` previos. El evento `error` contiene el mismo objeto de error que JSON, incluido el motivo del límite cuando esté disponible.
 
@@ -129,4 +129,4 @@ El entorno de ejecución limita cada pregunta a 16 KiB y cada solicitud serializ
 
 Cada pregunta se rige por el límite de pasos que fijó el anfitrión al crear el agente ([TypeScript](../typescript/agent.md#limit-steps-per-question), [Python](../python/agent.md#limit-steps-per-question)). El valor predeterminado es cinco. Si el cliente envía `limits` o `maxSteps` en el cuerpo de la solicitud, recibe HTTP 400.
 
-El anfitrión puede fijar `tokenBudget` o `token_budget` por solicitud. Cada generación y revisión cuenta. Si se agota el presupuesto configurado o el proveedor omite el recuento de tokens o informa de un valor negativo, fraccionario o fuera del intervalo seguro, se bloquea la siguiente solicitud al modelo. Una respuesta puede superar el saldo restante.
+El anfitrión puede fijar `tokenBudget` o `token_budget` por solicitud. Cada petición al modelo cuenta. Si hay un presupuesto configurado, se impide la siguiente petición al modelo cuando se agota el presupuesto o el proveedor omite el recuento de tokens o comunica un valor negativo, fraccionario o fuera del intervalo seguro. Una sola respuesta puede superar el saldo disponible.

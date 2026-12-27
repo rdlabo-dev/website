@@ -1,6 +1,6 @@
 ---
 title: "Introduction"
-sourceRevision: "e75d2e9ab002356126e174d5663328f111078e20485d15743902861ce3f6fc1b"
+sourceRevision: "79c8c1f4634f34d7ba5d405abd9c81a9ac094a20a5a4e0b5a2139612d2674e9e"
 ---
 
 **Votre application a déjà tout ce qu’il faut pour un agent IA.**
@@ -115,7 +115,6 @@ Pour les modifications, [définissez une action](docs/typescript/approval.md). S
 | Diffusion du texte en temps réel | ✅ | — | ✅ | ✅ |
 | Prise en charge de MCP | Client | Client et serveur | Client et serveur | Serveur |
 | Autorisations des outils communes au chat et à MCP | — | — | [FGA](https://mastra.ai/docs/auth/fga) (EE) | ✅ |
-| Vérification de l’intention par un modèle avant les appels d’outils du chat | — | — | — | ✅ |
 | Approbation intégrée des outils | [Chat](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#tool-execution-approval) | — | Chat | Formulaire, chat, MCP |
 | Nouvelle approbation en cas de modification de l’aperçu | — | — | — | ✅ |
 | Licence | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
@@ -124,19 +123,19 @@ Pour les modifications, [définissez une action](docs/typescript/approval.md). S
 
 ## Déroulement d’un tour
 
-Dans le chat, le modèle propose une étape à la fois. Le [moteur d’exécution Rust partagé](runtime/BOUNDARIES.md) décide quand effectuer une vérification, réessayer ou suspendre le tour en attendant une approbation. Votre SDK vérifie les autorisations et exécute vos outils. Les clients MCP gèrent leur propre boucle.
+Dans le chat, le modèle propose une étape à la fois. Le [moteur d’exécution Rust partagé](runtime/BOUNDARIES.md) sélectionne un modèle si le routage est configuré et décide quand réessayer ou suspendre le tour en attendant une approbation. Votre SDK vérifie les autorisations et exécute vos outils. Les clients MCP gèrent leur propre boucle.
 
 ```mermaid
 flowchart TD
     Start[User request and authorized tools] --> Model[Generate next step]
     Model -->|Reply| Reply[Validate and reply]
-    Model -->|Tool call| Review[Validate arguments and review]
-    Review -->|Rejected| Model
-    Review -->|Read| Read[Run tool and add evidence] --> Model
-    Review -->|Change| Offer[Show a new preview for approval]
+    Model -->|Tool call| Validate[Check access and validate inputs]
+    Validate -->|Invalid input| Model
+    Validate -->|Read| Read[Run tool and add evidence] --> Model
+    Validate -->|Change| Offer[Show a new preview for approval]
     Offer -->|Approved| Check{Terms unchanged?}
     Check -->|No| Offer
     Check -->|Yes| Commit[Commit and save receipt]
 ```
 
-Découvrez comment [Agent Harness vérifie un tour](docs/concepts/agent-loop.md), comment [obtenir une approbation](docs/typescript/approval.md) et comment [récupérer une réponse perdue](docs/reference/errors.md#when-the-outcome-is-unknown).
+Découvrez comment [Agent Harness gère un tour](docs/concepts/agent-loop.md), comment [obtenir une approbation](docs/typescript/approval.md) et comment [récupérer une réponse perdue](docs/reference/errors.md#when-the-outcome-is-unknown).

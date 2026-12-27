@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API des outils (Python)"
-sourceRevision: 42676a829911bdfce229b7aa31f71bd4e8ce731843b657a1a046373d50144ae2
+sourceRevision: 19a24cf3a74dd354035018bc80933aba289cc92a52b87efbc18ce2cd41d5afca
 ---
 
 ## Définition d’un outil
@@ -34,7 +34,7 @@ Le SDK vérifie les arguments selon les types annotés avant d’exécuter la fo
 
 ### Définir le résultat public par une annotation de retour
 
-Pour une lecture, le modèle voit le schéma de retour dans la description de l’outil. La présence de `guests` et `total` l’aide à choisir cet outil pour une question sur le nombre de convives ou le prix. Incluez uniquement les champs que l’appelant a le droit de consulter.
+Pour une lecture, la description de l’outil comprend le schéma de retour. Le SDK omet les schémas génériques comme `Any` qui n’ajoutent ni contrainte ni description. La présence de `guests` et `total` aide le modèle à choisir cet outil pour une question sur le nombre de convives ou le prix. Incluez uniquement les champs que l’appelant a le droit de consulter.
 
 Pour une action, le modèle voit la description et le schéma d’entrée. Le SDK exclut le schéma de retour de la requête au modèle et l’utilise pour valider le résultat après l’exécution de la fonction.
 

@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API de stockage (Python)"
-sourceRevision: 8af0d3991f38140939ead6ba5a725789f21aad147844394d372c988f312fefc7
+sourceRevision: c30c333bdc401ef190697899fbcbf1ae9e062d807cc4f75be58b878d8527a1f7
 ---
 
 ## Valeur renvoyée par `restore`
@@ -9,7 +9,8 @@ Passez la valeur `thread_id` enregistrée avec `storage` du même périmètre et
 
 - `history` contient les messages conservés dans l’ordre. Chacun a un champ `role` (`user` ou `assistant`) et un texte `content`.
 - `status` et les autres [champs du résultat](python-agent.md#result) décrivent le dernier tour enregistré. Une proposition en attente reste distincte des messages. La question du client reste le dernier message jusqu’au règlement de la proposition.
-- Si la proposition a expiré ou si la réponse était trop volumineuse pour être conservée, `status` vaut `None`. Vous pouvez toujours afficher les messages conservés.
+- Si la proposition a expiré, `status` vaut `None`. Vous pouvez toujours afficher les messages conservés.
+- Une réponse complète reste disponible dans `output` même si la question et la réponse dépassent la limite de 16 Kio de l’historique. Dans ce cas, `history` est vide.
 
 ## ThreadStorage
 
@@ -42,6 +43,8 @@ from agent_inside import ThreadStorage, Thread, Message
 | `version` | Nombre d’enregistrements validés. Lors d’une sauvegarde, il s’agit de la version attendue avant écriture, initialement zéro. |
 
 Les messages de l’assistant peuvent inclure un tableau facultatif `tools`. Chaque consultation contient `name`, un objet JSON `input`, une sortie JSON validée `output` et, s’il est configuré, `tool_id`. Remplacez l’instantané à chaque enregistrement pour supprimer les entrées expirées. L’archive `added` et l’historique restauré du chat ne contiennent que du texte. Les stockages qui reconstituent les messages à partir de cette archive, comme dans l’exemple SQL normalisé, perdent le [contexte des consultations](context.md#conversation-history). Pour ne conserver que le texte, omettez `tools` à l’enregistrement des messages.
+
+Si vous normalisez `Compression` sur plusieurs tables, stockez ensemble l’identifiant du message couvert, la version du format et le résumé. Préservez l’ordre des lignes `CompressionGoal` et des contraintes de chaque objectif. Au chargement, reconstituez les listes dans cet ordre, y compris les listes vides. Remplacez les notes et les lignes enfants dans la même transaction que le fil. Si `compression` est absent à l’enregistrement, supprimez les notes précédentes et leurs lignes enfants.
 
 Le moteur d’exécution lit les notes sans version au format v1. L’ajout de champs exige une nouvelle version du format. Si les notes sont mal formées, contiennent des champs inconnus ou utilisent une version non prise en charge, le moteur les ignore et les supprime à la prochaine sauvegarde. Les messages conservés, approbations en attente, réservations d’écriture incertaines et reçus restent récupérables. Un worker utilisant un ancien SDK peut supprimer les notes d’un worker plus récent. Coordonnez donc les mises à niveau lors d’un changement de format.
 

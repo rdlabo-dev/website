@@ -844,7 +844,6 @@ test('Agent Inside guides link to current SDK references and existing fragment I
       ['typescript-tools-reference', 'typescript/core#tool'],
       ['typescript-tools-reference', 'typescript/core#toolservices'],
       ['python-inputs', 'python#attachment'],
-      ['typescript-model-providers', 'typescript/core#decisionprovider'],
       ['typescript-agent-reference', 'typescript/core#createagent'],
       ['typescript-mcp', 'typescript/mcp#createmcpserver'],
       ['python-tools-reference', 'python#tool'],

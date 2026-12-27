@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de entrada y salida (TypeScript)"
-sourceRevision: 341440307a0d2094814452c55ab4adab8e3c914c1a2fa25d8efae5ec0bc3d2cf
+sourceRevision: a4075e47da1d34f0ae16ca5b18a43d1b8a4d9db397e75fd5eaf3bdb9db98ae42
 ---
 
 ## Respuestas no válidas y aprobación pendiente
@@ -21,8 +21,8 @@ Pasa un array de valores `File` u objetos con las siguientes propiedades en `fil
 
 ## Comprobar los formatos admitidos antes del envío
 
-Limita el número, tamaño y contenido de los archivos en la aplicación antes de llamar al SDK. Comprueba que tanto el modelo como el revisor admitan todos los formatos. Si AI SDK advierte de una función no admitida al enviar adjuntos, el turno se detiene porque podría faltar algún archivo.
+Limita la cantidad, el tamaño y el contenido de los archivos en la aplicación antes de llamar al SDK. Comprueba que todos los modelos que puedan recibir los archivos admitan sus formatos, incluidos los tres niveles si usas [enrutamiento](typescript-models.md#route-questions-by-difficulty). Si al enviar adjuntos AI SDK advierte de una función no compatible, el turno se detiene porque podría faltar un archivo.
 
 ## Qué se conserva en la conversación
 
-El SDK envía los archivos en cada llamada de generación y revisión del turno. El hilo guarda la conversación, que puede incluir detalles deducidos de los archivos. Reenvía los archivos cuando hagan falta, ya que el SDK no guarda los adjuntos. El endpoint de chat JSON solo acepta texto.
+El SDK envía los archivos con cada solicitud al modelo que propone llamadas o redacta la respuesta. La clasificación y la compresión del historial no reciben archivos. El hilo almacena la conversación, que puede incluir detalles deducidos de los archivos. Vuelve a enviarlos cuando sean necesarios, ya que el SDK no guarda los adjuntos. El endpoint JSON de chat solo acepta texto.

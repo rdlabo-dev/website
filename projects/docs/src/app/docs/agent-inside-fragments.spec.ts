@@ -1,6 +1,26 @@
 import { movedAgentInsideFragment } from './agent-inside-fragments';
 
 describe('Agent Inside published fragments', () => {
+  it('routes retired model review links to the matching SDK migration guidance', () => {
+    for (const sdk of ['typescript', 'python']) {
+      for (const [section, id] of [
+        ['agent', 'レビュアーを選ぶ'],
+        ['models', 'choose-a-separate-reviewer'],
+        ['model-providers', 'decision-endpoint-support'],
+      ]) {
+        expect(movedAgentInsideFragment('ja', sdk + '-' + section, id)).toBe(
+          '/ja/projects/agent-inside/docs/' + sdk + '-models#migrate-from-model-review',
+        );
+      }
+    }
+    expect(
+      movedAgentInsideFragment('fr', 'python-model-providers', 'implémenter-generate-et-review'),
+    ).toBe('/fr/projects/agent-inside/docs/python-model-providers#implement-generate');
+    expect(movedAgentInsideFragment('en', 'agent-loop', 'reviewing-a-tool-call')).toBe(
+      '/projects/agent-inside/docs/agent-loop#checking-a-tool-call',
+    );
+  });
+
   it('keeps translated links to the moved preview in the same SDK and language', () => {
     for (const sdk of ['typescript', 'python']) {
       expect(

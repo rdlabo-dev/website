@@ -1,9 +1,9 @@
 ---
 title: "Fournisseurs de modèles (Python)"
-sourceRevision: f20a184f75abce16866ee782ff5ded39b24022b5a1af711e48190d146e96c2e4
+sourceRevision: c866c48428e067a8c7acc70739c7c1467422f4bdf8a4db932ae3e98c2177dbc4
 ---
 
-Dans `Agent`, passez le modèle renvoyé par votre fournisseur comme `model`. Vous pouvez passer un objet de vérification distinct comme `reviewer`. Consultez la référence Core pour les [exigences des modèles et l’ordre de sélection du vérificateur](python-models.md).
+Passez à `Agent` le modèle renvoyé par votre fournisseur. Vous pouvez utiliser les mêmes fonctions de création du fournisseur pour obtenir [un routeur et trois modèles](python-models.md#route-questions-by-difficulty).
 
 ## Créer un fournisseur
 
@@ -11,10 +11,9 @@ Les fonctions utilitaires des fournisseurs se trouvent dans `agent_inside.provid
 
 | Appel | Entrée requise | Valeur de retour |
 | --- | --- | --- |
-| `create_openai(client)` | Client OpenAI asynchrone | Fournisseur avec chat et `decision_model(model)`. |
-| `create_google(client)` | Client Google asynchrone | Fournisseur avec chat et `decision_model(model)`. |
+| `create_openai(client)` | Client OpenAI asynchrone | Une fonction qui prend un identifiant de modèle et renvoie un adaptateur de chat. |
+| `create_google(client)` | Client Google asynchrone | Une fonction qui prend un identifiant de modèle et renvoie un adaptateur de chat. |
 | `chat(create, model=...)` | Fonction Chat Completions et identifiant de modèle | Adaptateur de chat. |
-| `decision(resource, model=...)` | Ressource Decisions et identifiant de modèle | Vérificateur de choix. |
 
 ## Changer de fournisseur
 
@@ -47,22 +46,19 @@ Fermez le client après utilisation.
 
 ### Vérifier les capacités du point de terminaison
 
-Vérifiez les appels de fonctions et les réponses de vérification sur votre point de terminaison. Les réponses typées exigent aussi la prise en charge de JSON Schema. Vérifiez les formats de fichier, le suivi de la consommation et l’annulation pour chaque point de terminaison. La compatibilité avec Chat ne garantit pas la disponibilité de Decisions.
+Vérifiez les appels de fonctions, les formats de fichiers, les relevés de consommation et l’annulation pour chaque point de terminaison. Les réponses typées nécessitent aussi la prise en charge de JSON Schema. Un routeur dédié a seulement besoin de générer du texte pour renvoyer un niveau et un score de confiance au format JSON.
 
 Les [tests de transport](../../test/providers.py) utilisent les SDK officiels avec des réponses locales.
-
-## Prise en charge des points de terminaison Decisions
-
-Utilisez `create_openai(client).decision_model(id)` pour les points de terminaison Decisions compatibles avec OpenAI, dont Vercel AI Gateway. Utilisez un client asynchrone pour permettre l’annulation.
 
 ## Fournisseurs personnalisés
 
 ### Essayer un fournisseur sans clé API
 
-Cet exemple hors ligne fonctionne sans compte fournisseur. Il répond à une seule question prédéfinie et refuse toutes les propositions à la vérification.
+Cet exemple répond localement à une question prédéfinie.
 
 ```python
-from agent_inside import Agent, memory_storage
+import asyncio
+from agent_inside import Agent
 
 class Hours:
     async def generate(self, question, *, tools, system, history, output=None, files=()):
@@ -70,35 +66,35 @@ class Hours:
             return None, 0
         return {"text": "We close at 8 PM."}, 0
 
-    async def review(self, question, proposal, *, system, history, description, files=()):
-        return None, 0
-
-storage = memory_storage()
-answer = await Agent(Hours()).run("When do you close?", storage=storage)
+answer = asyncio.run(Agent(Hours()).run("When do you close?"))
 assert answer.status == "completed" and answer.output == "We close at 8 PM."
 ```
 
-### Implémenter `generate` et `review`
+### Implémenter `generate`
 
-| Argument | Utilisé par | Signification |
-| --- | --- | --- |
-| `question` | Les deux | Message actuel de l’utilisateur. |
-| `system` | Les deux | Instructions pour cet appel. |
-| `history` | Les deux | Conversation et résultats des outils dans l’ordre. |
-| `files` | Les deux, facultatif | [Pièces jointes](../python/agent.md#attach-images-and-pdfs), liste vide par défaut. |
-| `tools` | `generate` | Chaque outil disponible possède une `description` et un `inputSchema`. Seules les lectures incluent `outputSchema`. |
-| `output` | `generate`, facultatif | Schéma de réponse demandé, absent pour le texte ordinaire. |
-| `proposal` | `review` | Proposition à évaluer. |
-| `description` | `review` | Description fournie pour la vérification. |
-| `brief`, `verdict_request` | Vérification étendue | Contexte et consignes de décision supplémentaires si pris en charge. |
+Avec un fournisseur personnalisé, `Agent.run()` et `Agent.stream()` appellent tous deux `generate`. Avec `stream()`, vous pouvez suivre la progression et attendre la réponse finale. L’agent ignore toute méthode `generate_stream` d’un fournisseur personnalisé. Pour diffuser le texte provisoire, utilisez l’un des adaptateurs intégrés avec un point de terminaison qui prend en charge la diffusion en continu.
+
+| Argument | Signification |
+| --- | --- |
+| `question` | Message actuel de l’utilisateur ou texte à traiter pour une requête interne. |
+| `system` | Instructions pour cet appel. |
+| `history` | Conversation et résultats des outils dans l’ordre chronologique. |
+| `files` | [Pièces jointes](../python/agent.md#attach-images-and-pdfs) facultatives. |
+| `tools` | Chaque outil disponible possède une `description` et un `inputSchema`. Seules les lectures incluent `outputSchema`. |
+| `output` | Schéma de réponse facultatif. |
 
 Les entrées du dialogue peuvent inclure `previousReads`, une liste de paires `call` et `result` antérieures. Gardez-les avec la question d’origine, à part des données recueillies pour la question actuelle.
 
-Avec un fournisseur réel, transmettez les instructions système, la question, l’historique et les [fichiers](../python/agent.md#attach-images-and-pdfs) à chaque appel concerné. Excluez les données privées de l’application des requêtes au modèle.
+Transmettez les instructions, la question, l’historique et les fichiers fournis. N’annoncez que les outils fournis. Excluez les données privées de l’application des requêtes au modèle.
 
-| Méthode | Valeur de retour |
+Renvoyez une paire contenant la réponse et le nombre total de jetons consommés pour l’appel. Utilisez `None` si la consommation est inconnue.
+
+| Réponse | Exemple |
 | --- | --- |
-| `generate` | `{"text": "..."}` ou `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`. Ne déclarer que les outils fournis. Si `output` est présent, placer le JSON conforme au schéma dans `text`. |
-| `review` | Verdict demandé par `system` sur la proposition et sa description. Renvoyer `None` si la vérification échoue. Même acceptée, une proposition reste soumise aux approbations humaines requises. |
+| Texte | `{"text": "We close at 8 PM."}` |
+| Proposition d’appel d’outil | `{"calls": [{"name": "tables", "args": {"guests": 4}}]}` |
+| Classification | `{"text": '{"tier":"routine","confidence":0.9}'}` |
 
-Renvoyez chaque valeur accompagnée du nombre total de jetons consommés pour cet appel. Utilisez `None` si la consommation est inconnue. Les adaptateurs intégrés renvoient toujours un entier ou `None` pour ce décompte. Consultez `result.usage` dans le résultat de l’agent pour obtenir le détail éventuellement fourni. Un tour soumis à un budget s’arrête si les données de consommation nécessaires sont indisponibles. Laissez l’annulation des tâches se propager dans le client asynchrone. Voir les [scénarios simulés de fournisseurs](../../test/model.py).
+Pour une réponse typée, placez dans `text` du JSON conforme au schéma `output`. Pour la classification, suivez les instructions de `system` et renvoyez le niveau et le score de confiance dans `text`.
+
+Consultez `result.usage` pour obtenir le détail de la consommation de jetons déclarée. Si ces données manquent, un tour soumis à un budget ne peut plus appeler le modèle. Laissez l’annulation des tâches se propager dans le client asynchrone. Voir les [scénarios simulés de fournisseurs](../../test/model.py).

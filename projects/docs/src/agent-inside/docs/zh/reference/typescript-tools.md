@@ -1,6 +1,6 @@
 ---
 title: "工具 API 参考（TypeScript）"
-sourceRevision: 54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f17806
+sourceRevision: 79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c
 ---
 
 ## `tool()` 的属性
@@ -30,7 +30,7 @@ sourceRevision: 54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f17806
 
 [注册多个工具](../typescript/tools.md#use-multiple-tools)时，智能体和 MCP 服务器会推断一个合并所有工具要求的类型。若预订查询需要 `userId` 和 `permission`，场所搜索需要 `venueId`，请同时传入三个属性。可为 `context` 添加 [`ToolServices<typeof tools>`](@agent-inside.core.md#toolservices) 注解。
 
-读取时，模型可以在工具描述中看到输出架构。仅包含调用方有权查看的字段，如本人预订的人数和价格。
+对于读取工具，工具描述包含输出模式。SDK 会省略 `z.json()` 等不提供约束或说明的通用模式。仅包含调用方有权查看的字段，如本人预订的人数和价格。
 
 对于操作，模型可见描述和输入架构。SDK 会从模型请求中排除 `outputSchema`，在 `execute` 后用它验证结果。
 

@@ -1,69 +1,43 @@
 ---
 title: "Modell-API-Referenz (TypeScript)"
-sourceRevision: 9dc2214d11ac9e21215bb297338143c23e4f77cca831efbe34af701f5c5d9abf
+sourceRevision: 8dfce31d2a931f1f1b81efec050641e297ca2d49eb8f06048fdd01976bace070
 ---
 
 ## Zulässige Werte für `model`
 
-Übergeben Sie das vom Anbieter zurückgegebene Modell als `model` an `createAgent()`. In `openai('gpt-4.1')` nimmt etwa die Funktion `openai()` einen Modellnamen entgegen. Der Agent ruft `doGenerate()` auf dem zurückgegebenen Objekt auf.
+Beginnen Sie mit einem [Sprachmodell](typescript-model-providers.md) in `createAgent()`. Ein einzelnes Modell bearbeitet jede Anfrage ohne zusätzlichen Aufruf zur Klassifizierung. Lassen Sie `router` bei dieser Konfiguration weg.
 
-| Eigenschaft | Zulässige Typen |
+| Eigenschaft | Zulässige Werte |
 | --- | --- |
-| `model` | Ein `LanguageModelV4` aus `@ai-sdk/provider` oder eine Implementierung von `Pick<LanguageModelV4, 'doGenerate'>`. Beide können `reviewer?: DecisionProvider` enthalten. Weisen Sie für das [Routing](#route-questions-by-difficulty) jedem Schlüssel in `{ routine, reasoning, advanced }` ein Modell zu. |
-| `reviewer` | Ein Sprachmodell, ein `Experimental_DecisionModelV4` des AI SDK oder eine Funktion vom Typ [`DecisionProvider`](typescript-model-providers.md#custom-decision-providers) aus `@agent-inside/core`. |
+| `model` | Übergeben Sie ein `LanguageModelV4` aus `@ai-sdk/provider` oder eine Implementierung von `Pick<LanguageModelV4, 'doGenerate'>`. Übergeben Sie für das [Routing](#route-questions-by-difficulty) ein Objekt mit je einem Modell für `routine`, `reasoning` und `advanced`. |
+| `router` | Optional und nur bei drei Stufen verfügbar. Übergeben Sie ein Sprachmodell, das jede neue Frage klassifiziert. Der Standardwert ist `routine`. |
 
-- [Modellanbieter und unterstützte Funktionen](typescript-model-providers.md)
-- [Dateien und typisierte Antworten](../typescript/agent.md#attach-images-and-pdfs)
-- [Anfragekontext](context.md)
+Beim Streaming verwendet das SDK `doStream`, wenn das Modell diese Methode implementiert. Ein Modell, das nur gepufferte Antworten unterstützt, sollte nur `doGenerate` bereitstellen. Schlägt eine Streaming-Anfrage fehl, endet die Runde ohne eine zweite Anfrage.
 
 ## Fragen nach Schwierigkeit weiterleiten
 
-Setzen Sie `model` auf ein Objekt mit allen drei Modellen `{ routine, reasoning, advanced }`. Jeder Wert erlaubt [dieselben Typen wie ein einzelnes Modell](#what-model-accepts).
-
-| Stufe | Zweck |
+| Stufe | Beispielanfrage |
 | --- | --- |
-| `routine` | Klassifizierung und einfache Abfragen |
-| `reasoning` | Entscheidungen anhand mehrerer Ergebnisse |
-| `advanced` | Planung unter mehreren Bedingungen |
+| `routine` | „Wann öffnet das Restaurant?“ |
+| `reasoning` | „Welches Menü ist für sechs Personen einschließlich Bedienung günstiger?“ |
+| `advanced` | „Plane drei Abendessen für sechs Gäste mit einem Budget von 300 Dollar. Berücksichtige Allergien und Öffnungszeiten.“ |
+
+Das [Routing-Beispiel](../typescript/agent.md#route-questions-by-difficulty) zeigt die Einrichtung des Anbieters und eine Abfrage mit mehreren Tools.
 
 ### So wählt das SDK ein Modell aus
 
-Sind alle drei Stufen konfiguriert, ruft das SDK für jede neue Frage zusätzlich `routine` auf. Das kostet Zeit und verbraucht Token aus dem Budget. Die Klassifizierung berücksichtigt nur den Fragetext und kann daher Details in früheren Nachrichten, Dateien, Tools oder App-Anweisungen übersehen.
+1. Der Router erhält die aktuelle Frage und Anweisungen zur Klassifizierung. Das SDK lässt frühere Nachrichten, App-Anweisungen, Tools, Anhänge und Bildschirmdaten weg. Bei einer Folgefrage wie „Und morgen?“ kann daher der Kontext für die Klassifizierung fehlen.
+2. Der Router gibt eine Stufe und einen Konfidenzwert zurück. Ist die Klassifizierung ungültig oder liegt die Konfidenz bei der Wahl von `routine` unter 80 %, greift das SDK auf `reasoning` zurück.
+3. Das ausgewählte Modell erhält den [autorisierten Kontext](context.md), schlägt Toolaufrufe vor und schreibt die Antwort. Nach einer erfolgreichen Abfrage bleibt die Stufe gleich. Bei einer Korrektur kann das SDK um eine Stufe aufsteigen, höchstens bis `advanced`.
 
-Liefert der Klassifikator ein ungültiges Ergebnis oder wählt er `routine` mit weniger als 80 % Konfidenz, verwendet das SDK `reasoning`.
+Die Klassifizierung erfordert eine zusätzliche Anfrage pro Frage, auch bei Folgefragen in einem gespeicherten Thread. Sie zählt zum [Tokenbudget](../typescript/agent.md#set-a-token-budget). Bei Freigaben, Ablehnungen und Wiederherstellungen entfällt die Klassifizierung. Auch mit einem separaten Router übernimmt das Modell der Stufe `routine` die Komprimierung des Gesprächs.
 
-Das gewählte Modell schlägt Aufrufe vor und formuliert die Antwort. Nach erfolgreicher Abfrage bleibt es beim selben Modell. Erfordert ein Vorschlag eine Korrektur, steigt der nächste Versuch um eine Stufe bis maximal `advanced`. Jede neue Frage startet die Auswahl neu, auch im selben Thread. Freigabe, Ablehnung und Wiederherstellung überspringen die Klassifizierung.
+## Umstieg von der Prüfung durch ein Modell
 
-## Prüfer auswählen
+Entfernen Sie `reviewer` aus den Agentenoptionen und dem Modell. Wenn Sie Routing verwenden, ersetzen Sie Entscheidungsadapter durch [Sprachmodellanbieter](typescript-model-providers.md). Verwenden Sie `router` nur zur Auswahl einer Stufe vor der Generierung. Das SDK bittet kein zweites Modell mehr, vorgeschlagene Aufrufe oder Aussagen über abgeschlossene Vorgänge zu prüfen.
 
-### Reihenfolge bei der Prüferauswahl
+Die ausschließlich für Entscheidungen vorgesehenen Importe `@agent-inside/core/openrouter` und `@agent-inside/core/vercel`, die Hilfsfunktion `workersJev` und der Typ `DecisionProvider` wurden entfernt. `workersProvider` generiert weiterhin Antworten. Entfernen Sie die Handler für die Fortschrittsphase `review`, für `tool.review`, `answer.review` und `verdict`.
 
-Bei drei Stufen bezeichnet `model` in der folgenden Liste `routine`. Dieses Modell komprimiert auch den Verlauf. Bei einem Stufenwechsel innerhalb einer Runde bleibt der Prüfer derselbe.
+Prüfen Sie jeden Aufruf mit `preview: false`. Diese Änderungen erfolgen ohne zweite Modellprüfung oder menschliche Bestätigung. Behalten Sie die sofortige Ausführung nur für Aktionen bei, die der Host unter diesen Bedingungen sicher autorisieren kann.
 
-1. Ein explizit an den Agenten übergebener Wert für `reviewer` hat bei `createAgent` Vorrang.
-2. Andernfalls verwendet das SDK `model.reviewer`, sofern der Anbieter wie `workersProvider` einen solchen bereitstellt.
-3. Andernfalls prüft `model` die eigenen Vorschläge.
-
-Das SDK wählt den Prüfer beim Erstellen des Agenten aus. Liefert der Prüfer kein gültiges Urteil, beendet das SDK die Runde ohne Prüferwechsel.
-
-### `reviewer` überschreiben
-
-Lassen Sie `reviewer` für die Standardeinstellung weg. Wählen Sie zum Überschreiben eine der folgenden Optionen.
-
-| Prüfoption | Wert von `reviewer` | Bewertung eines Vorschlags |
-| --- | --- | --- |
-| Anderes Sprachmodell | `google('gemini-2.5-flash')` | Das Modell liest die Prüfanweisungen und fällt ein Urteil. |
-| Entscheidungsmodell | `google.decisionModel('gemini-decision-2')` | Der Decisions-Endpunkt wählt eine der vom SDK vorgegebenen Optionen. |
-| Eigener Entscheidungsdienst | Eine Funktion vom Typ `DecisionProvider` | Ihr Adapter ordnet die Dienstantwort einer Auswahlmöglichkeit aus den SDK-Kriterien zu. |
-
-Wählen Sie für Anfragen mit Anhängen und verfügbaren Tools ein Sprachmodell, das die Dateiformate unterstützt. Bei einem reinen Textentscheidungsmodell lehnt das SDK die Anfrage ab, bevor es einen Vorschlag oder eine Antwort erzeugt. Bei drei Stufen können bereits Klassifizierungskosten angefallen sein.
-
-### Was der Prüfer kontrolliert
-
-- Bei Tool-Aufrufen kann der Prüfer Argumente wie sechs Gäste ablehnen, wenn der Nutzer vier angefragt hat. Das SDK überspringt den Aufruf und fordert das Modell auf, den Vorschlag zu korrigieren oder nachzufragen. Das SDK lässt nur eine weitere Prüfung derselben Abfrage zu. Wiederholt das Modell eine abgelehnte Änderung ohne neue Abfrage, fordert das SDK es auf, beim Nutzer nachzufragen oder die verbleibenden Unklarheiten zu erläutern.
-- Wenn Tools für Änderungen verfügbar sind, prüft der Prüfer auch, ob erzeugte Antworten fälschlich eine erfolgreiche Änderung melden. Er kann im verbleibenden Rundenbudget eine Korrektur anfordern. Ohne solche Tools entfällt diese Prüfung.
-
-Die Prüfung zählt zum Rundenbudget. Der Prüfer sieht die Argumentbeschreibungen und bei Abfragen mit mehreren Tools die Namen und Felder anderer zulässiger Abfragen. Ein positives Urteil ersetzt bei Änderungen nicht die [Freigabe durch den Nutzer](../typescript/approval.md).
-
-
-[Entscheidungsendpunkte und Anbieterkonfiguration](typescript-model-providers.md#decision-endpoint-support)
+Die Eingabevalidierung kann sechs Gäste akzeptieren, obwohl der Nutzer vier angegeben hat. Zeigen Sie bei der [Freigabe](../typescript/approval.md#request-approval-in-chat) genau an, was geändert werden soll und zu welchen Bedingungen. Prüfen Sie bei der Ausführung erneut die Berechtigungen und Geschäftsregeln und bestätigen Sie die Änderung anhand des Dienstbelegs.

@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de herramientas (TypeScript)"
-sourceRevision: 54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f17806
+sourceRevision: 79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c
 ---
 
 ## Propiedades de `tool()`
@@ -30,7 +30,7 @@ Una llamada directa denegada lanza `Error: Access denied` antes de que se ejecut
 
 Al [registrar varias herramientas](../typescript/tools.md#use-multiple-tools), el agente y el servidor MCP infieren un tipo que combina los requisitos de todas ellas. Si una consulta de reserva necesita `userId` y `permission` y una búsqueda de locales requiere `venueId`, pasa las tres propiedades juntas. Puedes anotar `context` con [`ToolServices<typeof tools>`](@agent-inside.core.md#toolservices).
 
-En una lectura, el modelo ve el esquema de salida en la descripción de la herramienta. Incluye solo los campos que el solicitante tenga permiso para ver, como el número de personas y el precio de su reserva.
+En una lectura, la descripción de la herramienta incluye el esquema de salida. El SDK omite los esquemas genéricos como `z.json()` que no aportan restricciones ni descripciones. Incluye solo los campos que el solicitante tenga permiso para ver, como el número de personas y el precio de su reserva.
 
 En una acción, el modelo ve la descripción y el esquema de entrada. El SDK excluye `outputSchema` de la solicitud al modelo y lo usa para validar el resultado después de ejecutar `execute`.
 

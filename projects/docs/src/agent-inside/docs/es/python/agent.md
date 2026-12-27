@@ -1,6 +1,6 @@
 ---
 title: "Agentes (Python)"
-sourceRevision: c538127dfe62ae44381503f86c8a3a16f08f643721a0c9d32d528e4c178d911b
+sourceRevision: 6896cebe047558a612f51f02c8860869488b3f328201f3db2e8ad72570bdecba
 ---
 
 Agent Inside incorpora un [Agent Harness](../concepts/agent-loop.md).
@@ -9,7 +9,7 @@ Agent Harness coordina el modelo y las herramientas al procesar una petición. V
 
 1. El agente envía al modelo el mensaje del usuario y las definiciones de herramientas disponibles.
 2. El modelo elige la herramienta de disponibilidad `tables` y propone los argumentos `guests=4`.
-3. El agente valida los argumentos y verifica que la llamada coincida con la petición. Ejecuta `tables` y envía el resultado `['19:00', '20:00']` al modelo.
+3. El agente comprueba el acceso y valida los argumentos según el esquema de la herramienta. Ejecuta `tables` y envía el resultado `['19:00', '20:00']` al modelo.
 4. El modelo usa el resultado para responder «Tenemos mesas a las 19:00 y a las 20:00».
 
 Si el modelo necesita otra herramienta, el agente repite el proceso. Este ciclo de preguntar al modelo qué hacer y ejecutar las herramientas elegidas es el bucle del agente.
@@ -35,7 +35,7 @@ Ejecuta los ejemplos que usan `await` en el manejador asíncrono de tu aplicaci�
 | `model` | Proponer llamadas y convertir sus resultados en respuestas | Usar el modelo de `create_openai()` |
 | `tools` | Registrar las herramientas que puede usar el agente | Registrar `tables` para consultar la disponibilidad |
 | `limits` | [Limitar los pasos](#limit-steps-per-question) por pregunta | Mantener el valor predeterminado de cinco |
-| `reviewer` | Elegir el modelo que contrasta las propuestas con la petición | Omitirlo para que el mismo modelo genere y revise propuestas |
+| `router` | [Elegir un clasificador](#route-questions-by-difficulty) para una configuración de tres niveles | Omitirlo si se usa un solo modelo |
 | `version` | Verificar que el contrato de la herramienta siga coincidiendo al reanudar una operación guardada | Omitirlo en consultas. Definirlo para [cambios de reserva](approval.md#request-approval-in-chat) |
 | `logger` | Registrar llamadas a modelos y herramientas | [Activar el registro](#log-calls-and-token-usage) según sea necesario |
 
@@ -102,7 +102,6 @@ Para «¿Y para seis?», una sola llamada a `tables` produce esta secuencia.
 | --- | --- |
 | `generate` | Envía al modelo la pregunta y herramientas disponibles y pide el siguiente paso |
 | `tool` | Transmite o construye la llamada a la herramienta elegida |
-| `review` | Verifica que la operación propuesta coincida con la petición |
 | `read` | Llama a `tables` para consultar la disponibilidad |
 | `generate` | Envía el resultado al modelo y solicita una respuesta |
 
@@ -232,7 +231,7 @@ El SDK no envía `context` directamente al modelo. Usa `context` para valores qu
 
 Averigua el nombre de un plato comparando una foto con el menú. Pasa la foto y el PDF del menú juntos en `files` al llamar a `agent.run()`.
 
-Valida los tipos y tamaños de archivo en tu aplicación. Comprueba que el modelo y el revisor [admitan los formatos](../reference/python-inputs.md#check-file-support-before-sending).
+Valida los tipos y tamaños de los archivos en la aplicación. Comprueba que todos los modelos que respondan a preguntas [admitan los formatos](../reference/python-inputs.md#check-file-support-before-sending).
 
 Tanto `photo_bytes` como `menu_pdf` contienen los datos originales de los archivos como valores de Python de tipo `bytes`.
 
@@ -275,7 +274,7 @@ Si hay coincidencia, podrías ver `Margherita`. También puedes usar `output` en
 
 ## Elegir un modelo para la tarea
 
-Estos ajustes son opcionales. Parte del agente de disponibilidad del inicio de la guía. Usa `model` para cambiar de proveedor y `reviewer` para que otro modelo revise las propuestas.
+Los ajustes siguientes son opcionales. Parte del agente de disponibilidad del principio de esta guía. Usa `model` para cambiar de proveedor y, si usas varios niveles, `router` para elegir el modelo que clasifica cada pregunta.
 
 ### Cambiar de proveedor
 
@@ -301,15 +300,16 @@ routed = Agent({
     "routine": openai("gpt-4.1-nano"),
     "reasoning": openai("gpt-4.1-mini"),
     "advanced": openai("gpt-4.1"),
-}, tools=[tables, get_booking])
+}, router=gemini, tools=[tables, get_booking])
 
 await routed.run(
     "When can you seat us tonight if two more join booking B42?",
     context=context, storage=storage,
 )
+await google_client.aclose()
 ```
 
-El modelo `routine`, aquí `gpt-4.1-nano`, clasifica cada pregunta por dificultad. Solo ve la pregunta actual, sin historial, adjuntos ni definiciones de herramientas.
+El modelo `gemini` del ejemplo anterior clasifica cada pregunta por dificultad. Durante la clasificación solo ve la pregunta actual. El historial de conversación, los adjuntos y las definiciones de herramientas quedan fuera de este paso.
 
 | Nivel | Tarea habitual | Ejemplo de pregunta |
 | --- | --- | --- |
@@ -327,25 +327,17 @@ Si una propuesta requiere correcciones, el agente puede subir de nivel durante e
 
 El agente clasifica cada pregunta nueva, incluso en el mismo hilo. La llamada adicional cuenta para el [presupuesto de tokens](#set-a-token-budget).
 
-### Elegir un revisor
+Si usas un solo modelo, este procesa directamente cada pregunta. Si configuras tres niveles, puedes pasar un modelo ligero independiente como `router`. Solo se usa para clasificar las preguntas. Si lo omites, el modelo `routine` se encarga de la clasificación. El modelo `routine` también comprime el historial.
 
-El revisor no cambia al cambiar el modelo que responde. Aquí revisa las propuestas el modelo `routine`, `gpt-4.1-nano`. Configura `reviewer` en `Agent` para elegir otro.
-
-Si el usuario pide cuatro y el modelo propone seis, el revisor puede rechazar la llamada antes de ejecutarla. Usa el modelo de Google `gemini` anterior para revisar las propuestas de OpenAI. Cierra el cliente con `await google_client.aclose()` tras la última revisión.
-
-```python id=agent-reviewer
-reviewed = Agent(model, reviewer=gemini, tools=[tables])
-```
-
-[Proveedores, enrutamiento y revisión](../reference/python-models.md)
+[Proveedores y enrutamiento](../reference/python-models.md)
 
 ## Gestionar la ejecución del agente
 
-Incluso una consulta de disponibilidad puede requerir llamadas distintas al modelo para elegir una herramienta, revisar la propuesta y responder. Empieza midiendo los tokens de una pregunta.
+Incluso una consulta de disponibilidad puede requerir llamadas distintas al modelo para elegir una herramienta y generar la respuesta. Empieza midiendo los tokens de una pregunta.
 
 ### Registrar las llamadas y el consumo de tokens
 
-Consulta `result.usage` al terminar `agent.run()` o tras esperar el resultado de una transmisión. El campo `requests` cuenta las llamadas al modelo durante el turno, incluidas las de enrutamiento, compresión, revisión y reintento. Una consulta seguida de una revisión y otra generación supone tres solicitudes. Ejecutar la herramienta en sí no añade ninguna.
+Consulta `result.usage` al terminar `agent.run()` o tras esperar el resultado de una transmisión. El campo `requests` cuenta las llamadas al modelo durante el turno, incluidas las de enrutamiento, compresión y reintento. Con un solo modelo, una consulta seguida de una respuesta requiere dos solicitudes. Ejecutar la herramienta en sí no añade ninguna.
 
 Comprueba por separado `usage.input_tokens`, `usage.output_tokens` y `usage.total_tokens`. Si falta un recuento o no es válido, el campo correspondiente toma el valor `None` para todo el turno. Algunos proveedores solo indican el total. Las llamadas que no hacen solicitudes al modelo, como `restore`, devuelven recuentos de cero. El SDK excluye los datos de consumo de los hilos guardados, las respuestas HTTP, los eventos enviados por el servidor y las respuestas MCP.
 
@@ -361,10 +353,10 @@ traced = Agent(model, tools=[tables], logger=logger)
 await traced.run("Can you seat four tonight?", storage=storage)
 ```
 
-Supón que la primera generación consume 320 tokens y el turno entero, con la revisión y la segunda generación, consume 790. Lee estos valores en el atributo `agent_inside` de cada registro.
+Supón que la primera generación consume 320 tokens y la segunda 270, para un total de 590. Consulta estos valores en el atributo `agent_inside` de cada registro.
 
 ```json
-[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":790}]
+[{"event":"generate","tokens":320},{"event":"turn","operation":"run","totalTokens":590}]
 ```
 
 El campo `tokens` cuenta los tokens de una llamada al modelo. El campo `totalTokens` abarca todo el turno.
@@ -377,9 +369,9 @@ Por defecto, el agente puede dar hasta cinco pasos por pregunta. En cada paso, e
 search = Agent(model, tools=[tables], limits={"max_steps": 10})
 ```
 
-El contador se reinicia con cada pregunta recibida mediante `run()`, `stream()` o `handle()`. Cada corrección consume otro paso. Las revisiones, la ejecución de herramientas, el enrutamiento de modelos, la compresión del historial y las decisiones de aprobación no consumen pasos.
+El contador se reinicia con cada pregunta recibida mediante `run()`, `stream()` o `handle()`. Cada corrección consume otro paso. La ejecución de herramientas, el enrutamiento de modelos, la compresión del historial y las decisiones de aprobación no consumen pasos.
 
-Si en el último paso se completa una consulta, se repite otra ya resuelta en el turno o se propone una herramienta que el revisor rechaza, el modelo recibe una solicitud más para responder sin herramientas. Puede explicar qué datos le faltan o pedir una aclaración. Con un límite de 1, una consulta de disponibilidad, su revisión y la respuesta suman tres solicitudes al modelo. Una respuesta directa o una propuesta de cambio no requieren otra generación.
+Si en el último paso se completa una consulta o se repite otra ya resuelta en el turno, el modelo recibe una solicitud más para responder sin herramientas. Puede explicar qué datos le faltan o pedir una aclaración. Con un límite de 1 y un solo modelo, una consulta de disponibilidad y la respuesta suman dos solicitudes. Una respuesta directa o una propuesta de cambio no requieren otra generación.
 
 Si el agente necesita otro paso, el SDK genera `AgentError` con `reason` en `max_steps`. El presupuesto de tokens sigue aplicándose a todas las solicitudes, incluida la respuesta final.
 

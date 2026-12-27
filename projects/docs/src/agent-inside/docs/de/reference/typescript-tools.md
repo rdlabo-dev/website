@@ -1,6 +1,6 @@
 ---
 title: "Tool-API-Referenz (TypeScript)"
-sourceRevision: 54d20dfd808ce863c56a606d3361beade9475f5036326cf08eca954760f17806
+sourceRevision: 79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c
 ---
 
 ## Eigenschaften von `tool()`
@@ -30,7 +30,7 @@ Ein abgelehnter direkter Aufruf löst `Error: Access denied` vor der Ausführung
 
 Wenn Sie [mehrere Tools registrieren](../typescript/tools.md#use-multiple-tools), leiten Agent und MCP-Server einen Typ aus den Anforderungen aller Tools ab. Braucht die Buchungsabfrage `userId` und `permission` und die Lokalsuche `venueId`, übergeben Sie alle drei Eigenschaften zusammen. Sie können `context` mit [`ToolServices<typeof tools>`](@agent-inside.core.md#toolservices) annotieren.
 
-Bei einem Lesezugriff sieht das Modell das Ausgabeschema in der Toolbeschreibung. Nehmen Sie nur Felder auf, die der Aufrufer sehen darf, etwa die Gästezahl und den Preis seiner Buchung.
+Bei einem Lesezugriff enthält die Toolbeschreibung das Ausgabeschema. Das SDK lässt allgemeine Schemata wie `z.json()` weg, die keine Einschränkungen oder Beschreibungen hinzufügen. Nehmen Sie nur Felder auf, die der Aufrufer sehen darf, etwa die Gästezahl und den Preis seiner Buchung.
 
 Bei einer Aktion sieht das Modell die Beschreibung und das Eingabeschema. Das SDK lässt `outputSchema` in der Modellanfrage weg und prüft damit nach `execute` das Ergebnis.
 

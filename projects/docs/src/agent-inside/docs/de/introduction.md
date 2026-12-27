@@ -1,6 +1,6 @@
 ---
 title: "Einführung"
-sourceRevision: "e75d2e9ab002356126e174d5663328f111078e20485d15743902861ce3f6fc1b"
+sourceRevision: 79c8c1f4634f34d7ba5d405abd9c81a9ac094a20a5a4e0b5a2139612d2674e9e
 ---
 
 **Ihre App hat bereits alles, was ein KI-Agent braucht.**
@@ -115,7 +115,6 @@ app = create_mcp_server(
 | Textstreaming in Echtzeit | ✅ | — | ✅ | ✅ |
 | MCP-Unterstützung | Client | Client und Server | Client und Server | Server |
 | Gemeinsame Toolberechtigungen für Chat und MCP | — | — | [FGA](https://mastra.ai/docs/auth/fga) (EE) | ✅ |
-| Absichtsprüfung durch ein Modell vor Toolaufrufen im Chat | — | — | — | ✅ |
 | Integrierte Toolfreigabe | [Chat](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#tool-execution-approval) | — | Chat | Formular, Chat, MCP |
 | Erneute Freigabe bei geänderter Vorschau | — | — | — | ✅ |
 | Lizenz | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
@@ -124,19 +123,19 @@ app = create_mcp_server(
 
 ## So läuft eine Gesprächsrunde ab
 
-Im Chat schlägt das Modell jeweils einen Schritt vor. Die [gemeinsame Rust-Laufzeitumgebung](runtime/BOUNDARIES.md) entscheidet, wann eine Prüfung oder ein erneuter Versuch ansteht und wann der Ablauf bis zur Freigabe pausiert. Ihr SDK prüft die Berechtigungen und führt die Tools aus. MCP-Clients führen ihre eigene Schleife aus.
+Im Chat schlägt das Modell jeweils einen Schritt vor. Die [gemeinsame Rust-Laufzeitumgebung](runtime/BOUNDARIES.md) wählt bei aktiviertem Routing ein Modell aus und entscheidet, wann ein erneuter Versuch ansteht oder der Ablauf bis zur Freigabe pausiert. Ihr SDK prüft die Berechtigungen und führt die Tools aus. MCP-Clients führen ihre eigene Schleife aus.
 
 ```mermaid
 flowchart TD
     Start[User request and authorized tools] --> Model[Generate next step]
     Model -->|Reply| Reply[Validate and reply]
-    Model -->|Tool call| Review[Validate arguments and review]
-    Review -->|Rejected| Model
-    Review -->|Read| Read[Run tool and add evidence] --> Model
-    Review -->|Change| Offer[Show a new preview for approval]
+    Model -->|Tool call| Validate[Check access and validate inputs]
+    Validate -->|Invalid input| Model
+    Validate -->|Read| Read[Run tool and add evidence] --> Model
+    Validate -->|Change| Offer[Show a new preview for approval]
     Offer -->|Approved| Check{Terms unchanged?}
     Check -->|No| Offer
     Check -->|Yes| Commit[Commit and save receipt]
 ```
 
-Erfahren Sie, wie der [Agent Harness einen Durchlauf prüft](docs/concepts/agent-loop.md), wie Sie [eine Freigabe einholen](docs/typescript/approval.md) und wie Sie [eine verlorene Antwort wiederherstellen](docs/reference/errors.md#when-the-outcome-is-unknown).
+Erfahren Sie, wie der [Agent Harness eine Gesprächsrunde steuert](docs/concepts/agent-loop.md), wie Sie [eine Freigabe einholen](docs/typescript/approval.md) und wie Sie [eine verlorene Antwort wiederherstellen](docs/reference/errors.md#when-the-outcome-is-unknown).

@@ -1,7 +1,9 @@
 ---
 title: "迁移指南（TypeScript）"
-sourceRevision: a480d53b47d3b596a517f06a6bf02c49c5a67896f7a43344b022aa1b9b15982f
+sourceRevision: 9cee3ee919ad0afc51f7d108550ca43ef64d92b59bd4ae7758b5d9a4c209b1e5
 ---
+
+**从带有模型审核机制的版本升级？** 请[移除审核器配置](../reference/typescript-models.md#migrate-from-model-review)，并检查应用如何确认变更。配置三个模型层级时，可以使用独立的 `router` 为问题分类。
 
 升级 SDK 或更改工具契约前，请查看待处理操作和存储的[通用迁移步骤](../migration.md#switch-environments-safely)。本指南按起始版本介绍 TypeScript 代码和数据格式的变化。
 
@@ -30,7 +32,13 @@ npm ls @agent-inside/core @agent-inside/mcp
 
 如果只需最终结果，请继续使用 `agent.run()`。SDK 不再接受 `onProgress`。要显示进度，请[遍历 `agent.stream()` 的事件](agent.md#track-the-agent-loop)并等待 `streamed.result` 以获取同一轮的结果。
 
-使用 [HTTP 事件流](../reference/http.md#streaming)时，既要处理阶段字符串，也要处理包含 `stage` 和 `description` 的对象，两者均可出现在 `progress` 事件中。新阶段 `tool` 和 `preview` 分别报告工具选择和提案准备。仅显示最终答复的客户端可忽略 `text` 和 `reset`。
+对于 [HTTP 事件流](../reference/http.md#streaming)，请从每个 `progress` 事件的 JSON 对象中读取 `stage` 和可选的 `description`。在所有服务器升级完成之前，也应接受直接用字符串表示的阶段。新增的 `tool` 和 `preview` 阶段分别表示选择工具和准备提案。仅显示最终答复的客户端可以忽略 `text` 和 `reset`。
+
+显示 `agent.restore()` 返回的历史时，直接读取每条消息的 `role` 和 `content`。其余字段可能含任意 JSON 值，也可能不存在。如果代码预期类型为 `Record<string, string>[]`，请使用 `history.map(({ role, content }) => ({ role, content }))`。对于测试数据，请将 `Restored['history'][number]` 用作消息类型。
+
+不支持流式传输的模型应只实现 `doGenerate`。如果 `doStream` 抛出异常，SDK 将结束本轮，不会再发送请求。
+
+现在，即使问题和答复超出历史记录上限，`restore()` 仍会在 `output` 中返回最近一次已完成的答复。保存结构化答复时，SDK 会将其格式记录在线程的不透明状态中。保存结构化答复前，请升级所有读取该存储的组件。旧版 SDK 可能拒绝加载这些线程。
 
 ## 从 0.6.x 迁移
 
@@ -149,7 +157,7 @@ SDK 不导入其他聊天服务的对话记录。请在应用中保留这些消�
 
 将 `previewInChat` 替换为 `preview`。对于价格问题，注册一个复用计价逻辑、只返回公开字段的查询。单独检查其访问权限。仅在客户端需要时才向 MCP 注册。
 
-报价按普通查询处理。有可用变更操作时，SDK 在查询后还会检查生成的答复是否误称变更已成功。审核器可能漏判，因此请使用已完成操作的回执显示已保存的变更。
+将询价视为普通查询。只有在服务返回回执后，才能将变更显示为已保存。
 
 检查已保存线程中的授权工具名称。要保留该列表，请使用相同权限将查询注册为 `preview_<name>`。操作含义不变时，保留工具 ID 和契约版本。
 
@@ -198,7 +206,7 @@ SDK 不导入其他聊天服务的对话记录。请在应用中保留这些消�
 ### 迁移模型路由
 
 0.3 移除了自动路由。当前 SDK 中，将[三个模型](agent.md#route-questions-by-difficulty)传给 `model` 即可逐个路由问题。
-要使用固定审核器，请指定 `reviewer`。
+指定 `router` 即可选择独立的分类模型。
 
 ### 保留 Chat Completions 端点
 

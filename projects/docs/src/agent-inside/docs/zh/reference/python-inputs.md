@@ -1,6 +1,6 @@
 ---
 title: "输入和输出 API 参考（Python）"
-sourceRevision: 10a00d12625af7c2bce44774a637bf67da73f7be362b3df9ec2531820b27a21f
+sourceRevision: 093b814748a58fa54d57f58f658a2f51f44c72a6ab383e15faf10540b31d9ea0
 ---
 
 ## 无效答复与待审批状态
@@ -19,8 +19,8 @@ sourceRevision: 10a00d12625af7c2bce44774a637bf67da73f7be362b3df9ec2531820b27a21f
 
 ## 发送前检查文件支持情况
 
-调用 SDK 前，请在应用中限制文件数量、大小和内容。检查模型和审核器是否都支持所有格式。Chat Completions 适配器内联发送图片、WAV、MP3 和 PDF 文件。Google 适配器内联发送字节数据。提供商的限制同样适用。
+调用 SDK 前，请在应用中限制文件数量、大小和内容。请确认所有可能接收文件的模型都支持相应格式。若启用[路由](python-models.md#route-questions-by-difficulty)，需检查全部三个层级。Chat Completions 适配器内联发送图片、WAV、MP3 和 PDF 文件。Google 适配器内联发送字节数据。提供商的限制同样适用。
 
 ## 对话中保留的内容
 
-SDK 会在本轮的每次生成和审核调用中发送文件。线程保存对话，其中可能包含从文件推断的细节。SDK 不保存附件，需要时请重新发送。JSON 聊天端点只接受文本。
+SDK 每次向负责提议工具调用或撰写答复的模型发送请求时，都会附上文件。分类和历史压缩不会收到文件。线程保存的对话可能包含从文件推断出的细节。SDK 不存储附件，因此需要时请重新发送文件。JSON 聊天端点仅接受文本。

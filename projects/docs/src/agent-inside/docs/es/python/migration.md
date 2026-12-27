@@ -1,7 +1,9 @@
 ---
 title: "Guía de migración (Python)"
-sourceRevision: f38aedc519365dceef63457fec4d2236a9dedf6e54318352bc511d5cd2214845
+sourceRevision: a5274955a41aacf2024ed85c6f1697a474aea331ed416895009e31e530f1ff4c
 ---
+
+**¿Actualizas desde una versión con revisión por parte del modelo?** [Elimina la configuración del revisor](../reference/python-models.md#migrate-from-model-review) y comprueba cómo confirma los cambios tu aplicación. Si configuras tres niveles de modelos, puedes usar un `router` independiente para clasificar las preguntas.
 
 Empieza por la versión instalada. Si guardas hilos, revisa los cambios de formato antes de cambiar de entorno.
 
@@ -9,9 +11,15 @@ Empieza por la versión instalada. Si guardas hilos, revisa los cambios de forma
 
 En las acciones, [comprueba la revisión aprobada junto con `action_id`](../migration.md#check-approval-separately-from-the-operation-id), [lanza `VersionConflictError` antes de escribir con una revisión obsoleta](../migration.md#report-a-stale-revision-before-writing) y [usa cadenas para los ID grandes](../migration.md#preserve-numeric-action-inputs).
 
+Las propuestas de acción directas ahora usan la validación de JSON, incluso al aprobar una propuesta guardada. Por ejemplo, un parámetro `date | str` puede recibir un valor de tipo `date` si se le pasa una cadena de fecha ISO. Las lecturas directas y las llamadas inmediatas con `preview=False` siguen usando la validación de Python. Si esto altera el comportamiento de tu acción, resuelve las propuestas pendientes con el SDK anterior y cambia la versión del contrato de la herramienta antes de actualizar.
+
 Si solo necesitas el resultado final, sigue usando `agent.run()`. El SDK ya no acepta `on_progress`. Para mostrar el progreso, [recorre los eventos de `agent.stream()`](agent.md#track-the-agent-loop) y espera a `streamed.result` para obtener el resultado del mismo turno.
 
-Si consumes [flujos de eventos HTTP](../reference/http.md#streaming), admite tanto una cadena de etapa como un objeto con `stage` y `description` en los eventos `progress`. Las nuevas etapas `tool` y `preview` indican la selección de herramientas y la preparación de propuestas. Los clientes que solo muestran respuestas finales pueden ignorar `text` y `reset`.
+En los [flujos de eventos HTTP](../reference/http.md#streaming), lee `stage` y el campo opcional `description` del objeto JSON de cada evento `progress`. Hasta que se actualicen todos los servidores, admite también una cadena simple para indicar la etapa. Las nuevas etapas `tool` y `preview` indican la selección de la herramienta y la preparación de la propuesta. Los clientes que solo muestran respuestas finales pueden ignorar `text` y `reset`.
+
+Configura las herramientas, el modelo y la versión al crear `Agent`. Usa `enabled` para cambiar la disponibilidad en cada llamada. Si usas un modelo personalizado, implementa `generate` tanto para `run()` como para `stream()`. El agente ya no usa el método `generate_stream` de un modelo personalizado.
+
+Ahora `restore()` devuelve en `output` la última respuesta completada incluso cuando la pregunta y la respuesta superan el límite del historial. Al guardar una respuesta estructurada, el SDK registra su formato en el estado opaco del hilo. Actualiza todos los componentes que lean ese almacén antes de guardar respuestas estructuradas. Los SDK anteriores pueden rechazar esos hilos.
 
 ## Migrar desde 0.6.x
 
@@ -112,7 +120,7 @@ Las llamadas a funciones, los formularios y MCP guardan una única acción bajo 
 
 Sustituye `preview_in_chat` por `preview`. Para preguntas sobre precios, registra una consulta que reutilice el cálculo y devuelva solo campos públicos. Comprueba el acceso por separado. Regístrala en MCP solo si los clientes la necesitan.
 
-Trata el presupuesto como una consulta normal. Si hay acciones disponibles, el SDK también revisa las respuestas tras las consultas para detectar afirmaciones falsas de que un cambio se completó. El revisor puede equivocarse, así que usa el comprobante de la acción completada para mostrar el cambio guardado.
+Trata una solicitud de precio como una consulta normal. Muestra un cambio como guardado solo cuando el servicio devuelva un comprobante.
 
 Comprueba los nombres de herramienta autorizados en hilos guardados. Para conservar la lista, registra la consulta como `preview_<name>` con los mismos permisos. Mantén el ID de herramienta y la versión del contrato si el significado de la operación no cambia.
 

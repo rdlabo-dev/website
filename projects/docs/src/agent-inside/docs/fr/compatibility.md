@@ -1,6 +1,6 @@
 ---
 title: "Compatibilité des versions 1.x"
-sourceRevision: 6bd89600ff129be322486578a765fb8f3f640e5ca04efa9d9caa729eb896fe39
+sourceRevision: c38defcb569a5ff9014dee617811e2dcba60774ad6928d9d50cb6095c863915a
 ---
 
 À partir de la version 1.0, les versions correctives corrigent les défauts et les versions mineures peuvent ajouter des fonctionnalités rétrocompatibles. Les applications qui utilisent l’API documentée devraient continuer à fonctionner après la mise à niveau. Supprimer un export, rendre un nouvel argument obligatoire, modifier le comportement d’approbation par défaut ou ajouter un cas à une union fermée de résultats ou d’événements nécessite une version majeure et un guide de migration. Les correctifs peuvent entraîner le rejet de requêtes qui enfreignaient déjà les règles de validation ou d’autorisation documentées.
@@ -12,17 +12,15 @@ Les références [TypeScript](reference/typescript.md) et [Python](reference/pyt
 | Import TypeScript | Exports disponibles à l’exécution |
 | --- | --- |
 | `@agent-inside/core` | `createAgent`, `tool`, `memoryStorage`, `durableStorage`, `webStorage`, `AgentError`, `VersionConflictError` |
-| `@agent-inside/core/cloudflare` | `workersProvider`, `workersJev` |
-| `@agent-inside/core/openrouter` | `openRouterJev` |
+| `@agent-inside/core/cloudflare` | `workersProvider` |
 | `@agent-inside/core/redis` | `redisStorage` |
-| `@agent-inside/core/vercel` | `vercelDecisions` |
 | `@agent-inside/mcp` | `createMcpServer` |
 | `@agent-inside/auth` | `protectMcp` |
 
 | Import Python depuis `agent-inside` | Noms publics |
 | --- | --- |
 | `agent_inside` | Noms figurant dans `agent_inside.__all__`, dont `Agent` et `tool` |
-| `agent_inside.providers` | `chat`, `decision`, `create_openai`, `create_google` |
+| `agent_inside.providers` | `chat`, `create_openai`, `create_google` |
 | `agent_inside.redis` | `redis_storage` |
 | `agent_inside.mcp` | `create_mcp_server`, `register_tools` |
 
@@ -31,6 +29,8 @@ Les modules internes, les chemins des fichiers générés et les liaisons native
 ## Cas que les appelants peuvent traiter de façon exhaustive
 
 Dans les deux SDK, les ensembles de valeurs de `Result.status`, `StreamEvent.type`, `ProgressStage`, `AgentError.reason` et `AgentError.limitReason` (`limit_reason` en Python) sont fermés. Ajouter, retirer ou renommer un cas nécessite une version majeure. Une version mineure peut ajouter des métadonnées facultatives à `Usage` ou à une réponse HTTP. Continuez de traiter les champs existants et ignorez les métadonnées inconnues.
+
+Pour les diagnostics, les versions 1.x garantissent la stabilité des valeurs publiées de `classification` et de `compressionOutcome`. Les stratégies internes de routage et de compression peuvent évoluer.
 
 ## Paramètres des outils Python
 

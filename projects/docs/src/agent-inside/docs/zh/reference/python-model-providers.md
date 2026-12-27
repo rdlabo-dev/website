@@ -1,9 +1,9 @@
 ---
 title: "模型提供商（Python）"
-sourceRevision: f20a184f75abce16866ee782ff5ded39b24022b5a1af711e48190d146e96c2e4
+sourceRevision: c866c48428e067a8c7acc70739c7c1467422f4bdf8a4db932ae3e98c2177dbc4
 ---
 
-在 `Agent` 中，将提供商返回的模型作为 `model` 传入。也可将单独的审核对象作为 `reviewer` 传入。参阅 Core 参考中的[模型要求与审核器选择顺序](python-models.md)。
+将提供商返回的模型传给 `Agent`。可以使用相同的提供商工厂创建[路由模型和三个分层模型](python-models.md#route-questions-by-difficulty)。
 
 ## 创建提供商
 
@@ -11,10 +11,9 @@ sourceRevision: f20a184f75abce16866ee782ff5ded39b24022b5a1af711e48190d146e96c2e4
 
 | 调用 | 必要输入 | 返回值 |
 | --- | --- | --- |
-| `create_openai(client)` | 异步 OpenAI 客户端 | 提供聊天和 `decision_model(model)` 的提供商。 |
-| `create_google(client)` | 异步 Google 客户端 | 提供聊天和 `decision_model(model)` 的提供商。 |
+| `create_openai(client)` | 异步 OpenAI 客户端 | 接收模型 ID 并返回聊天适配器的工厂函数。 |
+| `create_google(client)` | 异步 Google 客户端 | 接收模型 ID 并返回聊天适配器的工厂函数。 |
 | `chat(create, model=...)` | Chat Completions 可调用对象和模型 ID | 聊天适配器。 |
-| `decision(resource, model=...)` | Decisions 资源和模型 ID | 选择审核器。 |
 
 ## 切换提供商
 
@@ -47,22 +46,19 @@ model = create_openai(client)(os.environ["CHAT_MODEL"])
 
 ### 检查端点能力
 
-验证端点上的函数调用和审核响应。带类型的答复还需要支持 JSON Schema。检查每个端点支持的文件格式、用量报告和取消功能。支持聊天不保证提供 Decisions 端点。
+逐个检查端点是否支持函数调用、文件格式、用量报告和取消请求。带类型的答复还需要支持 JSON Schema。专用路由模型只需具备文本生成能力，即可用 JSON 返回层级和置信度。
 
 [传输测试](../../test/providers.py)使用官方 SDK 和本地响应。
-
-## 决策端点支持
-
-对于兼容 OpenAI 的 Decisions 端点（包括 Vercel AI Gateway），请使用 `create_openai(client).decision_model(id)`。使用异步客户端以支持取消。
 
 ## 自定义提供商
 
 ### 无需 API 密钥即可试用提供商
 
-此离线示例无需提供商账户。它回答一个固定问题，并在审核时拒绝所有提案。
+此示例在本地回答一个固定问题。
 
 ```python
-from agent_inside import Agent, memory_storage
+import asyncio
+from agent_inside import Agent
 
 class Hours:
     async def generate(self, question, *, tools, system, history, output=None, files=()):
@@ -70,35 +66,35 @@ class Hours:
             return None, 0
         return {"text": "We close at 8 PM."}, 0
 
-    async def review(self, question, proposal, *, system, history, description, files=()):
-        return None, 0
-
-storage = memory_storage()
-answer = await Agent(Hours()).run("When do you close?", storage=storage)
+answer = asyncio.run(Agent(Hours()).run("When do you close?"))
 assert answer.status == "completed" and answer.output == "We close at 8 PM."
 ```
 
-### 实现 `generate` 和 `review`
+### 实现 `generate`
 
-| 参数 | 使用方 | 含义 |
-| --- | --- | --- |
-| `question` | 两者 | 当前用户消息。 |
-| `system` | 两者 | 本次调用的指令。 |
-| `history` | 两者 | 有序的对话和工具结果。 |
-| `files` | 两者，可选 | [附件](../python/agent.md#attach-images-and-pdfs)，默认为空。 |
-| `tools` | `generate` | 每个可用工具都有 `description` 和 `inputSchema`。只有读取工具包含 `outputSchema`。 |
-| `output` | `generate`，可选 | 请求的答复模式，普通文本不提供。 |
-| `proposal` | `review` | 待评估的提案。 |
-| `description` | `review` | 供审核使用的说明。 |
-| `brief`、`verdict_request` | 扩展审核 | 支持时提供额外上下文和判断指令。 |
+对于自定义提供商，`Agent.run()` 和 `Agent.stream()` 都会调用 `generate`。通过 `stream()` 可以跟踪进度并等待最终答复。智能体会忽略自定义提供商的 `generate_stream` 方法。要流式传输草稿文本，请使用内置适配器和支持流式传输的端点。
+
+| 参数 | 含义 |
+| --- | --- |
+| `question` | 当前用户消息或内部请求中待处理的文本。 |
+| `system` | 本次调用的指令。 |
+| `history` | 按顺序排列的对话和工具结果。 |
+| `files` | 可选的[附件](../python/agent.md#attach-images-and-pdfs)。 |
+| `tools` | 每个可用工具都有 `description` 和 `inputSchema`。只有读取工具包含 `outputSchema`。 |
+| `output` | 可选的答复模式。 |
 
 对话条目可能包含 `previousReads`，其中列出了之前的 `call` 和 `result` 对。请将它们与原问题一起保留，并与当前依据分开。
 
-连接实际提供商时，在每次适用的调用中转发系统指令、问题、历史记录和[文件](../python/agent.md#attach-images-and-pdfs)。不要在模型请求中包含应用私有数据。
+请转发收到的指令、问题、历史和文件。只向模型提供传入的工具。请勿在模型请求中包含应用的私有数据。
 
-| 方法 | 返回值 |
+将答复和本次调用消耗的 token 总数成对返回。用量未知时使用 `None`。
+
+| 响应 | 示例 |
 | --- | --- |
-| `generate` | `{"text": "..."}` 或 `{"calls": [{"name": "tables", "args": {"guests": 4}}]}`。仅公开所提供的工具。若提供了 `output`，请将符合该模式的 JSON 放入 `text` 中。 |
-| `review` | 根据 `system` 的要求对提案及其说明给出判断。若审核失败，返回 `None`。即使提案获准，仍需完成规定的人工审批。 |
+| 文本 | `{"text": "We close at 8 PM."}` |
+| 工具调用提案 | `{"calls": [{"name": "tables", "args": {"guests": 4}}]}` |
+| 分类 | `{"text": '{"tier":"routine","confidence":0.9}'}` |
 
-将每个值与本次调用的 token 总数配对返回。用量未知时用 `None`。内置适配器仍返回整数或 `None`。从智能体结果的 `result.usage` 读取已报告的明细。设有预算的轮次若缺少所需用量会停止。请让任务取消信号通过异步客户端传播。参阅[提供商测试用例](../../test/model.py)。
+对于带类型的答复，请将符合 `output` 模式的 JSON 放入 `text`。分类时，按照 `system` 的指令在 `text` 中返回层级和置信度。
+
+通过 `result.usage` 查看已报告的 token 用量明细。如果无法获取用量，设有预算的轮次就不能再调用模型。请让任务取消信号通过异步客户端传播。参阅[模拟提供商测试用例](../../test/model.py)。

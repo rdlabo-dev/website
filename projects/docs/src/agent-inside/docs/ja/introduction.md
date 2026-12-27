@@ -1,6 +1,6 @@
 ---
 title: "はじめに"
-sourceRevision: "e75d2e9ab002356126e174d5663328f111078e20485d15743902861ce3f6fc1b"
+sourceRevision: "79c8c1f4634f34d7ba5d405abd9c81a9ac094a20a5a4e0b5a2139612d2674e9e"
 ---
 
 **AI エージェントに必要なものは、すでにアプリに揃っています。**
@@ -115,7 +115,6 @@ app = create_mcp_server(
 | リアルタイムのテキストストリーミング | ✅ | — | ✅ | ✅ |
 | MCP 対応 | クライアント | クライアントとサーバー | クライアントとサーバー | サーバー |
 | チャットと MCP に共通のツール認可 | — | — | [FGA](https://mastra.ai/docs/auth/fga)（EE） | ✅ |
-| チャットでのツール呼び出し前にモデルが意図を確認 | — | — | — | ✅ |
 | 組み込みのツール承認機能 | [チャット](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling#tool-execution-approval) | — | チャット | フォーム、チャット、MCP |
 | プレビューの変更時に再承認を要求 | — | — | — | ✅ |
 | ライセンス | [Apache 2.0](https://github.com/vercel/ai/blob/main/LICENSE) | [Apache 2.0 / MIT](https://github.com/modelcontextprotocol/typescript-sdk/blob/main/LICENSE) | [Apache 2.0 + EE](https://mastra.ai/docs/license#distributing-mastra-in-your-product) | [MIT](LICENSE) |
@@ -124,19 +123,19 @@ app = create_mcp_server(
 
 ## 1 ターンの処理の流れ
 
-チャットでは、モデルが次のステップを 1 つずつ提案します。[共通の Rust ランタイム](runtime/BOUNDARIES.md)が、レビューや再試行を行うタイミングと、承認を待つために処理を一時停止するタイミングを決めます。SDK は権限を確認してツールを実行します。MCP クライアントは独自のループを実行します。
+チャットでは、モデルが次のステップを 1 つずつ提案します。[共通の Rust ランタイム](runtime/BOUNDARIES.md)が、ルーティングが設定されていればモデルを選び、再試行するタイミングや承認待ちで一時停止するタイミングを決めます。SDK は権限を確認してツールを実行します。MCP クライアントは独自のループを実行します。
 
 ```mermaid
 flowchart TD
     Start[User request and authorized tools] --> Model[Generate next step]
     Model -->|Reply| Reply[Validate and reply]
-    Model -->|Tool call| Review[Validate arguments and review]
-    Review -->|Rejected| Model
-    Review -->|Read| Read[Run tool and add evidence] --> Model
-    Review -->|Change| Offer[Show a new preview for approval]
+    Model -->|Tool call| Validate[Check access and validate inputs]
+    Validate -->|Invalid input| Model
+    Validate -->|Read| Read[Run tool and add evidence] --> Model
+    Validate -->|Change| Offer[Show a new preview for approval]
     Offer -->|Approved| Check{Terms unchanged?}
     Check -->|No| Offer
     Check -->|Yes| Commit[Commit and save receipt]
 ```
 
-[Agent Harness によるターンのレビュー](docs/concepts/agent-loop.md)、[承認の取得](docs/typescript/approval.md)、[応答が届かなかった場合の復旧](docs/reference/errors.md#when-the-outcome-is-unknown)について詳しく説明します。
+[Agent Harness によるターンの処理](docs/concepts/agent-loop.md)、[承認の取得](docs/typescript/approval.md)、[応答が届かなかった場合の復旧](docs/reference/errors.md#when-the-outcome-is-unknown)について詳しく説明します。

@@ -63,7 +63,7 @@ try {
     const tabs = page.locator('.inspect mat-button-toggle');
     assert.deepEqual(
       (await tabs.allTextContents()).map((label) => label.trim()),
-      ['Tools', 'Reviewer', 'Events'],
+      ['Tools', 'Events'],
     );
     const approve = page.getByRole('button', { name: 'Approve', exact: true });
     await approve.click();

@@ -1,6 +1,6 @@
 ---
 title: "1.x の互換性"
-sourceRevision: "6bd89600ff129be322486578a765fb8f3f640e5ca04efa9d9caa729eb896fe39"
+sourceRevision: "c38defcb569a5ff9014dee617811e2dcba60774ad6928d9d50cb6095c863915a"
 ---
 
 1.0 以降、パッチリリースでは不具合を修正し、マイナーリリースでは後方互換性のある機能を追加することがあります。文書化された API を使っている既存のコードは、アップグレード後も引き続き動作することを想定しています。エクスポートの削除、必須引数の追加、承認の既定動作の変更、取り得る値が決まっている結果やイベントのユニオン型へのケースの追加には、メジャーリリースと移行ガイドが必要です。不具合の修正により、従来から文書に記載された検証規則や認可規則に違反していたリクエストが拒否されることがあります。
@@ -12,17 +12,15 @@ sourceRevision: "6bd89600ff129be322486578a765fb8f3f640e5ca04efa9d9caa729eb896fe3
 | TypeScript のインポート元 | 実行時のエクスポート |
 | --- | --- |
 | `@agent-inside/core` | `createAgent`、`tool`、`memoryStorage`、`durableStorage`、`webStorage`、`AgentError`、`VersionConflictError` |
-| `@agent-inside/core/cloudflare` | `workersProvider`、`workersJev` |
-| `@agent-inside/core/openrouter` | `openRouterJev` |
+| `@agent-inside/core/cloudflare` | `workersProvider` |
 | `@agent-inside/core/redis` | `redisStorage` |
-| `@agent-inside/core/vercel` | `vercelDecisions` |
 | `@agent-inside/mcp` | `createMcpServer` |
 | `@agent-inside/auth` | `protectMcp` |
 
 | Python の `agent-inside` のインポート元 | 公開名 |
 | --- | --- |
 | `agent_inside` | `Agent` や `tool` を含む `agent_inside.__all__` の各名前 |
-| `agent_inside.providers` | `chat`、`decision`、`create_openai`、`create_google` |
+| `agent_inside.providers` | `chat`、`create_openai`、`create_google` |
 | `agent_inside.redis` | `redis_storage` |
 | `agent_inside.mcp` | `create_mcp_server`、`register_tools` |
 
@@ -31,6 +29,8 @@ sourceRevision: "6bd89600ff129be322486578a765fb8f3f640e5ca04efa9d9caa729eb896fe3
 ## 呼び出し側ですべてのケースを網羅できる項目
 
 両 SDK とも、`Result.status`、`StreamEvent.type`、`ProgressStage`、`AgentError.reason`、`AgentError.limitReason`（Python では `limit_reason`）が取り得る値は決まっています。ケースの追加、削除、改名にはメジャーリリースが必要です。マイナーリリースでは `Usage` や HTTP 応答に任意のメタデータが追加されることがあります。既存のフィールドは引き続き処理し、未知のメタデータは無視してください。
+
+診断に使う `classification` と `compressionOutcome` の公開済みの値は 1.x で維持されます。内部のルーティングや圧縮の方法は変わることがあります。
 
 ## Python ツールの引数
 

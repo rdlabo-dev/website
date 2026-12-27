@@ -693,6 +693,13 @@ async function generateProject(
         if (!runtime) throw new Error(context + ': missing runtime support');
         agentInsideSupport = runtime.trim();
       }
+      // The upstream diagram still names the model review step removed in 0.8.
+      if (file === 'concepts/tools.md') {
+        preparedDocgen.markdown = preparedDocgen.markdown.replace(
+          'H -->|Reviewed call| T',
+          'H -->|Validated call| T',
+        );
+      }
       if (file === 'introduction.md') {
         // Put both runnable quickstarts before the comparison and integration snippets.
         const quickstarts: string[] = [];

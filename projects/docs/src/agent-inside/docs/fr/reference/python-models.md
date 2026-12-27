@@ -1,20 +1,16 @@
 ---
 title: "Référence de l’API des modèles (Python)"
-sourceRevision: b256a45aec48b802c48c9cd8acaee6f53fe22fdff0e1c1007166a113ca934b61
+sourceRevision: 997297cad9ab68166e3967da1a7654dbfe1f17a5f98f67250b987864f9f18b86
 ---
 
 ## Valeurs acceptées par `model`
 
-Passez l’objet renvoyé par `create_openai(client)("gpt-4.1")`. La chaîne sélectionne un modèle chez le fournisseur. L’agent appelle les méthodes de l’objet obtenu.
+Commencez avec un seul [modèle de langage](python-model-providers.md) dans `Agent()`. Un modèle unique traite toutes les requêtes sans appel de classification. Omettez `router` dans cette configuration.
 
-| Argument | Annotation de type Python | Comportement requis |
-| --- | --- | --- |
-| `model` | `object` | Fournissez `generate` pour les propositions et réponses, et `review` si le même objet assure la vérification. Pour le [routage](#route-questions-by-difficulty), passez un dictionnaire avec un modèle pour chacune des clés `routine`, `reasoning` et `advanced`. |
-| `reviewer` | `Any` | Fournissez `review` via un adaptateur de chat, un adaptateur de décision ou une [implémentation personnalisée](python-model-providers.md#custom-providers). |
-
-- [Fournisseurs de modèles et fonctionnalités prises en charge](python-model-providers.md)
-- [Fichiers et réponses typées](../python/agent.md#attach-images-and-pdfs)
-- [Contexte de requête](context.md)
+| Argument | Valeurs acceptées |
+| --- | --- |
+| `model` | Passez un objet doté d’une méthode `generate`. Pour le [routage](#route-questions-by-difficulty), passez un dictionnaire associant un modèle à chacune des clés `routine`, `reasoning` et `advanced`. |
+| `router` | Facultatif, uniquement avec trois niveaux. Passez un modèle de langage qui classera chaque nouvelle question. Par défaut, il s’agit de `routine`. |
 
 ## Acheminer les questions selon leur difficulté
 
@@ -24,42 +20,22 @@ Passez l’objet renvoyé par `create_openai(client)("gpt-4.1")`. La chaîne sé
 | `reasoning` | « Quel menu coûte le moins cher pour six personnes, service compris ? » |
 | `advanced` | « Planifie trois dîners pour six personnes avec un budget de 300 $ en tenant compte des allergies et des horaires d’ouverture. » |
 
+Consultez [l’exemple de routage](../python/agent.md#route-questions-by-difficulty) pour voir comment configurer le fournisseur et effectuer une consultation avec plusieurs outils.
+
 ### Comment le SDK choisit un modèle
 
-Si les trois niveaux sont configurés, le SDK effectue un appel supplémentaire à `routine` par nouvelle question. Cet appel prend du temps et consomme des jetons du budget. La classification se fonde uniquement sur le texte de la question. Elle peut donc manquer des détails dans les messages précédents, fichiers, outils ou instructions de l’application.
+1. Le routeur reçoit la question en cours et les instructions de classification. Le SDK exclut les messages précédents, les instructions de l’application, les outils, les pièces jointes et les données de l’écran. Une relance comme « Et demain ? » peut manquer de contexte pour la classification.
+2. Le routeur renvoie un niveau et un score de confiance. Si la classification est invalide ou si le routeur choisit `routine` avec un score inférieur à 80 %, le SDK se rabat sur `reasoning`.
+3. Le modèle choisi reçoit le [contexte autorisé](context.md), propose des appels d’outils et rédige la réponse. Une consultation réussie conserve le même niveau. Une correction peut faire monter le niveau d’un cran, jusqu’à `advanced`.
 
-Si le classifieur renvoie un résultat invalide ou choisit `routine` avec une confiance inférieure à 80 %, le SDK utilise `reasoning`.
+La classification ajoute une requête par question, y compris pour les relances dans un fil enregistré. Elle compte dans le [budget de jetons](../python/agent.md#set-a-token-budget). L’approbation, le refus et la restauration ne passent pas par la classification. Même si vous fournissez un routeur distinct, le modèle `routine` assure la compression de la conversation.
 
-Le modèle choisi propose des appels et rédige la réponse. Une consultation réussie conserve le même modèle. Si une proposition nécessite une correction, la tentative suivante monte d’un niveau, jusqu’à `advanced`. Chaque nouvelle question relance la sélection, même dans le même fil. L’approbation, le refus et la restauration se passent de classification.
+## Migrer depuis une version avec vérification par un modèle
 
-## Choisir un vérificateur
+Retirez l’argument `reviewer` et tous les appels à `decision()` ou `decision_model()`. Les modèles personnalisés n’ont besoin que de [`generate`](python-model-providers.md#implement-generate). Le SDK n’appelle plus la méthode `review()` d’un modèle personnalisé, même si celle-ci vérifiait auparavant par défaut les propositions et les déclarations de réussite. Utilisez `router` uniquement pour choisir un niveau avant la génération.
 
-### Ordre de sélection du vérificateur
+Supprimez les gestionnaires de l’étape de progression `review`, de `tool.review`, de `answer.review` et de `verdict`.
 
-Avec trois niveaux, `model` dans la liste ci-dessous désigne `routine`. Ce modèle compresse aussi l’historique. Un changement de niveau pendant un tour ne modifie pas le vérificateur.
+Examinez chaque appel qui définit `preview=False`. Ces modifications s’exécutent sans vérification par un second modèle ni confirmation humaine. Réservez l’exécution immédiate aux actions que l’hôte peut autoriser en toute sécurité dans ces conditions.
 
-1. Si vous passez `reviewer` à `Agent`, le SDK appelle sa méthode `review`.
-2. Sinon, le SDK appelle `model.review`.
-
-Le SDK choisit le vérificateur à la création de l’agent. Si le vérificateur ne renvoie pas de verdict valide, le SDK arrête le tour sans changer de vérificateur.
-
-### Redéfinir `reviewer`
-
-Omettez `reviewer` pour utiliser la valeur par défaut. Pour la remplacer, choisissez l’une des options suivantes.
-
-| Option de vérification | Valeur de `reviewer` | Évaluation d’une proposition |
-| --- | --- | --- |
-| Autre modèle de langage | `google("gemini-2.5-flash")` | Le modèle lit les instructions de vérification et rend un verdict. |
-| Modèle de décision | `google.decision_model("gemini-decision-2")` | Le point de terminaison Decisions choisit l’une des options fournies par le SDK. |
-
-Pour les requêtes avec pièces jointes et outils disponibles, choisissez un modèle de langage compatible avec les formats des fichiers. Avec un modèle de décision limité au texte, le SDK rejette la requête avant de générer une proposition ou une réponse. Avec trois niveaux, la classification peut déjà avoir entraîné des frais.
-
-### Points contrôlés
-
-- Lors des appels d’outils, le vérificateur peut refuser des arguments comme six convives quand l’utilisateur en a demandé quatre. Le SDK ignore l’appel et demande au modèle de corriger la proposition ou de demander des précisions.
-- Si des outils de modification sont disponibles, le vérificateur s’assure aussi que les réponses générées ne prétendent pas à tort qu’une modification a réussi. Il peut demander une correction dans la limite du budget restant pour le tour. Le SDK omet cette vérification en l’absence de tels outils.
-
-La vérification compte dans le budget du tour. Le vérificateur voit les descriptions des arguments et, pour les consultations faisant intervenir plusieurs outils, les noms et champs des autres consultations autorisées. Un verdict favorable ne remplace pas l’[approbation de l’utilisateur](../python/approval.md) pour les modifications.
-
-
-[Points de terminaison de décision et configuration du fournisseur](python-model-providers.md#decision-endpoint-support)
+La validation des entrées peut accepter six convives alors que l’utilisateur en a demandé quatre. Lors de l’[approbation](../python/approval.md#request-approval-in-chat), affichez précisément la cible et les conditions de l’opération. Vérifiez de nouveau les autorisations et les règles métier à l’exécution et confirmez la modification à l’aide du reçu du service.

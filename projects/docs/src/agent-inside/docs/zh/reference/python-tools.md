@@ -1,6 +1,6 @@
 ---
 title: "工具 API 参考（Python）"
-sourceRevision: 19a24cf3a74dd354035018bc80933aba289cc92a52b87efbc18ce2cd41d5afca
+sourceRevision: 3deb1f6388c55adc9d1e56ab7df70102273f83d92a0a2e5e2f9e06d244250fbe
 ---
 
 ## 工具定义
@@ -116,5 +116,11 @@ sourceRevision: 19a24cf3a74dd354035018bc80933aba289cc92a52b87efbc18ce2cd41d5afca
 SDK 保留 Pydantic 的 `Annotated` 约束、验证器和序列化器。直接 Python 调用使用参数名并返回已验证的 Python 值。智能体和 MCP 调用者使用模式的输入别名，并接收序列化结果。验证器和默认值工厂不应有副作用，因为 SDK 处理审批时可能重复验证。
 
 每个输入别名使用唯一且非空白的字符串。例如，`quantity: Annotated[int, Field(validation_alias="units")]` 接受 `quantity=2`（在 Python 中）和 `{"units": 2}`（通过 MCP）。审批时会保存原始 JSON，批准提案时再次验证。不支持别名路径和多选别名。
+
+嵌套的 Pydantic 输入模型默认拒绝未知键。例如，拼错用餐人数字段的键名时，系统不会在不提示的情况下使用默认人数。SDK 会遵循嵌套模型上显式指定的 `extra` 设置。输出过滤与此项输入检查相互独立。
+
+在 `OnErrorOmit` 或验证出错时提供默认值的回退机制中，SDK 会保留模型自身的额外字段处理策略。额外的验证错误可能导致列表中的有效预订被移除而不发出提示。替换整个列表时，请避免跳过无效条目。使用 `request_input` 时，MCP 仍会在请求输入前按已公布的模式进行检查，并可能拒绝包含额外字段的请求。
+
+需要精确表示金额时，请向 `Decimal` 参数传入十进制字符串。SDK 会拒绝从 JSON 转换时舍入结果不一致的数值输入，包括 MCP 客户端或自定义模型提供的参数。
 
 调用者的 `context` 应设为仅限关键字传递的参数。SDK 会将其与模型参数分开提供。

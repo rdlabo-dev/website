@@ -1,6 +1,6 @@
 ---
 title: "Kontext und Grenzen"
-sourceRevision: a2e164429c03aee9cdba76ad1d316c178b654c66dbcd108eda2504ca7060d055
+sourceRevision: 19165ec902bd6e9beeda22d98771090cafe2f867d6958fdf921fb8bcb9473017
 ---
 
 | Feld | Übergabe | Für das antwortende Modell sichtbar? |
@@ -34,9 +34,9 @@ Gibt eine Abfrage eine Zeichenkette zurück, setzen der TypeScript-Anbieter und 
 
 Verwenden Sie für große IDs Zeichenketten. TypeScript lehnt ganze Zahlen mit einem Betrag von mindestens 2⁵³ in den vom Modell gelieferten Toolargumenten und strukturierten Antworten ab. Beide SDKs lehnen doppelte Objektschlüssel in den unbearbeiteten Modellargumenten und strukturierten Antworten ab. Hat der Anbieter das JSON bereits dekodiert, lassen sich nur noch die verbliebenen Werte prüfen.
 
-Verwenden Sie für Messwerte endliche Zahlen. Das SDK stoppt vor dem nächsten Modellaufruf, wenn es einen nicht endlichen Abfragewert erkennt oder eine ganze Zahl aus einem Python-Ergebnis bei der Übertragung an Genauigkeit verliert oder ihren Typ ändert. Bei berechneten Feldern und eigenen Serialisierern in Python prüft das SDK außerdem, ob ein numerisches Ergebnis oder eine seiner numerischen Eigenschaften auf oberster Ebene `null` ist. Prüfen Sie verschachtelte Ausgaben und solche, die Nullwerte zulassen, in der App. Die Serialisierung kann einen nicht endlichen Wert in `null` umwandeln. Python validiert Modellargumente als striktes JSON einschließlich verschachtelter Felder, Datumswerte und Aufzählungen. Ändert Ihre App vorhandene Pydantic-Modellinstanzen, setzen Sie Ihre Vorgaben mit `validate_assignment=True` oder `revalidate_instances="always"` durch.
+Verwenden Sie für Messwerte endliche Zahlen. Das SDK stoppt vor dem nächsten Modellaufruf, wenn es einen nicht endlichen Abfragewert erkennt oder eine ganze Zahl aus einem Python-Ergebnis bei der Übertragung an Genauigkeit verliert oder ihren Typ ändert. Python lehnt außerdem `None` ab, wenn ein berechnetes Feld oder ein eigener Serialisierer einen numerischen Rückgabetyp deklariert. Das gilt auch in verschachtelten Modellen. Wenn `None` zulässig ist, deklarieren Sie einen Rückgabetyp, der diesen Wert erlaubt. Prüfen Sie dynamische Ausgaben und mehrdeutige Varianten von Union-Typen in der App. Python validiert Modellargumente als striktes JSON einschließlich verschachtelter Felder, Datumswerte und Aufzählungen. Ändert Ihre App vorhandene Pydantic-Modellinstanzen, setzen Sie Ihre Vorgaben mit `validate_assignment=True` oder `revalidate_instances="always"` durch.
 
-Das SDK kopiert die Dateiliste und die Daten, bevor es einen Thread lädt. In Python geschieht das beim Start der Coroutine `run` oder beim Aufruf von `stream`. Starten Sie eine neue Anfrage, um die Anhänge zu ändern.
+Das SDK kopiert `ephemeral` und alle Anhänge, bevor es einen Thread lädt. In Python geschieht das, sobald eine der Coroutinen `run` und `handle` startet oder Sie `stream` aufrufen. Änderungen an der Auswahl oder den Anhängen gelten erst für eine neue Anfrage. Die App kann den Zugriff über `context` auch während einer laufenden Anfrage entziehen.
 
 Der Snapshot enthält Abfragen aus höchstens vier zurückliegenden Runden. Auch Runden ohne Abfrage zählen mit. Bei identischen Abfragen bleibt nur das jüngste Vorkommen erhalten. Für Abfragedaten gilt ein eigenes Speicherlimit von 16 KiB. Beim Senden nutzen sie den verbleibenden Platz im Dialog. Das SDK kann sie weglassen, damit die Anfrage ins Limit passt. Python kann ein Pydantic-Modell auf oberster Ebene wiederverwenden, dessen Felder mit Aliasnamen für die Serialisierung gespeichert wurden. Lässt sich eine gespeicherte Abfrage mit dem aktuellen Schema oder auf der aktuellen Plattform nicht validieren und serialisieren, kann das Gespräch ohne die betreffende Gruppe weitergehen. Bei Runden mit Anhängen oder `ephemeral` entfällt der Abfrageverlauf. Das SDK speichert die Abfragen einer Runde auch dann nicht, wenn eine Zahl einen Betrag von mindestens 2⁵³ hat oder die Validierung Argumente ändert oder fehlende Standardwerte ergänzt. Auch eine offene Aktion oder ein Schreibvorgang kann den Abfrageverlauf löschen. Prüfen Sie veränderliche Daten erneut und bewahren Sie benötigte Cursor in der App auf.
 
@@ -73,12 +73,14 @@ Auch für eine autorisierte Änderung im fünften Schritt gilt der konfigurierte
 
 ## Grenzen
 
-Begrenzen Sie Bildschirmzustand und bisherigen Gesprächsverlauf zusammen auf 16 KiB. Die serialisierten Vorgaben einschließlich Anweisungen dürfen bis zu 64 KiB belegen. Auch jede Modellanfrage einschließlich Tool-Definitionen muss in 64 KiB passen. Das SDK misst die serialisierten Anbieteroptionen oder die Argumente des eigenen Modells vor dem Hinzufügen der Anhänge. Bei der Kodierung durch den Anbieter kann ein größerer HTTP-Nachrichtenkörper entstehen.
+Für Bildschirmzustand und bisherigen Gesprächsverlauf stehen zusammen 16 KiB zur Verfügung. Das SDK zählt die Größe des kompakten, in UTF-8 kodierten JSON-Objekts mit `ephemeral` und der optionalen Ortszeit sowie die Größe des bisherigen Gesprächsverlaufs. Beschriftungen im Prompt zählen nur für das Limit der gesamten Anfrage. Reicht der Platz für beides nicht aus, lässt das SDK zuerst die [Notizen](#long-conversations) weg, dann die ältesten Frage-Antwort-Paare. Der gespeicherte Thread bleibt unverändert. Passt selbst das jüngste Paar nicht mehr hinein, erhält das Modell keine früheren Nachrichten. Überschreitet der Bildschirmzustand allein 16 KiB, stoppt das SDK mit `limit`.
+
+Die serialisierten Vorgaben einschließlich Anweisungen dürfen bis zu 64 KiB belegen. Auch jede Modellanfrage einschließlich Tool-Definitionen muss in 64 KiB passen. Das SDK misst die serialisierten Anbieteroptionen oder die Argumente des eigenen Modells vor dem Hinzufügen der Anhänge. Bei der Kodierung durch den Anbieter kann ein größerer HTTP-Nachrichtenkörper entstehen. Überschreitet die Anfrage 64 KiB, lässt das SDK zuerst gespeicherte Abfrageergebnisse weg. Ist die Anfrage immer noch zu groß, kann das SDK vor dem Senden die an die Abfragebeschreibungen angehängten Ausgabeschemata weglassen. Es behält die Eingabeschemata bei, validiert jedes Abfrageergebnis und lässt die MCP-Schemata unverändert.
 
 Prüfen Sie bei einem [`AgentError`](errors.md#when-a-turn-stops) mit Grund `limit` das Feld `limitReason` in TypeScript oder `limit_reason` in Python. Beide SDKs protokollieren auch `limitReason` und `totalTokens`, falls verfügbar.
 
 | Grund | Was Sie prüfen sollten |
 | --- | --- |
 | `request_size` | Begrenzen Sie die Frage auf 16 KiB. Die Grenze von 64 KiB gilt separat für die serialisierten Vorgaben und jede Modellanfrage. Kürzen Sie Anweisungen, Verlauf oder Tooldefinitionen. Teilen Sie große Ergebnisse in Seiten auf. Auch wenn die erste Anfrage passt, kann eine spätere Generierung das Limit überschreiten. |
-| `token_budget` | Prüfen Sie das konfigurierte Budget und den Verbrauch für Klassifizierung, Komprimierung und Generierung. Fehlende oder ungültige Zählwerte stoppen die Inferenz mit Budget ebenfalls. |
+| `token_budget` | Prüfen Sie das konfigurierte Budget und den Verbrauch für Klassifizierung, Komprimierung und Generierung. Ist ein Budget festgelegt, stoppt auch eine unbekannte oder ungültige Gesamtzahl die Inferenz. |
 | Fehlt | Andere Grenzen wie die obigen für Belege und Kontext protokollieren weiterhin `limit` ohne Grund. |

@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de herramientas (TypeScript)"
-sourceRevision: 79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c
+sourceRevision: e9d8b3f95bc52c52957f3a9a4c796d5a5f6634695d58340c40b4914907afb128
 ---
 
 ## Propiedades de `tool()`
@@ -106,5 +106,7 @@ Por ejemplo, `updateBooking({ guests: 4 }, { context, storage, preview: false })
 Las lecturas directas admiten [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema), incluidos los validadores asíncronos. Para el chat, las salidas estructuradas y MCP, elige un esquema que también implemente Standard JSON Schema V1. `agent.handle` usa los mismos esquemas de herramientas que `agent.run`.
 
 - El SDK usa draft-07 para entradas del modelo y draft-2020-12 para resultados de herramientas y MCP.
-- Los objetos de entrada de Zod rechazan claves desconocidas. Configura los demás validadores para que rechacen campos adicionales cuando sea necesario.
+- Los objetos de entrada de Zod 4 Classic rechazan por defecto las claves desconocidas, incluso en los datos anidados de una reserva y en los objetos de los arrays. Para admitir campos adicionales en los datos anidados, declara un esquema catchall para las claves desconocidas o usa `z.looseObject`. Si pasas un objeto de Zod directamente como `inputSchema`, la lista de argumentos de primer nivel sigue siendo estricta.
+- El SDK conserva el esquema dentro de `.catch()` porque introducir ahí un error de validación podría sustituir un número de personas válido por el valor alternativo. Evita los valores alternativos en los campos que requieren una decisión de una persona.
+- Si usas intersecciones, Zod Mini u otros validadores, define en tu esquema la política para las claves desconocidas. Si aceptas cualquier entrada antes de aplicar una canalización, comprueba explícitamente el resultado, por ejemplo con `z.unknown().pipe(z.strictObject({ guests: z.int() }))`.
 - Usa transformaciones deterministas cuya salida pueda representarse mediante un esquema. Las entradas de una actualización de reserva pueden transformarse en objetos `Date` válidos o valores JSON simples.

@@ -1,6 +1,6 @@
 ---
 title: "Referencia de la API de herramientas (Python)"
-sourceRevision: 19a24cf3a74dd354035018bc80933aba289cc92a52b87efbc18ce2cd41d5afca
+sourceRevision: 3deb1f6388c55adc9d1e56ab7df70102273f83d92a0a2e5e2f9e06d244250fbe
 ---
 
 ## Definición de una herramienta
@@ -116,5 +116,11 @@ En registros, un [TypedDict](../../test/tools.py) puede exponer horarios disponi
 El SDK conserva las restricciones de `Annotated` de Pydantic, los validadores y los serializadores. Las llamadas directas de Python usan los nombres de los parámetros y devuelven valores de Python validados. Los agentes y clientes MCP usan los alias de entrada del esquema y reciben resultados serializados. Evita efectos secundarios en validadores y fábricas de valores predeterminados porque el SDK puede repetir la validación al tramitar la aprobación.
 
 Usa una cadena única y no vacía para cada alias de entrada. Por ejemplo, `quantity: Annotated[int, Field(validation_alias="units")]` acepta `quantity=2` en Python y `{"units": 2}` por MCP. La aprobación guarda el JSON original y lo valida de nuevo al aprobar la propuesta. No se admiten rutas ni alternativas de alias.
+
+Los modelos de entrada anidados de Pydantic rechazan las claves inesperadas por defecto. Por ejemplo, un error al escribir la clave del número de personas no hace que se use el valor predeterminado sin avisar. El SDK respeta la configuración explícita de `extra` en el modelo anidado. El filtrado de la salida es independiente de esta comprobación de la entrada.
+
+Dentro de `OnErrorOmit` o de un mecanismo que proporciona un valor predeterminado si falla la validación, el SDK conserva la política del propio modelo sobre los campos adicionales. Introducir un nuevo error de validación podría eliminar una reserva válida de una lista sin avisar. Evita omitir las entradas no válidas al sustituir una lista completa. Con `request_input`, MCP sigue comprobando el esquema anunciado antes de solicitar los datos y puede rechazar una solicitud con campos adicionales.
+
+Para indicar importes exactos, pasa una cadena decimal a un parámetro de tipo `Decimal`. El SDK rechaza las entradas numéricas que se redondean de forma distinta al convertirlas desde JSON, incluidos los argumentos que proporciona un cliente MCP o un modelo personalizado.
 
 Admite `context` del solicitante solo como argumento por nombre. El SDK lo pasa separado de los argumentos del modelo.

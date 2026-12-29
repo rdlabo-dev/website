@@ -1,6 +1,6 @@
 ---
 title: "Benchmarks"
-sourceRevision: 3f3e2ff9d5f8eb376528070b56e258eabc8444485977e90c3bab7695709565d5
+sourceRevision: 67ad63ceee1415f6d9b30132932c58bbef02a3d7c1fa3f74dd02a5d30ff88804
 ---
 
 Der Assistent nennt den richtigen Lagerbestand für Rot. Wie oft hat er den Bestandsdienst abgefragt?
@@ -26,6 +26,10 @@ Die [Studie zu Toolbeschreibungen](../../benchmark/tool-descriptions/README.md) 
 Für Live-Messungen stellt ein eigener Testläufer dem Vercel AI SDK, dem Standardagenten von τ-bench und Agent Inside dieselben Aufgaben. Das offizielle Auswertungsprogramm vergibt die Punkte. Das optionale Testziel `router-agent` misst den Zusatzaufwand für die Klassifizierung mit demselben Modell auf allen drei Stufen.
 
 ### Ergebnisse lesen
+
+Der [Bericht vom Dezember 2026](../../benchmark/results.md) vergleicht zwei Entwicklungsstände von Agent Inside anhand derselben 900 Aufgaben mit dem Standardagenten von τ-bench, Mastra, dem Vercel AI SDK und dem OpenAI Agents SDK.
+
+Damals übernahm unser Adapter für das Vercel AI SDK nur den letzten Schritt in die nächste Runde. Inzwischen behält er alle Schritte einschließlich früherer Tool-Ergebnisse bei. Wie sich das auf die Punktzahl auswirkt, ist unbekannt.
 
 Vergleichen Sie in `comparison.json` Erfolge und Rückschritte bei denselben Aufgaben. Berücksichtigen Sie neben dem Erfolg Tokenverbrauch, Dauer und geschätzte Agentenkosten. Fehlende Messwerte gelten als unbekannt. Die Kosten für Simulator und Bewertungsmodell werden separat berechnet.
 

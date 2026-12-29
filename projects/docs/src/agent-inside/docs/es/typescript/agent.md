@@ -1,6 +1,6 @@
 ---
 title: "Agentes (TypeScript)"
-sourceRevision: adb5188c86260137b7db3c0f1f08dedf620ec9de7a1396a8d56b8cd330131c54
+sourceRevision: fa3262dd39965bb384b175883166381ce1d70f3fa033cd8865dfef4258fa16c0
 ---
 
 Agent Inside incorpora un [Agent Harness](../concepts/agent-loop.md).
@@ -388,7 +388,7 @@ El campo `tokens` cuenta los tokens de una llamada al modelo. El campo `totalTok
 
 ### Limitar los pasos por pregunta
 
-Por defecto, el agente puede dar hasta cinco pasos por pregunta. En cada paso, el modelo puede responder o elegir una herramienta. Si el agente suele necesitar [leer varias páginas](../reference/context.md#pagination), asigna a `limits.maxSteps` un entero de 1 a 255 al crearlo.
+Por defecto, el agente puede dar hasta cinco pasos por pregunta. El modelo puede solicitar varias consultas independientes a la vez. El SDK las ejecuta en orden y devuelve los resultados juntos. Cada consulta consume un paso. Las consultas que superan el límite no se ejecutan. Si el agente suele necesitar [leer varias páginas](../reference/context.md#pagination), asigna a `limits.maxSteps` un entero de 1 a 255 al crearlo.
 
 ```ts id=agent-step-limit
 const search = createAgent({
@@ -398,7 +398,7 @@ const search = createAgent({
 })
 ```
 
-El contador se reinicia con cada pregunta recibida mediante `run()`, `stream()` o `handle()`. Cada corrección consume otro paso. La ejecución de herramientas, el enrutamiento de modelos, la compresión del historial y las decisiones de aprobación no consumen pasos.
+El contador se reinicia con cada pregunta recibida mediante `run()`, `stream()` o `handle()`. Cada corrección consume otro paso. El enrutamiento de modelos, la compresión del historial y las decisiones de aprobación no consumen pasos.
 
 Si en el último paso se completa una consulta o se repite otra ya resuelta en el turno, el modelo recibe una solicitud más para responder sin herramientas. Puede explicar qué datos le faltan o pedir una aclaración. Con un límite de 1 y un solo modelo, una consulta de disponibilidad y la respuesta suman dos solicitudes. Una respuesta directa o una propuesta de cambio no requieren otra generación.
 
@@ -416,6 +416,8 @@ const limited = await agent.run('Can you seat four tonight?', {
 ```
 
 El SDK comprueba el consumo antes de cada llamada al modelo. Si llevas 3900 tokens y la próxima llamada consume 200, llegarás a 4100. Si hace falta otra llamada, el SDK detiene el turno y genera `AgentError` con `reason` en `limit` y `limitReason` en `token_budget`.
+
+Si has fijado un presupuesto y el recuento de tokens no es válido (por ejemplo, si es negativo), el SDK detiene el turno con el mismo error antes de usar la salida del modelo para llamar a una herramienta o guardar una respuesta. Cuando recibas `reset`, descarta el borrador que se haya transmitido hasta ese momento. Si el proveedor omite los datos de consumo y no se puede determinar el total, el SDK aún puede usar la respuesta actual, pero impide otra llamada al modelo. Sin presupuesto, un recuento no válido deja el total como desconocido y el turno puede continuar.
 
 ### Configurar un tiempo de espera
 

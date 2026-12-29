@@ -255,7 +255,7 @@ export function documentationSources(project: ProjectDefinition): readonly Proje
   ];
 }
 
-const agentInsideRef = '556ee506c8914618290402527dea8c855f6162bc';
+const agentInsideRef = '6cbf27ffa5d9c1fa948ca11dd9ef08c4690c06ee';
 const agentInsideDec26 = {
   en: '2026-12-26',
   ja: '2026-12-26',
@@ -280,6 +280,15 @@ const agentInsideDec28 = {
   de: '2026-12-28',
   es: '2026-12-28',
   zh: '2026-12-28',
+} as const;
+
+const agentInsideDec29 = {
+  en: '2026-12-29',
+  ja: '2026-12-29',
+  fr: '2026-12-29',
+  de: '2026-12-29',
+  es: '2026-12-29',
+  zh: '2026-12-29',
 } as const;
 
 function agentInsideSdkPages(
@@ -362,7 +371,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
       'docs/concepts/agent-loop.md': '/docs/agent-loop',
       'docs/reference/errors.md#when-the-outcome-is-unknown':
         '/docs/recovery#when-the-outcome-is-unknown',
-      LICENSE: 'https://github.com/rdlabo-dev/agent-inside/blob/v0.8.0/LICENSE',
+      LICENSE: 'https://github.com/rdlabo-dev/agent-inside/blob/v0.8.1/LICENSE',
       'examples/typescript/serverless-nestjs/': `https://github.com/rdlabo-dev/agent-inside/tree/${agentInsideRef}/examples/typescript/serverless-nestjs/`,
       'reference/typescript.md': '/projects/agent-inside/reference/current/typescript',
       'reference/python.md': '/projects/agent-inside/reference/current/python',
@@ -407,7 +416,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'introduction.md',
         'Quickstart',
         'クイックスタート',
-        { updatedAt: agentInsideDec28 },
+        { updatedAt: agentInsideDec29 },
       ),
       ...agentInsideSdkPages(
         'Quick Start',
@@ -438,7 +447,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/agent.md',
         'Guides',
         'ガイド',
-        agentInsideDec28,
+        agentInsideDec29,
         {
           'follow-up-questions': 'retrieve-a-conversation',
           'approval-and-recovery': 'handle-a-stopped-turn',
@@ -469,7 +478,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         '{sdk}/approval.md',
         'Guides',
         'ガイド',
-        agentInsideDec27,
+        agentInsideDec29,
         {
           'recover-an-uncertain-write': 'recover-when-no-response-arrives-after-approval',
           'edit-an-offer': 'let-users-edit-a-proposal',
@@ -497,7 +506,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/{sdk}-tools.md',
         'Core API',
         'コア API',
-        agentInsideDec28,
+        agentInsideDec29,
       ),
       ...agentInsideSdkPages(
         'Agent API',
@@ -554,7 +563,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/context.md',
         'Core API',
         'コア API',
-        { updatedAt: agentInsideDec28 },
+        { updatedAt: agentInsideDec29 },
       ),
       page('Logging', 'ログ記録', 'logging', 'reference/logging.md', 'Core API', 'コア API', {
         updatedAt: agentInsideDec28,
@@ -575,7 +584,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'reference/http.md',
         'MCP and HTTP',
         'MCP と HTTP',
-        { updatedAt: agentInsideDec28 },
+        { updatedAt: agentInsideDec29 },
       ),
       ...agentInsideSdkPages(
         'Model providers',
@@ -656,7 +665,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/agent-loop.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideDec28 },
+        { updatedAt: agentInsideDec29 },
       ),
       page('Standards', '標準規格', 'standards', 'concepts/standards.md', 'Concepts', '基本概念', {
         updatedAt: agentInsideDec26,
@@ -668,7 +677,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'concepts/benchmarks.md',
         'Concepts',
         '基本概念',
-        { updatedAt: agentInsideDec28 },
+        { updatedAt: agentInsideDec29 },
       ),
       page(
         'Compatibility in 1.x',
@@ -695,7 +704,7 @@ export const projectDefinitions: readonly ProjectDefinition[] = [
         'migration.md',
         'Migration',
         '移行ガイド',
-        { updatedAt: agentInsideDec27 },
+        { updatedAt: agentInsideDec29 },
       ),
       ...agentInsideSdkPages(
         'Migration',

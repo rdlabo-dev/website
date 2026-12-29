@@ -1,6 +1,6 @@
 ---
 title: "Approbation (TypeScript)"
-sourceRevision: 1a857b9a8596e07ec76d35729be212c99176349d9bc8edf9866befd972d6c754
+sourceRevision: 12f7ba54aca4fa7197031e2bc9c63d6ceda4d50cfe86ee1843c034652a495f6e
 ---
 
 Si l’utilisateur demande « Combien cela coûterait-il pour quatre ? », l’agent ne doit pas passer la réservation à quatre personnes.
@@ -122,6 +122,8 @@ export const updateBooking = tool({
 })
 ```
 
+Si l’établissement ne peut pas accueillir quatre personnes, levez une erreur applicative dans `preview`. Un appel direct ou un appel à `agent.run()` propage l’erreur. HTTP et MCP masquent les détails de l’exception. Si la vérification initiale échoue, aucune proposition n’est enregistrée. Si elle échoue au moment de l’approbation, la réservation reste inchangée et la proposition initiale reste en attente.
+
 À l’approbation, le SDK rappelle `preview` et compare `revision` à la valeur initiale. Le prix pouvant changer juste après ce contrôle, `execute` rappelle `quote()` juste avant l’enregistrement.
 
 | Moment du contrôle | En cas de changement des conditions |
@@ -129,7 +131,7 @@ export const updateBooking = tool({
 | Dans `preview` à l’approbation | Le SDK renvoie une nouvelle proposition à l’état `pending`. Redemandez l’approbation |
 | Dans `execute` juste avant l’enregistrement | L’application arrête la mise à jour et signale `VersionConflictError`. Le SDK renvoie `not_executed` à l’appelant |
 
-Ne signalez `VersionConflictError` que si vous avez la certitude que l’écriture n’a pas eu lieu. Un appel direct à exécution immédiate avec `preview: false` transmet l’exception à l’application. Si l’écriture a pu réussir, vérifiez l’opération initiale avant de réessayer.
+Vérifiez la disponibilité et le prix dans la même opération atomique que l’écriture, même avec `preview: false`. Ne signalez `VersionConflictError` que si vous avez la certitude que l’écriture n’a pas eu lieu. Un appel direct à exécution immédiate avec `preview: false` transmet l’exception à l’application. Si l’écriture a pu réussir, vérifiez l’opération initiale avant de réessayer.
 
 ## Tester un changement de prix
 
@@ -501,7 +503,9 @@ La première insertion renvoie l’identifiant de proposition. Vous pouvez alors
 Le service de réservation consigne la proposition à l’origine de la modification, la réservation concernée et les changements effectués. Cet enregistrement du résultat constitue un reçu.
 
 <!-- text=approval-receipt -->
-Dans l’objet renvoyé par `execute`, affectez le message de confirmation à `text` et donnez à `status` la valeur `completed`. Incluez les deux propriétés dans le schéma de sortie. La confirmation reste dans la conversation, donc excluez-en les données privées.
+Dans l’objet renvoyé par `execute`, affectez le message de confirmation à `text` et donnez à `status` la valeur `completed`. Incluez les deux propriétés dans le schéma de sortie. N’incluez aucune donnée privée dans la confirmation.
+
+Pour les modifications suivies dans un fil, limitez `text` à 4 096 octets en UTF-8 (4 Kio). Si le texte est vide, ne contient que des espaces ou dépasse cette limite, le SDK remplace l’intégralité de la confirmation par « Action completed. » dans la réponse et dans le fil enregistré. L’écriture reste validée.
 
 Dans cet exemple, consignez dans la ligne insérée le passage de deux à quatre personnes et le total final de 220 $. Validez ensemble la modification et le reçu. En cas d’échec, la transaction peut annuler les deux écritures, identifiant de proposition compris.
 

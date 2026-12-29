@@ -1,6 +1,6 @@
 ---
 title: "Tool-API-Referenz (Python)"
-sourceRevision: 19a24cf3a74dd354035018bc80933aba289cc92a52b87efbc18ce2cd41d5afca
+sourceRevision: 3deb1f6388c55adc9d1e56ab7df70102273f83d92a0a2e5e2f9e06d244250fbe
 ---
 
 ## Tool-Definition
@@ -116,5 +116,11 @@ Bei Datensätzen kann ein [TypedDict](../../test/tools.py) verfügbare Zeiten un
 Das SDK bewahrt die `Annotated`-Einschränkungen, Validatoren und Serialisierer von Pydantic. Direkte Python-Aufrufe verwenden Parameternamen und liefern validierte Python-Werte. Agenten und MCP-Aufrufer verwenden die Eingabealiase des Schemas und erhalten serialisierte Ergebnisse. Vermeiden Sie Nebenwirkungen in Validatoren und Standardwert-Factorys, da das SDK bei der Freigabe erneut validieren kann.
 
 Verwenden Sie pro Eingabealias eine eindeutige, nicht leere Zeichenkette, die nicht nur aus Leerraum besteht. So akzeptiert `quantity: Annotated[int, Field(validation_alias="units")]` in Python `quantity=2` und über MCP `{"units": 2}`. Der Freigabeprozess speichert das ursprüngliche JSON und validiert es bei der Freigabe des Vorschlags erneut. Aliaspfade und Aliasalternativen werden nicht unterstützt.
+
+Verschachtelte Pydantic-Eingabemodelle lehnen unerwartete Schlüssel standardmäßig ab. Ein Tippfehler im Feldnamen für die Gästezahl führt so beispielsweise nicht unbemerkt dazu, dass der Standardwert verwendet wird. Das SDK berücksichtigt eine explizite `extra`-Einstellung am verschachtelten Modell. Die Ausgabefilterung ist von dieser Eingabeprüfung unabhängig.
+
+Innerhalb von `OnErrorOmit` oder einer Ausweichlogik, die bei Validierungsfehlern einen Standardwert liefert, behält das SDK die Regeln des Modells für zusätzliche Felder bei. Ein zusätzlicher Validierungsfehler könnte eine gültige Buchung unbemerkt aus einer Liste entfernen. Lassen Sie beim Ersetzen einer ganzen Liste keine ungültigen Einträge aus. Bei MCP mit `request_input` prüft das SDK weiterhin vor der Eingabeaufforderung das angekündigte Schema und kann eine Anfrage mit zusätzlichen Feldern ablehnen.
+
+Übergeben Sie exakte Beträge als Dezimalzeichenkette an einen `Decimal`-Parameter. Das SDK lehnt numerische Eingaben ab, die bei der Umwandlung aus JSON unterschiedlich gerundet werden. Das gilt auch für Argumente von MCP-Clients und eigenen Modellen.
 
 Lassen Sie `context` des Aufrufers nur als Schlüsselwortargument zu. Das SDK übergibt es getrennt von den Modellargumenten.

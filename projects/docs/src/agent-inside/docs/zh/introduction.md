@@ -1,6 +1,6 @@
 ---
 title: "简介"
-sourceRevision: "79c8c1f4634f34d7ba5d405abd9c81a9ac094a20a5a4e0b5a2139612d2674e9e"
+sourceRevision: "03dbb69bf5a7a4676646a1209a812963301b7c8372a27df74428d93425d4fbeb"
 ---
 
 **你的应用已具备 AI 智能体所需的一切。**
@@ -14,8 +14,6 @@ Agent Inside 将现有函数转化为 AI 智能体的工具。你可以复用已
 ## 定义一次，三种用法
 
 同一函数 `tables` 可用于**应用**、**聊天**和 **MCP**。只有聊天示例需要配置 `model`。
-
-> 在 0.6.1 版本中，直接查询时请省略 `storage`，聊天时仍需保留。
 
 ### TypeScript
 
@@ -123,7 +121,7 @@ app = create_mcp_server(
 
 ## 单轮交互的流程
 
-聊天时，模型每次提出一个步骤。[共享的 Rust 运行时](runtime/BOUNDARIES.md)会在启用路由时选择模型，并决定何时重试或暂停以等待审批。SDK 则负责检查权限并执行工具。MCP 客户端运行自己的循环。
+聊天时，模型可以一次请求多项相互独立的查询，但必须逐项提出变更。[共享的 Rust 运行时](runtime/BOUNDARIES.md)会在启用路由时选择模型，并决定何时重试或暂停以等待审批。SDK 则负责检查权限并执行工具。MCP 客户端运行自己的循环。
 
 ```mermaid
 flowchart TD

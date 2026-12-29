@@ -1,6 +1,6 @@
 ---
 title: "Gespeicherte Threads migrieren"
-sourceRevision: e466fdf9979ca65f49f4946c998dc4f2d6aa91b654e7b1beeaac9e26ceef59f1
+sourceRevision: 0b60fec8b1c88d5f39e811ddea303feb1d4b5270e94021031c8b05fc355a1866
 ---
 
 ## Lesezugriffe zu einem gespeicherten Chat hinzufügen
@@ -65,7 +65,13 @@ offene Schreibvorgänge mit dem Fachdienst ab und halten Sie neuere Datensätze 
 Überschreiben Sie nie einen neueren Beleg mit einem alten Snapshot. Wiederholen Sie einen Schreibvorgang
 auch dann nicht allein deshalb, weil das bisherige SDK den Thread nicht öffnen kann.
 
+## Verschachtelte Tool-Eingaben prüfen
+
+Prüfen Sie, welche Schlüssel bestehende Formulare und Clients senden. Ein Tippfehler in einem verschachtelten Buchungsobjekt kann sonst dazu führen, dass der Standardwert für die Gästezahl verwendet wird. Das SDK lehnt unbekannte Schlüssel in verschachtelten [Zod-Eingabeobjekten](reference/typescript-tools.md) und [Pydantic-Eingabemodellen](reference/python-tools.md) jetzt standardmäßig ab. Wenn Ihre App zusätzliche Felder bewusst zulässt, legen Sie das am jeweiligen verschachtelten Objekt fest.
+
 ## Numerische Aktionseingaben unverändert erhalten
+
+Um Beträge mit Nachkommastellen exakt zu übermitteln, verwenden Sie eine Dezimalzeichenkette wie `"70368744177664.01"` oder geben Sie den Betrag in Cent als ganze Zahl im sicher darstellbaren Bereich an. Erhält das SDK die unverarbeiteten JSON-Daten des Modells, lehnt es Dezimalzahlen ab, deren Wert sich bei der Umwandlung ändert oder die verschiedene Worker unterschiedlich runden. Ziffern, die der Anbieter bereits weggerundet hat, kann das SDK nicht wiederherstellen. Bei der erneuten Prüfung eines Vorschlags behandelt es `100` und `100.0` als denselben Betrag. Wird aus der Zahl eine Zeichenkette, ist weiterhin eine neue Entscheidung erforderlich.
 
 Verwenden Sie für große IDs Zeichenketten. In Argumenten verwalteter Aktionen und im Vorschaufeld `changes` sind nur endliche Zahlen mit einem Betrag unter 2⁵³ zulässig. So können beide SDKs ganze Zahlen exakt beibehalten, wenn ein anderer Worker die Aktion fortsetzt. Senden Sie etwa `"9007199254740993"` schon an der Quelle als Zeichenkette, bevor JavaScript den Wert runden kann.
 

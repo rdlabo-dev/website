@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API des outils (TypeScript)"
-sourceRevision: 79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c
+sourceRevision: e9d8b3f95bc52c52957f3a9a4c796d5a5f6634695d58340c40b4914907afb128
 ---
 
 ## Propriétés de `tool()`
@@ -106,5 +106,7 @@ Par exemple, `updateBooking({ guests: 4 }, { context, storage, preview: false })
 Les lectures directes acceptent [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema), y compris les validateurs asynchrones. Pour le chat, les sorties structurées et MCP, choisissez un schéma qui implémente aussi Standard JSON Schema V1. `agent.handle` utilise les mêmes schémas d’outils que `agent.run`.
 
 - Le SDK utilise draft-07 pour les entrées du modèle et draft-2020-12 pour les résultats d’outils et MCP.
-- Les objets d’entrée Zod refusent les clés inconnues. Si nécessaire, configurez les autres validateurs pour refuser les champs supplémentaires.
+- Par défaut, les objets d’entrée de Zod 4 Classic refusent les clés inconnues, y compris dans les détails imbriqués d’une réservation et les objets contenus dans des tableaux. Pour autoriser des champs supplémentaires dans des données imbriquées, définissez un schéma catchall ou utilisez `z.looseObject`. Si vous passez directement un objet Zod comme `inputSchema`, la liste des arguments de premier niveau reste stricte.
+- Le SDK conserve le schéma à l’intérieur de `.catch()`, car l’ajout d’une erreur de validation à cet endroit risquerait de remplacer un nombre de convives valide par la valeur de repli. Évitez les valeurs de repli pour les champs qui exigent une décision humaine.
+- Pour les intersections, Zod Mini ou d’autres validateurs, définissez dans votre schéma la règle applicable aux clés inconnues. Si vous acceptez toute entrée en amont d’un pipeline de validation, vérifiez explicitement le résultat, par exemple avec `z.unknown().pipe(z.strictObject({ guests: z.int() }))`.
 - Conservez des transformations déterministes dont la sortie peut être représentée par un schéma. Les entrées de modification d’une réservation peuvent devenir des objets `Date` valides ou de simples valeurs JSON.

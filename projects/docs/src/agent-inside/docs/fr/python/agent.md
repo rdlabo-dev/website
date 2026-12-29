@@ -1,6 +1,6 @@
 ---
 title: "Agents (Python)"
-sourceRevision: 6896cebe047558a612f51f02c8860869488b3f328201f3db2e8ad72570bdecba
+sourceRevision: 836e52e5d79d5900ea16b3a1cb0a86547c66d88b2c1945eed48d9a23cc36179a
 ---
 
 Agent Inside intègre un [Agent Harness](../concepts/agent-loop.md).
@@ -107,7 +107,7 @@ Pour « Et pour six ? », un seul appel à `tables` produit la séquence suivant
 
 À la première étape `generate`, le modèle propose d’appeler `tables` avec `guests=6`. À la seconde, il transforme `['20:00']` en réponse.
 
-Appelez `await streamed.close()` si vous cessez de lire les événements avant la fin du flux. Cet appel annule le tour et attend le nettoyage. Contrairement à TypeScript, quitter `async for` ne ferme pas un itérateur de flux Python conservé. Utilisez donc `close()` pour sortir plus tôt.
+Si vous quittez la boucle `async for` avant la fin, appelez `await streamed.close()`. Cet appel supprime les événements non lus, annule le tour s’il est encore en cours et attend la fin du nettoyage. Si le tour est déjà terminé, vous pouvez toujours attendre le résultat via `streamed.result`.
 
 ### Retrouver une conversation
 
@@ -363,13 +363,13 @@ Le champ `tokens` compte les jetons d’un appel au modèle. Le champ `totalToke
 
 ### Limiter le nombre d’étapes par question
 
-Par défaut, l’agent dispose de cinq étapes au maximum par question. À chaque étape, le modèle peut répondre ou choisir un outil. Si l’agent doit souvent [lire plusieurs pages](../reference/context.md#pagination), attribuez à `limits["max_steps"]` un entier de 1 à 255 lors de sa création.
+Par défaut, l’agent dispose de cinq étapes au maximum par question. Le modèle peut demander plusieurs consultations indépendantes à la fois. Le SDK les exécute dans l’ordre et renvoie tous les résultats ensemble. Chaque consultation consomme une étape. Le SDK n’exécute pas les consultations qui dépasseraient la limite. Si l’agent doit souvent [lire plusieurs pages](../reference/context.md#pagination), attribuez à `limits["max_steps"]` un entier de 1 à 255 lors de sa création.
 
 ```python id=agent-step-limit
 search = Agent(model, tools=[tables], limits={"max_steps": 10})
 ```
 
-Le compteur repart de zéro à chaque question posée via `run()`, `stream()` ou `handle()`. Chaque correction consomme une étape supplémentaire. L’exécution des outils, le routage du modèle, la compression de l’historique et les décisions d’approbation n’en consomment aucune.
+Le compteur repart de zéro à chaque question posée via `run()`, `stream()` ou `handle()`. Chaque correction consomme une étape supplémentaire. Le routage du modèle, la compression de l’historique et les décisions d’approbation n’en consomment aucune.
 
 Si la dernière étape achève une consultation ou répète une consultation qui a déjà donné un résultat pendant ce tour, le modèle reçoit une requête supplémentaire pour répondre sans outils. Il peut expliquer ce qui manque ou demander des précisions. Avec une limite de 1 et un seul modèle, la consultation des disponibilités et la réponse nécessitent deux requêtes. Une réponse directe ou une proposition de modification ne nécessite aucune génération supplémentaire.
 
@@ -384,6 +384,8 @@ limited = await agent.run("Can you seat four tonight?", storage=storage, token_b
 ```
 
 Le SDK vérifie la consommation avant chaque appel au modèle. Après 3 900 jetons, un appel de 200 porte le total à 4 100. Si l’agent a besoin d’un appel supplémentaire, le SDK arrête le tour et lève `AgentError` avec `reason` à `limit` et `limit_reason` à `token_budget`.
+
+Si vous avez défini un budget, un décompte de jetons invalide, par exemple négatif, interrompt le tour avec la même erreur avant que le SDK n’utilise cette réponse pour appeler un outil ou enregistrer une réponse. À la réception de `reset`, supprimez tout brouillon reçu en continu. Si le fournisseur omet les données de consommation et que le total ne peut pas être déterminé, la réponse en cours reste utilisable, mais le SDK bloque tout nouvel appel au modèle. En l’absence de budget, un décompte invalide rend le total inconnu et le tour peut se poursuivre.
 
 ### Fixer un délai maximal
 

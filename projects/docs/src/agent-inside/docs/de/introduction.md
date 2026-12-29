@@ -1,6 +1,6 @@
 ---
 title: "Einführung"
-sourceRevision: 79c8c1f4634f34d7ba5d405abd9c81a9ac094a20a5a4e0b5a2139612d2674e9e
+sourceRevision: 03dbb69bf5a7a4676646a1209a812963301b7c8372a27df74428d93425d4fbeb
 ---
 
 **Ihre App hat bereits alles, was ein KI-Agent braucht.**
@@ -14,8 +14,6 @@ Agent Inside macht Ihre vorhandenen Funktionen zu Werkzeugen für KI-Agenten. Er
 ## Einmal definieren, auf drei Arten nutzen
 
 Dieselbe Funktion `tables` funktioniert in Ihrer **App**, im **Chat** und über **MCP**. Nur das Chatbeispiel erfordert ein konfiguriertes `model`.
-
-> Lassen Sie in Version 0.6.1 bei der direkten Abfrage `storage` weg. Behalten Sie es für den Chat bei.
 
 ### TypeScript
 
@@ -123,7 +121,7 @@ app = create_mcp_server(
 
 ## So läuft eine Gesprächsrunde ab
 
-Im Chat schlägt das Modell jeweils einen Schritt vor. Die [gemeinsame Rust-Laufzeitumgebung](runtime/BOUNDARIES.md) wählt bei aktiviertem Routing ein Modell aus und entscheidet, wann ein erneuter Versuch ansteht oder der Ablauf bis zur Freigabe pausiert. Ihr SDK prüft die Berechtigungen und führt die Tools aus. MCP-Clients führen ihre eigene Schleife aus.
+Im Chat kann das Modell mehrere voneinander unabhängige Abfragen gemeinsam anfordern. Jede Änderung muss es einzeln vorschlagen. Die [gemeinsame Rust-Laufzeitumgebung](runtime/BOUNDARIES.md) wählt bei aktiviertem Routing ein Modell aus und entscheidet, wann ein erneuter Versuch ansteht oder der Ablauf bis zur Freigabe pausiert. Ihr SDK prüft die Berechtigungen und führt die Tools aus. MCP-Clients führen ihre eigene Schleife aus.
 
 ```mermaid
 flowchart TD

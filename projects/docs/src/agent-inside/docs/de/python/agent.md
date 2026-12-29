@@ -1,6 +1,6 @@
 ---
 title: "Agenten (Python)"
-sourceRevision: 6896cebe047558a612f51f02c8860869488b3f328201f3db2e8ad72570bdecba
+sourceRevision: 836e52e5d79d5900ea16b3a1cb0a86547c66d88b2c1945eed48d9a23cc36179a
 ---
 
 Agent Inside verfügt über einen integrierten [Agent Harness](../concepts/agent-loop.md).
@@ -107,7 +107,7 @@ Bei „Und für sechs?“ erzeugt ein Aufruf von `tables` diese Abfolge.
 
 In der ersten Phase `generate` schlägt das Modell vor, `tables` mit `guests=6` aufzurufen. In der zweiten wandelt es `['20:00']` in eine Antwort um.
 
-Rufen Sie `await streamed.close()` auf, wenn Sie vor Streamende keine Ereignisse mehr lesen. Das bricht die Runde ab und wartet auf die Bereinigung. Anders als in TypeScript schließt ein Abbruch von `async for` einen aufbewahrten Python-Streamiterator nicht. Verwenden Sie daher bei vorzeitigem Ausstieg `close()`.
+Wenn Sie `async for` vorzeitig verlassen, rufen Sie `await streamed.close()` auf. Der Aufruf verwirft ungelesene Ereignisse, bricht eine noch laufende Runde ab und wartet auf die Bereinigung. Ist die Runde bereits beendet, können Sie weiterhin auf `streamed.result` warten.
 
 ### Gespräch abrufen
 
@@ -363,13 +363,13 @@ Das Feld `tokens` zählt die Tokens eines Modellaufrufs. Das Feld `totalTokens` 
 
 ### Schritte pro Frage begrenzen
 
-Standardmäßig kann der Agent pro Frage bis zu fünf Schritte ausführen. In jedem Schritt kann das Modell antworten oder ein Tool auswählen. Muss Ihr Agent häufig [mehrere Seiten lesen](../reference/context.md#pagination), setzen Sie `limits["max_steps"]` beim Erstellen des Agenten auf eine ganze Zahl von 1 bis 255.
+Standardmäßig kann der Agent pro Frage bis zu fünf Schritte ausführen. Das Modell kann mehrere voneinander unabhängige Abfragen gemeinsam anfordern. Das SDK führt sie der Reihe nach aus und gibt die Ergebnisse gemeinsam zurück. Jede Abfrage zählt als ein Schritt. Abfragen, die das Limit überschreiten würden, führt das SDK nicht aus. Muss Ihr Agent häufig [mehrere Seiten lesen](../reference/context.md#pagination), setzen Sie `limits["max_steps"]` beim Erstellen des Agenten auf eine ganze Zahl von 1 bis 255.
 
 ```python id=agent-step-limit
 search = Agent(model, tools=[tables], limits={"max_steps": 10})
 ```
 
-Für jede Frage über `run()`, `stream()` oder `handle()` beginnt die Zählung von vorn. Eine Korrektur kostet einen weiteren Schritt. Toolausführung, Modellrouting, Komprimierung des Verlaufs und Freigabeentscheidungen verbrauchen keine Schritte.
+Für jede Frage über `run()`, `stream()` oder `handle()` beginnt die Zählung von vorn. Eine Korrektur kostet einen weiteren Schritt. Modellrouting, Komprimierung des Verlaufs und Freigabeentscheidungen verbrauchen keine Schritte.
 
 Schließt das Modell im letzten Schritt eine Abfrage ab oder wiederholt es eine in dieser Runde bereits beantwortete Abfrage, erhält es eine weitere Anfrage, um ohne Tools zu antworten. Es kann erklären, welche Angaben fehlen, oder nachfragen. Bei einem Limit von 1 benötigt ein einzelnes Modell zwei Anfragen für eine Verfügbarkeitsabfrage und die Antwort. Eine direkte Antwort oder ein Änderungsvorschlag erfordert keine zusätzliche Generierung.
 
@@ -384,6 +384,8 @@ limited = await agent.run("Can you seat four tonight?", storage=storage, token_b
 ```
 
 Das SDK prüft vor jedem Modellaufruf den Verbrauch. Nach 3.900 Tokens erhöht ein Aufruf mit 200 die Summe auf 4.100. Braucht der Agent noch einen Aufruf, stoppt das SDK die Runde und löst `AgentError` mit `reason` gleich `limit` und `limit_reason` gleich `token_budget` aus.
+
+Ist ein Budget festgelegt und meldet der Anbieter eine ungültige Tokenzahl, etwa einen negativen Wert, stoppt das SDK die Runde mit demselben Fehler, bevor es anhand der Antwort ein Tool aufruft oder eine Antwort speichert. Verwerfen Sie bei `reset` den bisher gestreamten Entwurf. Fehlen die Verbrauchsangaben des Anbieters und lässt sich die Gesamtzahl nicht ermitteln, kann die aktuelle Antwort noch verwendet werden. Das SDK blockiert dann aber weitere Modellaufrufe. Ohne Budget gilt die Gesamtzahl bei einer ungültigen Tokenzahl als unbekannt und die Runde kann fortgesetzt werden.
 
 ### Zeitlimit setzen
 

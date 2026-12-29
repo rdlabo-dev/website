@@ -1,6 +1,6 @@
 ---
 title: "Migrer les fils enregistrés"
-sourceRevision: e466fdf9979ca65f49f4946c998dc4f2d6aa91b654e7b1beeaac9e26ceef59f1
+sourceRevision: 0b60fec8b1c88d5f39e811ddea303feb1d4b5270e94021031c8b05fc355a1866
 ---
 
 ## Ajouter des lectures à un chat enregistré
@@ -65,7 +65,13 @@ auprès du service métier et gardez les lignes récentes accessibles à un lect
 N’écrasez jamais un reçu récent avec un ancien instantané et ne répétez pas une écriture
 au seul motif que l’ancien SDK ne peut pas ouvrir le fil.
 
+## Vérifier les entrées imbriquées des outils
+
+Vérifiez les clés envoyées par les formulaires et les clients existants. Une faute de frappe dans un objet de réservation imbriqué pourrait entraîner l’utilisation du nombre de convives par défaut. Le SDK refuse désormais par défaut les clés inconnues dans les [objets d’entrée Zod](reference/typescript-tools.md) et les [modèles d’entrée Pydantic](reference/python-tools.md) imbriqués. Si votre application accepte délibérément des champs supplémentaires, indiquez-le sur l’objet imbriqué.
+
 ## Préserver les valeurs numériques fournies aux actions
+
+Pour conserver la valeur exacte d’un montant décimal, utilisez une chaîne telle que `"70368744177664.01"` ou exprimez le montant en centimes sous forme d’entier dans la plage des entiers sûrs. Lorsque le SDK reçoit le JSON brut du modèle, il refuse les nombres décimaux dont la valeur change lors de la conversion ou dont l’arrondi varie d’un processus à l’autre. Il ne peut pas récupérer les chiffres déjà perdus lors d’un arrondi effectué par le fournisseur. Lorsqu’il vérifie à nouveau une proposition, le SDK considère que `100` et `100.0` représentent le même montant. Remplacer le nombre par une chaîne exige toujours une nouvelle décision.
 
 Représentez les grands identifiants par des chaînes. Dans les arguments d’une action gérée par le SDK et dans les `changes` de l’aperçu, les nombres doivent être finis et avoir une valeur absolue strictement inférieure à 2⁵³. Les deux SDK peuvent ainsi préserver les entiers à l’identique quand un autre processus reprend une action. Par exemple, transmettez `"9007199254740993"` sous forme de chaîne dès la source, avant que JavaScript ne puisse l’arrondir.
 

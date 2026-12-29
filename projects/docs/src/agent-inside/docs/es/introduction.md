@@ -1,6 +1,6 @@
 ---
 title: "Introducción"
-sourceRevision: "79c8c1f4634f34d7ba5d405abd9c81a9ac094a20a5a4e0b5a2139612d2674e9e"
+sourceRevision: "03dbb69bf5a7a4676646a1209a812963301b7c8372a27df74428d93425d4fbeb"
 ---
 
 **Tu aplicación ya tiene todo lo que necesita un agente de IA.**
@@ -14,8 +14,6 @@ Agent Inside convierte tus funciones en herramientas para agentes de IA. Añade 
 ## Define una vez y usa de tres maneras
 
 La misma función `tables` sirve en tu **aplicación**, en el **chat** y mediante **MCP**. Solo el ejemplo del chat necesita un `model` configurado.
-
-> En la versión 0.6.1, omite `storage` en la consulta directa. Consérvalo para el chat.
 
 ### TypeScript
 
@@ -123,7 +121,7 @@ Para hacer cambios, [define una acción](docs/typescript/approval.md). Si las co
 
 ## Cómo funciona un turno
 
-En el chat, el modelo propone un paso a la vez. El [entorno de ejecución compartido de Rust](runtime/BOUNDARIES.md) elige un modelo si has configurado el enrutamiento y decide cuándo reintentar o hacer una pausa hasta recibir la aprobación. Tu SDK comprueba los permisos y ejecuta las herramientas. Los clientes MCP ejecutan su propio bucle.
+En el chat, el modelo puede solicitar varias consultas independientes a la vez. Debe proponer cada cambio por separado. El [entorno de ejecución compartido de Rust](runtime/BOUNDARIES.md) elige un modelo si has configurado el enrutamiento y decide cuándo reintentar o hacer una pausa hasta recibir la aprobación. Tu SDK comprueba los permisos y ejecuta las herramientas. Los clientes MCP ejecutan su propio bucle.
 
 ```mermaid
 flowchart TD

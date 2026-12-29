@@ -1,6 +1,6 @@
 ---
 title: "基准测试"
-sourceRevision: 3f3e2ff9d5f8eb376528070b56e258eabc8444485977e90c3bab7695709565d5
+sourceRevision: 67ad63ceee1415f6d9b30132932c58bbef02a3d7c1fa3f74dd02a5d30ff88804
 ---
 
 助手正确回答了红色款的库存数量。它查询了几次库存服务？
@@ -26,6 +26,10 @@ sourceRevision: 3f3e2ff9d5f8eb376528070b56e258eabc8444485977e90c3bab7695709565d5
 实测时，自定义运行器向 Vercel AI SDK、τ-bench 默认智能体和 Agent Inside 分配相同任务，由官方评估器评分。可选的 `router-agent` 测试目标在三个层级使用同一模型，以衡量分类的额外开销。
 
 ### 解读结果
+
+[2026 年 12 月的报告](../../benchmark/results.md)比较了 Agent Inside 的两个版本、τ-bench 内置智能体、Mastra、Vercel AI SDK 和 OpenAI Agents SDK 在同一组 900 项任务上的表现。
+
+当时，我们的 Vercel AI SDK 适配器只将最后一步带入下一轮。现在它会保留所有步骤，包括之前的工具结果。这一变化对评分的影响尚不明确。
 
 在 `comparison.json` 中比较相同任务的成功和退化情况。除完成情况外，还要考虑 token 用量、耗时和智能体估算成本。缺失的测量值视为未知。模拟器和评判模型的费用另计。
 

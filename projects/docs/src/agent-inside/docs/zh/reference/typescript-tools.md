@@ -1,6 +1,6 @@
 ---
 title: "工具 API 参考（TypeScript）"
-sourceRevision: 79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c
+sourceRevision: e9d8b3f95bc52c52957f3a9a4c796d5a5f6634695d58340c40b4914907afb128
 ---
 
 ## `tool()` 的属性
@@ -106,5 +106,7 @@ sourceRevision: 79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c
 直接读取支持 [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema)，包括异步验证器。对于聊天、结构化输出和 MCP，请选择同时实现 Standard JSON Schema V1 的模式。`agent.handle` 与 `agent.run` 使用相同的工具模式。
 
 - SDK 对模型输入使用 draft-07，对工具结果和 MCP 使用 draft-2020-12。
-- Zod 输入对象会拒绝未知键。需要时请配置其他验证器以拒绝额外字段。
+- Zod 4 Classic 输入对象默认拒绝未知键，嵌套的预订详情和数组中的对象也不例外。如果嵌套数据需要支持扩展字段，请声明 catchall 模式或使用 `z.looseObject`。直接将 Zod 对象作为 `inputSchema` 传入时，顶层参数列表仍会严格拒绝未知键。
+- SDK 会保留 `.catch()` 中的原始模式，因为在此处引入验证错误可能会使有效的用餐人数被回退值替换。对于需要由用户决定的字段，请避免使用回退值。
+- 如果使用交叉类型、Zod Mini 或其他验证器，请在模式中设置未知键的处理策略。如果管道的输入端接受任意值，请显式检查结果，例如使用 `z.unknown().pipe(z.strictObject({ guests: z.int() }))`。
 - 转换应具有确定性，输出应能用模式表示。更新预订的输入可转换为有效的 `Date` 对象或普通 JSON 值。

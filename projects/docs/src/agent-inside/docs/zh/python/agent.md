@@ -1,6 +1,6 @@
 ---
 title: "智能体（Python）"
-sourceRevision: 6896cebe047558a612f51f02c8860869488b3f328201f3db2e8ad72570bdecba
+sourceRevision: 836e52e5d79d5900ea16b3a1cb0a86547c66d88b2c1945eed48d9a23cc36179a
 ---
 
 Agent Inside 内置 [Agent Harness](../concepts/agent-loop.md)。
@@ -107,7 +107,7 @@ for message in messages:
 
 在第一个 `generate` 阶段，模型提议调用 `tables` 并传入 `guests=6`。在第二个阶段，它将 `['20:00']` 转为答复。
 
-若在流结束前停止消费事件，请调用 `await streamed.close()`。它会取消本轮并等待清理完成。与 TypeScript 不同，跳出 `async for` 不会关闭仍被引用的 Python 流迭代器，因此提前退出时请使用 `close()`。
+如果提前跳出 `async for`，请调用 `await streamed.close()`。它会丢弃未读取的事件，取消尚未完成的轮次并等待清理完成。如果本轮已经结束，仍可等待 `streamed.result` 返回结果。
 
 ### 获取对话
 
@@ -363,13 +363,13 @@ await traced.run("Can you seat four tonight?", storage=storage)
 
 ### 限制每个问题的步数
 
-默认情况下，智能体处理每个问题最多可用 5 步。每一步中，模型可以回答或选择一个工具。如果经常需要[读取多页数据](../reference/context.md#pagination)，请在创建智能体时将 `limits["max_steps"]` 设为 1 到 255 之间的整数。
+默认情况下，智能体处理每个问题最多可用 5 步。模型可以一次请求多项相互独立的查询。SDK 会按顺序执行这些查询，并将结果一并返回给模型。每次查询占用一步，超出步数上限的查询不会执行。如果经常需要[读取多页数据](../reference/context.md#pagination)，请在创建智能体时将 `limits["max_steps"]` 设为 1 到 255 之间的整数。
 
 ```python id=agent-step-limit
 search = Agent(model, tools=[tables], limits={"max_steps": 10})
 ```
 
-通过 `run()`、`stream()` 或 `handle()` 提问时，每个问题都重新计步。纠正一次会多用一步。执行工具、模型路由、压缩历史和审批决定均不消耗步数。
+通过 `run()`、`stream()` 或 `handle()` 提问时，每个问题都重新计步。纠正一次会多用一步。模型路由、压缩历史和审批决定均不消耗步数。
 
 如果最后一步完成了查询，或重复了本轮已有结果的查询，模型还有一次不使用工具作答的机会。它可以解释缺少哪些信息，或请用户澄清。上限为 1 且只有一个模型时，查询余位和作答共需两次模型请求。直接回答或提出变更无需额外生成。
 
@@ -384,6 +384,8 @@ limited = await agent.run("Can you seat four tonight?", storage=storage, token_b
 ```
 
 SDK 在每次调用模型前检查用量。若已用 3,900 个 token，下一次调用消耗 200 个，总数就达到 4,100。若还需要调用，SDK 会停止本轮并引发 `AgentError`，其中 `reason` 为 `limit`，`limit_reason` 为 `token_budget`。
+
+如果设置了预算，且提供商报告的 token 数无效（例如为负数），SDK 会在使用该响应调用工具或保存答案之前停止本轮，并抛出相同的错误。收到 `reset` 时，请丢弃流式传输的草稿。如果提供商未报告用量，导致无法确定总数，当前响应仍可使用，但 SDK 会阻止下一次模型调用。未设置预算时，计数无效会使总数变为未知，本轮仍可继续。
 
 ### 设置超时时间
 

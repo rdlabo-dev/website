@@ -1,6 +1,6 @@
 ---
 title: "Approbation (Python)"
-sourceRevision: 94627ff211a28be82a3f30781d79a2c877e8e494722fac84d7c66da7a937e37c
+sourceRevision: da2584adac911d198293eff3bebde70d2842eb6d3dbd9614f3c5072cf504a40b
 ---
 
 Si l’utilisateur demande « Combien cela coûterait-il pour quatre ? », l’agent ne doit pas passer la réservation à quatre personnes.
@@ -131,6 +131,8 @@ def update_booking(guests: Guests, *, context: Context, revision: str, action_id
     return {"status": "completed", "text": f"Guest count updated to {guests}. The total is ${booking.total}."}
 ```
 
+Si l’établissement ne peut pas accueillir quatre personnes, levez une erreur applicative dans `preview`. Un appel direct ou un appel à `agent.run()` propage l’erreur. HTTP et MCP masquent les détails de l’exception. Si la vérification initiale échoue, aucune proposition n’est enregistrée. Si elle échoue au moment de l’approbation, la réservation reste inchangée et la proposition initiale reste en attente.
+
 À l’approbation, le SDK rappelle `preview` et compare `revision` à la valeur initiale. Le prix pouvant changer juste après ce contrôle, le corps de la fonction rappelle `quote()` juste avant l’enregistrement.
 
 | Moment du contrôle | En cas de changement des conditions |
@@ -138,7 +140,7 @@ def update_booking(guests: Guests, *, context: Context, revision: str, action_id
 | Dans `preview` à l’approbation | Le SDK renvoie une nouvelle proposition à l’état `pending`. Redemandez l’approbation |
 | Dans le corps de la fonction juste avant l’enregistrement | L’application arrête la mise à jour et signale `VersionConflictError`. Le SDK renvoie `not_executed` à l’appelant |
 
-Ne signalez `VersionConflictError` que si vous avez la certitude que l’écriture n’a pas eu lieu. Un appel direct à exécution immédiate avec `preview=False` transmet l’exception à l’application. Si l’écriture a pu réussir, vérifiez l’opération initiale avant de réessayer.
+Vérifiez la disponibilité et le prix dans la même opération atomique que l’écriture, même avec `preview=False`. Ne signalez `VersionConflictError` que si vous avez la certitude que l’écriture n’a pas eu lieu. Un appel direct à exécution immédiate avec `preview=False` transmet l’exception à l’application. Si l’écriture a pu réussir, vérifiez l’opération initiale avant de réessayer.
 
 ## Tester un changement de prix
 
@@ -463,7 +465,9 @@ La première insertion renvoie l’identifiant de proposition. Vous pouvez alors
 
 Le service de réservation consigne la proposition à l’origine de la modification, la réservation concernée et les changements effectués. Cet enregistrement du résultat constitue un reçu.
 
-Dans le dictionnaire renvoyé par la fonction, affectez le message de confirmation à `text` et donnez à `status` la valeur `completed`. Incluez les deux clés dans le schéma de sortie. La confirmation reste dans la conversation, donc excluez-en les données privées.
+Dans le dictionnaire renvoyé par la fonction, affectez le message de confirmation à `text` et donnez à `status` la valeur `completed`. Incluez les deux clés dans le schéma de sortie. N’incluez aucune donnée privée dans la confirmation.
+
+Pour les modifications suivies dans un fil, limitez `text` à 4 096 octets en UTF-8 (4 Kio). Si le texte est vide, ne contient que des espaces ou dépasse cette limite, le SDK remplace l’intégralité de la confirmation par « Action completed. » dans la réponse et dans le fil enregistré. L’écriture reste validée.
 
 Dans cet exemple, consignez dans la ligne insérée le passage de deux à quatre personnes et le total final de 220 $. Validez ensemble la modification et le reçu. En cas d’échec, la transaction peut annuler les deux écritures, identifiant de proposition compris.
 

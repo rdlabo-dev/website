@@ -1,6 +1,6 @@
 ---
 title: "审批（Python）"
-sourceRevision: 94627ff211a28be82a3f30781d79a2c877e8e494722fac84d7c66da7a937e37c
+sourceRevision: da2584adac911d198293eff3bebde70d2842eb6d3dbd9614f3c5072cf504a40b
 ---
 
 用户询问“四个人多少钱？”时，智能体不应将预订改成四人。
@@ -131,6 +131,8 @@ def update_booking(guests: Guests, *, context: Context, revision: str, action_id
     return {"status": "completed", "text": f"Guest count updated to {guests}. The total is ${booking.total}."}
 ```
 
+如果餐厅无法安排四人就餐，请在 `preview` 中抛出应用错误。直接调用工具或使用 `agent.run()` 时，错误会向上传播。HTTP 和 MCP 会隐藏异常详情。首次检查失败时，SDK 不会保存提案。如果在审批时检查失败，预订保持不变，原提案仍处于待审批状态。
+
 用户批准后，SDK 再次调用 `preview`，将 `revision` 与原提案中的值比较。检查后价格仍可能立刻变化，因此函数体在保存前会再次调用 `quote()`。
 
 | 检查时机 | 条件变化时的行为 |
@@ -138,7 +140,7 @@ def update_booking(guests: Guests, *, context: Context, revision: str, action_id
 | 审批时在 `preview` 中检查 | SDK 返回状态为 `pending` 的新提案。请重新请求审批 |
 | 保存前在函数体中检查 | 应用停止更新并发出 `VersionConflictError`。SDK 向调用者返回 `not_executed` |
 
-仅在确定未发生写入时才抛出 `VersionConflictError`。使用 `preview=False` 直接调用并立即执行时，异常会传给应用。如果写入可能已成功，请先核实原操作再重试。
+即使设置了 `preview=False`，也必须将余位和价格检查与写入放在同一个原子操作中。仅在确定未发生写入时才抛出 `VersionConflictError`。使用 `preview=False` 直接调用并立即执行时，异常会传给应用。如果写入可能已成功，请先核实原操作再重试。
 
 ## 测试价格变化时的行为
 
@@ -463,7 +465,9 @@ RETURNING action_id;
 
 预订服务会记录哪个提案导致了变更、涉及哪笔预订和具体改动。这份结果记录就是回执。
 
-在函数返回的字典中，将 `text` 设为确认消息，将 `status` 设为 `completed`。在输出模式中包含这两个键。确认消息会保留在对话中，不要加入私密信息。
+在函数返回的字典中，将 `text` 设为确认消息，将 `status` 设为 `completed`。在输出模式中包含这两个键。请勿在确认消息中包含私密信息。
+
+对于在线程中跟踪的变更，`text` 经 UTF-8 编码后不得超过 4,096 字节（4 KiB）。如果内容为空白或超过此上限，SDK 会将答复和已保存线程中的整条确认消息替换为“Action completed.”。已完成的写入不受影响。
 
 本例中，在刚插入的行中记录人数从两人改为四人、最终总价 220 美元。预订更新和回执一起提交。如果失败，事务可回滚两次写入，包括提案 ID。
 

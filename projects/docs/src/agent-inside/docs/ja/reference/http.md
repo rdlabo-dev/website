@@ -1,6 +1,6 @@
 ---
 title: "HTTP プロトコル"
-sourceRevision: "520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038"
+sourceRevision: "cba71ba7460b010d91b781c5f8555e1db89c46655ad440b1a08147988ae3f6f8"
 ---
 
 [ルートを設定する](../examples/http.md)
@@ -129,4 +129,4 @@ data: {"status":"completed","output":"19:00"}
 
 各質問にはホストがエージェント作成時に設定したステップ上限（[TypeScript](../typescript/agent.md#limit-steps-per-question)、[Python](../python/agent.md#limit-steps-per-question)）が適用されます。既定は 5 です。リクエスト本文に `limits` または `maxSteps` を含めると HTTP 400 が返ります。
 
-ホストはリクエストごとに `tokenBudget` または `token_budget` を設定できます。モデルへの全リクエストが対象です。予算を使い切った場合や、プロバイダーがトークン数を返さない場合、負数、小数、安全に扱えない整数を返した場合は、次のモデル呼び出しを停止します。1 回の応答で残りの予算を超える場合はあります。
+ホストはリクエストごとに `tokenBudget` または `token_budget` を設定できます。モデルへの全リクエストが対象です。予算を設定しているときは、予算を使い切った場合や、報告された使用量から SDK が有効な合計トークン数を算出できない場合に、次のモデル呼び出しを停止します。1 回の応答で残りの予算を超える場合はあります。

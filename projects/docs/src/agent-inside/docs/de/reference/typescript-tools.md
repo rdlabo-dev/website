@@ -1,6 +1,6 @@
 ---
 title: "Tool-API-Referenz (TypeScript)"
-sourceRevision: 79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c
+sourceRevision: e9d8b3f95bc52c52957f3a9a4c796d5a5f6634695d58340c40b4914907afb128
 ---
 
 ## Eigenschaften von `tool()`
@@ -106,5 +106,7 @@ Beispielsweise erfordert `updateBooking({ guests: 4 }, { context, storage, previ
 Direkte Lesevorgänge unterstützen [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema) einschließlich asynchroner Validatoren. Für Chat, strukturierte Ausgaben und MCP wählen Sie ein Schema, das auch Standard JSON Schema V1 implementiert. `agent.handle` verwendet dieselben Toolschemas wie `agent.run`.
 
 - Das SDK nutzt draft-07 für Modelleingaben und draft-2020-12 für Tool-Ergebnisse und MCP.
-- Zod-Eingabeobjekte lehnen unbekannte Schlüssel ab. Konfigurieren Sie andere Validatoren bei Bedarf so, dass sie zusätzliche Felder ablehnen.
+- Eingabeobjekte in Zod 4 Classic lehnen unbekannte Schlüssel standardmäßig ab. Das gilt auch für verschachtelte Buchungsdetails und Objekte in Arrays. Wenn Sie zusätzliche Felder in verschachtelten Daten zulassen möchten, deklarieren Sie ein Catchall-Schema oder verwenden Sie `z.looseObject`. Übergeben Sie ein Zod-Objekt direkt als `inputSchema`, bleibt die Argumentliste auf oberster Ebene strikt.
+- Das SDK lässt das Schema innerhalb von `.catch()` unverändert. Ein zusätzlicher Validierungsfehler könnte dort dazu führen, dass der Ersatzwert eine gültige Gästezahl überschreibt. Vermeiden Sie Ersatzwerte für Felder, über die eine Person entscheiden muss.
+- Legen Sie bei Schnittmengentypen, Zod Mini und anderen Validatoren im Schema fest, wie unbekannte Schlüssel behandelt werden. Wenn Sie vor einer Pipe beliebige Eingaben akzeptieren, prüfen Sie das Ergebnis explizit, etwa mit `z.unknown().pipe(z.strictObject({ guests: z.int() }))`.
 - Halten Sie Transformationen deterministisch und ihre Ausgabe als Schema darstellbar. Eingaben für eine Buchungsänderung lassen sich in gültige `Date`-Objekte oder einfache JSON-Werte umwandeln.

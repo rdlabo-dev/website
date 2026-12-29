@@ -134,7 +134,7 @@ import { canonicalHomePath, localizedFragmentPath, localizedPublicPath } from '.
                 </nav>
               }
               @if (!doc.codes.length) {
-                <div class="mt-8 border-t border-slate-200 pt-4 min-[1501px]:hidden">
+                <div class="mt-8 border-t border-slate-200 pt-4 min-[1501px]:hidden" data-pagefind-ignore>
                   <app-oss-resource-links [supportHref]="supportHref" [supportLabel]="supportLabel" [resourcesLabel]="resourcesLabel" />
                   <div class="mt-4 border-t border-slate-200 pt-4">
                     <a
@@ -168,6 +168,7 @@ import { canonicalHomePath, localizedFragmentPath, localizedPublicPath } from '.
             @if (!doc.codes.length && !doc.demo) {
               <aside
                 class="docs-page-toc sticky top-24 max-h-[calc(100dvh-112px)] w-full min-w-0 overflow-y-auto px-5 pt-2 pb-8"
+                data-pagefind-ignore
                 i18n-aria-label="@@pageNavigation"
                 aria-label="Page navigation"
               >

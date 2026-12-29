@@ -1,6 +1,6 @@
 ---
 title: "Protocole HTTP"
-sourceRevision: 520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038
+sourceRevision: cba71ba7460b010d91b781c5f8555e1db89c46655ad440b1a08147988ae3f6f8
 ---
 
 [Configurer une route](../examples/http.md)
@@ -129,4 +129,4 @@ Le moteur d’exécution limite les questions à 16 Kio et les requêtes sérial
 
 Chaque question respecte la limite d’étapes fixée par l’hôte à la création de l’agent ([TypeScript](../typescript/agent.md#limit-steps-per-question), [Python](../python/agent.md#limit-steps-per-question)). La limite par défaut est de cinq étapes. Un client qui envoie `limits` ou `maxSteps` dans le corps de la requête reçoit une réponse HTTP 400.
 
-L’hôte peut définir `tokenBudget` ou `token_budget` par requête. Chaque requête au modèle compte. Si le budget configuré est épuisé ou si un fournisseur omet un décompte de jetons ou indique une valeur négative, fractionnaire ou hors de la plage des entiers sûrs, la requête suivante au modèle est bloquée. Une seule réponse peut dépasser le solde disponible.
+L’hôte peut définir `tokenBudget` ou `token_budget` par requête. Chaque requête au modèle compte. Si un budget est défini, le SDK bloque la requête suivante au modèle dès que ce budget est épuisé ou que les données de consommation communiquées ne permettent pas de déterminer un total valide. Une seule réponse peut dépasser le solde disponible.

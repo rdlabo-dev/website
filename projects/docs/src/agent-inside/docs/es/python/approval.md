@@ -1,6 +1,6 @@
 ---
 title: "Aprobación (Python)"
-sourceRevision: 94627ff211a28be82a3f30781d79a2c877e8e494722fac84d7c66da7a937e37c
+sourceRevision: da2584adac911d198293eff3bebde70d2842eb6d3dbd9614f3c5072cf504a40b
 ---
 
 Si alguien pregunta «¿Cuánto costaría para cuatro?», el agente no debería cambiar la reserva a cuatro personas.
@@ -131,6 +131,8 @@ def update_booking(guests: Guests, *, context: Context, revision: str, action_id
     return {"status": "completed", "text": f"Guest count updated to {guests}. The total is ${booking.total}."}
 ```
 
+Si el restaurante no tiene mesa para cuatro, lanza un error de la aplicación en `preview`. Tanto las llamadas directas como `agent.run()` propagan el error. HTTP y MCP ocultan los detalles de la excepción. Si falla la comprobación inicial, no se guarda ninguna propuesta. Si falla durante la aprobación, la reserva no cambia y la propuesta original queda pendiente.
+
 Al aprobar el usuario, el SDK vuelve a llamar a `preview` y compara `revision` con el valor de la propuesta original. El precio podría cambiar justo después, así que el cuerpo de la función vuelve a llamar a `quote()` inmediatamente antes de guardar.
 
 | Cuándo comprobar | Qué pasa si las condiciones cambian |
@@ -138,7 +140,7 @@ Al aprobar el usuario, el SDK vuelve a llamar a `preview` y compara `revision` c
 | En `preview` al aprobar | El SDK devuelve otra propuesta con estado `pending`. Vuelve a pedir aprobación |
 | En el cuerpo de la función, justo antes de guardar | La aplicación detiene la actualización y señala `VersionConflictError`. El SDK devuelve `not_executed` al solicitante |
 
-Señala `VersionConflictError` solo si sabes que no se realizó la escritura. Una llamada directa de ejecución inmediata con `preview=False` propaga la excepción a la aplicación. Si la escritura pudo completarse, comprueba la operación original antes de reintentarlo.
+Comprueba la disponibilidad y el precio en la misma operación atómica que la escritura, incluso con `preview=False`. Señala `VersionConflictError` solo si sabes que no se realizó la escritura. Una llamada directa de ejecución inmediata con `preview=False` propaga la excepción a la aplicación. Si la escritura pudo completarse, comprueba la operación original antes de reintentarlo.
 
 ## Probar qué ocurre cuando cambia el precio
 
@@ -463,7 +465,9 @@ La primera inserción devuelve el ID de propuesta y permite continuar. Si el par
 
 El servicio de reservas registra qué propuesta provocó un cambio, qué reserva se vio afectada y qué cambió. Este registro del resultado es el comprobante.
 
-En el diccionario que devuelve la función, asigna a `text` el mensaje de confirmación y a `status` el valor `completed`. Incluye ambas claves en el esquema de salida. La confirmación queda en la conversación, así que omite los datos privados.
+En el diccionario que devuelve la función, asigna a `text` el mensaje de confirmación y a `status` el valor `completed`. Incluye ambas claves en el esquema de salida. No incluyas datos privados en la confirmación.
+
+Para los cambios que se registran en un hilo, limita `text` a 4096 bytes en UTF-8 (4 KiB). Si el texto está en blanco o supera ese límite, el SDK sustituye la confirmación completa por «Action completed.» tanto en la respuesta como en el hilo guardado. Esto no revierte la escritura ya realizada.
 
 Aquí, registra el cambio de dos a cuatro personas y el total final de 220 dólares en la fila recién insertada. Confirma juntos la actualización y el comprobante. Si algo falla, la transacción puede revertir ambas escrituras, incluido el ID de propuesta.
 

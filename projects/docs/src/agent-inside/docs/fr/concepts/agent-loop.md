@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: 2e7bac13220897f6cb9331f7034c01bfbcfad14c34f0bc3b40ae4a838ae6a73d
+sourceRevision: 2f77832549197153307608fdee2ecdb8b93d5bfde17041cb6fc56cb3c38e7410
 ---
 
 « Combien cela coûterait-il pour quatre ? » et « Modifiez ma réservation pour quatre personnes » peuvent donner la même entrée `{ "guests": 4 }`. Les deux passent la validation du schéma. Seule la seconde demande une modification.
@@ -12,6 +12,8 @@ Commencez avec un seul modèle. Si les demandes sont de difficulté variable, co
 ## Vérifier un appel d’outil
 
 Pour une question sur le prix, proposez un outil de consultation qui calcule le total sans modifier la réservation. Le SDK vérifie la disponibilité de l’outil et valide les arguments. Il peut renvoyer une proposition invalide au modèle pour correction. Un nombre de convives valide peut différer du nombre demandé, tout comme une modification valide peut ne pas correspondre à l’opération demandée.
+
+Pour « Passez ma réservation à quatre personnes uniquement si nous pouvons garder notre table près de la fenêtre », le SDK demande au modèle de vérifier si cette même table est disponible pour quatre. Si le modèle ne peut pas le confirmer, il devrait expliquer pourquoi et s’abstenir de proposer la modification. Le service de réservation doit vérifier à nouveau cette condition avant d’enregistrer la modification.
 
 ## Demander l’approbation de l’utilisateur
 

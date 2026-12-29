@@ -1,6 +1,6 @@
 ---
 title: "Agents (TypeScript)"
-sourceRevision: adb5188c86260137b7db3c0f1f08dedf620ec9de7a1396a8d56b8cd330131c54
+sourceRevision: fa3262dd39965bb384b175883166381ce1d70f3fa033cd8865dfef4258fa16c0
 ---
 
 Agent Inside intègre un [Agent Harness](../concepts/agent-loop.md).
@@ -388,7 +388,7 @@ Le champ `tokens` compte les jetons d’un appel au modèle. Le champ `totalToke
 
 ### Limiter le nombre d’étapes par question
 
-Par défaut, l’agent dispose de cinq étapes au maximum par question. À chaque étape, le modèle peut répondre ou choisir un outil. Si l’agent doit souvent [lire plusieurs pages](../reference/context.md#pagination), attribuez à `limits.maxSteps` un entier de 1 à 255 lors de sa création.
+Par défaut, l’agent dispose de cinq étapes au maximum par question. Le modèle peut demander plusieurs consultations indépendantes à la fois. Le SDK les exécute dans l’ordre et renvoie tous les résultats ensemble. Chaque consultation consomme une étape. Le SDK n’exécute pas les consultations qui dépasseraient la limite. Si l’agent doit souvent [lire plusieurs pages](../reference/context.md#pagination), attribuez à `limits.maxSteps` un entier de 1 à 255 lors de sa création.
 
 ```ts id=agent-step-limit
 const search = createAgent({
@@ -398,7 +398,7 @@ const search = createAgent({
 })
 ```
 
-Le compteur repart de zéro à chaque question posée via `run()`, `stream()` ou `handle()`. Chaque correction consomme une étape supplémentaire. L’exécution des outils, le routage du modèle, la compression de l’historique et les décisions d’approbation n’en consomment aucune.
+Le compteur repart de zéro à chaque question posée via `run()`, `stream()` ou `handle()`. Chaque correction consomme une étape supplémentaire. Le routage du modèle, la compression de l’historique et les décisions d’approbation n’en consomment aucune.
 
 Si la dernière étape achève une consultation ou répète une consultation qui a déjà donné un résultat pendant ce tour, le modèle reçoit une requête supplémentaire pour répondre sans outils. Il peut expliquer ce qui manque ou demander des précisions. Avec une limite de 1 et un seul modèle, la consultation des disponibilités et la réponse nécessitent deux requêtes. Une réponse directe ou une proposition de modification ne nécessite aucune génération supplémentaire.
 
@@ -416,6 +416,8 @@ const limited = await agent.run('Can you seat four tonight?', {
 ```
 
 Le SDK vérifie la consommation avant chaque appel au modèle. Après 3 900 jetons, un appel de 200 porte le total à 4 100. Si l’agent a besoin d’un appel supplémentaire, le SDK arrête le tour et lève `AgentError` avec `reason` à `limit` et `limitReason` à `token_budget`.
+
+Si vous avez défini un budget, un décompte de jetons invalide, par exemple négatif, interrompt le tour avec la même erreur avant que le SDK n’utilise cette réponse pour appeler un outil ou enregistrer une réponse. À la réception de `reset`, supprimez tout brouillon reçu en continu. Si le fournisseur omet les données de consommation et que le total ne peut pas être déterminé, la réponse en cours reste utilisable, mais le SDK bloque tout nouvel appel au modèle. En l’absence de budget, un décompte invalide rend le total inconnu et le tour peut se poursuivre.
 
 ### Fixer un délai maximal
 

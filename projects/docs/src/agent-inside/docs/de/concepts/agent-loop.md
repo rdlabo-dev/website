@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: 2e7bac13220897f6cb9331f7034c01bfbcfad14c34f0bc3b40ae4a838ae6a73d
+sourceRevision: 2f77832549197153307608fdee2ecdb8b93d5bfde17041cb6fc56cb3c38e7410
 ---
 
 „Was würde es für vier kosten?“ und „Ändern Sie meine Buchung auf vier Gäste“ können beide die Eingabe `{ "guests": 4 }` ergeben. Beide bestehen die Schemaprüfung. Nur die zweite Anfrage verlangt eine Änderung.
@@ -12,6 +12,8 @@ Beginnen Sie mit einem Modell. Für unterschiedlich schwierige Anfragen können 
 ## Einen Toolaufruf prüfen
 
 Stellen Sie für Preisfragen eine Abfrage bereit, die den Gesamtpreis berechnet, ohne die Buchung zu ändern. Das SDK prüft die Verfügbarkeit des Tools und validiert die Argumente. Einen ungültigen Vorschlag kann es zur Korrektur an das Modell zurückgeben. Auch eine zulässige Gästezahl kann falsch sein, und selbst eine gültige Änderung kann am Wunsch des Nutzers vorbeigehen.
+
+Bei der Bitte „Ändern Sie meine Buchung nur dann auf vier Personen, wenn wir unseren Tisch am Fenster behalten können“ fordert das SDK das Modell auf, zu prüfen, ob derselbe Tisch für vier Personen verfügbar ist. Kann das Modell dies nicht bestätigen, sollte es den Grund erläutern und auf den Änderungsvorschlag verzichten. Ihr Buchungsdienst muss diese Bedingung vor dem Speichern erneut prüfen.
 
 ## Freigabe des Nutzers einholen
 

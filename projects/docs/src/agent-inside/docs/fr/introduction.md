@@ -1,6 +1,6 @@
 ---
 title: "Introduction"
-sourceRevision: "79c8c1f4634f34d7ba5d405abd9c81a9ac094a20a5a4e0b5a2139612d2674e9e"
+sourceRevision: "03dbb69bf5a7a4676646a1209a812963301b7c8372a27df74428d93425d4fbeb"
 ---
 
 **Votre application a déjà tout ce qu’il faut pour un agent IA.**
@@ -14,8 +14,6 @@ Agent Inside transforme vos fonctions existantes en outils pour les agents IA. A
 ## Une seule définition, trois usages
 
 La même fonction `tables` s’utilise dans votre **application**, dans le **chat** et via **MCP**. Seul l’exemple du chat requiert un `model` configuré.
-
-> Avec la version 0.6.1, omettez `storage` lors de la recherche directe. Conservez-le pour le chat.
 
 ### TypeScript
 
@@ -123,7 +121,7 @@ Pour les modifications, [définissez une action](docs/typescript/approval.md). S
 
 ## Déroulement d’un tour
 
-Dans le chat, le modèle propose une étape à la fois. Le [moteur d’exécution Rust partagé](runtime/BOUNDARIES.md) sélectionne un modèle si le routage est configuré et décide quand réessayer ou suspendre le tour en attendant une approbation. Votre SDK vérifie les autorisations et exécute vos outils. Les clients MCP gèrent leur propre boucle.
+Dans le chat, le modèle peut demander plusieurs consultations indépendantes à la fois. Il doit proposer chaque modification séparément. Le [moteur d’exécution Rust partagé](runtime/BOUNDARIES.md) sélectionne un modèle si le routage est configuré et décide quand réessayer ou suspendre le tour en attendant une approbation. Votre SDK vérifie les autorisations et exécute vos outils. Les clients MCP gèrent leur propre boucle.
 
 ```mermaid
 flowchart TD

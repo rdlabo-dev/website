@@ -1,6 +1,6 @@
 ---
 title: "Agenten (TypeScript)"
-sourceRevision: adb5188c86260137b7db3c0f1f08dedf620ec9de7a1396a8d56b8cd330131c54
+sourceRevision: fa3262dd39965bb384b175883166381ce1d70f3fa033cd8865dfef4258fa16c0
 ---
 
 Agent Inside verfügt über einen integrierten [Agent Harness](../concepts/agent-loop.md).
@@ -388,7 +388,7 @@ Das Feld `tokens` zählt die Tokens eines Modellaufrufs. Das Feld `totalTokens` 
 
 ### Schritte pro Frage begrenzen
 
-Standardmäßig kann der Agent pro Frage bis zu fünf Schritte ausführen. In jedem Schritt kann das Modell antworten oder ein Tool auswählen. Muss Ihr Agent häufig [mehrere Seiten lesen](../reference/context.md#pagination), setzen Sie `limits.maxSteps` beim Erstellen des Agenten auf eine ganze Zahl von 1 bis 255.
+Standardmäßig kann der Agent pro Frage bis zu fünf Schritte ausführen. Das Modell kann mehrere voneinander unabhängige Abfragen gemeinsam anfordern. Das SDK führt sie der Reihe nach aus und gibt die Ergebnisse gemeinsam zurück. Jede Abfrage zählt als ein Schritt. Abfragen, die das Limit überschreiten würden, führt das SDK nicht aus. Muss Ihr Agent häufig [mehrere Seiten lesen](../reference/context.md#pagination), setzen Sie `limits.maxSteps` beim Erstellen des Agenten auf eine ganze Zahl von 1 bis 255.
 
 ```ts id=agent-step-limit
 const search = createAgent({
@@ -398,7 +398,7 @@ const search = createAgent({
 })
 ```
 
-Für jede Frage über `run()`, `stream()` oder `handle()` beginnt die Zählung von vorn. Eine Korrektur kostet einen weiteren Schritt. Toolausführung, Modellrouting, Komprimierung des Verlaufs und Freigabeentscheidungen verbrauchen keine Schritte.
+Für jede Frage über `run()`, `stream()` oder `handle()` beginnt die Zählung von vorn. Eine Korrektur kostet einen weiteren Schritt. Modellrouting, Komprimierung des Verlaufs und Freigabeentscheidungen verbrauchen keine Schritte.
 
 Schließt das Modell im letzten Schritt eine Abfrage ab oder wiederholt es eine in dieser Runde bereits beantwortete Abfrage, erhält es eine weitere Anfrage, um ohne Tools zu antworten. Es kann erklären, welche Angaben fehlen, oder nachfragen. Bei einem Limit von 1 benötigt ein einzelnes Modell zwei Anfragen für eine Verfügbarkeitsabfrage und die Antwort. Eine direkte Antwort oder ein Änderungsvorschlag erfordert keine zusätzliche Generierung.
 
@@ -416,6 +416,8 @@ const limited = await agent.run('Can you seat four tonight?', {
 ```
 
 Das SDK prüft vor jedem Modellaufruf den Verbrauch. Nach 3.900 Tokens erhöht ein Aufruf mit 200 die Summe auf 4.100. Braucht der Agent noch einen Aufruf, stoppt das SDK die Runde und löst `AgentError` mit `reason` gleich `limit` und `limitReason` gleich `token_budget` aus.
+
+Ist ein Budget festgelegt und meldet der Anbieter eine ungültige Tokenzahl, etwa einen negativen Wert, stoppt das SDK die Runde mit demselben Fehler, bevor es anhand der Antwort ein Tool aufruft oder eine Antwort speichert. Verwerfen Sie bei `reset` den bisher gestreamten Entwurf. Fehlen die Verbrauchsangaben des Anbieters und lässt sich die Gesamtzahl nicht ermitteln, kann die aktuelle Antwort noch verwendet werden. Das SDK blockiert dann aber weitere Modellaufrufe. Ohne Budget gilt die Gesamtzahl bei einer ungültigen Tokenzahl als unbekannt und die Runde kann fortgesetzt werden.
 
 ### Zeitlimit setzen
 

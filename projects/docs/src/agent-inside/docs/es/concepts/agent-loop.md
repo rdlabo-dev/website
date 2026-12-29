@@ -1,6 +1,6 @@
 ---
 title: "Agent Harness"
-sourceRevision: 2e7bac13220897f6cb9331f7034c01bfbcfad14c34f0bc3b40ae4a838ae6a73d
+sourceRevision: 2f77832549197153307608fdee2ecdb8b93d5bfde17041cb6fc56cb3c38e7410
 ---
 
 Tanto «¿Cuánto costaría para cuatro?» como «Cambia mi reserva a cuatro personas» pueden generar la entrada `{ "guests": 4 }`. Ambas pasan la validación del esquema. Solo la segunda pide un cambio.
@@ -12,6 +12,8 @@ Empieza con un modelo. Si las solicitudes varían en dificultad, configura tres 
 ## Comprobar una llamada a una herramienta
 
 Para responder a una pregunta sobre el precio, ofrece una consulta que calcule el total sin modificar la reserva. El SDK comprueba si la herramienta está disponible y valida los argumentos. Puede devolver una propuesta no válida al modelo para que la corrija. Un número de personas válido puede no ser el solicitado, y un cambio válido puede no ser la operación que pidió el usuario.
+
+Si el usuario pide «Cambia mi reserva a cuatro personas solo si podemos conservar nuestra mesa junto a la ventana», el SDK pide al modelo que compruebe si esa misma mesa está disponible para cuatro. Si el modelo no puede confirmarlo, debe explicar el motivo y abstenerse de proponer el cambio. El servicio de reservas debe volver a comprobar esa condición antes de guardar el cambio.
 
 ## Solicitar aprobación al usuario
 

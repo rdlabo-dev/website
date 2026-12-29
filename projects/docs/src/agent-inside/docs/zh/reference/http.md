@@ -1,6 +1,6 @@
 ---
 title: "HTTP 协议"
-sourceRevision: 520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038
+sourceRevision: cba71ba7460b010d91b781c5f8555e1db89c46655ad440b1a08147988ae3f6f8
 ---
 
 [配置路由](../examples/http.md)
@@ -129,4 +129,4 @@ data: {"status":"completed","output":"19:00"}
 
 每个问题都使用宿主创建智能体时设置的步数上限（[TypeScript](../typescript/agent.md#limit-steps-per-question)、[Python](../python/agent.md#limit-steps-per-question)），默认为 5。客户端在请求正文中发送 `limits` 或 `maxSteps` 会收到 HTTP 400。
 
-宿主可以为每个请求设置 `tokenBudget` 或 `token_budget`。每次模型请求都计入预算。设置预算后，如果预算用尽，或提供商未报告 token 数、报告的计数为负数、非整数或超出安全范围，SDK 将阻止下一次模型请求。单次答复可能超出剩余额度。
+宿主可以为每个请求设置 `tokenBudget` 或 `token_budget`。每次模型请求都计入预算。设置预算后，如果预算用尽，或 SDK 无法根据提供商报告的用量确定有效的 token 总数，SDK 将阻止下一次模型请求。单次答复可能超出剩余额度。

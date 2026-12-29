@@ -1,6 +1,6 @@
 ---
 title: "Agentes (Python)"
-sourceRevision: 6896cebe047558a612f51f02c8860869488b3f328201f3db2e8ad72570bdecba
+sourceRevision: 836e52e5d79d5900ea16b3a1cb0a86547c66d88b2c1945eed48d9a23cc36179a
 ---
 
 Agent Inside incorpora un [Agent Harness](../concepts/agent-loop.md).
@@ -107,7 +107,7 @@ Para «¿Y para seis?», una sola llamada a `tables` produce esta secuencia.
 
 En la primera etapa `generate`, el modelo propone llamar a `tables` con `guests=6`. En la segunda convierte `['20:00']` en una respuesta.
 
-Llama a `await streamed.close()` si dejas de consumir eventos antes de que termine el flujo. Cancela el turno y espera a que finalice la limpieza. A diferencia de TypeScript, salir de `async for` no cierra un iterador de flujo de Python que aún conserves. Usa `close()` para salir antes.
+Si sales antes de tiempo de un bucle `async for`, llama a `await streamed.close()`. Esta llamada descarta los eventos sin leer, cancela el turno si sigue en curso y espera a que se liberen los recursos. Si el turno ya terminó, aún puedes esperar a que se resuelva `streamed.result`.
 
 ### Recuperar una conversación
 
@@ -363,13 +363,13 @@ El campo `tokens` cuenta los tokens de una llamada al modelo. El campo `totalTok
 
 ### Limitar los pasos por pregunta
 
-Por defecto, el agente puede dar hasta cinco pasos por pregunta. En cada paso, el modelo puede responder o elegir una herramienta. Si el agente suele necesitar [leer varias páginas](../reference/context.md#pagination), asigna a `limits["max_steps"]` un entero de 1 a 255 al crearlo.
+Por defecto, el agente puede dar hasta cinco pasos por pregunta. El modelo puede solicitar varias consultas independientes a la vez. El SDK las ejecuta en orden y devuelve los resultados juntos. Cada consulta consume un paso. Las consultas que superan el límite no se ejecutan. Si el agente suele necesitar [leer varias páginas](../reference/context.md#pagination), asigna a `limits["max_steps"]` un entero de 1 a 255 al crearlo.
 
 ```python id=agent-step-limit
 search = Agent(model, tools=[tables], limits={"max_steps": 10})
 ```
 
-El contador se reinicia con cada pregunta recibida mediante `run()`, `stream()` o `handle()`. Cada corrección consume otro paso. La ejecución de herramientas, el enrutamiento de modelos, la compresión del historial y las decisiones de aprobación no consumen pasos.
+El contador se reinicia con cada pregunta recibida mediante `run()`, `stream()` o `handle()`. Cada corrección consume otro paso. El enrutamiento de modelos, la compresión del historial y las decisiones de aprobación no consumen pasos.
 
 Si en el último paso se completa una consulta o se repite otra ya resuelta en el turno, el modelo recibe una solicitud más para responder sin herramientas. Puede explicar qué datos le faltan o pedir una aclaración. Con un límite de 1 y un solo modelo, una consulta de disponibilidad y la respuesta suman dos solicitudes. Una respuesta directa o una propuesta de cambio no requieren otra generación.
 
@@ -384,6 +384,8 @@ limited = await agent.run("Can you seat four tonight?", storage=storage, token_b
 ```
 
 El SDK comprueba el consumo antes de cada llamada al modelo. Si llevas 3900 tokens y la próxima llamada consume 200, llegarás a 4100. Si hace falta otra llamada, el SDK detiene el turno y genera `AgentError` con `reason` en `limit` y `limit_reason` en `token_budget`.
+
+Si has fijado un presupuesto y el recuento de tokens no es válido (por ejemplo, si es negativo), el SDK detiene el turno con el mismo error antes de usar la salida del modelo para llamar a una herramienta o guardar una respuesta. Cuando recibas `reset`, descarta el borrador que se haya transmitido hasta ese momento. Si el proveedor omite los datos de consumo y no se puede determinar el total, el SDK aún puede usar la respuesta actual, pero impide otra llamada al modelo. Sin presupuesto, un recuento no válido deja el total como desconocido y el turno puede continuar.
 
 ### Configurar un tiempo de espera
 

@@ -1,6 +1,6 @@
 ---
 title: "审批（TypeScript）"
-sourceRevision: 1a857b9a8596e07ec76d35729be212c99176349d9bc8edf9866befd972d6c754
+sourceRevision: 12f7ba54aca4fa7197031e2bc9c63d6ceda4d50cfe86ee1843c034652a495f6e
 ---
 
 用户询问“四个人多少钱？”时，智能体不应将预订改成四人。
@@ -122,6 +122,8 @@ export const updateBooking = tool({
 })
 ```
 
+如果餐厅无法安排四人就餐，请在 `preview` 中抛出应用错误。直接调用工具或使用 `agent.run()` 时，错误会向上传播。HTTP 和 MCP 会隐藏异常详情。首次检查失败时，SDK 不会保存提案。如果在审批时检查失败，预订保持不变，原提案仍处于待审批状态。
+
 用户批准后，SDK 再次调用 `preview`，将 `revision` 与原提案中的值比较。检查后价格仍可能立即变化，因此 `execute` 会在保存前再次调用 `quote()`。
 
 | 检查时机 | 条件变化时的行为 |
@@ -129,7 +131,7 @@ export const updateBooking = tool({
 | 审批时在 `preview` 中检查 | SDK 返回状态为 `pending` 的新提案。请重新请求审批 |
 | 保存前在 `execute` 中检查 | 应用停止更新并发出 `VersionConflictError`。SDK 向调用者返回 `not_executed` |
 
-仅在确定未发生写入时才抛出 `VersionConflictError`。使用 `preview: false` 直接调用并立即执行时，异常会传给应用。如果写入可能已成功，请先核实原操作再重试。
+即使设置了 `preview: false`，也必须将余位和价格检查与写入放在同一个原子操作中。仅在确定未发生写入时才抛出 `VersionConflictError`。使用 `preview: false` 直接调用并立即执行时，异常会传给应用。如果写入可能已成功，请先核实原操作再重试。
 
 ## 测试价格变化时的行为
 
@@ -501,7 +503,9 @@ RETURNING action_id;
 预订服务会记录哪个提案导致了变更、涉及哪笔预订和具体改动。这份结果记录就是回执。
 
 <!-- text=approval-receipt -->
-在 `execute` 返回的对象中，将 `text` 设为确认消息，将 `status` 设为 `completed`。在输出模式中包含这两个属性。确认消息会保留在对话中，不要加入私密信息。
+在 `execute` 返回的对象中，将 `text` 设为确认消息，将 `status` 设为 `completed`。在输出模式中包含这两个属性。请勿在确认消息中包含私密信息。
+
+对于在线程中跟踪的变更，`text` 经 UTF-8 编码后不得超过 4,096 字节（4 KiB）。如果内容为空白或超过此上限，SDK 会将答复和已保存线程中的整条确认消息替换为“Action completed.”。已完成的写入不受影响。
 
 本例中，在刚插入的行中记录人数从两人改为四人、最终总价 220 美元。预订更新和回执一起提交。如果失败，事务可回滚两次写入，包括提案 ID。
 

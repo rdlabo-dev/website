@@ -1,6 +1,6 @@
 ---
 title: "Protocolo HTTP"
-sourceRevision: 520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038
+sourceRevision: cba71ba7460b010d91b781c5f8555e1db89c46655ad440b1a08147988ae3f6f8
 ---
 
 [Configurar una ruta](../examples/http.md)
@@ -129,4 +129,4 @@ El entorno de ejecución limita cada pregunta a 16 KiB y cada solicitud serializ
 
 Cada pregunta se rige por el límite de pasos que fijó el anfitrión al crear el agente ([TypeScript](../typescript/agent.md#limit-steps-per-question), [Python](../python/agent.md#limit-steps-per-question)). El valor predeterminado es cinco. Si el cliente envía `limits` o `maxSteps` en el cuerpo de la solicitud, recibe HTTP 400.
 
-El anfitrión puede fijar `tokenBudget` o `token_budget` por solicitud. Cada petición al modelo cuenta. Si hay un presupuesto configurado, se impide la siguiente petición al modelo cuando se agota el presupuesto o el proveedor omite el recuento de tokens o comunica un valor negativo, fraccionario o fuera del intervalo seguro. Una sola respuesta puede superar el saldo disponible.
+El anfitrión puede fijar `tokenBudget` o `token_budget` por solicitud. Cada petición al modelo cuenta. Si hay un presupuesto configurado, se impide la siguiente petición al modelo cuando se agota el presupuesto o el SDK no puede determinar un total válido a partir del consumo comunicado por el proveedor. Una sola respuesta puede superar el saldo disponible.

@@ -1,6 +1,6 @@
 ---
 title: "HTTP-Protokoll"
-sourceRevision: 520982d557695a58599fcd3fb6e6dabf2f8ada037c6c2c3d1cb023d9d07a7038
+sourceRevision: cba71ba7460b010d91b781c5f8555e1db89c46655ad440b1a08147988ae3f6f8
 ---
 
 [Route einrichten](../examples/http.md)
@@ -129,4 +129,4 @@ Die Laufzeit begrenzt Fragen auf 16 KiB und serialisierte Modellanfragen vor Anh
 
 Für jede Frage gilt die vom Host beim Erstellen des Agenten festgelegte Schrittgrenze ([TypeScript](../typescript/agent.md#limit-steps-per-question), [Python](../python/agent.md#limit-steps-per-question)). Der Standardwert beträgt fünf Schritte. Sendet ein Client `limits` oder `maxSteps` im Anfragetext, erhält er HTTP 400.
 
-Der Host kann `tokenBudget` oder `token_budget` pro Anfrage setzen. Jede Modellanfrage zählt. Ist das Budget erschöpft oder meldet der Anbieter fehlende, negative, nicht ganzzahlige oder nicht sicher darstellbare Tokenzahlen, verhindert das konfigurierte Budget die nächste Modellanfrage. Eine einzelne Antwort kann das verbleibende Budget überschreiten.
+Der Host kann `tokenBudget` oder `token_budget` pro Anfrage setzen. Jede Modellanfrage zählt. Bei konfiguriertem Budget blockiert das SDK die nächste Modellanfrage, wenn das Budget erschöpft ist oder sich aus den gemeldeten Verbrauchsdaten keine gültige Gesamtzahl ermitteln lässt. Eine einzelne Antwort kann das verbleibende Budget überschreiten.

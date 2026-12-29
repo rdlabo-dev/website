@@ -1,6 +1,6 @@
 ---
 title: "Aprobación (TypeScript)"
-sourceRevision: 1a857b9a8596e07ec76d35729be212c99176349d9bc8edf9866befd972d6c754
+sourceRevision: 12f7ba54aca4fa7197031e2bc9c63d6ceda4d50cfe86ee1843c034652a495f6e
 ---
 
 Si alguien pregunta «¿Cuánto costaría para cuatro?», el agente no debería cambiar la reserva a cuatro personas.
@@ -122,6 +122,8 @@ export const updateBooking = tool({
 })
 ```
 
+Si el restaurante no tiene mesa para cuatro, lanza un error de la aplicación en `preview`. Tanto las llamadas directas como `agent.run()` propagan el error. HTTP y MCP ocultan los detalles de la excepción. Si falla la comprobación inicial, no se guarda ninguna propuesta. Si falla durante la aprobación, la reserva no cambia y la propuesta original queda pendiente.
+
 Al aprobar el usuario, el SDK vuelve a llamar a `preview` y compara `revision` con el valor de la propuesta original. El precio podría cambiar justo después, así que `execute` vuelve a llamar a `quote()` inmediatamente antes de guardar.
 
 | Cuándo comprobar | Qué pasa si las condiciones cambian |
@@ -129,7 +131,7 @@ Al aprobar el usuario, el SDK vuelve a llamar a `preview` y compara `revision` c
 | En `preview` al aprobar | El SDK devuelve otra propuesta con estado `pending`. Vuelve a pedir aprobación |
 | En `execute` justo antes de guardar | La aplicación detiene la actualización y señala `VersionConflictError`. El SDK devuelve `not_executed` al solicitante |
 
-Señala `VersionConflictError` solo si sabes que no se realizó la escritura. Una llamada directa de ejecución inmediata con `preview: false` propaga la excepción a la aplicación. Si la escritura pudo completarse, comprueba la operación original antes de reintentarlo.
+Comprueba la disponibilidad y el precio en la misma operación atómica que la escritura, incluso con `preview: false`. Señala `VersionConflictError` solo si sabes que no se realizó la escritura. Una llamada directa de ejecución inmediata con `preview: false` propaga la excepción a la aplicación. Si la escritura pudo completarse, comprueba la operación original antes de reintentarlo.
 
 ## Probar qué ocurre cuando cambia el precio
 
@@ -501,7 +503,9 @@ La primera inserción devuelve el ID de propuesta y permite continuar. Si el par
 El servicio de reservas registra qué propuesta provocó un cambio, qué reserva se vio afectada y qué cambió. Este registro del resultado es el comprobante.
 
 <!-- text=approval-receipt -->
-En el objeto que devuelve `execute`, asigna a `text` el mensaje de confirmación y a `status` el valor `completed`. Incluye ambas propiedades en el esquema de salida. La confirmación queda en la conversación, así que omite los datos privados.
+En el objeto que devuelve `execute`, asigna a `text` el mensaje de confirmación y a `status` el valor `completed`. Incluye ambas propiedades en el esquema de salida. No incluyas datos privados en la confirmación.
+
+Para los cambios que se registran en un hilo, limita `text` a 4096 bytes en UTF-8 (4 KiB). Si el texto está en blanco o supera ese límite, el SDK sustituye la confirmación completa por «Action completed.» tanto en la respuesta como en el hilo guardado. Esto no revierte la escritura ya realizada.
 
 Aquí, registra el cambio de dos a cuatro personas y el total final de 220 dólares en la fila recién insertada. Confirma juntos la actualización y el comprobante. Si algo falla, la transacción puede revertir ambas escrituras, incluido el ID de propuesta.
 

@@ -1,6 +1,6 @@
 ---
 title: "Pruebas de rendimiento"
-sourceRevision: 3f3e2ff9d5f8eb376528070b56e258eabc8444485977e90c3bab7695709565d5
+sourceRevision: 67ad63ceee1415f6d9b30132932c58bbef02a3d7c1fa3f74dd02a5d30ff88804
 ---
 
 El asistente indica correctamente las existencias en rojo. ¿Cuántas veces consultó el servicio de inventario?
@@ -26,6 +26,10 @@ El [estudio sobre las descripciones de las herramientas](../../benchmark/tool-de
 Para las mediciones en vivo, un ejecutor personalizado asigna las mismas tareas al Vercel AI SDK, al agente predeterminado de τ-bench y a Agent Inside. El evaluador oficial puntúa los resultados. La opción `router-agent` permite medir el coste adicional de la clasificación con el mismo modelo en los tres niveles.
 
 ### Interpretar los resultados
+
+El [informe de diciembre de 2026](../../benchmark/results.md) compara dos revisiones de Agent Inside con el agente integrado de τ-bench, Mastra, Vercel AI SDK y OpenAI Agents SDK en las mismas 900 tareas.
+
+En aquel momento, nuestro adaptador de Vercel AI SDK solo pasaba el último paso al turno siguiente. Ahora conserva todos los pasos, incluidos los resultados anteriores de las herramientas. Se desconoce cómo afecta este cambio a la puntuación.
 
 Compara aciertos y regresiones en las mismas tareas de `comparison.json`. Además del éxito de la tarea, considera los tokens, el tiempo transcurrido y el coste estimado del agente. Trata las mediciones ausentes como desconocidas. Los costes de los modelos de simulación y evaluación se calculan aparte.
 

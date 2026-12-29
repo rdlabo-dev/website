@@ -514,6 +514,16 @@ test('builds bounded search indexes for every published language with the compon
         /capacitor-plugins/,
         `${prefix}${page}: filter metadata must not pollute searchable content or excerpts`,
       );
+      if (page) {
+        const editLabel = dom.window.document
+          .querySelector('article a[href*="/edit/"]')
+          ?.textContent.trim();
+        assert.ok(editLabel);
+        assert.ok(
+          !indexed.content.replaceAll('\u200b', '').includes(editLabel),
+          `${prefix}${page}: edit links must stay out of search results`,
+        );
+      }
       dom.window.close();
     }
   }
@@ -524,7 +534,7 @@ test('builds bounded search indexes for every published language with the compon
     }),
   );
   assert.ok(
-    // Full Agent Inside guides bring the six-locale Pagefind output to 9.03 MiB.
+    // Aggregate budget for the complete Pagefind output across all published locales.
     sizes.reduce((total, size) => total + size, 0) < 9.25 * 1024 * 1024,
     'Search bundle must remain under 9.25 MiB across all published locales',
   );

@@ -1,6 +1,6 @@
 ---
 title: "智能体（TypeScript）"
-sourceRevision: adb5188c86260137b7db3c0f1f08dedf620ec9de7a1396a8d56b8cd330131c54
+sourceRevision: fa3262dd39965bb384b175883166381ce1d70f3fa033cd8865dfef4258fa16c0
 ---
 
 Agent Inside 内置 [Agent Harness](../concepts/agent-loop.md)。
@@ -388,7 +388,7 @@ await traced.run('Can you seat four tonight?', { storage })
 
 ### 限制每个问题的步数
 
-默认情况下，智能体处理每个问题最多可用 5 步。每一步中，模型可以回答或选择一个工具。如果经常需要[读取多页数据](../reference/context.md#pagination)，请在创建智能体时将 `limits.maxSteps` 设为 1 到 255 之间的整数。
+默认情况下，智能体处理每个问题最多可用 5 步。模型可以一次请求多项相互独立的查询。SDK 会按顺序执行这些查询，并将结果一并返回给模型。每次查询占用一步，超出步数上限的查询不会执行。如果经常需要[读取多页数据](../reference/context.md#pagination)，请在创建智能体时将 `limits.maxSteps` 设为 1 到 255 之间的整数。
 
 ```ts id=agent-step-limit
 const search = createAgent({
@@ -398,7 +398,7 @@ const search = createAgent({
 })
 ```
 
-通过 `run()`、`stream()` 或 `handle()` 提问时，每个问题都重新计步。纠正一次会多用一步。执行工具、模型路由、压缩历史和审批决定均不消耗步数。
+通过 `run()`、`stream()` 或 `handle()` 提问时，每个问题都重新计步。纠正一次会多用一步。模型路由、压缩历史和审批决定均不消耗步数。
 
 如果最后一步完成了查询，或重复了本轮已有结果的查询，模型还有一次不使用工具作答的机会。它可以解释缺少哪些信息，或请用户澄清。上限为 1 且只有一个模型时，查询余位和作答共需两次模型请求。直接回答或提出变更无需额外生成。
 
@@ -416,6 +416,8 @@ const limited = await agent.run('Can you seat four tonight?', {
 ```
 
 SDK 在每次调用模型前检查用量。若已用 3,900 个 token，下一次调用消耗 200 个，总数就达到 4,100。若还需要调用，SDK 会停止本轮并引发 `AgentError`，其中 `reason` 为 `limit`，`limitReason` 为 `token_budget`。
+
+如果设置了预算，且提供商报告的 token 数无效（例如为负数），SDK 会在使用该响应调用工具或保存答案之前停止本轮，并抛出相同的错误。收到 `reset` 时，请丢弃流式传输的草稿。如果提供商未报告用量，导致无法确定总数，当前响应仍可使用，但 SDK 会阻止下一次模型调用。未设置预算时，计数无效会使总数变为未知，本轮仍可继续。
 
 ### 设置超时时间
 

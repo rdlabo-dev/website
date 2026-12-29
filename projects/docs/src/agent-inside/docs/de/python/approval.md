@@ -1,6 +1,6 @@
 ---
 title: "Freigabe (Python)"
-sourceRevision: 94627ff211a28be82a3f30781d79a2c877e8e494722fac84d7c66da7a937e37c
+sourceRevision: da2584adac911d198293eff3bebde70d2842eb6d3dbd9614f3c5072cf504a40b
 ---
 
 Fragt ein Nutzer „Was würde es für vier kosten?“, sollte der Agent die Buchung nicht auf vier Gäste ändern.
@@ -131,6 +131,8 @@ def update_booking(guests: Guests, *, context: Context, revision: str, action_id
     return {"status": "completed", "text": f"Guest count updated to {guests}. The total is ${booking.total}."}
 ```
 
+Wenn das Restaurant keinen Platz für vier Personen hat, lösen Sie in `preview` einen Anwendungsfehler aus. Bei einem direkten Aufruf oder über `agent.run()` wird der Fehler weitergegeben. HTTP und MCP blenden die Details der Ausnahme aus. Schlägt bereits die erste Prüfung fehl, wird kein Vorschlag gespeichert. Schlägt sie bei der Freigabe fehl, bleibt die Buchung unverändert und der ursprüngliche Vorschlag bleibt offen.
+
 Bei Freigabe ruft das SDK `preview` erneut auf und vergleicht `revision` mit dem ursprünglichen Wert. Da sich der Preis unmittelbar danach noch ändern kann, ruft der Funktionskörper `quote()` vor dem Speichern erneut auf.
 
 | Prüfzeitpunkt | Bei geänderten Bedingungen |
@@ -138,7 +140,7 @@ Bei Freigabe ruft das SDK `preview` erneut auf und vergleicht `revision` mit dem
 | In `preview` bei Freigabe | Das SDK liefert einen neuen Vorschlag mit Status `pending`. Freigabe erneut anfordern |
 | Im Funktionskörper direkt vor dem Speichern | Die App stoppt die Änderung und meldet `VersionConflictError`. Das SDK liefert dem Aufrufer `not_executed` |
 
-Melden Sie `VersionConflictError` nur, wenn sicher nichts geschrieben wurde. Ein direkter Aufruf mit sofortiger Ausführung (`preview=False`) reicht die Ausnahme an Ihre App weiter. Könnte der Schreibvorgang erfolgreich gewesen sein, prüfen Sie vor einem erneuten Versuch den ursprünglichen Vorgang.
+Führen Sie die Prüfung von Verfügbarkeit und Preis zusammen mit dem Schreibvorgang als atomare Operation aus, auch bei `preview=False`. Melden Sie `VersionConflictError` nur, wenn sicher nichts geschrieben wurde. Ein direkter Aufruf mit sofortiger Ausführung (`preview=False`) reicht die Ausnahme an Ihre App weiter. Könnte der Schreibvorgang erfolgreich gewesen sein, prüfen Sie vor einem erneuten Versuch den ursprünglichen Vorgang.
 
 ## Preisänderung testen
 
@@ -463,7 +465,9 @@ Die erste Einfügung liefert die Vorschlags-ID, sodass Sie fortfahren können. B
 
 Der Buchungsdienst hält fest, welcher Vorschlag welche Buchung wie geändert hat. Diese Aufzeichnung des Ergebnisses ist ein Beleg.
 
-Setzen Sie im zurückgegebenen Dictionary `text` auf die Bestätigungsnachricht und `status` auf `completed`. Nehmen Sie beide Schlüssel ins Ausgabeschema auf. Da die Bestätigung im Gespräch bleibt, lassen Sie private Angaben weg.
+Setzen Sie im zurückgegebenen Dictionary `text` auf die Bestätigungsnachricht und `status` auf `completed`. Nehmen Sie beide Schlüssel ins Ausgabeschema auf. Lassen Sie private Angaben in der Bestätigung weg.
+
+Bei Änderungen, die in einem Thread festgehalten werden, darf `text` in UTF-8 höchstens 4.096 Byte (4 KiB) umfassen. Ist der Text leer, besteht er nur aus Leerraum oder überschreitet er das Limit, ersetzt die Meldung „Action completed.“ die gesamte Bestätigung in der Antwort und im gespeicherten Thread. Der Schreibvorgang bleibt abgeschlossen.
 
 Speichern Sie hier die Änderung von zwei auf vier Gäste und den Endpreis von 220 $ in der eingefügten Zeile. Schreiben Sie Buchungsänderung und Beleg gemeinsam fest. Bei einem Fehler kann die Transaktion beide Schreibvorgänge einschließlich der Vorschlags-ID zurückrollen.
 

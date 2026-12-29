@@ -1,6 +1,6 @@
 ---
 title: "Référence de l’API des outils (Python)"
-sourceRevision: 19a24cf3a74dd354035018bc80933aba289cc92a52b87efbc18ce2cd41d5afca
+sourceRevision: 3deb1f6388c55adc9d1e56ab7df70102273f83d92a0a2e5e2f9e06d244250fbe
 ---
 
 ## Définition d’un outil
@@ -116,5 +116,11 @@ Pour les enregistrements, un [TypedDict](../../test/tools.py) permet d’exposer
 Le SDK conserve les contraintes `Annotated`, validateurs et sérialiseurs Pydantic. Les appels Python directs utilisent les noms des paramètres et renvoient des valeurs Python validées. Les appelants agent et MCP utilisent les alias d’entrée du schéma et reçoivent des résultats sérialisés. Les validateurs et fabriques de valeurs par défaut doivent rester sans effets de bord car le SDK peut répéter la validation pendant l’approbation.
 
 Utilisez pour chaque alias d’entrée une chaîne unique non vide et non composée uniquement d’espaces. Par exemple, `quantity: Annotated[int, Field(validation_alias="units")]` accepte `quantity=2` en Python et `{"units": 2}` via MCP. Le processus d’approbation enregistre le JSON d’origine et le valide à nouveau lors de l’approbation de la proposition. Les chemins et choix d’alias ne sont pas pris en charge.
+
+Par défaut, les modèles d’entrée Pydantic imbriqués refusent les clés inattendues. Ainsi, une faute de frappe dans la clé du nombre de convives ne peut pas entraîner l’utilisation silencieuse du nombre par défaut. Le SDK respecte toute valeur de `extra` définie explicitement sur le modèle imbriqué. Le filtrage des sorties est indépendant de cette vérification des entrées.
+
+Dans `OnErrorOmit` ou dans un mécanisme qui fournit une valeur par défaut en cas d’erreur de validation, le SDK conserve les règles du modèle concernant les champs supplémentaires. Une erreur de validation ajoutée à ce stade pourrait faire disparaître une réservation valide d’une liste sans avertissement. Lorsque vous remplacez une liste entière, évitez d’omettre les entrées invalides. Avec `request_input`, MCP vérifie toujours le schéma annoncé avant de demander une saisie et peut refuser une requête contenant des champs supplémentaires.
+
+Pour les montants exacts, passez une chaîne décimale à un paramètre de type `Decimal`. Le SDK refuse les entrées numériques dont l’arrondi varie lors de la conversion depuis JSON, y compris les arguments fournis par un client MCP ou un modèle personnalisé.
 
 Gardez le paramètre `context` de l’appelant accessible uniquement par mot-clé. Le SDK le fournit séparément des arguments du modèle.

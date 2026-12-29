@@ -1,6 +1,6 @@
 ---
 title: "TypeScript ツール API"
-sourceRevision: "79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3c"
+sourceRevision: "e9d8b3f95bc52c52957f3a9a4c796d5a5f6634695d58340c40b4914907afb128"
 ---
 
 ## `tool()` のプロパティ
@@ -106,5 +106,7 @@ sourceRevision: "79b418c2102f5d887f38517aa44de9933ef71222db47a02f3d85cb68dd0b6b3
 直接の読み取りでは、非同期バリデーターを含めて [Standard Schema V1](../concepts/standards.md#standard-schema-and-json-schema) を使えます。チャット、構造化出力、MCP には Standard JSON Schema V1 も実装するスキーマを選びます。`agent.handle` は `agent.run` と同じツールスキーマを使います。
 
 - SDK はモデル入力に draft-07、ツールの結果と MCP に draft-2020-12 を使います。
-- Zod の入力オブジェクトは未知のキーを拒否します。ほかのバリデーターでも必要に応じて余分なフィールドを拒否するよう設定します。
+- Zod 4 Classic の入力オブジェクトは、入れ子の予約詳細や配列内のオブジェクトも含め、既定で未知のキーを拒否します。入れ子のデータに追加フィールドを許可するには、catchall を宣言するか `z.looseObject` を使います。Zod オブジェクトを `inputSchema` に直接渡した場合、最上位の引数は引き続き厳密に検証されます。
+- SDK は `.catch()` 内のスキーマをそのまま使います。ここで検証エラーが増えると、有効な人数がフォールバック値に置き換わるおそれがあるためです。人の判断が必要なフィールドではフォールバックを避けてください。
+- 交差型、Zod Mini、その他のバリデーターを使う場合は、未知のキーの扱いをスキーマで設定します。パイプの前段で任意の入力を受け付けるなら、たとえば `z.unknown().pipe(z.strictObject({ guests: z.int() }))` のように結果を明示的に検証してください。
 - 変換は決定的に行い、出力をスキーマで表現できるようにします。予約変更の入力は有効な `Date` オブジェクトや通常の JSON 値に変換できます。

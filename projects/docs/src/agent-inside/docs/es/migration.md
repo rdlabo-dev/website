@@ -1,6 +1,6 @@
 ---
 title: "Migrar hilos guardados"
-sourceRevision: e466fdf9979ca65f49f4946c998dc4f2d6aa91b654e7b1beeaac9e26ceef59f1
+sourceRevision: 0b60fec8b1c88d5f39e811ddea303feb1d4b5270e94021031c8b05fc355a1866
 ---
 
 ## Añadir lecturas a un chat guardado
@@ -53,7 +53,13 @@ Distingue las siguientes versiones.
 
 Durante un despliegue gradual, dirige las escrituras de cada ámbito de almacenamiento a una sola generación de instancias compatibles. Impide que las instancias antiguas accedan a las filas actualizadas por el SDK nuevo, salvo que hayas verificado que aún son compatibles. Para volver atrás, espera a que terminen las operaciones en curso, concilia las escrituras pendientes con el servicio de negocio y conserva el acceso a las filas nuevas mediante un lector compatible. Nunca restaures una instantánea antigua sobre un comprobante más reciente ni repitas una escritura solo porque el SDK anterior no puede abrir el hilo.
 
+## Comprobar las entradas anidadas de las herramientas
+
+Revisa las claves que envían los formularios y clientes existentes. Un error al escribir una clave en los datos anidados de una reserva podría hacer que se usara el número de personas predeterminado. Ahora el SDK rechaza por defecto las claves desconocidas en los [objetos de entrada de Zod](reference/typescript-tools.md) y los [modelos de entrada de Pydantic](reference/python-tools.md) anidados. Si tu aplicación acepta campos adicionales de forma intencionada, declara esa política en el objeto anidado.
+
 ## Conservar los valores numéricos de entrada de las acciones
+
+Para representar importes exactos con decimales, usa una cadena como `"70368744177664.01"` o un número entero de céntimos dentro del intervalo seguro. Cuando el SDK recibe el JSON sin procesar del modelo, rechaza los decimales que cambian durante la conversión o que distintos procesos redondean de forma diferente. No puede recuperar los dígitos que el proveedor ya haya redondeado. Al volver a comprobar una propuesta, el SDK considera que `100` y `100.0` representan el mismo importe. Convertir el número en una cadena sigue requiriendo una nueva decisión.
 
 Usa cadenas para los identificadores grandes. Los argumentos de las acciones gestionadas y los campos `changes` de las vistas previas solo admiten números finitos de valor absoluto inferior a 2⁵³. Así, ambos SDK pueden conservar los enteros con exactitud cuando otro proceso reanuda una acción. Por ejemplo, envía `"9007199254740993"` como cadena desde el origen, antes de que JavaScript pueda redondearlo.
 
